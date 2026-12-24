@@ -53,11 +53,12 @@ export function RecordOptOut({ workspaceId, contactId, entry }: Props) {
   if (!entry || entry.destination === null || stands(entry.optOuts, { kind: 'everything' })) {
     return null
   }
-  const { channel } = entry
+  const { channel, destination } = entry
 
   const record = (sendingSource: SendingSourceInput, description: string) =>
     confirm({
       title: t(($) => $.contacts.optOutConfirmTitle),
+      name: destination,
       description,
       confirmLabel: t(($) => $.contacts.recordOptOut),
       onConfirm: () =>

@@ -168,7 +168,7 @@ test('Revert waits for the canvas to be saved, then puts the live version on it'
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: 'Revert' }).click()
   await screen
-    .getByRole('dialog', { name: 'Revert to the live version?' })
+    .getByRole('dialog', { name: 'Revert automation' })
     .getByRole('button', { name: 'Revert' })
     .click()
   await gate.received

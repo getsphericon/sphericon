@@ -71,7 +71,11 @@ function EmailConsent({ workspaceId, contactId }: Props) {
     <Stack>
       <PageHeader order={2} title={t(($) => $.contacts.emailTitle)}>
         <Group gap="xs">
-          <ConfirmationRequestButton workspaceId={workspaceId} contactId={contactId} />
+          <ConfirmationRequestButton
+            workspaceId={workspaceId}
+            contactId={contactId}
+            address={email.destination}
+          />
           <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={email} />
         </Group>
       </PageHeader>
@@ -92,7 +96,11 @@ function EmailConsent({ workspaceId, contactId }: Props) {
   )
 }
 
-function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
+function ConfirmationRequestButton({
+  workspaceId,
+  contactId,
+  address,
+}: Props & { address: string }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -123,6 +131,7 @@ function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
       onClick={() =>
         confirm({
           title: t(($) => $.contacts.confirmationRequestConfirmTitle),
+          name: address,
           description: t(($) => $.contacts.confirmationRequestConfirmDescription),
           confirmLabel: t(($) => $.contacts.confirmationRequest),
           onConfirm: () => confirmationRequest.mutate({ workspaceId, contactId }),

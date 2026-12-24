@@ -97,13 +97,16 @@ function DisconnectRow({
 }) {
   const { t } = useTranslation()
   const disconnect = useActionModal(
-    t(($) => $.signin.linked.disconnectTitle, { name: identity.displayName }),
+    t(($) => $.signin.linked.disconnectTitle),
     (close) => (
-      <ProofGate standing={standing} hint={t(($) => $.signin.linked.disconnectProviderLoginHint)}>
-        {(passwordless) => (
-          <DisconnectForm identity={identity} passwordless={passwordless} onClose={close} />
-        )}
-      </ProofGate>
+      <Stack gap="xs">
+        <Text variant="strong">{identity.displayName}</Text>
+        <ProofGate standing={standing} hint={t(($) => $.signin.linked.disconnectProviderLoginHint)}>
+          {(passwordless) => (
+            <DisconnectForm identity={identity} passwordless={passwordless} onClose={close} />
+          )}
+        </ProofGate>
+      </Stack>
     ),
   )
   return (

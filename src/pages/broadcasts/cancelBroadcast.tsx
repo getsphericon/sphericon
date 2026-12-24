@@ -28,7 +28,8 @@ export function useCancelBroadcast(workspaceId: string) {
 
   return (broadcast: { id: string; name: string; stats: { pendingCount: number } }) =>
     confirm({
-      title: t(($) => $.broadcasts.cancel.title, { name: broadcast.name }),
+      title: t(($) => $.broadcasts.cancel.title),
+      name: broadcast.name,
       description: t(($) => $.broadcasts.cancel.description, {
         count: broadcast.stats.pendingCount,
       }),

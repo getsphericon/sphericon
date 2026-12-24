@@ -265,8 +265,12 @@ test('removing a host that served retires it after saying sent links keep workin
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 
   await screen.getByRole('button', { name: 'Remove' }).click()
+  await expect.element(screen.getByRole('dialog', { name: 'Remove tracking domain' })).toBeVisible()
   await expect
-    .element(screen.getByRole('dialog').getByText(/t\.acme\.test is retired/))
+    .element(screen.getByRole('dialog').getByText('t.acme.test', { exact: true }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog').getByText(/The host is retired/))
     .toBeInTheDocument()
   await expectAccessible()
   expect(removed).toEqual([])
@@ -290,8 +294,12 @@ test('forgetting a retired host warns that its links stop working', async () => 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 
   await screen.getByRole('button', { name: 'Forget' }).click()
+  await expect.element(screen.getByRole('dialog', { name: 'Forget tracking domain' })).toBeVisible()
   await expect
-    .element(screen.getByRole('dialog').getByText(/sent on old\.acme\.test .* will stop working/))
+    .element(screen.getByRole('dialog').getByText('old.acme.test', { exact: true }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog').getByText(/sent on this host .* will stop working/))
     .toBeInTheDocument()
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Forget' }).click()

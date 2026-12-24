@@ -71,7 +71,8 @@ function EraseAction({ workspaceId, address }: { workspaceId: string; address: s
       loading={erase.isPending}
       onClick={() =>
         confirm({
-          title: t(($) => $.settings.privacy.eraseConfirmTitle, { address }),
+          title: t(($) => $.settings.privacy.eraseConfirmTitle),
+          name: address,
           description: t(($) => $.settings.privacy.eraseConfirmDescription),
           confirmLabel: t(($) => $.contacts.erase),
           onConfirm: () => erase.mutate({ workspaceId, data: { address } }),

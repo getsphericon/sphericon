@@ -55,6 +55,7 @@ export function SenderHookControls({
   function release() {
     confirm({
       title: t(($) => $.settings.integrations.hook.releaseTitle),
+      name: sender.name,
       description: t(($) => $.settings.integrations.hook.releaseBody),
       confirmLabel: t(($) => $.settings.integrations.hook.release),
       onConfirm: () => change.mutate({ ...path, data: { action: 'release' } }),

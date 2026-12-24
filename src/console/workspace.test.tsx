@@ -469,7 +469,7 @@ test('lifting a suspension asks for confirmation first', async () => {
 
   await screen.getByRole('button', { name: 'Lift suspension' }).click()
   await expect
-    .element(screen.getByRole('dialog').getByText('Lift the suspension?'))
+    .element(screen.getByRole('dialog').getByRole('heading', { name: 'Lift suspension' }))
     .toBeInTheDocument()
   await expectAccessible()
   expect(lifted).toEqual([])
@@ -689,7 +689,7 @@ test('exempting asks for confirmation first, then calls the API', async () => {
 
   await screen.getByRole('button', { name: 'Exempt from detector' }).click()
   await expect
-    .element(screen.getByRole('dialog').getByText('Exempt this Workspace?'))
+    .element(screen.getByRole('dialog').getByRole('heading', { name: 'Exempt Workspace' }))
     .toBeInTheDocument()
   expect(exempted).toEqual([])
 

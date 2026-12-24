@@ -87,7 +87,7 @@ test('a Staff member confirms a job cancellation before it is requested', async 
   )
   const detail = await openJob([StaffPermission.jobsread, StaffPermission.jobscancel])
   await detail.getByRole('button', { name: 'Cancel job' }).click()
-  const confirmation = page.getByRole('dialog', { name: `Cancel job ${job.id}?` })
+  const confirmation = page.getByRole('dialog', { name: 'Cancel job' })
   const confirm = confirmation.getByRole('button', { name: 'Cancel job' })
   await expect.element(confirm).toBeVisible()
   expect(cancellations).toEqual([])

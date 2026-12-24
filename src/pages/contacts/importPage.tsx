@@ -778,6 +778,11 @@ function RunProgress({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
           onClick={() =>
             confirm({
               title: t(($) => $.contactImports.cancelTitle),
+              // An import has no name: it is named by the facts of its file, which its page shows.
+              name: t(($) => $.contactImports.fileFacts, {
+                rows: imp.rows,
+                columns: imp.header.length,
+              }),
               description: t(($) => $.contactImports.cancelDescription),
               confirmLabel: t(($) => $.contactImports.cancelConfirm),
               cancelLabel: t(($) => $.contactImports.cancelKeep),

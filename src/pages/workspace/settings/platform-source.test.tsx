@@ -222,7 +222,7 @@ test('revoking access during overlap keeps the Event source and its declaration'
 
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
-  await confirmTyped(screen, 'Revoke access to this input?', 'Revoke access')
+  await confirmTyped(screen, 'Revoke input access', 'Revoke access')
 
   await expect.element(screen.getByRole('button', { name: 'Issue a Key' })).toBeInTheDocument()
   expect(revoked).toBe(true)
@@ -261,7 +261,7 @@ test('confirms elevation and shows its replacement Key once', async () => {
     )
     .toBeInTheDocument()
   await toggle.click()
-  await confirmTyped(screen, 'Declare this input server-only?', 'Declare server-only')
+  await confirmTyped(screen, 'Declare input server-only', 'Declare server-only')
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_klmnopqrst34_fresh')
@@ -550,7 +550,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Rotate Key' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Retire previous Key' }).click()
-  await confirmTyped(screen, 'Retire the previous Key?', 'Retire previous Key')
+  await confirmTyped(screen, 'Retire previous Key', 'Retire previous Key')
   await expect
     .element(screen.getByText('Previous Key starting omes_abcdefghij12'))
     .not.toBeInTheDocument()
@@ -558,7 +558,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
 
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
-  await confirmTyped(screen, 'Revoke access to this input?', 'Revoke access')
+  await confirmTyped(screen, 'Revoke input access', 'Revoke access')
   await expect.element(screen.getByRole('button', { name: 'Issue a Key' })).toBeVisible()
 })
 

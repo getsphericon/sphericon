@@ -242,6 +242,8 @@ function AutomationReportContent() {
           <AutomationActionsMenu workspaceId={workspaceId} automation={automation} />
         ) : (
           <DraftActions
+            revertTitle={t(($) => $.automations.revertTitle)}
+            name={automation.name}
             pending={automation.live !== null && automation.draft !== null}
             decision={automation.publicationDecision}
             publishing={publishDraft.isPending || publishReview.reading}
