@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.20.1](https://github.com/getsphericon/sphericon/compare/v0.20.0...v0.20.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **auth:** let a Passkey login through the Login throttle's delay ([#3818](https://github.com/getsphericon/sphericon/issues/3818)) ([71156c9](https://github.com/getsphericon/sphericon/commit/71156c92f4123796a1b3c15b46af6b7b82c76927))
+* publish the compose file's port on loopback only ([#3816](https://github.com/getsphericon/sphericon/issues/3816)) ([1b2ca0e](https://github.com/getsphericon/sphericon/commit/1b2ca0e4762a463fe831e3e8849fed3beb06a896))
+* **sending:** read a Provider that tells no send quota or MAIL FROM records ([#3820](https://github.com/getsphericon/sphericon/issues/3820)) ([6f41ac3](https://github.com/getsphericon/sphericon/commit/6f41ac315aecdb302e4fc93874a4f70ced83834d))
+
 ## [0.20.0](https://github.com/getsphericon/sphericon/compare/v0.19.0...v0.20.0) (2026-12-24)
 
 
