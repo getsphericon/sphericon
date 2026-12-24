@@ -24,6 +24,15 @@ type FakeSES struct {
 	mailFrom    map[string]messaging.MailFrom
 	mailFromErr error
 	noRecords   bool
+	onCheck     func()
+}
+
+// OnAccountCheck runs fn while the next connection check of an account waits for its answer (nil
+// clears it): what another writer does while SES is slow.
+func (f *FakeSES) OnAccountCheck(fn func()) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.onCheck = fn
 }
 
 // SetQuota makes the next GetSendQuota calls report quota (and succeed).
@@ -95,6 +104,17 @@ func (f *FakeSES) SetMailFromErr(err error) {
 // Check answers the connection check of an SES account from what the test scripted: the send
 // quota, whether the set a sender names exists and the custom MAIL FROM of the domain asked for.
 func (f *FakeSES) Check(req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	f.mu.Lock()
+	during := f.onCheck
+	if req.GetEmailDomain() == "" && len(req.GetUseSettings()) == 0 {
+		f.onCheck = nil
+	} else {
+		during = nil
+	}
+	f.mu.Unlock()
+	if during != nil {
+		during()
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	out := &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}

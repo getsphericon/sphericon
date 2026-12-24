@@ -47,6 +47,12 @@ nothing that the following write needs.
   list and adds:
   - making an Integration the default of its Channel, on create or on update;
   - changing an Integration's config so that the From its sends go out with changes.
+- **A Provider is asked before the lock is taken.** A save of an Integration asks its Provider
+  what it needs (the account's capabilities, the selected options, the settings it warns about)
+  before the transaction opens, so a slow Provider holds up no other write of the Workspace. Under
+  the lock it compares what it asked about, the sender and its account's authorization, and is
+  refused as a stale revision when either changed. A hook or callback is still registered under the
+  lock, together with the claim it serves.
 - **The Workspace lock is a type.**
   - The bus hands a scope type of its own only inside `WithinWorkspaceLockTx`. `scopegen` generates it
     beside `*ent.Scoped`.
