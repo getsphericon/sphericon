@@ -141,6 +141,7 @@ interface Integrations
 @tag("Integrations")
 namespace IntegrationKeyRotations {
   /** Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409; a deleted integration answers 404. Needs a person: hidden from MCP. */
+  @summary("Rotate an Integration's hook key")
   @createsResource(IntegrationKeyRotationResource)
   @post
   @autoRoute

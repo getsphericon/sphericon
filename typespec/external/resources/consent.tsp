@@ -172,6 +172,7 @@ namespace Suppressions {
    * Idempotent: an already-suppressed destination keeps its existing entry and
    * reason. Lifting a suppression is not available through the API.
    */
+  @summary("Suppress a Destination")
   // The suppressions:write scope needs suppressions:manage to be granted, and an
   // Agent connection's User holds it on every request, as on /site (ADR 0061).
   @post
@@ -186,6 +187,7 @@ namespace Suppressions {
   ): Created<SuppressionResource> | ApiProblem;
 
   /** List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
+  @summary("List Suppressions")
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -197,6 +199,7 @@ namespace Suppressions {
   ): RateLimited<SuppressionPage> | ApiProblem;
 
   /** Read a Suppression that stands by its id, the one a create answered */
+  @summary("Read a Suppression")
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -221,6 +224,7 @@ namespace UnsubscribeLifts {
    * Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
    * consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
    */
+  @summary("Lift an Unsubscribe")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
@@ -240,6 +244,7 @@ namespace Unsubscribes {
    * records is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`
    * one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
    */
+  @summary("Record an Unsubscribe")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
@@ -252,6 +257,7 @@ namespace Unsubscribes {
   ): Created<UnsubscribeResource> | ApiProblem;
 
   /** List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
+  @summary("List Unsubscribes")
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -263,6 +269,7 @@ namespace Unsubscribes {
   ): RateLimited<UnsubscribePage> | ApiProblem;
 
   /** Read an Unsubscribe by its id, the one a create answered */
+  @summary("Read an Unsubscribe")
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -308,6 +315,7 @@ namespace PreferenceLinks {
    * and nothing is recorded. The address is never in the URL, and the link carries it sealed. It is
    * not an MCP tool.
    */
+  @summary("Create a Preference page link")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
@@ -328,6 +336,7 @@ namespace Confirmations {
    * Consent given before the destination last withdrew it changes nothing and is refused with a
    * conflict.
    */
+  @summary("Record a Confirmation")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
@@ -340,6 +349,7 @@ namespace Confirmations {
   ): Created<ConfirmationResource> | ApiProblem;
 
   /** List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
+  @summary("List Confirmations")
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -351,6 +361,7 @@ namespace Confirmations {
   ): RateLimited<ConfirmationPage> | ApiProblem;
 
   /** Read a Confirmation by its id, the one a create answered */
+  @summary("Read a Confirmation")
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -374,6 +385,7 @@ namespace ConfirmationRequests {
    * address across all its Workspaces. It works whether or not the Workspace requires confirmed
    * opt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
    */
+  @summary("Send a Confirmation request")
   @post
   @requiresScopes(#[ApiTokenScope.confirmationsSend])
   @effect(Effect.send)
@@ -404,6 +416,7 @@ namespace ContactConsents {
    * a Channel the contact has no Destination on now but had one reads `none` with its history alone.
    * Read this before recording an opt-out, so as not to record one that already stands.
    */
+  @summary("Read a Contact's consent")
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
   @action("consent")
@@ -486,6 +499,7 @@ namespace EngagementTrackingGrants {
    * refusal: only the person can lift one. An observation that occurred before the consent
    * standing changes nothing and is answered as `superseded`.
    */
+  @summary("Record consent to Engagement tracking")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
@@ -506,6 +520,7 @@ namespace EngagementTrackingRefusals {
    * standing changes nothing and is answered as `superseded`; of two of the same moment the
    * refusal wins.
    */
+  @summary("Record a refusal of Engagement tracking")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
@@ -518,6 +533,7 @@ namespace EngagementTrackingRefusals {
 @tag("Consent")
 namespace EngagementTracking {
   /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
+  @summary("List Engagement tracking consents")
   // The consent is a stored row addressed by its own id, with no resource model carrying a `@key`.
   @route("/engagement-tracking-consents")
   @list
@@ -528,6 +544,7 @@ namespace EngagementTracking {
     | ApiProblem;
 
   /** Read an Engagement tracking consent by its id, the one a create answered */
+  @summary("Read an Engagement tracking consent")
   // The consent is a stored row addressed by its own id, with no resource model carrying a `@key`.
   @route("/engagement-tracking-consents/{engagementTrackingConsentId}")
   @get
@@ -589,6 +606,7 @@ namespace DestinationLookups {
    * one suppressed before the person signed up, and it answers the rows the send path reads. It
    * only reads and takes no `Idempotency-Key`.
    */
+  @summary("Look up a Destination")
   @post
   @requiresScopes(#[ApiTokenScope.contactsRead])
   @effect(Effect.read)

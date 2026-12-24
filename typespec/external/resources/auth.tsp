@@ -62,6 +62,7 @@ model BootstrapTokenAuth is ApiKeyAuth<
 @tag("Tokens")
 namespace Tokens {
   /** Create an API token for the Workspace; its secret is shown once, in this answer */
+  @summary("Create an API token")
   @post
   // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens")
@@ -72,6 +73,7 @@ namespace Tokens {
     | ApiProblem;
 
   /** List the Workspace's API tokens, ascending by id, a page at a time */
+  @summary("List API tokens")
   @list
   @get
   // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
@@ -80,6 +82,7 @@ namespace Tokens {
   op list(...NumberedQuery): RateLimited<ApiTokenPage> | ApiProblem;
 
   /** Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret */
+  @summary("Read an API token")
   @get
   // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens/{tokenId}")
@@ -90,6 +93,7 @@ namespace Tokens {
   ): RateLimited<ApiTokenInfo> | ApiProblem;
 
   /** Revoke and delete an API token of the Workspace by id */
+  @summary("Revoke an API token")
   @delete
   // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens/{tokenId}")
@@ -104,6 +108,7 @@ namespace Tokens {
 @tag("Me")
 namespace Me {
   /** Read the API token the call is made with: its name, scopes and when it was last used */
+  @summary("Read the token in use")
   @get
   // The token the call is made with: a singleton with no id to `@key`.
   @route("/me")
@@ -116,6 +121,7 @@ namespace InitialTokens {
   // It takes no Idempotency-Key, on purpose: a key is kept per API token and this call has none yet,
   // since it is the call that makes the Workspace's first one (ADR 0222).
   /** Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none */
+  @summary("Create the first API token")
   @post
   // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/initial-tokens")

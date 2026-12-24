@@ -118,6 +118,7 @@ model WebhookAttemptPage is NumberedPage<WebhookAttemptResource>;
 @tag("Webhook attempts")
 interface WebhookAttempts {
   /** List a Webhook endpoint's attempts, newest first, a page at a time, with the exact totals. */
+  @summary("List a Webhook endpoint's attempts")
   @list
   @get
   // The list is nested under its endpoint, while an attempt is read at its own flat address.
@@ -134,6 +135,7 @@ interface WebhookAttempts {
   ): RateLimited<WebhookAttemptPage> | ApiProblem;
 
   /** Read one attempt. */
+  @summary("Read a Webhook attempt")
   @readsResource(WebhookAttemptResource)
   @get
   @autoRoute
@@ -158,6 +160,7 @@ interface Webhooks
       WebhookPage
     > {
   /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope. */
+  @summary("Send a test Webhook delivery")
   @action("test-deliveries")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.webhooksTest])
@@ -207,6 +210,7 @@ model WebhookSecretRotationCreated {
 @tag("Webhooks")
 namespace WebhookSecretRotations {
   /** Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:rotate scope. */
+  @summary("Rotate a Webhook endpoint's signing secret")
   @createsResource(WebhookSecretRotationResource)
   @post
   @autoRoute
@@ -253,6 +257,7 @@ model WebhookRedeliveryAccepted {
 @tag("Webhooks")
 namespace WebhookRedeliveries {
   /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope. */
+  @summary("Send a Webhook delivery again")
   @createsResource(WebhookRedeliveryResource)
   @post
   @autoRoute

@@ -439,6 +439,19 @@ func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 	assert.NotEmpty(t, description)
 }
 
+// A client shows a tool to a person by its title, so each has one and no two share it.
+func TestMCPToolsHaveTitlesOfTheirOwn(t *testing.T) {
+	env := testhelper.Setup(t)
+	got := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.Scopes...)))
+
+	titles := lo.MapToSlice(got, func(_ string, tool *mcp.Tool) string { return tool.Title })
+
+	assert.NotContains(t, titles, "")
+	assert.Empty(t, lo.FindDuplicates(titles))
+	schedule := got["email_broadcasts_schedule"].Title
+	assert.Equal(t, "Schedule an email Broadcast", schedule)
+}
+
 // The Audit log is not an agent capability (ADR 0016, ADR 0022): even a token that
 // carries audit:read gets no tool for it, and lists the reads that need no scope alone.
 func TestMCPDoesNotExposeTheAuditLog(t *testing.T) {

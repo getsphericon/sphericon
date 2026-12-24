@@ -38,6 +38,7 @@ model ContactTagPage is NumberedPage<TagResource>;
 @tag("Tags")
 namespace Tags {
   /** List the workspace's tags */
+  @summary("List Tags")
   @listsResource(TagResource)
   @autoRoute
   @list
@@ -48,6 +49,7 @@ namespace Tags {
     | ApiProblem;
 
   /** List the tags a contact has */
+  @summary("List a Contact's Tags")
   @action("tags")
   @autoRoute
   @list
@@ -58,6 +60,7 @@ namespace Tags {
     | ApiProblem;
 
   /** Apply a tag to a contact, creating the tag on first use. Idempotent. */
+  @summary("Add a Tag to a Contact")
   @action("tags")
   @autoRoute
   @post
@@ -70,6 +73,7 @@ namespace Tags {
   ): RateLimited<TagResource> | ApiProblem;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users. */
+  @summary("Delete a Tag")
   @autoRoute
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])
@@ -79,6 +83,7 @@ namespace Tags {
     | ApiProblem;
 
   /** Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag stays in the catalogue. A tag the Workspace does not hold is 404. */
+  @summary("Remove a Tag from a Contact")
   // A Tag is a child of two owners, the catalogue and a Contact, which `@parentResource` cannot express.
   @route("/contacts/{contactId}/tags/{tagId}")
   @delete

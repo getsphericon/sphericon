@@ -82,6 +82,7 @@ model MessageResource {
 @tag("Messages")
 interface Messages {
   /** Read one Message with its current delivery state. A Message of another Workspace answers 404. */
+  @summary("Read a Message")
   @readsResource(MessageResource)
   @get
   @autoRoute

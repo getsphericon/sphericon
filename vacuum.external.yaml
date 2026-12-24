@@ -15,6 +15,14 @@ rules:
     then:
       field: description
       function: truthy
+  # The title of an operation: a line of the reference's list and the title of its MCP tool (ADR 0016).
+  external-operation-summary:
+    description: Every operation carries a summary, a short title for a person
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch]
+    then:
+      field: summary
+      function: truthy
   oas3-parameter-description: error
   # The sections of the reference: typespec/external/tag-metadata.tsp describes and orders the tags.
   tag-description: error

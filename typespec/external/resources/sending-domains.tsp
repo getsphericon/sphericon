@@ -27,6 +27,7 @@ model SendingDomainPage is NumberedPage<SendingDomainResource>;
 @tag("Sending domains")
 interface SendingDomains {
   /** List Sending domains, a page at a time */
+  @summary("List Sending domains")
   @list
   @listsResource(SendingDomainResource)
   @get
@@ -38,6 +39,7 @@ interface SendingDomains {
   ): RateLimited<SendingDomainPage> | ApiProblem;
 
   /** Create a Sending domain. The answer holds the DNS records to publish */
+  @summary("Create a Sending domain")
   @createsResource(SendingDomainResource)
   @post
   @autoRoute
@@ -50,6 +52,7 @@ interface SendingDomains {
   ): Created<SendingDomainResource> | ApiProblem;
 
   /** Read a Sending domain by its id */
+  @summary("Read a Sending domain")
   @readsResource(SendingDomainResource)
   @get
   // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
@@ -61,6 +64,7 @@ interface SendingDomains {
   ): RateLimited<SendingDomainResource> | ApiProblem;
 
   /** Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision, so the update names none and the answer carries no `ETag` */
+  @summary("Update a Sending domain")
   @updatesResource(SendingDomainResource)
   @patch
   // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
@@ -75,6 +79,7 @@ interface SendingDomains {
   ): RateLimited<SendingDomainResource> | ApiProblem;
 
   /** Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it. */
+  @summary("Delete a Sending domain")
   @deletesResource(SendingDomainResource)
   @delete
   // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
@@ -87,6 +92,7 @@ interface SendingDomains {
   ): NoContentRateLimited | ApiProblem;
 
   /** Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`, `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked again (404). */
+  @summary("Verify a Sending domain")
   @post
   // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
   @route("/sending-domains/{sendingDomainId}/verify")

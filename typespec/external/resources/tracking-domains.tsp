@@ -11,11 +11,13 @@ model TrackingDomainList is BoundedList<TrackingDomainResource>;
 @tag("Tracking domains")
 namespace TrackingDomains {
   /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none. */
+  @summary("List Tracking domains")
   @get
   @requiresScopes(#[ApiTokenScope.trackingDomainsRead])
   op list(): RateLimited<TrackingDomainList> | ApiProblem;
 
   /** Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains. */
+  @summary("Create a Tracking domain")
   @post
   @requiresScopes(#[ApiTokenScope.trackingDomainsWrite])
   @effect(Effect.create)
@@ -24,6 +26,7 @@ namespace TrackingDomains {
     | ApiProblem;
 
   /** Read a Tracking domain of the Workspace, with the records to publish */
+  @summary("Read a Tracking domain")
   @get
   @route("/{trackingDomainId}")
   @requiresScopes(#[ApiTokenScope.trackingDomainsRead])
@@ -33,6 +36,7 @@ namespace TrackingDomains {
   ): RateLimited<TrackingDomainResource> | ApiProblem;
 
   /** Check the host now and answer once the check is done: the Tracking domain as it left it. A replacement that reaches `serving` becomes current. Verification is never set by the caller. */
+  @summary("Verify a Tracking domain")
   @post
   @route("/{trackingDomainId}/verify")
   @requiresScopes(#[ApiTokenScope.trackingDomainsWrite])
@@ -45,6 +49,7 @@ namespace TrackingDomains {
   ): RateLimited<TrackingDomainResource> | ApiProblem;
 
   /** Remove a Tracking domain by its role. The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working. */
+  @summary("Remove a Tracking domain")
   @delete
   @route("/{trackingDomainId}")
   @requiresScopes(#[ApiTokenScope.trackingDomainsWrite])

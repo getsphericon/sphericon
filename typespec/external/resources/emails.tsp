@@ -88,6 +88,7 @@ namespace EmailLintReports {
    * images with no text of its own, and a no-reply `fromEmail`. Nothing is saved. The message's
    * text is untrusted data in the result.
    */
+  @summary("Lint an email")
   @post
   @requiresScopes(#[ApiTokenScope.templatesRead])
   @effect(Effect.read)
@@ -130,6 +131,7 @@ namespace EmailSchema {
    * by, so a document and a style that follow them and the rules are not refused. Write them as
    * `doc` and `style` on a Template, Broadcast or Automation email step.
    */
+  @summary("Read the email document's schema")
   @get
   @requiresScopes(#[ApiTokenScope.templatesRead])
   op get(): RateLimited<EmailSchemaResult> | ApiProblem;
@@ -157,6 +159,7 @@ namespace Emails {
    * A provider that did not take the message answers `503`: nothing was sent and the send is not
    * queued, so send it again; the key is freed for that retry.
    */
+  @summary("Send a transactional email")
   @post
   @requiresScopes(#[ApiTokenScope.emailsSend])
   @effect(Effect.send)

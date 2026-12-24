@@ -15,6 +15,7 @@ model SyncRunPage is NumberedPage<SyncRun>;
 @tag("Connections")
 namespace Connections {
   /** List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only. */
+  @summary("List Connections")
   @get
   @list
   @listsResource(ConnectionResource)
@@ -26,6 +27,7 @@ namespace Connections {
   ): RateLimited<ConnectionPage> | ApiProblem;
 
   /** Save an account's authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender. */
+  @summary("Create a Connection")
   @post
   @createsResource(ConnectionResource)
   @autoRoute
@@ -38,6 +40,7 @@ namespace Connections {
   ): Created<ConnectionResource> | ApiProblem;
 
   /** Read a Connection's metadata. */
+  @summary("Read a Connection")
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsRead])
@@ -46,6 +49,7 @@ namespace Connections {
     | ApiProblem;
 
   /** Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. */
+  @summary("Update a Connection")
   @patch
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
@@ -56,6 +60,7 @@ namespace Connections {
   ): RateLimited<ConnectionResource> | ApiProblem;
 
   /** Suspend every attached use of the Connection. Pausing a paused Connection changes nothing. */
+  @summary("Pause a Connection")
   @post
   @action("pause")
   @autoRoute
@@ -66,6 +71,7 @@ namespace Connections {
     | ApiProblem;
 
   /** Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. */
+  @summary("Resume a Connection")
   @post
   @action("resume")
   @autoRoute
@@ -77,6 +83,7 @@ namespace Connections {
   ): RateLimited<ConnectionResource> | ApiProblem;
 
   /** List the account's declared topics and their delivery status. */
+  @summary("List a Connection's topic subscriptions")
   @get
   @action("topic-subscriptions")
   @autoRoute
@@ -87,6 +94,7 @@ namespace Connections {
     | ApiProblem;
 
   /** Reconcile a declared topic subscription with the Provider. */
+  @summary("Update a Connection's topic subscription")
   @patch
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
@@ -103,6 +111,7 @@ namespace Connections {
   ): RateLimited<TopicSubscription> | ApiProblem;
 
   /** Test saved account access without sending a message or changing settings. */
+  @summary("Check a Connection")
   @post
   @action("checks")
   @autoRoute
@@ -113,6 +122,7 @@ namespace Connections {
     | ApiProblem;
 
   /** List uses that must be moved or removed before deleting the Connection. */
+  @summary("List what uses a Connection")
   @get
   @action("dependencies")
   @autoRoute
@@ -122,6 +132,7 @@ namespace Connections {
     | ApiProblem;
 
   /** Read the sender choices authorized for this Connection and the selected use settings. */
+  @summary("Read a Connection's sender options")
   @post
   @action("sender-options")
   @autoRoute
@@ -133,6 +144,7 @@ namespace Connections {
   ): RateLimited<ConnectionOptionsPage> | ApiProblem;
 
   /** Remove an unused Connection and its authorization. */
+  @summary("Delete a Connection")
   @delete
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
@@ -142,6 +154,7 @@ namespace Connections {
     | ApiProblem;
 
   /** Revoke the Provider authorization for a Connection after releasing its live subscription. */
+  @summary("Revoke a Connection's authorization")
   @delete
   @action("authorization")
   @autoRoute
@@ -169,6 +182,7 @@ model ConnectionImportStream {
 @tag("Connections")
 namespace StreamImports {
   /** Read the saved configuration of an import and the progress of its run, whoever started it. A stream of customers also takes `contacts:import` and a stream of Events `events:write`; a stream the Provider no longer offers takes both. */
+  @summary("Read an import")
   @segment("import")
   @get
   @autoRoute
@@ -178,6 +192,7 @@ namespace StreamImports {
     | ApiProblem;
 
   /** Save what the import reads. Changed settings stop a run and forget its position. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @summary("Update an import")
   @segment("import")
   @patch
   @autoRoute
@@ -189,6 +204,7 @@ namespace StreamImports {
   ): RateLimited<StreamImport> | ApiProblem;
 
   /** Start a run from the beginning with the saved configuration and answer at once; poll the import for its progress. Refused with `409` while one runs. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @summary("Start an import")
   @action("import/start")
   @post
   @autoRoute
@@ -200,6 +216,7 @@ namespace StreamImports {
   ): RateLimited<StreamImport> | ApiProblem;
 
   /** Stop reading until resumed; the position is kept. Pausing an import that does not run changes nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @summary("Pause an import")
   @action("import/pause")
   @post
   @autoRoute
@@ -211,6 +228,7 @@ namespace StreamImports {
   ): RateLimited<StreamImport> | ApiProblem;
 
   /** Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @summary("Resume an import")
   @action("import/resume")
   @post
   @autoRoute
@@ -222,6 +240,7 @@ namespace StreamImports {
   ): RateLimited<StreamImport> | ApiProblem;
 
   /** List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350). A run is removed 30 days after it finished. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @summary("List a stream's Sync runs")
   @segment("sync-runs")
   @get
   @list
@@ -233,6 +252,7 @@ namespace StreamImports {
   ): RateLimited<SyncRunPage> | ApiProblem;
 
   /** Preview the fields in a page of a stream of customers. */
+  @summary("Preview an import's fields")
   @action("import/previews")
   @post
   @autoRoute
@@ -292,6 +312,7 @@ model ProviderCatalogList is BoundedList<ProviderCatalogEntry>;
 @tag("Providers")
 namespace Providers {
   /** Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console. */
+  @summary("List Providers")
   @get
   @requiresScopes(#[ApiTokenScope.integrationsRead])
   op list(): RateLimited<ProviderCatalogList> | ApiProblem;
