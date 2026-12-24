@@ -270,8 +270,10 @@ port = { auto = true, base = 16353 }
 ready_cmd = "nc -z 127.0.0.1 $DNS_PORT"
 proxy = false
 
+# With SPHERICON_DEV_TELEMETRY set (in .mise.local.toml) it exports its traces and metrics to the containers
+# of `mise run dev:telemetry`. The export is this daemon's alone: in [env] the tests would export too.
 [daemons.backend]
-run = "SPHERICON_DNS_ADDR=127.0.0.1:$DNS_PORT SPHERICON_TRACKING_CNAME_TARGET=edge.sphericon.localhost exec air"
+run = "SPHERICON_DNS_ADDR=127.0.0.1:$DNS_PORT SPHERICON_TRACKING_CNAME_TARGET=edge.sphericon.localhost exec env ${SPHERICON_DEV_TELEMETRY:+OTEL_CONFIG_FILE=dev/telemetry/otel.yaml} air"
 port = { auto = true, base = 3300 }
 ready_cmd = "nc -z 127.0.0.1 $BACKEND_PORT"
 depends = ["mailpit", "dns"]
