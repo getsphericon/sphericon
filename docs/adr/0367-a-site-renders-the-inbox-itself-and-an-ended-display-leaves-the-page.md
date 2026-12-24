@@ -5,7 +5,7 @@ build: none
 
 # A site renders the Inbox itself, and an ended Display leaves the page
 
-> **Amended by [[0368-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
+> **Amended by [[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
 > the shape of the Inbox API, and the warning to an author whose site shows no Inbox.
 
 Amends [[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (a click in the Inbox ends

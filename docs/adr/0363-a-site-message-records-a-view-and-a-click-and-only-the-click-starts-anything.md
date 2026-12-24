@@ -5,7 +5,7 @@ build: none
 
 # A Site message records a view and a click, and only the click starts anything
 
-> **Amended by [[0368-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
+> **Amended by [[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
 > a click on an Inbox item also marks it read.
 
 Amends [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]] (two rows of the consumer

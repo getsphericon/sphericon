@@ -8,7 +8,7 @@ build: none
 > **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
 > a Display whose message has ended leaves the page at the next read.
 
-> **Amended by [[0368-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
+> **Amended by [[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
 > the SDK draws every Display; a site that renders by hand draws an Inbox item.
 
 Amends [[0092-an-on-site-form-shows-once-per-page-view-at-most-and-never-again-after-a-submit]] (the

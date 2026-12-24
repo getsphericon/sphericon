@@ -19,7 +19,7 @@ terms: [End event]
 > **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
 > following the link of an Inbox item ends the Display too.
 
-> **Amended by [[0368-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
+> **Amended by [[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
 > following the link of an Inbox item also marks it read.
 
 > Revised in getsphericon/sphericon#3036: the Display until and the replacement by a newer send are
