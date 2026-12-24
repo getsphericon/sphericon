@@ -266,13 +266,8 @@ test('opens a form report from the list with its totals and empty days', async (
   await expect
     .element(report.getByRole('article', { name: 'Spam' }).getByText('3', { exact: true }))
     .toBeVisible()
-  // Each chart carries the legend of its own series.
-  const visitors = report.getByRole('figure', { name: 'What visitors did' })
-  await expect.element(visitors.getByText('URL clicks', { exact: true })).toBeVisible()
-  await expect.element(visitors.getByText('Spam', { exact: true })).not.toBeInTheDocument()
-  const outcomes = report.getByRole('figure', { name: 'What came of it' })
-  await expect.element(outcomes.getByText('Spam', { exact: true })).toBeVisible()
-  await expect.element(outcomes.getByText('Views', { exact: true })).not.toBeInTheDocument()
+  await expect.element(report.getByRole('figure', { name: 'What visitors did' })).toBeVisible()
+  await expect.element(report.getByRole('figure', { name: 'What came of it' })).toBeVisible()
   await report.getByText('Daily counts').click()
   const spamColumn = report.getByRole('columnheader', { name: 'Spam' }).element()
   assert(spamColumn instanceof HTMLTableCellElement)

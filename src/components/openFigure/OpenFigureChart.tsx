@@ -68,6 +68,8 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
       <ChartFigure label={t(($) => $.analytics.nav.opensByHour)}>
         <ScrollArea viewportProps={{ tabIndex: 0 }} scrollFade="x">
           <MatrixChart
+            // Its own default names the grid in English.
+            aria-label={t(($) => $.analytics.nav.opensByHour)}
             data={data}
             xLabels={HOURS}
             yLabels={days}
