@@ -274,6 +274,9 @@ func TestRewriteLinksWithTheIdentityChangesNothingAndStaysInTheSubset(t *testing
 // A tag that is never closed is text: a `}}` inside its quoted string does not close it, so an href
 // opening with one writes no merge tag that may make it a web URL.
 func TestLinksTakeAQuotedClosingDelimiterForPartOfTheTag(t *testing.T) {
-	assert.Empty(t, telegramrender.Links(`<a href='{{ "}}'>x</a>`))
-	assert.Equal(t, []string{`{{ "}}" }}x`}, telegramrender.Links(`<a href='{{ "}}" }}x'>x</a>`))
+	unclosed, _ := telegramrender.Links(`<a href='{{ "}}'>x</a>`)
+	closed, _ := telegramrender.Links(`<a href='{{ "}}" }}x'>x</a>`)
+
+	assert.Empty(t, unclosed)
+	assert.Equal(t, []string{`{{ "}}" }}x`}, closed)
 }
