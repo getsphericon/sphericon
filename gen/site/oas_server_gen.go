@@ -1400,14 +1400,14 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 	SiteMembershipsUpdate(ctx context.Context, req *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams) (*SiteMembershipResource, error)
-	// SiteOAuthApprove implements SiteOAuth_approve operation.
+	// SiteOAuthConsent implements SiteOAuth_consent operation.
 	//
-	// Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection
-	// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
-	// lacks is refused (403 permission_required).
+	// Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
+	// connection tied to the User's Membership, so any member may consent; a scope whose Permission the
+	// User's Role lacks is refused (403 permission_required).
 	//
 	// POST /oauth/authorization
-	SiteOAuthApprove(ctx context.Context, req *SiteOAuthApprovalInput) (*SiteOAuthDecisionResult, error)
+	SiteOAuthConsent(ctx context.Context, req *SiteOAuthConsentInput) (*SiteOAuthDecisionResult, error)
 	// SiteOAuthDenialsCreate implements SiteOAuthDenials_create operation.
 	//
 	// Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the

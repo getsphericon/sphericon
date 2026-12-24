@@ -39635,7 +39635,7 @@ func decodeSiteMembershipsUpdateResponse(resp *http.Response) (res *SiteMembersh
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteOAuthApproveResponse(resp *http.Response) (res *SiteOAuthDecisionResult, _ error) {
+func decodeSiteOAuthConsentResponse(resp *http.Response) (res *SiteOAuthDecisionResult, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.

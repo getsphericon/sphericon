@@ -40,6 +40,7 @@ const (
 	ScopeAutomationsPublish    Scope = "automations:publish"
 	ScopeConfirmationsSend     Scope = "confirmations:send"
 	ScopeMcpSend               Scope = "mcp:send"
+	ScopeMcpPersistentApproval Scope = "mcp:persistent_approval"
 	ScopeContactsImport        Scope = "contacts:import"
 	ScopeSendingDomainsWrite   Scope = "sending_domains:write"
 	ScopeTrackingDomainsWrite  Scope = "tracking_domains:write"
@@ -87,6 +88,7 @@ var Scopes = []Scope{
 	ScopeAutomationsPublish,
 	ScopeConfirmationsSend,
 	ScopeMcpSend,
+	ScopeMcpPersistentApproval,
 	ScopeContactsImport,
 	ScopeSendingDomainsWrite,
 	ScopeTrackingDomainsWrite,

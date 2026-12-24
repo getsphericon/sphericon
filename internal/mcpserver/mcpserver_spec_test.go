@@ -141,7 +141,7 @@ func specSession(t *testing.T, api *stubAPI) *mcp.ClientSession {
 // projectedSession is a client of /mcp over tools, whose calls api answers.
 func projectedSession(t *testing.T, tools *mcpserver.Projection, api *stubAPI) *mcp.ClientSession {
 	t.Helper()
-	h, err := mcpserver.New(tools, api, fakeAuth{}, "")
+	h, err := mcpserver.New(tools, api, fakeAuth{}, "", mcpserver.Approvals{})
 	require.NoError(t, err)
 	transport := &mcp.StreamableClientTransport{
 		Endpoint:             "http://local/mcp",
@@ -293,7 +293,7 @@ func TestProjectRefusesInvalidSpecs(t *testing.T) {
 }
 
 func TestGatewayAnswersAuthFailuresAndOutages(t *testing.T) {
-	h, err := mcpserver.New(specTools(t), &stubAPI{reply: okJSON(`{}`)}, fakeAuth{}, "https://app.test/.well-known/oauth-protected-resource/mcp")
+	h, err := mcpserver.New(specTools(t), &stubAPI{reply: okJSON(`{}`)}, fakeAuth{}, "https://app.test/.well-known/oauth-protected-resource/mcp", mcpserver.Approvals{})
 	require.NoError(t, err)
 	do := func(auth string) *httptest.ResponseRecorder {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/mcp", strings.NewReader(`{}`))

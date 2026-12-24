@@ -1969,14 +1969,14 @@ func (UnimplementedHandler) SiteMembershipsUpdate(ctx context.Context, req *Site
 	return r, ht.ErrNotImplemented
 }
 
-// SiteOAuthApprove implements SiteOAuth_approve operation.
+// SiteOAuthConsent implements SiteOAuth_consent operation.
 //
-// Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection
-// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
-// lacks is refused (403 permission_required).
+// Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
+// connection tied to the User's Membership, so any member may consent; a scope whose Permission the
+// User's Role lacks is refused (403 permission_required).
 //
 // POST /oauth/authorization
-func (UnimplementedHandler) SiteOAuthApprove(ctx context.Context, req *SiteOAuthApprovalInput) (r *SiteOAuthDecisionResult, _ error) {
+func (UnimplementedHandler) SiteOAuthConsent(ctx context.Context, req *SiteOAuthConsentInput) (r *SiteOAuthDecisionResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

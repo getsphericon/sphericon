@@ -134,9 +134,12 @@ type Decision struct {
 	CodeChallenge string
 	Scope         string
 	Admission     admission.Request
-	Approve       bool
+	Consent       bool
 	AllowSend     bool
-	AllowSetup    bool
+	// AllowPersistentApproval gives the Agent connection a Persistent approval (ADR 0365); it counts
+	// only with AllowSend.
+	AllowPersistentApproval bool
+	AllowSetup              bool
 }
 
 // Authorization is an authorization request as the client sent it: the client, the redirect URI
@@ -169,7 +172,7 @@ func (s *Module) Describe(ctx context.Context, a Authorization) (*Request, error
 // to: back to the client with a one-time code, or with access_denied. The User is admitted to the
 // Workspace the decision names before anything else, as Access admits the Membership of any
 // operation of a Workspace: workspaces.ErrNotFound for a Workspace the User is no member of (or
-// none named), then the refusals of the admission. Any member may approve, but only the scopes
+// none named), then the refusals of the admission. Any member may consent, but only the scopes
 // their Role may grant (memberships.MayGrant).
 func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if d.Admission.WorkspaceID == 0 {
@@ -184,7 +187,7 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if !d.Approve {
+	if !d.Consent {
 		return s.RedirectWith(d.RedirectURI, url.Values{"error": {"access_denied"}}, d.State)
 	}
 	if !ValidPKCE(d.CodeChallenge) {
@@ -196,11 +199,14 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	}
 	if d.AllowSend {
 		granted = append(granted, send...)
+		if d.AllowPersistentApproval && len(send) > 0 {
+			granted = append(granted, persistentApproval)
+		}
 	}
 	if d.AllowSetup {
 		granted = append(granted, setup...)
 	}
-	// Any member may approve, but only the scopes their Role may grant (ADR 0061): the consent
+	// Any member may consent, but only the scopes their Role may grant (ADR 0061): the consent
 	// screen offers no other, and the first one beyond the Role refuses the whole decision.
 	if err := memberships.MayGrant(member.Role, granted); err != nil {
 		return "", err

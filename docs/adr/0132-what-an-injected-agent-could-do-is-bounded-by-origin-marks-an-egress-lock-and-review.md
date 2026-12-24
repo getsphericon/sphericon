@@ -5,6 +5,9 @@ build: [1548, 1617, 1645, 1646, 1647, 1648, 1649, 1650, 1651, 1652, 1653, 1654, 
 
 # What an injected agent could do is bounded by origin marks, an egress lock and review
 
+> **Amended by [[0365-a-person-approves-what-an-agent-sends]]:** with `mcp:send`, a send over MCP needs
+> a person's Approval; one given through a client makes no host known.
+
 > **Amended by [[0272-a-broadcasts-review-answers-all-that-schedule-would-say]]:**
 > a Broadcast's review also carries the count, the warnings and every refusal Schedule would give.
 

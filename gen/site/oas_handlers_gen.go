@@ -39363,21 +39363,21 @@ func (s *Server) handleSiteMembershipsUpdateRequest(args [2]string, argsEscaped 
 	}
 }
 
-// handleSiteOAuthApproveRequest handles SiteOAuth_approve operation.
+// handleSiteOAuthConsentRequest handles SiteOAuth_consent operation.
 //
-// Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection
-// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
-// lacks is refused (403 permission_required).
+// Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
+// connection tied to the User's Membership, so any member may consent; a scope whose Permission the
+// User's Role lacks is refused (403 permission_required).
 //
 // POST /oauth/authorization
-func (s *Server) handleSiteOAuthApproveRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleSiteOAuthConsentRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
 	r.Pattern = "/oauth/authorization"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteOAuth_approve"),
+		otelogen.OperationID("SiteOAuth_consent"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.HTTPRouteKey.String("/oauth/authorization"),
 	}
@@ -39385,7 +39385,7 @@ func (s *Server) handleSiteOAuthApproveRequest(args [0]string, argsEscaped bool,
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteOAuthApproveOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteOAuthConsentOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -39440,15 +39440,15 @@ func (s *Server) handleSiteOAuthApproveRequest(args [0]string, argsEscaped bool,
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteOAuthApproveOperation,
-			ID:   "SiteOAuth_approve",
+			Name: SiteOAuthConsentOperation,
+			ID:   "SiteOAuth_consent",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteOAuthApproveOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteOAuthConsentOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -39492,7 +39492,7 @@ func (s *Server) handleSiteOAuthApproveRequest(args [0]string, argsEscaped bool,
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteOAuthApproveRequest(r)
+	request, rawBody, close, err := s.decodeSiteOAuthConsentRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -39513,9 +39513,9 @@ func (s *Server) handleSiteOAuthApproveRequest(args [0]string, argsEscaped bool,
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteOAuthApproveOperation,
+			OperationName:    SiteOAuthConsentOperation,
 			OperationSummary: "",
-			OperationID:      "SiteOAuth_approve",
+			OperationID:      "SiteOAuth_consent",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -39524,7 +39524,7 @@ func (s *Server) handleSiteOAuthApproveRequest(args [0]string, argsEscaped bool,
 		}
 
 		type (
-			Request  = *SiteOAuthApprovalInput
+			Request  = *SiteOAuthConsentInput
 			Params   = struct{}
 			Response = *SiteOAuthDecisionResult
 		)
@@ -39537,12 +39537,12 @@ func (s *Server) handleSiteOAuthApproveRequest(args [0]string, argsEscaped bool,
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteOAuthApprove(ctx, request)
+				response, err = s.h.SiteOAuthConsent(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteOAuthApprove(ctx, request)
+		response, err = s.h.SiteOAuthConsent(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -39561,7 +39561,7 @@ func (s *Server) handleSiteOAuthApproveRequest(args [0]string, argsEscaped bool,
 		return
 	}
 
-	if err := encodeSiteOAuthApproveResponse(response, w, span); err != nil {
+	if err := encodeSiteOAuthConsentResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

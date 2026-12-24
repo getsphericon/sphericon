@@ -49,6 +49,7 @@ type operation struct {
 	// (ADR 0222); empty when the operation takes no body.
 	bodyType string
 	effect   effect
+	approval *approvalRule // how the call asks a person before it sends (ADR 0365); nil when it does not
 	// scopes and permissions are the access the contract declares for the operation (ADR 0061).
 	scopes      []apitokens.Scope
 	permissions []memberships.Permission
@@ -192,6 +193,7 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 	if method == http.MethodGet && !explicit {
 		op.effect = effectRead
 	}
+	op.approval = approvalOf(raw.OperationID, op.effect)
 	annotations, err := annotationsFor(op.effect, method)
 	if err != nil {
 		return nil, err

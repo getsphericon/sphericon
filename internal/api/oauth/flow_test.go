@@ -29,24 +29,24 @@ import (
 )
 
 // consent plays the signed-in owner of workspace acme answering the consent screen.
-func consent(t *testing.T, env *testhelper.TestEnv, in siteapi.SiteOAuthApprovalInput) *url.URL {
+func consent(t *testing.T, env *testhelper.TestEnv, in siteapi.SiteOAuthConsentInput) *url.URL {
 	t.Helper()
 	return consentAs(t, env, fixtures.OwnerJohnEmail, in)
 }
 
 // consentAs plays the signed-in User email answering the consent screen.
-func consentAs(t *testing.T, env *testhelper.TestEnv, email string, in siteapi.SiteOAuthApprovalInput) *url.URL {
+func consentAs(t *testing.T, env *testhelper.TestEnv, email string, in siteapi.SiteOAuthConsentInput) *url.URL {
 	t.Helper()
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
-	decision, err := env.SiteActor(t, email).SiteOAuthApprove(t.Context(), &in)
+	decision, err := env.SiteActor(t, email).SiteOAuthConsent(t.Context(), &in)
 	require.NoError(t, err)
 	u, err := url.Parse(decision.RedirectURL)
 	require.NoError(t, err)
 	return u
 }
 
-func approval(scope string, allowSend bool) siteapi.SiteOAuthApprovalInput {
-	return siteapi.SiteOAuthApprovalInput{
+func consentInput(scope string, allowSend bool) siteapi.SiteOAuthConsentInput {
+	return siteapi.SiteOAuthConsentInput{
 		ClientID:      fixtureClientID,
 		RedirectURI:   fixtureRedirectURI,
 		State:         siteapi.NewOptString("xyz"),
@@ -110,7 +110,7 @@ func TestConsentRequiresASession(t *testing.T) {
 func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {
 	env := testhelper.Setup(t)
 	issuer := appURL(t)
-	approved := approval("", false)
+	approved := consentInput("", false)
 	// test writes: the denial is the operation under test: the redirect with access_denied is asserted
 	denial, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDenialsCreate(t.Context(), &siteapi.SiteOAuthDenialInput{
 		ClientID: approved.ClientID, RedirectURI: approved.RedirectURI, State: approved.State, WorkspaceID: approved.WorkspaceID,
@@ -127,21 +127,21 @@ func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {
 
 func TestConsentToAWorkspaceTheUserDoesNotBelongToIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	in := approval("", false)
+	in := consentInput("", false)
 	in.WorkspaceID = testhelper.EID[siteapi.EntityID](999999)
 
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthApprove(t.Context(), &in)
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthConsent(t.Context(), &in)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 func TestConsentAnAdminMayApprove(t *testing.T) {
 	env := testhelper.Setup(t)
 	admin := fixtures.AdminAliceEmail
-	in := approval("contacts:write", false)
+	in := consentInput("contacts:write", false)
 
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
-	_, err := env.SiteActor(t, admin).SiteOAuthApprove(t.Context(), &in)
+	_, err := env.SiteActor(t, admin).SiteOAuthConsent(t.Context(), &in)
 
 	require.NoError(t, err)
 }
@@ -149,7 +149,7 @@ func TestConsentAnAdminMayApprove(t *testing.T) {
 func TestTokenEndpointIssuesAnAgentConnectionOfTheApprovingUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	issuer := appURL(t)
-	back := consent(t, env, approval("contacts:read segments:read", false))
+	back := consent(t, env, consentInput("contacts:read segments:read", false))
 	require.Equal(t, "xyz", back.Query().Get("state"))
 	assert.Equal(t, issuer, back.Query().Get("iss"), "the client checks that the issuer it asked answered (RFC 9207)")
 
@@ -187,12 +187,41 @@ func TestSendClassScopesNeedAnExplicitOptIn(t *testing.T) {
 			string(tokenscope.SendScopeMcpSend),
 		},
 	} {
-		back := consent(t, env, approval(scope, allowSend))
+		back := consent(t, env, consentInput(scope, allowSend))
 		rec := exchange(t, env, tokenForm(back.Query().Get("code")))
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		var tok map[string]any
 		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &tok))
 		assert.Equal(t, strings.Join(want, " "), tok["scope"], "allowSend=%v", allowSend)
+	}
+}
+
+// A Persistent approval (ADR 0365) is the User's to give on a box of its own, under the send box: a
+// client that asks for its scope is not given it, and it means nothing without sending.
+func TestAPersistentApprovalNeedsItsOwnBoxUnderTheSendBox(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	for name, tc := range map[string]struct {
+		scope      string
+		allowSend  bool
+		persistent bool
+		want       string
+	}{
+		"both boxes":              {scope: "contacts:read emails:send", allowSend: true, persistent: true, want: "contacts:read emails:send mcp:send mcp:persistent_approval"},
+		"without the send box":    {scope: "contacts:read emails:send", persistent: true, want: "contacts:read"},
+		"asked for by the client": {scope: "contacts:read emails:send mcp:persistent_approval", allowSend: true, want: "contacts:read emails:send mcp:send"},
+		"no send asked for":       {scope: "contacts:read", allowSend: true, persistent: true, want: "contacts:read"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			in := consentInput(tc.scope, tc.allowSend)
+			in.AllowPersistentApproval = siteapi.NewOptBool(tc.persistent)
+			back := consent(t, env, in)
+			rec := exchange(t, env, tokenForm(back.Query().Get("code")))
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			var tok map[string]any
+			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &tok))
+			assert.ElementsMatch(t, strings.Fields(tc.want), strings.Fields(tok["scope"].(string)))
+		})
 	}
 }
 
@@ -217,7 +246,7 @@ func TestSetupScopesNeedTheirOwnExplicitOptIn(t *testing.T) {
 		"the setup box brings no mcp:send": {scope: asked + " emails:send", allowSetup: true, want: asked},
 	} {
 		t.Run(name, func(t *testing.T) {
-			in := approval(tc.scope, tc.allowSend)
+			in := consentInput(tc.scope, tc.allowSend)
 			in.AllowSetup = siteapi.NewOptBool(tc.allowSetup)
 			back := consent(t, env, in)
 			rec := exchange(t, env, tokenForm(back.Query().Get("code")))
@@ -236,7 +265,7 @@ func TestApprovedSetupScopeLetsAConnectorAddASendingDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	for _, allowSetup := range []bool{false, true} {
-		in := approval("sending_domains:read sending_domains:write", false)
+		in := consentInput("sending_domains:read sending_domains:write", false)
 		in.AllowSetup = siteapi.NewOptBool(allowSetup)
 		back := consent(t, env, in)
 		rec := exchange(t, env, tokenForm(back.Query().Get("code")))
@@ -391,7 +420,7 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 			q := consentURL.Query()
 
 			// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
-			decision, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthApprove(ctx, &siteapi.SiteOAuthApprovalInput{
+			decision, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthConsent(ctx, &siteapi.SiteOAuthConsentInput{
 				ClientID:      q.Get("client_id"),
 				RedirectURI:   q.Get("redirect_uri"),
 				State:         siteapi.NewOptString(q.Get("state")),
@@ -472,7 +501,7 @@ func TestACodeOfADeactivatedMemberIsNotExchanged(t *testing.T) {
 	mary := siteapi.SiteMembershipsDeactivateParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: testhelper.EID[siteapi.EntityID](fixtures.AcmeMemberMembershipID),
 	}
-	code := consentAs(t, env, fixtures.MemberMaryEmail, approval("contacts:read", false)).Query().Get("code")
+	code := consentAs(t, env, fixtures.MemberMaryEmail, consentInput("contacts:read", false)).Query().Get("code")
 	require.NotEmpty(t, code)
 
 	// test writes: the Deactivation between the approval and the exchange is the operation under test
@@ -496,7 +525,7 @@ func TestALoopbackClientExchangesItsCodeOnThePortItAuthorizedWith(t *testing.T) 
 	const clientID, redirectURI = "native-client", "http://127.0.0.1:51234/callback"
 	rec := authorize(t, env, authorizeQuery(url.Values{"client_id": {clientID}, "redirect_uri": {redirectURI}}))
 	require.Equal(t, http.StatusFound, rec.Code, rec.Body.String())
-	decision := approval("contacts:read", false)
+	decision := consentInput("contacts:read", false)
 	decision.ClientID, decision.RedirectURI = clientID, redirectURI
 	form := tokenForm(consent(t, env, decision).Query().Get("code"))
 	form.Set("client_id", clientID)

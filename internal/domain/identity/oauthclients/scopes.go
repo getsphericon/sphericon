@@ -21,14 +21,22 @@ func scopeStrings[S ~string](scopes []S) []string {
 
 func grantableScopes() []string { return scopeStrings(tokenscope.GrantableScopes) }
 
-func sendScopes() []string { return scopeStrings(tokenscope.SendScopes) }
+// persistentApproval is the scope of the Persistent approval (ADR 0365). It is the User's to give on
+// the consent screen: a client neither asks for it nor learns of it.
+const persistentApproval = string(tokenscope.SendScopeMcpPersistentApproval)
+
+func sendScopes() []string {
+	return lo.Without(scopeStrings(tokenscope.SendScopes), persistentApproval)
+}
 
 func setupScopes() []string { return scopeStrings(tokenscope.SetupScopes) }
 
-// SupportedScopes lists every scope the authorization server can issue: the contract's
+// SupportedScopes lists every scope a client may ask the authorization server for: the contract's
 // PersonalScope, what a User may give a credential of their own (ADR 0061), a Personal token's as
-// much as an Agent connection's.
-func SupportedScopes() []string { return scopeStrings(tokenscope.PersonalScopes) }
+// much as an Agent connection's, but the Persistent approval.
+func SupportedScopes() []string {
+	return lo.Without(scopeStrings(tokenscope.PersonalScopes), persistentApproval)
+}
 
 // requestedScopes splits an OAuth scope parameter into the scopes granted by default,
 // the send-class scopes and the setup scopes, each of the last two awaiting its own

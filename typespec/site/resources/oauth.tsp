@@ -30,8 +30,8 @@ model SiteOAuthAuthorizationRequest {
   requiredPermissions: Record<Permission>;
 }
 
-/** The user's approval of an authorization request */
-model SiteOAuthApprovalInput {
+/** The user's consent to an authorization request */
+model SiteOAuthConsentInput {
   clientId: string;
   redirectUri: string;
 
@@ -49,6 +49,9 @@ model SiteOAuthApprovalInput {
 
   /** Opt in to the requested send-class scopes (default: not granted) */
   allowSend?: boolean;
+
+  /** Give the Agent connection a Persistent approval (default: not given): a message to one address goes without asking a person each time (ADR 0365). Counts only with `allowSend` */
+  allowPersistentApproval?: boolean;
 
   /** Opt in to the requested setup scopes (default: not granted); independent of `allowSend` */
   allowSetup?: boolean;
@@ -88,9 +91,9 @@ namespace SiteOAuth {
       }
     | SiteErrorResponse;
 
-  /** Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
+  /** Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
   @post
-  op approve(@body body: SiteOAuthApprovalInput):
+  op consent(@body body: SiteOAuthConsentInput):
     | {
         @statusCode statusCode: 200;
         @body body: SiteOAuthDecisionResult;

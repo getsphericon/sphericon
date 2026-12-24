@@ -1830,7 +1830,8 @@ func mcpSurface(i do.Injector) (http.Handler, error) {
 		return nil, err
 	}
 	return mcpserver.New(tools, do.MustInvoke[*externalAPI](i).Handler, do.MustInvoke[*apiauth.ExternalSecurityHandler](i),
-		oauth.ResourceMetadataURL(cfg.MCPOrigin()))
+		oauth.ResourceMetadataURL(cfg.MCPOrigin()),
+		mcpserver.Approvals{Sealer: do.MustInvoke[*secrets.Cipher](i), Hosts: do.MustInvoke[*knownhosts.Module](i), AppURL: cfg.AppURL, Now: do.MustInvoke[Clock](i)})
 }
 
 // staffSurface is the /staff surface (ADR 0026, ADR 0063); nil while the Staff sign-in is off,

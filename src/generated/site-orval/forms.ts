@@ -62,7 +62,7 @@ export const AccountOptionsLookup = zod.object({
 export type AccountOptionsLookup = zod.input<typeof AccountOptionsLookup>;
 export type AccountOptionsLookupOutput = zod.output<typeof AccountOptionsLookup>;
 
-export const ApiTokenScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write', 'contacts:erase', 'captured_messages:read', 'captured_messages:write', 'tokens:read', 'tokens:write', 'audit:read']).describe('Every API token scope: the one vocabulary of the external API');
+export const ApiTokenScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write', 'contacts:erase', 'captured_messages:read', 'captured_messages:write', 'tokens:read', 'tokens:write', 'audit:read']).describe('Every API token scope: the one vocabulary of the external API');
 
 export type ApiTokenScope = zod.input<typeof ApiTokenScope>;
 export type ApiTokenScopeOutput = zod.output<typeof ApiTokenScope>;
@@ -6647,7 +6647,7 @@ export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:confi
 export type Permission = zod.input<typeof Permission>;
 export type PermissionOutput = zod.output<typeof Permission>;
 
-export const PersonalScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /site names it,\nso it is declared here and not with the external vocabulary.');
+export const PersonalScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /site names it,\nso it is declared here and not with the external vocabulary.');
 
 export type PersonalScope = zod.input<typeof PersonalScope>;
 export type PersonalScopeOutput = zod.output<typeof PersonalScope>;
@@ -7165,7 +7165,7 @@ export const SendCap = zod.object({
 export type SendCap = zod.input<typeof SendCap>;
 export type SendCapOutput = zod.output<typeof SendCap>;
 
-export const SendScope = zod.enum(['emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send']).describe('Send-class scopes (ADR 0016, "Send is a second lock"). An OAuth client gets them\nonly when the user explicitly opts in. mcp:send is the MCP-specific key: send-class\ntools are not listed over /mcp without it, so any send-class grant brings it along.');
+export const SendScope = zod.enum(['emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval']).describe('Send-class scopes (ADR 0016, "Send is a second lock"). An OAuth client gets them\nonly when the user explicitly opts in. mcp:send is the MCP-specific key: send-class\ntools are not listed over /mcp without it, so any send-class grant brings it along.\nmcp:persistent_approval is the Persistent approval (ADR 0365): over /mcp, a message to one address\ngoes without asking a person each time. A client cannot ask for it: the user gives it on a box of\nits own, or puts it on an API token.');
 
 export type SendScope = zod.input<typeof SendScope>;
 export type SendScopeOutput = zod.output<typeof SendScope>;
@@ -7441,7 +7441,7 @@ export const SiteAgentConnectionResource = zod.object({
   "userId": EntityId.describe('The User the Agent connection belongs to'),
   "userName": zod.string().describe('That User\'s display name'),
   "userEmail": EmailAddress.describe('That User\'s email'),
-  "createdAt": Timestamp.describe('When the User approved the application')
+  "createdAt": Timestamp.describe('When the User consented to the application')
 }).describe('An Agent connection: the access a User gave an application (an MCP client) to the Workspace by\nconsenting to it (ADR 0061). It belongs to that User\'s Membership, can do no more than the\nUser\'s Role allows and ends with the Membership. Agent connections are not API tokens and are not\nlisted with them.');
 
 export type SiteAgentConnectionResource = zod.input<typeof SiteAgentConnectionResource>;
@@ -8169,6 +8169,7 @@ export const SiteBroadcastReview = zod.object({
   "revision": Revision.describe('The broadcast\'s revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve'),
   "authors": zod.array(Author).describe('Every author of a change to the broadcast since it was last scheduled or sent, earliest first'),
   "segmentAuthor": Author.exactOptional().describe('Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment'),
+  "segmentVersion": VersionNumber.exactOptional().describe('The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen'),
   "hosts": zod.array(ReviewHost).describe('Every host the broadcast\'s links and images reach, each once and by name, then the links whose host is decided per recipient'),
   "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted'),
   "refusals": zod.array(SiteReviewRefusal).describe('Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready'),
@@ -10030,20 +10031,6 @@ export const SiteNewPeopleReport = zod.object({
 export type SiteNewPeopleReport = zod.input<typeof SiteNewPeopleReport>;
 export type SiteNewPeopleReportOutput = zod.output<typeof SiteNewPeopleReport>;
 
-export const SiteOAuthApprovalInput = zod.object({
-  "clientId": zod.string(),
-  "redirectUri": zod.string(),
-  "state": zod.string().exactOptional().describe('Opaque client state, echoed back unchanged'),
-  "codeChallenge": zod.string().describe('PKCE S256 challenge from the authorization request'),
-  "scope": zod.string().exactOptional().describe('Space-delimited scopes from the authorization request'),
-  "workspaceId": EntityId.describe('Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)'),
-  "allowSend": zod.boolean().exactOptional().describe('Opt in to the requested send-class scopes (default: not granted)'),
-  "allowSetup": zod.boolean().exactOptional().describe('Opt in to the requested setup scopes (default: not granted); independent of `allowSend`')
-}).describe('The user\'s approval of an authorization request');
-
-export type SiteOAuthApprovalInput = zod.input<typeof SiteOAuthApprovalInput>;
-export type SiteOAuthApprovalInputOutput = zod.output<typeof SiteOAuthApprovalInput>;
-
 export const SiteOAuthAuthorizationRequest = zod.object({
   "clientName": zod.string().describe('Self-declared client name (untrusted: show as text)'),
   "clientHost": zod.string().exactOptional().describe('Host of the client\'s metadata document URL when its client_id is one; absent for a registered client'),
@@ -10057,6 +10044,21 @@ export const SiteOAuthAuthorizationRequest = zod.object({
 
 export type SiteOAuthAuthorizationRequest = zod.input<typeof SiteOAuthAuthorizationRequest>;
 export type SiteOAuthAuthorizationRequestOutput = zod.output<typeof SiteOAuthAuthorizationRequest>;
+
+export const SiteOAuthConsentInput = zod.object({
+  "clientId": zod.string(),
+  "redirectUri": zod.string(),
+  "state": zod.string().exactOptional().describe('Opaque client state, echoed back unchanged'),
+  "codeChallenge": zod.string().describe('PKCE S256 challenge from the authorization request'),
+  "scope": zod.string().exactOptional().describe('Space-delimited scopes from the authorization request'),
+  "workspaceId": EntityId.describe('Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)'),
+  "allowSend": zod.boolean().exactOptional().describe('Opt in to the requested send-class scopes (default: not granted)'),
+  "allowPersistentApproval": zod.boolean().exactOptional().describe('Give the Agent connection a Persistent approval (default: not given): a message to one address goes without asking a person each time (ADR 0365). Counts only with `allowSend`'),
+  "allowSetup": zod.boolean().exactOptional().describe('Opt in to the requested setup scopes (default: not granted); independent of `allowSend`')
+}).describe('The user\'s consent to an authorization request');
+
+export type SiteOAuthConsentInput = zod.input<typeof SiteOAuthConsentInput>;
+export type SiteOAuthConsentInputOutput = zod.output<typeof SiteOAuthConsentInput>;
 
 export const SiteOAuthDecisionResult = zod.object({
   "redirectUrl": zod.string()
@@ -13289,11 +13291,11 @@ export const SiteOAuthDescribeResponse = SiteOAuthAuthorizationRequest
 
 
 /**
- * Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required).
+ * Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required).
  */
-export const SiteOAuthApproveBody = SiteOAuthApprovalInput
+export const SiteOAuthConsentBody = SiteOAuthConsentInput
 
-export const SiteOAuthApproveResponse = SiteOAuthDecisionResult
+export const SiteOAuthConsentResponse = SiteOAuthDecisionResult
 
 
 /**

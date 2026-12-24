@@ -173,14 +173,13 @@ func TestMCPSendToolsAreListedOnlyWithMCPSend(t *testing.T) {
 func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	env := testhelper.Setup(t)
 	args := map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastPostlessDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastPostlessDraftID))}
-	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsSend))
 
 	res := call(t, s, "email_broadcasts_schedule", args)
 
 	require.True(t, res.IsError)
 	answer := res.Text
-	assert.Contains(t, answer, "HTTP 409 Conflict")
-	assert.Contains(t, answer, `"postal_address_required"`)
+	assert.Contains(t, answer, "postal_address_required")
 	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID).SendState
 	assert.Equal(t, sendstate.Draft, status)
 }
@@ -191,7 +190,7 @@ func TestMCPScheduleByALocalTimeRoundTrips(t *testing.T) {
 	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	id := testhelper.ID(fixtures.BroadcastDraftID)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsSend))
 
 	res := call(t, s, "email_broadcasts_schedule", map[string]any{"broadcastId": id, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)),
 		"schedule": map[string]any{"kind": "localTime", "date": "2026-11-21", "time": "10:00"}})
@@ -226,7 +225,7 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	assert.Contains(t, res.Text, "broadcasts:send")
 
 	// Both: the broadcast is scheduled.
-	s = env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
+	s = env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsSend))
 	res = call(t, s, "email_broadcasts_schedule", args)
 	require.False(t, res.IsError, res.Text)
 	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
@@ -280,7 +279,7 @@ func TestMCPPublishNeedsMCPSendAndDeactivateDoesNot(t *testing.T) {
 	assert.Contains(t, refusedRule.Text, "mcp:send")
 	assert.Contains(t, unchanged, `"activityState":"inactive"`, "the refused call changed nothing")
 
-	publisher := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend))
+	publisher := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend))
 	publishedAutomation := call(t, publisher, "automations_publish", publishAutomation)
 	publishedRule := call(t, publisher, "rules_publish", publishRule)
 	require.False(t, publishedAutomation.IsError, publishedAutomation.Text)
@@ -951,7 +950,7 @@ func TestMCPSendingDomainsAreManagedWithoutLeakingTheKey(t *testing.T) {
 // carries the open pixel and its links go through the click tracker.
 func TestMCPEmailsSendAcceptsTrack(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeEmailsSend))
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeEmailsSend, apitokens.ScopeTemplatesRead))
 
 	res := call(t, s, "emails_send", map[string]any{
 		"templateId":  testhelper.ID(fixtures.TemplateWithLinkID),

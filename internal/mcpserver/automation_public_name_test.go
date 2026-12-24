@@ -18,7 +18,7 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	ctx := t.Context()
 	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	agent := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend))
+	agent := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend))
 
 	// test writes: Publish a sending Automation from the console and MCP before and after naming it.
 	draft, err := console.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{

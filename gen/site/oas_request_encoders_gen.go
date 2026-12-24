@@ -828,8 +828,8 @@ func encodeSiteMembershipsUpdateRequest(
 	return nil
 }
 
-func encodeSiteOAuthApproveRequest(
-	req *SiteOAuthApprovalInput,
+func encodeSiteOAuthConsentRequest(
+	req *SiteOAuthConsentInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

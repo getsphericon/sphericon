@@ -19,7 +19,7 @@ var templateScopes = []apitokens.Scope{apitokens.ScopeTemplatesRead, apitokens.S
 // so that a Transactional send references it from then on.
 func sendTransactional(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeEmailsSend))
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeEmailsSend, apitokens.ScopeTemplatesRead))
 	res := call(t, s, "emails_send", map[string]any{"templateId": testhelper.ID(id), "destination": fixtures.ContactAliceEmail})
 	require.False(t, res.IsError, res.Text)
 }

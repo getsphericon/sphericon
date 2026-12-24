@@ -77,6 +77,15 @@ module Sphericon
           @backing_store.set("segmentAuthor", value)
         end
 
+        # The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen
+        def segment_version
+          @backing_store.get("segmentVersion")
+        end
+
+        def segment_version=(value)
+          @backing_store.set("segmentVersion", value)
+        end
+
         # Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
         def warnings
           @backing_store.get("warnings")
@@ -112,6 +121,7 @@ module Sphericon
             "refusals" => ->(n) { @backing_store.set("refusals", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ReviewRefusal.create_from_discriminator_value(pn) })) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "segmentAuthor" => ->(n) { @backing_store.set("segmentAuthor", n.get_object_value(->(pn) { Sphericon::Generated::Models::Author.create_from_discriminator_value(pn) })) },
+            "segmentVersion" => ->(n) { @backing_store.set("segmentVersion", n.get_number_value) },
             "warnings" => ->(n) { @backing_store.set("warnings", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ReviewWarning.create_from_discriminator_value(pn) })) }
           }
         end
@@ -128,6 +138,7 @@ module Sphericon
           writer.write_collection_of_object_values("refusals", @backing_store.get("refusals"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("segmentAuthor", @backing_store.get("segmentAuthor"))
+          writer.write_number_value("segmentVersion", @backing_store.get("segmentVersion"))
           writer.write_collection_of_object_values("warnings", @backing_store.get("warnings"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

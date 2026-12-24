@@ -33,6 +33,8 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
     revision: Optional[int] = None
     # Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment
     segment_author: Optional[Author] = None
+    # The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen
+    segment_version: Optional[int] = None
     # Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
     warnings: Optional[list[ReviewWarning]] = None
     
@@ -69,6 +71,7 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
             "refusals": lambda n : setattr(self, 'refusals', n.get_collection_of_object_values(ReviewRefusal)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "segmentAuthor": lambda n : setattr(self, 'segment_author', n.get_object_value(Author)),
+            "segmentVersion": lambda n : setattr(self, 'segment_version', n.get_int_value()),
             "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_object_values(ReviewWarning)),
         }
         return fields
@@ -87,6 +90,7 @@ class BroadcastReview(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("refusals", self.refusals)
         writer.write_int_value("revision", self.revision)
         writer.write_object_value("segmentAuthor", self.segment_author)
+        writer.write_int_value("segmentVersion", self.segment_version)
         writer.write_collection_of_object_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     

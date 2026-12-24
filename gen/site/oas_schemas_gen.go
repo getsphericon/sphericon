@@ -78,6 +78,7 @@ const (
 	APITokenScopeAutomationsPublish    APITokenScope = "automations:publish"
 	APITokenScopeConfirmationsSend     APITokenScope = "confirmations:send"
 	APITokenScopeMcpSend               APITokenScope = "mcp:send"
+	APITokenScopeMcpPersistentApproval APITokenScope = "mcp:persistent_approval"
 	APITokenScopeContactsImport        APITokenScope = "contacts:import"
 	APITokenScopeSendingDomainsWrite   APITokenScope = "sending_domains:write"
 	APITokenScopeTrackingDomainsWrite  APITokenScope = "tracking_domains:write"
@@ -126,6 +127,7 @@ func (APITokenScope) AllValues() []APITokenScope {
 		APITokenScopeAutomationsPublish,
 		APITokenScopeConfirmationsSend,
 		APITokenScopeMcpSend,
+		APITokenScopeMcpPersistentApproval,
 		APITokenScopeContactsImport,
 		APITokenScopeSendingDomainsWrite,
 		APITokenScopeTrackingDomainsWrite,
@@ -206,6 +208,8 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 	case APITokenScopeConfirmationsSend:
 		return []byte(s), nil
 	case APITokenScopeMcpSend:
+		return []byte(s), nil
+	case APITokenScopeMcpPersistentApproval:
 		return []byte(s), nil
 	case APITokenScopeContactsImport:
 		return []byte(s), nil
@@ -332,6 +336,9 @@ func (s *APITokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case APITokenScopeMcpSend:
 		*s = APITokenScopeMcpSend
+		return nil
+	case APITokenScopeMcpPersistentApproval:
+		*s = APITokenScopeMcpPersistentApproval
 		return nil
 	case APITokenScopeContactsImport:
 		*s = APITokenScopeContactsImport
@@ -59129,43 +59136,44 @@ func (s *Permission) UnmarshalText(data []byte) error {
 type PersonalScope string
 
 const (
-	PersonalScopeAttentionRead        PersonalScope = "attention:read"
-	PersonalScopeContactsRead         PersonalScope = "contacts:read"
-	PersonalScopeContactsWrite        PersonalScope = "contacts:write"
-	PersonalScopeContactsExport       PersonalScope = "contacts:export"
-	PersonalScopeSuppressionsWrite    PersonalScope = "suppressions:write"
-	PersonalScopeEventsRead           PersonalScope = "events:read"
-	PersonalScopeEventsWrite          PersonalScope = "events:write"
-	PersonalScopeSegmentsRead         PersonalScope = "segments:read"
-	PersonalScopeSegmentsWrite        PersonalScope = "segments:write"
-	PersonalScopeTopicsRead           PersonalScope = "topics:read"
-	PersonalScopeTopicsWrite          PersonalScope = "topics:write"
-	PersonalScopeBroadcastsRead       PersonalScope = "broadcasts:read"
-	PersonalScopeBroadcastsWrite      PersonalScope = "broadcasts:write"
-	PersonalScopeAutomationsRead      PersonalScope = "automations:read"
-	PersonalScopeAutomationsWrite     PersonalScope = "automations:write"
-	PersonalScopeEnrollmentsRead      PersonalScope = "enrollments:read"
-	PersonalScopeMessagesRead         PersonalScope = "messages:read"
-	PersonalScopeTemplatesRead        PersonalScope = "templates:read"
-	PersonalScopeTemplatesWrite       PersonalScope = "templates:write"
-	PersonalScopeWebhooksRead         PersonalScope = "webhooks:read"
-	PersonalScopeWebhooksRotate       PersonalScope = "webhooks:rotate"
-	PersonalScopeWebhooksTest         PersonalScope = "webhooks:test"
-	PersonalScopeCustomFieldsRead     PersonalScope = "custom_fields:read"
-	PersonalScopeCustomFieldsWrite    PersonalScope = "custom_fields:write"
-	PersonalScopeSendingDomainsRead   PersonalScope = "sending_domains:read"
-	PersonalScopeTrackingDomainsRead  PersonalScope = "tracking_domains:read"
-	PersonalScopeIntegrationsRead     PersonalScope = "integrations:read"
-	PersonalScopeEmailsSend           PersonalScope = "emails:send"
-	PersonalScopeBroadcastsSend       PersonalScope = "broadcasts:send"
-	PersonalScopeAutomationsPublish   PersonalScope = "automations:publish"
-	PersonalScopeConfirmationsSend    PersonalScope = "confirmations:send"
-	PersonalScopeMcpSend              PersonalScope = "mcp:send"
-	PersonalScopeContactsImport       PersonalScope = "contacts:import"
-	PersonalScopeSendingDomainsWrite  PersonalScope = "sending_domains:write"
-	PersonalScopeTrackingDomainsWrite PersonalScope = "tracking_domains:write"
-	PersonalScopeIntegrationsWrite    PersonalScope = "integrations:write"
-	PersonalScopeWebhooksWrite        PersonalScope = "webhooks:write"
+	PersonalScopeAttentionRead         PersonalScope = "attention:read"
+	PersonalScopeContactsRead          PersonalScope = "contacts:read"
+	PersonalScopeContactsWrite         PersonalScope = "contacts:write"
+	PersonalScopeContactsExport        PersonalScope = "contacts:export"
+	PersonalScopeSuppressionsWrite     PersonalScope = "suppressions:write"
+	PersonalScopeEventsRead            PersonalScope = "events:read"
+	PersonalScopeEventsWrite           PersonalScope = "events:write"
+	PersonalScopeSegmentsRead          PersonalScope = "segments:read"
+	PersonalScopeSegmentsWrite         PersonalScope = "segments:write"
+	PersonalScopeTopicsRead            PersonalScope = "topics:read"
+	PersonalScopeTopicsWrite           PersonalScope = "topics:write"
+	PersonalScopeBroadcastsRead        PersonalScope = "broadcasts:read"
+	PersonalScopeBroadcastsWrite       PersonalScope = "broadcasts:write"
+	PersonalScopeAutomationsRead       PersonalScope = "automations:read"
+	PersonalScopeAutomationsWrite      PersonalScope = "automations:write"
+	PersonalScopeEnrollmentsRead       PersonalScope = "enrollments:read"
+	PersonalScopeMessagesRead          PersonalScope = "messages:read"
+	PersonalScopeTemplatesRead         PersonalScope = "templates:read"
+	PersonalScopeTemplatesWrite        PersonalScope = "templates:write"
+	PersonalScopeWebhooksRead          PersonalScope = "webhooks:read"
+	PersonalScopeWebhooksRotate        PersonalScope = "webhooks:rotate"
+	PersonalScopeWebhooksTest          PersonalScope = "webhooks:test"
+	PersonalScopeCustomFieldsRead      PersonalScope = "custom_fields:read"
+	PersonalScopeCustomFieldsWrite     PersonalScope = "custom_fields:write"
+	PersonalScopeSendingDomainsRead    PersonalScope = "sending_domains:read"
+	PersonalScopeTrackingDomainsRead   PersonalScope = "tracking_domains:read"
+	PersonalScopeIntegrationsRead      PersonalScope = "integrations:read"
+	PersonalScopeEmailsSend            PersonalScope = "emails:send"
+	PersonalScopeBroadcastsSend        PersonalScope = "broadcasts:send"
+	PersonalScopeAutomationsPublish    PersonalScope = "automations:publish"
+	PersonalScopeConfirmationsSend     PersonalScope = "confirmations:send"
+	PersonalScopeMcpSend               PersonalScope = "mcp:send"
+	PersonalScopeMcpPersistentApproval PersonalScope = "mcp:persistent_approval"
+	PersonalScopeContactsImport        PersonalScope = "contacts:import"
+	PersonalScopeSendingDomainsWrite   PersonalScope = "sending_domains:write"
+	PersonalScopeTrackingDomainsWrite  PersonalScope = "tracking_domains:write"
+	PersonalScopeIntegrationsWrite     PersonalScope = "integrations:write"
+	PersonalScopeWebhooksWrite         PersonalScope = "webhooks:write"
 )
 
 // AllValues returns all PersonalScope values.
@@ -59203,6 +59211,7 @@ func (PersonalScope) AllValues() []PersonalScope {
 		PersonalScopeAutomationsPublish,
 		PersonalScopeConfirmationsSend,
 		PersonalScopeMcpSend,
+		PersonalScopeMcpPersistentApproval,
 		PersonalScopeContactsImport,
 		PersonalScopeSendingDomainsWrite,
 		PersonalScopeTrackingDomainsWrite,
@@ -59277,6 +59286,8 @@ func (s PersonalScope) MarshalText() ([]byte, error) {
 	case PersonalScopeConfirmationsSend:
 		return []byte(s), nil
 	case PersonalScopeMcpSend:
+		return []byte(s), nil
+	case PersonalScopeMcpPersistentApproval:
 		return []byte(s), nil
 	case PersonalScopeContactsImport:
 		return []byte(s), nil
@@ -59391,6 +59402,9 @@ func (s *PersonalScope) UnmarshalText(data []byte) error {
 		return nil
 	case PersonalScopeMcpSend:
 		*s = PersonalScopeMcpSend
+		return nil
+	case PersonalScopeMcpPersistentApproval:
+		*s = PersonalScopeMcpPersistentApproval
 		return nil
 	case PersonalScopeContactsImport:
 		*s = PersonalScopeContactsImport
@@ -66114,16 +66128,19 @@ func (s *SendCap) SetSentLast24h(val int32) {
 
 // Send-class scopes (ADR 0016, "Send is a second lock"). An OAuth client gets them only when the user
 // explicitly opts in. mcp:send is the MCP-specific key: send-class tools are not listed over /mcp
-// without it, so any send-class grant brings it along.
+// without it, so any send-class grant brings it along. mcp:persistent_approval is the Persistent
+// approval (ADR 0365): over /mcp, a message to one address goes without asking a person each time. A
+// client cannot ask for it: the user gives it on a box of its own, or puts it on an API token.
 // Ref: #/components/schemas/SendScope
 type SendScope string
 
 const (
-	SendScopeEmailsSend         SendScope = "emails:send"
-	SendScopeBroadcastsSend     SendScope = "broadcasts:send"
-	SendScopeAutomationsPublish SendScope = "automations:publish"
-	SendScopeConfirmationsSend  SendScope = "confirmations:send"
-	SendScopeMcpSend            SendScope = "mcp:send"
+	SendScopeEmailsSend            SendScope = "emails:send"
+	SendScopeBroadcastsSend        SendScope = "broadcasts:send"
+	SendScopeAutomationsPublish    SendScope = "automations:publish"
+	SendScopeConfirmationsSend     SendScope = "confirmations:send"
+	SendScopeMcpSend               SendScope = "mcp:send"
+	SendScopeMcpPersistentApproval SendScope = "mcp:persistent_approval"
 )
 
 // AllValues returns all SendScope values.
@@ -66134,6 +66151,7 @@ func (SendScope) AllValues() []SendScope {
 		SendScopeAutomationsPublish,
 		SendScopeConfirmationsSend,
 		SendScopeMcpSend,
+		SendScopeMcpPersistentApproval,
 	}
 }
 
@@ -66149,6 +66167,8 @@ func (s SendScope) MarshalText() ([]byte, error) {
 	case SendScopeConfirmationsSend:
 		return []byte(s), nil
 	case SendScopeMcpSend:
+		return []byte(s), nil
+	case SendScopeMcpPersistentApproval:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -66172,6 +66192,9 @@ func (s *SendScope) UnmarshalText(data []byte) error {
 		return nil
 	case SendScopeMcpSend:
 		*s = SendScopeMcpSend
+		return nil
+	case SendScopeMcpPersistentApproval:
+		*s = SendScopeMcpPersistentApproval
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -68867,7 +68890,7 @@ type SiteAgentConnectionResource struct {
 	UserName string `json:"userName"`
 	// That User's email.
 	UserEmail EmailAddress `json:"userEmail"`
-	// When the User approved the application.
+	// When the User consented to the application.
 	CreatedAt Timestamp `json:"createdAt"`
 }
 
@@ -73314,6 +73337,9 @@ type SiteBroadcastReview struct {
 	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent
 	// while no segment is chosen or when nobody wrote the segment.
 	SegmentAuthor OptAuthor `json:"segmentAuthor"`
+	// The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316):
+	// absent while no segment is chosen.
+	SegmentVersion OptVersionNumber `json:"segmentVersion"`
 	// Every host the broadcast's links and images reach, each once and by name, then the links whose host
 	// is decided per recipient.
 	Hosts []ReviewHost `json:"hosts"`
@@ -73342,6 +73368,11 @@ func (s *SiteBroadcastReview) GetAuthors() []Author {
 // GetSegmentAuthor returns the value of SegmentAuthor.
 func (s *SiteBroadcastReview) GetSegmentAuthor() OptAuthor {
 	return s.SegmentAuthor
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteBroadcastReview) GetSegmentVersion() OptVersionNumber {
+	return s.SegmentVersion
 }
 
 // GetHosts returns the value of Hosts.
@@ -73377,6 +73408,11 @@ func (s *SiteBroadcastReview) SetAuthors(val []Author) {
 // SetSegmentAuthor sets the value of SegmentAuthor.
 func (s *SiteBroadcastReview) SetSegmentAuthor(val OptAuthor) {
 	s.SegmentAuthor = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteBroadcastReview) SetSegmentVersion(val OptVersionNumber) {
+	s.SegmentVersion = val
 }
 
 // SetHosts sets the value of Hosts.
@@ -82677,105 +82713,6 @@ func (s *SiteNewPeopleReport) SetTimeseries(val []SiteNewPeoplePoint) {
 	s.Timeseries = val
 }
 
-// The user's approval of an authorization request.
-// Ref: #/components/schemas/SiteOAuthApprovalInput
-type SiteOAuthApprovalInput struct {
-	ClientID    string `json:"clientId"`
-	RedirectURI string `json:"redirectUri"`
-	// Opaque client state, echoed back unchanged.
-	State OptString `json:"state"`
-	// PKCE S256 challenge from the authorization request.
-	CodeChallenge string `json:"codeChallenge"`
-	// Space-delimited scopes from the authorization request.
-	Scope OptString `json:"scope"`
-	// Id of the Workspace the Agent connection will belong to (the signed-in User must be a member).
-	WorkspaceID EntityID `json:"workspaceId"`
-	// Opt in to the requested send-class scopes (default: not granted).
-	AllowSend OptBool `json:"allowSend"`
-	// Opt in to the requested setup scopes (default: not granted); independent of `allowSend`.
-	AllowSetup OptBool `json:"allowSetup"`
-}
-
-// GetClientID returns the value of ClientID.
-func (s *SiteOAuthApprovalInput) GetClientID() string {
-	return s.ClientID
-}
-
-// GetRedirectURI returns the value of RedirectURI.
-func (s *SiteOAuthApprovalInput) GetRedirectURI() string {
-	return s.RedirectURI
-}
-
-// GetState returns the value of State.
-func (s *SiteOAuthApprovalInput) GetState() OptString {
-	return s.State
-}
-
-// GetCodeChallenge returns the value of CodeChallenge.
-func (s *SiteOAuthApprovalInput) GetCodeChallenge() string {
-	return s.CodeChallenge
-}
-
-// GetScope returns the value of Scope.
-func (s *SiteOAuthApprovalInput) GetScope() OptString {
-	return s.Scope
-}
-
-// GetWorkspaceID returns the value of WorkspaceID.
-func (s *SiteOAuthApprovalInput) GetWorkspaceID() EntityID {
-	return s.WorkspaceID
-}
-
-// GetAllowSend returns the value of AllowSend.
-func (s *SiteOAuthApprovalInput) GetAllowSend() OptBool {
-	return s.AllowSend
-}
-
-// GetAllowSetup returns the value of AllowSetup.
-func (s *SiteOAuthApprovalInput) GetAllowSetup() OptBool {
-	return s.AllowSetup
-}
-
-// SetClientID sets the value of ClientID.
-func (s *SiteOAuthApprovalInput) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetRedirectURI sets the value of RedirectURI.
-func (s *SiteOAuthApprovalInput) SetRedirectURI(val string) {
-	s.RedirectURI = val
-}
-
-// SetState sets the value of State.
-func (s *SiteOAuthApprovalInput) SetState(val OptString) {
-	s.State = val
-}
-
-// SetCodeChallenge sets the value of CodeChallenge.
-func (s *SiteOAuthApprovalInput) SetCodeChallenge(val string) {
-	s.CodeChallenge = val
-}
-
-// SetScope sets the value of Scope.
-func (s *SiteOAuthApprovalInput) SetScope(val OptString) {
-	s.Scope = val
-}
-
-// SetWorkspaceID sets the value of WorkspaceID.
-func (s *SiteOAuthApprovalInput) SetWorkspaceID(val EntityID) {
-	s.WorkspaceID = val
-}
-
-// SetAllowSend sets the value of AllowSend.
-func (s *SiteOAuthApprovalInput) SetAllowSend(val OptBool) {
-	s.AllowSend = val
-}
-
-// SetAllowSetup sets the value of AllowSetup.
-func (s *SiteOAuthApprovalInput) SetAllowSetup(val OptBool) {
-	s.AllowSetup = val
-}
-
 // What an MCP client (dynamically registered) is asking permission for, as validated by the
 // authorization server. Rendered on the consent screen.
 // Ref: #/components/schemas/SiteOAuthAuthorizationRequest
@@ -82893,6 +82830,118 @@ func (s *SiteOAuthAuthorizationRequestRequiredPermissions) init() SiteOAuthAutho
 		*s = m
 	}
 	return m
+}
+
+// The user's consent to an authorization request.
+// Ref: #/components/schemas/SiteOAuthConsentInput
+type SiteOAuthConsentInput struct {
+	ClientID    string `json:"clientId"`
+	RedirectURI string `json:"redirectUri"`
+	// Opaque client state, echoed back unchanged.
+	State OptString `json:"state"`
+	// PKCE S256 challenge from the authorization request.
+	CodeChallenge string `json:"codeChallenge"`
+	// Space-delimited scopes from the authorization request.
+	Scope OptString `json:"scope"`
+	// Id of the Workspace the Agent connection will belong to (the signed-in User must be a member).
+	WorkspaceID EntityID `json:"workspaceId"`
+	// Opt in to the requested send-class scopes (default: not granted).
+	AllowSend OptBool `json:"allowSend"`
+	// Give the Agent connection a Persistent approval (default: not given): a message to one address goes
+	// without asking a person each time (ADR 0365). Counts only with `allowSend`.
+	AllowPersistentApproval OptBool `json:"allowPersistentApproval"`
+	// Opt in to the requested setup scopes (default: not granted); independent of `allowSend`.
+	AllowSetup OptBool `json:"allowSetup"`
+}
+
+// GetClientID returns the value of ClientID.
+func (s *SiteOAuthConsentInput) GetClientID() string {
+	return s.ClientID
+}
+
+// GetRedirectURI returns the value of RedirectURI.
+func (s *SiteOAuthConsentInput) GetRedirectURI() string {
+	return s.RedirectURI
+}
+
+// GetState returns the value of State.
+func (s *SiteOAuthConsentInput) GetState() OptString {
+	return s.State
+}
+
+// GetCodeChallenge returns the value of CodeChallenge.
+func (s *SiteOAuthConsentInput) GetCodeChallenge() string {
+	return s.CodeChallenge
+}
+
+// GetScope returns the value of Scope.
+func (s *SiteOAuthConsentInput) GetScope() OptString {
+	return s.Scope
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SiteOAuthConsentInput) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetAllowSend returns the value of AllowSend.
+func (s *SiteOAuthConsentInput) GetAllowSend() OptBool {
+	return s.AllowSend
+}
+
+// GetAllowPersistentApproval returns the value of AllowPersistentApproval.
+func (s *SiteOAuthConsentInput) GetAllowPersistentApproval() OptBool {
+	return s.AllowPersistentApproval
+}
+
+// GetAllowSetup returns the value of AllowSetup.
+func (s *SiteOAuthConsentInput) GetAllowSetup() OptBool {
+	return s.AllowSetup
+}
+
+// SetClientID sets the value of ClientID.
+func (s *SiteOAuthConsentInput) SetClientID(val string) {
+	s.ClientID = val
+}
+
+// SetRedirectURI sets the value of RedirectURI.
+func (s *SiteOAuthConsentInput) SetRedirectURI(val string) {
+	s.RedirectURI = val
+}
+
+// SetState sets the value of State.
+func (s *SiteOAuthConsentInput) SetState(val OptString) {
+	s.State = val
+}
+
+// SetCodeChallenge sets the value of CodeChallenge.
+func (s *SiteOAuthConsentInput) SetCodeChallenge(val string) {
+	s.CodeChallenge = val
+}
+
+// SetScope sets the value of Scope.
+func (s *SiteOAuthConsentInput) SetScope(val OptString) {
+	s.Scope = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SiteOAuthConsentInput) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetAllowSend sets the value of AllowSend.
+func (s *SiteOAuthConsentInput) SetAllowSend(val OptBool) {
+	s.AllowSend = val
+}
+
+// SetAllowPersistentApproval sets the value of AllowPersistentApproval.
+func (s *SiteOAuthConsentInput) SetAllowPersistentApproval(val OptBool) {
+	s.AllowPersistentApproval = val
+}
+
+// SetAllowSetup sets the value of AllowSetup.
+func (s *SiteOAuthConsentInput) SetAllowSetup(val OptBool) {
+	s.AllowSetup = val
 }
 
 // Where to send the user's browser next (back to the client, with a code or an error).

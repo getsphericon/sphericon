@@ -89,7 +89,7 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	require.NoError(t, err)
 	assert.Equal(t, apiWarnings, apiReview.StructuralWarnings)
 
-	publisher := env.ScopedBearer(t, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend)
+	publisher := env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend)
 	// test writes: exercise MCP Publish with a warning-only definition.
 	published := call(t, env.MCPClient(t, publisher), "automations_publish", map[string]any{
 		"automationId": testhelper.ID(id), "ifMatch": testhelper.ETag(int64(got["revision"].(float64))),

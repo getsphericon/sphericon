@@ -75,7 +75,10 @@ enum GrantableScope {
 
 /** Send-class scopes (ADR 0016, "Send is a second lock"). An OAuth client gets them
  * only when the user explicitly opts in. mcp:send is the MCP-specific key: send-class
- * tools are not listed over /mcp without it, so any send-class grant brings it along. */
+ * tools are not listed over /mcp without it, so any send-class grant brings it along.
+ * mcp:persistent_approval is the Persistent approval (ADR 0365): over /mcp, a message to one address
+ * goes without asking a person each time. A client cannot ask for it: the user gives it on a box of
+ * its own, or puts it on an API token. */
 @grantable
 enum SendScope {
   emailsSend: "emails:send",
@@ -83,6 +86,7 @@ enum SendScope {
   automationsPublish: "automations:publish",
   confirmationsSend: "confirmations:send",
   mcpSend: "mcp:send",
+  mcpPersistentApproval: "mcp:persistent_approval",
 }
 
 /** Setup scopes (ADR 0016): they change how the Workspace sends (the Sending domains it

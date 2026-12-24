@@ -31,7 +31,7 @@ model SiteAgentConnectionResource {
   /** That User's email */
   userEmail: EmailAddress;
 
-  /** When the User approved the application */
+  /** When the User consented to the application */
   createdAt: Timestamp;
 }
 

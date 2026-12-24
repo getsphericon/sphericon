@@ -4,6 +4,10 @@ status: accepted
 
 # MCP surface: a projection of the external `/api`, not a second implementation
 
+> **Amended by [[0365-a-person-approves-what-an-agent-sends]]:** a send over `/mcp` also needs a
+> person's Approval, each time or, for one address, in advance; `/mcp` leaves `Origin` unchecked and a
+> missing scope a tool error, on purpose.
+
 > **Amended by [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]]:**
 > an API token may lift an email opt-out that an API token recorded; the operation is not an MCP tool.
 

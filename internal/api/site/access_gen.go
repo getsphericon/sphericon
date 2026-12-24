@@ -200,7 +200,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteMembershipsReactivateOperation:                            {workspace: true, permissions: []memberships.Permission{memberships.PermMembersManage}},
 	siteapi.SiteMembershipsResetSecondFactorOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermSecondFactorManage}},
 	siteapi.SiteMembershipsUpdateOperation:                                {workspace: true, permissions: []memberships.Permission{memberships.PermMembersManage}},
-	siteapi.SiteOAuthApproveOperation:                                     {},
+	siteapi.SiteOAuthConsentOperation:                                     {},
 	siteapi.SiteOAuthDenialsCreateOperation:                               {},
 	siteapi.SiteOAuthDescribeOperation:                                    {},
 	siteapi.SiteOnsiteFormReportsGetOperation:                             {workspace: true},

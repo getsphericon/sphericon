@@ -30,8 +30,8 @@ import type {
 
 import type {
   SiteError,
-  SiteOAuthApprovalInput,
   SiteOAuthAuthorizationRequest,
+  SiteOAuthConsentInput,
   SiteOAuthDecisionResult,
   SiteOAuthDenialInput,
   SiteOAuthDescribeParams
@@ -256,7 +256,7 @@ export function useSiteOAuthDescribeSuspense<TData = Awaited<ReturnType<typeof s
 
 
 
-export const getSiteOAuthApproveUrl = () => {
+export const getSiteOAuthConsentUrl = () => {
 
 
 
@@ -265,16 +265,16 @@ export const getSiteOAuthApproveUrl = () => {
 }
 
 /**
- * Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required).
+ * Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required).
  */
-export const siteOAuthApprove = async (siteOAuthApprovalInput: SiteOAuthApprovalInput, options?: RequestInit): Promise<SiteOAuthDecisionResult> => {
+export const siteOAuthConsent = async (siteOAuthConsentInput: SiteOAuthConsentInput, options?: RequestInit): Promise<SiteOAuthDecisionResult> => {
 
-  const res = await fetch(getSiteOAuthApproveUrl(),
+  const res = await fetch(getSiteOAuthConsentUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(siteOAuthApprovalInput)
+    body: JSON.stringify(siteOAuthConsentInput)
   }
 )
 
@@ -299,13 +299,13 @@ export const siteOAuthApprove = async (siteOAuthApprovalInput: SiteOAuthApproval
 
 
 
-export const getSiteOAuthApproveMutationKey = () => ['siteOAuthApprove'] as const;
+export const getSiteOAuthConsentMutationKey = () => ['siteOAuthConsent'] as const;
 
-export const getSiteOAuthApproveMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthApprove>>, TError,SiteOAuthApproveMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteOAuthApprove>>, TError,SiteOAuthApproveMutationVariables, TContext> => {
+export const getSiteOAuthConsentMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthConsent>>, TError,SiteOAuthConsentMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteOAuthConsent>>, TError,SiteOAuthConsentMutationVariables, TContext> => {
 
-const mutationKey = getSiteOAuthApproveMutationKey();
+const mutationKey = getSiteOAuthConsentMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -315,10 +315,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteOAuthApprove>>, SiteOAuthApproveMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteOAuthConsent>>, SiteOAuthConsentMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  siteOAuthApprove(data,fetchOptions)
+          return  siteOAuthConsent(data,fetchOptions)
         }
 
 
@@ -328,21 +328,21 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteOAuthApproveMutationResult = NonNullable<Awaited<ReturnType<typeof siteOAuthApprove>>>
-    export type SiteOAuthApproveMutationBody = SiteOAuthApprovalInput
-    export type SiteOAuthApproveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOAuthApproveMutationVariables = {data: SiteOAuthApprovalInput}
+    export type SiteOAuthConsentMutationResult = NonNullable<Awaited<ReturnType<typeof siteOAuthConsent>>>
+    export type SiteOAuthConsentMutationBody = SiteOAuthConsentInput
+    export type SiteOAuthConsentMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteOAuthConsentMutationVariables = {data: SiteOAuthConsentInput}
 
-    /** Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
-export const useSiteOAuthApprove = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthApprove>>, TError,SiteOAuthApproveMutationVariables, TContext>, fetch?: RequestInit}
+    /** Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
+export const useSiteOAuthConsent = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthConsent>>, TError,SiteOAuthConsentMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteOAuthApprove>>,
+        Awaited<ReturnType<typeof siteOAuthConsent>>,
         TError,
-        SiteOAuthApproveMutationVariables,
+        SiteOAuthConsentMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteOAuthApproveMutationOptions(options), queryClient);
+      return useMutation(getSiteOAuthConsentMutationOptions(options), queryClient);
     }
     export const getSiteOAuthDenialsCreateUrl = () => {
 

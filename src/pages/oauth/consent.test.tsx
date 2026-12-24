@@ -7,12 +7,12 @@ import type {
   GrantableScope,
   Permission,
   SendScope,
-  SiteOAuthApprovalInput,
+  SiteOAuthConsentInput,
   SiteOAuthDenialInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteOAuthDescribeMockHandler } from '../../generated/site-orval/site-oauth/site-oauth.msw.ts'
 import {
-  getSiteOAuthApproveUrl,
+  getSiteOAuthConsentUrl,
   getSiteOAuthDenialsCreateUrl,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
@@ -62,8 +62,8 @@ function mockConsentApi(onDecide: (body: unknown) => void, setupScopes: SetupSco
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     describeHandler(['emails:send'], { setupScopes }),
-    http.post<PathParams, SiteOAuthApprovalInput>(
-      getSiteOAuthApproveUrl(),
+    http.post<PathParams, SiteOAuthConsentInput>(
+      getSiteOAuthConsentUrl(),
       async ({ request: req }) => {
         onDecide(await req.json())
         // Stay on the page: the test only inspects the decision that was sent.
@@ -89,7 +89,7 @@ test('shows the client and its permissions, with sending off by default', async 
     .toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('contacts:read', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByLabelText(/Also allow sending/)).not.toBeChecked()
+  await expect.element(screen.getByLabelText(/^Allow sending/)).not.toBeChecked()
 })
 
 test('names the host of a metadata-document client and warns about a localhost redirect', async () => {
@@ -130,7 +130,7 @@ test('shows no app host and no localhost warning for an ordinary registered clie
   expect(thisAppConnectsThroughLocalhostMessage).toEqual([])
 })
 
-test('approving without the send opt-in does not allow sending', async () => {
+test('consenting without the send opt-in does not allow sending', async () => {
   const decisions: unknown[] = []
   mockConsentApi((body) => {
     decisions.push(body)
@@ -151,6 +151,30 @@ test('approving without the send opt-in does not allow sending', async () => {
     ])
 })
 
+test('a persistent approval is offered under sending and ends with it', async () => {
+  const decisions: unknown[] = []
+  mockConsentApi((body) => {
+    decisions.push(body)
+  })
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+  const sending = screen.getByLabelText(/^Allow sending/)
+  const persistent = screen.getByLabelText('Send to single addresses without asking me')
+
+  await expect.element(persistent).toBeDisabled()
+  await sending.click()
+  await persistent.click()
+  await expect.element(persistent).toBeChecked()
+  await sending.click()
+  await expect.element(persistent).not.toBeChecked()
+  await sending.click()
+  await persistent.click()
+  await screen.getByRole('button', { name: 'Allow access' }).click()
+
+  await expect
+    .poll(() => decisions)
+    .toMatchObject([{ allowSend: true, allowPersistentApproval: true }])
+})
+
 test('ticking the send opt-in is carried to the decision', async () => {
   const decisions: unknown[] = []
   mockConsentApi((body) => {
@@ -158,10 +182,12 @@ test('ticking the send opt-in is carried to the decision', async () => {
   })
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
-  await screen.getByLabelText(/Also allow sending/).click()
+  await screen.getByLabelText(/^Allow sending/).click()
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
-  await expect.poll(() => decisions).toMatchObject([{ allowSend: true }])
+  await expect
+    .poll(() => decisions)
+    .toMatchObject([{ allowSend: true, allowPersistentApproval: false }])
 })
 
 test('denying creates a denial', async () => {
@@ -190,7 +216,7 @@ test('a refused grant explains the role, not a generic error', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([]),
-    http.post<PathParams, SiteOAuthApprovalInput>(getSiteOAuthApproveUrl(), () =>
+    http.post<PathParams, SiteOAuthConsentInput>(getSiteOAuthConsentUrl(), () =>
       siteRefusal(403, { fields: {}, form: 'the role lacks the permission' }),
     ),
   )
@@ -215,8 +241,8 @@ test('offers and sends only the scopes the role in the chosen workspace may gran
         'sending_domains:write': 'sending_domains:manage',
       },
     }),
-    http.post<PathParams, SiteOAuthApprovalInput>(
-      getSiteOAuthApproveUrl(),
+    http.post<PathParams, SiteOAuthConsentInput>(
+      getSiteOAuthConsentUrl(),
       recording(decisions, { redirectUrl: '#done' }),
     ),
   )
@@ -234,7 +260,7 @@ test('offers and sends only the scopes the role in the chosen workspace may gran
   await expect.poll(() => decisions).toMatchObject([{ scope: 'contacts:read' }])
 })
 
-test('a workspace where the role may grant none of the scopes cannot be approved', async () => {
+test('a workspace where the role may grant none of the scopes cannot be consented to', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([], {
@@ -305,8 +331,8 @@ test('the decision targets the workspace the user picked', async () => {
       workspacePayload({ id: '102', name: 'Beta', postalAddress: null }),
     ]),
     describeHandler([]),
-    http.post<PathParams, SiteOAuthApprovalInput>(
-      getSiteOAuthApproveUrl(),
+    http.post<PathParams, SiteOAuthConsentInput>(
+      getSiteOAuthConsentUrl(),
       recording(decisions, { redirectUrl: '#done' }),
     ),
   )
@@ -352,8 +378,8 @@ test.each(['Allow access', 'Deny'])(
     worker.use(
       getSiteWorkspacesListMockHandler([]),
       describeHandler([]),
-      http.post<PathParams, SiteOAuthApprovalInput>(
-        getSiteOAuthApproveUrl(),
+      http.post<PathParams, SiteOAuthConsentInput>(
+        getSiteOAuthConsentUrl(),
         recording(decisions, { redirectUrl: '#done' }),
       ),
       http.post<PathParams, SiteOAuthDenialInput>(
@@ -377,7 +403,7 @@ test('a refusal of the workspace shows under it, and one with no field is a toas
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([]),
-    http.post<PathParams, SiteOAuthApprovalInput>(getSiteOAuthApproveUrl(), () => answer),
+    http.post<PathParams, SiteOAuthConsentInput>(getSiteOAuthConsentUrl(), () => answer),
     http.post<PathParams, SiteOAuthDenialInput>(getSiteOAuthDenialsCreateUrl(), () => answer),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)

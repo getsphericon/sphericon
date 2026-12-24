@@ -1535,6 +1535,7 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	siteapiSiteBroadcastReview.Revision = revision(source.Revision)
 	siteapiSiteBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
 	siteapiSiteBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
+	siteapiSiteBroadcastReview.SegmentVersion = optVersionNumber(source.SegmentVersion)
 	siteapiSiteBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
 	for i := 0; i < len(source.Hosts); i++ {
 		siteapiSiteBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
@@ -5537,6 +5538,8 @@ func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope)
 		siteapiPersonalScope = site.PersonalScopeIntegrationsRead
 	case tokenscope.PersonalScopeIntegrationsWrite:
 		siteapiPersonalScope = site.PersonalScopeIntegrationsWrite
+	case tokenscope.PersonalScopeMcpPersistentApproval:
+		siteapiPersonalScope = site.PersonalScopeMcpPersistentApproval
 	case tokenscope.PersonalScopeMcpSend:
 		siteapiPersonalScope = site.PersonalScopeMcpSend
 	case tokenscope.PersonalScopeMessagesRead:

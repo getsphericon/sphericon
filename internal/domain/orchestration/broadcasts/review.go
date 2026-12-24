@@ -26,9 +26,12 @@ type Review struct {
 	Revision      int64
 	Authors       []ent.AuthorRecord
 	SegmentAuthor *ent.AuthorRecord
-	Hosts         []knownhosts.Reviewed
-	Recipients    *int
-	Refusals      []Refusal
+	// SegmentVersion is the version of the Segment Recipients counts, the one Schedule would pin (ADR
+	// 0316); nil while there is no audience to count.
+	SegmentVersion *int64
+	Hosts          []knownhosts.Reviewed
+	Recipients     *int
+	Refusals       []Refusal
 	// Warnings are what the Broadcast would go out with that deserves a look and blocks nothing.
 	Warnings []Warning
 }
@@ -46,11 +49,11 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 	if err != nil {
 		return Review{}, err
 	}
-	refusals, recipients, err := m.refusalsAndCount(ctx, s, b)
+	refusals, audience, err := m.refusalsAndCount(ctx, s, b)
 	if err != nil {
 		return Review{}, err
 	}
-	warnings, err := m.warningsOf(ctx, s, b, recipients)
+	warnings, err := m.warningsOf(ctx, s, b, audience.recipients)
 	if err != nil {
 		return Review{}, err
 	}
@@ -70,13 +73,20 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 	if err != nil {
 		return Review{}, err
 	}
-	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, Hosts: hosts, Recipients: recipients, Refusals: refusals, Warnings: warnings}, nil
+	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, Refusals: refusals, Warnings: warnings}, nil
+}
+
+// countedAudience is the Recipients a review counts and the version of the Segment it counted them on;
+// each nil while there is none.
+type countedAudience struct {
+	segmentVersion *int64
+	recipients     *int
 }
 
 // refusalsAndCount gathers what Schedule would stop at: the rules it and Send ask, each deciding its
 // own refusal (keptAudience, armingRules), and the Recipients Schedule would answer. A rule that
 // fails for any reason but a refusal is the review's error.
-func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]Refusal, *int, error) {
+func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]Refusal, countedAudience, error) {
 	var refusals []Refusal
 	refuse := func(err error) error {
 		if err == nil {
@@ -89,7 +99,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 		return nil
 	}
 	if err := refuse(canTransition(ctx, b, change{trigger: triggerSchedule})); err != nil {
-		return nil, nil, err
+		return nil, countedAudience{}, err
 	}
 	// A draft and a scheduled Broadcast are counted on their Segment's latest version, the one Schedule
 	// would pin (a scheduled one adopts it, ADR 0316); a Broadcast past them holds the version it pinned.
@@ -98,7 +108,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	if b.SegmentVersion == nil || b.SendState == sendstate.Scheduled {
 		seg, err := keptAudience(ctx, m.segments, s, b)
 		if err := refuse(err); err != nil {
-			return nil, nil, err
+			return nil, countedAudience{}, err
 		}
 		if seg != nil {
 			counted.SegmentVersion = &seg.Version
@@ -108,7 +118,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 		n, err := m.AudienceSize(ctx, s, &counted)
 		err = uncountable(err)
 		if err := refuse(err); err != nil {
-			return nil, nil, err
+			return nil, countedAudience{}, err
 		}
 		if err == nil {
 			recipients = &n
@@ -116,10 +126,10 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	}
 	for _, check := range m.armingRules(ctx, s, b) {
 		if err := refuse(check()); err != nil {
-			return nil, nil, err
+			return nil, countedAudience{}, err
 		}
 	}
-	return refusals, recipients, nil
+	return refusals, countedAudience{segmentVersion: counted.SegmentVersion, recipients: recipients}, nil
 }
 
 // lastSegmentAuthor is the author of the Segment id with the latest write: nil without a Segment

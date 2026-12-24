@@ -20,6 +20,7 @@ const (
 	Adapter                                       = "adapter"
 	Address                                       = "address"
 	AgentConnectionID                             = "agentConnectionId"
+	AllowPersistentApproval                       = "allowPersistentApproval"
 	AllowSend                                     = "allowSend"
 	AllowSetup                                    = "allowSetup"
 	Amount                                        = "amount"

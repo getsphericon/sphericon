@@ -43,6 +43,25 @@ test('shows the MCP endpoint of the instance', async () => {
   await expectAccessible()
 })
 
+test('names an agent connection that sends to single addresses without asking', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteAgentConnectionsListMockHandler([
+      { ...agentConnection, scopes: [...agentConnection.scopes, 'mcp:persistent_approval'] },
+      { ...agentConnection, id: testId(8), name: 'Cursor' },
+    ]),
+  )
+
+  const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)
+
+  const row = screen.getByRole('row', { name: /Claude/ })
+  await expect.element(row.getByText('Sends to single addresses without asking')).toBeVisible()
+  const other = screen.getByRole('row', { name: /Cursor/ })
+  await expect
+    .element(other.getByText('Sends to single addresses without asking'))
+    .not.toBeInTheDocument()
+})
+
 test('revoking an agent connection asks first, then removes it', async () => {
   const revoked: string[] = []
   worker.use(
