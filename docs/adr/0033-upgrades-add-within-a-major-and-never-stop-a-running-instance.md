@@ -7,6 +7,9 @@ status: accepted
 > Amended by [[0200-until-1-0-a-migration-keeps-no-data-of-earlier-releases]]: until 1.0 a
 > migration drops, renames, retypes or tightens directly, with no check for stranded data and no
 > backfill job; the Squawk rules and the breaking commit stay.
+>
+> Amended by [[0368-a-removal-takes-two-releases]]: a column or a table is dropped by the release after the
+> one that stops using it, so that the last release of a Major does run on the next Major's schema.
 
 A self-hosted Instance is upgraded by whoever runs it, often several releases late, while customer
 sites keep sending events to it. So an Upgrade has to work from any release, and neither it nor a

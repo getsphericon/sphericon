@@ -562,6 +562,11 @@ jobs:
         if: matrix.shard == 1
         run: mise run check:schema
 
+      # ADR 0368: a release can be undone by starting the one before it.
+      - name: Check that the last release runs on the schema
+        if: matrix.shard == 1
+        run: mise run check:schema:last-release
+
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
 

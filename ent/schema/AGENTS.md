@@ -55,10 +55,9 @@
   modifies or deletes a goose `.sql` or Go migration already on `main`, naming each file; only a PR
   whose body has a line `History-Collapse: <reason>` may rewrite history.
 - **Migration rules (ADR 0033, amended until 1.0 by ADR 0200).** Until 1.0 a migration keeps no
-  data of earlier releases: it drops, renames, retypes or tightens directly, in the release that
-  stops using the old shape, with no `DO` block that checks for stranded data, no backfill river
-  job and no guard over rows an earlier release wrote; a review asks for none of them, nor for a
-  backfill of those rows in the migration. A migration may still change rows, and one that does is
+  data of earlier releases: it has no `DO` block that checks for stranded data, no backfill river job
+  and no guard over rows an earlier release wrote; a review asks for none of them, nor for a backfill
+  of those rows in the migration. A migration may still change rows, and one that does is
   tested over rows (ADR 0047). From 1.0 ADR 0033 applies in full again: between two Majors a migration
   only adds, a removal waits for a Major, a destructive migration first checks that its stranded
   data has moved, and heavy data work is a river job after the Upgrade. A long DDL is built
@@ -73,6 +72,22 @@
   release-please renders only the text of that footer into CHANGELOG.md, never a footer of its own,
   and `sphericon upgrade-notes` reads the `Upgrade:` lines from its BREAKING CHANGES section; the
   repository squashes with the PR title and the commit messages).
+- **A removal takes two releases (ADR 0368)**, so that the last release still runs on this branch's
+  schema. `mise run check:schema:last-release` (CI's `test` job) compares the ent schema of the last
+  release's tag with the migrated database and names what that release would miss.
+  - **A column.** First release: the field becomes `Optional().Deprecated("<why>")` with no `Default` or
+    `UpdateDefault`, and its uses go (staticcheck's `SA1019` names those left, which would read an empty
+    value). `mise run db:generate` then only drops the `NOT NULL`. Next release: delete the field and
+    generate the drop. A deprecated bool needs a `nullable-boolean` exclusion in `schemalens.yml` until then.
+  - **An edge.** First release: replace the edge and its field by the plain deprecated field of the same
+    column. The foreign key goes, the column stays.
+  - **A table.** First release: delete the entity. The diff reads only the tables the ent schema names, so
+    the table stays. Next release: write the `DROP TABLE` by hand.
+  - **A rename** is a new column or table, which starts empty, and the removal of the old one.
+  - **A new NOT NULL column** has a default in the database (`entsql.Default`), or starts `Optional()` and
+    is tightened in the next release.
+  - **A changed type or a new constraint** goes in directly only when the last release's reads and writes
+    fit it; no check sees this, so say in the pull request why they do.
 - The schema is plain tables: no database functions, triggers or views (`CODING_STANDARDS.md`).
 - **A column of an entity in the contact export is a field of its export DTO or is named in the left-out
   list** of `TestExternalContactsExportMembersCoverEveryStoredColumn`

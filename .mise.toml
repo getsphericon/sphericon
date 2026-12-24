@@ -100,7 +100,7 @@ version_expr = 'map(fromJSON(body), #.sha)'
 # PATH. The patterns are per platform because mise resolves a templated pattern for the host, which
 # would write the wrong URLs into mise.lock.
 [tools."github:mokevnin/schemalens"]
-version = "0.1.7"
+version = "0.1.8"
 
 [tools."github:mokevnin/schemalens".platforms]
 macos-arm64 = { asset_pattern = "schemalens_*_darwin_arm64.tar.gz", additional_asset_patterns = [
