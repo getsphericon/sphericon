@@ -37,6 +37,7 @@ func TestAMemberWhoMayNoLongerInviteHandsOutNothing(t *testing.T) {
 		Emails: []string{"new@initech.test"}, Role: memberrole.InvitedAdmin, InvitedBy: fixtures.InitechMemberMaxID,
 	})
 	_, resent := invites.Resend(t.Context(), s, actor, invitations.ResendInput{ID: issued.Issued[0].Invitation.ID, InvitedBy: fixtures.InitechMemberMaxID})
+	// test writes: the refused Join link is the operation under test
 	_, linked := links.Create(t.Context(), s, actor, joinlinks.CreateInput{CreatorID: fixtures.InitechMemberMaxID})
 
 	require.ErrorIs(t, invited, refused)
