@@ -55,7 +55,13 @@ export function useSiteMessages(): SiteMessages | null {
   return use(Context)
 }
 
-export function SiteMessagesProvider({ device, children }: { device: Device; children: ReactNode }) {
+export function SiteMessagesProvider({
+  device,
+  children,
+}: {
+  device: Device
+  children: ReactNode
+}) {
   const location = useLocation()
   const navigate = useNavigate()
   const [signedIn, setSigned] = useState(() => isSignedIn(device))
@@ -77,9 +83,13 @@ export function SiteMessagesProvider({ device, children }: { device: Device; chi
       const live = messages.filter(
         (message) => message.format && message.display === 'live' && pageRulesMatch(message, path),
       )
+      // A Display waiting for the 30 seconds is chosen again on each navigation, by the new page's rules.
+      window.clearTimeout(timer.current)
       // What is on screen stays: a navigation never takes it away.
       if (!barRef.current) {
-        const next = live.filter((message) => message.format === 'bar').sort(byPriorityThenNewest)[0]
+        const next = live
+          .filter((message) => message.format === 'bar')
+          .sort(byPriorityThenNewest)[0]
         setBar(next ?? null)
       }
       if (overlayRef.current) {
@@ -94,12 +104,13 @@ export function SiteMessagesProvider({ device, children }: { device: Device; chi
         return
       }
       const wait = lastOverlayClosedAt.current + OVERLAY_GAP_MS - Date.now()
-      window.clearTimeout(timer.current)
       if (wait > 0) {
         timer.current = window.setTimeout(() => place(messages, path), wait)
         return
       }
       writes.shown(device, next.id, VISIT)
+      // Set now, not at the next render: StrictMode runs the effect twice before it.
+      overlayRef.current = next
       setOverlay(next)
     },
     [device],
