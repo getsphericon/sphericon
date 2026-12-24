@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.20.0](https://github.com/getsphericon/sphericon/compare/v0.19.0...v0.20.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** GET /api/automations/{automationId}/report takes from and to, the first and last day of the report, in place of period, and its answer has no period; without them it is the last 30 days. Upgrade: none
+* **auth:** POST /api/segments/preview and an Automation's path-preview need contacts:read, a Webhook endpoint that selects audit.entry needs audit:read, and a token that expires mints only tokens that expire no later. Upgrade: give the API tokens that call these operations the added scope.
+* **mcp:** over /mcp a send asks the person at the client each time; the new scope mcp:persistent_approval covers messages to one address. Upgrade: put mcp:persistent_approval on an API token that sends single emails over /mcp with no person at hand, and the read scope of what it sends.
+
+### Features
+
+* **api:** a Contact's messages are listed, with why one was not sent ([#3801](https://github.com/getsphericon/sphericon/issues/3801)) ([b9f6e33](https://github.com/getsphericon/sphericon/commit/b9f6e336663612d20b1792b77908d529ea82c4d3))
+* **api:** read the results of the whole Workspace in one overview ([#3812](https://github.com/getsphericon/sphericon/issues/3812)) ([aef37d5](https://github.com/getsphericon/sphericon/commit/aef37d55b6c1d8cc85c6aa5e02bce49cd882c793))
+* **mcp:** a person approves what an agent sends ([#3798](https://github.com/getsphericon/sphericon/issues/3798)) ([586fd49](https://github.com/getsphericon/sphericon/commit/586fd49b35c11db1a6359263b4a72810da3b6af7))
+* **mcp:** every tool has a title ([#3800](https://github.com/getsphericon/sphericon/issues/3800)) ([5824206](https://github.com/getsphericon/sphericon/commit/582420610d8eb8326f5fa1dd647342a31a773677))
+
+
+### Bug Fixes
+
+* **auth:** ask for the scope, the proof and the limit an operation needs ([#3789](https://github.com/getsphericon/sphericon/issues/3789)) ([0f48a5a](https://github.com/getsphericon/sphericon/commit/0f48a5a5b5d271c7a75da70562f988dfb9ab38ee))
+* **ci:** check everything since the last successful run on a push to main ([#3815](https://github.com/getsphericon/sphericon/issues/3815)) ([a552977](https://github.com/getsphericon/sphericon/commit/a552977750197073ab3f5f4d38867ff5ed307b1d))
+* **console:** keep the focus when an import's value or an Automation's event is removed ([#3794](https://github.com/getsphericon/sphericon/issues/3794)) ([d275b34](https://github.com/getsphericon/sphericon/commit/d275b349452680dfcb4444ecc0d4250865d16ead)), refs [#3748](https://github.com/getsphericon/sphericon/issues/3748)
+* **upgrade:** read an Upgrade note that follows the text of its entry ([#3802](https://github.com/getsphericon/sphericon/issues/3802)) ([a7b3e9c](https://github.com/getsphericon/sphericon/commit/a7b3e9cd136e5d465af9f050970c88514f611472))
+* **upgrade:** refuse an Upgrade note the changelog would lose, and skip `Upgrade: none` ([#3809](https://github.com/getsphericon/sphericon/issues/3809)) ([c55da16](https://github.com/getsphericon/sphericon/commit/c55da16d0d3f8a0fd60b69c244baabc3320b356e)), refs [#3807](https://github.com/getsphericon/sphericon/issues/3807)
+
 ## [0.19.0](https://github.com/getsphericon/sphericon/compare/v0.18.0...v0.19.0) (2026-12-24)
 
 
