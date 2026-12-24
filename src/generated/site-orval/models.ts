@@ -3849,7 +3849,7 @@ export const HttpStepInputType = {
 } as const;
 
 /**
- * A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id.
+ * A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id; a URL with another scheme, host or port asks for the header values and the signing secret again.
  */
 export interface HttpStepInput {
   /** The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its secrets. */
@@ -8688,7 +8688,7 @@ export interface HttpActionInput {
   type: HttpActionInputType;
   /** Action id. Assigned on save; send it back on edit so the Action keeps its secrets. */
   id?: string;
-  /** URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. */
+  /** URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again. */
   url?: string;
   /**
      * Up to 5 request headers
@@ -8697,7 +8697,7 @@ export interface HttpActionInput {
   headers?: AutomationHttpHeaderInput[];
   /** Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
   body?: string;
-  /** Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret. */
+  /** Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL's scheme, host or port changes. */
   secret?: SigningSecret;
   /** Remove the signing secret on save */
   clearSecret?: boolean;
@@ -17879,7 +17879,8 @@ export interface SiteRuleActionEdit {
  * kind, each as its input holds it. A write reads the fields of its `type` and ignores the others,
  * so an Action switched to another kind may carry what it held as the kind it was. The URL, the
  * header values and the signing secret are secrets: never read back, they read blank, and a blank
- * one written keeps the stored one of the Action with the same `id`. Besides its kind, they are a
+ * one written keeps the stored one of the Action with the same `id`; a URL with another scheme, host or
+ * port asks for the header values and the signing secret again. Besides its kind, they are a
  * new Action's defaults.
  */
 export interface SiteRuleActionFields {

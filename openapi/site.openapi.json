@@ -38933,7 +38933,7 @@
           },
           "url": {
             "type": "string",
-            "description": "URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https."
+            "description": "URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again."
           },
           "headers": {
             "type": "array",
@@ -38949,7 +38949,7 @@
           },
           "secret": {
             "$ref": "#/components/schemas/SigningSecret",
-            "description": "Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret."
+            "description": "Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL's scheme, host or port changes."
           },
           "clearSecret": {
             "type": "boolean",
@@ -39077,7 +39077,7 @@
             "description": "Remove the signing secret on save"
           }
         },
-        "description": "A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id.",
+        "description": "A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id; a URL with another scheme, host or port asks for the header values and the signing secret again.",
         "additionalProperties": false
       },
       "ImageType": {
@@ -54854,7 +54854,7 @@
             "default": false
           }
         },
-        "description": "One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`. Besides its kind, they are a\nnew Action's defaults."
+        "description": "One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`; a URL with another scheme, host or\nport asks for the header values and the signing secret again. Besides its kind, they are a\nnew Action's defaults."
       },
       "SiteRuleActionInput": {
         "type": "object",

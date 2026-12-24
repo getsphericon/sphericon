@@ -70,7 +70,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("id", value); }
         }
 #endif
-        /// <summary>Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.</summary>
+        /// <summary>Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL&apos;s scheme, host or port changes.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Secret
@@ -92,7 +92,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.HttpActionInput_type?>("type"); }
             set { BackingStore?.Set("type", value); }
         }
-        /// <summary>URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.</summary>
+        /// <summary>URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Url

@@ -33475,7 +33475,8 @@ func (s *HTTPStep) SetHasSecret(val bool) {
 }
 
 // A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps
-// the stored value of the Step with the same id.
+// the stored value of the Step with the same id; a URL with another scheme, host or port asks for the
+// header values and the signing secret again.
 // Ref: #/components/schemas/HttpStepInput
 type HTTPStepInput struct {
 	// The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its

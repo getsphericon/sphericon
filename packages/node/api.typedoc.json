@@ -53712,7 +53712,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret."
+								"text": "Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL's scheme, host or port changes."
 							}
 						]
 					},
@@ -53744,7 +53744,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https."
+								"text": "URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again."
 							}
 						]
 					},
@@ -54080,7 +54080,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id."
+						"text": "A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id; a URL with another scheme, host or port asks for the header values and the signing secret again."
 					}
 				]
 			},

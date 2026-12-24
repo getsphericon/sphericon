@@ -4,6 +4,10 @@ status: accepted
 
 # Outbound calls to third-party hooks
 
+> **Amended:** a stored call's header values and signing secret are kept for the destination they were
+> entered for. A save that changes the URL's scheme, host or port asks for them again; a changed path
+> or query keeps them.
+
 > **Amended by [[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]]:** deliveries and
 > attempts are kept 30 days and readable through `/api`, a kept delivery can be redelivered, and the
 > secret changes by Key rotation with two live signatures for 24 hours.

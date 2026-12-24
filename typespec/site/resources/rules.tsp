@@ -37,7 +37,8 @@ enum SetFieldValueKind {
  * kind, each as its input holds it. A write reads the fields of its `type` and ignores the others,
  * so an Action switched to another kind may carry what it held as the kind it was. The URL, the
  * header values and the signing secret are secrets: never read back, they read blank, and a blank
- * one written keeps the stored one of the Action with the same `id`. Besides its kind, they are a
+ * one written keeps the stored one of the Action with the same `id`; a URL with another scheme, host or
+ * port asks for the header values and the signing secret again. Besides its kind, they are a
  * new Action's defaults.
  */
 model SiteRuleActionFields {
