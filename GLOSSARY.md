@@ -2287,8 +2287,9 @@ _Avoid_: Sign-on, authentication (unqualified)
 
 **Login throttle**:
 The growing delay applied to an account's login after repeated failures (password, Second factor
-or Recovery code), during which even correct credentials are refused. It is never a permanent
-lock, and unknown emails are throttled and answered identically.
+or Recovery code), during which even a correct password or code is refused; a **Passkey** login is
+not, since it cannot be guessed. It is never a permanent lock, and unknown emails are throttled
+and answered identically.
 _Avoid_: Lockout, ban, account lock (a hard lock would let an attacker deny a victim access)
 
 **Sign out everywhere**:

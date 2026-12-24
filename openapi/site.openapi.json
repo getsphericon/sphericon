@@ -3865,7 +3865,7 @@
     "/session/passkey": {
       "post": {
         "operationId": "SiteAuth_sessionPasskeyCreate",
-        "description": "Finish a Passkey login: the authenticator's response, with no email and no password. The\nUser is found by the credential id; the authenticator must have verified the person and the\nchallenge must not have been used before. A Passkey replaces the password and the Second\nfactor, so the session cookie is set at once (ADR 0052). Every failure (an unknown credential,\na response that does not verify, a spent or expired challenge, an Unverified User) answers\nthe same 401 and counts against no one; while a known User's Login throttle delay runs the\nanswer is 429 (ADR 0025).",
+        "description": "Finish a Passkey login: the authenticator's response, with no email and no password. The\nUser is found by the credential id; the authenticator must have verified the person and the\nchallenge must not have been used before. A Passkey replaces the password and the Second\nfactor, so the session cookie is set at once (ADR 0052). Every failure (an unknown credential,\na response that does not verify, a spent or expired challenge, an Unverified User) answers\nthe same 401 and counts against no one. The User's Login throttle delay does not refuse it\n(ADR 0025); 429 is the per-IP limit on logins.",
         "parameters": [
           {
             "name": "PASSKEY",

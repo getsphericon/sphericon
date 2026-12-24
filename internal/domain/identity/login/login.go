@@ -21,8 +21,8 @@
 //  5. the password step resets the counter only when no second factor follows: the
 //     second step resets it, else knowing the password would buy a fresh round of code
 //     guesses on every sign-in;
-//  6. a Passkey login (ADR 0052) finds the account by the credential, consults that
-//     account's throttle before verifying, and counts no failure: it replaces both steps.
+//  6. a Passkey login (ADR 0052) finds the account by the credential and replaces both steps. It
+//     does not consult the throttle and counts no failure; a verified one resets the counter.
 package login
 
 import (
@@ -302,10 +302,10 @@ func (m *Module[P]) ConfirmSecondFactor(ctx context.Context, p Pending[P], code 
 }
 
 // Passkey runs the Passkey login for a response as the browser sent it (ADR 0052). The
-// account is found by the credential, never by an address. Every refusal is ErrPasskeyFailed,
-// but the running delay (*ratelimit.WaitError).
-// Order: an unknown credential is refused without counting; the throttle of the account found is consulted before the
-// response is verified, so a correct response is refused while the delay runs; the
+// account is found by the credential, never by an address. Every refusal is ErrPasskeyFailed.
+// The account's running delay is not one: it slows guessing, and without the private key a guess
+// cannot succeed, so consulting it would only let wrong passwords keep the owner out.
+// Order: an unknown credential is refused without counting; the
 // verification gate refuses an account that may not sign in yet, with the same answer and no
 // count; a response that does not verify is the same refusal and counts nothing (without the
 // private key a guess cannot succeed); a verified response resets the counter, and a reset
@@ -319,11 +319,8 @@ func (m *Module[P]) Passkey(ctx context.Context, a PasskeyAssertion) (PasskeyRes
 	if err != nil {
 		return PasskeyResult[P]{}, err
 	}
-	if err := m.cfg.Throttle.Check(ctx, p.Address); err != nil {
-		return PasskeyResult[P]{}, err
-	}
 	if m.cfg.Gate != nil && !m.cfg.Gate(p.Principal) {
-		// The same refusal as any other: a Passkey login does not tell that the address waits.
+		// The same refusal as any other: a Passkey login does not tell why it failed.
 		return PasskeyResult[P]{}, ErrPasskeyFailed
 	}
 

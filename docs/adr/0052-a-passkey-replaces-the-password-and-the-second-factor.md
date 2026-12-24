@@ -24,7 +24,12 @@ refused.
 ## Decisions
 
 - **Usernameless.** Credentials are discoverable; `/login` offers a Passkey button and conditional UI. The
-  User is found by credential id, never by email, and the Login throttle (ADR 0025) counts against that User.
+  User is found by credential id, never by email.
+- **The Login throttle's delay does not refuse a Passkey login** (ADR 0025). The delay slows guessing,
+  and without the private key a guess cannot succeed, so consulting it would only let anyone who knows
+  the address keep the owner out with wrong passwords. A verified Passkey login resets the User's
+  counter, as any completed login does; a failed one is not counted. The per-IP limit on logins
+  still applies.
 - **Several per User**, each named, with its last use. Adding and removing one passes `Prove` (the password
   a fresh provider login (ADR 0048) or a fresh Passkey check) and mails the owner. Removing one bumps
   `session_epoch`; adding one does not: a new way to sign in takes nothing from the sessions already open,
@@ -49,7 +54,7 @@ refused.
   counter: without the private key a guess cannot succeed, and there is no User to throttle.
 - **Ownership.** Passkeys and spent challenges belong to the User and live in `internal/secondfactor`, which
   already holds the raw client for the User's Second factor. The login runs through `internal/login` and
-  `auth.Sessions`, so the verification gate, the throttle and suspension apply as before.
+  `auth.Sessions`, so the verification gate and suspension apply as before.
 - **Scope.** `/site` only; the Staff console keeps password plus TOTP (ADR 0026). Registration is unchanged:
   a Passkey is added after the account exists. The relying party id is the host of `SPHERICON_APP_URL`, with
   no variable of its own.

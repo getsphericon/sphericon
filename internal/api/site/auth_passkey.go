@@ -26,10 +26,10 @@ func (h *Handlers) SiteAuthSessionPasskeyChallengeCreate(context.Context) (*site
 }
 
 // SiteAuthSessionPasskeyCreate logs in with the authenticator's response. It runs through the User's
-// Login (userlogin.Module.Passkey), the login module's third step: the User is found by the credential id, the Login throttle is
-// consulted for that User before anything is verified, and every other refusal (an unknown
-// credential, a response that does not verify, a spent or expired challenge, the verification
-// gate) is the one 401 and counts nothing. The login is recorded by Passkey and the session issued
+// Login (userlogin.Module.Passkey), the login module's third step: the User is found by the credential id, the Login
+// throttle's delay does not refuse it, and every refusal (an unknown credential, a response that
+// does not verify, a spent or expired challenge, the verification gate) is the one 401 and counts
+// nothing. The login is recorded by Passkey and the session issued
 // with the Passkey method: it replaces the password and the Second factor.
 func (h *Handlers) SiteAuthSessionPasskeyCreate(ctx context.Context, req *siteapi.SitePasskeyLoginInput, params siteapi.SiteAuthSessionPasskeyCreateParams) (*siteapi.SiteLoginResultHeaders, error) {
 	response, err := req.Credential.MarshalJSON()
