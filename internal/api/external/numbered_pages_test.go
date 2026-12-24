@@ -128,6 +128,13 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		}, func(it externalapi.ContactResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorContactAID, fixtures.SxCursorContactBID, fixtures.SxCursorContactCID)
 	})
+	t.Run("Events, newest first", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeEventsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.EventPage, error) {
+			return c.EventsList(t.Context(), externalapi.EventsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.EventSummary) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorEventBID, fixtures.SxCursorEventAID)
+	})
 	t.Run("Tags of a Contact", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeContactsRead)
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.ContactTagPage, error) {
@@ -244,7 +251,7 @@ func TestExternalSetupListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) 
 			fixtures.SxCursorTokenContactsID, fixtures.SxCursorTokenIntegrationsID, fixtures.SxCursorTokenCustomFieldsID, fixtures.SxCursorTokenSegmentsID,
 			fixtures.SxCursorTokenSendingDomainsID, fixtures.SxCursorTokenTemplatesID, fixtures.SxCursorTokenWebhooksID, fixtures.SxCursorTokenTokensID,
 			fixtures.SxCursorTokenAuditID, fixtures.SxCursorTokenIntegrationsWriteID,
-			fixtures.SxCursorTokenAutomationsEnrollmentsID, fixtures.SxCursorTokenContactsCustomFieldsID)
+			fixtures.SxCursorTokenAutomationsEnrollmentsID, fixtures.SxCursorTokenContactsCustomFieldsID, fixtures.SxCursorTokenEventsID)
 	})
 }
 

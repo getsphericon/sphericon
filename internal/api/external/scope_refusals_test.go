@@ -54,6 +54,18 @@ func audienceScopeRefusals(t *testing.T) []scopeRefusal {
 			_, err := c.EventActionsList(ctx)
 			return err
 		}},
+		{"EventsList", []apitokens.Scope{apitokens.ScopeEventsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EventsList(ctx, externalapi.EventsListParams{})
+			return err
+		}},
+		{"EventsGet", []apitokens.Scope{apitokens.ScopeEventsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EventsGet(ctx, externalapi.EventsGetParams{EventID: entityIDString(1)})
+			return err
+		}},
+		{"EventPropertiesList", []apitokens.Scope{apitokens.ScopeEventsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EventPropertiesList(ctx, externalapi.EventPropertiesListParams{Action: "a"})
+			return err
+		}},
 	}
 }
 

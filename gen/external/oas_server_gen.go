@@ -657,6 +657,15 @@ type Handler interface {
 	//
 	// GET /events/actions
 	EventActionsList(ctx context.Context) (*EventActionList, error)
+	// EventPropertiesList implements EventProperties_list operation.
+	//
+	// List the properties the last Events of an action carried, with their types and common values. Read
+	// it before writing a Condition or an Event filter over a property: a test of the wrong type, or of a
+	// value written differently, never holds. A filter of a System event takes only the keys the contract
+	// names for its action, and is refused over any other.
+	//
+	// GET /events/properties
+	EventPropertiesList(ctx context.Context, params EventPropertiesListParams) (*EventPropertyList, error)
 	// EventsCreate implements Events_create operation.
 	//
 	// Record one Event or many, at most 1000. The answer is `200` with a result per Event, in request
@@ -670,6 +679,21 @@ type Handler interface {
 	//
 	// POST /events
 	EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (*RecordEventsResult, error)
+	// EventsGet implements Events_get operation.
+	//
+	// Read one Event with its properties and the addresses it arrived with. An Event of another Workspace
+	// answers 404.
+	//
+	// GET /events/{eventId}
+	EventsGet(ctx context.Context, params EventsGetParams) (*EventResource, error)
+	// EventsList implements Events_list operation.
+	//
+	// List the Workspace's Events, the last recorded first: a customer's own and the System events, such
+	// as a message opened or a Contact created. A row says what happened, to which Contact and when; read
+	// the Event for its properties.
+	//
+	// GET /events
+	EventsList(ctx context.Context, params EventsListParams) (*EventPage, error)
 	// FiringPreviewsCreate implements FiringPreviews_create operation.
 	//
 	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs

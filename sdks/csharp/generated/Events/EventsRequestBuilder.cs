@@ -4,6 +4,8 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Events.Actions;
+using Sphericon.Generated.Events.Item;
+using Sphericon.Generated.Events.Properties;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -23,12 +25,29 @@ namespace Sphericon.Generated.Events
         {
             get => new global::Sphericon.Generated.Events.Actions.ActionsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The properties property</summary>
+        public global::Sphericon.Generated.Events.Properties.PropertiesRequestBuilder Properties
+        {
+            get => new global::Sphericon.Generated.Events.Properties.PropertiesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>Gets an item from the Sphericon.Generated.events.item collection</summary>
+        /// <param name="position">Unique identifier</param>
+        /// <returns>A <see cref="global::Sphericon.Generated.Events.Item.WithEventItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Events.Item.WithEventItemRequestBuilder this[string position]
+        {
+            get
+            {
+                var urlTplParams = new Dictionary<string, object>(PathParameters);
+                urlTplParams.Add("eventId", position);
+                return new global::Sphericon.Generated.Events.Item.WithEventItemRequestBuilder(urlTplParams, RequestAdapter);
+            }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Events.EventsRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/events", pathParameters)
+        public EventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/events{?action,automationId,broadcastId,contactId,includeMachine,page,pageSize}", pathParameters)
         {
         }
         /// <summary>
@@ -36,8 +55,33 @@ namespace Sphericon.Generated.Events
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/events", rawUrl)
+        public EventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/events{?action,automationId,broadcastId,contactId,includeMachine,page,pageSize}", rawUrl)
         {
+        }
+        /// <summary>
+        /// List the Workspace&apos;s Events, the last recorded first: a customer&apos;s own and the System events,such as a message opened or a Contact created. A row says what happened, to which Contact andwhen; read the Event for its properties.
+        /// </summary>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.EventPage"/></returns>
+        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public async Task<global::Sphericon.Generated.Models.EventPage?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#nullable restore
+#else
+        public async Task<global::Sphericon.Generated.Models.EventPage> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#endif
+            var requestInfo = ToGetRequestInformation(requestConfiguration);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EventPage>(requestInfo, global::Sphericon.Generated.Models.EventPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.The Events are written as the HTTP API Data source. A Contact an Event creates is a claimwithout consent: it is not a confirmation of a subscription. The consent a customer collectedis recorded only through `POST /confirmations`.
@@ -65,6 +109,25 @@ namespace Sphericon.Generated.Events
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.RecordEventsResult>(requestInfo, global::Sphericon.Generated.Models.RecordEventsResult.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+        }
+        /// <summary>
+        /// List the Workspace&apos;s Events, the last recorded first: a customer&apos;s own and the System events,such as a message opened or a Contact created. A row says what happened, to which Contact andwhen; read the Event for its properties.
+        /// </summary>
+        /// <returns>A <see cref="RequestInformation"/></returns>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>>? requestConfiguration = default)
+        {
+#nullable restore
+#else
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>> requestConfiguration = default)
+        {
+#endif
+            var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
+            requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/json");
+            return requestInfo;
         }
         /// <summary>
         /// Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.The Events are written as the HTTP API Data source. A Contact an Event creates is a claimwithout consent: it is not a confirmation of a subscription. The consent a customer collectedis recorded only through `POST /confirmations`.
@@ -96,6 +159,70 @@ namespace Sphericon.Generated.Events
         public global::Sphericon.Generated.Events.EventsRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Sphericon.Generated.Events.EventsRequestBuilder(rawUrl, RequestAdapter);
+        }
+        /// <summary>
+        /// List the Workspace&apos;s Events, the last recorded first: a customer&apos;s own and the System events,such as a message opened or a Contact created. A row says what happened, to which Contact andwhen; read the Event for its properties.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class EventsRequestBuilderGetQueryParameters 
+        {
+            /// <summary>Only the Events of this action</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("action")]
+            public string? Action { get; set; }
+#nullable restore
+#else
+            [QueryParameter("action")]
+            public string Action { get; set; }
+#endif
+            /// <summary>Only the Events about this Automation: its Enrollments and its messages</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("automationId")]
+            public string? AutomationId { get; set; }
+#nullable restore
+#else
+            [QueryParameter("automationId")]
+            public string AutomationId { get; set; }
+#endif
+            /// <summary>Only the Events about a message of this Broadcast</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("broadcastId")]
+            public string? BroadcastId { get; set; }
+#nullable restore
+#else
+            [QueryParameter("broadcastId")]
+            public string BroadcastId { get; set; }
+#endif
+            /// <summary>Only the Events linked to this Contact</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("contactId")]
+            public string? ContactId { get; set; }
+#nullable restore
+#else
+            [QueryParameter("contactId")]
+            public string ContactId { get; set; }
+#endif
+            /// <summary>true lists the opens and clicks made by software too; the default leaves them out</summary>
+            [QueryParameter("includeMachine")]
+            public bool? IncludeMachine { get; set; }
+            /// <summary>The number of the page, from 1: 1 when absent. A page past the last one is empty</summary>
+            [QueryParameter("page")]
+            public int? Page { get; set; }
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger size is refused</summary>
+            [QueryParameter("pageSize")]
+            public int? PageSize { get; set; }
+        }
+        /// <summary>
+        /// Configuration for the request such as headers, query parameters, and middleware options.
+        /// </summary>
+        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class EventsRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.Events.EventsRequestBuilder.EventsRequestBuilderGetQueryParameters>
+        {
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

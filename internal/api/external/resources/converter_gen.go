@@ -41,6 +41,7 @@ import (
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	accountcheck "github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
@@ -2903,6 +2904,56 @@ func (c *ConverterImpl) EventActionList(source pagination.Page[string]) *externa
 	}
 	return &externalapiEventActionList
 }
+func (c *ConverterImpl) EventPage(source pagination.Page[*ent.Event]) *external.EventPage {
+	var externalapiEventPage external.EventPage
+	externalapiEventPage.Items = make([]external.EventSummary, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiEventPage.Items[i] = c.EventToSummary(source.Items[i])
+	}
+	externalapiEventPage.TotalItems = count(source.TotalItems)
+	externalapiEventPage.TotalPages = count(source.TotalPages)
+	return &externalapiEventPage
+}
+func (c *ConverterImpl) EventPropertiesToList(source eventlogpage.Properties) external.EventPropertyList {
+	var externalapiEventPropertyList external.EventPropertyList
+	externalapiEventPropertyList.SampledEvents = count(source.SampledEvents)
+	externalapiEventPropertyList.Items = make([]external.EventPropertyResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiEventPropertyList.Items[i] = c.EventPropertyToResource(source.Items[i])
+	}
+	return externalapiEventPropertyList
+}
+func (c *ConverterImpl) EventPropertyToResource(source eventlogpage.Property) external.EventPropertyResource {
+	var externalapiEventPropertyResource external.EventPropertyResource
+	externalapiEventPropertyResource.Key = source.Key
+	externalapiEventPropertyResource.Types = make([]external.EventPropertyType, len(source.Types))
+	for i := 0; i < len(source.Types); i++ {
+		externalapiEventPropertyResource.Types[i] = c.EventPropertyTypeToResource(source.Types[i])
+	}
+	externalapiEventPropertyResource.Events = count(source.Events)
+	externalapiEventPropertyResource.Examples = eventPropertyExamples(source.Examples)
+	return externalapiEventPropertyResource
+}
+func (c *ConverterImpl) EventPropertyTypeToResource(source eventlogpage.PropertyType) external.EventPropertyType {
+	var externalapiEventPropertyType external.EventPropertyType
+	switch source {
+	case eventlogpage.PropertyBoolean:
+		externalapiEventPropertyType = external.EventPropertyTypeBoolean
+	case eventlogpage.PropertyList:
+		externalapiEventPropertyType = external.EventPropertyTypeList
+	case eventlogpage.PropertyNull:
+		externalapiEventPropertyType = external.EventPropertyTypeNull
+	case eventlogpage.PropertyNumber:
+		externalapiEventPropertyType = external.EventPropertyTypeNumber
+	case eventlogpage.PropertyObject:
+		externalapiEventPropertyType = external.EventPropertyTypeObject
+	case eventlogpage.PropertyText:
+		externalapiEventPropertyType = external.EventPropertyTypeText
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiEventPropertyType
+}
 func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportEvent {
 	var externalapiContactExportEvent external.ContactExportEvent
 	if source != nil {
@@ -2920,6 +2971,40 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportE
 		externalapiContactExportEvent.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiContactExportEvent
+}
+func (c *ConverterImpl) EventToResource(source *ent.Event) external.EventResource {
+	var externalapiEventResource external.EventResource
+	if source != nil {
+		externalapiEventResource.ID = EntityID((*source).ID)
+		externalapiEventResource.Action = (*source).Action
+		externalapiEventResource.Channel = eventChannel(c, source)
+		externalapiEventResource.ContactID = nilEntityID((*source).ContactID)
+		externalapiEventResource.BroadcastID = nilEntityID((*source).BroadcastID)
+		externalapiEventResource.AutomationID = nilEntityID((*source).AutomationID)
+		externalapiEventResource.Machine = (*source).Machine
+		externalapiEventResource.SubjectID = (*source).SubjectID
+		externalapiEventResource.Email = nilAddressString((*source).Email)
+		externalapiEventResource.Phone = external.NewNilStringFromPtr((*source).Phone)
+		externalapiEventResource.Properties = jsonObject((*source).Properties)
+		externalapiEventResource.OccurredAt = timestamp((*source).OccurredAt)
+		externalapiEventResource.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return externalapiEventResource
+}
+func (c *ConverterImpl) EventToSummary(source *ent.Event) external.EventSummary {
+	var externalapiEventSummary external.EventSummary
+	if source != nil {
+		externalapiEventSummary.ID = EntityID((*source).ID)
+		externalapiEventSummary.Action = (*source).Action
+		externalapiEventSummary.Channel = eventChannel(c, source)
+		externalapiEventSummary.ContactID = nilEntityID((*source).ContactID)
+		externalapiEventSummary.BroadcastID = nilEntityID((*source).BroadcastID)
+		externalapiEventSummary.AutomationID = nilEntityID((*source).AutomationID)
+		externalapiEventSummary.Machine = (*source).Machine
+		externalapiEventSummary.OccurredAt = timestamp((*source).OccurredAt)
+		externalapiEventSummary.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return externalapiEventSummary
 }
 func (c *ConverterImpl) EventsRecordedToResult(source batch.Result[struct{}], context context.Context) external.RecordEventsResult {
 	var externalapiRecordEventsResult external.RecordEventsResult

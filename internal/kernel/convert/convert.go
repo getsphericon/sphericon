@@ -62,17 +62,17 @@ func RawOf(v any) jx.Raw {
 }
 
 // NumberMap is RawMap keeping each number as the text that was sent (json.Number): an amount of an
-// order Event is checked for its decimal places (ADR 0064), which a float64 would blur.
+// order Event is checked for its decimal places (ADR 0064), which a float64 would blur. A value RawMap
+// cannot decode, one with a number no float64 holds (1e400), is left out here too: what is stored is
+// read back as RawMap reads it.
 func NumberMap[M ~map[string]jx.Raw](m M) map[string]any {
-	if m == nil {
-		return nil
-	}
-	out := make(map[string]any, len(m))
-	for k, v := range m {
-		dec := json.NewDecoder(bytes.NewReader(v))
+	out := RawMap(m)
+	for k := range out {
+		dec := json.NewDecoder(bytes.NewReader(m[k]))
 		dec.UseNumber()
 		var decoded any
 		if err := dec.Decode(&decoded); err != nil {
+			delete(out, k)
 			continue
 		}
 		out[k] = decoded

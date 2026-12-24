@@ -1,6 +1,115 @@
 using TypeSpec.Http;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
+
+const ExampleEvent: EventResource = #{
+  id: "9001",
+  action: "order.completed",
+  channel: null,
+  contactId: "1001",
+  broadcastId: null,
+  automationId: null,
+  machine: false,
+  subjectId: "user-42",
+  email: "ann@example.com",
+  phone: null,
+  properties: #{ order_id: "1001", total: 4900 },
+  occurredAt: "2026-03-14T09:30:00Z",
+  createdAt: "2026-03-14T09:30:01Z",
+};
+
+/** One Event of the Event log: what happened, to whom and when. What happened never changes. An anonymous Event is linked to its Contact once the person is identified, and an Erasure of the Contact deletes the Event or, for most System events, keeps it without the Contact, the addresses, the references and the personal properties. */
+@example(ExampleEvent)
+@resource("events")
+@segment("events")
+model EventResource {
+  /** Unique identifier */
+  @key("eventId")
+  id: EntityId;
+
+  /** Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own */
+  @untrusted
+  action: string;
+
+  /** The Channel of a System event; null on every other Event, on a System event about no Channel, and on one whose Channel an Erasure cleared */
+  channel: ChannelStateChannel | null;
+
+  /** The Contact the Event is linked to; null for an anonymous Event, and once the Contact is erased */
+  contactId: EntityId | null;
+
+  /** The Broadcast whose message the Event is about; null on every other Event, and once the Contact is erased */
+  broadcastId: EntityId | null;
+
+  /** The Automation the Event is about: an Enrollment's, or the one whose message it is about; null on every other Event, and once the Contact is erased */
+  automationId: EntityId | null;
+
+  /** Whether the open or click was made by software, such as a link scanner, and not by the person. False on every other Event */
+  machine: boolean;
+
+  /** The subject identifier the Event arrived with; empty when it had none, and once the Contact is erased */
+  @untrusted
+  subjectId: string;
+
+  /** The email address the Event arrived with; null when it had none, and once the Contact is erased */
+  email: string | null;
+
+  /** The phone number the Event arrived with, as it was sent; null when it had none, and once the Contact is erased */
+  @untrusted
+  phone: string | null;
+
+  /** The Event's properties; null when it has none. A number of more than 15 digits is rounded */
+  @untrusted
+  properties: JsonObject | null;
+
+  /** When the Event happened: the time the source gave, or when it was published if it gave none */
+  occurredAt: Timestamp;
+
+  /** When the Event was recorded */
+  createdAt: Timestamp;
+}
+
+/** An Event in the list; its get answers the properties and the addresses */
+@example(ExampleEventSummary)
+model EventSummary is OmitProperties<
+  EventResource,
+  "subjectId" | "email" | "phone" | "properties"
+>;
+
+const ExampleEventSummary: EventSummary = #{
+  id: "9001",
+  action: "order.completed",
+  channel: null,
+  contactId: "1001",
+  broadcastId: null,
+  automationId: null,
+  machine: false,
+  occurredAt: "2026-03-14T09:30:00Z",
+  createdAt: "2026-03-14T09:30:01Z",
+};
+
+/** A page of the Workspace's Events, the last recorded first, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[ExampleEventSummary], totalItems: 1, totalPages: 1 })
+model EventPage is NumberedPage<EventSummary>;
+
+/** The filters of the Events list */
+model EventsListFilter {
+  /** Only the Events of this action */
+  @query action?: string;
+
+  /** Only the Events linked to this Contact */
+  @query contactId?: EntityId;
+
+  /** Only the Events about a message of this Broadcast */
+  @query broadcastId?: EntityId;
+
+  /** Only the Events about this Automation: its Enrollments and its messages */
+  @query automationId?: EntityId;
+
+  /** true lists the opens and clicks made by software too; the default leaves them out */
+  @query includeMachine?: boolean;
+}
 
 /** Event payload */
 model EventInput {
@@ -104,10 +213,36 @@ model EventActionResource {
   action: string;
 }
 
-// An ingestion path: the events a customer's system records, with no id of its own. The routes of its operations extend it.
-@route("/events")
+/** The Event log of the Workspace: what its customers' systems recorded and what Sphericon did. Reading needs the `events:read` scope, recording `events:write`. */
 @tag("Events")
-namespace Events {
+interface Events {
+  /**
+   * List the Workspace's Events, the last recorded first: a customer's own and the System events,
+   * such as a message opened or a Contact created. A row says what happened, to which Contact and
+   * when; read the Event for its properties.
+   */
+  @summary("List Events")
+  @list
+  @listsResource(EventSummary)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.eventsRead])
+  list(
+    ...ResourceCollectionParameters<EventResource>,
+    ...NumberedQuery,
+    ...EventsListFilter,
+  ): RateLimited<EventPage> | ApiProblem;
+
+  /** Read one Event with its properties and the addresses it arrived with. An Event of another Workspace answers 404. */
+  @summary("Read an Event")
+  @readsResource(EventResource)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.eventsRead])
+  get(...ResourceParameters<EventResource>):
+    | RateLimited<EventResource>
+    | ApiProblem;
+
   /**
    * Record one Event or many, at most 1000. The answer is `200` with a result per Event, in
    * request order: a failing Event does not affect the others, and each failed one carries its
@@ -119,25 +254,121 @@ namespace Events {
    * is recorded only through `POST /confirmations`.
    */
   @summary("Record Events")
+  @createsResource(EventResource)
   @post
+  @autoRoute
   @requiresScopes(#[ApiTokenScope.eventsWrite])
   @effect(Effect.create)
-  op create(...IdempotencyKeyHeader, @body body: RecordEventsInput):
-    | RateLimited<RecordEventsResult>
-    | ApiProblem;
+  create(
+    ...IdempotencyKeyHeader,
+    ...ResourceCollectionParameters<EventResource>,
+    @body body: RecordEventsInput,
+  ): RateLimited<RecordEventsResult> | ApiProblem;
 }
 
 /** The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342). */
 @example(#{ items: #[#{ action: "order.completed" }] })
 model EventActionList is BoundedList<EventActionResource>;
 
-// Aligned with the site API's `/events/actions` naming.
-@route("/events/actions")
 @tag("Events")
-namespace EventActions {
+interface EventActions {
   /** List unique event actions */
   @summary("List Event actions")
+  @collectionAction(EventResource, "actions")
   @get
+  @autoRoute
   @requiresScopes(#[ApiTokenScope.eventsRead])
-  op list(): RateLimited<EventActionList> | ApiProblem;
+  list(...ResourceCollectionParameters<EventResource>):
+    | RateLimited<EventActionList>
+    | ApiProblem;
+}
+
+/** What a property of an Event held, in the words of the tests a Condition or an Event filter has for it */
+enum EventPropertyType {
+  /** A `text` test reads it */
+  text,
+
+  /** A `number` test reads it */
+  number,
+
+  /** A `boolean` test reads it */
+  boolean,
+
+  /** A `list` test reads it */
+  list,
+
+  /** No test reads inside an object */
+  object,
+
+  /** An explicit null, which the `notSet` operator of a `presence` test finds */
+  null,
+}
+
+/** A top-level property seen on the recent Events of an action */
+model EventPropertyResource {
+  /** The property's key */
+  @untrusted
+  key: string;
+
+  /** Every type its values had, the most frequent first. A test of another type never holds */
+  types: EventPropertyType[];
+
+  /** How many of the sampled Events have the property */
+  events: int32;
+
+  /** Up to five of its most frequent values, the most frequent first: short texts, numbers and booleans that at least two of the sampled Events share. Empty when no value repeats, as with an order's number */
+  @untrusted
+  examples: (string | float64 | boolean)[];
+}
+
+/** The properties of an Event action, the most frequent first. A hint drawn from its last Events, never a schema: an Event may carry others */
+@example(#{
+  sampledEvents: 50,
+  items: #[
+    #{
+      key: "total",
+      types: #[EventPropertyType.number],
+      events: 50,
+      examples: #[4900],
+    },
+    #{
+      key: "status",
+      types: #[EventPropertyType.text],
+      events: 48,
+      examples: #["paid", "refunded"],
+    },
+    #{
+      key: "products",
+      types: #[EventPropertyType.list],
+      events: 48,
+      examples: #[],
+    }
+  ],
+})
+model EventPropertyList {
+  /** How many Events were read: the action's last 50 by when they happened, or all of them when it has fewer. 0 when the action was never recorded */
+  sampledEvents: int32;
+
+  ...BoundedList<EventPropertyResource>;
+}
+
+@tag("Events")
+interface EventProperties {
+  /**
+   * List the properties the last Events of an action carried, with their types and common values.
+   * Read it before writing a Condition or an Event filter over a property: a test of the wrong
+   * type, or of a value written differently, never holds. A filter of a System event takes only the
+   * keys the contract names for its action, and is refused over any other.
+   */
+  @summary("List the properties of an Event action")
+  @collectionAction(EventResource, "properties")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.eventsRead])
+  list(
+    ...ResourceCollectionParameters<EventResource>,
+
+    /** The Event action whose last Events are read */
+    @query action: string,
+  ): RateLimited<EventPropertyList> | ApiProblem;
 }

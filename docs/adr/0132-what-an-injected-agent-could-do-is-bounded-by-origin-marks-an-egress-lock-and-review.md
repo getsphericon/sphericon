@@ -5,6 +5,9 @@ build: [1548, 1617, 1645, 1646, 1647, 1648, 1649, 1650, 1651, 1652, 1653, 1654, 
 
 # What an injected agent could do is bounded by origin marks, an egress lock and review
 
+> **Amended by [[0374-an-agent-reads-the-event-log-and-what-an-events-properties-hold]]:** `events:read` opens the
+> Events themselves, and the consent screen warns beside it too.
+
 > **Amended by [[0365-a-person-approves-what-an-agent-sends]]:** with `mcp:send`, a send over MCP needs
 > a person's Approval; one given through a client makes no host known.
 
@@ -147,7 +150,8 @@ decision is about agents that connect to it.
 
 - **A Connection with `contacts:read` puts Contacts' personal data into the agent's context and its
   provider's**, and so does one with `messages:read`, whose messages carry addresses, subjects, opens
-  and clicks. The consent screen says so beside either scope. No limit beyond the rate limits (ADR 0025) is set: an agent trusted to read Contacts can read them.
+  and clicks, and one with `events:read`, whose Events carry addresses and the properties a customer
+  sent (ADR 0374). The consent screen says so beside each of the three. No limit beyond the rate limits (ADR 0025) is set: an agent trusted to read Contacts can read them.
 
 ## Consequences
 

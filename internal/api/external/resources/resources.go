@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
@@ -97,6 +98,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
@@ -1533,6 +1535,24 @@ type Converter interface {
 	EngagementTrackingConsentPage(source pagination.Page[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentPage
 	CustomFieldPage(source pagination.Page[*ent.CustomField]) *externalapi.CustomFieldPage
 	EventActionList(source pagination.Page[string]) *externalapi.EventActionList
+
+	// An Event of the log, whole and as the list has it.
+	// goverter:map . Channel | eventChannel
+	// goverter:map ContactID ContactID | nilEntityID
+	// goverter:map BroadcastID BroadcastID | nilEntityID
+	// goverter:map AutomationID AutomationID | nilEntityID
+	EventToResource(source *ent.Event) externalapi.EventResource
+	// goverter:map . Channel | eventChannel
+	// goverter:map ContactID ContactID | nilEntityID
+	// goverter:map BroadcastID BroadcastID | nilEntityID
+	// goverter:map AutomationID AutomationID | nilEntityID
+	EventToSummary(source *ent.Event) externalapi.EventSummary
+	EventPage(source pagination.Page[*ent.Event]) *externalapi.EventPage
+	EventPropertiesToList(source eventlogpage.Properties) externalapi.EventPropertyList
+	// goverter:map Examples | eventPropertyExamples
+	EventPropertyToResource(source eventlogpage.Property) externalapi.EventPropertyResource
+	// goverter:enum:transform value
+	EventPropertyTypeToResource(source eventlogpage.PropertyType) externalapi.EventPropertyType
 	// goverter:skipCopySameType
 	WebhookPage(source pagination.Page[externalapi.WebhookResource]) *externalapi.WebhookPage
 	// goverter:skipCopySameType
@@ -1698,6 +1718,27 @@ func (m ExportMapper) BroadcastRecipient(r *ent.BroadcastRecipient) json.Marshal
 
 // count narrows a message count to the contract's int32.
 func count(n int) int32 { return narrow.Int32(n) }
+
+// eventChannel is the Channel a System event applies to; null on every other Event.
+func eventChannel(c Converter, e *ent.Event) externalapi.NilChannelStateChannel {
+	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
+	return convert.NilVia[externalapi.NilChannelStateChannel](lo.EmptyableToPtr(channel), c.ChannelStateChannelToResource)
+}
+
+// eventPropertyExamples are the example values of an Event property, each a text, a number or a boolean.
+func eventPropertyExamples(values []any) []externalapi.EventPropertyResourceExamplesItem {
+	return lo.Map(values, func(value any, _ int) externalapi.EventPropertyResourceExamplesItem {
+		switch v := value.(type) {
+		case string:
+			return externalapi.NewStringEventPropertyResourceExamplesItem(v)
+		case bool:
+			return externalapi.NewBoolEventPropertyResourceExamplesItem(v)
+		case float64:
+			return externalapi.NewFloat64EventPropertyResourceExamplesItem(v)
+		}
+		panic(fmt.Sprintf("an example of an Event property is a %T", value))
+	})
+}
 
 // eventAction is one distinct action name of the Workspace's Events.
 func eventAction(action string) externalapi.EventActionResource {

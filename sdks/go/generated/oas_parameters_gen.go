@@ -571,10 +571,40 @@ type EnrollmentsTimelineParams struct {
 	EnrollmentID EntityID
 }
 
+// EventPropertiesListParams is parameters of EventProperties_list operation.
+type EventPropertiesListParams struct {
+	// The Event action whose last Events are read.
+	Action string
+}
+
 // EventsCreateParams is parameters of Events_create operation.
 type EventsCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// EventsGetParams is parameters of Events_get operation.
+type EventsGetParams struct {
+	// Unique identifier.
+	EventID EntityID
+}
+
+// EventsListParams is parameters of Events_list operation.
+type EventsListParams struct {
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// Only the Events of this action.
+	Action OptString `json:",omitempty,omitzero"`
+	// Only the Events linked to this Contact.
+	ContactID OptEntityID `json:",omitempty,omitzero"`
+	// Only the Events about a message of this Broadcast.
+	BroadcastID OptEntityID `json:",omitempty,omitzero"`
+	// Only the Events about this Automation: its Enrollments and its messages.
+	AutomationID OptEntityID `json:",omitempty,omitzero"`
+	// True lists the opens and clicks made by software too; the default leaves them out.
+	IncludeMachine OptBool `json:",omitempty,omitzero"`
 }
 
 // FiringPreviewsCreateParams is parameters of FiringPreviews_create operation.

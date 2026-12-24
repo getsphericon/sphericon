@@ -355,20 +355,23 @@ test("warns beside contacts:read that Contacts' personal data reaches the agent"
     .toBeInTheDocument()
 })
 
-test("warns beside messages:read, whose messages name Contacts' addresses", async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    describeHandler([], { scopes: ['messages:read'] }),
-  )
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+test.each(['messages:read', 'events:read'] as const)(
+  "warns beside %s, which names Contacts' addresses",
+  async (scope) => {
+    worker.use(
+      getSiteWorkspacesListMockHandler([workspace]),
+      describeHandler([], { scopes: [scope] }),
+    )
+    const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
-  await expect.element(screen.getByText('messages:read', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/puts your Contacts' personal data into the agent's context/))
-    .toBeInTheDocument()
-})
+    await expect.element(screen.getByText(scope, { exact: true })).toBeInTheDocument()
+    await expect
+      .element(screen.getByText(/puts your Contacts' personal data into the agent's context/))
+      .toBeInTheDocument()
+  },
+)
 
-test('shows no Contacts warning when the app does not ask for contacts:read', async () => {
+test('shows no Contacts warning when no scope the app asks for reads personal data', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([], { scopes: ['webhooks:read'] }),

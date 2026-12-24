@@ -187,6 +187,21 @@ func EventActionsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/events/actions").Link()
 }
 
+// EventPropertiesList is the link of GET /api/events/properties (EventProperties_list).
+func EventPropertiesList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/events/properties").Link()
+}
+
+// EventsGet is the link of GET /api/events/{eventId} (Events_get).
+func EventsGet(eventId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/events/{eventId}").Link(eventId)
+}
+
+// EventsList is the link of GET /api/events (Events_list).
+func EventsList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/events").Link()
+}
+
 // IntegrationsGet is the link of GET /api/integrations/{integrationId} (Integrations_get).
 func IntegrationsGet(integrationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/integrations/{integrationId}").Link(integrationId)
