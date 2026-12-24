@@ -81,7 +81,10 @@ func (unreachable) LookupNetIP(context.Context, string, string) ([]netip.Addr, e
 func TestSuggestEmailPreservesLocalPart(t *testing.T) {
 	for _, tt := range []struct{ address, want string }{
 		{"Jane+News@Gmaii.COM", "Jane+News@gmail.com"},
-		{"jane@gmial.com", ""},
+		{"jane@gmial.com", "jane@gmail.com"},
+		{"jane@gamil.com", "jane@gmail.com"},
+		{"jane@conference.con", "jane@conference.com"},
+		{"jane@yahoo.cl", ""},
 		{"bob@hotmail.con", "bob@hotmail.com"},
 		{"jane@gmail.com", ""},
 		{"jane@example.org", ""},
