@@ -124,7 +124,6 @@ const (
 	ActionConnectionBusinessEventDeliveryRetry       = "connection.business_event_delivery_retry"
 	ActionConnectionBusinessEventDeliveryDiscard     = "connection.business_event_delivery_discard"
 	ActionConnectionBusinessEventDeliveryAcknowledge = "connection.business_event_delivery_acknowledge"
-	ActionConnectionAuthorizationUpdate              = "connection.authorization_update"
 	ActionMembershipUpdate                           = "membership.update"
 	// ActionMembershipDeactivate: an Owner or Admin deactivated a member, who lost access until a Reactivation (ADR 0318).
 	ActionMembershipDeactivate = "membership.deactivate"
@@ -200,7 +199,6 @@ var ExplicitAuditActions = []string{
 	ActionConnectionBusinessEventDeliveryRetry,
 	ActionConnectionBusinessEventDeliveryDiscard,
 	ActionConnectionBusinessEventDeliveryAcknowledge,
-	ActionConnectionAuthorizationUpdate,
 	ActionMembershipUpdate,
 	ActionMembershipDeactivate,
 	ActionMembershipReactivate,

@@ -278,7 +278,7 @@ func TestExternalSESConnectionRefusesAChangeOfEndpoint(t *testing.T) {
 	// test writes: an authorized endpoint belongs to this Connection and cannot change in place.
 	_, err := c.ConnectionsUpdate(t.Context(), &externalapi.UpdateConnectionInput{
 		Name: "SES", Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"endpoint": "https://other.example.com"}),
-	}, externalapi.ConnectionsUpdateParams{ConnectionID: id})
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: id, IfMatch: testhelper.ETag(env.ConnectionRevision(t.Context(), t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }
 

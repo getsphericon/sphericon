@@ -4718,7 +4718,10 @@ const (
 	AuditActionConnectionBusinessEventDeliveryRetry       AuditAction = "connection.business_event_delivery_retry"
 	AuditActionConnectionBusinessEventDeliveryDiscard     AuditAction = "connection.business_event_delivery_discard"
 	AuditActionConnectionBusinessEventDeliveryAcknowledge AuditAction = "connection.business_event_delivery_acknowledge"
-	AuditActionConnectionAuthorizationUpdate              AuditAction = "connection.authorization_update"
+	AuditActionConnectionCreate                           AuditAction = "connection.create"
+	AuditActionConnectionUpdate                           AuditAction = "connection.update"
+	AuditActionConnectionDelete                           AuditAction = "connection.delete"
+	AuditActionConnectionDiscard                          AuditAction = "connection.discard"
 	AuditActionMembershipUpdate                           AuditAction = "membership.update"
 	AuditActionMembershipDeactivate                       AuditAction = "membership.deactivate"
 	AuditActionMembershipReactivate                       AuditAction = "membership.reactivate"
@@ -4863,7 +4866,10 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionConnectionBusinessEventDeliveryRetry,
 		AuditActionConnectionBusinessEventDeliveryDiscard,
 		AuditActionConnectionBusinessEventDeliveryAcknowledge,
-		AuditActionConnectionAuthorizationUpdate,
+		AuditActionConnectionCreate,
+		AuditActionConnectionUpdate,
+		AuditActionConnectionDelete,
+		AuditActionConnectionDiscard,
 		AuditActionMembershipUpdate,
 		AuditActionMembershipDeactivate,
 		AuditActionMembershipReactivate,
@@ -5015,7 +5021,13 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
 		return []byte(s), nil
-	case AuditActionConnectionAuthorizationUpdate:
+	case AuditActionConnectionCreate:
+		return []byte(s), nil
+	case AuditActionConnectionUpdate:
+		return []byte(s), nil
+	case AuditActionConnectionDelete:
+		return []byte(s), nil
+	case AuditActionConnectionDiscard:
 		return []byte(s), nil
 	case AuditActionMembershipUpdate:
 		return []byte(s), nil
@@ -5309,8 +5321,17 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
 		*s = AuditActionConnectionBusinessEventDeliveryAcknowledge
 		return nil
-	case AuditActionConnectionAuthorizationUpdate:
-		*s = AuditActionConnectionAuthorizationUpdate
+	case AuditActionConnectionCreate:
+		*s = AuditActionConnectionCreate
+		return nil
+	case AuditActionConnectionUpdate:
+		*s = AuditActionConnectionUpdate
+		return nil
+	case AuditActionConnectionDelete:
+		*s = AuditActionConnectionDelete
+		return nil
+	case AuditActionConnectionDiscard:
+		*s = AuditActionConnectionDiscard
 		return nil
 	case AuditActionMembershipUpdate:
 		*s = AuditActionMembershipUpdate
@@ -21977,6 +21998,10 @@ type ConnectionResource struct {
 	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
 	// through it needs is not counted, nor is a quota that could not be read.
 	NeedsAttention bool `json:"needsAttention"`
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`. What the provider says of the account does not move it, nor does a
+	// token refresh or a store synchronization.
+	Revision Revision `json:"revision"`
 }
 
 // GetID returns the value of ID.
@@ -22049,6 +22074,11 @@ func (s *ConnectionResource) GetNeedsAttention() bool {
 	return s.NeedsAttention
 }
 
+// GetRevision returns the value of Revision.
+func (s *ConnectionResource) GetRevision() Revision {
+	return s.Revision
+}
+
 // SetID sets the value of ID.
 func (s *ConnectionResource) SetID(val EntityID) {
 	s.ID = val
@@ -22119,14 +22149,25 @@ func (s *ConnectionResource) SetNeedsAttention(val bool) {
 	s.NeedsAttention = val
 }
 
+// SetRevision sets the value of Revision.
+func (s *ConnectionResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
 // ConnectionResourceHeaders wraps ConnectionResource with response headers.
 type ConnectionResourceHeaders struct {
+	ETag               string
 	IdempotentReplayed OptBool
 	Location           string
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
 	Response           ConnectionResource
+}
+
+// GetETag returns the value of ETag.
+func (s *ConnectionResourceHeaders) GetETag() string {
+	return s.ETag
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
@@ -22157,6 +22198,11 @@ func (s *ConnectionResourceHeaders) GetSphericonVersion() OptAPIVersion {
 // GetResponse returns the value of Response.
 func (s *ConnectionResourceHeaders) GetResponse() ConnectionResource {
 	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *ConnectionResourceHeaders) SetETag(val string) {
+	s.ETag = val
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
@@ -22596,11 +22642,17 @@ func (*ConnectionsDeleteNoContent) connectionsDeleteRes() {}
 
 // ConnectionsGetOKHeaders wraps ConnectionResource with response headers.
 type ConnectionsGetOKHeaders struct {
+	ETag               string
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
 	Response           ConnectionResource
+}
+
+// GetETag returns the value of ETag.
+func (s *ConnectionsGetOKHeaders) GetETag() string {
+	return s.ETag
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
@@ -22626,6 +22678,11 @@ func (s *ConnectionsGetOKHeaders) GetSphericonVersion() OptAPIVersion {
 // GetResponse returns the value of Response.
 func (s *ConnectionsGetOKHeaders) GetResponse() ConnectionResource {
 	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *ConnectionsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
@@ -22657,6 +22714,14 @@ func (*ConnectionsGetOKHeaders) connectionsGetRes()    {}
 func (*ConnectionsGetOKHeaders) connectionsPauseRes()  {}
 func (*ConnectionsGetOKHeaders) connectionsResumeRes() {}
 func (*ConnectionsGetOKHeaders) connectionsUpdateRes() {}
+
+type ConnectionsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*ConnectionsUpdatePreconditionFailed) connectionsUpdateRes() {}
+
+type ConnectionsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*ConnectionsUpdatePreconditionRequired) connectionsUpdateRes() {}
 
 // An Automation the consent read names, archived or not.
 // Ref: #/components/schemas/ConsentAutomation

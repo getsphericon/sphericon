@@ -1855,6 +1855,7 @@ func (c *ConverterImpl) ConnectionCheckStateToResource(source accountcheck.Check
 }
 func (c *ConverterImpl) ConnectionCreated(source external.ConnectionResource) external.ConnectionResourceHeaders {
 	var externalapiConnectionResourceHeaders external.ConnectionResourceHeaders
+	externalapiConnectionResourceHeaders.ETag = revisionETag(source.Revision)
 	externalapiConnectionResourceHeaders.Location = connectionLocation(source.ID)
 	externalapiConnectionResourceHeaders.Response = source
 	return externalapiConnectionResourceHeaders
@@ -1867,6 +1868,12 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 	}
 	externalapiConnectionDependencies.TopicSubscriptions = source.TopicSubscriptions
 	return &externalapiConnectionDependencies
+}
+func (c *ConverterImpl) ConnectionETagged(source external.ConnectionResource) external.ConnectionsGetOKHeaders {
+	var externalapiConnectionsGetOKHeaders external.ConnectionsGetOKHeaders
+	externalapiConnectionsGetOKHeaders.ETag = revisionETag(source.Revision)
+	externalapiConnectionsGetOKHeaders.Response = source
+	return externalapiConnectionsGetOKHeaders
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Feature[providercatalog.Capability]) external.ConnectionFeatureCheck {
 	var externalapiConnectionFeatureCheck external.ConnectionFeatureCheck
@@ -1999,6 +2006,13 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) externa
 	externalapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
 	externalapiConnectionResource.Standing = connectionStanding(c, source)
 	externalapiConnectionResource.NeedsAttention = connectionNeedsAttention(source)
+	var pInt642 *int64
+	if source.Connection != nil {
+		pInt642 = &source.Connection.Revision
+	}
+	if pInt642 != nil {
+		externalapiConnectionResource.Revision = revision(*pInt642)
+	}
 	return externalapiConnectionResource
 }
 func (c *ConverterImpl) ConnectionsToResources(source []connections.Account) []external.ConnectionResource {

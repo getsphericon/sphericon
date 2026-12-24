@@ -313,6 +313,8 @@ type WorkspaceEdges struct {
 	IntegrationProviderStates []*IntegrationProviderState `json:"integration_provider_states,omitempty"`
 	// ConnectionProviderStates holds the value of the connection_provider_states edge.
 	ConnectionProviderStates []*ConnectionProviderState `json:"connection_provider_states,omitempty"`
+	// ConnectionSystemStates holds the value of the connection_system_states edge.
+	ConnectionSystemStates []*ConnectionSystemState `json:"connection_system_states,omitempty"`
 	// ConnectionImportStreams holds the value of the connection_import_streams edge.
 	ConnectionImportStreams []*ConnectionImportStream `json:"connection_import_streams,omitempty"`
 	// ConnectionSyncRuns holds the value of the connection_sync_runs edge.
@@ -333,7 +335,7 @@ type WorkspaceEdges struct {
 	ConsentStater *User `json:"consent_stater,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [106]bool
+	loadedTypes [107]bool
 }
 
 // ContactsOrErr returns the Contacts value or an error if the edge
@@ -1211,10 +1213,19 @@ func (e WorkspaceEdges) ConnectionProviderStatesOrErr() ([]*ConnectionProviderSt
 	return nil, &NotLoadedError{edge: "connection_provider_states"}
 }
 
+// ConnectionSystemStatesOrErr returns the ConnectionSystemStates value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) ConnectionSystemStatesOrErr() ([]*ConnectionSystemState, error) {
+	if e.loadedTypes[97] {
+		return e.ConnectionSystemStates, nil
+	}
+	return nil, &NotLoadedError{edge: "connection_system_states"}
+}
+
 // ConnectionImportStreamsOrErr returns the ConnectionImportStreams value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) ConnectionImportStreamsOrErr() ([]*ConnectionImportStream, error) {
-	if e.loadedTypes[97] {
+	if e.loadedTypes[98] {
 		return e.ConnectionImportStreams, nil
 	}
 	return nil, &NotLoadedError{edge: "connection_import_streams"}
@@ -1223,7 +1234,7 @@ func (e WorkspaceEdges) ConnectionImportStreamsOrErr() ([]*ConnectionImportStrea
 // ConnectionSyncRunsOrErr returns the ConnectionSyncRuns value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) ConnectionSyncRunsOrErr() ([]*ConnectionSyncRun, error) {
-	if e.loadedTypes[98] {
+	if e.loadedTypes[99] {
 		return e.ConnectionSyncRuns, nil
 	}
 	return nil, &NotLoadedError{edge: "connection_sync_runs"}
@@ -1232,7 +1243,7 @@ func (e WorkspaceEdges) ConnectionSyncRunsOrErr() ([]*ConnectionSyncRun, error) 
 // ConnectionTopicSubscriptionsOrErr returns the ConnectionTopicSubscriptions value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) ConnectionTopicSubscriptionsOrErr() ([]*ConnectionTopicSubscription, error) {
-	if e.loadedTypes[99] {
+	if e.loadedTypes[100] {
 		return e.ConnectionTopicSubscriptions, nil
 	}
 	return nil, &NotLoadedError{edge: "connection_topic_subscriptions"}
@@ -1241,7 +1252,7 @@ func (e WorkspaceEdges) ConnectionTopicSubscriptionsOrErr() ([]*ConnectionTopicS
 // SendingDomainEnvelopesOrErr returns the SendingDomainEnvelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[100] {
+	if e.loadedTypes[101] {
 		return e.SendingDomainEnvelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "sending_domain_envelopes"}
@@ -1250,7 +1261,7 @@ func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope,
 // WebhookAttemptsOrErr returns the WebhookAttempts value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
-	if e.loadedTypes[101] {
+	if e.loadedTypes[102] {
 		return e.WebhookAttempts, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_attempts"}
@@ -1259,7 +1270,7 @@ func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
 // WebhookDeliveriesOrErr returns the WebhookDeliveries value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookDeliveriesOrErr() ([]*WebhookDelivery, error) {
-	if e.loadedTypes[102] {
+	if e.loadedTypes[103] {
 		return e.WebhookDeliveries, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_deliveries"}
@@ -1268,7 +1279,7 @@ func (e WorkspaceEdges) WebhookDeliveriesOrErr() ([]*WebhookDelivery, error) {
 // WebhookEndpointHealthsOrErr returns the WebhookEndpointHealths value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth, error) {
-	if e.loadedTypes[103] {
+	if e.loadedTypes[104] {
 		return e.WebhookEndpointHealths, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_healths"}
@@ -1279,7 +1290,7 @@ func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth,
 func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	if e.Standing != nil {
 		return e.Standing, nil
-	} else if e.loadedTypes[104] {
+	} else if e.loadedTypes[105] {
 		return nil, &NotFoundError{label: workspacestanding.Label}
 	}
 	return nil, &NotLoadedError{edge: "standing"}
@@ -1290,7 +1301,7 @@ func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 func (e WorkspaceEdges) ConsentStaterOrErr() (*User, error) {
 	if e.ConsentStater != nil {
 		return e.ConsentStater, nil
-	} else if e.loadedTypes[105] {
+	} else if e.loadedTypes[106] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "consent_stater"}
@@ -2118,6 +2129,11 @@ func (_m *Workspace) QueryIntegrationProviderStates() *IntegrationProviderStateQ
 // QueryConnectionProviderStates queries the "connection_provider_states" edge of the Workspace entity.
 func (_m *Workspace) QueryConnectionProviderStates() *ConnectionProviderStateQuery {
 	return NewWorkspaceClient(_m.config).QueryConnectionProviderStates(_m)
+}
+
+// QueryConnectionSystemStates queries the "connection_system_states" edge of the Workspace entity.
+func (_m *Workspace) QueryConnectionSystemStates() *ConnectionSystemStateQuery {
+	return NewWorkspaceClient(_m.config).QueryConnectionSystemStates(_m)
 }
 
 // QueryConnectionImportStreams queries the "connection_import_streams" edge of the Workspace entity.

@@ -249,6 +249,7 @@ type Inputs interface {
 	ConnectionOAuth(input *siteapi.SiteStartConnectionOAuthInput) connections.OAuthStartInput
 
 	// goverter:map Authorization.Value Authorization
+	// goverter:ignore Revision
 	ConnectionUpdate(input *siteapi.SiteUpdateConnectionInput) connections.UpdateInput
 
 	// The proof of identity comes from the session and the password typed, which the handler

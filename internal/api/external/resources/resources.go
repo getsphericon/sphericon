@@ -584,8 +584,14 @@ type Converter interface {
 	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
 	ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) externalapi.ConfirmationRequestOutcome
 	ProviderCatalogListPage(source pagination.Page[providercatalog.Entry]) *externalapi.ProviderCatalogList
+	// A Connection a read or a write answers: its Revision is the ETag (ADR 0222).
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map . Response
+	ConnectionETagged(source externalapi.ConnectionResource) externalapi.ConnectionsGetOKHeaders
 	// goverter:map . Response
 	// goverter:map ID Location | connectionLocation
+	// goverter:map Revision ETag | revisionETag
 	// goverter:skipCopySameType
 	ConnectionCreated(source externalapi.ConnectionResource) externalapi.ConnectionResourceHeaders
 

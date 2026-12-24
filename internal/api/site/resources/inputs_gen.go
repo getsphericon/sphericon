@@ -463,6 +463,7 @@ func (c *InputsImpl) ConnectionOptions(source *site.ConnectionOptionsInput) conn
 func (c *InputsImpl) ConnectionUpdate(source *site.SiteUpdateConnectionInput) connections.UpdateInput {
 	var connectionsUpdateInput connections.UpdateInput
 	if source != nil {
+		// connectionsUpdateInput.Revision: ignore
 		connectionsUpdateInput.Name = nameIn((*source).Name)
 		connectionsUpdateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization.Value)
 		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)

@@ -7446,8 +7446,14 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionConnectionBusinessEventDeliveryDiscard
 	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
 		*s = AuditActionConnectionBusinessEventDeliveryAcknowledge
-	case AuditActionConnectionAuthorizationUpdate:
-		*s = AuditActionConnectionAuthorizationUpdate
+	case AuditActionConnectionCreate:
+		*s = AuditActionConnectionCreate
+	case AuditActionConnectionUpdate:
+		*s = AuditActionConnectionUpdate
+	case AuditActionConnectionDelete:
+		*s = AuditActionConnectionDelete
+	case AuditActionConnectionDiscard:
+		*s = AuditActionConnectionDiscard
 	case AuditActionMembershipUpdate:
 		*s = AuditActionMembershipUpdate
 	case AuditActionMembershipDeactivate:
@@ -32471,9 +32477,13 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("needsAttention")
 		e.Bool(s.NeedsAttention)
 	}
+	{
+		e.FieldStart("revision")
+		s.Revision.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfConnectionResource = [14]string{
+var jsonFieldsNameOfConnectionResource = [15]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -32488,6 +32498,7 @@ var jsonFieldsNameOfConnectionResource = [14]string{
 	11: "providerLimit",
 	12: "standing",
 	13: "needsAttention",
+	14: "revision",
 }
 
 // Decode decodes ConnectionResource from json.
@@ -32655,6 +32666,16 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"needsAttention\"")
 			}
+		case "revision":
+			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				if err := s.Revision.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revision\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -32666,7 +32687,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

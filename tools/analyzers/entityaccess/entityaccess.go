@@ -124,6 +124,7 @@ var owners = map[string]string{
 	"ConnectionSyncRun":             connectionsPath,
 	"ConnectionLimiter":             "internal/domain/sending/providerlimit",
 	"ConnectionProviderState":       connectionsPath,
+	"ConnectionSystemState":         connectionsPath,
 	"ConnectionTopicSubscription":   connectionsPath,
 	"ProviderOAuthAttempt":          connectionsPath,
 	"Contact":                       "internal/domain/contacts/contacts",

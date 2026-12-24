@@ -11,7 +11,10 @@ class AuditAction extends Enum {
     public const CONNECTION_BUSINESS_EVENT_DELIVERY_RETRY = "connection.business_event_delivery_retry";
     public const CONNECTION_BUSINESS_EVENT_DELIVERY_DISCARD = "connection.business_event_delivery_discard";
     public const CONNECTION_BUSINESS_EVENT_DELIVERY_ACKNOWLEDGE = "connection.business_event_delivery_acknowledge";
-    public const CONNECTION_AUTHORIZATION_UPDATE = "connection.authorization_update";
+    public const CONNECTION_CREATE = "connection.create";
+    public const CONNECTION_UPDATE = "connection.update";
+    public const CONNECTION_DELETE = "connection.delete";
+    public const CONNECTION_DISCARD = "connection.discard";
     public const MEMBERSHIP_UPDATE = "membership.update";
     public const MEMBERSHIP_DEACTIVATE = "membership.deactivate";
     public const MEMBERSHIP_REACTIVATE = "membership.reactivate";

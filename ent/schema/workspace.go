@@ -326,6 +326,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("usages", Usage.Type),
 		edge.To("integration_provider_states", IntegrationProviderState.Type),
 		edge.To("connection_provider_states", ConnectionProviderState.Type),
+		edge.To("connection_system_states", ConnectionSystemState.Type),
 		edge.To("connection_import_streams", ConnectionImportStream.Type),
 		edge.To("connection_sync_runs", ConnectionSyncRun.Type),
 		edge.To("connection_topic_subscriptions", ConnectionTopicSubscription.Type),

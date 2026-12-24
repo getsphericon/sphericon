@@ -164,9 +164,11 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ConnectionResource::createFromDiscriminatorValue);
     }
     /**
-     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.
      * @param body Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @return a {@link ConnectionResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -175,10 +177,12 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return patch(body, null);
     }
     /**
-     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.
      * @param body Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ConnectionResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -187,6 +191,8 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("412", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("428", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, ConnectionResource::createFromDiscriminatorValue);
@@ -232,7 +238,7 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.
      * @param body Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @return a {@link RequestInformation}
      */
@@ -241,7 +247,7 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return toPatchRequestInformation(body, null);
     }
     /**
-     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.
      * @param body Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

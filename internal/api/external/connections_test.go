@@ -67,7 +67,7 @@ func TestExternalConnectionRequiresOAuthToReplaceRevokedAuthorization(t *testing
 	_, err := manager.ConnectionsUpdate(t.Context(), &externalapi.UpdateConnectionInput{
 		Name:          fixtures.ConnectionAcmeShopifyName,
 		Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"token": "replacement"}),
-	}, externalapi.ConnectionsUpdateParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeShopifyID)})
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeShopifyID), IfMatch: testhelper.ETag(env.ConnectionRevision(t.Context(), t, fixtures.ConnectionAcmeShopifyID))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 

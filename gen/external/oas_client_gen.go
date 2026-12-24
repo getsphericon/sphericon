@@ -353,7 +353,7 @@ type Invoker interface {
 	// Read a Connection's metadata.
 	//
 	// GET /connections/{connectionId}
-	ConnectionsGet(ctx context.Context, params ConnectionsGetParams, options ...RequestOption) (*ConnectionResource, error)
+	ConnectionsGet(ctx context.Context, params ConnectionsGetParams, options ...RequestOption) (*ConnectionsGetOKHeaders, error)
 	// ConnectionsList invokes Connections_list operation.
 	//
 	// List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
@@ -371,7 +371,7 @@ type Invoker interface {
 	// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 	//
 	// POST /connections/{connectionId}/pause
-	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams, options ...RequestOption) (*ConnectionResource, error)
+	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams, options ...RequestOption) (*ConnectionsGetOKHeaders, error)
 	// ConnectionsResume invokes Connections_resume operation.
 	//
 	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
@@ -379,7 +379,7 @@ type Invoker interface {
 	// sends, so an Agent connection also needs the mcp:send scope when there are any.
 	//
 	// POST /connections/{connectionId}/resume
-	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams, options ...RequestOption) (*ConnectionResource, error)
+	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams, options ...RequestOption) (*ConnectionsGetOKHeaders, error)
 	// ConnectionsSenderOptions invokes Connections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
@@ -389,10 +389,11 @@ type Invoker interface {
 	// ConnectionsUpdate invokes Connections_update operation.
 	//
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
-	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires
+	// `If-Match` with the `ETag` you last read.
 	//
 	// PATCH /connections/{connectionId}
-	ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (*ConnectionResource, error)
+	ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (*ConnectionsGetOKHeaders, error)
 	// ConnectionsUpdateTopicSubscription invokes Connections_updateTopicSubscription operation.
 	//
 	// Reconcile a declared topic subscription with the Provider.
@@ -7652,12 +7653,12 @@ func (c *Client) sendConnectionsDependencies(ctx context.Context, params Connect
 // Read a Connection's metadata.
 //
 // GET /connections/{connectionId}
-func (c *Client) ConnectionsGet(ctx context.Context, params ConnectionsGetParams, options ...RequestOption) (*ConnectionResource, error) {
+func (c *Client) ConnectionsGet(ctx context.Context, params ConnectionsGetParams, options ...RequestOption) (*ConnectionsGetOKHeaders, error) {
 	res, err := c.sendConnectionsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsGet(ctx context.Context, params ConnectionsGetParams, requestOptions ...RequestOption) (res *ConnectionResource, err error) {
+func (c *Client) sendConnectionsGet(ctx context.Context, params ConnectionsGetParams, requestOptions ...RequestOption) (res *ConnectionsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8150,12 +8151,12 @@ func (c *Client) sendConnectionsListTopicSubscriptions(ctx context.Context, para
 // Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 //
 // POST /connections/{connectionId}/pause
-func (c *Client) ConnectionsPause(ctx context.Context, params ConnectionsPauseParams, options ...RequestOption) (*ConnectionResource, error) {
+func (c *Client) ConnectionsPause(ctx context.Context, params ConnectionsPauseParams, options ...RequestOption) (*ConnectionsGetOKHeaders, error) {
 	res, err := c.sendConnectionsPause(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPauseParams, requestOptions ...RequestOption) (res *ConnectionResource, err error) {
+func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPauseParams, requestOptions ...RequestOption) (res *ConnectionsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_pause"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -8330,12 +8331,12 @@ func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPau
 // sends, so an Agent connection also needs the mcp:send scope when there are any.
 //
 // POST /connections/{connectionId}/resume
-func (c *Client) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams, options ...RequestOption) (*ConnectionResource, error) {
+func (c *Client) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams, options ...RequestOption) (*ConnectionsGetOKHeaders, error) {
 	res, err := c.sendConnectionsResume(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsResume(ctx context.Context, params ConnectionsResumeParams, requestOptions ...RequestOption) (res *ConnectionResource, err error) {
+func (c *Client) sendConnectionsResume(ctx context.Context, params ConnectionsResumeParams, requestOptions ...RequestOption) (res *ConnectionsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_resume"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -8670,15 +8671,16 @@ func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *Conn
 // ConnectionsUpdate invokes Connections_update operation.
 //
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
-// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+// answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires
+// `If-Match` with the `ETag` you last read.
 //
 // PATCH /connections/{connectionId}
-func (c *Client) ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (*ConnectionResource, error) {
+func (c *Client) ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (*ConnectionsGetOKHeaders, error) {
 	res, err := c.sendConnectionsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, requestOptions ...RequestOption) (res *ConnectionResource, err error) {
+func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, requestOptions ...RequestOption) (res *ConnectionsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -8757,6 +8759,20 @@ func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConne
 	}
 	if err := encodeConnectionsUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{

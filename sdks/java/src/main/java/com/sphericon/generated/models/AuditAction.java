@@ -14,7 +14,10 @@ public enum AuditAction implements ValuedEnum {
     ConnectionBusiness_event_delivery_retry("connection.business_event_delivery_retry"),
     ConnectionBusiness_event_delivery_discard("connection.business_event_delivery_discard"),
     ConnectionBusiness_event_delivery_acknowledge("connection.business_event_delivery_acknowledge"),
-    ConnectionAuthorization_update("connection.authorization_update"),
+    ConnectionCreate("connection.create"),
+    ConnectionUpdate("connection.update"),
+    ConnectionDelete("connection.delete"),
+    ConnectionDiscard("connection.discard"),
     MembershipUpdate("membership.update"),
     MembershipDeactivate("membership.deactivate"),
     MembershipReactivate("membership.reactivate"),
@@ -164,7 +167,10 @@ public enum AuditAction implements ValuedEnum {
             case "connection.business_event_delivery_retry": return ConnectionBusiness_event_delivery_retry;
             case "connection.business_event_delivery_discard": return ConnectionBusiness_event_delivery_discard;
             case "connection.business_event_delivery_acknowledge": return ConnectionBusiness_event_delivery_acknowledge;
-            case "connection.authorization_update": return ConnectionAuthorization_update;
+            case "connection.create": return ConnectionCreate;
+            case "connection.update": return ConnectionUpdate;
+            case "connection.delete": return ConnectionDelete;
+            case "connection.discard": return ConnectionDiscard;
             case "membership.update": return MembershipUpdate;
             case "membership.deactivate": return MembershipDeactivate;
             case "membership.reactivate": return MembershipReactivate;

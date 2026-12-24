@@ -60,39 +60,39 @@ func TestExternalConnectionCarriesTheProviderLimitAndAnIntegrationNone(t *testin
 
 	limited, err := c.ConnectionsGet(ctx, connectionOf(fixtures.IntegrationMeteredDefaultID))
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.NewNilInt32(14), limited.MaxPerSecond)
-	assert.Equal(t, externalapi.NewNilInt32(50000), limited.MaxPerDay)
-	assert.Equal(t, int32(14), limited.ProviderLimit.PerSecond.Limit.Or(0))
-	assert.Equal(t, externalapi.ProviderLimitSourceManual, limited.ProviderLimit.PerSecond.Source.Or(""))
-	assert.Empty(t, limited.ProviderLimit.Warnings)
+	assert.Equal(t, externalapi.NewNilInt32(14), limited.Response.MaxPerSecond)
+	assert.Equal(t, externalapi.NewNilInt32(50000), limited.Response.MaxPerDay)
+	assert.Equal(t, int32(14), limited.Response.ProviderLimit.PerSecond.Limit.Or(0))
+	assert.Equal(t, externalapi.ProviderLimitSourceManual, limited.Response.ProviderLimit.PerSecond.Source.Or(""))
+	assert.Empty(t, limited.Response.ProviderLimit.Warnings)
 
 	unlimited, err := c.ConnectionsGet(ctx, connectionOf(fixtures.IntegrationMeteredSesID))
 	require.NoError(t, err)
-	assert.True(t, unlimited.MaxPerSecond.Null)
-	assert.True(t, unlimited.ProviderLimit.PerSecond.Limit.Null)
-	assert.Equal(t, []externalapi.ProviderLimitWarning{externalapi.ProviderLimitWarningUnlimited}, unlimited.ProviderLimit.Warnings)
+	assert.True(t, unlimited.Response.MaxPerSecond.Null)
+	assert.True(t, unlimited.Response.ProviderLimit.PerSecond.Limit.Null)
+	assert.Equal(t, []externalapi.ProviderLimitWarning{externalapi.ProviderLimitWarningUnlimited}, unlimited.Response.ProviderLimit.Warnings)
 
 	updated, err := c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
-		Name:         unlimited.Name,
+		Name:         unlimited.Response.Name,
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(10),
-	}, externalapi.ConnectionsUpdateParams{ConnectionID: unlimited.ID})
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: unlimited.Response.ID, IfMatch: testhelper.ETag(env.ConnectionRevision(ctx, t, testhelper.Key(unlimited.Response.ID)))})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.NewNilInt32(10), updated.MaxPerSecond)
-	assert.Equal(t, int32(10), updated.ProviderLimit.PerSecond.Limit.Or(0))
-	assert.Empty(t, updated.ProviderLimit.Warnings)
-	assert.True(t, updated.MaxPerDay.Null, "a limit omitted is kept as it was")
+	assert.Equal(t, externalapi.NewNilInt32(10), updated.Response.MaxPerSecond)
+	assert.Equal(t, int32(10), updated.Response.ProviderLimit.PerSecond.Limit.Or(0))
+	assert.Empty(t, updated.Response.ProviderLimit.Warnings)
+	assert.True(t, updated.Response.MaxPerDay.Null, "a limit omitted is kept as it was")
 
 	cleared, err := c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
-		Name:         unlimited.Name,
+		Name:         unlimited.Response.Name,
 		MaxPerSecond: externalapi.OptNilMaxPerSecond{Set: true, Null: true},
-	}, externalapi.ConnectionsUpdateParams{ConnectionID: unlimited.ID})
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: unlimited.Response.ID, IfMatch: testhelper.ETag(env.ConnectionRevision(ctx, t, testhelper.Key(unlimited.Response.ID)))})
 	require.NoError(t, err)
-	assert.True(t, cleared.MaxPerSecond.Null, "null clears it")
+	assert.True(t, cleared.Response.MaxPerSecond.Null, "null clears it")
 
 	_, err = c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
-		Name:         unlimited.Name,
+		Name:         unlimited.Response.Name,
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(0),
-	}, externalapi.ConnectionsUpdateParams{ConnectionID: unlimited.ID})
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: unlimited.Response.ID, IfMatch: testhelper.ETag(env.ConnectionRevision(ctx, t, testhelper.Key(unlimited.Response.ID)))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 

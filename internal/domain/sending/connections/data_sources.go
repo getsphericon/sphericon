@@ -50,7 +50,7 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(slices.Sorted(maps.Keys(sources))...)).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldProviderID, connection.FieldPaused, connection.FieldAuthorizationEncrypted,
-			connection.FieldLastStoreSyncAt, connection.FieldReceptionKey).All(ctx)
+			connection.FieldReceptionKey).WithSystemState().All(ctx)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
@@ -88,8 +88,17 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 			Enabled:      !row.Paused && (!source.manualReception || ready),
 			NeedsAttention: datasourcehealth.StoreNeedsAttention(ready,
 				lo.HasKey(unsettledIDs, row.ID)) || lo.HasKey(unansweredIDs, row.ID),
-			LastActivityAt: datasourcehealth.LastActivity(row.LastStoreSyncAt, deliveries[row.ID]),
+			LastActivityAt: datasourcehealth.LastActivity(lastStoreSync(row), deliveries[row.ID]),
 		})
 	}
 	return result, nil
+}
+
+// lastStoreSync is when a store of row was last synchronized, nil when never. row is read with its
+// system state.
+func lastStoreSync(row *ent.Connection) *time.Time {
+	if state := row.Edges.SystemState; state != nil {
+		return state.LastStoreSyncAt
+	}
+	return nil
 }

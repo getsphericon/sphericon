@@ -68,6 +68,9 @@ type oauthAuthorization struct {
 	ExpiresAt        time.Time         `json:"ExpiresAt"`
 	RefreshExpiresAt time.Time         `json:"RefreshExpiresAt"`
 	GrantedScopes    []string          `json:"GrantedScopes"`
+	// RefreshOf is the grantDigest of the authorization a refreshed grant came from, blank on one a
+	// member authorized.
+	RefreshOf string `json:"RefreshOf,omitempty"`
 }
 
 func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStartInput) (string, error) {
@@ -155,8 +158,8 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 	if err != nil {
 		return nil, err
 	}
-	return m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, pub events.Publisher, current *ent.Connection, response *v1.OAuthResponse) error {
-		sealed, err := m.sealOAuthTokens(response, attempt.Settings)
+	return m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, current *ent.Connection, response *v1.OAuthResponse) error {
+		sealed, err := m.sealOAuthTokens(response, attempt.Settings, "")
 		if err != nil {
 			return err
 		}
@@ -165,10 +168,10 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 		if err != nil {
 			return err
 		}
-		if err := m.RenewCredentials(ctx, ts, current.ID); err != nil {
+		if err := dropRefreshedGrant(ctx, ts, current.ID); err != nil {
 			return err
 		}
-		return recordOAuthChange(ctx, ts, pub, current)
+		return m.RenewCredentials(ctx, ts, current.ID)
 	})
 }
 
@@ -193,7 +196,7 @@ func (m *Module) connectOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 	if err != nil {
 		return nil, err
 	}
-	sealed, err := m.sealOAuthTokens(response, attempt.Settings)
+	sealed, err := m.sealOAuthTokens(response, attempt.Settings, "")
 	if err != nil {
 		return nil, err
 	}
@@ -282,28 +285,15 @@ func oauthRequest(provider providers.ID, version uint32, account string, app pro
 	return req
 }
 
-func recordOAuthChange(ctx context.Context, s *ent.Scoped, pub events.Publisher, row *ent.Connection) error {
-	return events.RecordAudit(ctx, pub, authorizationChanged(s, row))
-}
-
-// authorizationChanged is the audit entry of a new or revoked authorization of the Connection row.
-func authorizationChanged(s *ent.Scoped, row *ent.Connection) *events.AuditEntry {
-	return &events.AuditEntry{
-		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: events.ActionConnectionAuthorizationUpdate,
-		TargetType: connection.Label, TargetID: strconv.FormatInt(row.ID, 10), TargetName: row.Name,
-		Diff: map[string]any{"authorization": "changed"},
-	}
-}
-
 func readOAuthAccount(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
-	row, err := s.Connection().Query().Where(connection.ID(id), connection.ExternalAccountNotNil()).Only(ctx)
+	row, err := s.Connection().Query().Where(connection.ID(id), connection.ExternalAccountNotNil()).WithSystemState().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}
 	return row, err
 }
 
-func (m *Module) sealOAuthTokens(response *v1.OAuthResponse, settings map[string]string) (string, error) {
+func (m *Module) sealOAuthTokens(response *v1.OAuthResponse, settings map[string]string, refreshOf string) (string, error) {
 	tokens := response.GetTokens()
 	// Guard duration conversion and reject incomplete adapter responses.
 	const maxSeconds = int64((10 * 365 * 24 * time.Hour) / time.Second)
@@ -318,6 +308,7 @@ func (m *Module) sealOAuthTokens(response *v1.OAuthResponse, settings map[string
 		ExpiresAt:        now.Add(time.Duration(tokens.GetExpiresInSeconds()) * time.Second),
 		RefreshExpiresAt: now.Add(time.Duration(tokens.GetRefreshExpiresInSeconds()) * time.Second),
 		GrantedScopes:    slices.Clone(tokens.GetGrantedScopes()),
+		RefreshOf:        refreshOf,
 	})
 }
 
@@ -348,7 +339,7 @@ func (m *Module) oauthMetadata(row *ent.Connection) (*OAuthMetadata, error) {
 	if row.AuthorizationEncrypted == "" {
 		return metadata, nil
 	}
-	auth, err := m.openOAuth(row.AuthorizationEncrypted)
+	auth, err := m.openGrant(row)
 	if err != nil {
 		return nil, err
 	}
@@ -379,7 +370,7 @@ func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requ
 			return false, ErrNotFound
 		}
 		var err error
-		auth, err = m.openOAuth(current.AuthorizationEncrypted)
+		auth, err = m.openGrant(current)
 		return !m.unexpired(auth), err
 	})
 	if err != nil || !leased {
@@ -389,15 +380,19 @@ func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requ
 		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: auth.RefreshToken}}})
 	row, err = m.changeGrant(ctx, s, row, request, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, current *ent.Connection, response *v1.OAuthResponse) error {
 		// The settings as they are now: a rewrite for a newer adapter may have replaced them meanwhile.
-		kept, err := m.openOAuth(current.AuthorizationEncrypted)
+		kept, err := m.openGrant(current)
 		if err != nil {
 			return err
 		}
-		sealed, err := m.sealOAuthTokens(response, kept.Settings)
+		authorized, err := m.openOAuth(current.AuthorizationEncrypted)
 		if err != nil {
 			return err
 		}
-		return ts.Connection().UpdateOneID(current.ID).SetAuthorizationEncrypted(sealed).Exec(ctx)
+		sealed, err := m.sealOAuthTokens(response, kept.Settings, grantDigest(authorized))
+		if err != nil {
+			return err
+		}
+		return writeRefreshedGrant(ctx, ts, current.ID, sealed)
 	})
 	if errors.Is(err, errReplacementRejected) {
 		err = errOAuthRequired
@@ -405,7 +400,7 @@ func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requ
 	if err != nil {
 		return nil, oauthAuthorization{}, err
 	}
-	auth, err = m.openOAuth(row.AuthorizationEncrypted)
+	auth, err = m.openGrant(row)
 	return row, auth, err
 }
 
@@ -422,7 +417,7 @@ func (m *Module) readOAuth(ctx context.Context, s *ent.Scoped, id int64, require
 	if requireActive && row.Paused {
 		return nil, oauthAuthorization{}, ErrNotFound
 	}
-	auth, err := m.openOAuth(row.AuthorizationEncrypted)
+	auth, err := m.openGrant(row)
 	return row, auth, err
 }
 
@@ -452,7 +447,7 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 		if err != nil || !held {
 			return false, err
 		}
-		auth, err = m.openOAuth(current.AuthorizationEncrypted)
+		auth, err = m.openGrant(current)
 		return true, err
 	})
 	if err != nil || !held {
@@ -460,11 +455,11 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 	}
 	request := oauthRequest(leased.ProviderID, narrow.Uint32(int64(leased.SettingsVersion)), *leased.ExternalAccount, providercatalog.OAuthApp{},
 		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Revoke{Revoke: &v1.OAuthRevoke{AccessToken: auth.AccessToken}}})
-	_, err = m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, pub events.Publisher, current *ent.Connection, _ *v1.OAuthResponse) error {
+	_, err = m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, _ *ent.Connection, _ *v1.OAuthResponse) error {
 		if err := ts.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
 			return err
 		}
-		return recordOAuthChange(ctx, ts, pub, current)
+		return dropRefreshedGrant(ctx, ts, id)
 	})
 	return err
 }
@@ -509,7 +504,7 @@ func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, input *
 	if row.AuthorizationEncrypted == "" {
 		return nil, nil
 	}
-	auth, err := m.openOAuth(row.AuthorizationEncrypted)
+	auth, err := m.openGrant(row)
 	if err != nil {
 		return nil, err
 	}

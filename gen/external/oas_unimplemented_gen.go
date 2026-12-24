@@ -377,7 +377,7 @@ func (UnimplementedHandler) ConnectionsDependencies(ctx context.Context, params 
 // Read a Connection's metadata.
 //
 // GET /connections/{connectionId}
-func (UnimplementedHandler) ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (r *ConnectionResource, _ error) {
+func (UnimplementedHandler) ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (r *ConnectionsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -404,7 +404,7 @@ func (UnimplementedHandler) ConnectionsListTopicSubscriptions(ctx context.Contex
 // Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 //
 // POST /connections/{connectionId}/pause
-func (UnimplementedHandler) ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (r *ConnectionResource, _ error) {
+func (UnimplementedHandler) ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (r *ConnectionsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -415,7 +415,7 @@ func (UnimplementedHandler) ConnectionsPause(ctx context.Context, params Connect
 // sends, so an Agent connection also needs the mcp:send scope when there are any.
 //
 // POST /connections/{connectionId}/resume
-func (UnimplementedHandler) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (r *ConnectionResource, _ error) {
+func (UnimplementedHandler) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (r *ConnectionsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -431,10 +431,11 @@ func (UnimplementedHandler) ConnectionsSenderOptions(ctx context.Context, req *C
 // ConnectionsUpdate implements Connections_update operation.
 //
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
-// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+// answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires
+// `If-Match` with the `ETag` you last read.
 //
 // PATCH /connections/{connectionId}
-func (UnimplementedHandler) ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (r *ConnectionResource, _ error) {
+func (UnimplementedHandler) ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (r *ConnectionsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

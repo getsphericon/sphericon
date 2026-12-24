@@ -2223,6 +2223,13 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	siteapiConnectionDetails.ProviderLimit = connectionProviderLimit(c, source.Account)
 	siteapiConnectionDetails.Standing = connectionStanding(c, source.Account)
 	siteapiConnectionDetails.NeedsAttention = connectionNeedsAttention(source.Account)
+	var pInt642 *int64
+	if source.Account.Connection != nil {
+		pInt642 = &source.Account.Connection.Revision
+	}
+	if pInt642 != nil {
+		siteapiConnectionDetails.Revision = revision(*pInt642)
+	}
 	siteapiConnectionDetails.OAuthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
 	siteapiConnectionDetails.WaitingDeliveries = source.WaitingDeliveries
 	return siteapiConnectionDetails
@@ -2370,6 +2377,13 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 	siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
 	siteapiConnectionResource.Standing = connectionStanding(c, source)
 	siteapiConnectionResource.NeedsAttention = connectionNeedsAttention(source)
+	var pInt642 *int64
+	if source.Connection != nil {
+		pInt642 = &source.Connection.Revision
+	}
+	if pInt642 != nil {
+		siteapiConnectionResource.Revision = revision(*pInt642)
+	}
 	return siteapiConnectionResource
 }
 func (c *ConverterImpl) ConnectionsToResources(source []connections.Account) []site.ConnectionResource {

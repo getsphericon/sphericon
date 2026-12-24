@@ -12,11 +12,18 @@ import (
 const (
 	diffOperation = "operation"
 	diffIssue     = "issue"
+
+	diffImportStream   = "import_stream"
+	diffImportSettings = "import_settings"
 )
 
 func recordConnectionActivity(ctx context.Context, s *ent.Scoped, pub events.Publisher, id int64, action string, diff map[string]any) error {
+	name, err := s.Connection().Query().Where(connection.ID(id)).Select(connection.FieldName).String(ctx)
+	if err != nil {
+		return err
+	}
 	return events.RecordAudit(ctx, pub, &events.AuditEntry{
-		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: action,
+		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: action, TargetName: name,
 		TargetType: connection.Label, TargetID: strconv.FormatInt(id, 10), Diff: diff,
 	})
 }

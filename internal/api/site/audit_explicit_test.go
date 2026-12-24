@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/pquerna/otp/totp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -272,7 +273,9 @@ func deactivateReactivateAndDeleteAcmeAdmin(t *testing.T, owner *siteapi.Client)
 // which records it through that transaction's publisher), and the call-site scan catches such a
 // call in a file this list does not know about.
 func TestExplicitAuditPathsAreAllListed(t *testing.T) {
-	env, fake := signinEnv(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)),
+	registry := checkRotationRegistry(t)
+	require.NoError(t, registry.Register(&integrationstest.CustomerFeed{}))
+	env, fake := signinEnv(t, testhelper.WithProviderExecutor(registry),
 		testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -377,9 +380,17 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	connectionID := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
 	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: connectionWorkspace, ConnectionID: connectionID})
 	require.NoError(t, err) // connection.setup_failed
-	// test writes: pausing a Connection records the changed setting.
-	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: connectionWorkspace, ConnectionID: connectionID})
-	require.NoError(t, err) // connection.configure
+	// test writes: saving what an import reads is the one explicit path of a configured Connection.
+	source, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+		Name: "Customer directory", ProviderID: "fixture-customer-feed",
+		Authorization: map[string]string{"team": "example-team", "apiKey": "fixture-key"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: connectionWorkspace})
+	require.NoError(t, err)
+	saveStreamImport(t, owner, streamImportAt{WorkspaceID: connectionWorkspace, ConnectionID: source.ID, StreamID: "people"}, // connection.configure
+		&siteapi.SetStreamImportInput{
+			Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), SyncMode: "backfill",
+			Parameters: siteapi.ImportStreamParameters{"group": "members"},
+		})
 
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          "Acme Vonage account",
@@ -422,13 +433,14 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	seen = append(seen, exerciseStoreOrderRecovery(t)...)
 	slices.Sort(seen)
 	seen = slices.Compact(seen)
-	// Scheduling the arming fixture also writes the ordinary auto-audited Broadcast update.
-	want := append(slices.Clone(events.ExplicitAuditActions), "broadcast.update")
+	// Scheduling the arming fixture also writes the ordinary auto-audited Broadcast update, and
+	// creating and editing the walked Connections the auto-audited entries of their rows.
+	want := append(slices.Clone(events.ExplicitAuditActions), "broadcast.update", "connection.create", "connection.update")
 	slices.Sort(want)
 	assert.Equal(t, want, seen)
 
 	callSites := recordAuditCallSites(t)
-	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/contacts/eligibility/controlgroupsetting.go", "internal/domain/contacts/unsubscribes/return_email.go", "internal/domain/identity/apitokens/bootstrap.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/joinlinks/joinlinks.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/businesseventdeliveries/deliveries.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/connections/connections.go", "internal/domain/sending/connections/oauth.go", "internal/domain/sending/sendingrules/sendingrules.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
+	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/contacts/eligibility/controlgroupsetting.go", "internal/domain/contacts/unsubscribes/return_email.go", "internal/domain/identity/apitokens/bootstrap.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/joinlinks/joinlinks.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/businesseventdeliveries/deliveries.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/sendingrules/sendingrules.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
 		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
 }
 

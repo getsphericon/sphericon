@@ -127,6 +127,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
+    revision: 1,
 
     ...noProviderLimit(),
     standing: standing(),

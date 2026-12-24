@@ -8,6 +8,7 @@
   can_delete: true
   provider_id: vonage
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-acme\",\"apiSecret\":\"fixture-secret-acme\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -20,6 +21,7 @@
   can_delete: false
   provider_id: vonage
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-globex\",\"apiSecret\":\"fixture-secret-globex\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -32,6 +34,7 @@
   can_delete: true
   provider_id: vonage
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-erased\",\"apiSecret\":\"fixture-secret-erased\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -45,6 +48,7 @@
   provider_id: shopify
   external_account: razed-shop.myshopify.com
   settings_version: 1
+  revision: 1
   authorization_encrypted: ''
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -58,6 +62,7 @@
   provider_id: shopify
   external_account: acme-isolation.myshopify.com
   settings_version: 1
+  revision: 1
   authorization_encrypted: ''
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -75,6 +80,7 @@
   provider_id: shopify
   external_account: acme-subscribed.myshopify.com
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-subscribed-access\",\"RefreshToken\":\"fixture-subscribed-refresh\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -91,6 +97,7 @@
   provider_id: shopify
   external_account: initech.myshopify.com
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-initech-access\",\"RefreshToken\":\"fixture-initech-refresh\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -104,6 +111,7 @@
   provider_id: shopify
   external_account: globex-isolation.myshopify.com
   settings_version: 1
+  revision: 1
   authorization_encrypted: ''
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -117,6 +125,7 @@
   can_delete: true
   provider_id: fixture-reception-rewrap
   settings_version: 1
+  revision: 1
   authorization_encrypted: ''
   reception_key: globex-support-desk-reception
   reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"globex-support-desk-fixture-secret\"}}" }}'
@@ -132,6 +141,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.acme.test\",\"port\":\"587\",\"username\":\"u\",\"password\":\"new\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -144,6 +154,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"s\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -157,6 +168,7 @@
   can_delete: true
   provider_id: vonage
   settings_version: 1
+  revision: 1
   authorization_encrypted: ''
   discarded_at: '{{daysAgo 5}}'
   created_at: '{{daysAgo 30}}'
@@ -172,6 +184,7 @@
   can_delete: true
   provider_id: plivo
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"authId\":\"FIXTUREACCOUNT000001\",\"authToken\":\"fixture-secret-callback\"}" }}'
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
@@ -184,6 +197,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000985102\",\"authToken\":\"fixtureacmetwiliosetupauthtoken985102\"}" }}'
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
@@ -196,6 +210,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.meridian.test\",\"port\":\"587\",\"username\":\"u\",\"password\":\"new\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -208,6 +223,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"s\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -221,6 +237,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928020\",\"authToken\":\"fixturejcsmstwilioauthtoken928020\",\"apiKeySid\":\"SK00000000000000000000000000928022\",\"apiKeySecret\":\"fixturejcsmskeysecret928022\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -236,6 +253,7 @@
   max_per_second: 14
   max_per_day: 50000
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"email-smtp.eu-west-1.amazonaws.com\",\"port\":\"587\"}" }}'
   created_at: '{{daysAgo 110}}'
   updated_at: '{{daysAgo 110}}'
@@ -250,6 +268,7 @@
   max_per_second: 10
   max_per_day: 25000
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.postmarkapp.com\",\"port\":\"587\"}" }}'
   created_at: '{{daysAgo 110}}'
   updated_at: '{{daysAgo 110}}'
@@ -262,6 +281,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt (printf "{\"host\":\"127.0.0.1\",\"port\":\"%d\"}" mailpitPort) }}'
   created_at: '{{daysAgo 110}}'
   updated_at: '{{daysAgo 110}}'
@@ -274,6 +294,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000022001\",\"authToken\":\"fixturebrightpathtwilioauthtoken\"}" }}'
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
@@ -286,6 +307,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"22002:AAfixturetokenbrightpathbot00000000\"}" }}'
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
@@ -298,6 +320,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000001\",\"authToken\":\"fixtureacmetwilioauthtoken000001\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -310,6 +333,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000007720\",\"authToken\":\"fixturekrustytwilioauthtoken7720\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -322,6 +346,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000007740\",\"authToken\":\"fixturelacunatwilioauthtoken7740\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -334,6 +359,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000900300\",\"authToken\":\"fixturepostlesssmstwilioauthtoken900300\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -346,6 +372,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000002\",\"authToken\":\"fixtureretiredtwilioauthtoken0001\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -359,6 +386,7 @@
   provider_id: twilio
   max_per_second: 4
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000910300\",\"authToken\":\"fixturepacertwilioauthtoken910300\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -371,6 +399,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000950080\",\"authToken\":\"fixturedomcap1twilioauthtoken950080\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -383,6 +412,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000950101\",\"authToken\":\"fixturedomwindow820twilioauthtoken950101\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -395,6 +425,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000950102\",\"authToken\":\"fixturedomwindowlatetwilioauthtoken950102\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -407,6 +438,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000955100\",\"authToken\":\"fixturedmtextertwilioauthtoken955100\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -420,6 +452,7 @@
   provider_id: twilio
   max_per_day: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000955101\",\"authToken\":\"fixturedmtexterday1twilioauthtoken955101\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -432,6 +465,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928020\",\"authToken\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -444,6 +478,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928030\",\"authToken\":\"fixturejcwindowtwilioauthtoken928030\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -456,6 +491,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928040\",\"authToken\":\"fixturejcwindowautotwilioauthtoken928040\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -468,6 +504,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000938081\",\"authToken\":\"fixtureorsmstwilioauthtoken938081\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -480,6 +517,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928230\",\"authToken\":\"fixturejccaptwilioauthtoken928230\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -492,6 +530,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000938202\",\"authToken\":\"fixtureorscenariostwilioauthtoken938202\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -504,6 +543,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000974010\",\"authToken\":\"fixturesqtwilioauthtoken974010\",\"apiKeySid\":\"SK00000000000000000000000000974011\",\"apiKeySecret\":\"fixturesqtwilioapikeysecret974011\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -516,6 +556,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001020001\",\"authToken\":\"fixturetrackchannelstwilioauthtoken\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -528,6 +569,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001020004\",\"authToken\":\"fixturetextscheduledtwilioauthtoken\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -540,6 +582,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000001\",\"authToken\":\"fixturedeclaredtwilioauthtoken00\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -552,6 +595,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001310000\",\"authToken\":\"fixturesmscontentholdtwilioauthtoken\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -565,6 +609,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt (printf "{\"host\":\"127.0.0.1\",\"port\":\"%d\"}" mailpitPort) }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -577,6 +622,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -589,6 +635,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIANOADAPTER\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -601,6 +648,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -613,6 +661,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -625,6 +674,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -637,6 +687,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAGLOBEX\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -649,6 +700,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.example.com\",\"port\":\"587\",\"username\":\"mailer\",\"password\":\"hunter2-smtp-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -661,6 +713,7 @@
   can_delete: true
   provider_id: postmark
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"messageType\":\"broadcast\",\"port\":\"587\",\"username\":\"fixture-user\",\"password\":\"fixture-pass\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -673,6 +726,7 @@
   can_delete: true
   provider_id: mailgun
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -685,6 +739,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -698,6 +753,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -710,6 +766,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay.brightpath.localhost\",\"port\":\"587\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -722,6 +779,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -734,6 +792,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -746,6 +805,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -758,6 +818,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -770,6 +831,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTA\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -782,6 +844,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -794,6 +857,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -806,6 +870,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -818,6 +883,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -830,6 +896,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -842,6 +909,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -854,6 +922,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -866,6 +935,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -878,6 +948,7 @@
   can_delete: true
   provider_id: mailgun
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -890,6 +961,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -902,6 +974,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -914,6 +987,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -926,6 +1000,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -938,6 +1013,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -950,6 +1026,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -962,6 +1039,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -974,6 +1052,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -986,6 +1065,7 @@
   can_delete: true
   provider_id: mailgun
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -998,6 +1078,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1010,6 +1091,7 @@
   can_delete: true
   provider_id: mailgun
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1023,6 +1105,7 @@
   provider_id: ses
   max_per_day: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1035,6 +1118,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1047,6 +1131,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1060,6 +1145,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1073,6 +1159,7 @@
   provider_id: smtp
   max_per_second: 10
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1085,6 +1172,7 @@
   can_delete: true
   provider_id: mailgun
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1098,6 +1186,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1111,6 +1200,7 @@
   provider_id: smtp
   max_per_second: 2
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1123,6 +1213,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1135,6 +1226,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1147,6 +1239,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1159,6 +1252,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1171,6 +1265,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1183,6 +1278,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1196,6 +1292,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1208,6 +1305,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1220,6 +1318,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1233,6 +1332,7 @@
   provider_id: smtp
   max_per_day: 1000
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay.limits.test\",\"port\":\"25\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1246,6 +1346,7 @@
   provider_id: smtp
   max_per_day: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay2.limits.test\",\"port\":\"25\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1258,6 +1359,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIABYGONE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1271,6 +1373,7 @@
   provider_id: ses
   max_per_second: 5
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTAS\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1284,6 +1387,7 @@
   provider_id: ses
   max_per_day: 1000
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTAD\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1298,6 +1402,7 @@
   max_per_second: 5
   max_per_day: 1000
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTAB\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1310,6 +1415,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay.domoptin.test\",\"port\":\"25\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1322,6 +1428,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1334,6 +1441,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1347,6 +1455,7 @@
   provider_id: smtp
   max_per_day: 2
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1360,6 +1469,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1372,6 +1482,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1385,6 +1496,7 @@
   provider_id: ses
   max_per_second: 4
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1397,6 +1509,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1409,6 +1522,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1421,6 +1535,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1433,6 +1548,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1445,6 +1561,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1457,6 +1574,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1469,6 +1587,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1481,6 +1600,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1495,6 +1615,7 @@
   max_per_second: 14
   max_per_day: 50000
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1507,6 +1628,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1519,6 +1641,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1531,6 +1654,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1543,6 +1667,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1556,6 +1681,7 @@
   provider_id: smtp
   max_per_day: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1568,6 +1694,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1580,6 +1707,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1592,6 +1720,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1604,6 +1733,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1616,6 +1746,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1628,6 +1759,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1640,6 +1772,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1652,6 +1785,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1664,6 +1798,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1676,6 +1811,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1688,6 +1824,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1700,6 +1837,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1712,6 +1850,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1724,6 +1863,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1736,6 +1876,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1748,6 +1889,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1760,6 +1902,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1772,6 +1915,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1784,6 +1928,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1796,6 +1941,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1808,6 +1954,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1820,6 +1967,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1832,6 +1980,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1844,6 +1993,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1856,6 +2006,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1868,6 +2019,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1880,6 +2032,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAENVBROKEN\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1892,6 +2045,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay-sendrace.example.com\",\"port\":\"587\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1904,6 +2058,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1916,6 +2071,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":\"587\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1928,6 +2084,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1940,6 +2097,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1952,6 +2110,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1964,6 +2123,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1976,6 +2136,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -1988,6 +2149,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2000,6 +2162,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2012,6 +2175,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2024,6 +2188,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2036,6 +2201,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2048,6 +2214,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2060,6 +2227,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2072,6 +2240,7 @@
   can_delete: true
   provider_id: ses
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2084,6 +2253,7 @@
   can_delete: true
   provider_id: smtp
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2096,6 +2266,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7800:AAfixturetokenacmesecondbot00000000\"}" }}'
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
@@ -2108,6 +2279,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7001:AAfixturetokenacmebot00000000000000\"}" }}'
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
@@ -2120,6 +2292,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7002:AAfixturetokenglobexbot000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2132,6 +2305,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7003:AAfixturetokensabrebot0000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2144,6 +2318,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7402:fixture-token-meridian0000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2156,6 +2331,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7700:AAfixturetokenduffbot00000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2168,6 +2344,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7741:AAfixturetokenlacunabot000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2180,6 +2357,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7742:AAfixturetokenlacunaotherbot0000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2192,6 +2370,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7743:AAfixturetokenlacunathirdbot0000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2204,6 +2383,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"2232:AAfixturetokenvantagebot00000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2216,6 +2396,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9700:AAfixturetokenquietbot0000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2228,6 +2409,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7904:AAfixturetokencontrolledbot00000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2240,6 +2422,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7901:AAfixturetokennobot0000000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2252,6 +2435,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"980080:AAfixturetokenbenched98008000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2264,6 +2448,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"980081:AAfixturetokenbenched98008100000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2277,6 +2462,7 @@
   provider_id: telegram
   max_per_second: 2
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"910301:AAfixturetokenpacerbot0000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2289,6 +2475,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"910302:AAfixturetokenpacerfree000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2301,6 +2488,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"910403:AAfixturetokengonebot00000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2313,6 +2501,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"950012:AAfixturetokenchatsbot0000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2325,6 +2514,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"950047:AAfixturetokenunpluggedbot000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2337,6 +2527,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9503:AAfixturetokendomtelegrambot0000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2349,6 +2540,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9382:AAfixturetokenorscenariosbot0000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2361,6 +2553,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9194:AAfixturetokenjttelegrambota0000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2373,6 +2566,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9195:AAfixturetokenjttelegrambotb0000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2385,6 +2579,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922101:AAfixturetokenjlbot0000000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2397,6 +2592,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922102:AAfixturetokenjlbot0000000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2409,6 +2605,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922110:AAfixturetokenjlbot0000000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2421,6 +2618,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922111:AAfixturetokenjlbot0000000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2433,6 +2631,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922120:AAfixturetokenjlbot0000000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2445,6 +2644,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922121:AAfixturetokenjlbot0000000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2457,6 +2657,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922130:AAfixturetokenjlbot0000000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2469,6 +2670,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922140:AAfixturetokenjlbot0000000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2481,6 +2683,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"995010:AAfixturetokentrackerasure000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2493,6 +2696,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"998200:AAfixturetokentgoneoftwo00000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2505,6 +2709,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"998210:AAfixturetokentgbothgranted00000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2517,6 +2722,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"998220:AAfixturetokentgonedenied0000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2529,6 +2735,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"998230:AAfixturetokentgvisitor000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2541,6 +2748,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9602:AAfixturetokentrackchannelsbot00000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2555,6 +2763,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"985003:AAfixturetokeninrazedallbot00000000\"}" }}'
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
@@ -2567,6 +2776,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"988101:AAfixturetokenquietbot0000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2579,6 +2789,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996000\",\"authToken\":\"fixturepennanttwilioauthtoken996000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2591,6 +2802,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996001\",\"authToken\":\"fixturepennantbaretwilioauthtoken996001\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2603,6 +2815,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996100\",\"authToken\":\"fixturecartwheeltwilioauthtoken996100\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2615,6 +2828,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996101\",\"authToken\":\"fixturecartwheelbaretwilioauthtoken996101\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2627,6 +2841,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996200\",\"authToken\":\"fixturelumentwilioauthtoken996200\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2639,6 +2854,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"996201:AAfixturetokenlumenbot0000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2651,6 +2867,7 @@
   can_delete: true
   provider_id: twilio
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001050000\",\"authToken\":\"fixturegrantingtwilioauthtoken1050000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2663,6 +2880,7 @@
   can_delete: true
   provider_id: telegram
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"1050001:AAfixturetokengrantingbot0000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2677,6 +2895,7 @@
   provider_id: smtp
   max_per_second: 2
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2691,6 +2910,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2705,6 +2925,7 @@
   provider_id: smtp
   max_per_second: 2
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2719,6 +2940,7 @@
   provider_id: smtp
   max_per_second: 40
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2733,6 +2955,7 @@
   provider_id: smtp
   max_per_day: 86400
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2747,6 +2970,7 @@
   provider_id: smtp
   max_per_second: 100
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2760,6 +2984,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2773,6 +2998,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2786,6 +3012,7 @@
   provider_id: smtp
   max_per_second: 2
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2799,6 +3026,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2812,6 +3040,7 @@
   provider_id: smtp
   max_per_second: 10000
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2825,6 +3054,7 @@
   provider_id: ses
   max_per_second: 2
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2838,6 +3068,7 @@
   provider_id: ses
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2851,6 +3082,7 @@
   provider_id: ses
   max_per_day: 2
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2865,6 +3097,7 @@
   max_per_second: 1
   max_per_day: 2
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2878,6 +3111,7 @@
   provider_id: ses
   max_per_second: 10
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2891,6 +3125,7 @@
   provider_id: smtp
   max_per_second: 3
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2905,6 +3140,7 @@
   provider_id: smtp
   max_per_second: 7
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2919,6 +3155,7 @@
   provider_id: smtp
   max_per_second: 1000
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2933,6 +3170,7 @@
   provider_id: smtp
   max_per_second: 6
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2947,6 +3185,7 @@
   provider_id: smtp
   max_per_second: 13
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2961,6 +3200,7 @@
   provider_id: smtp
   max_per_second: 99
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2975,6 +3215,7 @@
   provider_id: smtp
   max_per_second: 250
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -2989,6 +3230,7 @@
   provider_id: smtp
   max_per_second: 999
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -3003,6 +3245,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -3017,6 +3260,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -3030,6 +3274,7 @@
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
@@ -3044,6 +3289,7 @@
   provider_id: shopify
   external_account: sxcursor.myshopify.com
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-sxcursor-access\",\"RefreshToken\":\"fixture-sxcursor-refresh\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -3059,6 +3305,7 @@
   provider_id: shopify
   external_account: unheld.myshopify.com
   settings_version: 1
+  revision: 1
   authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-unheld-access\",\"RefreshToken\":\"fixture-unheld-refresh\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'

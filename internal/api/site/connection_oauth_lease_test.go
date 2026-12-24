@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -188,6 +189,33 @@ func TestSiteAStoresOAuthHoldsNoTransaction(t *testing.T) {
 		})
 		require.NoError(t, err, step.name)
 	}
+}
+
+// What the app writes of a grant for itself is no edit of the Connection: a token refresh moves no
+// Revision and leaves no Audit entry, unlike a Member's new authorization.
+func TestSiteATokenRefreshIsNoEditOfTheConnection(t *testing.T) {
+	d := newGrantDesk(t, (&storeOAuthFixture{}).reply)
+	d.connect()
+	read := func() int64 {
+		details, err := d.owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: d.account})
+		require.NoError(t, err)
+		return int64(details.Revision)
+	}
+	connected := read()
+
+	d.clock.Advance(time.Hour)
+	d.requireAvailable()
+	assert.Equal(t, connected, read())
+	edits := entriesNamed(t, d.env, fixtures.OwnerJohnEmail, acme(), "connection.update")
+	assert.Empty(t, edits)
+
+	d.connect()
+	assert.Greater(t, read(), connected)
+	updates := entriesNamed(t, d.env, fixtures.OwnerJohnEmail, acme(), "connection.update")
+	require.Equal(t, []string{string(d.account)}, auditTargetIDs(updates))
+	diff, err := json.Marshal(updates[0].Diff.Value)
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
 }
 
 // A refresh token may work once, so whoever needs the grant meanwhile waits for the one refresh.

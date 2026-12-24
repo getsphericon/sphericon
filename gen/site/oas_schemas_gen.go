@@ -1465,7 +1465,10 @@ const (
 	AuditActionConnectionBusinessEventDeliveryRetry       AuditAction = "connection.business_event_delivery_retry"
 	AuditActionConnectionBusinessEventDeliveryDiscard     AuditAction = "connection.business_event_delivery_discard"
 	AuditActionConnectionBusinessEventDeliveryAcknowledge AuditAction = "connection.business_event_delivery_acknowledge"
-	AuditActionConnectionAuthorizationUpdate              AuditAction = "connection.authorization_update"
+	AuditActionConnectionCreate                           AuditAction = "connection.create"
+	AuditActionConnectionUpdate                           AuditAction = "connection.update"
+	AuditActionConnectionDelete                           AuditAction = "connection.delete"
+	AuditActionConnectionDiscard                          AuditAction = "connection.discard"
 	AuditActionMembershipUpdate                           AuditAction = "membership.update"
 	AuditActionMembershipDeactivate                       AuditAction = "membership.deactivate"
 	AuditActionMembershipReactivate                       AuditAction = "membership.reactivate"
@@ -1610,7 +1613,10 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionConnectionBusinessEventDeliveryRetry,
 		AuditActionConnectionBusinessEventDeliveryDiscard,
 		AuditActionConnectionBusinessEventDeliveryAcknowledge,
-		AuditActionConnectionAuthorizationUpdate,
+		AuditActionConnectionCreate,
+		AuditActionConnectionUpdate,
+		AuditActionConnectionDelete,
+		AuditActionConnectionDiscard,
 		AuditActionMembershipUpdate,
 		AuditActionMembershipDeactivate,
 		AuditActionMembershipReactivate,
@@ -1762,7 +1768,13 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
 		return []byte(s), nil
-	case AuditActionConnectionAuthorizationUpdate:
+	case AuditActionConnectionCreate:
+		return []byte(s), nil
+	case AuditActionConnectionUpdate:
+		return []byte(s), nil
+	case AuditActionConnectionDelete:
+		return []byte(s), nil
+	case AuditActionConnectionDiscard:
 		return []byte(s), nil
 	case AuditActionMembershipUpdate:
 		return []byte(s), nil
@@ -2056,8 +2068,17 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
 		*s = AuditActionConnectionBusinessEventDeliveryAcknowledge
 		return nil
-	case AuditActionConnectionAuthorizationUpdate:
-		*s = AuditActionConnectionAuthorizationUpdate
+	case AuditActionConnectionCreate:
+		*s = AuditActionConnectionCreate
+		return nil
+	case AuditActionConnectionUpdate:
+		*s = AuditActionConnectionUpdate
+		return nil
+	case AuditActionConnectionDelete:
+		*s = AuditActionConnectionDelete
+		return nil
+	case AuditActionConnectionDiscard:
+		*s = AuditActionConnectionDiscard
 		return nil
 	case AuditActionMembershipUpdate:
 		*s = AuditActionMembershipUpdate
@@ -14640,6 +14661,10 @@ type ConnectionDetails struct {
 	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
 	// through it needs is not counted, nor is a quota that could not be read.
 	NeedsAttention bool `json:"needsAttention"`
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a
+	// store synchronization.
+	Revision Revision `json:"revision"`
 	// Present for a Connection tied to an OAuth account.
 	OAuthMetadata OptConnectionOAuthMetadata `json:"oauthMetadata"`
 	// How many Business event deliveries a paused Connection keeps to process when it is resumed; zero
@@ -14715,6 +14740,11 @@ func (s *ConnectionDetails) GetStanding() ConnectionStanding {
 // GetNeedsAttention returns the value of NeedsAttention.
 func (s *ConnectionDetails) GetNeedsAttention() bool {
 	return s.NeedsAttention
+}
+
+// GetRevision returns the value of Revision.
+func (s *ConnectionDetails) GetRevision() Revision {
+	return s.Revision
 }
 
 // GetOAuthMetadata returns the value of OAuthMetadata.
@@ -14795,6 +14825,11 @@ func (s *ConnectionDetails) SetStanding(val ConnectionStanding) {
 // SetNeedsAttention sets the value of NeedsAttention.
 func (s *ConnectionDetails) SetNeedsAttention(val bool) {
 	s.NeedsAttention = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *ConnectionDetails) SetRevision(val Revision) {
+	s.Revision = val
 }
 
 // SetOAuthMetadata sets the value of OAuthMetadata.
@@ -15122,6 +15157,10 @@ type ConnectionResource struct {
 	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
 	// through it needs is not counted, nor is a quota that could not be read.
 	NeedsAttention bool `json:"needsAttention"`
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a
+	// store synchronization.
+	Revision Revision `json:"revision"`
 }
 
 // GetID returns the value of ID.
@@ -15194,6 +15233,11 @@ func (s *ConnectionResource) GetNeedsAttention() bool {
 	return s.NeedsAttention
 }
 
+// GetRevision returns the value of Revision.
+func (s *ConnectionResource) GetRevision() Revision {
+	return s.Revision
+}
+
 // SetID sets the value of ID.
 func (s *ConnectionResource) SetID(val EntityID) {
 	s.ID = val
@@ -15262,6 +15306,11 @@ func (s *ConnectionResource) SetStanding(val ConnectionStanding) {
 // SetNeedsAttention sets the value of NeedsAttention.
 func (s *ConnectionResource) SetNeedsAttention(val bool) {
 	s.NeedsAttention = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *ConnectionResource) SetRevision(val Revision) {
+	s.Revision = val
 }
 
 // Ref: #/components/schemas/ConnectionResourceAccess
@@ -96079,6 +96128,8 @@ type SiteUpdateConnectionInput struct {
 	Standing jx.Raw `json:"standing"`
 	// The resource's `needsAttention` as read: taken and ignored.
 	NeedsAttention jx.Raw `json:"needsAttention"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 	// The resource's `oauthMetadata` as read: taken and ignored.
 	OAuthMetadata jx.Raw `json:"oauthMetadata"`
 	// The resource's `waitingDeliveries` as read: taken and ignored.
@@ -96158,6 +96209,11 @@ func (s *SiteUpdateConnectionInput) GetStanding() jx.Raw {
 // GetNeedsAttention returns the value of NeedsAttention.
 func (s *SiteUpdateConnectionInput) GetNeedsAttention() jx.Raw {
 	return s.NeedsAttention
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateConnectionInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // GetOAuthMetadata returns the value of OAuthMetadata.
@@ -96243,6 +96299,11 @@ func (s *SiteUpdateConnectionInput) SetStanding(val jx.Raw) {
 // SetNeedsAttention sets the value of NeedsAttention.
 func (s *SiteUpdateConnectionInput) SetNeedsAttention(val jx.Raw) {
 	s.NeedsAttention = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateConnectionInput) SetRevision(val jx.Raw) {
+	s.Revision = val
 }
 
 // SetOAuthMetadata sets the value of OAuthMetadata.

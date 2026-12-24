@@ -83,7 +83,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 	accepted := receptionSettings{ConsentQuestions: consentQuestions}
 	var key string
 	var renewed []*ent.ConnectionTopicSubscription
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		current, err := readConnection(ctx, ts, id, []string{connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldManaged, connection.FieldCanChangeAuthorization})
 		if err != nil {
@@ -114,10 +114,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 				return err
 			}
 		}
-		if err := ts.Connection().UpdateOneID(id).SetReceptionKey(key).SetReceptionVerificationEncrypted(sealed).Exec(ctx); err != nil {
-			return err
-		}
-		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionConfigure, nil)
+		return ts.Connection().UpdateOneID(id).SetReceptionKey(key).SetReceptionVerificationEncrypted(sealed).Exec(ctx)
 	})
 	if err != nil || len(renewed) == 0 {
 		return receptionOf(key, in.Origin, definition, accepted), err

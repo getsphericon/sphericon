@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -2116,6 +2117,21 @@ func (_c *WorkspaceCreate) AddConnectionProviderStates(v ...*ConnectionProviderS
 		ids[i] = v[i].ID
 	}
 	return _c.AddConnectionProviderStateIDs(ids...)
+}
+
+// AddConnectionSystemStateIDs adds the "connection_system_states" edge to the ConnectionSystemState entity by IDs.
+func (_c *WorkspaceCreate) AddConnectionSystemStateIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddConnectionSystemStateIDs(ids...)
+	return _c
+}
+
+// AddConnectionSystemStates adds the "connection_system_states" edges to the ConnectionSystemState entity.
+func (_c *WorkspaceCreate) AddConnectionSystemStates(v ...*ConnectionSystemState) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddConnectionSystemStateIDs(ids...)
 }
 
 // AddConnectionImportStreamIDs adds the "connection_import_streams" edge to the ConnectionImportStream entity by IDs.
@@ -4213,6 +4229,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConnectionSystemStatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSystemStatesTable,
+			Columns: []string{workspace.ConnectionSystemStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

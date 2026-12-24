@@ -17,11 +17,15 @@ type Connection struct {
 }
 
 func (Connection) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "connections"}}
+	return []schema.Annotation{
+		entsql.Annotation{Table: "connections"},
+		Audited{Action: "connection", NameField: NameColumn},
+	}
 }
 
 func (Connection) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "connections"}, DiscardMixin{}}
+	// ColumnDefault: the last release creates a Connection without a revision (ADR 0368).
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "connections"}, DiscardMixin{}, RevisionMixin{ColumnDefault: true}}
 }
 
 func (Connection) Fields() []ent.Field {
@@ -61,16 +65,17 @@ func (Connection) Fields() []ent.Field {
 				Reason: "a hook's address names one Connection for ever: a key a discarded Connection held is never served again",
 			}),
 		field.String("reception_verification_encrypted").Optional().Sensitive(),
+		// The last release's column (ADR 0368): ConnectionSystemState holds it now.
 		field.Time("last_store_sync_at").Optional().Nillable().
-			Annotations(Attribute("most recent successful store synchronization for display")),
+			Deprecated("moved to ConnectionSystemState").
+			Annotations(Attribute("read by the last release alone")),
 		field.String("authorization_encrypted").Sensitive(),
-		// Names the change of the OAuth grant in flight, so that only its own answer is recorded;
-		// unset once answered.
-		field.String("grant_operation").Optional().Sensitive(),
-		// Lease: until it ends no other change of the grant starts, since a refresh token may work
-		// only once. The change sets it and its answer clears it.
+		// The last release's columns (ADR 0368): ConnectionSystemState holds them now.
+		field.String("grant_operation").Optional().Sensitive().
+			Deprecated("moved to ConnectionSystemState"),
 		field.Time("grant_lease_ends_at").Optional().Nillable().
-			Annotations(Attribute("how long the change in flight may still wait for its answer")),
+			Deprecated("moved to ConnectionSystemState").
+			Annotations(Attribute("read by the last release alone")),
 	}
 }
 
@@ -84,6 +89,7 @@ func (Connection) Edges() []ent.Edge {
 		edge.To("topic_subscriptions", ConnectionTopicSubscription.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		// What the provider last said about the account (ADR 0327, ADR 0168) dies with it.
 		edge.To("provider_state", ConnectionProviderState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("system_state", ConnectionSystemState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
 

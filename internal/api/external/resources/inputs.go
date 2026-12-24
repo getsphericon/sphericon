@@ -158,7 +158,9 @@ type Inputs interface {
 	ConnectionOptions(input *externalapi.ConnectionOptionsInput) connections.SenderOptionsInput
 
 	// goverter:map Authorization.Value Authorization
-	ConnectionUpdate(input *externalapi.UpdateConnectionInput) connections.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	ConnectionUpdate(input *externalapi.UpdateConnectionInput, ifMatch string) (connections.UpdateInput, error)
 
 	// goverter:map SendingSource Source | sendingSourceIn
 	// goverter:map Channel | consentChannelIn

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -73,6 +74,20 @@ func (_c *ConnectionCreate) SetDiscardedAt(v time.Time) *ConnectionCreate {
 func (_c *ConnectionCreate) SetNillableDiscardedAt(v *time.Time) *ConnectionCreate {
 	if v != nil {
 		_c.SetDiscardedAt(*v)
+	}
+	return _c
+}
+
+// SetRevision sets the "revision" field.
+func (_c *ConnectionCreate) SetRevision(v int64) *ConnectionCreate {
+	_c.mutation.SetRevision(v)
+	return _c
+}
+
+// SetNillableRevision sets the "revision" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableRevision(v *int64) *ConnectionCreate {
+	if v != nil {
+		_c.SetRevision(*v)
 	}
 	return _c
 }
@@ -389,6 +404,25 @@ func (_c *ConnectionCreate) SetProviderState(v *ConnectionProviderState) *Connec
 	return _c.SetProviderStateID(v.ID)
 }
 
+// SetSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID.
+func (_c *ConnectionCreate) SetSystemStateID(id int64) *ConnectionCreate {
+	_c.mutation.SetSystemStateID(id)
+	return _c
+}
+
+// SetNillableSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableSystemStateID(id *int64) *ConnectionCreate {
+	if id != nil {
+		_c = _c.SetSystemStateID(*id)
+	}
+	return _c
+}
+
+// SetSystemState sets the "system_state" edge to the ConnectionSystemState entity.
+func (_c *ConnectionCreate) SetSystemState(v *ConnectionSystemState) *ConnectionCreate {
+	return _c.SetSystemStateID(v.ID)
+}
+
 // Mutation returns the ConnectionMutation object of the builder.
 func (_c *ConnectionCreate) Mutation() *ConnectionMutation {
 	return _c.mutation
@@ -432,6 +466,10 @@ func (_c *ConnectionCreate) defaults() {
 		v := connection.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.Revision(); !ok {
+		v := connection.DefaultRevision()
+		_c.mutation.SetRevision(v)
+	}
 	if _, ok := _c.mutation.Paused(); !ok {
 		v := connection.DefaultPaused
 		_c.mutation.SetPaused(v)
@@ -448,6 +486,14 @@ func (_c *ConnectionCreate) check() error {
 	}
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "Connection.workspace_id"`)}
+	}
+	if _, ok := _c.mutation.Revision(); !ok {
+		return &ValidationError{Name: "revision", err: errors.New(`ent: missing required field "Connection.revision"`)}
+	}
+	if v, ok := _c.mutation.Revision(); ok {
+		if err := connection.RevisionValidator(v); err != nil {
+			return &ValidationError{Name: "revision", err: fmt.Errorf(`ent: validator failed for field "Connection.revision": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Connection.name"`)}
@@ -547,6 +593,10 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.DiscardedAt(); ok {
 		_spec.SetField(connection.FieldDiscardedAt, field.TypeTime, value)
 		_node.DiscardedAt = &value
+	}
+	if value, ok := _c.mutation.Revision(); ok {
+		_spec.SetField(connection.FieldRevision, field.TypeInt64, value)
+		_node.Revision = value
 	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(connection.FieldName, field.TypeString, value)
@@ -742,6 +792,22 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SystemStateIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.SystemStateTable,
+			Columns: []string{connection.SystemStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

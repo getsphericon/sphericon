@@ -37,7 +37,7 @@ namespace Connections {
     ...ResourceCollectionParameters<ConnectionResource>,
     ...IdempotencyKeyHeader,
     @body body: CreateConnectionInput,
-  ): Created<ConnectionResource> | ApiProblem;
+  ): CreatedETagged<ConnectionResource> | ApiProblem;
 
   /** Read a Connection's metadata. */
   @summary("Read a Connection")
@@ -45,10 +45,10 @@ namespace Connections {
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsRead])
   op get(...ResourceParameters<ConnectionResource>):
-    | RateLimited<ConnectionResource>
+    | ETagged<ConnectionResource>
     | ApiProblem;
 
-  /** Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. */
+  /** Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read. */
   @summary("Update a Connection")
   @patch
   @autoRoute
@@ -56,8 +56,9 @@ namespace Connections {
   @effect(Effect.change)
   op update(
     ...ResourceParameters<ConnectionResource>,
+    ...IfMatch,
     ...MergePatchBody<UpdateConnectionInput>,
-  ): RateLimited<ConnectionResource> | ApiProblem;
+  ): ETagged<ConnectionResource> | ApiProblem;
 
   /** Suspend every attached use of the Connection. Pausing a paused Connection changes nothing. */
   @summary("Pause a Connection")
@@ -67,7 +68,7 @@ namespace Connections {
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)
   op pause(...IdempotencyKeyHeader, ...ResourceParameters<ConnectionResource>):
-    | RateLimited<ConnectionResource>
+    | ETagged<ConnectionResource>
     | ApiProblem;
 
   /** Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any. */
@@ -80,7 +81,7 @@ namespace Connections {
   op resume(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<ConnectionResource>,
-  ): RateLimited<ConnectionResource> | ApiProblem;
+  ): ETagged<ConnectionResource> | ApiProblem;
 
   /** List the account's declared topics and their delivery status. */
   @summary("List a Connection's topic subscriptions")

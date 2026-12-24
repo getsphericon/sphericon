@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -1938,7 +1939,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConnectionScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionUpdate](), reflect.TypeFor[*ConnectionUpdateOne](), reflect.TypeFor[*ConnectionScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []string{"connection.create", "connection.update", "connection.delete", "connection.discard"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Connection.Query().Where(connection.WorkspaceID(ws)).Order(Asc(connection.FieldID)).IDs(ctx)
 			},
@@ -1966,6 +1967,7 @@ func ScopedEntities() []*ScopedEntity {
 				if src.DiscardedAt != nil {
 					b.SetDiscardedAt(*src.DiscardedAt)
 				}
+				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
 				b.SetProviderID(src.ProviderID)
 				b.SetSettingsVersion(src.SettingsVersion)
@@ -2059,6 +2061,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "provider_state", Target: "ConnectionProviderState", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Connection().UpdateOneID(id).SetProviderStateID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "system_state", Target: "ConnectionSystemState", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).SetSystemStateID(target).Exec(ctx)
 					},
 				},
 			},
@@ -2328,6 +2336,72 @@ func ScopedEntities() []*ScopedEntity {
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
 					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["ConnectionSystemState"],
+			Name:           "ConnectionSystemState",
+			Wrapper:        reflect.TypeFor[*ConnectionSystemStateScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionSystemStateUpdate](), reflect.TypeFor[*ConnectionSystemStateUpdateOne](), reflect.TypeFor[*ConnectionSystemStateScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ConnectionSystemState.Query().Where(connectionsystemstate.WorkspaceID(ws)).Order(Asc(connectionsystemstate.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ConnectionSystemState().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionSystemState().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionSystemState().Update().Where(connectionsystemstate.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionSystemState().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionSystemState().Delete().Where(connectionsystemstate.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ConnectionSystemState.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ConnectionSystemState().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				if !reflect.ValueOf(src.RefreshedAuthorizationEncrypted).IsZero() {
+					b.SetRefreshedAuthorizationEncrypted(src.RefreshedAuthorizationEncrypted)
+				}
+				if !reflect.ValueOf(src.GrantOperation).IsZero() {
+					b.SetGrantOperation(src.GrantOperation)
+				}
+				if src.GrantLeaseEndsAt != nil {
+					b.SetGrantLeaseEndsAt(*src.GrantLeaseEndsAt)
+				}
+				if src.LastStoreSyncAt != nil {
+					b.SetLastStoreSyncAt(*src.LastStoreSyncAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.ConnectionSystemState().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(connectionsystemstate.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

@@ -389,7 +389,8 @@ type Invoker interface {
 	// ConnectionsUpdate invokes Connections_update operation.
 	//
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
-	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires
+	// `If-Match` with the `ETag` you last read.
 	//
 	// PATCH /connections/{connectionId}
 	ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (ConnectionsUpdateRes, error)
@@ -8724,7 +8725,8 @@ func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *Conn
 // ConnectionsUpdate invokes Connections_update operation.
 //
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
-// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+// answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires
+// `If-Match` with the `ETag` you last read.
 //
 // PATCH /connections/{connectionId}
 func (c *Client) ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (ConnectionsUpdateRes, error) {
@@ -8820,6 +8822,20 @@ func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConne
 	}
 	if err := encodeConnectionsUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
