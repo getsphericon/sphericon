@@ -2036,7 +2036,8 @@ export const getSiteAuthSignInProviderCallbackUrl = (provider: string,
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export const siteAuthSignInProviderCallback = async (provider: string,
@@ -2114,7 +2115,8 @@ export type SiteAuthSignInProviderCallbackQueryError = globalThis.Error & { info
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
@@ -2138,7 +2140,8 @@ export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typ
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
@@ -2162,7 +2165,8 @@ export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typ
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
@@ -2180,7 +2184,8 @@ export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typ
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
@@ -2234,7 +2239,8 @@ export type SiteAuthSignInProviderCallbackSuspenseQueryError = globalThis.Error 
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
@@ -2252,7 +2258,8 @@ export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<Return
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
@@ -2270,7 +2277,8 @@ export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<Return
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(
@@ -2288,7 +2296,8 @@ export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<Return
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, TError = globalThis.Error & { info?: void | SiteError; status?: number }>(

@@ -97,6 +97,11 @@ func (h *Handlers) SiteAuthSignInProviderCallback(ctx context.Context, params si
 		if err != nil {
 			return nil, err
 		}
+		// The Invitation or the Join link of the flow is left to the signed-in User (ADR 0048):
+		// the second step leads to its page.
+		if page, ok := admissionPage(flow); ok {
+			flow.ReturnTo = page.String()
+		}
 		return h.signinHeld(flow, pagelinks.SignInSecondFactor(), "challenge", challenge), nil
 	case signup.IdentityLinked, signup.SignedIn:
 		current, _ := h.Sessions.SessionOf(session)
@@ -120,22 +125,31 @@ func (h *Handlers) signinLanded(flow signinprovider.Flow, sess sessions.Session,
 }
 
 // flowPage is the page a flow lands on by default: the settings page for a link, and for a
-// sign-in the home page, or the login page when it was refused.
+// sign-in the home page, or when it was refused the page it began from: of its Invitation or
+// Join link, which tells the person why they were not let in, else the login page.
 func flowPage(flow signinprovider.Flow, refused bool) applink.Link {
 	switch {
 	case flow.LinkUserID != 0:
 		return pagelinks.AccountSecurity()
-	case refused && flow.Invitation != "":
-		// A refusal of a flow that began on an Invitation lands back on it, which tells the
-		// person which address it is for.
-		return pagelinks.InvitationsToken(flow.Invitation)
-	case refused && flow.JoinLink != "":
-		// The same for a flow that began on a Join link, which tells the person why they were not let in.
-		return pagelinks.JoinToken(flow.JoinLink)
-	case refused:
-		return pagelinks.SignIn()
+	case !refused:
+		return pagelinks.Home()
 	}
-	return pagelinks.Home()
+	if page, ok := admissionPage(flow); ok {
+		return page
+	}
+	return pagelinks.SignIn()
+}
+
+// admissionPage is the page of the Invitation or the Join link the flow began from, if any.
+func admissionPage(flow signinprovider.Flow) (applink.Link, bool) {
+	// The Join link comes first, as in the sign-in itself, which joins by it when a flow has both.
+	switch {
+	case flow.JoinLink != "":
+		return pagelinks.JoinToken(flow.JoinLink), true
+	case flow.Invitation != "":
+		return pagelinks.InvitationsToken(flow.Invitation), true
+	}
+	return applink.Link{}, false
 }
 
 // signinRefused is the redirect of a flow that did not succeed: the login page with the

@@ -346,12 +346,14 @@ namespace SiteAuth {
 
     /** The token of an Invitation link: the sign-in then accepts that Invitation when the
      * provider's trusted email is the invited address, and an Invitation opens a closed
-     * Sign-up for that address (ADR 0042). A mismatch creates nothing. */
+     * Sign-up for that address (ADR 0042). A mismatch creates nothing. A User with a Second factor
+     * accepts it on the Invitation page, after the second step. */
     @query invitation?: string,
 
     /** The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a
      * Join link opens a closed Sign-up, and an unusable link or a Deactivated member refuses the
-     * sign-in (`join_link_invalid`, `access_removed`). */
+     * sign-in (`join_link_invalid`, `access_removed`). A User with a Second factor joins on the Join
+     * link page, after the second step. */
     @query join?: string,
   ):
     | {
@@ -374,7 +376,8 @@ namespace SiteAuth {
    * `return_to`), the screen that asks the items and completes the sign-up through
    * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
    * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
-   * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+   * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+   * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
    * stray visit reaches the handler and gets the same redirect as any other refusal. */
   @useAuth(NoAuth)
   @get

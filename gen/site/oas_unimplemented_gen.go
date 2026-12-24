@@ -392,9 +392,10 @@ func (UnimplementedHandler) SiteAuthSignInProviderAuthorizationGet(ctx context.C
 // that asks the items and completes the sign-up through `/pending-sign-up/accept` (ADR 0062). A User
 // with a Second factor gets no session and no cookie: the redirect is to
 // `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020),
-// which a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that
-// a denied consent (`error` only) or a stray visit reaches the handler and gets the same redirect as
-// any other refusal.
+// which a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+// flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied
+// consent (`error` only) or a stray visit reaches the handler and gets the same redirect as any other
+// refusal.
 //
 // GET /sign-in-providers/{provider}/callback
 func (UnimplementedHandler) SiteAuthSignInProviderCallback(ctx context.Context, params SiteAuthSignInProviderCallbackParams) (r *SiteAuthSignInProviderCallbackFound, _ error) {

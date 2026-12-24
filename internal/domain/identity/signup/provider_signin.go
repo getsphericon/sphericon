@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
@@ -120,7 +119,9 @@ func (r *ProviderSignInResult) Session(current sessions.Session) sessions.Sessio
 // the flow with the provider's code and applies the answer. A link flow adds the provider's subject
 // to the User whose live session the browser holds. Any other flow is a sign-in: the Invitation it
 // began from, the Sign-up items in effect and the provider's proof of the email decide on the User
-// (signInWithIdentity), and a User with a Second factor is due it; a User signed in has
+// (signInWithIdentity). A User with a Second factor is due it and is admitted nowhere: no
+// Invitation is accepted and no Join link joins before the session the second step starts. Any
+// other User is admitted by the flow's Invitation or Join link (admit), signed in and has
 // `user.login` recorded, whose failure only logs, since the sign-in already holds.
 //
 // A refusal is a *users.SigninRefusedError naming the Reason the person is shown: the provider's
@@ -158,6 +159,9 @@ func (m *ProviderSignIn) SignInWithProvider(ctx context.Context, in ProviderSign
 	case err == nil:
 		return &ProviderSignInResult{Outcome: SecondFactorDue, User: usr, ChallengeBinding: binding, At: at}, nil
 	case !errors.Is(err, secondfactors.ErrNotActive):
+		return nil, err
+	}
+	if err := m.admit(ctx, login, usr); err != nil {
 		return nil, err
 	}
 	m.users.RecordLogin(ctx, usr, flow.Provider)
@@ -271,8 +275,9 @@ func (m *ProviderSignIn) linkIdentity(ctx context.Context, flow signinprovider.F
 
 // signInWithIdentity applies a provider's answer to a sign-in: it reads the facts, takes the one
 // decision (signinjoin.DecideSignin) and applies it. Only the User of the identity, or a new User, comes
-// back; a refusal is a *users.SigninRefusedError. It writes no login Audit entry:
-// SignInWithProvider does, once the Second factor is accounted for.
+// back; a refusal is a *users.SigninRefusedError. It admits nobody to a Workspace by the flow's
+// Invitation or Join link (admit does) and writes no login Audit entry: SignInWithProvider does
+// both, once the Second factor is accounted for.
 //
 // An unknown subject whose trusted email a Verified User holds is linked to that User;
 // when that User's address was never proven (an install with verification off) the link
@@ -280,68 +285,53 @@ func (m *ProviderSignIn) linkIdentity(ctx context.Context, flow signinprovider.F
 // one who controls it. An Unverified User's address is taken over: the provider's proof
 // wins, the User becomes Verified, the pending password goes, a pending Invitation stays.
 func (m *ProviderSignIn) signInWithIdentity(ctx context.Context, in users.ProviderLogin) (*users.ProviderSignin, error) {
-	if in.JoinLink != nil {
-		return m.signInByJoinLink(ctx, in)
-	}
-	if in.Invitation == nil {
+	if in.JoinLink != nil || in.Invitation == nil {
 		return m.signIn(ctx, in)
 	}
 	// An Invitation is for one address: a provider that vouches for another one creates and
 	// links nothing, before the decision can. A provider whose proof of the email is not
 	// accepted is left to the decision (a Linked identity may still sign in, then is held to
 	// the address below).
-	if in.TrustFailure == "" && in.Email != lo.FromPtr(in.Invitation.Email) {
+	invited := lo.FromPtr(in.Invitation.Email)
+	if in.TrustFailure == "" && in.Email != invited {
 		return nil, &users.SigninRefusedError{Reason: signinreason.InvitationEmailMismatch}
 	}
 	signedIn, err := m.signIn(ctx, in)
 	if err != nil {
 		return nil, err
 	}
-	if signedIn.Pending != nil {
-		// The pending sign-up keeps the Invitation, which its completion accepts.
-		return signedIn, nil
-	}
-	if err := m.entry.acceptInvitation(ctx, in.Invitation, signedIn.User.Email); err != nil {
-		return nil, err
+	// A Linked identity of an account with another address: nothing was created.
+	if signedIn.Pending == nil && signedIn.User.Email != invited {
+		return nil, &users.SigninRefusedError{Reason: signinreason.InvitationEmailMismatch}
 	}
 	return signedIn, nil
 }
 
-func (m *ProviderEntry) acceptInvitation(ctx context.Context, invite *ent.Invitation, email emailaddress.Address) error {
-	if email != lo.FromPtr(invite.Email) {
-		// A Linked identity of an account with another address: nothing was created.
-		return &users.SigninRefusedError{Reason: signinreason.InvitationEmailMismatch}
-	}
-	// The provider's proof of the address is the session proof AcceptInvitation asks of a
-	// Verified User.
-	return m.invitedAccounts.AcceptInvitation(ctx, invite, users.InvitationAcceptance{SessionEmail: email})
-}
-
-// signInByJoinLink is a sign-in that began from a Join link (ADR 0317): the link opens a closed
-// sign-up, a User the sign-in creates or takes over joins the Workspace in the transaction that
-// proves their address (the link is carried to it as the User's pending Join link), and a User it
-// signs in joins it now, the provider's proof of the address being the session proof a Verified
-// User's follow needs. A Deactivated member is not admitted (users.ErrAccessRemoved), and a link
-// that admits nobody by now refuses the sign-in.
-func (m *ProviderSignIn) signInByJoinLink(ctx context.Context, in users.ProviderLogin) (*users.ProviderSignin, error) {
-	signedIn, err := m.signIn(ctx, in)
-	if err != nil {
-		return nil, err
-	}
-	if signedIn.Pending != nil {
-		// The pending sign-up keeps the Join link, which its completion joins by.
-		return signedIn, nil
-	}
-	_, err = m.users.Joining.JoinByLinkID(ctx, signedIn.User, in.JoinLink.ID)
+// admit is what the Join link or the Invitation the flow began from does for usr, who is about to
+// be signed in; a flow with both joins by the link. A Pending sign-up keeps it, for its completion
+// to apply.
+//
+// A Join link (ADR 0317) opens a closed sign-up, and a User the sign-in creates or takes over joins
+// the Workspace in the transaction that proves their address (the link is carried to it as the
+// User's pending Join link). A User it signs in joins it here, the provider's proof of the address
+// being the session proof a Verified User's follow needs, as it is for an Invitation's acceptance.
+// A Deactivated member is not admitted (users.ErrAccessRemoved), and a link that admits nobody by
+// now refuses the sign-in.
+func (m *ProviderSignIn) admit(ctx context.Context, in users.ProviderLogin, usr *ent.User) error {
 	switch {
-	case errors.Is(err, joinlinks.ErrJoinLinkNotFound):
-		return nil, &users.SigninRefusedError{Reason: signinreason.JoinLinkInvalid}
-	case errors.Is(err, users.ErrAccessRemoved):
-		return nil, &users.SigninRefusedError{Reason: signinreason.AccessRemoved}
-	case err != nil:
-		return nil, err
+	case in.JoinLink != nil:
+		_, err := m.users.Joining.JoinByLinkID(ctx, usr, in.JoinLink.ID)
+		switch {
+		case errors.Is(err, joinlinks.ErrJoinLinkNotFound):
+			return &users.SigninRefusedError{Reason: signinreason.JoinLinkInvalid}
+		case errors.Is(err, users.ErrAccessRemoved):
+			return &users.SigninRefusedError{Reason: signinreason.AccessRemoved}
+		}
+		return err
+	case in.Invitation != nil:
+		return m.entry.invitedAccounts.AcceptInvitation(ctx, in.Invitation, users.InvitationAcceptance{SessionEmail: usr.Email})
 	}
-	return signedIn, nil
+	return nil
 }
 
 // signIn is signInWithIdentity without an Invitation.

@@ -3,7 +3,10 @@ import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
 import type { SiteLoginSecondFactorInput } from '../../generated/site-orval/models.ts'
-import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
+import {
+  getSiteAuthSessionSecondFactorCreateMockHandler,
+  getSiteAuthSignInProvidersListMockHandler,
+} from '../../generated/site-orval/site-auth/site-auth.msw.ts'
 import { getSiteAuthSessionSecondFactorCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as secondFactorRoute } from '../../routes/sign-in_/second-factor.tsx'
@@ -84,6 +87,22 @@ test('a provider sign-in that needs a second factor opens the code step', async 
   await expect.poll(() => router.state.location.pathname).toBe('/')
   expect(router.state.location.search).toEqual({})
   expect(secondStepBodies).toEqual([{ challenge: 'signed-challenge', code: '123456' }])
+})
+
+test('the code step goes on to the page a provider sign-in began from', async () => {
+  worker.use(getSiteAuthSessionSecondFactorCreateMockHandler({ outcome: 'session' }))
+  const { screen, router } = await renderWithRouter(
+    <SecondFactorPage />,
+    withSearch(routeMount(secondFactorRoute), {
+      challenge: 'signed-challenge',
+      redirect: '/invitations/signed-token',
+    }),
+  )
+
+  await screen.getByLabelText(/^Authentication code/).fill('123456')
+  await screen.getByRole('button', { name: 'Verify' }).click()
+
+  await expect.poll(() => router.history.location.pathname).toBe('/invitations/signed-token')
 })
 
 test('a refused provider sign-in is explained on the login page', async () => {
