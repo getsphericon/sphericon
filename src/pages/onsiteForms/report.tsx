@@ -1,8 +1,9 @@
-import { AreaChart, LineChart } from '@mantine/charts'
+import { LineChart } from '@mantine/charts'
 import { Modal, SimpleGrid, Skeleton, Stack, Table, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { ChartFigure } from '../../components/ChartFigure.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
@@ -74,25 +75,40 @@ function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
       <Text c="dimmed" size="sm">
         {t(($) => $.onsiteForms.submitRateExplanation)}
       </Text>
-      <AreaChart
-        h={260}
-        data={data.daily}
-        dataKey="day"
-        xAxisProps={{ tickFormatter: formatDay }}
-        yAxisProps={{ allowDecimals: false }}
-        valueFormatter={formatNumber}
-        withLegend
-        series={[
-          { name: 'views', label: views, color: 'violet.6' },
-          { name: 'closes', label: closes, color: 'orange.6' },
-          { name: 'clicks', label: clicks, color: 'cyan.6' },
-          { name: 'submits', label: submits, color: 'blue.6' },
-          { name: 'newContacts', label: newContacts, color: 'teal.6' },
-          { name: 'emailConfirmations', label: emailConfirmations, color: 'green.8' },
-          { name: 'spam', label: spam, color: 'red.6' },
-        ]}
-      />
-      <Stack component="figure" aria-label={submitRate} m={0}>
+      <ChartFigure label={t(($) => $.onsiteForms.visitorsChart)}>
+        <LineChart
+          h={260}
+          data={data.daily}
+          dataKey="day"
+          xAxisProps={{ tickFormatter: formatDay }}
+          yAxisProps={{ allowDecimals: false }}
+          valueFormatter={formatNumber}
+          withLegend
+          series={[
+            { name: 'views', label: views, color: 'violet.6' },
+            { name: 'closes', label: closes, color: 'orange.6' },
+            { name: 'clicks', label: clicks, color: 'cyan.6' },
+          ]}
+        />
+      </ChartFigure>
+      <ChartFigure label={t(($) => $.onsiteForms.outcomesChart)}>
+        <LineChart
+          h={260}
+          data={data.daily}
+          dataKey="day"
+          xAxisProps={{ tickFormatter: formatDay }}
+          yAxisProps={{ allowDecimals: false }}
+          valueFormatter={formatNumber}
+          withLegend
+          series={[
+            { name: 'submits', label: submits, color: 'blue.6' },
+            { name: 'newContacts', label: newContacts, color: 'teal.6' },
+            { name: 'emailConfirmations', label: emailConfirmations, color: 'grape.6' },
+            { name: 'spam', label: spam, color: 'red.6' },
+          ]}
+        />
+      </ChartFigure>
+      <ChartFigure label={submitRate}>
         <LineChart
           h={180}
           data={data.daily}
@@ -104,7 +120,7 @@ function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
           withLegend
           series={[{ name: 'submitRate', label: submitRate, color: 'blue.6' }]}
         />
-      </Stack>
+      </ChartFigure>
       <details>
         <summary>{t(($) => $.onsiteForms.dailyCounts)}</summary>
         <Table.ScrollContainer minWidth={680}>

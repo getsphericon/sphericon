@@ -171,6 +171,7 @@ export default interface Resources {
         "subscribedPeople": "Subscribed people"
       },
       "newPeople": {
+        "daily": "New people by day",
         "empty": "No new people in this window",
         "note": "Contacts created per day in your workspace time zone, by how each one first came to exist. The total leaves out imported contacts: they are not new sign-ups.",
         "total": "New people"
@@ -192,6 +193,7 @@ export default interface Resources {
         "bySurface": "Sent by surface",
         "clickRate": "Click rate",
         "clicked": "Clicked",
+        "daily": "{{channel}} messages by day",
         "received": "Received",
         "sent": "Sent",
         "title": "{{channel}} report",
@@ -224,6 +226,7 @@ export default interface Resources {
         "tracker": "Tracker"
       },
       "subscribedPeople": {
+        "chart": "{{channel}} subscriptions by day",
         "current": "Subscribed now",
         "day": "Day",
         "empty": "Nobody subscribed or unsubscribed in this window",
@@ -3101,6 +3104,7 @@ export default interface Resources {
       "name": "Name",
       "newContacts": "New Contacts",
       "none": "No on-site forms yet",
+      "outcomesChart": "What came of it",
       "pendingDetails": "Visitors see its last published version: the changes made since then are not published yet",
       "permissionBlock": "Permission",
       "permissionLabel": "Allow engagement tracking",
@@ -3144,6 +3148,7 @@ export default interface Resources {
       "urlClicks": "URL clicks",
       "viewReport": "View report",
       "views": "Views",
+      "visitorsChart": "What visitors did",
       "zoom": "Canvas zoom"
     },
     "openFigure": {
@@ -3202,6 +3207,7 @@ export default interface Resources {
       "revenue": {
         "changeCurrency": "Change the reporting currency",
         "credited": "Credited to messages",
+        "daily": "Revenue by day",
         "loadError": "Failed to load revenue",
         "note": "This is the revenue of the orders sent to Sphericon, not of your shop",
         "orders": "Orders",

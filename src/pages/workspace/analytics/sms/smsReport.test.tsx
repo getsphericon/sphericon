@@ -60,6 +60,7 @@ test("shows SMS's figures, each with the previous period, and no opens or bounce
   const delivered = screen.getByRole('article', { name: 'Delivered' })
   await expect.element(delivered.getByText('1,180', { exact: true })).toBeVisible()
   await expectAccessible()
+  await expect.element(screen.getByRole('figure', { name: 'SMS messages by day' })).toBeVisible()
   await expect.element(delivered.getByText(/Previous 7 days: 990/)).toBeVisible()
   await expect
     .element(screen.getByRole('article', { name: 'Undelivered rate' }).getByText('3%'))

@@ -266,6 +266,8 @@ test('opens a form report from the list with its totals and empty days', async (
   await expect
     .element(report.getByRole('article', { name: 'Spam' }).getByText('3', { exact: true }))
     .toBeVisible()
+  await expect.element(report.getByRole('figure', { name: 'What visitors did' })).toBeVisible()
+  await expect.element(report.getByRole('figure', { name: 'What came of it' })).toBeVisible()
   await report.getByText('Daily counts').click()
   const spamColumn = report.getByRole('columnheader', { name: 'Spam' }).element()
   assert(spamColumn instanceof HTMLTableCellElement)

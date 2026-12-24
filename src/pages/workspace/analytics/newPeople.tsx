@@ -5,6 +5,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { ChartFigure } from '../../../components/ChartFigure.tsx'
 import { Icon } from '../../../components/Icon.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
@@ -54,16 +55,18 @@ function NewPeopleReport() {
           title={t(($) => $.analytics.newPeople.empty)}
         />
       ) : (
-        <BarChart
-          h={300}
-          data={report.timeseries}
-          dataKey="date"
-          xAxisProps={{ tickFormatter: formatDay }}
-          valueFormatter={formatNumber}
-          type="stacked"
-          withLegend
-          series={series}
-        />
+        <ChartFigure label={t(($) => $.analytics.newPeople.daily)}>
+          <BarChart
+            h={300}
+            data={report.timeseries}
+            dataKey="date"
+            xAxisProps={{ tickFormatter: formatDay }}
+            valueFormatter={formatNumber}
+            type="stacked"
+            withLegend
+            series={series}
+          />
+        </ChartFigure>
       )}
     </Stack>
   )

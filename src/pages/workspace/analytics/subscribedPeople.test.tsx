@@ -42,6 +42,12 @@ test('renders a section per Channel, each with its current number and its flow',
   const sms = screen.getByRole('region', { name: 'SMS' })
   await expect.element(email.getByText('1,234')).toBeInTheDocument()
   await expectAccessible()
+  await expect
+    .element(email.getByRole('figure', { name: 'Email subscriptions by day' }))
+    .toBeVisible()
+  await expect
+    .element(telegram.getByRole('figure', { name: 'Telegram subscriptions by day' }))
+    .toBeVisible()
   await expect.element(email.getByText('+3')).toBeInTheDocument()
   await expect.element(email.getByText('-4')).toBeInTheDocument()
   await expect.element(telegram.getByText('56', { exact: true })).toBeInTheDocument()

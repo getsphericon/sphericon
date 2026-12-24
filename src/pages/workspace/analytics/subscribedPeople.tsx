@@ -3,6 +3,7 @@ import { SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { ChartFigure } from '../../../components/ChartFigure.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import type { SiteAnalyticsChannelSubscribers } from '../../../generated/site-orval/models.ts'
@@ -81,26 +82,28 @@ function ChannelSubscribersSection({
           <ReportEmptyState title={t(($) => $.analytics.subscribedPeople.empty)} />
         ) : (
           <>
-            <BarChart
-              h={260}
-              data={part.series}
-              dataKey="date"
-              xAxisProps={{ tickFormatter: formatDay }}
-              valueFormatter={formatNumber}
-              withLegend
-              series={[
-                {
-                  name: 'subscribed',
-                  label: t(($) => $.analytics.subscribedPeople.subscribed),
-                  color: 'teal.6',
-                },
-                {
-                  name: 'unsubscribed',
-                  label: t(($) => $.analytics.subscribedPeople.unsubscribed),
-                  color: 'gray.5',
-                },
-              ]}
-            />
+            <ChartFigure label={t(($) => $.analytics.subscribedPeople.chart, { channel: name })}>
+              <BarChart
+                h={260}
+                data={part.series}
+                dataKey="date"
+                xAxisProps={{ tickFormatter: formatDay }}
+                valueFormatter={formatNumber}
+                withLegend
+                series={[
+                  {
+                    name: 'subscribed',
+                    label: t(($) => $.analytics.subscribedPeople.subscribed),
+                    color: 'teal.6',
+                  },
+                  {
+                    name: 'unsubscribed',
+                    label: t(($) => $.analytics.subscribedPeople.unsubscribed),
+                    color: 'gray.5',
+                  },
+                ]}
+              />
+            </ChartFigure>
             <Table>
               <Table.Thead>
                 <Table.Tr>

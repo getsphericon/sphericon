@@ -90,6 +90,9 @@ function SmsReport() {
         <ReportEmptyState title={t(($) => $.analytics.sms.empty)} />
       ) : (
         <ReportSeriesChart
+          label={t(($) => $.analytics.report.daily, {
+            channel: t(($) => $.analytics.channels.sms),
+          })}
           points={report.timeseries}
           series={[
             { name: 'sent', label: t(($) => $.analytics.report.sent), color: 'blue.6' },

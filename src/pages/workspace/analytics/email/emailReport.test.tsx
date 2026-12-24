@@ -57,6 +57,7 @@ test("shows email's figures, each with the previous period", async () => {
   const bounced = screen.getByRole('article', { name: 'Bounced' })
   await expect.element(bounced.getByText('4', { exact: true })).toBeVisible()
   await expectAccessible()
+  await expect.element(screen.getByRole('figure', { name: 'Email messages by day' })).toBeVisible()
   await expect.element(bounced.getByText(/Previous 30 days: 1/)).toBeVisible()
   await expect
     .element(screen.getByRole('article', { name: 'Complaints' }).getByText('2', { exact: true }))
