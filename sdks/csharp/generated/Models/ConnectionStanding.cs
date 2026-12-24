@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.HoldReason?>("hold"); }
             set { BackingStore?.Set("hold", value); }
         }
-        /// <summary>When the quota was last read, successfully or not; null before the first read.</summary>
+        /// <summary>When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.Timestamp? QuotaCheckedAt

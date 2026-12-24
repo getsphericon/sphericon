@@ -77,7 +77,7 @@ module Sphericon
           @backing_store.set("provider", value)
         end
 
-        # Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
+        # Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none
         def records
           @backing_store.get("records")
         end

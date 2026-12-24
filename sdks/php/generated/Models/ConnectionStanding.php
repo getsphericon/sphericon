@@ -105,7 +105,7 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read.
+     * Gets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
      * @return Timestamp|null
     */
     public function getQuotaCheckedAt(): ?Timestamp {
@@ -266,7 +266,7 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read.
+     * Sets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
      * @param Timestamp|null $value Value to set for the quotaCheckedAt property.
     */
     public function setQuotaCheckedAt(?Timestamp $value): void {

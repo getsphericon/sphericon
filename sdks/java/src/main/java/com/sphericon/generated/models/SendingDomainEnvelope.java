@@ -126,7 +126,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("provider");
     }
     /**
-     * Gets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
+     * Gets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none
      * @return a {@link java.util.List<MailFromRecord>}
      */
     @jakarta.annotation.Nullable
@@ -215,7 +215,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
         this.backingStore.set("provider", value);
     }
     /**
-     * Sets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
+     * Sets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none
      * @param value Value to set for the records property.
      */
     public void setRecords(@jakarta.annotation.Nullable final java.util.List<MailFromRecord> value) {

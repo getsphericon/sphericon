@@ -11,7 +11,8 @@ import (
 
 // MailFrom is what an email provider says of the envelope domain (MAIL FROM, Return-Path) it sends
 // a Sending domain's mail with, where SPF is checked (ADR 0184). With no custom domain, the
-// requirements apply to a recommended custom setup.
+// requirements apply to a recommended custom setup. A Provider with none to recommend, as an
+// SES-compatible service, leaves all four record fields empty.
 type MailFrom struct {
 	MXTarget       string
 	MXPreference   uint32
@@ -24,6 +25,11 @@ type MailFrom struct {
 	// OnMXFailure is what the provider does with a send while Domain's MX record fails; empty when
 	// Domain is.
 	OnMXFailure providers.MXFailureBehavior
+}
+
+// HasRecords says the report names records of a custom setup, whole or not.
+func (m MailFrom) HasRecords() bool {
+	return m.MXTarget != "" || m.MXPreference != 0 || m.SPFInclude != "" || m.RecommendedTXT != ""
 }
 
 // MailFromReader is implemented by a sender whose provider keeps a Sending domain's envelope as a

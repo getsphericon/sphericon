@@ -97,7 +97,7 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("hold");
     }
     /**
-     * Gets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read.
+     * Gets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
      * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
@@ -217,7 +217,7 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore.set("hold", value);
     }
     /**
-     * Sets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read.
+     * Sets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
      * @param value Value to set for the quotaCheckedAt property.
      */
     public void setQuotaCheckedAt(@jakarta.annotation.Nullable final Timestamp value) {

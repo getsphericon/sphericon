@@ -118,7 +118,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("provider", value); }
         }
 #endif
-        /// <summary>Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally</summary>
+        /// <summary>Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Sphericon.Generated.Models.MailFromRecord>? Records

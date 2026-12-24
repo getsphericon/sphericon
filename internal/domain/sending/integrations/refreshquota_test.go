@@ -141,6 +141,30 @@ func TestRefreshQuotaFailureKeepsTheLastKnownProviderValues(t *testing.T) {
 	assert.Equal(t, new(14), row.Edges.Connection.Edges.ProviderState.ProviderMaxPerSecond, "a transient blip must not lift a ceiling that was known")
 }
 
+// A check that succeeds with no quota is the Provider not telling it, not a failed read: nothing
+// read before it limits the account any more, and the limit set by hand is what is left.
+func TestRefreshQuotaOfAProviderThatTellsNoneEndsTheFailureAndTheKnownQuota(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.DomQuotasID)
+	module := testhelper.Module[*integrations.EmailProvider](env)
+	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(500), Enforcement: providers.EnforcementProbation, Sandbox: true})
+	refreshQuota(t, module, s, fixtures.IntegrationQuotasPerDayID)
+	env.SES.SetQuotaErr(errors.New("timeout"))
+	refreshQuota(t, module, s, fixtures.IntegrationQuotasPerDayID)
+
+	env.SES.SetQuotaUntold()
+	refreshQuota(t, module, s, fixtures.IntegrationQuotasPerDayID)
+
+	row := reload(t, s, fixtures.IntegrationQuotasPerDayID)
+	state := row.Edges.Connection.Edges.ProviderState
+	assert.Nil(t, state.ProviderQuotaFailedAt)
+	assert.NotNil(t, state.ProviderQuotaCheckedAt)
+	assert.Empty(t, providerlimit.StandingOfSender(row).Warnings())
+	eff := providerlimit.EffectiveOf(row)
+	assert.Equal(t, providerlimit.Value{Limit: new(1000), Source: providerlimit.SourceManual}, eff.PerDay, "the limit set by hand")
+	assert.Equal(t, providerlimit.Value{}, eff.PerSecond, "no limit set by hand is none")
+}
+
 func TestRefreshQuotaIgnoresProvidersThatCannotReportOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)

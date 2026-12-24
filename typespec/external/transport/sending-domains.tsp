@@ -131,7 +131,7 @@ model SendingDomainEnvelope {
   /** The custom MAIL FROM; null unless `state` is `custom` */
   mailFrom: SendingDomainMailFrom | null;
 
-  /** Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally */
+  /** Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none */
   records: MailFromRecord[];
 
   /** The permission the Integration's credentials need to read the Provider's configuration; null unless `state` is `unknown` */

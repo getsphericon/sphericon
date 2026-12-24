@@ -894,6 +894,29 @@ test('a Member without the permission to manage Sending domains or the Workspace
   await expectAccessible()
 })
 
+// A read that succeeds with no quota is a Provider that does not tell it: no permission advice, and
+// the limit is the one set by hand.
+test('says the Provider does not report its quota and asks for the limit by hand', async () => {
+  const untold: ConnectionResource = {
+    ...account,
+    standing: standing({ quotaCheckedAt: '2026-02-01T00:00:00Z' }),
+  }
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [getSiteConnectionsCheckMockHandler(available), getSiteIntegrationsListMockHandler([])],
+    { record: untold },
+  )
+
+  await expect
+    .element(
+      screen.getByText('The provider does not report its quota. Set the limit by hand.', {
+        exact: true,
+      }),
+    )
+    .toBeVisible()
+  await expect.element(screen.getByText('Quota unread')).not.toBeInTheDocument()
+})
+
 // The Provider limit is the Connection's (ADR 0327): its page shows the limit in force beside what
 // the provider reports, and who manages integrations sets it there.
 test('shows the Provider limit of the account and sets it', async () => {

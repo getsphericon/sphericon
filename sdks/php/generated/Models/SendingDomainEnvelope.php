@@ -150,7 +150,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
+     * Gets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none
      * @return array<MailFromRecord>|null
     */
     public function getRecords(): ?array {
@@ -256,7 +256,7 @@ class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
+     * Sets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none
      * @param array<MailFromRecord>|null $value Value to set for the records property.
     */
     public function setRecords(?array $value): void {

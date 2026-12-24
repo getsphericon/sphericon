@@ -144,7 +144,7 @@ model ConnectionStanding {
   /** Whether the provider last said the account is in its sandbox. */
   sandbox: boolean;
 
-  /** When the quota was last read, successfully or not; null before the first read. */
+  /** When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota. */
   quotaCheckedAt: Timestamp | null;
 
   /** When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop. */

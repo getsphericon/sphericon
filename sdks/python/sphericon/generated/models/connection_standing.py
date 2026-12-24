@@ -28,7 +28,7 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
     enforcement: Optional[ProviderEnforcement] = None
     # Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.
     hold: Optional[HoldReason] = None
-    # When the quota was last read, successfully or not; null before the first read.
+    # When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
     quota_checked_at: Optional[Timestamp] = None
     # When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.
     quota_unavailable_since: Optional[Timestamp] = None

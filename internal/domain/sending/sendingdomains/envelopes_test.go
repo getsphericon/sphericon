@@ -52,6 +52,40 @@ func TestARecheckReplacesTheEnvelopeTheLastOneRead(t *testing.T) {
 	assert.Nil(t, ses.MailFrom)
 }
 
+// A service that recommends no records, as an SES-compatible one, still says which envelope it
+// sends with: its default with nothing to recommend, or the custom MAIL FROM with its status.
+func TestAnEnvelopeWithNoRecordsIsReadWithoutThem(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		mailFrom messaging.MailFrom
+		state    sendingdomains.EnvelopeState
+		custom   *messaging.MailFrom
+	}{
+		{name: "the Provider's default", state: sendingdomains.EnvelopeProviderDefault},
+		{
+			name:     "a custom MAIL FROM",
+			mailFrom: messaging.MailFrom{Domain: "bounce.news.acme.com", Status: providers.MailFromFailed, OnMXFailure: providers.MXFailureReject},
+			state:    sendingdomains.EnvelopeCustom,
+			custom:   &messaging.MailFrom{Domain: "bounce.news.acme.com", Status: providers.MailFromFailed, OnMXFailure: providers.MXFailureReject},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			m := domains(env, dnstest.Resolver(t, nil).LookupTXT)
+			env.SES.SetMailFrom(fixtures.SendingDomainUnverifiedDomain, tc.mailFrom)
+			env.SES.SetNoMailFromRecords()
+
+			view, err := m.Verify(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)
+			require.NoError(t, err)
+
+			ses := envelopeAt(t, view, fixtures.IntegrationAcmeSesID)
+			assert.Equal(t, tc.state, ses.State)
+			assert.Equal(t, tc.custom, ses.MailFrom)
+			assert.Empty(t, ses.Records)
+		})
+	}
+}
+
 // A read held back for now says nothing of the envelope (ADR 0351): the job that asked is put off, a
 // Member's check still succeeds, and both leave the envelope as last read.
 func TestAReadHeldBackKeepsTheEnvelopeLastRead(t *testing.T) {

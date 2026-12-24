@@ -539,6 +539,22 @@ function envelope(over: Partial<SendingDomainEnvelope> = {}): SendingDomainEnvel
   }
 }
 
+// A Provider that recommends no records, as an SES-compatible service, still sends with an envelope
+// of its own: there is nothing to publish for it.
+test('says a custom MAIL FROM is not known for a Provider that recommends no records', async () => {
+  const record = domain({ envelopes: [envelope()] })
+  worker.use(list([record]), detail(record))
+  const { screen } = await renderDomains()
+
+  await screen.getByText('mail.acme.com').click()
+
+  await expect
+    .element(screen.getByText(/A custom MAIL FROM is not available or not known/))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText(/configure a custom MAIL FROM/)).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/Recommended MAIL FROM/)).not.toBeInTheDocument()
+})
+
 test('shows each integration’s envelope and checks the recommended MAIL FROM records', async () => {
   const record = domain({
     envelopes: [

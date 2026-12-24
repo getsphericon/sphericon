@@ -41,7 +41,7 @@ module Sphericon
           @backing_store.set("hold", value)
         end
 
-        # When the quota was last read, successfully or not; null before the first read.
+        # When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
         def quota_checked_at
           @backing_store.get("quotaCheckedAt")
         end

@@ -177,7 +177,8 @@ func (s ExecutorEmailSender) check(ctx context.Context, req *integrationv1.Check
 	return out, nil
 }
 
-// SendQuota is the quota the account's check reports.
+// SendQuota is the quota the account's check reports; the zero Quota when the check succeeds with
+// none, which is a Provider that does not tell it.
 func (s ExecutorEmailSender) SendQuota(ctx context.Context) (Quota, error) {
 	out, err := s.check(ctx, &integrationv1.CheckConnectionRequest{})
 	if err != nil {
@@ -185,7 +186,7 @@ func (s ExecutorEmailSender) SendQuota(ctx context.Context) (Quota, error) {
 	}
 	report := out.GetSendQuota()
 	if report == nil {
-		return Quota{}, errors.New("email: get send quota: the check carried no quota")
+		return Quota{}, nil
 	}
 	return Quota{
 		PerSecond: quotaLimit(report.PerSecond), PerDay: quotaLimit(report.PerDay),

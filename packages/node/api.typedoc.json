@@ -23016,7 +23016,31 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "When the quota was last read, successfully or not; null before the first read."
+								"text": "When the quota was last read, successfully or not; null before the first read. A time here with "
+							},
+							{
+								"kind": "code",
+								"text": "`quotaUnavailableSince`"
+							},
+							{
+								"kind": "text",
+								"text": ", "
+							},
+							{
+								"kind": "code",
+								"text": "`reportedMaxPerSecond`"
+							},
+							{
+								"kind": "text",
+								"text": " and "
+							},
+							{
+								"kind": "code",
+								"text": "`reportedMaxPerDay`"
+							},
+							{
+								"kind": "text",
+								"text": " all null is a provider that does not tell its quota."
 							}
 						]
 					},
@@ -75087,7 +75111,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally"
+								"text": "Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none"
 							}
 						]
 					},

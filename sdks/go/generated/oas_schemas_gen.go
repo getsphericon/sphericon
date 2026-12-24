@@ -22274,7 +22274,9 @@ type ConnectionStanding struct {
 	Enforcement NilProviderEnforcement `json:"enforcement"`
 	// Whether the provider last said the account is in its sandbox.
 	Sandbox bool `json:"sandbox"`
-	// When the quota was last read, successfully or not; null before the first read.
+	// When the quota was last read, successfully or not; null before the first read. A time here with
+	// `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that
+	// does not tell its quota.
 	QuotaCheckedAt NilTimestamp `json:"quotaCheckedAt"`
 	// When the read first failed, in the failing run it is still in; null while reads succeed. A failed
 	// read warns and never lifts an earlier stop.
@@ -76725,8 +76727,8 @@ type SendingDomainEnvelope struct {
 	State SendingDomainEnvelopeState `json:"state"`
 	// The custom MAIL FROM; null unless `state` is `custom`.
 	MailFrom NilSendingDomainMailFrom `json:"mailFrom"`
-	// Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when
-	// the envelope is unknown or managed externally.
+	// Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the
+	// envelope is unknown or managed externally, or when the Provider recommends none.
 	Records []MailFromRecord `json:"records"`
 	// The permission the Integration's credentials need to read the Provider's configuration; null unless
 	// `state` is `unknown`.

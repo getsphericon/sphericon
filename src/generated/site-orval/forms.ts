@@ -3942,7 +3942,7 @@ export const ConnectionStanding = zod.object({
   "reportedMaxPerDay": zod.union([zod.int(),zod.null()]).describe('The most messages per rolling 24 hours the provider reports the account allows; null when it reports none.'),
   "enforcement": zod.union([ProviderEnforcement,zod.null()]).describe('What the provider last said it is doing about the account\'s sending; null is nothing.'),
   "sandbox": zod.boolean().describe('Whether the provider last said the account is in its sandbox.'),
-  "quotaCheckedAt": zod.union([Timestamp,zod.null()]).describe('When the quota was last read, successfully or not; null before the first read.'),
+  "quotaCheckedAt": zod.union([Timestamp,zod.null()]).describe('When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.'),
   "quotaUnavailableSince": zod.union([Timestamp,zod.null()]).describe('When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.'),
   "refusedAt": zod.union([Timestamp,zod.null()]).describe('When a send found the provider refusing the Connection\'s credentials; null while none has.'),
   "settingsFault": zod.union([ConnectionSettingsFault,zod.null()]).describe('Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.'),
@@ -7195,7 +7195,7 @@ export const SendingDomainEnvelope = zod.object({
   "provider": zod.string().describe('The id of its account\'s Provider'),
   "state": SendingDomainEnvelopeState.describe('Where the envelope is set'),
   "mailFrom": zod.union([SendingDomainMailFrom,zod.null()]).describe('The custom MAIL FROM; null unless `state` is `custom`'),
-  "records": zod.array(MailFromRecord).describe('Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally'),
+  "records": zod.array(MailFromRecord).describe('Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none'),
   "permissionNeeded": zod.union([zod.string(),zod.null()]).describe('The permission the Integration\'s credentials need to read the Provider\'s configuration; null unless `state` is `unknown`'),
   "checkedAt": zod.union([Timestamp,zod.null()]).describe('When the envelope was last read; null for an externally managed envelope and before the first read')
 }).describe('The envelope one email Integration of the Workspace sends the Sending domain\'s mail with\n(ADR 0184), read with the domain\'s checks. Set a custom MAIL FROM at the Provider.');

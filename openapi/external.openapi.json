@@ -42730,7 +42730,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the quota was last read, successfully or not; null before the first read."
+            "description": "When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota."
           },
           "quotaUnavailableSince": {
             "anyOf": [
@@ -60498,7 +60498,7 @@
             "items": {
               "$ref": "#/components/schemas/MailFromRecord"
             },
-            "description": "Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally"
+            "description": "Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none"
           },
           "permissionNeeded": {
             "anyOf": [
