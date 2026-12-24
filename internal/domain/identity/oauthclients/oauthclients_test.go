@@ -15,6 +15,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -193,6 +194,25 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 	assert.Empty(t, minted)
 }
 
+// The User can lose their sessions while the client's metadata document is fetched, as at the first
+// proof of the address: the approval is checked again where the code is stored, and leaves none.
+func TestAnApprovalOfAnEndedSessionStoresNoCode(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := newModule(env, env.DB)
+	approval := oauthclients.Decision{
+		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true,
+	}
+	require.NoError(t, testhelper.Module[*users.Module](env).EndSessions(t.Context(), fixtures.OwnerJohnID))
+
+	_, err := s.Decide(t.Context(), approval)
+
+	require.ErrorIs(t, err, oauthclients.ErrSessionEnded)
+	minted, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge), oauthcode.WorkspaceID(fixtures.AcmeID)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, minted)
+}
+
 // A code is spent only by the request it was issued for: a refused claim (another client, another
 // redirect URI, a verifier that does not match the challenge) leaves it to the right one, which
 // gets the grant once.
@@ -243,5 +263,5 @@ func johnInAcme(t *testing.T, env *testhelper.TestEnv) admission.Request {
 // admits the User over the test's database.
 func newModule(env *testhelper.TestEnv, client *ent.Client) *oauthclients.Module {
 	admit := testhelper.Module[*admission.Module](env)
-	return oauthclients.New(client, oauthclients.NewFetcher(webhook.Allowlist{}), admit, "https://app.test", time.Now)
+	return oauthclients.New(client, env.Bus, oauthclients.NewFetcher(webhook.Allowlist{}), admit, "https://app.test", time.Now)
 }
