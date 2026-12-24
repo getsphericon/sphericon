@@ -6652,6 +6652,187 @@ func (s *Server) handleSiteAuthSessionSecondFactorCreateRequest(args [0]string, 
 	}
 }
 
+// handleSiteAuthSignInConfirmationsCreateRequest handles SiteAuth_signInConfirmationsCreate operation.
+//
+// Finish a provider sign-in by the link mailed to its address (ADR 0048). Only the browser the sign-in
+// began in does, by the cookie its callback set: in another one it answers 409, changes nothing and
+// leaves the link good. The link works once and expires after an hour; a spent, expired or forged one
+// answers 400. The sign-in is decided anew on what holds now and ends as a callback does: `location`
+// is the page to go on to (the home page or the flow's `return_to` with the session cookie; the second
+// step for a User with a Second factor; the pending sign-up while the Instance asks Sign-up items;
+// `/sign-in?error=<code>` or the flow's Invitation or Join link page when the sign-in is refused now).
+//
+// POST /sign-in-confirmations
+func (s *Server) handleSiteAuthSignInConfirmationsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/sign-in-confirmations"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAuth_signInConfirmationsCreate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/sign-in-confirmations"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteAuthSignInConfirmationsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteAuthSignInConfirmationsCreateOperation,
+			ID:   "SiteAuth_signInConfirmationsCreate",
+		}
+	)
+	params, err := decodeSiteAuthSignInConfirmationsCreateParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteAuthSignInConfirmationsCreateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SiteSigninConfirmationResultHeaders
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteAuthSignInConfirmationsCreateOperation,
+			OperationSummary: "",
+			OperationID:      "SiteAuth_signInConfirmationsCreate",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "SIGNIN_CONFIRM",
+					In:   "cookie",
+				}: params.SIGNINCONFIRM,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *SiteSigninConfirmationInput
+			Params   = SiteAuthSignInConfirmationsCreateParams
+			Response = *SiteSigninConfirmationResultHeaders
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteAuthSignInConfirmationsCreateParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteAuthSignInConfirmationsCreate(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteAuthSignInConfirmationsCreate(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteAuthSignInConfirmationsCreateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleSiteAuthSignInProviderAuthorizationGetRequest handles SiteAuth_signInProviderAuthorizationGet operation.
 //
 // Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and `nonce`, keeps
@@ -6835,13 +7016,16 @@ func (s *Server) handleSiteAuthSignInProviderAuthorizationGetRequest(args [1]str
 // trusted email creates a Verified User with its first Workspace and no mail; while the Instance has
 // Sign-up items in effect it creates no User yet and the redirect is to
 // `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a `return_to`), the screen
-// that asks the items and completes the sign-up through `/pending-sign-up/accept` (ADR 0062). A User
-// with a Second factor gets no session and no cookie: the redirect is to
-// `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020),
-// which a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
-// flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied
-// consent (`error` only) or a stray visit reaches the handler and gets the same redirect as any other
-// refusal.
+// that asks the items and completes the sign-up through `/pending-sign-up/accept` (ADR 0062). Where
+// the provider does not run the mailbox (GitHub) and the email is a Verified User's or on a Join
+// domain with Domain join on, nothing is created, linked or joined: the redirect is to
+// `/sign-in/confirm`, a link is mailed to the address and the response sets the cookie that lets this
+// browser follow it (`/sign-in-confirmations`). A User with a Second factor gets no session and no
+// cookie: the redirect is to `/sign-in/second-factor?challenge=<token>`, the challenge of
+// `/session/second-factor` (ADR 0020), which a TOTP or Recovery code finishes under the Login throttle
+// (plus `redirect`: the page of the flow's Invitation or Join link, else its `return_to`). Every
+// parameter is optional so that a denied consent (`error` only) or a stray visit reaches the handler
+// and gets the same redirect as any other refusal.
 //
 // GET /sign-in-providers/{provider}/callback
 func (s *Server) handleSiteAuthSignInProviderCallbackRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

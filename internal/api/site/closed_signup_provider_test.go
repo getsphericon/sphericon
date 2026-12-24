@@ -26,7 +26,7 @@ func TestAClosedInstanceAdmitsAProviderAddressOnAJoinDomainIntoThatWorkspace(t *
 	env, fake := closedGitHubEnv(t)
 	enableAcmeJoin(t, env)
 
-	signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)
+	signInWithGitHubByMail(t, env, fake, env.NewRedirectBrowser(t), colleague)
 
 	requireDomainJoined(t, env, colleague.Email)
 }
@@ -90,7 +90,9 @@ func TestAPendingSignUpOfAJoinDomainAddressCompletesOnAClosedInstance(t *testing
 	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
 	enableAcmeJoin(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInGitHubHolding(t, fake, b, colleague))
+	held := signInGitHubHolding(t, fake, b, colleague)
+	require.Equal(t, confirmationPage, held.Header.Get("Location"))
+	token := pendingToken(t, confirmationLanding(t, postConfirmation(t, b, mailedToken(t, env))))
 	setSignUpSwitch(t, env, false)
 
 	resp := submitPending(t, b, token, termsTicked, newsUnticked)

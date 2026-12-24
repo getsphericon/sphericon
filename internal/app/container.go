@@ -846,10 +846,18 @@ var identityPackage = do.Package(
 		return signup.NewPendingSignup(do.MustInvoke[*users.Module](i), do.MustInvoke[*users.InvitedAccounts](i), do.MustInvoke[*users.Links](i),
 			do.MustInvoke[*consentrecords.Module](i), do.MustInvoke[*signup.Enrollment](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*users.Requests, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		return users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*users.Profile](i), do.MustInvoke[*throttle.Attempts](i),
+			cfg.RequireEmailVerification, do.MustInvoke[SystemSender](i).EmailSender != nil, do.MustInvoke[*botcheck.Guard](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*signup.ProviderSignIn, error) {
-		return signup.NewProviderSignIn(do.MustInvoke[*users.Module](i), do.MustInvoke[*signup.Enrollment](i),
-			do.MustInvoke[*signup.FirstProof](i), do.MustInvoke[*secondfactors.Module](i),
-			do.MustInvoke[*signup.ProviderEntry](i), do.MustInvoke[Clock](i)), nil
+		return signup.NewProviderSignIn(signup.ProviderSignInDeps{
+			Users: do.MustInvoke[*users.Module](i), Enrollment: do.MustInvoke[*signup.Enrollment](i),
+			Proof: do.MustInvoke[*signup.FirstProof](i), Factors: do.MustInvoke[*secondfactors.Module](i),
+			Entry: do.MustInvoke[*signup.ProviderEntry](i), Requests: do.MustInvoke[*users.Requests](i),
+			Links: do.MustInvoke[*users.Links](i), Now: do.MustInvoke[Clock](i),
+		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*signup.ProviderEntry, error) {
 		return signup.NewProviderEntry(do.MustInvoke[*users.Profile](i), do.MustInvoke[*users.InvitedAccounts](i),
@@ -1970,7 +1978,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Invitations:          do.MustInvoke[*invitations.Module](i),
 		JoinLinks:            do.MustInvoke[*joinlinks.Module](i),
 		Memberships:          do.MustInvoke[*memberships.Module](i),
-		Requests:             users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*users.Profile](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification, do.MustInvoke[SystemSender](i).EmailSender != nil, do.MustInvoke[*botcheck.Guard](i)),
+		Requests:             do.MustInvoke[*users.Requests](i),
 		OAuth:                do.MustInvoke[*oauthclients.Module](i),
 		APITokens:            do.MustInvoke[*apitokens.Module](i),
 		IdentityTokens:       do.MustInvoke[*identitytokens.Module](i),

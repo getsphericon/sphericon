@@ -92719,6 +92719,66 @@ func (s *SiteSignUpInput) SetJoinLink(val OptString) {
 // SiteSignUpSurveyAnswersCreateNoContent is response for SiteSignUpSurveyAnswersCreate operation.
 type SiteSignUpSurveyAnswersCreateNoContent struct{}
 
+// The link mailed to confirm a provider sign-in, followed (ADR 0048).
+// Ref: #/components/schemas/SiteSigninConfirmationInput
+type SiteSigninConfirmationInput struct {
+	// The signed token of the link.
+	Token string `json:"token"`
+}
+
+// GetToken returns the value of Token.
+func (s *SiteSigninConfirmationInput) GetToken() string {
+	return s.Token
+}
+
+// SetToken sets the value of Token.
+func (s *SiteSigninConfirmationInput) SetToken(val string) {
+	s.Token = val
+}
+
+// Where the browser goes once it followed the link of a provider sign-in.
+// Ref: #/components/schemas/SiteSigninConfirmationResult
+type SiteSigninConfirmationResult struct {
+	// The relative in-app path to go on to: where a callback would have redirected.
+	Location string `json:"location"`
+}
+
+// GetLocation returns the value of Location.
+func (s *SiteSigninConfirmationResult) GetLocation() string {
+	return s.Location
+}
+
+// SetLocation sets the value of Location.
+func (s *SiteSigninConfirmationResult) SetLocation(val string) {
+	s.Location = val
+}
+
+// SiteSigninConfirmationResultHeaders wraps SiteSigninConfirmationResult with response headers.
+type SiteSigninConfirmationResultHeaders struct {
+	SetCookie OptString
+	Response  SiteSigninConfirmationResult
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *SiteSigninConfirmationResultHeaders) GetSetCookie() OptString {
+	return s.SetCookie
+}
+
+// GetResponse returns the value of Response.
+func (s *SiteSigninConfirmationResultHeaders) GetResponse() SiteSigninConfirmationResult {
+	return s.Response
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *SiteSigninConfirmationResultHeaders) SetSetCookie(val OptString) {
+	s.SetCookie = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SiteSigninConfirmationResultHeaders) SetResponse(val SiteSigninConfirmationResult) {
+	s.Response = val
+}
+
 // The "this was not me" link of the notice mailed when a Sign-in provider was linked to an account.
 // Ref: #/components/schemas/SiteSigninNotMeInput
 type SiteSigninNotMeInput struct {

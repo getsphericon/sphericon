@@ -29438,6 +29438,23 @@ func (m *PendingSignupMutation) OldJoinLinkID(ctx context.Context) (v *int64, er
 	return oldValue.JoinLinkID, nil
 }
 
+// OldMailboxProven returns the old "mailbox_proven" field's value of the PendingSignup entity.
+// If the PendingSignup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PendingSignupMutation) OldMailboxProven(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldMailboxProven is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldMailboxProven requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMailboxProven: %w", err)
+	}
+	return oldValue.MailboxProven, nil
+}
+
 // OldExpiresAt returns the old "expires_at" field's value of the PendingSignup entity.
 // If the PendingSignup object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -29476,6 +29493,8 @@ func (m *PendingSignupMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldInvitationID(ctx)
 	case pendingsignup.FieldJoinLinkID:
 		return m.OldJoinLinkID(ctx)
+	case pendingsignup.FieldMailboxProven:
+		return m.OldMailboxProven(ctx)
 	case pendingsignup.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
 	}

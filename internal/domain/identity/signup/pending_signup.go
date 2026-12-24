@@ -60,8 +60,15 @@ func (m *PendingSignup) CompletePendingSignup(ctx context.Context, reference str
 		// User: a sign-up closed while the person answered the items is respected (ADR 0237).
 		done, err := m.invited.CompletePendingSignupIn(ctx, tx, in)
 		taken = done.Pending
-		return m.enrollment.provedIn(ctx, tx, done.User, err)
+		if err != nil {
+			return nil, nil, err
+		}
+		return m.enrollment.provedByProviderIn(ctx, tx, done.User, done.Pending.MailboxProven, nil)
 	})
+	if errors.Is(err, users.ErrMailboxProofDue) {
+		// The address started to grant something: the person signs in again and follows the link.
+		return nil, users.ErrPendingSignupGone
+	}
 	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok && refused.Reason == signinreason.SignupClosed {
 		return nil, ErrSignupClosed
 	}

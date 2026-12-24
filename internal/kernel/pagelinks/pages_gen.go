@@ -154,6 +154,11 @@ func SignIn() applink.Link {
 	return applink.NewEndpoint("/sign-in").Link()
 }
 
+// SignInConfirm is the link of the app's page /sign-in/confirm.
+func SignInConfirm() applink.Link {
+	return applink.NewEndpoint("/sign-in/confirm").Link()
+}
+
 // SignInNotMe is the link of the app's page /sign-in-not-me.
 func SignInNotMe() applink.Link {
 	return applink.NewEndpoint("/sign-in-not-me").Link()

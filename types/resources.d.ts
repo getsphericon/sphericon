@@ -5126,6 +5126,17 @@ export default interface Resources {
       },
       "or": "or"
     },
+    "signinConfirm": {
+      "checkEmailBody": "To finish signing in, open the link we sent to the email address of your provider account. Open it in this browser.",
+      "checkEmailTitle": "Check your email",
+      "elsewhereBody": "Open the link from the email in the browser where you started signing in. The link still works there.",
+      "elsewhereTitle": "Open the link where you began",
+      "errorBody": "This link is invalid, has expired or was already used. Start signing in again.",
+      "errorTitle": "Link not accepted",
+      "goToLogin": "Go to sign in",
+      "title": "Finish signing in",
+      "working": "Finishing your sign-in"
+    },
     "signinNotMe": {
       "errorBody": "This link is invalid, has expired or was already used",
       "errorTitle": "Link not accepted",

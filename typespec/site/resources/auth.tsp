@@ -160,6 +160,18 @@ model SiteSigninPendingDeclineInput {
   token: string;
 }
 
+/** The link mailed to confirm a provider sign-in, followed (ADR 0048) */
+model SiteSigninConfirmationInput {
+  /** The signed token of the link */
+  token: string;
+}
+
+/** Where the browser goes once it followed the link of a provider sign-in */
+model SiteSigninConfirmationResult {
+  /** The relative in-app path to go on to: where a callback would have redirected */
+  location: string;
+}
+
 /** One Sign-in provider an Instance offers (ADR 0048) */
 model SiteSigninProvider {
   /** The registry name, the path segment of its `start` and `callback` operations */
@@ -374,7 +386,11 @@ namespace SiteAuth {
    * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
    * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
    * `return_to`), the screen that asks the items and completes the sign-up through
-   * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+   * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+   * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+   * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+   * the response sets the cookie that lets this browser follow it
+   * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
    * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
    * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
    * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
@@ -452,6 +468,33 @@ namespace SiteAuth {
   @route("/pending-sign-up/decline")
   op pendingSignUpDecline(@body body: SiteSigninPendingDeclineInput):
     | NoContentResponse
+    | SiteErrorResponse;
+
+  /** Finish a provider sign-in by the link mailed to its address (ADR 0048). Only the browser the
+   * sign-in began in does, by the cookie its callback set: in another one it answers 409, changes
+   * nothing and leaves the link good. The link works once and expires after an hour; a spent,
+   * expired or forged one answers 400. The sign-in is decided anew on what holds now and ends as a
+   * callback does: `location` is the page to go on to (the home page or the flow's `return_to` with
+   * the session cookie; the second step for a User with a Second factor; the pending sign-up while
+   * the Instance asks Sign-up items; `/sign-in?error=<code>` or the flow's Invitation or Join link
+   * page when the sign-in is refused now). */
+  @useAuth(NoAuth)
+  @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
+  @route("/sign-in-confirmations")
+  op signInConfirmationsCreate(
+    @body body: SiteSigninConfirmationInput,
+
+    /** The cookie the callback set in the browser the sign-in began in */
+    @cookie("SIGNIN_CONFIRM") browser?: string,
+  ):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteSigninConfirmationResult;
+
+        /** The session cookie, when the link signed the person in */
+        @header("Set-Cookie") setCookie?: string;
+      }
     | SiteErrorResponse;
 
   /** End the session on this browser: clears the session cookie. */

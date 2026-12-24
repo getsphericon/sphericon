@@ -46,6 +46,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAuthSessionPasskeyChallengeCreateOperation:                {},
 	siteapi.SiteAuthSessionPasskeyCreateOperation:                         {},
 	siteapi.SiteAuthSessionSecondFactorCreateOperation:                    {},
+	siteapi.SiteAuthSignInConfirmationsCreateOperation:                    {},
 	siteapi.SiteAuthSignInProviderAuthorizationGetOperation:               {},
 	siteapi.SiteAuthSignInProviderCallbackOperation:                       {},
 	siteapi.SiteAuthSignInProvidersListOperation:                          {},

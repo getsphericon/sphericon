@@ -40,6 +40,7 @@ const (
 	SiteAuthSessionPasskeyChallengeCreateOperation                OperationName = "SiteAuthSessionPasskeyChallengeCreate"
 	SiteAuthSessionPasskeyCreateOperation                         OperationName = "SiteAuthSessionPasskeyCreate"
 	SiteAuthSessionSecondFactorCreateOperation                    OperationName = "SiteAuthSessionSecondFactorCreate"
+	SiteAuthSignInConfirmationsCreateOperation                    OperationName = "SiteAuthSignInConfirmationsCreate"
 	SiteAuthSignInProviderAuthorizationGetOperation               OperationName = "SiteAuthSignInProviderAuthorizationGet"
 	SiteAuthSignInProviderCallbackOperation                       OperationName = "SiteAuthSignInProviderCallback"
 	SiteAuthSignInProvidersListOperation                          OperationName = "SiteAuthSignInProvidersList"

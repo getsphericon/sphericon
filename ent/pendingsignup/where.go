@@ -97,6 +97,11 @@ func JoinLinkID(v int64) predicate.PendingSignup {
 	return predicate.PendingSignup(sql.FieldEQ(FieldJoinLinkID, v))
 }
 
+// MailboxProven applies equality check predicate on the "mailbox_proven" field. It's identical to MailboxProvenEQ.
+func MailboxProven(v bool) predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldEQ(FieldMailboxProven, v))
+}
+
 // ExpiresAt applies equality check predicate on the "expires_at" field. It's identical to ExpiresAtEQ.
 func ExpiresAt(v time.Time) predicate.PendingSignup {
 	return predicate.PendingSignup(sql.FieldEQ(FieldExpiresAt, v))
@@ -519,6 +524,16 @@ func JoinLinkIDIsNil() predicate.PendingSignup {
 // JoinLinkIDNotNil applies the NotNil predicate on the "join_link_id" field.
 func JoinLinkIDNotNil() predicate.PendingSignup {
 	return predicate.PendingSignup(sql.FieldNotNull(FieldJoinLinkID))
+}
+
+// MailboxProvenEQ applies the EQ predicate on the "mailbox_proven" field.
+func MailboxProvenEQ(v bool) predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldEQ(FieldMailboxProven, v))
+}
+
+// MailboxProvenNEQ applies the NEQ predicate on the "mailbox_proven" field.
+func MailboxProvenNEQ(v bool) predicate.PendingSignup {
+	return predicate.PendingSignup(sql.FieldNEQ(FieldMailboxProven, v))
 }
 
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.

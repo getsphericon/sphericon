@@ -27,6 +27,10 @@ status: accepted
 > always open, so a provider sign-up of a new address has no sign-up gate and `signup_closed` is gone;
 > an Invitation no longer opens anything.
 
+> **Amended:** GitHub's `verified` says that the address
+> was confirmed once, not that the person still holds it. Where the address grants something, a link
+> mailed to it comes first ("Authority over the mailbox").
+
 A person who wants to try sphericon should not have to invent a password and wait for a verify
 link. The open core lets a visitor sign up or log in with a **Sign-in provider** (Google first,
 GitHub next) from `/sign-up` and `/login`. The provider's proof of an address counts as proof
@@ -57,7 +61,7 @@ Avoid list for this concept.
   takeover before sign-up is proven.
 - **One decision.** `accounts.DecideSignin` is a pure function of the facts (known subject, trust
   of the email, the User holding the address, whether sign-up is open) with the outcomes known,
-  link, take over, create and refuse. Each branch is tested on its own, and the apply step is
+  link, take over, create, confirm by mail first and refuse. Each branch is tested on its own, and the apply step is
   separate.
 - **Linking to an existing address.** A trusted email held by a Verified User links the identity
   silently and signs that User in; the visitor's response is the same as for a new address. When
@@ -76,6 +80,22 @@ Avoid list for this concept.
   `email_verified` is accepted only for a Gmail address or when the `hd` claim is present (Google
   is then authoritative for the address); any other Google address is refused, because Google's own
   guidance treats the claim as weak evidence for addresses it does not own.
+- **Authority over the mailbox.** Accepting an address is not the same as knowing that the person
+  holds it now. A registry entry says whether its provider runs the mailboxes it accepts: Google does
+  (the trust rule above takes only those), GitHub does not. It verified the address once, and keeps
+  it verified after the mailbox is closed or given to somebody else. So when the subject is not yet a
+  Linked identity, the entry does not prove the mailbox and either a Verified User holds the address
+  or a verified Join domain with Domain join on matches it (sign-up open or closed), the callback
+  creates, links, joins and stamps as proven nothing. It keeps the sign-in as a pending one, mails
+  the address a link (a system mail under the address's Sign-up budget, ADR 0025) and answers with a
+  "check your email" screen. The link lives an hour, works once, and completes the sign-in only in
+  the browser that began it, by a cookie the callback sets: otherwise whoever began it would have the
+  address's holder link a stranger's account by opening the mail. Following it decides anew on what
+  then holds (holder, Join domain, sign-up switch, Invitation or Join link, Second factor, Sign-up
+  items). The same holds for a flow that began from an Invitation or a Join link. A new User outside
+  both cases, the take-over of an Unverified User outside a Join domain and a sign-in by a Linked
+  identity need no mail. The screen tells the person who holds the provider account that the address
+  grants something, which signing in at once told them before, and more.
 - **Flow state** (`state`, PKCE verifier, `nonce`, the validated `return_to`) lives in a signed,
   httpOnly, SameSite=Lax cookie scoped to `/site/auth/signin` and valid for ten minutes. It is Lax,
   not Strict like the Sign-up browser's, because the provider sends the browser back with a

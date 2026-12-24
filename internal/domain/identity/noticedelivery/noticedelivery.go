@@ -150,6 +150,8 @@ func issuerOf(ev events.DomainEvent) issuer {
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.accounts.emailChanged(ctx, e) }
 	case *identityevents.PasswordChanged:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{passwordChanged(e)}, nil }
+	case *identityevents.SigninConfirmationRequested:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.accounts.signinConfirmation(ctx, e) }
 	case *identityevents.IdentityLinked:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.accounts.identityLinked(ctx, e) }
 	case *identityevents.UserDeleted:
@@ -437,6 +439,21 @@ func welcome(e *identityevents.UserSignedUp) Notice {
 		Subject: i18n.T(i18n.EmailWelcomeSubject, nil),
 		Text:    i18n.T(i18n.EmailWelcomeBody, map[string]any{"Greeting": greeting}),
 	}
+}
+
+// signinConfirmation mails the link that finishes a provider sign-in to the address it is for,
+// nothing when the sign-in is gone.
+func (u *AccountNotices) signinConfirmation(ctx context.Context, e *identityevents.SigninConfirmationRequested) ([]Notice, error) {
+	mail, err := u.links.SigninConfirmationMail(ctx, e.PendingSignupID)
+	if err != nil || mail == nil {
+		return nil, err
+	}
+	body := fmt.Sprintf("%s\n\n%s\n\n%s\n\n%s\n",
+		i18n.T(i18n.EmailSigninConfirmationIntro, map[string]any{"Provider": u.providers.DisplayName(mail.Provider)}),
+		pagelinks.SignInConfirm().With(url.Values{"token": {mail.Token}}).On(u.appURL),
+		i18n.T(i18n.EmailSigninConfirmationNotYou, nil),
+		accountFooter())
+	return []Notice{{To: mail.Email.String(), Subject: i18n.T(i18n.EmailSigninConfirmationSubject, nil), Text: body}}, nil
 }
 
 // identityLinked tells the owner of the account that a Sign-in provider was linked, at a sign-in or

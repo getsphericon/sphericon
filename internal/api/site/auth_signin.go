@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 
+	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
@@ -84,7 +85,48 @@ func (h *Handlers) SiteAuthSignInProviderCallback(ctx context.Context, params si
 	if err != nil {
 		return nil, err
 	}
+	return h.signinAnswered(flow, session, res)
+}
+
+// SiteAuthSignInConfirmationsCreate follows the link mailed to confirm a provider sign-in
+// (ADR 0048): the Sign-up module finishes the sign-in in the browser it began in, and what it did is
+// answered as the callback answers it, as the page to go on to.
+func (h *Handlers) SiteAuthSignInConfirmationsCreate(ctx context.Context, req *siteapi.SiteSigninConfirmationInput, params siteapi.SiteAuthSignInConfirmationsCreateParams) (*siteapi.SiteSigninConfirmationResultHeaders, error) {
+	// A cookie that does not open is no cookie: the sign-in module refuses the browser.
+	flow, err := h.Signin.OpenConfirmation(params.SIGNINCONFIRM.Or(""))
+	if err != nil {
+		flow = signinprovider.Flow{}
+	}
+	var found *siteapi.SiteAuthSignInProviderCallbackFound
+	in := inputs.SigninConfirmation(req)
+	in.BrowserPendingID = flow.PendingID
+	res, err := h.ProviderSignIn.ConfirmSignIn(ctx, in)
+	refused, isRefused := errors.AsType[*users.SigninRefusedError](err)
+	switch {
+	case isRefused:
+		found = h.signinRefused(flow, refused.Reason)
+	case err != nil:
+		return nil, err
+	default:
+		// The browser's session, if any, plays no part: a confirmation is never a link flow.
+		if found, err = h.signinAnswered(flow, "", res); err != nil {
+			return nil, err
+		}
+	}
+	answer := &siteapi.SiteSigninConfirmationResultHeaders{Response: siteapi.SiteSigninConfirmationResult{Location: found.Location}}
+	// Only a session cookie is passed on: the flow cookie of another sign-in under way stays.
+	if !isRefused && res.Outcome == signup.SignedIn {
+		answer.SetCookie = found.SetCookie
+	}
+	return answer, nil
+}
+
+// signinAnswered is the redirect of what a sign-in did: the session cookie, or the screen it goes
+// on at.
+func (h *Handlers) signinAnswered(flow signinprovider.Flow, session string, res *signup.ProviderSignInResult) (*siteapi.SiteAuthSignInProviderCallbackFound, error) {
 	switch res.Outcome {
+	case signup.ConfirmationDue:
+		return h.signinAwaitingLink(flow, res.Pending)
 	case signup.PendingSignupKept:
 		token, err := h.Links.PendingSignupReference(res.Pending)
 		if err != nil {
@@ -108,6 +150,26 @@ func (h *Handlers) SiteAuthSignInProviderCallback(ctx context.Context, params si
 		return h.signinLanded(flow, res.Session(current), res)
 	}
 	return nil, fmt.Errorf("signin: unhandled outcome %d", res.Outcome)
+}
+
+// signinAwaitingLink is the redirect of a sign-in that waits for its mailed link: to the screen
+// that says so, with the cookie that lets this browser, and no other, follow the link. With no
+// pending sign-up no link was mailed (the address's mail budget is spent); the screen is the same, so
+// it does not tell, and a cookie of an earlier link stays.
+func (h *Handlers) signinAwaitingLink(flow signinprovider.Flow, pending *ent.PendingSignup) (*siteapi.SiteAuthSignInProviderCallbackFound, error) {
+	cookie := h.Sessions.ClearedSigninFlow()
+	if pending != nil {
+		// One Set-Cookie per response: the spent flow cookie is left to expire, its code being used.
+		value, err := h.Signin.SealConfirmation(flow, pending.ID, users.SigninConfirmationTTL)
+		if err != nil {
+			return nil, err
+		}
+		cookie = h.Sessions.SigninConfirmation(value, users.SigninConfirmationTTL)
+	}
+	return &siteapi.SiteAuthSignInProviderCallbackFound{
+		Location:  pagelinks.SignInConfirm().String(),
+		SetCookie: siteapi.NewOptString(cookie.String()),
+	}, nil
 }
 
 // signinLanded is the redirect of a flow that succeeded: the session sess of the User the

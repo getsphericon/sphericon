@@ -44,6 +44,8 @@ import type {
   SiteResendVerificationInput,
   SiteResetPasswordInput,
   SiteSignUpInput,
+  SiteSigninConfirmationInput,
+  SiteSigninConfirmationResult,
   SiteSigninNotMeInput,
   SiteSigninPendingDeclineInput,
   SiteSigninPendingSubmitInput,
@@ -1567,6 +1569,110 @@ export const useSiteAuthSessionSecondFactorCreate = <TError = globalThis.Error &
       > => {
       return useMutation(getSiteAuthSessionSecondFactorCreateMutationOptions(options), queryClient);
     }
+    export const getSiteAuthSignInConfirmationsCreateUrl = () => {
+
+
+
+
+  return `/site/sign-in-confirmations`
+}
+
+/**
+ * Finish a provider sign-in by the link mailed to its address (ADR 0048). Only the browser the
+ * sign-in began in does, by the cookie its callback set: in another one it answers 409, changes
+ * nothing and leaves the link good. The link works once and expires after an hour; a spent,
+ * expired or forged one answers 400. The sign-in is decided anew on what holds now and ends as a
+ * callback does: `location` is the page to go on to (the home page or the flow's `return_to` with
+ * the session cookie; the second step for a User with a Second factor; the pending sign-up while
+ * the Instance asks Sign-up items; `/sign-in?error=<code>` or the flow's Invitation or Join link
+ * page when the sign-in is refused now).
+ */
+export const siteAuthSignInConfirmationsCreate = async (siteSigninConfirmationInput: SiteSigninConfirmationInput, options?: RequestInit): Promise<SiteSigninConfirmationResult> => {
+
+  const res = await fetch(getSiteAuthSignInConfirmationsCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteSigninConfirmationInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteSigninConfirmationResult, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteSigninConfirmationResult = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAuthSignInConfirmationsCreateMutationKey = () => ['siteAuthSignInConfirmationsCreate'] as const;
+
+export const getSiteAuthSignInConfirmationsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAuthSignInConfirmationsCreate>>, TError,SiteAuthSignInConfirmationsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteAuthSignInConfirmationsCreate>>, TError,SiteAuthSignInConfirmationsCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteAuthSignInConfirmationsCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteAuthSignInConfirmationsCreate>>, SiteAuthSignInConfirmationsCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  siteAuthSignInConfirmationsCreate(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteAuthSignInConfirmationsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteAuthSignInConfirmationsCreate>>>
+    export type SiteAuthSignInConfirmationsCreateMutationBody = SiteSigninConfirmationInput
+    export type SiteAuthSignInConfirmationsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteAuthSignInConfirmationsCreateMutationVariables = {data: SiteSigninConfirmationInput}
+
+    /**
+ * Finish a provider sign-in by the link mailed to its address (ADR 0048). Only the browser the
+ * sign-in began in does, by the cookie its callback set: in another one it answers 409, changes
+ * nothing and leaves the link good. The link works once and expires after an hour; a spent,
+ * expired or forged one answers 400. The sign-in is decided anew on what holds now and ends as a
+ * callback does: `location` is the page to go on to (the home page or the flow's `return_to` with
+ * the session cookie; the second step for a User with a Second factor; the pending sign-up while
+ * the Instance asks Sign-up items; `/sign-in?error=<code>` or the flow's Invitation or Join link
+ * page when the sign-in is refused now).
+ */
+export const useSiteAuthSignInConfirmationsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAuthSignInConfirmationsCreate>>, TError,SiteAuthSignInConfirmationsCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteAuthSignInConfirmationsCreate>>,
+        TError,
+        SiteAuthSignInConfirmationsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteAuthSignInConfirmationsCreateMutationOptions(options), queryClient);
+    }
     export const getSiteAuthSignInProvidersListUrl = () => {
 
 
@@ -2034,7 +2140,11 @@ export const getSiteAuthSignInProviderCallbackUrl = (provider: string,
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
@@ -2113,7 +2223,11 @@ export type SiteAuthSignInProviderCallbackQueryError = globalThis.Error & { info
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
@@ -2138,7 +2252,11 @@ export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typ
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
@@ -2163,7 +2281,11 @@ export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typ
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
@@ -2182,7 +2304,11 @@ export function useSiteAuthSignInProviderCallback<TData = Awaited<ReturnType<typ
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
@@ -2237,7 +2363,11 @@ export type SiteAuthSignInProviderCallbackSuspenseQueryError = globalThis.Error 
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
@@ -2256,7 +2386,11 @@ export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<Return
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
@@ -2275,7 +2409,11 @@ export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<Return
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
@@ -2294,7 +2432,11 @@ export function useSiteAuthSignInProviderCallbackSuspense<TData = Awaited<Return
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a

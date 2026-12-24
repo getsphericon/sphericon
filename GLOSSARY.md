@@ -2210,7 +2210,8 @@ _Avoid_: SSO, social login, OAuth provider (that is the OAuth server for MCP cli
 A Sign-in provider and the provider's immutable subject for one person, attached to a User. A
 sign-in finds the User by this pair and never by email, so a person who changes the address at
 the provider still reaches the same account. When a sign-in with an unknown subject carries a
-trusted email that a Verified User holds, the identity is linked silently and the owner is mailed a
+trusted email that a Verified User holds, the identity is linked silently (where the provider does
+not run the mailbox, as GitHub, only once a link mailed to the address is followed) and the owner is mailed a
 notice with a "this was not me" link that unlinks it and ends every session. If that address was
 never proven (an install with verification off marks it Verified without proof), the link also
 drops what was set up before it (the password, the other Linked identities, the Second factor,
@@ -2221,11 +2222,13 @@ check for a User without one), and the owner is mailed the same notice.
 _Avoid_: Social account, connected account
 
 **Pending sign-up**:
-What a Sign-in provider proved about a person who has no account yet (the subject, a trusted email,
+What a Sign-in provider answered about a person who has no account yet (the subject, a trusted email,
 a name, the Invitation the flow began from), kept for ten minutes while the Instance asks its Sign-up
 items. No User exists until the person answers them: their answers create the User, its Linked
 identity, its first Workspace and the Consent records together; declining deletes it, and a job
-deletes one left unanswered. A known Linked identity never has one.
+deletes one left unanswered. A known Linked identity never has one. A provider that does not run the
+mailbox (GitHub) keeps one too, for an hour, while a link mailed to the address is awaited, where the
+address is a Verified User's or on a Join domain (ADR 0048).
 _Avoid_: Draft account, half-registered user
 
 **Taken address**:

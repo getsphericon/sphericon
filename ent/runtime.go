@@ -2226,6 +2226,10 @@ func init() {
 	pendingsignupDescName := pendingsignupFields[3].Descriptor()
 	// pendingsignup.DefaultName holds the default value on creation for the name field.
 	pendingsignup.DefaultName = pendingsignupDescName.Default.(string)
+	// pendingsignupDescMailboxProven is the schema descriptor for mailbox_proven field.
+	pendingsignupDescMailboxProven := pendingsignupFields[6].Descriptor()
+	// pendingsignup.DefaultMailboxProven holds the default value on creation for the mailbox_proven field.
+	pendingsignup.DefaultMailboxProven = pendingsignupDescMailboxProven.Default.(bool)
 	privaterelayrangeMixin := schema.PrivateRelayRange{}.Mixin()
 	privaterelayrangeMixinFields0 := privaterelayrangeMixin[0].Fields()
 	_ = privaterelayrangeMixinFields0

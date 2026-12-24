@@ -22,6 +22,10 @@ status: accepted
 > proven address on a verified Join domain with Domain join on, and the Domain join happens at once;
 > a password sign-up on that domain is refused.
 
+> **Amended by [[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]]:** a provider
+> that does not run the mailbox (GitHub) proves no address on a Join domain by itself. Its sign-in
+> waits for a link mailed to the address, and the Domain join happens when that link is followed.
+
 A company that runs its marketing in sphericon invited every colleague by hand. An Owner wants
 "everyone at `@acme.com` can join our Workspace" without managing a list, on a self-hosted Instance
 and a hosted one alike, and without anyone being able to claim a domain they do not own. This is a

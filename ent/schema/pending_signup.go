@@ -11,10 +11,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-// PendingSignup is a Sign-in provider's sign-up held until the person answers the Sign-up items
-// (ADR 0062): what the provider proved (the subject, a trusted email, a name) and the Invitation
+// PendingSignup is a Sign-in provider's sign-in held until the person follows the link mailed to
+// the address (ADR 0048) or answers the Sign-up items (ADR 0062): what the provider said (the subject, a trusted email, a name) and the Invitation
 // the flow began from, kept for a few minutes and no User yet. Submitting the answers creates
-// the User, its Linked identity and first Workspace from it and deletes the row; declining
+// the User, its Linked identity and first Workspace from it and deletes the row; following the
+// mailed link deletes it too, and declining
 // deletes it; a job prunes the expired ones. It belongs to no User and no Workspace; only
 // internal/accounts reads and writes it. The subject is never logged.
 type PendingSignup struct {
@@ -42,7 +43,7 @@ func (PendingSignup) Fields() []ent.Field {
 			Sensitive().
 			NotEmpty().
 			Immutable(),
-		// The provider's trusted email, the address the User gets.
+		// The provider's trusted email, the address the sign-in is for.
 		field.String("email").
 			GoType(emailaddress.Address("")).
 			NotEmpty().
@@ -61,7 +62,13 @@ func (PendingSignup) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
-		// When the answers can no longer be submitted.
+		// Whether the person was shown to hold the address when the row was written: false while
+		// the row waits for the mailed link, and for a provider that runs no mailbox.
+		field.Bool("mailbox_proven").
+			Default(false).
+			Annotations(Attribute(reasonFact)).
+			Immutable(),
+		// When the link or the answers can no longer be submitted.
 		field.Time("expires_at").
 			Annotations(Attribute(reasonExpiry)).
 			Immutable(),

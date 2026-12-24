@@ -113,6 +113,20 @@ func (_c *PendingSignupCreate) SetNillableJoinLinkID(v *int64) *PendingSignupCre
 	return _c
 }
 
+// SetMailboxProven sets the "mailbox_proven" field.
+func (_c *PendingSignupCreate) SetMailboxProven(v bool) *PendingSignupCreate {
+	_c.mutation.SetMailboxProven(v)
+	return _c
+}
+
+// SetNillableMailboxProven sets the "mailbox_proven" field if the given value is not nil.
+func (_c *PendingSignupCreate) SetNillableMailboxProven(v *bool) *PendingSignupCreate {
+	if v != nil {
+		_c.SetMailboxProven(*v)
+	}
+	return _c
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_c *PendingSignupCreate) SetExpiresAt(v time.Time) *PendingSignupCreate {
 	_c.mutation.SetExpiresAt(v)
@@ -182,6 +196,10 @@ func (_c *PendingSignupCreate) defaults() {
 		v := pendingsignup.DefaultName
 		_c.mutation.SetName(v)
 	}
+	if _, ok := _c.mutation.MailboxProven(); !ok {
+		v := pendingsignup.DefaultMailboxProven
+		_c.mutation.SetMailboxProven(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -218,6 +236,9 @@ func (_c *PendingSignupCreate) check() error {
 	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "PendingSignup.name"`)}
+	}
+	if _, ok := _c.mutation.MailboxProven(); !ok {
+		return &ValidationError{Name: "mailbox_proven", err: errors.New(`ent: missing required field "PendingSignup.mailbox_proven"`)}
 	}
 	if _, ok := _c.mutation.ExpiresAt(); !ok {
 		return &ValidationError{Name: "expires_at", err: errors.New(`ent: missing required field "PendingSignup.expires_at"`)}
@@ -278,6 +299,10 @@ func (_c *PendingSignupCreate) createSpec() (*PendingSignup, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(pendingsignup.FieldName, field.TypeString, value)
 		_node.Name = value
+	}
+	if value, ok := _c.mutation.MailboxProven(); ok {
+		_spec.SetField(pendingsignup.FieldMailboxProven, field.TypeBool, value)
+		_node.MailboxProven = value
 	}
 	if value, ok := _c.mutation.ExpiresAt(); ok {
 		_spec.SetField(pendingsignup.FieldExpiresAt, field.TypeTime, value)
@@ -418,6 +443,9 @@ func (u *PendingSignupUpsertOne) UpdateNewValues() *PendingSignupUpsertOne {
 		}
 		if _, exists := u.create.mutation.JoinLinkID(); exists {
 			s.SetIgnore(pendingsignup.FieldJoinLinkID)
+		}
+		if _, exists := u.create.mutation.MailboxProven(); exists {
+			s.SetIgnore(pendingsignup.FieldMailboxProven)
 		}
 		if _, exists := u.create.mutation.ExpiresAt(); exists {
 			s.SetIgnore(pendingsignup.FieldExpiresAt)
@@ -669,6 +697,9 @@ func (u *PendingSignupUpsertBulk) UpdateNewValues() *PendingSignupUpsertBulk {
 			}
 			if _, exists := b.mutation.JoinLinkID(); exists {
 				s.SetIgnore(pendingsignup.FieldJoinLinkID)
+			}
+			if _, exists := b.mutation.MailboxProven(); exists {
+				s.SetIgnore(pendingsignup.FieldMailboxProven)
 			}
 			if _, exists := b.mutation.ExpiresAt(); exists {
 				s.SetIgnore(pendingsignup.FieldExpiresAt)

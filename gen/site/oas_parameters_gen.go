@@ -5142,6 +5142,69 @@ func decodeSiteAuthSessionPasskeyCreateParams(args [0]string, argsEscaped bool, 
 	return params, nil
 }
 
+// SiteAuthSignInConfirmationsCreateParams is parameters of SiteAuth_signInConfirmationsCreate operation.
+type SiteAuthSignInConfirmationsCreateParams struct {
+	// The cookie the callback set in the browser the sign-in began in.
+	SIGNINCONFIRM OptString `json:",omitempty,omitzero"`
+}
+
+func unpackSiteAuthSignInConfirmationsCreateParams(packed middleware.Parameters) (params SiteAuthSignInConfirmationsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "SIGNIN_CONFIRM",
+			In:   "cookie",
+		}
+		if v, ok := packed[key]; ok {
+			params.SIGNINCONFIRM = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeSiteAuthSignInConfirmationsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthSignInConfirmationsCreateParams, _ error) {
+	c := uri.NewCookieDecoder(r)
+	// Decode cookie: SIGNIN_CONFIRM.
+	if err := func() error {
+		cfg := uri.CookieParameterDecodingConfig{
+			Name:    "SIGNIN_CONFIRM",
+			Explode: false,
+		}
+		if err := c.HasParam(cfg); err == nil {
+			if err := c.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotSIGNINCONFIRMVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSIGNINCONFIRMVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.SIGNINCONFIRM.SetTo(paramsDotSIGNINCONFIRMVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "SIGNIN_CONFIRM",
+			In:   "cookie",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteAuthSignInProviderAuthorizationGetParams is parameters of SiteAuth_signInProviderAuthorizationGet operation.
 type SiteAuthSignInProviderAuthorizationGetParams struct {
 	Provider string

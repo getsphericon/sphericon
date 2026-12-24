@@ -11474,6 +11474,20 @@ export const SiteSignUpInput = zod.object({
 export type SiteSignUpInput = zod.input<typeof SiteSignUpInput>;
 export type SiteSignUpInputOutput = zod.output<typeof SiteSignUpInput>;
 
+export const SiteSigninConfirmationInput = zod.object({
+  "token": zod.string().describe('The signed token of the link')
+}).describe('The link mailed to confirm a provider sign-in, followed (ADR 0048)');
+
+export type SiteSigninConfirmationInput = zod.input<typeof SiteSigninConfirmationInput>;
+export type SiteSigninConfirmationInputOutput = zod.output<typeof SiteSigninConfirmationInput>;
+
+export const SiteSigninConfirmationResult = zod.object({
+  "location": zod.string().describe('The relative in-app path to go on to: where a callback would have redirected')
+}).describe('Where the browser goes once it followed the link of a provider sign-in');
+
+export type SiteSigninConfirmationResult = zod.input<typeof SiteSigninConfirmationResult>;
+export type SiteSigninConfirmationResultOutput = zod.output<typeof SiteSigninConfirmationResult>;
+
 export const SiteSigninError = zod.enum(['denied', 'provider_error', 'invalid_state', 'provider_unavailable', 'email_unverified', 'email_not_trusted', 'identity_in_use', 'invitation_email_mismatch', 'invitation_invalid', 'signup_closed', 'join_link_invalid', 'access_removed']).describe('Why a provider sign-in did not start a session. The callback redirects to `/sign-in` with\none of these as the `error` query parameter, and the SPA renders it through i18n.');
 
 export type SiteSigninError = zod.input<typeof SiteSigninError>;
@@ -13558,6 +13572,21 @@ export const SiteAuthSessionSecondFactorCreateResponse = SiteLoginResult
 
 
 /**
+ * Finish a provider sign-in by the link mailed to its address (ADR 0048). Only the browser the
+ * sign-in began in does, by the cookie its callback set: in another one it answers 409, changes
+ * nothing and leaves the link good. The link works once and expires after an hour; a spent,
+ * expired or forged one answers 400. The sign-in is decided anew on what holds now and ends as a
+ * callback does: `location` is the page to go on to (the home page or the flow's `return_to` with
+ * the session cookie; the second step for a User with a Second factor; the pending sign-up while
+ * the Instance asks Sign-up items; `/sign-in?error=<code>` or the flow's Invitation or Join link
+ * page when the sign-in is refused now).
+ */
+export const SiteAuthSignInConfirmationsCreateBody = SiteSigninConfirmationInput
+
+export const SiteAuthSignInConfirmationsCreateResponse = SiteSigninConfirmationResult
+
+
+/**
  * The Sign-in providers this Instance offers, for the buttons of the login and sign-up
  * pages. Public; empty when none is configured.
  */
@@ -13592,7 +13621,11 @@ export const SiteAuthSignInProviderAuthorizationGetResponse = zod.void()
  * and no mail; while the Instance has Sign-up items in effect it creates no User yet and the
  * redirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a
  * `return_to`), the screen that asks the items and completes the sign-up through
- * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
+ * `/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and
+ * the email is a Verified User's or on a Join domain with Domain join on, nothing is created,
+ * linked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and
+ * the response sets the cookie that lets this browser follow it
+ * (`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
  * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
  * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a

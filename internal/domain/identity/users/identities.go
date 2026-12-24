@@ -30,6 +30,10 @@ type ProviderLogin struct {
 	Name  string
 	// TrustFailure is why the provider's proof of Email is not accepted ("" when it is).
 	TrustFailure signinreason.Reason
+	// MailboxProven: the person holds Email now: the provider runs the mailbox, or the link mailed
+	// to it was followed (ADR 0048). Unset, the address grants nothing that was not the person's
+	// before (ErrMailboxProofDue).
+	MailboxProven bool
 	// Invitation is the pending Invitation the sign-in is to accept, nil for a plain sign-in.
 	// It needs the provider's trusted email to be the invited address.
 	Invitation *ent.Invitation
@@ -57,8 +61,12 @@ type ProviderSignin struct {
 	// the sign-in is Pending.
 	User *ent.User
 	// Pending is the pending sign-up the sign-in kept instead of creating a User, until the
-	// person answers the Sign-up items (ADR 0062); nil otherwise.
+	// person answers the Sign-up items (ADR 0062) or follows the mailed link; nil otherwise.
 	Pending *ent.PendingSignup
+	// ConfirmationDue: nothing was done, and the sign-in waits for the link mailed to the address
+	// (ADR 0048). Pending is what it waits on, nil when the address's mail budget was spent and no
+	// link was mailed.
+	ConfirmationDue bool
 	// InvitationAccepted: the transaction that created the User accepted the Invitation the
 	// sign-in began from.
 	InvitationAccepted bool
@@ -88,10 +96,11 @@ func (a *Module) DecideSigninFor(ctx context.Context, in ProviderLogin) (Decided
 // signinFacts loads, through c, the User whose Linked identity is the provider's subject, and the
 // User that holds the provider's email (both in Email case, so a different spelling of a held
 // address finds its holder).
-// The email is read only when the provider's proof of it is accepted, and the sign-up switch and the
-// Join domain only when the address is nobody's, the one case they weigh in (admitsNewUser).
+// The email is read only when the provider's proof of it is accepted. The sign-up switch is read only
+// when the address is nobody's; the Join domain then too (admitsNewUser), and for an Unverified
+// holder whose mailbox is not proven.
 func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogin) (known, holder *ent.User, facts signinjoin.SigninFacts, err error) {
-	facts = signinjoin.SigninFacts{TrustFailure: in.TrustFailure, SignupItemsInEffect: in.SignupItemsInEffect}
+	facts = signinjoin.SigninFacts{TrustFailure: in.TrustFailure, MailboxProven: in.MailboxProven, SignupItemsInEffect: in.SignupItemsInEffect}
 	identity, err := c.UserIdentity.Query().
 		Where(useridentity.Provider(in.Provider), useridentity.Subject(in.Subject)).
 		WithUser().
@@ -110,7 +119,10 @@ func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogi
 	switch {
 	case err == nil:
 		facts.EmailHolder = &signinjoin.EmailHolder{Verified: holder.EmailVerifiedAt != nil, Proven: holder.EmailProvenAt != nil}
-		return nil, holder, facts, nil
+		if !facts.EmailHolder.Verified && !in.MailboxProven {
+			facts.JoinDomainAdmits, err = a.Joining.joinDomainAdmits(ctx, c, in.Email)
+		}
+		return nil, holder, facts, err
 	case !ent.IsNotFound(err):
 		return nil, nil, facts, err
 	}
@@ -121,18 +133,21 @@ func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogi
 // admitsNewUser is what lets a sign-in create a User for an address nobody holds, read on c (the
 // transaction a decision or a creation runs in, ADR 0237). An Invitation never reads the switch:
 // it admits its User whatever the switch says, which is the one place that states the rule.
-// Otherwise the switch decides, and the Join domain is read only while sign-up is closed, the one
-// case it weighs in.
+// Otherwise the switch decides. The Join domain is read where it weighs: while sign-up is closed,
+// and for a person whose mailbox is not proven, whatever the switch or the admission say, since a
+// domain that would take them in asks for the mailed link first.
 func (a *Joining) admitsNewUser(ctx context.Context, c *ent.Client, in ProviderLogin) (open, joinDomainAdmits bool, err error) {
-	if in.Invitation != nil || in.JoinLink != nil {
+	open = in.Invitation != nil || in.JoinLink != nil
+	if !open {
+		if open, err = a.signup.OpenIn(ctx, c); err != nil {
+			return false, false, err
+		}
+	}
+	if open && in.MailboxProven {
 		return true, false, nil
 	}
-	open, err = a.signup.OpenIn(ctx, c)
-	if err != nil || open {
-		return open, false, err
-	}
 	joinDomainAdmits, err = a.joinDomainAdmits(ctx, c, in.Email)
-	return false, joinDomainAdmits, err
+	return open, joinDomainAdmits, err
 }
 
 // joinDomainAdmits reports whether a User of the address, which nobody holds, would join a
@@ -182,7 +197,8 @@ func providerName(in ProviderLogin) string {
 // and records `user.email_verify` on the same transaction (internal/domain/identity/signup). The
 // switch and the Join domain are read again in tx, the transaction that creates the User, so a
 // sign-up closed since the decision is refused with a *SigninRefusedError of
-// signinreason.SignupClosed (ADR 0237).
+// signinreason.SignupClosed (ADR 0237), and a Join domain that started admitting the address
+// since is ErrMailboxProofDue for a person whose mailbox is not proven.
 func (a *Module) CreateProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin) (*ent.User, error) {
 	open, joins, err := a.Joining.admitsNewUser(ctx, tx, in)
 	if err != nil {
@@ -190,6 +206,9 @@ func (a *Module) CreateProviderUserIn(ctx context.Context, tx *ent.Client, in Pr
 	}
 	if !open && !joins {
 		return nil, &SigninRefusedError{Reason: signinreason.SignupClosed}
+	}
+	if !in.MailboxProven && joins {
+		return nil, ErrMailboxProofDue
 	}
 	return createProviderUserIn(ctx, tx, in, a.now())
 }
@@ -233,6 +252,13 @@ func createProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin,
 	}
 	return u, nil
 }
+
+// ErrMailboxProofDue is a write that would give a person what their address grants before they
+// are shown to hold it: the facts changed since the sign-in decision, which is then taken again.
+var ErrMailboxProofDue = errors.New("users: the address needs a mailed link first")
+
+// ErrHolderMoved is a link to a User whose address changed since the sign-in decision read it.
+var ErrHolderMoved = errors.New("users: the holder of the address changed")
 
 var (
 	// ErrIdentityInUse is a provider account that is already linked to another User.
@@ -381,6 +407,15 @@ func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID in
 	// the User returned here, so it holds the new epoch.
 	// The provider's proof proves the address. A password set before its first proof is not
 	// the owner's for sure, so that proof drops it.
+	// The holder was read before this transaction: the proof is of the address, so the User must
+	// still have it.
+	holder, err := a.LockIn(ctx, tx, holderID)
+	if err != nil {
+		return HolderLink{}, err
+	}
+	if holder.Email != in.Email {
+		return HolderLink{}, ErrHolderMoved
+	}
 	stamped, err := firstProofIn(ctx, tx, holderID, a.now())
 	if err != nil {
 		return HolderLink{}, err
@@ -428,13 +463,23 @@ func dropIdentitiesIn(ctx context.Context, tx *ent.Client, userID int64) error {
 // and the Linked identity; a pending Invitation to the address is not touched.
 // The caller gives it its first Workspace on the same transaction, as a verify link would
 // (internal/domain/identity/signup). It is Verified and proven by the module's clock.
-// ErrAlreadyVerified when the User is no longer Unverified.
+// ErrAlreadyVerified when the User is no longer Unverified, ErrMailboxProofDue when a Join domain
+// admits the address and the person's mailbox is not proven.
 func (a *Module) TakeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin) (*ent.User, error) {
 	return a.takeOverIn(ctx, tx, holderID, in, a.now())
 }
 
 // takeOverIn is TakeOverIn at now.
 func (a *Module) takeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin, now time.Time) (*ent.User, error) {
+	if !in.MailboxProven {
+		joins, err := a.Joining.joinDomainAdmits(ctx, tx, in.Email)
+		if err != nil {
+			return nil, err
+		}
+		if joins {
+			return nil, ErrMailboxProofDue
+		}
+	}
 	u, err := a.markVerifiedIn(ctx, tx, MarkVerifiedInput{
 		UserID:        holderID,
 		Name:          providerName(in),

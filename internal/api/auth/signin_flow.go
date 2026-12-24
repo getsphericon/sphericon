@@ -26,3 +26,17 @@ func (s *Sessions) SigninFlow(value string, ttl time.Duration) *http.Cookie {
 func (s *Sessions) ClearedSigninFlow() *http.Cookie {
 	return s.expired(SigninFlowCookie, signinFlowPath, 0, http.SameSiteLaxMode)
 }
+
+// SigninConfirmationCookie is the name of the cookie that binds the mailed link of a provider
+// sign-in to the browser the sign-in began in (ADR 0048). Its value is
+// signinprovider.Providers.SealConfirmation's.
+const SigninConfirmationCookie = "SIGNIN_CONFIRM"
+
+// signinConfirmationPath is the one operation that reads the cookie.
+const signinConfirmationPath = paths.Site + "/sign-in-confirmations"
+
+// SigninConfirmation is the cookie that carries the value (httpOnly, SameSite=Strict, scoped to the
+// operation that follows the link, living for ttl).
+func (s *Sessions) SigninConfirmation(value string, ttl time.Duration) *http.Cookie {
+	return s.cookie(SigninConfirmationCookie, value, signinConfirmationPath, int(ttl.Seconds()), http.SameSiteStrictMode)
+}

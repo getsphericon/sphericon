@@ -30,6 +30,8 @@ const (
 	FieldInvitationID = "invitation_id"
 	// FieldJoinLinkID holds the string denoting the join_link_id field in the database.
 	FieldJoinLinkID = "join_link_id"
+	// FieldMailboxProven holds the string denoting the mailbox_proven field in the database.
+	FieldMailboxProven = "mailbox_proven"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
 	FieldExpiresAt = "expires_at"
 	// EdgeInvitation holds the string denoting the invitation edge name in mutations.
@@ -65,6 +67,7 @@ var Columns = []string{
 	FieldName,
 	FieldInvitationID,
 	FieldJoinLinkID,
+	FieldMailboxProven,
 	FieldExpiresAt,
 }
 
@@ -93,6 +96,8 @@ var (
 	EmailValidator func(string) error
 	// DefaultName holds the default value on creation for the "name" field.
 	DefaultName string
+	// DefaultMailboxProven holds the default value on creation for the "mailbox_proven" field.
+	DefaultMailboxProven bool
 )
 
 // OrderOption defines the ordering options for the PendingSignup queries.
@@ -141,6 +146,11 @@ func ByInvitationID(opts ...sql.OrderTermOption) OrderOption {
 // ByJoinLinkID orders the results by the join_link_id field.
 func ByJoinLinkID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldJoinLinkID, opts...).ToFunc()
+}
+
+// ByMailboxProven orders the results by the mailbox_proven field.
+func ByMailboxProven(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMailboxProven, opts...).ToFunc()
 }
 
 // ByExpiresAt orders the results by the expires_at field.

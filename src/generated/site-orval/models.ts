@@ -18547,6 +18547,22 @@ export interface SiteSignUpInput {
 }
 
 /**
+ * The link mailed to confirm a provider sign-in, followed (ADR 0048)
+ */
+export interface SiteSigninConfirmationInput {
+  /** The signed token of the link */
+  token: string;
+}
+
+/**
+ * Where the browser goes once it followed the link of a provider sign-in
+ */
+export interface SiteSigninConfirmationResult {
+  /** The relative in-app path to go on to: where a callback would have redirected */
+  location: string;
+}
+
+/**
  * Why a provider sign-in did not start a session. The callback redirects to `/sign-in` with
  * one of these as the `error` query parameter, and the SPA renders it through i18n.
  */

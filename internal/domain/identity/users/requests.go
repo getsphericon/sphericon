@@ -183,6 +183,31 @@ func (r *Requests) DeletionLink(ctx context.Context, userID int64) error {
 	return nil
 }
 
+// SigninConfirmation holds the provider sign-in in until the link mailed to its address is followed
+// (ADR 0048): the pending sign-up and the request of its mail are written in one transaction. It
+// takes a slot of the address's Sign-up mail budget (ADR 0025); with none left it writes and mails
+// nothing and returns nil, so the link mailed before stays the one that works.
+func (r *Requests) SigninConfirmation(ctx context.Context, in ProviderLogin) (*ent.PendingSignup, error) {
+	granted, err := r.attempts.Take(ctx, throttle.KindSignUp, in.Email.String())
+	if err != nil || !granted {
+		return nil, err
+	}
+	if !r.systemSender {
+		// The operator's alert, as for a verification link nothing can mail.
+		messaging.RecordVerificationSenderConfigurationFailure(ctx)
+	}
+	var held *ent.PendingSignup
+	err = r.users.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+		var err error
+		held, err = r.users.holdPendingIn(ctx, tx, in, SigninConfirmationTTL)
+		if err != nil {
+			return err
+		}
+		return pub.Publish(ctx, &identityevents.SigninConfirmationRequested{PendingSignupID: held.ID})
+	})
+	return held, err
+}
+
 // publish publishes request in a transaction of its own, best-effort.
 func (r *Requests) publish(ctx context.Context, request events.DomainEvent) {
 	if err := r.users.bus.Publish(ctx, request); err != nil {

@@ -358,6 +358,7 @@ const (
 	RoleOther                                     = "roleOther"
 	RuleID                                        = "ruleId"
 	SIGNIN                                        = "SIGNIN"
+	SIGNINCONFIRM                                 = "SIGNIN_CONFIRM"
 	SIGNUPBROWSER                                 = "SIGN_UP_BROWSER"
 	Saturday                                      = "saturday"
 	Saved                                         = "saved"
