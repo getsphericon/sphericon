@@ -69,7 +69,8 @@ curl -fsSL https://raw.githubusercontent.com/getsphericon/sphericon/main/compose
 docker compose up -d
 ```
 
-Then put a reverse proxy with HTTPS in front of port 3000 and open it to create your account.
+The app is published on `127.0.0.1:3000` only. Put a reverse proxy with HTTPS on the same host in
+front of it and open the proxy's address to create your account.
 The full guide covers HTTPS, the first run, plain Docker, the single binary and Kubernetes
 (Helm): [self-hosting](https://getsphericon.com/docs/self-hosting). Every environment variable is in
 [configuration](https://getsphericon.com/docs/configuration).

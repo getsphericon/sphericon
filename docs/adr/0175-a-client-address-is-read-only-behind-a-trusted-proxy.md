@@ -9,7 +9,7 @@ status: accepted
 A request's client address keys the per-address rate limits (sign-up, sign-in, a failed bearer, the
 collect API) and is kept as proof on consent records and Audit entries. It was the rightmost entry of
 `X-Forwarded-For` whoever connected, on the assumption of one proxy in front of the binary. A client
-that reaches the binary directly (the compose file publishes its port on every interface) names any
+that reaches the binary directly (the compose file published its port on every interface) names any
 address it likes, and spends no limit of its own; two proxies in front put every client behind the
 address of the inner one, in one bucket.
 
@@ -23,6 +23,9 @@ address of the inner one, in one bucket.
   is its rightmost address outside the trusted ranges: every trusted hop is skipped, however many,
   and an entry a client wrote before them is never reached. A connection from anywhere else is its
   own client address.
+- **The shipped compose file publishes the app's port on loopback only.** The default ranges trust a
+  private peer, and a client on the private network, or one the container runtime shows as its gateway
+  address, is one.
 - **The Tracking edge keeps its own list** (`SPHERICON_TRACKING_EDGE_CIDRS`, ADR 0038): the peers
   believed on the customer's host decide which Workspace a request serves, a narrower trust than an
   address.
