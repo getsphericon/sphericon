@@ -16,8 +16,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 )
+
+// FirstRunLockKey is the advisory lock a sign-up takes while the Instance has no User, so of two
+// first sign-ups one sees the other's User.
+const FirstRunLockKey int64 = 0x5349474e5550 // "SIGNUP"
 
 // settingID is the id of the one row of the switch.
 const settingID int64 = 1
@@ -85,15 +90,35 @@ func (m *Module) stateOf(choice signupchoice.Choice, anyone bool) State {
 // OpenIn is whether a person may sign up now, asked on tx so that the answer and what the caller
 // writes after it belong to one transaction (ADR 0237). Invitation accept and
 // `sphericon user create-owner` never ask it. It reads and never writes.
+//
+// A switch that does not open sign-up still admits the first User. That answer holds only while
+// the Instance has none, so it is taken under a lock held to the end of tx: a second first
+// sign-up waits and then finds the User of the first.
 func (m *Module) OpenIn(ctx context.Context, tx *ent.Client) (bool, error) {
-	state, err := m.stateIn(ctx, tx)
-	return state.Open, err
+	choice, err := m.storedIn(ctx, tx)
+	if err != nil {
+		return false, err
+	}
+	// Asked as if a User exists: whether the switch opens sign-up by itself.
+	if m.stateOf(choice, true).Open {
+		return true, nil
+	}
+	anyone, err := tx.User.Query().Exist(ctx)
+	if err != nil || anyone {
+		return false, err
+	}
+	if err := postgres.LockTx(ctx, tx, FirstRunLockKey); err != nil {
+		return false, fmt.Errorf("sign-up state: lock the first run: %w", err)
+	}
+	anyone, err = tx.User.Query().Exist(ctx)
+	return !anyone, err
 }
 
-// Open is OpenIn on the module's own client, for a reader that has no transaction (the public
-// answer the auth pages fetch).
+// Open is what OpenIn answers, read on the module's own client with no lock, for a reader that has
+// no transaction (the public answer the auth pages fetch).
 func (m *Module) Open(ctx context.Context) (bool, error) {
-	return m.OpenIn(ctx, m.ent)
+	state, err := m.State(ctx)
+	return state.Open, err
 }
 
 // Change is what a change of the switch did.
