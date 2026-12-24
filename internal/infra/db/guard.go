@@ -68,12 +68,12 @@ func readState(ctx context.Context, sqlDB *sql.DB) (state SchemaState, empty boo
 	switch {
 	case err == nil:
 		return SchemaState{Major: row.Major, Floor: row.Floor}, false, nil
-	case isUndefinedTable(err):
+	case IsUndefinedTable(err):
 		_, probe := client.Workspace.Query().Exist(ctx)
 		switch {
 		case probe == nil:
 			return initialState, false, nil
-		case isUndefinedTable(probe):
+		case IsUndefinedTable(probe):
 			return initialState, true, nil
 		default:
 			return SchemaState{}, false, fmt.Errorf("read schema state: look for the app's tables: %w", probe)
@@ -184,7 +184,9 @@ func pendingMigrations(ctx context.Context, sqlDB *sql.DB) (int, error) {
 	return len(st.Pending), nil
 }
 
-func isUndefinedTable(err error) bool {
+// IsUndefinedTable reports whether err is Postgres' answer to a query on a table that does not exist,
+// as on a database whose migrations have not run.
+func IsUndefinedTable(err error) bool {
 	pgErr, ok := errors.AsType[sqlStateError](err)
 	return ok && pgErr.SQLState() == pgerrcode.UndefinedTable
 }

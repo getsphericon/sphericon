@@ -46,18 +46,20 @@ RUN apk add --no-cache ca-certificates tzdata \
     && cp /etc/ssl/certs/ca-certificates.crt /rootfs/etc/ssl/certs/ \
     && cp -R /usr/share/zoneinfo /rootfs/usr/share/ \
     && mkdir -m 1777 /rootfs/tmp \
-    && mkdir -p /rootfs/var/lib/sphericon/uploads
+    && mkdir -p /rootfs/var/lib/sphericon/uploads \
+    && mkdir -m 700 /rootfs/var/lib/sphericon/keys
 
 # --- Stage 4: runtime ---
 # scratch: no shell and no package manager, only the static binary (CGO_ENABLED=0), the CA roots
-# for outbound TLS, the zoneinfo a TZ setting reads, an empty /tmp and the directory of uploads.
+# for outbound TLS, the zoneinfo a TZ setting reads, an empty /tmp and the directories of uploads and keys.
 FROM scratch
 COPY LICENSE LICENSING.md /usr/share/licenses/sphericon/
 COPY ee/LICENSE /usr/share/licenses/sphericon/ee/
 COPY packages/analytics/LICENSE /usr/share/licenses/sphericon/packages/analytics/
 COPY --from=rootfs /rootfs/ /
-# The directory a volume of uploaded pictures mounts on (compose.yaml): a new volume takes its owner,
-# so the unprivileged process can write there.
+# The directories the volumes of uploaded pictures (compose.yaml) and of the Instance's own keys
+# (SPHERICON_KEYS_DIR) mount on: a new volume takes its owner, so the unprivileged process can write
+# there.
 COPY --from=rootfs --chown=10001:10001 /rootfs/var/lib/sphericon /var/lib/sphericon
 COPY --from=gobuild /sphericon /usr/local/bin/sphericon
 # Run unprivileged from an empty directory, never as root in /.
