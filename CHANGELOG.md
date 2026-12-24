@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.20.2](https://github.com/getsphericon/sphericon/compare/v0.20.1...v0.20.2) (2026-12-24)
+
+
+### Features
+
+* **api:** read the Event log and what an Event's properties hold ([#3845](https://github.com/getsphericon/sphericon/issues/3845)) ([6e203ff](https://github.com/getsphericon/sphericon/commit/6e203ffaa12f3b2145b672abbed25ab70ddfbc62))
+* **console:** ask before a modal form drops unsaved edits ([#3846](https://github.com/getsphericon/sphericon/issues/3846)) ([6b822c2](https://github.com/getsphericon/sphericon/commit/6b822c28b49fa982062e703e47a71744b8e0d288))
+* **console:** name the record in the remaining confirmations ([#3862](https://github.com/getsphericon/sphericon/issues/3862)) ([5d8c57a](https://github.com/getsphericon/sphericon/commit/5d8c57a27b3ca9bfa84e0251d0d151b5a2629bf3))
+* **contacts:** pick the file of a CSV import in a dialog over the list ([#3855](https://github.com/getsphericon/sphericon/issues/3855)) ([00f5b08](https://github.com/getsphericon/sphericon/commit/00f5b084a1f157822ca7d6f4eb5b3a0a29fd13b9))
+* erase a person by phone number ([#3861](https://github.com/getsphericon/sphericon/issues/3861)) ([1d9c6d3](https://github.com/getsphericon/sphericon/commit/1d9c6d3001471c4771e463becafc54c987382378))
+* **identity:** ask who recommended the product in the Sign-up survey ([#3859](https://github.com/getsphericon/sphericon/issues/3859)) ([c35aad4](https://github.com/getsphericon/sphericon/commit/c35aad49b690625b16f6ff8c95191970179ab0dd))
+* refuse to start with an encryption key that is not the database's ([#3863](https://github.com/getsphericon/sphericon/issues/3863)) ([4e5253d](https://github.com/getsphericon/sphericon/commit/4e5253db6bd755d8665cf9e9152e773b70cafad6))
+* **ui:** chart rules, lines for independent figures, a name for every chart ([#3854](https://github.com/getsphericon/sphericon/issues/3854)) ([a84a1b6](https://github.com/getsphericon/sphericon/commit/a84a1b6c4784a00d1c8a37e8bbe376f694248626))
+* **ui:** name the time zone where an exact time is acted on ([#3850](https://github.com/getsphericon/sphericon/issues/3850)) ([a807dd7](https://github.com/getsphericon/sphericon/commit/a807dd7e941b82aa72a1d9192c791783e01848b6))
+
+
+### Bug Fixes
+
+* **api:** spend the bootstrap token on the first API token it mints ([#3847](https://github.com/getsphericon/sphericon/issues/3847)) ([2f2ab20](https://github.com/getsphericon/sphericon/commit/2f2ab20eb2f1e83a131c75c3da65716be46726a1))
+* **events:** list the Event log newest first by id and index that order ([#3853](https://github.com/getsphericon/sphericon/issues/3853)) ([a4d49b5](https://github.com/getsphericon/sphericon/commit/a4d49b5be265e39ef9cdc487793db2793e4f316d))
+* **identity:** accept no invitation and join by no link before the second step ([#3852](https://github.com/getsphericon/sphericon/issues/3852)) ([265af11](https://github.com/getsphericon/sphericon/commit/265af11c9857779b6eedd998f092ae636ecc703a))
+* **liquid:** bound a capture, a range, a filter chain and a tag while they are read ([#3803](https://github.com/getsphericon/sphericon/issues/3803)) ([fde315d](https://github.com/getsphericon/sphericon/commit/fde315dd1d6dbc9b7b42c878077921477d1876da))
+* **sending:** hold a request from a message's signed link to the Workspace's confirmation cap alone ([#3849](https://github.com/getsphericon/sphericon/issues/3849)) ([c0549ae](https://github.com/getsphericon/sphericon/commit/c0549ae01c8176ac93b139af38d301d455df4a82))
+
 ## [0.20.1](https://github.com/getsphericon/sphericon/compare/v0.20.0...v0.20.1) (2026-12-24)
 
 
