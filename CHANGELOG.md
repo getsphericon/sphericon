@@ -1,5 +1,107 @@
 # Changelog
 
+## [0.19.0](https://github.com/getsphericon/sphericon/compare/v0.18.0...v0.19.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** the four lists no longer answer doc, body, style, live, draft or condition.
+* **connections:** the addresses under /hooks/events/ are gone, and a topic subscription of a Connection ends with the upgrade. Upgrade: turn on the live events of each connected store again, and give a service you registered by hand the new address of its Connection.
+* **auth:** a token issued over OAuth is refused on /api with 403.
+* **forms:** /collect/onsite-form-observations requires sentAt and occurredAt, step is a Form step id instead of an enum, and kind gains reached.
+* **analytics:** the Visitor cookie is set on the site's own domain, not on the host.
+* **api:** `/api` serves the deliveries at `/business-event-deliveries` instead of `/store-order-deliveries`, with their SDK and MCP operations renamed the same way; the Audit actions `connection.order_event_*` are `connection.business_event_delivery_*`; the table `store_order_events` is `business_event_deliveries`. Upgrade: run `sphericon migrate` (or `sphericon upgrade`) and restart the running processes right after it; update the SDK and call the new paths and operation names.
+* **collect:** /collect/events requires sentAt and a clientEventId per event and answers 200 with a result per event, /collect/identify answers 204, and the tracker's queue is _spq.
+* **orders:** an order event sent with the collect key, by the tracker or to /collect, records no Order and no revenue.
+* **contacts:** hold a Contact's first and last name to 255 characters ([#3736](https://github.com/getsphericon/sphericon/issues/3736))
+* **schema:** the database schema moves to Major 8; two unused columns are dropped.
+* **connections:** follow a store's subscriptions and skip a record the app refuses ([#3635](https://github.com/getsphericon/sphericon/issues/3635))
+* **deps:** a Form's challenge and proof have the ALTCHA v2 shape. Upgrade: nothing to do; for up to an hour after the update a browser with a cached display.js or solver.js cannot submit a Form.
+* **forms:** an On-site form with several triggers shows on the first that fires, not once all have; the pages seen in the visit are a condition. Upgrade: review the On-site forms that set more than one trigger, and keep only the trigger each should show on.
+
+### Features
+
+* **analytics:** share the Visitor between the subdomains of a site ([72de30e](https://github.com/getsphericon/sphericon/commit/72de30ea42717ad0e6634d605b5d6dba8afc9da6))
+* **api:** a list of definitions answers summaries ([#3793](https://github.com/getsphericon/sphericon/issues/3793)) ([83fce69](https://github.com/getsphericon/sphericon/commit/83fce6937a9ccb328cb287f3955b221346a4d815))
+* **api:** describe the sections of the reference and name the resource of each operation ([#3767](https://github.com/getsphericon/sphericon/issues/3767)) ([bf4295e](https://github.com/getsphericon/sphericon/commit/bf4295ea2b9c8e31a5d32dde7b65b173430c67b8))
+* **api:** find a contact by its email, phone or subject id ([#3790](https://github.com/getsphericon/sphericon/issues/3790)) ([d603ab9](https://github.com/getsphericon/sphericon/commit/d603ab92df79f51e7b89a8f4b4516d2fda815536))
+* **auth:** an Agent connection's token works at /mcp only ([#3781](https://github.com/getsphericon/sphericon/issues/3781)) ([a2e0f78](https://github.com/getsphericon/sphericon/commit/a2e0f7825f290fefe0382ea8eb6a9f9ff2a10b24))
+* **auth:** keep the password when the link is opened where the User signed in ([#3777](https://github.com/getsphericon/sphericon/issues/3777)) ([d077ec8](https://github.com/getsphericon/sphericon/commit/d077ec8001679d8c29bd123f158c87615d3d08a3))
+* **broadcasts:** unschedule a scheduled Broadcast from the console ([#3606](https://github.com/getsphericon/sphericon/issues/3606)) ([ada1935](https://github.com/getsphericon/sphericon/commit/ada193580eef311cf53761ae27d698983427b127))
+* **collect:** answer each event of a batch and read its time as an age ([6cd4a8b](https://github.com/getsphericon/sphericon/commit/6cd4a8b0f2fdb7da818251792101597b40ee93b2))
+* **config:** give links and inbound addresses origins of their own ([#3788](https://github.com/getsphericon/sphericon/issues/3788)) ([c3a3b2c](https://github.com/getsphericon/sphericon/commit/c3a3b2cb9d76236b1b0737c1f3024d75a01d5172))
+* **connections:** a Connection's hook address is its key alone ([#3782](https://github.com/getsphericon/sphericon/issues/3782)) ([1e480bf](https://github.com/getsphericon/sphericon/commit/1e480bfe802f236cb414a4f1a8601c1a75753b76))
+* **connections:** connect HubSpot, Pipedrive and Salesforce ([#3792](https://github.com/getsphericon/sphericon/issues/3792)) ([c5a97fd](https://github.com/getsphericon/sphericon/commit/c5a97fddf17a2aadd966fd0546cc50f3331bfe57))
+* **connections:** connect Meta Lead Ads ([#3797](https://github.com/getsphericon/sphericon/issues/3797)) ([0b2b11a](https://github.com/getsphericon/sphericon/commit/0b2b11aca9148ebaeaab895aca5e30c402178432))
+* **connections:** follow a store's subscriptions and skip a record the app refuses ([#3635](https://github.com/getsphericon/sphericon/issues/3635)) ([5acd4ef](https://github.com/getsphericon/sphericon/commit/5acd4ef0523a396cf1bc045fd693ad7826e74f96))
+* **console:** name the record in the confirmations opened from its row or page ([#3739](https://github.com/getsphericon/sphericon/issues/3739)) ([9242939](https://github.com/getsphericon/sphericon/commit/924293998af3fb73f79eed748a385670881ebaf0))
+* **console:** name the record in the confirmations opened from its row or page ([#3747](https://github.com/getsphericon/sphericon/issues/3747)) ([9242939](https://github.com/getsphericon/sphericon/commit/924293998af3fb73f79eed748a385670881ebaf0))
+* **console:** say what a topic is under the page's name, with a link to its guide ([#3632](https://github.com/getsphericon/sphericon/issues/3632)) ([c06394b](https://github.com/getsphericon/sphericon/commit/c06394b8b058bb643a4b7a0ef3f35d237ff804e1))
+* **console:** show every status as an icon and a word instead of a badge ([#3614](https://github.com/getsphericon/sphericon/issues/3614)) ([cb19216](https://github.com/getsphericon/sphericon/commit/cb1921630b3ebf54a1c257ccf0210a6979cce853))
+* **console:** show short choices as radio groups and what Save applies as checkboxes ([#3755](https://github.com/getsphericon/sphericon/issues/3755)) ([22e4042](https://github.com/getsphericon/sphericon/commit/22e4042104de600a6e7c1d6844cb8bd55e6ee2c7)), refs [#3741](https://github.com/getsphericon/sphericon/issues/3741)
+* **console:** show the path to a page and its status in its header ([#3646](https://github.com/getsphericon/sphericon/issues/3646)) ([5b6d80d](https://github.com/getsphericon/sphericon/commit/5b6d80d4dfdca651cbfcad61b95eec2f62501dd2))
+* **console:** the sidebar reads from the Workspace to the person ([#3638](https://github.com/getsphericon/sphericon/issues/3638)) ([5f22124](https://github.com/getsphericon/sphericon/commit/5f221249927f5360761df22a42ac2b66ac3fdc8b))
+* **contacts:** bring the contacts of an earlier system as a backfill ([#3763](https://github.com/getsphericon/sphericon/issues/3763)) ([f40d013](https://github.com/getsphericon/sphericon/commit/f40d013316311c6f4be76c8efb2f25ead01163c8))
+* **contacts:** hold a Contact's first and last name to 255 characters ([#3736](https://github.com/getsphericon/sphericon/issues/3736)) ([284028c](https://github.com/getsphericon/sphericon/commit/284028c0a14aec8aaab22d5a20e54d310f5ec2fc))
+* **forms:** date a form observation by its age, name its step by id and count reached steps ([3cc357e](https://github.com/getsphericon/sphericon/commit/3cc357e2ebb8cc7572b87059fcad21324dc4f853))
+* **forms:** show a form on its first trigger and catch bots as spam ([#3599](https://github.com/getsphericon/sphericon/issues/3599)) ([1e59111](https://github.com/getsphericon/sphericon/commit/1e59111b12dc10e657a4873eeed6c42b9b67fe83))
+* **mcp:** shrink the tool list a client loads to a quarter ([#3787](https://github.com/getsphericon/sphericon/issues/3787)) ([86c8742](https://github.com/getsphericon/sphericon/commit/86c8742cff452deef8b88e4b78e5bc86682dda4c))
+* **orders:** read Orders only from what the shop's server reports ([185520c](https://github.com/getsphericon/sphericon/commit/185520c4468b07bdbb139ec99c697837b4d36a3b))
+
+
+### Bug Fixes
+
+* **api:** answer a Data export as JSON and review a Broadcast whose account cannot send ([#3616](https://github.com/getsphericon/sphericon/issues/3616)) ([bad7367](https://github.com/getsphericon/sphericon/commit/bad7367a97e2b3ff3aa0f343e4726c97769ea68b)), refs [#3238](https://github.com/getsphericon/sphericon/issues/3238)
+* **api:** publish the whole description where a doc comment holds an at sign ([#3760](https://github.com/getsphericon/sphericon/issues/3760)) ([b861ead](https://github.com/getsphericon/sphericon/commit/b861ead3ac8bdc78fb84c75261b11a84605d6f64))
+* **auth:** say why verification asks for a password and what to do after it ([#3774](https://github.com/getsphericon/sphericon/issues/3774)) ([891c6e4](https://github.com/getsphericon/sphericon/commit/891c6e49c82dc92943d993fb270fc182cce15f19))
+* **auth:** show a refused sign-in in the form, not in a toast ([#3621](https://github.com/getsphericon/sphericon/issues/3621)) ([5ae6477](https://github.com/getsphericon/sphericon/commit/5ae6477df208cc4f637fefd0f4c1788fdeaa8d32))
+* **auth:** the sign-up survey shows no error on a question just reached ([#3770](https://github.com/getsphericon/sphericon/issues/3770)) ([6f7cf4a](https://github.com/getsphericon/sphericon/commit/6f7cf4a47528b22c0857abcff99bd06212bbe532))
+* **automations:** settle a message whose Enrollment ended before its retry ([#3605](https://github.com/getsphericon/sphericon/issues/3605)) ([38deb00](https://github.com/getsphericon/sphericon/commit/38deb00c506175d2a4265a4f648846d10ffe3ce6))
+* **broadcasts:** look for a pending recipient from the end of the send order ([#3708](https://github.com/getsphericon/sphericon/issues/3708)) ([6d42c65](https://github.com/getsphericon/sphericon/commit/6d42c6537799bdbe7ff72982c53abfd0be1237f8))
+* **compose:** start without the Analytics store's variables when its profile is off ([#3737](https://github.com/getsphericon/sphericon/issues/3737)) ([9793f5f](https://github.com/getsphericon/sphericon/commit/9793f5fdd5fcc9abeede6a572caa1aeed10e7fd1))
+* **connections:** change an OAuth grant with no transaction open ([#3607](https://github.com/getsphericon/sphericon/issues/3607)) ([09d9576](https://github.com/getsphericon/sphericon/commit/09d95768cacac98b3f655124dd8aa27ce2410ed6))
+* **connections:** lose no calls to a vanished executor and pause system mail ([#3612](https://github.com/getsphericon/sphericon/issues/3612)) ([3b5f1e0](https://github.com/getsphericon/sphericon/commit/3b5f1e082c9bf142ef5c0f83bceae01bbeb225c4))
+* **connections:** name a dropped stream or topic as its manifest last did ([#3613](https://github.com/getsphericon/sphericon/issues/3613)) ([7a8ecb1](https://github.com/getsphericon/sphericon/commit/7a8ecb1f42c86e023d26339b47c0e4aea3bdc589))
+* **connections:** stop a store import from hanging and return its last skipped record ([#3639](https://github.com/getsphericon/sphericon/issues/3639)) ([36cc969](https://github.com/getsphericon/sphericon/commit/36cc9690ddbac17abd0823427e2ae19a17c5e2d0))
+* **consent:** name the address's current Contact on a one-click unsubscribe ([#3694](https://github.com/getsphericon/sphericon/issues/3694)) ([124b00b](https://github.com/getsphericon/sphericon/commit/124b00b415f065a32fd00314b7d2a53fda8d4658))
+* **console:** highlight the Workspace and account menus under the pointer ([#3647](https://github.com/getsphericon/sphericon/issues/3647)) ([86ee256](https://github.com/getsphericon/sphericon/commit/86ee2565fbbb09d12bff3dee696401d7e564c3bd))
+* **console:** keep the Contact merge tags out of the enum copies check ([#3719](https://github.com/getsphericon/sphericon/issues/3719)) ([69aeed2](https://github.com/getsphericon/sphericon/commit/69aeed2010a387b2f0b4eff0ba5162690e9444ad))
+* **console:** keep the contacts toolbar on one row and its controls one height ([4d7ffcf](https://github.com/getsphericon/sphericon/commit/4d7ffcf4a1e35d63c530905be7837d07ff9005f7))
+* **console:** keep the focus and explain the limit in a form's list of rows ([#3749](https://github.com/getsphericon/sphericon/issues/3749)) ([ce703f7](https://github.com/getsphericon/sphericon/commit/ce703f770ca6279c5a2de3a0bf81b43a3689a9c8)), refs [#3740](https://github.com/getsphericon/sphericon/issues/3740)
+* **contacts:** an Erasure by address needs nothing to be found and leaves the address nowhere ([#3624](https://github.com/getsphericon/sphericon/issues/3624)) ([c2b17b7](https://github.com/getsphericon/sphericon/commit/c2b17b7e6b1e2d20721dee110f2fc1657a5d3fb0))
+* **contacts:** an Erasure takes the person from what identifies and tracks them in a waiting delivery ([#3761](https://github.com/getsphericon/sphericon/issues/3761)) ([48127c1](https://github.com/getsphericon/sphericon/commit/48127c109ac02b6021ed00db1e297dab9c24d1ae))
+* **contacts:** give each owner its step of the Erasure of Event copies ([#3634](https://github.com/getsphericon/sphericon/issues/3634)) ([63b074c](https://github.com/getsphericon/sphericon/commit/63b074c4be7370bfdb5230bf23029bf802d67ef1))
+* **contacts:** keep another Topic's SMS opt-out when an Erasure finds a hashed one ([#3699](https://github.com/getsphericon/sphericon/issues/3699)) ([ab7c5e5](https://github.com/getsphericon/sphericon/commit/ab7c5e5f330e1cc618d71f74d4aebda2e373ad6d))
+* **db:** drop the connection of a cancelled query from the pool ([#3751](https://github.com/getsphericon/sphericon/issues/3751)) ([07cb435](https://github.com/getsphericon/sphericon/commit/07cb435ee1cb724f2e86bf983ae3e33d8760cb85))
+* **dev:** show only warnings and errors in the errors pane ([3b239ed](https://github.com/getsphericon/sphericon/commit/3b239ed8be3cbd62ffe7b4bf6e91d6f2a097491d))
+* **e2e:** read the Data export by its new response type ([df015a8](https://github.com/getsphericon/sphericon/commit/df015a8068eb134b22630c9deeb898a245a2df04))
+* end what a member handed out when they may no longer invite ([#3701](https://github.com/getsphericon/sphericon/issues/3701)) ([a18e099](https://github.com/getsphericon/sphericon/commit/a18e0990a288aa2429016b4f81a5df91655aa247))
+* **events:** hold an Event source's request to the request body cap, not to one tracker Event's ([#3762](https://github.com/getsphericon/sphericon/issues/3762)) ([8d93e56](https://github.com/getsphericon/sphericon/commit/8d93e561ac17861368a87997b5a1c37c3d24c3c8))
+* **events:** take Segment's batches sent as a bare array, and refuse an old Mailgun callback ([#3773](https://github.com/getsphericon/sphericon/issues/3773)) ([f1a6743](https://github.com/getsphericon/sphericon/commit/f1a674380d40f8d80af2b2633aa48545e02ec0e7))
+* **forms:** clear the lint and format findings of the ALTCHA v2 move ([#3617](https://github.com/getsphericon/sphericon/issues/3617)) ([0b40706](https://github.com/getsphericon/sphericon/commit/0b40706d41a078032e83a2ee6223039fbf8e4252))
+* **hooks:** a signature that leaves the body out is good for one body ([675ce37](https://github.com/getsphericon/sphericon/commit/675ce37ddb2db6fa1f0e5a845a5102e0ae4e2f46))
+* **identity:** put a Workspace back in its feed when an Owner is deactivated or reactivated ([#3643](https://github.com/getsphericon/sphericon/issues/3643)) ([aab2f11](https://github.com/getsphericon/sphericon/commit/aab2f110e66a94fe4b21fbdd6c36c244800343f8))
+* **logging:** redact every credential of a request URL in logs and spans ([#3766](https://github.com/getsphericon/sphericon/issues/3766)) ([afa6155](https://github.com/getsphericon/sphericon/commit/afa615521005c15fe74ced9eeead274997ed2e06))
+* **mcp:** accept the clients that could not connect, and guard the consent screen ([#3768](https://github.com/getsphericon/sphericon/issues/3768)) ([2145a34](https://github.com/getsphericon/sphericon/commit/2145a348cf1061922e35d229c94b76a1a42d4ec2))
+* **sending:** count Telegram text, read HTTP answers, bind /START and release held claims ([#3703](https://github.com/getsphericon/sphericon/issues/3703)) ([f183643](https://github.com/getsphericon/sphericon/commit/f18364353f74a0b5b9eb60996f801eeb16dfc2f4))
+* **sending:** settle a message whose Contact was erased before its retry ([#3611](https://github.com/getsphericon/sphericon/issues/3611)) ([3361ae4](https://github.com/getsphericon/sphericon/commit/3361ae44c0156d1e8b579ba1bf1f89f15f23c3c4))
+* **sending:** the failure of a message names no one ([#3615](https://github.com/getsphericon/sphericon/issues/3615)) ([4861f80](https://github.com/getsphericon/sphericon/commit/4861f80eb36a44629957168dd11d849a581b3080))
+* **server:** a host shared by the tracker and MCP serves /collect too ([#3795](https://github.com/getsphericon/sphericon/issues/3795)) ([abc79f2](https://github.com/getsphericon/sphericon/commit/abc79f2448f35ad6b31953ee6960d204786d2ec5))
+* **staff:** name the gated outcome in the Staff login's switch ([09b392a](https://github.com/getsphericon/sphericon/commit/09b392af923e93cdbdd77cd501888a838f3e39aa))
+* **tracker:** ask once more for form content that failed to load, then wait for the next configuration ([#3745](https://github.com/getsphericon/sphericon/issues/3745)) ([c1eb403](https://github.com/getsphericon/sphericon/commit/c1eb403dc2df2935c9721f9dcd58b6bcd1e83a24))
+* **tracker:** send a stored queue over 64 KiB in several requests, without XState ([#3753](https://github.com/getsphericon/sphericon/issues/3753)) ([b6f30d6](https://github.com/getsphericon/sphericon/commit/b6f30d6bd0d6f753d071356d1925aa4f469426b2))
+
+
+### Code Refactoring
+
+* **api:** a store order delivery is a Business event delivery ([#3772](https://github.com/getsphericon/sphericon/issues/3772)) ([d77108f](https://github.com/getsphericon/sphericon/commit/d77108f61db09346b1b9fe16c770b28dcdbb10f5))
+* **schema:** merge the outbound message unique keys and drop two unread columns ([#3693](https://github.com/getsphericon/sphericon/issues/3693)) ([c9d2a87](https://github.com/getsphericon/sphericon/commit/c9d2a872425372f991fa811b151ecde8a5fa8770))
+
+
+### Build System
+
+* **deps:** update the dependencies and move the Form proof of work to ALTCHA v2 ([#3608](https://github.com/getsphericon/sphericon/issues/3608)) ([17d2fb3](https://github.com/getsphericon/sphericon/commit/17d2fb3cdf0378cac09ac4b3d16b2ca4792d6fc3))
+
 ## [0.18.0](https://github.com/getsphericon/sphericon/compare/v0.17.0...v0.18.0) (2026-12-22)
 
 
