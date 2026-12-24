@@ -4,8 +4,9 @@
 // job through the Outbound send, so a Hold delays it as it delays a Broadcast and it never falls back
 // to the System sender. Who asked decides what an opt-out of everything does: it refuses the
 // Workspace's request and leaves the person's. Whoever asks, a Destination gets at most
-// throttle.ConfirmationsPerDestinationDay confirmation emails from a Workspace in 24 hours, and
-// throttle.ConfirmationsPerDestinationInstanceDay from every Workspace of the Instance together.
+// throttle.ConfirmationsPerDestinationDay confirmation emails from a Workspace in 24 hours. Those the
+// Workspace or a Form submit asks for are also at most throttle.ConfirmationsPerDestinationInstanceDay
+// from every Workspace of the Instance together; a request with a signed link is not (ADR 0315).
 package confirmationrequests
 
 import (
@@ -65,11 +66,12 @@ var (
 )
 
 // Budget counts the confirmation emails of a Destination, in a Workspace and across the Instance
-// (ADRs 0013, 0025 and 0315):
-// TakeConfirmation reserves one and returns the zero Refusal when it was granted. *throttle.Attempts
-// satisfies it.
+// (ADRs 0013, 0025 and 0315). Each method reserves one and returns the zero Refusal when it was
+// granted: TakeConfirmation and TakeConfirmationIn under both caps, TakeLinkConfirmation, for a
+// request with a signed link, under the Workspace's alone. *throttle.Attempts satisfies it.
 type Budget interface {
 	TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
+	TakeLinkConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
 	TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *ent.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error)
 }
 
@@ -187,7 +189,7 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if !dec.Eligible {
 		return Accepted, nil
 	}
-	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), parsed)
+	refusal, err := m.budget.TakeLinkConfirmation(ctx, s.WorkspaceID(), parsed)
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: take the limit: %w", err)
 	}

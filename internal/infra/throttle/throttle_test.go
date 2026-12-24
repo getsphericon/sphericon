@@ -349,18 +349,47 @@ func TestOneDestinationGetsTenConfirmationsADayFromAllWorkspacesTogether(t *test
 	assert.Zero(t, reopened)
 }
 
-// A Telegram user's fresh Preference links count across the Instance as an address's mails do.
-func TestTelegramPreferenceLinksAreCappedAcrossTheInstance(t *testing.T) {
+// A request made with a signed link is held to the Workspace's cap (ADR 0315).
+func TestALinkRequestIsHeldToTheWorkspaceCap(t *testing.T) {
+	for name, take := range map[string]func(a *throttle.Attempts) (ratelimit.Refusal, error){
+		"email": func(a *throttle.Attempts) (ratelimit.Refusal, error) {
+			return a.TakeLinkConfirmation(t.Context(), 5, "popular@attempts.test")
+		},
+		"telegram": func(a *throttle.Attempts) (ratelimit.Refusal, error) {
+			return a.TakeTelegramPreference(t.Context(), 5, "7001")
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			a, _, _ := newAttempts(t)
+			for range 3 {
+				refusal, err := take(a)
+				require.NoError(t, err)
+				require.Zero(t, refusal)
+			}
+			refusal, err := take(a)
+			require.NoError(t, err)
+			assert.Equal(t, ratelimit.Refusal{Wait: 24 * time.Hour, Limit: 3}, refusal)
+		})
+	}
+}
+
+// Such a request neither takes from the Instance's cap nor is refused by it (ADR 0315).
+func TestALinkRequestLeavesTheInstanceCapAlone(t *testing.T) {
 	a, _, _ := newAttempts(t)
-	take := func(workspaceID int64) (ratelimit.Refusal, error) {
-		return a.TakeTelegramPreference(t.Context(), workspaceID, "7001")
+	const address = emailaddress.Address("popular@attempts.test")
+	for range 3 {
+		refusal, err := a.TakeLinkConfirmation(t.Context(), 5, address)
+		require.NoError(t, err)
+		require.Zero(t, refusal)
 	}
 
-	spendInstanceCap(t, take)
+	spendInstanceCap(t, func(workspaceID int64) (ratelimit.Refusal, error) {
+		return a.TakeConfirmation(t.Context(), workspaceID, address)
+	})
 
-	refusal, err := take(5)
+	refusal, err := a.TakeLinkConfirmation(t.Context(), 6, address)
 	require.NoError(t, err)
-	assert.Equal(t, ratelimit.Refusal{Wait: 24 * time.Hour, Limit: 10}, refusal)
+	assert.Zero(t, refusal)
 }
 
 func TestARefusalByTheWorkspaceCapTakesNothingFromTheInstanceCap(t *testing.T) {

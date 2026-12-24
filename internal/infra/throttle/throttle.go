@@ -50,8 +50,8 @@ const (
 	// KindConfirmation counts confirmation emails and fresh Preference page links (ADRs 0013 and
 	// 0121), keyed by the Workspace and a hash of the Destination.
 	KindConfirmation = attemptkind.Confirmation
-	// KindConfirmationInstance counts the same messages from every Workspace of the Instance
-	// together (ADR 0315), keyed by a hash of the Destination alone.
+	// KindConfirmationInstance counts, of the same messages, those no signed link asked for, from
+	// every Workspace of the Instance together (ADR 0315), keyed by a hash of the Destination alone.
 	KindConfirmationInstance = attemptkind.ConfirmationInstance
 )
 
@@ -59,9 +59,9 @@ const (
 // this many messages per Destination from one Workspace in 24 hours.
 const ConfirmationsPerDestinationDay = 3
 
-// ConfirmationsPerDestinationInstanceDay limits the same messages per Destination from every
-// Workspace of the Instance together in 24 hours (ADR 0315), so many Workspaces cannot be used to
-// bomb one person.
+// ConfirmationsPerDestinationInstanceDay limits confirmation emails per Destination that a
+// Workspace or a Form submit asks for, from every Workspace of the Instance together in 24 hours
+// (ADR 0315), so many Workspaces cannot be used to bomb one person.
 const ConfirmationsPerDestinationInstanceDay = 10
 
 // The fixed caps on a Test send from the System sender (ADR 0041): a way to cause mail from
@@ -378,14 +378,23 @@ func (a *Attempts) TakeTestSend(ctx context.Context, userID, workspaceID int64) 
 	return refusal, err
 }
 
-// TakeConfirmation grants one confirmation email to destination from the Workspace workspaceID
-// (ADRs 0013 and 0315), or returns the Refusal: how long until the spent cap, the Workspace's or the
-// Instance's, frees a slot.
+// TakeConfirmation grants one confirmation email to destination that the Workspace workspaceID asks
+// for, under both caps (ADRs 0013 and 0315), or returns the Refusal: how long until the spent cap,
+// the Workspace's or the Instance's, frees a slot.
 func (a *Attempts) TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error) {
 	return a.takeConfirmationTx(ctx, workspaceID, destination.String())
 }
 
-// TakeConfirmationIn reserves a confirmation in the same transaction as the job that sends it. A
+// TakeLinkConfirmation grants one confirmation email or fresh Preference page link to destination
+// that a request with a signed link of the Workspace workspaceID asks for. It is held to the
+// Workspace's cap alone and neither reads nor takes the Instance's, so other Workspaces cannot spend
+// what the person asks for with their own mail (ADR 0315).
+func (a *Attempts) TakeLinkConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error) {
+	return a.takeWorkspaceConfirmation(ctx, a.ent.AuthAttempt, workspaceID, destination.String())
+}
+
+// TakeConfirmationIn reserves a Form submit's confirmation in the same transaction as the job that
+// sends it, under both caps: anyone can type an address into a form. A
 // refusal leaves that transaction usable and both counters as they were.
 func (a *Attempts) TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *ent.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error) {
 	client, err := bus.UnscopedIn(scope)
@@ -406,9 +415,11 @@ func (a *Attempts) TakeConfirmationIn(ctx context.Context, bus *events.Bus, scop
 	return refusal, err
 }
 
-// TakeTelegramPreference reserves a fresh Preference link for a Telegram user, across bots.
+// TakeTelegramPreference reserves a fresh Preference link for a Telegram user, across the
+// Workspace's bots. Only a signed link asks for one, so it is held to the Workspace's cap alone, as
+// TakeLinkConfirmation is.
 func (a *Attempts) TakeTelegramPreference(ctx context.Context, workspaceID int64, destination string) (ratelimit.Refusal, error) {
-	return a.takeConfirmationTx(ctx, workspaceID, "telegram:"+destination)
+	return a.takeWorkspaceConfirmation(ctx, a.ent.AuthAttempt, workspaceID, "telegram:"+destination)
 }
 
 // errRefused rolls back the savepoint of a confirmation one of its two counters refused.
@@ -430,19 +441,26 @@ func (a *Attempts) takeConfirmationTx(ctx context.Context, workspaceID int64, de
 
 // takeConfirmation takes a slot of the Workspace's counter and then one of the Instance's. The
 // caller's transaction or savepoint rolls back a refusal, so a refusal from either leaves both as
-// they were. Every caller locks the two rows in this order, so concurrent reservations of one
+// they were. Every caller of both locks the two rows in this order, so concurrent reservations of one
 // Destination cannot deadlock.
-//
-// The keys hold the SHA-256 of the Destination, so no counter keeps an address an Erasure would
-// have to reach.
 func (a *Attempts) takeConfirmation(ctx context.Context, client *ent.AuthAttemptClient, workspaceID int64, destination string) (ratelimit.Refusal, error) {
-	sum := sha256.Sum256([]byte(destination))
-	hash := hex.EncodeToString(sum[:])
-	refusal, err := a.take(ctx, client, KindConfirmation, counterKey("confirmation", workspaceID)+":"+hash)
+	refusal, err := a.takeWorkspaceConfirmation(ctx, client, workspaceID, destination)
 	if err != nil || refusal != (ratelimit.Refusal{}) {
 		return refusal, err
 	}
-	return a.take(ctx, client, KindConfirmationInstance, "confirmation:"+hash)
+	return a.take(ctx, client, KindConfirmationInstance, "confirmation:"+destinationHash(destination))
+}
+
+// takeWorkspaceConfirmation takes a slot of the Workspace's counter of destination.
+func (a *Attempts) takeWorkspaceConfirmation(ctx context.Context, client *ent.AuthAttemptClient, workspaceID int64, destination string) (ratelimit.Refusal, error) {
+	return a.take(ctx, client, KindConfirmation, counterKey("confirmation", workspaceID)+":"+destinationHash(destination))
+}
+
+// destinationHash keys a Destination's counters by its SHA-256, so no counter keeps an address an
+// Erasure would have to reach.
+func destinationHash(destination string) string {
+	sum := sha256.Sum256([]byte(destination))
+	return hex.EncodeToString(sum[:])
 }
 
 // Purge deletes the rows whose last failure is past their Kind's window (a delay is

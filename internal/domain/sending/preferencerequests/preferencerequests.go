@@ -27,9 +27,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
-// Budget is shared with confirmation emails for each Email Destination.
+// Budget is shared with confirmation emails for each Destination. A fresh link is asked for with a
+// signed link, so it is held to the Workspace's cap alone (ADR 0315).
 type Budget interface {
-	TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
+	TakeLinkConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
 	TakeTelegramPreference(ctx context.Context, workspaceID int64, destination string) (ratelimit.Refusal, error)
 }
 
@@ -71,7 +72,7 @@ func (m *Module) Ask(ctx context.Context, s *ent.Scoped, target linktarget.Prefe
 func (m *Module) reserve(ctx context.Context, workspaceID int64, target linktarget.Preference) (ratelimit.Refusal, error) {
 	switch target.Channel {
 	case channels.Email:
-		return m.budget.TakeConfirmation(ctx, workspaceID, emailaddress.Address(target.Destination))
+		return m.budget.TakeLinkConfirmation(ctx, workspaceID, emailaddress.Address(target.Destination))
 	case channels.Telegram:
 		return m.budget.TakeTelegramPreference(ctx, workspaceID, target.Destination)
 	case channels.SMS:

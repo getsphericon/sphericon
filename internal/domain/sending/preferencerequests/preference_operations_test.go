@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
+	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -47,6 +48,29 @@ func TestPreferenceRequestFromLinkChecksProofAndDeliverability(t *testing.T) {
 
 	// test writes: this request queues the only fresh link the test expects to send.
 	require.NoError(t, requests.AskFromLink(ctx, scope, link, destinationproof.Proof{}))
+	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
+	assert.Equal(t, []string{fixtures.ContactSqConfirmerLeftEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
+}
+
+func TestPreferenceRequestFromLinkPassesTheSpentInstanceCap(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.SqConfirmerID)
+	requests := testhelper.Module[*preferencerequests.Module](env)
+	budget := testhelper.Module[*throttle.Attempts](env)
+	for _, workspaceID := range []int64{1, 1, 1, 2, 2, 2, 3, 3, 3, 4} {
+		// test writes: other Workspaces spend the Instance-wide cap of the address under test.
+		refusal, err := budget.TakeConfirmation(ctx, workspaceID, fixtures.ContactSqConfirmerLeftEmail)
+		require.NoError(t, err)
+		require.Zero(t, refusal)
+	}
+	link := preferencerequests.LinkInput{Target: linktarget.Unsubscribe{
+		WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: fixtures.ContactSqConfirmerLeftEmail,
+	}}
+
+	// test writes: this request queues the only fresh link the test expects to send.
+	require.NoError(t, requests.AskFromLink(ctx, scope, link, destinationproof.Proof{}))
+
 	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
 	assert.Equal(t, []string{fixtures.ContactSqConfirmerLeftEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
 }
