@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
-	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,13 +26,13 @@ func TestPreferenceConfirmationRequestIsOnlyForAnUnprovenDestinationThatLeftEver
 	requests := testhelper.Module[*confirmationrequests.Module](env)
 	target := linktarget.Unsubscribe{WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: fixtures.ContactSqConfirmerLeftEmail}
 	proof := env.PreferenceProof(t, scope, linktarget.Preference{WorkspaceID: target.WorkspaceID, Channel: target.Channel, Destination: target.Destination})
-	require.NoError(t, requests.AskFromPreference(ctx, scope, messagetoken.UnsubLink{}, target, proof))
+	require.NoError(t, requests.AskFromPreference(ctx, scope, confirmationrequests.PreferenceInput{Target: target, Proof: proof}))
 	other := target
 	other.Destination = fixtures.ContactSqConfirmerAliceEmail
-	require.NoError(t, requests.AskFromPreference(ctx, scope, messagetoken.UnsubLink{}, other, destinationproof.Proof{}))
+	require.NoError(t, requests.AskFromPreference(ctx, scope, confirmationrequests.PreferenceInput{Target: other}))
 
 	// test writes: the older Preference link requests the only confirmation in the outbox.
-	require.NoError(t, requests.AskFromPreference(ctx, scope, messagetoken.UnsubLink{}, target, destinationproof.Proof{}))
+	require.NoError(t, requests.AskFromPreference(ctx, scope, confirmationrequests.PreferenceInput{Target: target}))
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 	assert.Equal(t, []string{fixtures.ContactSqConfirmerLeftEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
 }
@@ -87,7 +86,7 @@ func TestARequestFromAnAPIMadeLinkIsRefusedByTheSpentInstanceCap(t *testing.T) {
 	target := linktarget.Unsubscribe{WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: address}
 
 	// test writes: the two requests of the API-made link that the spent cap refuses.
-	require.NoError(t, testhelper.Module[*confirmationrequests.Module](env).AskFromPreference(ctx, scope, link, target, destinationproof.Proof{}))
+	require.NoError(t, testhelper.Module[*confirmationrequests.Module](env).AskFromPreference(ctx, scope, confirmationrequests.PreferenceInput{Link: link, Target: target}))
 	require.NoError(t, testhelper.Module[*preferencerequests.Module](env).AskFromLink(ctx, scope,
 		preferencerequests.LinkInput{Link: link, Target: target}, destinationproof.Proof{}))
 

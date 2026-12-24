@@ -16,10 +16,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
+// PreferenceInput is a checked Preference page link, its normalized target and any proof it gives.
+type PreferenceInput struct {
+	Link   messagetoken.UnsubLink
+	Target linktarget.Unsubscribe
+	Proof  destinationproof.Proof
+}
+
 // AskFromPreference asks for confirmation for an email Destination that opted out of everything.
 // The response is the same when the Destination cannot be reached. A link the external API made
 // keeps both caps, as the API's requests do (ADR 0315).
-func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, target linktarget.Unsubscribe, proof destinationproof.Proof) error {
+func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, in PreferenceInput) error {
+	target, proof := in.Target, in.Proof
 	switch target.Channel {
 	case channels.Email:
 	case channels.SMS, channels.Telegram:
@@ -42,7 +50,7 @@ func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, link mess
 		return err
 	}
 	take := m.budget.TakeLinkConfirmation
-	if link.Narrowing() {
+	if in.Link.Narrowing() {
 		take = m.budget.TakeConfirmation
 	}
 	_, err = m.askByPerson(ctx, s, linktarget.Confirmation{

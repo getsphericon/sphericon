@@ -50,8 +50,9 @@ const (
 	// KindConfirmation counts confirmation emails and fresh Preference page links (ADRs 0013 and
 	// 0121), keyed by the Workspace and a hash of the Destination.
 	KindConfirmation = attemptkind.Confirmation
-	// KindConfirmationInstance counts, of the same messages, those no signed link asked for, from
-	// every Workspace of the Instance together (ADR 0315), keyed by a hash of the Destination alone.
+	// KindConfirmationInstance counts, of the same messages, those no signed link from a message
+	// asked for, from every Workspace of the Instance together (ADR 0315), keyed by a hash of the
+	// Destination alone.
 	KindConfirmationInstance = attemptkind.ConfirmationInstance
 )
 
@@ -395,9 +396,9 @@ func (a *Attempts) TakeConfirmation(ctx context.Context, workspaceID int64, dest
 }
 
 // TakeLinkConfirmation grants one confirmation email or fresh Preference page link to destination
-// that a request with a signed link from a message of the Workspace workspaceID asks for. It is held to the
-// Workspace's cap alone and neither reads nor takes the Instance's, so other Workspaces cannot spend
-// what the person asks for with their own mail (ADR 0315).
+// that a request with a signed link from a message of the Workspace workspaceID asks for. It is held
+// to the Workspace's cap alone and neither reads nor takes the Instance's, so other Workspaces cannot
+// spend what the person asks for with their own mail (ADR 0315).
 func (a *Attempts) TakeLinkConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error) {
 	return a.takeWorkspaceConfirmation(ctx, a.ent.AuthAttempt, workspaceID, destination.String())
 }
