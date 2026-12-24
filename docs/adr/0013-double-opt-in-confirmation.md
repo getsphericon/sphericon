@@ -150,7 +150,8 @@ A request is made by one of two parties, and the party decides what `everything`
   returning after leaving everything goes through this email, as ADR 0088 has it for a form.
 
 A request for an address that already holds a Confirmation sends nothing and answers that it is
-confirmed. A request is accepted (202) and sent by a job through Outbound send; a per-source Hold
+confirmed. A request is for the address the Contact holds when it is asked: an address changed before
+the email goes out sends nothing. A request is accepted (202) and sent by a job through Outbound send; a per-source Hold
 (ADR 0015) delays it as it delays a Broadcast, it never falls back to the System sender.
 
 ### The subscription-bombing limit
