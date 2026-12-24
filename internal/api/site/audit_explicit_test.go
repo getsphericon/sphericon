@@ -379,18 +379,8 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	connectionWorkspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	connectionID := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
 	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: connectionWorkspace, ConnectionID: connectionID})
-	require.NoError(t, err) // connection.setup_failed
-	// test writes: saving what an import reads is the one explicit path of a configured Connection.
-	source, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		Name: "Customer directory", ProviderID: "fixture-customer-feed",
-		Authorization: map[string]string{"team": "example-team", "apiKey": "fixture-key"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: connectionWorkspace})
-	require.NoError(t, err)
-	saveStreamImport(t, owner, streamImportAt{WorkspaceID: connectionWorkspace, ConnectionID: source.ID, StreamID: "people"}, // connection.configure
-		&siteapi.SetStreamImportInput{
-			Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), SyncMode: "backfill",
-			Parameters: siteapi.ImportStreamParameters{"group": "members"},
-		})
+	require.NoError(t, err)                              // connection.setup_failed
+	configureStreamImport(t, owner, connectionWorkspace) // connection.configure
 
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          "Acme Vonage account",
@@ -442,6 +432,23 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	callSites := recordAuditCallSites(t)
 	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/contacts/eligibility/controlgroupsetting.go", "internal/domain/contacts/unsubscribes/return_email.go", "internal/domain/identity/apitokens/bootstrap.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/joinlinks/joinlinks.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/businesseventdeliveries/deliveries.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/sendingrules/sendingrules.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
 		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
+}
+
+// configureStreamImport connects a source of customers and saves what its import reads, the one
+// explicit path of a configured Connection.
+func configureStreamImport(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) {
+	t.Helper()
+	// test writes: the source is connected only for the save below, one of the explicit audit paths
+	source, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
+		Name: "Customer directory", ProviderID: "fixture-customer-feed",
+		Authorization: map[string]string{"team": "example-team", "apiKey": "fixture-key"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	saveStreamImport(t, owner, streamImportAt{WorkspaceID: workspace, ConnectionID: source.ID, StreamID: "people"},
+		&siteapi.SetStreamImportInput{
+			Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), SyncMode: "backfill",
+			Parameters: siteapi.ImportStreamParameters{"group": "members"},
+		})
 }
 
 // The entry of the bootstrap says what made the token: no login, the token it minted and its scopes.

@@ -1,6 +1,7 @@
 import { Loader, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Navigate } from '@tanstack/react-router'
+import type { RegisteredRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -70,8 +71,9 @@ function Follow({ token }: { token: string }) {
       />
     )
   }
-  // A full load, as after a provider's own redirect: the session cookie is new.
-  return <Navigate href={data.location} reloadDocument />
+  // A full load, as after a provider's own redirect: the session cookie is new. The type arguments
+  // are those of `navigate`, which takes an `href` with no `to`.
+  return <Navigate<RegisteredRouter, string, '.'> href={data.location} reloadDocument />
 }
 
 export function SigninConfirmPage() {

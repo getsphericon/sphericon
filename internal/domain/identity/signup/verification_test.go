@@ -84,6 +84,7 @@ func TestAResetIsRefusedWhenThePasswordWasReplacedSinceTheLinkWasRead(t *testing
 	require.NoError(t, err)
 
 	err = testhelper.Module[*events.Bus](env).WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+		// test writes: the reset is the operation under test
 		_, err := acc.ResetByLinkIn(t.Context(), tx, read)
 		return err
 	})

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
@@ -126,7 +125,7 @@ func (h *Handlers) SiteAuthSignInConfirmationsCreate(ctx context.Context, req *s
 func (h *Handlers) signinAnswered(flow signinprovider.Flow, session string, res *signup.ProviderSignInResult) (*siteapi.SiteAuthSignInProviderCallbackFound, error) {
 	switch res.Outcome {
 	case signup.ConfirmationDue:
-		return h.signinAwaitingLink(flow, res.Pending)
+		return h.signinAwaitingLink(flow, res)
 	case signup.PendingSignupKept:
 		token, err := h.Links.PendingSignupReference(res.Pending)
 		if err != nil {
@@ -156,11 +155,11 @@ func (h *Handlers) signinAnswered(flow signinprovider.Flow, session string, res 
 // that says so, with the cookie that lets this browser, and no other, follow the link. With no
 // pending sign-up no link was mailed (the address's mail budget is spent); the screen is the same, so
 // it does not tell, and a cookie of an earlier link stays.
-func (h *Handlers) signinAwaitingLink(flow signinprovider.Flow, pending *ent.PendingSignup) (*siteapi.SiteAuthSignInProviderCallbackFound, error) {
+func (h *Handlers) signinAwaitingLink(flow signinprovider.Flow, res *signup.ProviderSignInResult) (*siteapi.SiteAuthSignInProviderCallbackFound, error) {
 	cookie := h.Sessions.ClearedSigninFlow()
-	if pending != nil {
+	if res.Pending != nil {
 		// One Set-Cookie per response: the spent flow cookie is left to expire, its code being used.
-		value, err := h.Signin.SealConfirmation(flow, pending.ID, users.SigninConfirmationTTL)
+		value, err := h.Signin.SealConfirmation(flow, res.Pending.ID, users.SigninConfirmationTTL)
 		if err != nil {
 			return nil, err
 		}
