@@ -33,6 +33,8 @@ type Mutation struct {
 	totp_secret_encrypted    *string
 	challenge_expires_at     *time.Time
 	clearedFields            map[string]struct{}
+	inviter                  *int64
+	clearedinviter           bool
 	predicates               []predicate.StaffInvitation
 }
 
@@ -139,6 +141,38 @@ func (m *Mutation) AppendedPermissions() ([]staffpermission.Permission, bool) {
 func (m *Mutation) ResetPermissions() {
 	m.permissions = nil
 	m.appendpermissions = nil
+}
+
+// SetInvitedBy sets the "invited_by" field.
+func (m *Mutation) SetInvitedBy(i int64) {
+	m.inviter = &i
+}
+
+// InvitedBy returns the value of the "invited_by" field in the mutation.
+func (m *Mutation) InvitedBy() (r int64, exists bool) {
+	v := m.inviter
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearInvitedBy clears the value of the "invited_by" field.
+func (m *Mutation) ClearInvitedBy() {
+	m.inviter = nil
+	m.clearedFields[FieldInvitedBy] = struct{}{}
+}
+
+// InvitedByCleared returns if the "invited_by" field was cleared in this mutation.
+func (m *Mutation) InvitedByCleared() bool {
+	_, ok := m.clearedFields[FieldInvitedBy]
+	return ok
+}
+
+// ResetInvitedBy resets all changes to the "invited_by" field.
+func (m *Mutation) ResetInvitedBy() {
+	m.inviter = nil
+	delete(m.clearedFields, FieldInvitedBy)
 }
 
 // SetTokenHash sets the "token_hash" field.
@@ -358,6 +392,46 @@ func (m *Mutation) ResetChallengeExpiresAt() {
 	delete(m.clearedFields, FieldChallengeExpiresAt)
 }
 
+// SetInviterID sets the "inviter" edge to the StaffMember entity by id.
+func (m *Mutation) SetInviterID(id int64) {
+	m.inviter = &id
+}
+
+// ClearInviter clears the "inviter" edge to the StaffMember entity.
+func (m *Mutation) ClearInviter() {
+	m.clearedinviter = true
+	m.clearedFields[FieldInvitedBy] = struct{}{}
+}
+
+// InviterCleared reports if the "inviter" edge to the StaffMember entity was cleared.
+func (m *Mutation) InviterCleared() bool {
+	return m.InvitedByCleared() || m.clearedinviter
+}
+
+// InviterID returns the "inviter" edge ID in the mutation.
+func (m *Mutation) InviterID() (id int64, exists bool) {
+	if m.inviter != nil {
+		return *m.inviter, true
+	}
+	return
+}
+
+// InviterIDs returns the "inviter" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// InviterID instead. It exists only for internal usage by the builders.
+func (m *Mutation) InviterIDs() (ids []int64) {
+	if id := m.inviter; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetInviter resets all changes to the "inviter" edge.
+func (m *Mutation) ResetInviter() {
+	m.inviter = nil
+	m.clearedinviter = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.StaffInvitation) {
 	m.predicates = append(m.predicates, ps...)
@@ -392,7 +466,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -404,6 +478,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.permissions != nil {
 		fields = append(fields, FieldPermissions)
+	}
+	if m.inviter != nil {
+		fields = append(fields, FieldInvitedBy)
 	}
 	if m.token_hash != nil {
 		fields = append(fields, FieldTokenHash)
@@ -445,6 +522,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Email()
 	case FieldPermissions:
 		return m.Permissions()
+	case FieldInvitedBy:
+		return m.InvitedBy()
 	case FieldTokenHash:
 		return m.TokenHash()
 	case FieldActivationURLEncrypted:
@@ -504,6 +583,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPermissions(v)
+		return nil
+	case FieldInvitedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInvitedBy(v)
 		return nil
 	case FieldTokenHash:
 		v, ok := value.(string)
@@ -568,13 +654,16 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *Mutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -591,6 +680,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldInvitedBy) {
+		fields = append(fields, FieldInvitedBy)
+	}
 	if m.FieldCleared(FieldActivationURLEncrypted) {
 		fields = append(fields, FieldActivationURLEncrypted)
 	}
@@ -620,6 +712,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldInvitedBy:
+		m.ClearInvitedBy()
+		return nil
 	case FieldActivationURLEncrypted:
 		m.ClearActivationURLEncrypted()
 		return nil
@@ -655,6 +750,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldPermissions:
 		m.ResetPermissions()
 		return nil
+	case FieldInvitedBy:
+		m.ResetInvitedBy()
+		return nil
 	case FieldTokenHash:
 		m.ResetTokenHash()
 		return nil
@@ -685,19 +783,28 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.inviter != nil {
+		edges = append(edges, EdgeInviter)
+	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
 func (m *Mutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case EdgeInviter:
+		if id := m.inviter; id != nil {
+			return []ent.Value{*id}
+		}
+	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
 	return edges
 }
 
@@ -709,24 +816,41 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.clearedinviter {
+		edges = append(edges, EdgeInviter)
+	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
 func (m *Mutation) EdgeCleared(name string) bool {
+	switch name {
+	case EdgeInviter:
+		return m.clearedinviter
+	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
+	switch name {
+	case EdgeInviter:
+		m.ClearInviter()
+		return nil
+	}
 	return fmt.Errorf("unknown StaffInvitation unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
 func (m *Mutation) ResetEdge(name string) error {
+	switch name {
+	case EdgeInviter:
+		m.ResetInviter()
+		return nil
+	}
 	return fmt.Errorf("unknown StaffInvitation edge %s", name)
 }

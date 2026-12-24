@@ -64,7 +64,8 @@ func (m *Module) Grant(ctx context.Context, session *AuthenticatedSession, in Gr
 	})
 }
 
-// Revoke removes a grant from an enabled Staff member without changing their session.
+// Revoke removes a grant from an enabled Staff member without changing their session, and ends the
+// pending invitations they can no longer issue without it.
 func (m *Module) Revoke(ctx context.Context, session *AuthenticatedSession, in GrantChange) error {
 	return m.changeMemberAccess(ctx, session, in.MemberID, staffpermission.StaffGrantsRevoke, func(tx *ent.Client, actor, target *ent.StaffMember) error {
 		if target.DisabledAt != nil {
@@ -84,11 +85,15 @@ func (m *Module) Revoke(ctx context.Context, session *AuthenticatedSession, in G
 		if err := tx.StaffMember.UpdateOneID(target.ID).SetPermissions(permissions).Exec(ctx); err != nil {
 			return err
 		}
+		if err := m.endInvitationsIn(ctx, tx, actor.ID, target.ID, permissions); err != nil {
+			return err
+		}
 		return m.recordMemberChange(ctx, tx, actor.ID, target, ActionGrantRevoke, map[string]any{fieldname.Permission: map[string]any{events.DiffFrom: in.Permission}})
 	})
 }
 
-// Disable ends the target's sessions and login challenges while retaining their identity.
+// Disable ends the target's sessions, login challenges and pending invitations while retaining their
+// identity.
 func (m *Module) Disable(ctx context.Context, session *AuthenticatedSession, id int64) error {
 	return m.changeMemberAccess(ctx, session, id, staffpermission.StaffMembersDisable, func(tx *ent.Client, actor, target *ent.StaffMember) error {
 		now := m.now()
@@ -110,6 +115,9 @@ func (m *Module) Disable(ctx context.Context, session *AuthenticatedSession, id 
 			return n == 1, err
 		})
 		if err != nil {
+			return err
+		}
+		if err := m.endInvitationsIn(ctx, tx, actor.ID, target.ID, nil); err != nil {
 			return err
 		}
 		return m.recordMemberChange(ctx, tx, actor.ID, target, ActionMemberDisable, map[string]any{

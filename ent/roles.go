@@ -6999,6 +6999,8 @@ const (
 const (
 	TypeOf_StaffInvitation             = TypeEntity
 	TypeOf_StaffInvitations            = TypeOther
+	TypeOf_StaffInvitationEdges        = TypeOther
+	EntityOf_StaffInvitationEdges      = "StaffInvitation"
 	TypeOf_StaffInvitationMutation     = TypeOther
 	TypeOf_StaffInvitationClient       = TypeClient
 	TypeOf_StaffInvitationQuery        = TypeQuery
@@ -7039,6 +7041,9 @@ const (
 	RoleOf_StaffInvitationClient_DeleteOneID   = RoleStart
 	RoleOf_StaffInvitationClient_Get           = RoleRead
 	RoleOf_StaffInvitationClient_GetX          = RoleRead
+	RoleOf_StaffInvitationClient_QueryInviter  = RoleRead
+	RoleOf_StaffInvitation_QueryInviter        = RoleRead
+	RoleOf_StaffInvitationQuery_QueryInviter   = RoleRead
 	RoleOf_StaffInvitation_Update              = RoleStart
 )
 
@@ -7046,6 +7051,8 @@ const (
 const (
 	TypeOf_StaffMember             = TypeEntity
 	TypeOf_StaffMembers            = TypeOther
+	TypeOf_StaffMemberEdges        = TypeOther
+	EntityOf_StaffMemberEdges      = "StaffMember"
 	TypeOf_StaffMemberMutation     = TypeOther
 	TypeOf_StaffMemberClient       = TypeClient
 	TypeOf_StaffMemberQuery        = TypeQuery
@@ -7074,19 +7081,22 @@ const (
 
 // The reads and the writes ent's methods for StaffMember start.
 const (
-	RoleOf_StaffMemberClient_Create        = RoleStart
-	RoleOf_StaffMemberClient_CreateBulk    = RoleStart
-	RoleOf_StaffMemberClient_MapCreateBulk = RoleStart
-	RoleOf_StaffMemberClient_Update        = RoleStart
-	RoleOf_StaffMemberClient_UpdateOne     = RoleStart
-	RoleOf_StaffMemberClient_Delete        = RoleStart
-	RoleOf_StaffMemberClient_Query         = RoleRead
-	RoleOf_StaffMemberClient_UpdateOneID   = RoleStart
-	RoleOf_StaffMemberClient_DeleteOne     = RoleStart
-	RoleOf_StaffMemberClient_DeleteOneID   = RoleStart
-	RoleOf_StaffMemberClient_Get           = RoleRead
-	RoleOf_StaffMemberClient_GetX          = RoleRead
-	RoleOf_StaffMember_Update              = RoleStart
+	RoleOf_StaffMemberClient_Create               = RoleStart
+	RoleOf_StaffMemberClient_CreateBulk           = RoleStart
+	RoleOf_StaffMemberClient_MapCreateBulk        = RoleStart
+	RoleOf_StaffMemberClient_Update               = RoleStart
+	RoleOf_StaffMemberClient_UpdateOne            = RoleStart
+	RoleOf_StaffMemberClient_Delete               = RoleStart
+	RoleOf_StaffMemberClient_Query                = RoleRead
+	RoleOf_StaffMemberClient_UpdateOneID          = RoleStart
+	RoleOf_StaffMemberClient_DeleteOne            = RoleStart
+	RoleOf_StaffMemberClient_DeleteOneID          = RoleStart
+	RoleOf_StaffMemberClient_Get                  = RoleRead
+	RoleOf_StaffMemberClient_GetX                 = RoleRead
+	RoleOf_StaffMemberClient_QuerySentInvitations = RoleRead
+	RoleOf_StaffMember_QuerySentInvitations       = RoleRead
+	RoleOf_StaffMemberQuery_QuerySentInvitations  = RoleRead
+	RoleOf_StaffMember_Update                     = RoleStart
 )
 
 // The types ent generates for StartToken.

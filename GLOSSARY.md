@@ -1874,13 +1874,15 @@ _Avoid_: Operator (the former name), Admin (that is a workspace Role), superuser
 An authorization granted to a Staff member to perform an action on a resource type through the Staff surface.
 
 **Staff invitation**:
-An offer of Staff access to a specific email address with a set of initial Staff permissions.
+An offer of Staff access to a specific email address with a set of initial Staff permissions. It ends
+when the Staff member who is shown its link may no longer issue it.
 
 **Workspace deletion**:
 An Owner's removal of a Workspace, confirmed by typing its name. It is **soft**: for 30 days the
 Workspace is hidden from every Member's list and frozen like a suspension (nothing is sent), and
 the Owner can restore it; after that a background job erases its data (its jobs in the queue
-included), its Memberships go and its tracking hosts are released. Users are never deleted with it. Any Workspace can be deleted,
+included), its Memberships go and its tracking hosts are released, and the row that stays holds none
+of its text or settings. Users are never deleted with it. Any Workspace can be deleted,
 the last one included: a User with no Workspace is taken to create one.
 _Avoid_: archive, close
 

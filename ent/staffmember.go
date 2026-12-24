@@ -40,7 +40,28 @@ type StaffMember struct {
 	TotpLastStep int64 `json:"totp_last_step,omitempty"`
 	// SessionEpoch holds the value of the "session_epoch" field.
 	SessionEpoch int64 `json:"session_epoch,omitempty"`
+	// Edges holds the relations/edges for other nodes in the graph.
+	// The values are being populated by the StaffMemberQuery when eager-loading is set.
+	Edges        StaffMemberEdges `json:"edges"`
 	selectValues sql.SelectValues
+}
+
+// StaffMemberEdges holds the relations/edges for other nodes in the graph.
+type StaffMemberEdges struct {
+	// SentInvitations holds the value of the sent_invitations edge.
+	SentInvitations []*StaffInvitation `json:"sent_invitations,omitempty"`
+	// loadedTypes holds the information for reporting if a
+	// type was loaded (or requested) in eager-loading or not.
+	loadedTypes [1]bool
+}
+
+// SentInvitationsOrErr returns the SentInvitations value or an error if the edge
+// was not loaded in eager-loading.
+func (e StaffMemberEdges) SentInvitationsOrErr() ([]*StaffInvitation, error) {
+	if e.loadedTypes[0] {
+		return e.SentInvitations, nil
+	}
+	return nil, &NotLoadedError{edge: "sent_invitations"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -152,6 +173,11 @@ func (_m *StaffMember) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *StaffMember) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
+}
+
+// QuerySentInvitations queries the "sent_invitations" edge of the StaffMember entity.
+func (_m *StaffMember) QuerySentInvitations() *StaffInvitationQuery {
+	return NewStaffMemberClient(_m.config).QuerySentInvitations(_m)
 }
 
 // Update returns a builder for updating this StaffMember.

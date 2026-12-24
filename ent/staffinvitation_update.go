@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
+	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
@@ -47,6 +48,26 @@ func (_u *StaffInvitationUpdate) SetPermissions(v []staffpermission.Permission) 
 // AppendPermissions appends value to the "permissions" field.
 func (_u *StaffInvitationUpdate) AppendPermissions(v []staffpermission.Permission) *StaffInvitationUpdate {
 	_u.mutation.AppendPermissions(v)
+	return _u
+}
+
+// SetInvitedBy sets the "invited_by" field.
+func (_u *StaffInvitationUpdate) SetInvitedBy(v int64) *StaffInvitationUpdate {
+	_u.mutation.SetInvitedBy(v)
+	return _u
+}
+
+// SetNillableInvitedBy sets the "invited_by" field if the given value is not nil.
+func (_u *StaffInvitationUpdate) SetNillableInvitedBy(v *int64) *StaffInvitationUpdate {
+	if v != nil {
+		_u.SetInvitedBy(*v)
+	}
+	return _u
+}
+
+// ClearInvitedBy clears the value of the "invited_by" field.
+func (_u *StaffInvitationUpdate) ClearInvitedBy() *StaffInvitationUpdate {
+	_u.mutation.ClearInvitedBy()
 	return _u
 }
 
@@ -192,9 +213,34 @@ func (_u *StaffInvitationUpdate) ClearChallengeExpiresAt() *StaffInvitationUpdat
 	return _u
 }
 
+// SetInviterID sets the "inviter" edge to the StaffMember entity by ID.
+func (_u *StaffInvitationUpdate) SetInviterID(id int64) *StaffInvitationUpdate {
+	_u.mutation.SetInviterID(id)
+	return _u
+}
+
+// SetNillableInviterID sets the "inviter" edge to the StaffMember entity by ID if the given value is not nil.
+func (_u *StaffInvitationUpdate) SetNillableInviterID(id *int64) *StaffInvitationUpdate {
+	if id != nil {
+		_u = _u.SetInviterID(*id)
+	}
+	return _u
+}
+
+// SetInviter sets the "inviter" edge to the StaffMember entity.
+func (_u *StaffInvitationUpdate) SetInviter(v *StaffMember) *StaffInvitationUpdate {
+	return _u.SetInviterID(v.ID)
+}
+
 // Mutation returns the StaffInvitationMutation object of the builder.
 func (_u *StaffInvitationUpdate) Mutation() *StaffInvitationMutation {
 	return _u.mutation
+}
+
+// ClearInviter clears the "inviter" edge to the StaffMember entity.
+func (_u *StaffInvitationUpdate) ClearInviter() *StaffInvitationUpdate {
+	_u.mutation.ClearInviter()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -316,6 +362,35 @@ func (_u *StaffInvitationUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.ChallengeExpiresAtCleared() {
 		_spec.ClearField(staffinvitation.FieldChallengeExpiresAt, field.TypeTime)
 	}
+	if _u.mutation.InviterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   staffinvitation.InviterTable,
+			Columns: []string{staffinvitation.InviterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staffmember.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.InviterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   staffinvitation.InviterTable,
+			Columns: []string{staffinvitation.InviterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staffmember.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -353,6 +428,26 @@ func (_u *StaffInvitationUpdateOne) SetPermissions(v []staffpermission.Permissio
 // AppendPermissions appends value to the "permissions" field.
 func (_u *StaffInvitationUpdateOne) AppendPermissions(v []staffpermission.Permission) *StaffInvitationUpdateOne {
 	_u.mutation.AppendPermissions(v)
+	return _u
+}
+
+// SetInvitedBy sets the "invited_by" field.
+func (_u *StaffInvitationUpdateOne) SetInvitedBy(v int64) *StaffInvitationUpdateOne {
+	_u.mutation.SetInvitedBy(v)
+	return _u
+}
+
+// SetNillableInvitedBy sets the "invited_by" field if the given value is not nil.
+func (_u *StaffInvitationUpdateOne) SetNillableInvitedBy(v *int64) *StaffInvitationUpdateOne {
+	if v != nil {
+		_u.SetInvitedBy(*v)
+	}
+	return _u
+}
+
+// ClearInvitedBy clears the value of the "invited_by" field.
+func (_u *StaffInvitationUpdateOne) ClearInvitedBy() *StaffInvitationUpdateOne {
+	_u.mutation.ClearInvitedBy()
 	return _u
 }
 
@@ -498,9 +593,34 @@ func (_u *StaffInvitationUpdateOne) ClearChallengeExpiresAt() *StaffInvitationUp
 	return _u
 }
 
+// SetInviterID sets the "inviter" edge to the StaffMember entity by ID.
+func (_u *StaffInvitationUpdateOne) SetInviterID(id int64) *StaffInvitationUpdateOne {
+	_u.mutation.SetInviterID(id)
+	return _u
+}
+
+// SetNillableInviterID sets the "inviter" edge to the StaffMember entity by ID if the given value is not nil.
+func (_u *StaffInvitationUpdateOne) SetNillableInviterID(id *int64) *StaffInvitationUpdateOne {
+	if id != nil {
+		_u = _u.SetInviterID(*id)
+	}
+	return _u
+}
+
+// SetInviter sets the "inviter" edge to the StaffMember entity.
+func (_u *StaffInvitationUpdateOne) SetInviter(v *StaffMember) *StaffInvitationUpdateOne {
+	return _u.SetInviterID(v.ID)
+}
+
 // Mutation returns the StaffInvitationMutation object of the builder.
 func (_u *StaffInvitationUpdateOne) Mutation() *StaffInvitationMutation {
 	return _u.mutation
+}
+
+// ClearInviter clears the "inviter" edge to the StaffMember entity.
+func (_u *StaffInvitationUpdateOne) ClearInviter() *StaffInvitationUpdateOne {
+	_u.mutation.ClearInviter()
+	return _u
 }
 
 // Where appends a list predicates to the StaffInvitationUpdate builder.
@@ -651,6 +771,35 @@ func (_u *StaffInvitationUpdateOne) sqlSave(ctx context.Context) (_node *StaffIn
 	}
 	if _u.mutation.ChallengeExpiresAtCleared() {
 		_spec.ClearField(staffinvitation.FieldChallengeExpiresAt, field.TypeTime)
+	}
+	if _u.mutation.InviterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   staffinvitation.InviterTable,
+			Columns: []string{staffinvitation.InviterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staffmember.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.InviterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   staffinvitation.InviterTable,
+			Columns: []string{staffinvitation.InviterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staffmember.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &StaffInvitation{config: _u.config}

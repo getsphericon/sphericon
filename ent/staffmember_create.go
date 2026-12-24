@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
@@ -142,6 +143,21 @@ func (_c *StaffMemberCreate) SetNillableSessionEpoch(v *int64) *StaffMemberCreat
 func (_c *StaffMemberCreate) SetID(v int64) *StaffMemberCreate {
 	_c.mutation.SetID(v)
 	return _c
+}
+
+// AddSentInvitationIDs adds the "sent_invitations" edge to the StaffInvitation entity by IDs.
+func (_c *StaffMemberCreate) AddSentInvitationIDs(ids ...int64) *StaffMemberCreate {
+	_c.mutation.AddSentInvitationIDs(ids...)
+	return _c
+}
+
+// AddSentInvitations adds the "sent_invitations" edges to the StaffInvitation entity.
+func (_c *StaffMemberCreate) AddSentInvitations(v ...*StaffInvitation) *StaffMemberCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddSentInvitationIDs(ids...)
 }
 
 // Mutation returns the StaffMemberMutation object of the builder.
@@ -298,6 +314,22 @@ func (_c *StaffMemberCreate) createSpec() (*StaffMember, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SessionEpoch(); ok {
 		_spec.SetField(staffmember.FieldSessionEpoch, field.TypeInt64, value)
 		_node.SessionEpoch = value
+	}
+	if nodes := _c.mutation.SentInvitationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   staffmember.SentInvitationsTable,
+			Columns: []string{staffmember.SentInvitationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staffinvitation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

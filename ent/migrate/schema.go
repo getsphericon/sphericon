@@ -5716,12 +5716,28 @@ var (
 		{Name: "password_hash", Type: field.TypeString, Nullable: true},
 		{Name: "totp_secret_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "challenge_expires_at", Type: field.TypeTime, Nullable: true},
+		{Name: "invited_by", Type: field.TypeInt64, Nullable: true},
 	}
 	// StaffInvitationsTable holds the schema information for the "staff_invitations" table.
 	StaffInvitationsTable = &schema.Table{
 		Name:       "staff_invitations",
 		Columns:    StaffInvitationsColumns,
 		PrimaryKey: []*schema.Column{StaffInvitationsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "staff_invitations_staff_members_sent_invitations",
+				Columns:    []*schema.Column{StaffInvitationsColumns[13]},
+				RefColumns: []*schema.Column{StaffMembersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "staffinvitation_invited_by",
+				Unique:  false,
+				Columns: []*schema.Column{StaffInvitationsColumns[13]},
+			},
+		},
 	}
 	// StaffMembersColumns holds the columns for the "staff_members" table.
 	StaffMembersColumns = []*schema.Column{
@@ -7418,6 +7434,7 @@ func init() {
 	SignupSurveyResponsesTable.Annotation = &entsql.Annotation{
 		Table: "signup_survey_responses",
 	}
+	StaffInvitationsTable.ForeignKeys[0].RefTable = StaffMembersTable
 	StaffInvitationsTable.Annotation = &entsql.Annotation{
 		Table: "staff_invitations",
 	}

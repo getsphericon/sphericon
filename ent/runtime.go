@@ -2850,7 +2850,7 @@ func init() {
 	// staffinvitation.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	staffinvitation.EmailValidator = staffinvitationDescEmail.Validators[0].(func(string) error)
 	// staffinvitationDescTokenHash is the schema descriptor for token_hash field.
-	staffinvitationDescTokenHash := staffinvitationFields[2].Descriptor()
+	staffinvitationDescTokenHash := staffinvitationFields[3].Descriptor()
 	// staffinvitation.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	staffinvitation.TokenHashValidator = staffinvitationDescTokenHash.Validators[0].(func(string) error)
 	staffmemberMixin := schema.StaffMember{}.Mixin()

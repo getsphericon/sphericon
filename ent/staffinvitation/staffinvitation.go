@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 )
 
@@ -23,6 +24,8 @@ const (
 	FieldEmail = "email"
 	// FieldPermissions holds the string denoting the permissions field in the database.
 	FieldPermissions = "permissions"
+	// FieldInvitedBy holds the string denoting the invited_by field in the database.
+	FieldInvitedBy = "invited_by"
 	// FieldTokenHash holds the string denoting the token_hash field in the database.
 	FieldTokenHash = "token_hash"
 	// FieldActivationURLEncrypted holds the string denoting the activation_url_encrypted field in the database.
@@ -39,8 +42,17 @@ const (
 	FieldTotpSecretEncrypted = "totp_secret_encrypted"
 	// FieldChallengeExpiresAt holds the string denoting the challenge_expires_at field in the database.
 	FieldChallengeExpiresAt = "challenge_expires_at"
+	// EdgeInviter holds the string denoting the inviter edge name in mutations.
+	EdgeInviter = "inviter"
 	// Table holds the table name of the staffinvitation in the database.
 	Table = "staff_invitations"
+	// InviterTable is the table that holds the inviter relation/edge.
+	InviterTable = "staff_invitations"
+	// InviterInverseTable is the table name for the StaffMember entity.
+	// It exists in this package in order to avoid circular dependency with the "staffmember" package.
+	InviterInverseTable = "staff_members"
+	// InviterColumn is the table column denoting the inviter relation/edge.
+	InviterColumn = "invited_by"
 )
 
 // Columns holds all SQL columns for staffinvitation fields.
@@ -50,6 +62,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldEmail,
 	FieldPermissions,
+	FieldInvitedBy,
 	FieldTokenHash,
 	FieldActivationURLEncrypted,
 	FieldDeliveryState,
@@ -116,6 +129,11 @@ func ByEmail(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmail, opts...).ToFunc()
 }
 
+// ByInvitedBy orders the results by the invited_by field.
+func ByInvitedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInvitedBy, opts...).ToFunc()
+}
+
 // ByTokenHash orders the results by the token_hash field.
 func ByTokenHash(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTokenHash, opts...).ToFunc()
@@ -155,3 +173,25 @@ func ByTotpSecretEncrypted(opts ...sql.OrderTermOption) OrderOption {
 func ByChallengeExpiresAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChallengeExpiresAt, opts...).ToFunc()
 }
+
+// ByInviterField orders the results by inviter field.
+func ByInviterField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newInviterStep(), sql.OrderByField(field, opts...))
+	}
+}
+func newInviterStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(InviterInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, InviterTable, InviterColumn),
+	)
+}
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasInviter     = ""
+	ReadsOf_HasInviterWith = "StaffMember"
+	ReadsOf_ByInviterField = "StaffMember"
+)

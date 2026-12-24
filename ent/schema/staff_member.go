@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -24,6 +25,10 @@ func (StaffMember) Annotations() []schema.Annotation {
 
 func (StaffMember) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}}
+}
+
+func (StaffMember) Edges() []ent.Edge {
+	return []ent.Edge{edge.To("sent_invitations", StaffInvitation.Type)}
 }
 
 func (StaffMember) Fields() []ent.Field {

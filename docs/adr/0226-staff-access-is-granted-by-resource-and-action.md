@@ -36,6 +36,11 @@ first Staff member and provides recovery when nobody can sign in.
 - A **Staff invitation** fixes the email address and initial permissions. At most one invitation
   per address is active. Reissuing it invalidates the previous link. It expires after 24 hours,
   and canceling it also stops an activation in progress.
+- An invitation belongs to the Staff member who is shown its link: whoever issued it, or reissued it
+  last. It ends, recorded as canceled, when they may no longer issue it: they are disabled, or a
+  grant it takes is revoked (inviting, and for one that carries permissions granting access and each
+  of those permissions). The link stays with them, as with a Workspace Invitation
+  ([0354](0354-invitations-and-a-join-link-work-only-while-their-author-may-invite.md)).
 - Send the invitation through the System sender when configured. Without it, the inviter can copy
   the one-use link and deliver it directly to the intended recipient. The invitee sets a password
   and confirms TOTP. Only then is the invitation consumed, the account activated, and a Staff

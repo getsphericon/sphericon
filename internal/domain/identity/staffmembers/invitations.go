@@ -6,6 +6,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	entstaffmember "github.com/getsphericon/sphericon/ent/staffmember"
@@ -103,6 +105,7 @@ func (m *Module) IssueInvitation(ctx context.Context, session *AuthenticatedSess
 			row, err = tx.StaffInvitation.Create().
 				SetEmail(email).
 				SetPermissions(permissions).
+				SetInvitedBy(actor.ID).
 				SetTokenHash(credentials.HashSecret(token)).
 				SetDeliveryState(staffinvitationdelivery.Copy).
 				SetExpiresAt(now.Add(invitationTTL)).
@@ -113,7 +116,8 @@ func (m *Module) IssueInvitation(ctx context.Context, session *AuthenticatedSess
 	})
 }
 
-// ReissueInvitation replaces the link and invalidates the earlier activation attempt.
+// ReissueInvitation replaces the link and invalidates the earlier activation attempt. The
+// invitation becomes that of whoever reissues it, who is shown the new link.
 func (m *Module) ReissueInvitation(ctx context.Context, session *AuthenticatedSession, id int64) (IssuedInvitation, error) {
 	return m.issueInvitation(ctx, session, func(tx *ent.Client, actor *ent.StaffMember, token string) (*ent.StaffInvitation, string, error) {
 		// Delivery holds the row while it sends. Recheck recent TOTP after any wait for it.
@@ -126,6 +130,7 @@ func (m *Module) ReissueInvitation(ctx context.Context, session *AuthenticatedSe
 		}
 		row, err = moveInvitationDelivery(ctx, tx, row, rotateInvitation, func(update *ent.StaffInvitationUpdateOne) {
 			update.SetTokenHash(credentials.HashSecret(token)).
+				SetInvitedBy(actor.ID).
 				SetExpiresAt(m.now().Add(invitationTTL)).
 				ClearActivationURLEncrypted().
 				ClearChallengeHash().
@@ -194,6 +199,42 @@ func (m *Module) issueInvitation(ctx context.Context, session *AuthenticatedSess
 		return IssuedInvitation{}, err
 	}
 	return result, nil
+}
+
+// endInvitationsIn ends the pending invitations of the Staff member inviterID that permissions,
+// what they hold from now on (none once disabled), no longer let them issue: the link stays with
+// them (ADR 0226). Each is recorded as canceled by actorID, on the transaction tx, which holds the
+// Staff access lock, so no activation is under way.
+func (m *Module) endInvitationsIn(ctx context.Context, tx *ent.Client, actorID, inviterID int64, permissions []staffpermission.Permission) error {
+	rows, err := tx.StaffInvitation.Query().
+		Where(staffinvitation.InvitedBy(inviterID)).
+		Order(ent.Asc(staffinvitation.FieldID)).
+		All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, row := range rows {
+		if mayIssue(permissions, row.Permissions) {
+			continue
+		}
+		if err := tx.StaffInvitation.DeleteOneID(row.ID).Exec(ctx); err != nil {
+			return err
+		}
+		if err := m.recordInvitation(ctx, tx, actorID, row, ActionInvitationCancel); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// mayIssue is whether a Staff member holding held may issue an invitation that confers conferred
+// (IssueInvitation, requireInvitationGrants).
+func mayIssue(held, conferred []staffpermission.Permission) bool {
+	needed := []staffpermission.Permission{staffpermission.StaffInvitationsCreate}
+	if len(conferred) > 0 {
+		needed = append(append(needed, staffpermission.StaffGrantsGrant), conferred...)
+	}
+	return lo.Every(held, needed)
 }
 
 func (m *Module) requireInvitationGrants(session *AuthenticatedSession, actor *ent.StaffMember, permissions []staffpermission.Permission) error {

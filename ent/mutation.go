@@ -36976,6 +36976,23 @@ func (m *StaffInvitationMutation) OldPermissions(ctx context.Context) (v []staff
 	return oldValue.Permissions, nil
 }
 
+// OldInvitedBy returns the old "invited_by" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldInvitedBy(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldInvitedBy is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldInvitedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInvitedBy: %w", err)
+	}
+	return oldValue.InvitedBy, nil
+}
+
 // OldTokenHash returns the old "token_hash" field's value of the StaffInvitation entity.
 // If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -37125,6 +37142,8 @@ func (m *StaffInvitationMutation) OldField(ctx context.Context, name string) (en
 		return m.OldEmail(ctx)
 	case staffinvitation.FieldPermissions:
 		return m.OldPermissions(ctx)
+	case staffinvitation.FieldInvitedBy:
+		return m.OldInvitedBy(ctx)
 	case staffinvitation.FieldTokenHash:
 		return m.OldTokenHash(ctx)
 	case staffinvitation.FieldActivationURLEncrypted:
