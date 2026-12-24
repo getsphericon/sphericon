@@ -632,14 +632,16 @@ and no Save is pending: a pending Save carries the changes, and once it succeeds
 to them.
 
 A modal asks the same question before Cancel, the close button, Escape or a click outside drops its
-edits (ADR 0372), a form of one field included, and closes at once when nothing changed. A modal that
-may hold a form, or that opens a form's modal over itself, is a `FormModal`
-(`src/components/FormModal.tsx`) in place of `Modal`; a dialog with an address (`RoutedDialog`) and
-`useActionModal` are ones. `SaveForm` tells it of the edits, and `FormActions`' Cancel asks through
-it; a Cancel of a form's own takes `useModalCancel(close)`, and an input outside a form says
-`useUnsavedInModal`. A write closes the modal by its own `close`, which asks nothing. A form in a
-modal with a path renders `LeaveGuard` too, for Back and a link. A form whose answer shows in the
-same modal (a lookup, a test send, a preview) saves nothing and stays in a plain `Modal`.
+edits (ADR 0372), a form of one field included, and closes at once when nothing changed. It is
+Mantine's close guard (`useModalCloseGuard`), which `CloseGuard` (`src/components/CloseGuard.tsx`)
+sets: `SaveForm` renders it, so a form in any `Modal` has it, and an input outside a form renders it
+itself. A Cancel is `useModalCloseGuard()`, as `FormActions`' is, so that it asks what the close
+button asks. A write closes the modal by setting `opened`, which asks nothing. A form in a modal
+with a path renders `LeaveGuard` too, for Back and a link, and closes to its list with
+`ignoreBlocker`. A form whose answer shows in the same modal (a lookup, a test send, a preview)
+saves nothing and says so (`<SaveForm savesNothing>`). A form with another write beside its Save
+names the Save (`saving`). Modals stack in one `Modal.Stack` (`src/App.tsx`): the top one alone
+takes Escape and the focus.
 
 ## Editors
 

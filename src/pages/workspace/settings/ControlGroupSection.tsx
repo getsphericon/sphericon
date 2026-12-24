@@ -1,4 +1,4 @@
-import { Button, Group, Select, Stack, Table, Text, Title } from '@mantine/core'
+import { Button, Group, Modal, Select, Stack, Table, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { round } from 'es-toolkit'
@@ -6,7 +6,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
-import { FormModal } from '../../../components/FormModal.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { TableRefresh } from '../../../components/TableRefresh.tsx'
@@ -226,7 +225,7 @@ function ControlGroupSettings({
           </>
         ) : null}
       </Group>
-      <FormModal
+      <Modal
         opened={opened}
         onClose={close}
         title={
@@ -236,7 +235,7 @@ function ControlGroupSettings({
         }
       >
         <ShareForm workspaceId={workspace.id} group={group} onDone={close} />
-      </FormModal>
+      </Modal>
     </Stack>
   )
 }

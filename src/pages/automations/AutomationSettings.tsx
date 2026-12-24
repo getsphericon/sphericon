@@ -1,8 +1,7 @@
-import { Button, Stack } from '@mantine/core'
+import { Button, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
-import { FormModal } from '../../components/FormModal.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -28,9 +27,9 @@ export function AutomationSettings({ disabled, ...props }: SettingsProps & { dis
       <Button variant="default" onClick={open} disabled={disabled}>
         {title}
       </Button>
-      <FormModal opened={opened} onClose={close} title={title}>
+      <Modal opened={opened} onClose={close} title={title}>
         {opened && <SettingsForm {...props} onClose={close} />}
-      </FormModal>
+      </Modal>
     </>
   )
 }

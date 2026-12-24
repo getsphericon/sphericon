@@ -31,7 +31,6 @@ import * as z from 'zod'
 
 import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
-import { FormModal } from '../../components/FormModal.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { EmptyAddLink } from '../../components/PageHeader.tsx'
@@ -340,7 +339,7 @@ function TestEventForm({
 
   return (
     <>
-      <SaveForm form={form} pending={testMutation.isPending}>
+      <SaveForm form={form} pending={testMutation.isPending} savesNothing>
         <Stack gap="sm">
           <Text variant="description" size="sm" c="dimmed">
             {t(($) => $.settings.webhooks.sendTestHint)}
@@ -620,11 +619,11 @@ export function WebhookActions({
       ) : (
         <RowActionsMenu>{items}</RowActionsMenu>
       )}
-      <FormModal opened={editing} onClose={closeEdit} title={t(($) => $.settings.webhooks.edit)}>
+      <Modal opened={editing} onClose={closeEdit} title={t(($) => $.settings.webhooks.edit)}>
         {editing ? (
           <WebhookForm workspaceId={workspaceId} record={record} onDone={closeEdit} />
         ) : null}
-      </FormModal>
+      </Modal>
       <Modal
         opened={rotation !== undefined}
         onClose={rotateMutation.reset}

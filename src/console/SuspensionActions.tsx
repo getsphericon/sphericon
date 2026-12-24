@@ -1,10 +1,9 @@
-import { Alert, Button, Group, Menu, Stack } from '@mantine/core'
+import { Alert, Button, Group, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPlayerPause, IconPlayerPlay, IconShield, IconShieldOff } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { FormModal } from '../components/FormModal.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { FormActions } from '../forms/FormActions.tsx'
@@ -140,13 +139,9 @@ function useSuspensionAction(workspaceId: string, suspended: boolean) {
     pending: false,
     onClick: open,
     dialog: (
-      <FormModal
-        opened={opened}
-        onClose={close}
-        title={t(($) => $.console.workspace.suspend.title)}
-      >
+      <Modal opened={opened} onClose={close} title={t(($) => $.console.workspace.suspend.title)}>
         <SuspendForm workspaceId={workspaceId} onClose={close} />
-      </FormModal>
+      </Modal>
     ),
   }
 }

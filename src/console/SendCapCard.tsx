@@ -1,10 +1,9 @@
-import { Button, Card, Group, Stack, Text, Title } from '@mantine/core'
+import { Button, Card, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useMutation } from '@tanstack/react-query'
 import type { UseMutationOptions } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
-import { FormModal } from '../components/FormModal.tsx'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { SendCapForm } from './SendCapForm.tsx'
@@ -133,7 +132,7 @@ export function SendCapCard<
               </Button>
             )}
           </Group>
-          <FormModal opened={opened} onClose={close} title={copy.formTitle}>
+          <Modal opened={opened} onClose={close} title={copy.formTitle}>
             <SaveSendCap
               perDay={perDay ?? null}
               copy={copy}
@@ -141,7 +140,7 @@ export function SendCapCard<
               saveVariables={saveVariables}
               onClose={close}
             />
-          </FormModal>
+          </Modal>
         </>
       )}
     </Card>

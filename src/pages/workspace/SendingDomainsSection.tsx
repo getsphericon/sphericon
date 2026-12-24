@@ -1,4 +1,4 @@
-import { Button, Menu, Stack, Text, createSafeContext } from '@mantine/core'
+import { Button, Menu, Modal, Stack, Text, createSafeContext } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconPencil, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -7,7 +7,6 @@ import { uniq } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { FormModal } from '../../components/FormModal.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { EmptyAddLink } from '../../components/PageHeader.tsx'
@@ -243,7 +242,7 @@ export function SendingDomainsSection({
         canVerify={canEdit}
       />
 
-      <FormModal
+      <Modal
         opened={editingReplyTo !== null}
         onClose={() => setReplyToOf(null)}
         title={t(($) => $.settings.sendingDomains.editReplyTo)}
@@ -256,7 +255,7 @@ export function SendingDomainsSection({
             onDone={() => setReplyToOf(null)}
           />
         ) : null}
-      </FormModal>
+      </Modal>
 
       <ShowRecordsContext value={setSelected}>
         <Outlet />

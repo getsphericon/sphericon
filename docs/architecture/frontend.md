@@ -28,7 +28,7 @@ orders or pages the screen, or carries a one-time value from outside (a mailed t
 Add opens is a child route ending in `/new`, drawn in the list's `<Outlet />`; a tab with an address is
 a path.
 
-**A routed dialog** is `RoutedDialog` (`src/components/`): a `FormModal`, always opened, that
+**A routed dialog** is `RoutedDialog` (`src/components/`): a Mantine `Modal`, always opened, that
 closes to its list through `useCloseDialog` and shows `MissingPermission` in place of the body without
 the Add's Permission. The list is the parent route (`settings/domains.tsx`); where sibling pages share
 its path they are un-nested with a `_` suffix (`data-sources_/`), so the list does not wrap them.
@@ -90,8 +90,7 @@ fills its defaults and names refused fields as the form does (`entries[1].name`)
 Only a widget keeps a shape of its own: the Condition builder's tree, the Automation canvas's flow,
 a `NumberInput`'s blank as `null`. After a Save the form closes or resets to the saved values, according to the workflow. A page writes its form in the open, as [UI standards](../standards/ui.md) ("Forms and
 validation", "Editors") says. A manifest's JSON Schema (a Provider's account fields) is drawn by react-jsonschema-form as the
-value of one field of the form, `field.SchemaField` (ADR 0307). A form a person can leave half-typed renders `<form.AppForm><form.LeaveGuard …/></form.AppForm>`, the form's `LeaveDialog` (`pending` is its write in flight). A form in a modal is in a
-`FormModal`, which asks before closing drops its edits ([UI standards](../standards/ui.md), "Unsaved changes").
+value of one field of the form, `field.SchemaField` (ADR 0307). A form a person can leave half-typed renders `<form.AppForm><form.LeaveGuard …/></form.AppForm>`, the form's `LeaveDialog` (`pending` is its write in flight). A `SaveForm` in a modal asks before closing drops its edits ([UI standards](../standards/ui.md), "Unsaved changes").
 
 ## Data
 

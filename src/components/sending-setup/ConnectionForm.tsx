@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text, useModalCloseGuard } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { refusedBy } from '../../forms/refusals.ts'
@@ -12,7 +12,6 @@ import type {
   UpdateConnectionInput,
 } from '../../generated/site-orval/models.ts'
 import { useSiteConnectionsUpdate } from '../../generated/site-orval/site-connections/site-connections.ts'
-import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { ProviderHeader } from './ProviderHeader.tsx'
 
@@ -43,7 +42,7 @@ function EditConnection({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const cancel = useModalCancel(onCancel)
+  const cancel = useModalCloseGuard()
   const setup = useSchemaParts()
   const defaultValues: UpdateConnectionInput = {
     name: record.name,

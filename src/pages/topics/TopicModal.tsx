@@ -1,8 +1,7 @@
-import { Button, Stack, Text } from '@mantine/core'
+import { Button, Stack, Text, Modal } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
-import { FormModal } from '../../components/FormModal.tsx'
 import { placeRefusals, submitRefusal } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -88,7 +87,7 @@ export function TopicModal({
   const pending = useSelector(form.store, (state) => state.isSubmitting)
   return (
     // Nothing closes the dialog while the write is pending.
-    <FormModal
+    <Modal
       opened
       onClose={() => {
         if (!pending) {
@@ -129,6 +128,6 @@ export function TopicModal({
       <form.AppForm>
         <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
       </form.AppForm>
-    </FormModal>
+    </Modal>
   )
 }

@@ -20,7 +20,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
-import { FormModal } from '../../../components/FormModal.tsx'
 import { Icon } from '../../../components/Icon.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../../components/PageHeader.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
@@ -224,7 +223,7 @@ function PlatformOverview({
         issued={issuedKey}
         onClose={() => setIssuedKey(null)}
       />
-      <FormModal
+      <Modal
         opened={inputId !== undefined}
         title={selected?.inputName ?? t(($) => $.settings.eventSources.connectionSettings)}
         onClose={() => showInput()}
@@ -241,7 +240,7 @@ function PlatformOverview({
         ) : (
           <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
         )}
-      </FormModal>
+      </Modal>
       <Outlet />
     </Stack>
   )

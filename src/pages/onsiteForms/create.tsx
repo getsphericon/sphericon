@@ -1,4 +1,4 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Group, Stack, useModalCloseGuard } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +14,6 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteOnsiteFormCreateInput as zSiteOnsiteFormCreateInput } from '../../generated/site-orval/forms.ts'
 import { getSiteBrandKitGetSuspenseQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import { useSiteOnsiteFormsCreate } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
-import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
@@ -31,20 +30,20 @@ export function NewOnsiteFormModal() {
   const { workspaceId } = listRoute.useParams()
   return (
     <RoutedDialog list={listRoute.to} title={t(($) => $.onsiteForms.create)}>
-      {(close) => (
+      {() => (
         <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.onsiteForms.loadError)}>
-          <CreatePopupBody onClose={() => close()} workspaceId={workspaceId} />
+          <CreatePopupBody workspaceId={workspaceId} />
         </QueryBoundary>
       )}
     </RoutedDialog>
   )
 }
 
-function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; workspaceId: string }) {
+function CreatePopupBody({ workspaceId }: { workspaceId: string }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const cancel = useModalCancel(onClose)
+  const cancel = useModalCloseGuard()
   const navigate = useNavigate()
   const { data: kit } = useSuspenseQuery(getSiteBrandKitGetSuspenseQueryOptions(workspaceId))
   const blank: CreatePopupValues = { name: '' }

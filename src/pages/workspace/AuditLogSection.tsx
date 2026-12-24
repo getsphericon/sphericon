@@ -8,6 +8,7 @@ import {
   Stack,
   Text,
   VisuallyHidden,
+  useModalCloseGuard,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
@@ -53,7 +54,6 @@ import {
   getSiteAuditListQueryOptions,
   useSiteAuditSetRetention,
 } from '../../generated/site-orval/site-audit/site-audit.ts'
-import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useAuditActionLabel } from '../../hooks/useAuditActionLabel.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
@@ -405,7 +405,7 @@ function RetentionForm({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const cancel = useModalCancel(onClose)
+  const cancel = useModalCloseGuard()
   const values: RetentionValues = retention
   const form = useAppForm({
     defaultValues: values,

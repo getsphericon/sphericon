@@ -3,7 +3,7 @@ import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
 import type { ReactNode } from 'react'
 
-import { useUnsavedInModal } from '../hooks/formModalContext.ts'
+import { CloseGuard } from '../components/CloseGuard.tsx'
 import { submitForm } from './submitForm.ts'
 
 // SaveForm is the `<form>` of a console form, written once so that every page submits and blocks
@@ -16,37 +16,46 @@ import { submitForm } from './submitForm.ts'
 // `type="email"` would stop the submit with the browser's own bubble before the form's schema
 // runs, so the error under the field would never show. `required` still marks the field for a
 // screen reader.
+// In a modal it asks before the person closes it with edits (`CloseGuard`). `saving` is the write
+// that carries them, where `pending` also blocks the form for another one. `savesNothing` is a
+// form whose answer shows in the same modal (a lookup, a test send, a preview): there is nothing
+// to lose, so it asks nothing.
 export function SaveForm({
   form,
   pending,
+  saving = pending,
+  savesNothing = false,
   id,
   children,
 }: {
   form: AnyFormApi
   pending: boolean
+  saving?: boolean
+  savesNothing?: boolean
   id?: string
   children: ReactNode
 }) {
-  // A form in a FormModal is asked about before the modal closes (ADR 0372): the same test as
-  // LeaveGuard's, where isDirty would stay once a value was typed back.
+  // Follows the values, as LeaveGuard does: isDirty stays once a value was typed back.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  useUnsavedInModal(changed && !pending)
   return (
-    <form
-      id={id}
-      noValidate
-      onSubmit={(event) => {
-        // A form in an editor's portal bubbles through React's tree.
-        if (event.target !== event.currentTarget) {
-          return
-        }
-        event.preventDefault()
-        void submitForm(form)
-      }}
-    >
-      <Fieldset variant="unstyled" disabled={pending}>
-        {children}
-      </Fieldset>
-    </form>
+    <>
+      <form
+        id={id}
+        noValidate
+        onSubmit={(event) => {
+          // A form in an editor's portal bubbles through React's tree.
+          if (event.target !== event.currentTarget) {
+            return
+          }
+          event.preventDefault()
+          void submitForm(form)
+        }}
+      >
+        <Fieldset variant="unstyled" disabled={pending}>
+          {children}
+        </Fieldset>
+      </form>
+      <CloseGuard unsaved={changed && !saving && !savesNothing} />
+    </>
   )
 }

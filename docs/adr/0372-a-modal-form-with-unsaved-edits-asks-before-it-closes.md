@@ -25,15 +25,17 @@ one typed back to its defaults, closes at once, and so does a modal its own writ
 behavior for every modal form, a single field included, whether the modal has a path or is held in
 component state.
 
-A modal that may hold a form is a `FormModal` in place of Mantine's `Modal`, a modal that opens one
-over itself included. `SaveForm` tells the `FormModal` around it that it holds edits, so no form
-declares it.
+It is Mantine's close guard (`useModalCloseGuard`): `SaveForm` sets it on the modal around it, so no
+form and no modal declares anything, and a Cancel closes through it. A write closes its modal by
+setting `opened`, which asks no guard. The app's modals share one `Modal.Stack`, so that Escape
+reaches the top one alone: the question, and not the form under it.
 
-A form whose answer shows in the same modal (a lookup, a test send, a preview) saves nothing: it stays
-in a plain `Modal` and closes at once.
+A form whose answer shows in the same modal (a lookup, a test send, a preview) saves nothing, says
+so, and closes at once.
 
 ## Considered
 
 - **The router's blocker for every close.** It sees only a navigation, so a modal held in component
   state would still drop its edits, and each such modal would need a second mechanism.
-- **A question of each form's own.** Every new form would have to remember it.
+- **A modal of our own around Mantine's that collects the forms' state.** Mantine has the guard
+  (ADR 0252).

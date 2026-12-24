@@ -1,10 +1,9 @@
-import { Alert, EmptyState, Menu, Stack } from '@mantine/core'
+import { Alert, EmptyState, Menu, Modal, Stack } from '@mantine/core'
 import { IconPencil } from '@tabler/icons-react'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
-import { FormModal } from '../../../components/FormModal.tsx'
 import { Icon } from '../../../components/Icon.tsx'
 import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
@@ -253,7 +252,7 @@ function StoreConnectionTable({
         ]}
       />
       {!canAdd && <ProviderSetupNotice entry={provider} />}
-      <FormModal
+      <Modal
         opened={connectionId !== undefined}
         size="xl"
         title={selected?.name ?? t(($) => $.settings.eventSources.connectionSettings)}
@@ -270,7 +269,7 @@ function StoreConnectionTable({
         ) : (
           <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>
         )}
-      </FormModal>
+      </Modal>
     </Stack>
   )
 }

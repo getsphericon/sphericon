@@ -1,9 +1,8 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { FormModal } from '../../components/FormModal.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -96,13 +95,13 @@ export function SmsSection({ workspaceId, contactId }: Props) {
         </Text>
       )}
       <ConsentHistory workspaceId={workspaceId} names={consent.data} history={sms.history} />
-      <FormModal
+      <Modal
         opened={consentOpened}
         onClose={closeConsent}
         title={t(($) => $.contacts.smsRecordConsent)}
       >
         <ConsentForm workspaceId={workspaceId} contactId={contactId} onDone={closeConsent} />
-      </FormModal>
+      </Modal>
     </Stack>
   )
 }

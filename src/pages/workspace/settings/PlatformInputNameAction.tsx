@@ -1,8 +1,7 @@
-import { Button, Stack } from '@mantine/core'
+import { Button, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
-import { FormModal } from '../../../components/FormModal.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -73,7 +72,7 @@ export function PlatformInputNameAction({
       >
         {label}
       </Button>
-      <FormModal opened={opened} onClose={pending ? () => undefined : close} title={label}>
+      <Modal opened={opened} onClose={pending ? () => undefined : close} title={label}>
         <SaveForm form={form} pending={pending}>
           <Stack>
             <form.AppField name="name">
@@ -89,10 +88,10 @@ export function PlatformInputNameAction({
             <FormActions submitLabel={label} loading={pending} onCancel={close} />
           </Stack>
         </SaveForm>
-        <form.AppForm>
-          <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
-        </form.AppForm>
-      </FormModal>
+      </Modal>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} active={opened} />
+      </form.AppForm>
     </>
   )
 }

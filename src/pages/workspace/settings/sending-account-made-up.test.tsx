@@ -258,6 +258,31 @@ test('adds a sender in a modal at its own address and goes back to the account',
     )
 })
 
+test('Close asks before it drops a half-typed new sender, and asks once', async () => {
+  serve([], () => HttpResponse.json(available))
+  const { screen, router } = await renderWithRouter(<NewSenderModal />, {
+    ...routeMount(newSenderRoute, params),
+    destinations: [{ route: accountRoute, ui: <SendingAccountPage /> }],
+  })
+  await screen.getByText('Email', { exact: true }).click()
+  await screen.getByRole('textbox', { name: 'From' }).fill('half@example.com')
+
+  await screen
+    .getByRole('dialog', { name: 'Add sender' })
+    .getByRole('button', { name: 'Close' })
+    .last()
+    .click()
+  await screen
+    .getByRole('dialog', { name: 'Leave without saving?' })
+    .getByRole('button', { name: 'Leave' })
+    .click()
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(
+    `/workspaces/${workspaceId}/settings/sending-providers/${provider.providerId}/accounts/${account.id}`,
+  )
+})
+
 test('changes a sender in its modal at its own address, with its status, default and Provider limit', async () => {
   const saved: unknown[] = []
   serve([news], () => HttpResponse.json(available))

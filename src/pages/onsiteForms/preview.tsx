@@ -72,7 +72,7 @@ function PreviewLinkForm({ path, revision }: PreviewProps) {
   }
 
   return (
-    <SaveForm form={form} pending={request.isPending}>
+    <SaveForm form={form} pending={request.isPending} savesNothing>
       <Stack>
         <Text size="sm">{t(($) => $.onsiteForms.previewDescription)}</Text>
         <form.AppField name="page">

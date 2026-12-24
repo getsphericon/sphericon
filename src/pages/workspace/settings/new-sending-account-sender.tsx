@@ -1,9 +1,8 @@
-import { Alert, SegmentedControl, Stack } from '@mantine/core'
+import { Alert, SegmentedControl, Stack, Modal } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { FormModal } from '../../../components/FormModal.tsx'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../../components/RouterLink.tsx'
@@ -32,7 +31,7 @@ export function NewSenderModal() {
   const { t } = useTranslation()
   const { workspaceId, providerId, accountId } = Route.useParams()
   const navigate = Route.useNavigate()
-  // Past the form's leave guard: the FormModal has asked (ADR 0372).
+  // Past the form's leave guard: the modal has asked (ADR 0372).
   const toAccount = () =>
     void navigate({
       to: accountRoute.to,
@@ -40,7 +39,7 @@ export function NewSenderModal() {
       ignoreBlocker: true,
     })
   return (
-    <FormModal
+    <Modal
       opened
       onClose={toAccount}
       size="lg"
@@ -53,7 +52,7 @@ export function NewSenderModal() {
       >
         <NewSender workspaceId={workspaceId} accountId={accountId} onClose={toAccount} />
       </QueryBoundary>
-    </FormModal>
+    </Modal>
   )
 }
 

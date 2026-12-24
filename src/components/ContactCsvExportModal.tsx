@@ -1,4 +1,13 @@
-import { Button, Checkbox, Group, SimpleGrid, Stack, Text } from '@mantine/core'
+import {
+  Button,
+  Checkbox,
+  Group,
+  SimpleGrid,
+  Stack,
+  Text,
+  useModalCloseGuard,
+  Modal,
+} from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -13,10 +22,8 @@ import type {
   SiteContactCsvExportsCreateParams,
 } from '../generated/site-orval/models.ts'
 import { useSiteContactCsvExportsCreate } from '../generated/site-orval/site-contacts/site-contacts.ts'
-import { useModalCancel } from '../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { csvExportGroups, everyCsvColumn } from '../utils/contactCsvExport.ts'
-import { FormModal } from './FormModal.tsx'
 
 type ExportValues = z.input<typeof zSiteContactCsvExportInput>
 
@@ -32,15 +39,10 @@ export function ContactCsvExportModal({
 }: ContactCsvExportProps & { opened: boolean }) {
   const { t } = useTranslation()
   return (
-    <FormModal
-      opened={opened}
-      onClose={onClose}
-      title={t(($) => $.contactCsvExport.title)}
-      size="lg"
-    >
+    <Modal opened={opened} onClose={onClose} title={t(($) => $.contactCsvExport.title)} size="lg">
       {/* Mounted with the modal, so every opening starts from every column. */}
       <ContactCsvExportForm {...props} onClose={onClose} />
-    </FormModal>
+    </Modal>
   )
 }
 
@@ -54,7 +56,7 @@ interface ContactCsvExportProps {
 }
 
 function ContactCsvExportForm({ workspaceId, segmentId, filter, onClose }: ContactCsvExportProps) {
-  const cancel = useModalCancel(onClose)
+  const cancel = useModalCloseGuard()
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()

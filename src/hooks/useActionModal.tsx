@@ -1,7 +1,6 @@
+import { Modal } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import type { ReactNode } from 'react'
-
-import { FormModal } from '../components/FormModal.tsx'
 
 // useActionModal holds the inputs of one action (a password, a code, a new email) in a modal:
 // `open` goes on the button that starts the action and `modal` is placed beside that button's
@@ -12,9 +11,9 @@ import { FormModal } from '../components/FormModal.tsx'
 export function useActionModal(title: string, content: (close: () => void) => ReactNode) {
   const [opened, { open, close }] = useDisclosure(false)
   const modal = (
-    <FormModal opened={opened} onClose={close} title={title}>
+    <Modal opened={opened} onClose={close} title={title}>
       {opened ? content(close) : null}
-    </FormModal>
+    </Modal>
   )
   return { open, modal }
 }

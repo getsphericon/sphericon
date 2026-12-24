@@ -1,4 +1,4 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Group, Stack, useModalCloseGuard } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -10,7 +10,6 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { CreateAutomationInput as zCreateAutomationInput } from '../../generated/site-orval/forms.ts'
 import { useSiteAutomationsCreate } from '../../generated/site-orval/site-automations/site-automations.ts'
-import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
@@ -28,18 +27,18 @@ export function NewAutomationModal() {
   const { t } = useTranslation()
   return (
     <RoutedDialog list={automationsRoute.to} title={t(($) => $.automations.createTitle)}>
-      {(close) => <AutomationCreateBody onClose={() => close()} />}
+      {() => <AutomationCreateBody />}
     </RoutedDialog>
   )
 }
 
 // Mounted with the modal, so each opening starts blank. The body is the name as typed (the server
 // trims it, ADR 0206) and the Trigger every new Automation starts on, which the canvas changes.
-function AutomationCreateBody({ onClose }: { onClose: () => void }) {
+function AutomationCreateBody() {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const cancel = useModalCancel(onClose)
+  const cancel = useModalCloseGuard()
   const navigate = useNavigate()
   const { workspaceId } = automationsRoute.useParams()
   const blank: CreateAutomationValues = { name: '' }

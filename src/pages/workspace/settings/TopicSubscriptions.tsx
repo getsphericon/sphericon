@@ -1,9 +1,8 @@
-import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { FormModal } from '../../../components/FormModal.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -137,7 +136,7 @@ function SubscriptionForm({
           >
             {submitLabel}
           </Button>
-          <FormModal opened={opened} onClose={close} title={topic.displayName}>
+          <Modal opened={opened} onClose={close} title={topic.displayName}>
             <SaveForm form={form} pending={save.isPending}>
               <Stack>
                 <form.AppField name="parameters" validators={setup.validators}>
@@ -148,7 +147,7 @@ function SubscriptionForm({
                 <FormActions onCancel={close} loading={save.isPending} />
               </Stack>
             </SaveForm>
-          </FormModal>
+          </Modal>
         </Group>
       )}
       {topic.canRemove && (

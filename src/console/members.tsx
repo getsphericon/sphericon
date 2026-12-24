@@ -1,10 +1,10 @@
-import { Box, Button, EmptyState, Group, List, Menu, Select, Stack } from '@mantine/core'
+import { Box, Button, EmptyState, Group, List, Menu, Select, Stack, Modal } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CloseGuard } from '../components/CloseGuard.tsx'
 import { DataTable } from '../components/DataTable.tsx'
-import { FormModal } from '../components/FormModal.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
@@ -18,7 +18,6 @@ import {
   useStaffMembersRevoke,
   useStaffMembersDisable,
 } from '../generated/staff-orval/staff-members/staff-members.ts'
-import { useUnsavedInModal } from '../hooks/formModalContext.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useStaffAccess } from './useStaffAccess.ts'
@@ -69,8 +68,6 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
   // A pick that stopped being grantable is no pick.
   const chosen = grantable.find((permission) => permission === selected)
   const canRevoke = !member.disabledAt && can(StaffPermission.staff_grantsrevoke)
-  // A permission picked and not granted is what closing the dialog would drop.
-  useUnsavedInModal(chosen !== undefined && !grant.isPending)
 
   function revokePermission(permission: StaffPermission) {
     ask({
@@ -139,6 +136,8 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
           )}
         />
       )}
+      {/* A permission picked and not granted is what closing the dialog would drop. */}
+      <CloseGuard unsaved={chosen !== undefined && !grant.isPending} />
       {totp.dialog}
     </Stack>
   )
@@ -231,13 +230,13 @@ function MemberTable() {
         ]}
         emptyState={<EmptyState title={t(($) => $.console.members.empty)} />}
       />
-      <FormModal
+      <Modal
         opened={member !== undefined}
         onClose={() => setSelected(undefined)}
         title={member && t(($) => $.console.members.permissionsFor, { email: member.email })}
       >
         {member && <MemberPermissions key={member.id} member={member} />}
-      </FormModal>
+      </Modal>
       {totp.dialog}
     </>
   )
