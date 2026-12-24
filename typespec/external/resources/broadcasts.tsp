@@ -55,6 +55,9 @@ model BroadcastReview {
   /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment */
   segmentAuthor?: Author;
 
+  /** The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen */
+  segmentVersion?: VersionNumber;
+
   /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
   hosts: ReviewHost[];
 

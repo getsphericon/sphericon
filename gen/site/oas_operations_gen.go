@@ -194,7 +194,7 @@ const (
 	SiteMembershipsReactivateOperation                            OperationName = "SiteMembershipsReactivate"
 	SiteMembershipsResetSecondFactorOperation                     OperationName = "SiteMembershipsResetSecondFactor"
 	SiteMembershipsUpdateOperation                                OperationName = "SiteMembershipsUpdate"
-	SiteOAuthApproveOperation                                     OperationName = "SiteOAuthApprove"
+	SiteOAuthConsentOperation                                     OperationName = "SiteOAuthConsent"
 	SiteOAuthDenialsCreateOperation                               OperationName = "SiteOAuthDenialsCreate"
 	SiteOAuthDescribeOperation                                    OperationName = "SiteOAuthDescribe"
 	SiteOnsiteFormReportsGetOperation                             OperationName = "SiteOnsiteFormReportsGet"

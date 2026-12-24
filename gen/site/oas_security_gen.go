@@ -201,7 +201,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteMembershipsReactivateOperation:                       []string{},
 	SiteMembershipsResetSecondFactorOperation:                []string{},
 	SiteMembershipsUpdateOperation:                           []string{},
-	SiteOAuthApproveOperation:                                []string{},
+	SiteOAuthConsentOperation:                                []string{},
 	SiteOAuthDenialsCreateOperation:                          []string{},
 	SiteOAuthDescribeOperation:                               []string{},
 	SiteOnsiteFormReportsGetOperation:                        []string{},

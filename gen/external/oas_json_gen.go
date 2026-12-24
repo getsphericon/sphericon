@@ -463,6 +463,8 @@ func (s *APITokenScope) Decode(d *jx.Decoder) error {
 		*s = APITokenScopeConfirmationsSend
 	case APITokenScopeMcpSend:
 		*s = APITokenScopeMcpSend
+	case APITokenScopeMcpPersistentApproval:
+		*s = APITokenScopeMcpPersistentApproval
 	case APITokenScopeContactsImport:
 		*s = APITokenScopeContactsImport
 	case APITokenScopeSendingDomainsWrite:
@@ -23916,6 +23918,12 @@ func (s *BroadcastReview) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.SegmentVersion.Set {
+			e.FieldStart("segmentVersion")
+			s.SegmentVersion.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("hosts")
 		e.ArrStart()
 		for _, elem := range s.Hosts {
@@ -23947,14 +23955,15 @@ func (s *BroadcastReview) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfBroadcastReview = [7]string{
+var jsonFieldsNameOfBroadcastReview = [8]string{
 	0: "revision",
 	1: "authors",
 	2: "segmentAuthor",
-	3: "hosts",
-	4: "recipients",
-	5: "refusals",
-	6: "warnings",
+	3: "segmentVersion",
+	4: "hosts",
+	5: "recipients",
+	6: "refusals",
+	7: "warnings",
 }
 
 // Decode decodes BroadcastReview from json.
@@ -24004,8 +24013,18 @@ func (s *BroadcastReview) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"segmentAuthor\"")
 			}
+		case "segmentVersion":
+			if err := func() error {
+				s.SegmentVersion.Reset()
+				if err := s.SegmentVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentVersion\"")
+			}
 		case "hosts":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				s.Hosts = make([]ReviewHost, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -24033,7 +24052,7 @@ func (s *BroadcastReview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"recipients\"")
 			}
 		case "refusals":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				s.Refusals = make([]ReviewRefusal, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -24051,7 +24070,7 @@ func (s *BroadcastReview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"refusals\"")
 			}
 		case "warnings":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				s.Warnings = make([]ReviewWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -24078,7 +24097,7 @@ func (s *BroadcastReview) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01101011,
+		0b11010011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -73846,6 +73865,46 @@ func (s OptTrackingReason) MarshalJSON() ([]byte, error) {
 func (s *OptTrackingReason) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptTrackingReason{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes VersionNumber as json.
+func (o OptVersionNumber) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes VersionNumber from json.
+func (o *OptVersionNumber) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptVersionNumber to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptVersionNumber) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptVersionNumber) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptVersionNumber{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)

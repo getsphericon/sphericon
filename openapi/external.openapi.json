@@ -33831,6 +33831,7 @@
           "automations:publish",
           "confirmations:send",
           "mcp:send",
+          "mcp:persistent_approval",
           "contacts:import",
           "sending_domains:write",
           "tracking_domains:write",
@@ -39646,6 +39647,10 @@
           "segmentAuthor": {
             "$ref": "#/components/schemas/Author",
             "description": "Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment"
+          },
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen"
           },
           "hosts": {
             "type": "array",
@@ -58932,9 +58937,10 @@
           "broadcasts:send",
           "automations:publish",
           "confirmations:send",
-          "mcp:send"
+          "mcp:send",
+          "mcp:persistent_approval"
         ],
-        "description": "Send-class scopes (ADR 0016, \"Send is a second lock\"). An OAuth client gets them\nonly when the user explicitly opts in. mcp:send is the MCP-specific key: send-class\ntools are not listed over /mcp without it, so any send-class grant brings it along.",
+        "description": "Send-class scopes (ADR 0016, \"Send is a second lock\"). An OAuth client gets them\nonly when the user explicitly opts in. mcp:send is the MCP-specific key: send-class\ntools are not listed over /mcp without it, so any send-class grant brings it along.\nmcp:persistent_approval is the Persistent approval (ADR 0365): over /mcp, a message to one address\ngoes without asking a person each time. A client cannot ask for it: the user gives it on a box of\nits own, or puts it on an API token.",
         "x-grant-permissions": [
           {
             "scope": "emails:send"
@@ -58950,6 +58956,9 @@
           },
           {
             "scope": "mcp:send"
+          },
+          {
+            "scope": "mcp:persistent_approval"
           }
         ]
       },

@@ -94,6 +94,8 @@ func (s *APITokenScope) Decode(d *jx.Decoder) error {
 		*s = APITokenScopeConfirmationsSend
 	case APITokenScopeMcpSend:
 		*s = APITokenScopeMcpSend
+	case APITokenScopeMcpPersistentApproval:
+		*s = APITokenScopeMcpPersistentApproval
 	case APITokenScopeContactsImport:
 		*s = APITokenScopeContactsImport
 	case APITokenScopeSendingDomainsWrite:
@@ -86426,6 +86428,8 @@ func (s *PersonalScope) Decode(d *jx.Decoder) error {
 		*s = PersonalScopeConfirmationsSend
 	case PersonalScopeMcpSend:
 		*s = PersonalScopeMcpSend
+	case PersonalScopeMcpPersistentApproval:
+		*s = PersonalScopeMcpPersistentApproval
 	case PersonalScopeContactsImport:
 		*s = PersonalScopeContactsImport
 	case PersonalScopeSendingDomainsWrite:
@@ -98689,6 +98693,8 @@ func (s *SendScope) Decode(d *jx.Decoder) error {
 		*s = SendScopeConfirmationsSend
 	case SendScopeMcpSend:
 		*s = SendScopeMcpSend
+	case SendScopeMcpPersistentApproval:
+		*s = SendScopeMcpPersistentApproval
 	default:
 		*s = SendScope(v)
 	}
@@ -113818,6 +113824,12 @@ func (s *SiteBroadcastReview) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.SegmentVersion.Set {
+			e.FieldStart("segmentVersion")
+			s.SegmentVersion.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("hosts")
 		e.ArrStart()
 		for _, elem := range s.Hosts {
@@ -113849,14 +113861,15 @@ func (s *SiteBroadcastReview) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteBroadcastReview = [7]string{
+var jsonFieldsNameOfSiteBroadcastReview = [8]string{
 	0: "revision",
 	1: "authors",
 	2: "segmentAuthor",
-	3: "hosts",
-	4: "recipients",
-	5: "refusals",
-	6: "warnings",
+	3: "segmentVersion",
+	4: "hosts",
+	5: "recipients",
+	6: "refusals",
+	7: "warnings",
 }
 
 // Decode decodes SiteBroadcastReview from json.
@@ -113906,8 +113919,18 @@ func (s *SiteBroadcastReview) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"segmentAuthor\"")
 			}
+		case "segmentVersion":
+			if err := func() error {
+				s.SegmentVersion.Reset()
+				if err := s.SegmentVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentVersion\"")
+			}
 		case "hosts":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				s.Hosts = make([]ReviewHost, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -113935,7 +113958,7 @@ func (s *SiteBroadcastReview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"recipients\"")
 			}
 		case "refusals":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				s.Refusals = make([]SiteReviewRefusal, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -113953,7 +113976,7 @@ func (s *SiteBroadcastReview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"refusals\"")
 			}
 		case "warnings":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				s.Warnings = make([]ReviewWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -113980,7 +114003,7 @@ func (s *SiteBroadcastReview) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01101011,
+		0b11010011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -134710,219 +134733,6 @@ func (s *SiteNewPeopleReport) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SiteOAuthApprovalInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteOAuthApprovalInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("clientId")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("redirectUri")
-		e.Str(s.RedirectURI)
-	}
-	{
-		if s.State.Set {
-			e.FieldStart("state")
-			s.State.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("codeChallenge")
-		e.Str(s.CodeChallenge)
-	}
-	{
-		if s.Scope.Set {
-			e.FieldStart("scope")
-			s.Scope.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("workspaceId")
-		s.WorkspaceID.Encode(e)
-	}
-	{
-		if s.AllowSend.Set {
-			e.FieldStart("allowSend")
-			s.AllowSend.Encode(e)
-		}
-	}
-	{
-		if s.AllowSetup.Set {
-			e.FieldStart("allowSetup")
-			s.AllowSetup.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfSiteOAuthApprovalInput = [8]string{
-	0: "clientId",
-	1: "redirectUri",
-	2: "state",
-	3: "codeChallenge",
-	4: "scope",
-	5: "workspaceId",
-	6: "allowSend",
-	7: "allowSetup",
-}
-
-// Decode decodes SiteOAuthApprovalInput from json.
-func (s *SiteOAuthApprovalInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteOAuthApprovalInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "clientId":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"clientId\"")
-			}
-		case "redirectUri":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.RedirectURI = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"redirectUri\"")
-			}
-		case "state":
-			if err := func() error {
-				s.State.Reset()
-				if err := s.State.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"state\"")
-			}
-		case "codeChallenge":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.CodeChallenge = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"codeChallenge\"")
-			}
-		case "scope":
-			if err := func() error {
-				s.Scope.Reset()
-				if err := s.Scope.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scope\"")
-			}
-		case "workspaceId":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				if err := s.WorkspaceID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"workspaceId\"")
-			}
-		case "allowSend":
-			if err := func() error {
-				s.AllowSend.Reset()
-				if err := s.AllowSend.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"allowSend\"")
-			}
-		case "allowSetup":
-			if err := func() error {
-				s.AllowSetup.Reset()
-				if err := s.AllowSetup.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"allowSetup\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteOAuthApprovalInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00101011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteOAuthApprovalInput) {
-					name = jsonFieldsNameOfSiteOAuthApprovalInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteOAuthApprovalInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteOAuthApprovalInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *SiteOAuthAuthorizationRequest) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -135215,6 +135025,237 @@ func (s SiteOAuthAuthorizationRequestRequiredPermissions) MarshalJSON() ([]byte,
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteOAuthAuthorizationRequestRequiredPermissions) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteOAuthConsentInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteOAuthConsentInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("clientId")
+		e.Str(s.ClientID)
+	}
+	{
+		e.FieldStart("redirectUri")
+		e.Str(s.RedirectURI)
+	}
+	{
+		if s.State.Set {
+			e.FieldStart("state")
+			s.State.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("codeChallenge")
+		e.Str(s.CodeChallenge)
+	}
+	{
+		if s.Scope.Set {
+			e.FieldStart("scope")
+			s.Scope.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("workspaceId")
+		s.WorkspaceID.Encode(e)
+	}
+	{
+		if s.AllowSend.Set {
+			e.FieldStart("allowSend")
+			s.AllowSend.Encode(e)
+		}
+	}
+	{
+		if s.AllowPersistentApproval.Set {
+			e.FieldStart("allowPersistentApproval")
+			s.AllowPersistentApproval.Encode(e)
+		}
+	}
+	{
+		if s.AllowSetup.Set {
+			e.FieldStart("allowSetup")
+			s.AllowSetup.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteOAuthConsentInput = [9]string{
+	0: "clientId",
+	1: "redirectUri",
+	2: "state",
+	3: "codeChallenge",
+	4: "scope",
+	5: "workspaceId",
+	6: "allowSend",
+	7: "allowPersistentApproval",
+	8: "allowSetup",
+}
+
+// Decode decodes SiteOAuthConsentInput from json.
+func (s *SiteOAuthConsentInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteOAuthConsentInput to nil")
+	}
+	var requiredBitSet [2]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "clientId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.ClientID = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"clientId\"")
+			}
+		case "redirectUri":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.RedirectURI = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redirectUri\"")
+			}
+		case "state":
+			if err := func() error {
+				s.State.Reset()
+				if err := s.State.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"state\"")
+			}
+		case "codeChallenge":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.CodeChallenge = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"codeChallenge\"")
+			}
+		case "scope":
+			if err := func() error {
+				s.Scope.Reset()
+				if err := s.Scope.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"scope\"")
+			}
+		case "workspaceId":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.WorkspaceID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"workspaceId\"")
+			}
+		case "allowSend":
+			if err := func() error {
+				s.AllowSend.Reset()
+				if err := s.AllowSend.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowSend\"")
+			}
+		case "allowPersistentApproval":
+			if err := func() error {
+				s.AllowPersistentApproval.Reset()
+				if err := s.AllowPersistentApproval.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowPersistentApproval\"")
+			}
+		case "allowSetup":
+			if err := func() error {
+				s.AllowSetup.Reset()
+				if err := s.AllowSetup.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowSetup\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteOAuthConsentInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b00101011,
+		0b00000000,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteOAuthConsentInput) {
+					name = jsonFieldsNameOfSiteOAuthConsentInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteOAuthConsentInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteOAuthConsentInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

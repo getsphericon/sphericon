@@ -72,11 +72,12 @@ type SendScope string
 
 // The values of the contract's SendScope enum, in its order.
 const (
-	SendScopeEmailsSend         SendScope = "emails:send"
-	SendScopeBroadcastsSend     SendScope = "broadcasts:send"
-	SendScopeAutomationsPublish SendScope = "automations:publish"
-	SendScopeConfirmationsSend  SendScope = "confirmations:send"
-	SendScopeMcpSend            SendScope = "mcp:send"
+	SendScopeEmailsSend            SendScope = "emails:send"
+	SendScopeBroadcastsSend        SendScope = "broadcasts:send"
+	SendScopeAutomationsPublish    SendScope = "automations:publish"
+	SendScopeConfirmationsSend     SendScope = "confirmations:send"
+	SendScopeMcpSend               SendScope = "mcp:send"
+	SendScopeMcpPersistentApproval SendScope = "mcp:persistent_approval"
 )
 
 // SendScopes is every SendScope, in the contract's order.
@@ -86,6 +87,7 @@ var SendScopes = []SendScope{
 	SendScopeAutomationsPublish,
 	SendScopeConfirmationsSend,
 	SendScopeMcpSend,
+	SendScopeMcpPersistentApproval,
 }
 
 // SetupScope is a scope that changes how the Workspace sends (ADR 0016): granted only on an
@@ -116,43 +118,44 @@ type PersonalScope string
 
 // The values of the contract's PersonalScope enum, in its order.
 const (
-	PersonalScopeAttentionRead        PersonalScope = "attention:read"
-	PersonalScopeContactsRead         PersonalScope = "contacts:read"
-	PersonalScopeContactsWrite        PersonalScope = "contacts:write"
-	PersonalScopeContactsExport       PersonalScope = "contacts:export"
-	PersonalScopeSuppressionsWrite    PersonalScope = "suppressions:write"
-	PersonalScopeEventsRead           PersonalScope = "events:read"
-	PersonalScopeEventsWrite          PersonalScope = "events:write"
-	PersonalScopeSegmentsRead         PersonalScope = "segments:read"
-	PersonalScopeSegmentsWrite        PersonalScope = "segments:write"
-	PersonalScopeTopicsRead           PersonalScope = "topics:read"
-	PersonalScopeTopicsWrite          PersonalScope = "topics:write"
-	PersonalScopeBroadcastsRead       PersonalScope = "broadcasts:read"
-	PersonalScopeBroadcastsWrite      PersonalScope = "broadcasts:write"
-	PersonalScopeAutomationsRead      PersonalScope = "automations:read"
-	PersonalScopeAutomationsWrite     PersonalScope = "automations:write"
-	PersonalScopeEnrollmentsRead      PersonalScope = "enrollments:read"
-	PersonalScopeMessagesRead         PersonalScope = "messages:read"
-	PersonalScopeTemplatesRead        PersonalScope = "templates:read"
-	PersonalScopeTemplatesWrite       PersonalScope = "templates:write"
-	PersonalScopeWebhooksRead         PersonalScope = "webhooks:read"
-	PersonalScopeWebhooksRotate       PersonalScope = "webhooks:rotate"
-	PersonalScopeWebhooksTest         PersonalScope = "webhooks:test"
-	PersonalScopeCustomFieldsRead     PersonalScope = "custom_fields:read"
-	PersonalScopeCustomFieldsWrite    PersonalScope = "custom_fields:write"
-	PersonalScopeSendingDomainsRead   PersonalScope = "sending_domains:read"
-	PersonalScopeTrackingDomainsRead  PersonalScope = "tracking_domains:read"
-	PersonalScopeIntegrationsRead     PersonalScope = "integrations:read"
-	PersonalScopeEmailsSend           PersonalScope = "emails:send"
-	PersonalScopeBroadcastsSend       PersonalScope = "broadcasts:send"
-	PersonalScopeAutomationsPublish   PersonalScope = "automations:publish"
-	PersonalScopeConfirmationsSend    PersonalScope = "confirmations:send"
-	PersonalScopeMcpSend              PersonalScope = "mcp:send"
-	PersonalScopeContactsImport       PersonalScope = "contacts:import"
-	PersonalScopeSendingDomainsWrite  PersonalScope = "sending_domains:write"
-	PersonalScopeTrackingDomainsWrite PersonalScope = "tracking_domains:write"
-	PersonalScopeIntegrationsWrite    PersonalScope = "integrations:write"
-	PersonalScopeWebhooksWrite        PersonalScope = "webhooks:write"
+	PersonalScopeAttentionRead         PersonalScope = "attention:read"
+	PersonalScopeContactsRead          PersonalScope = "contacts:read"
+	PersonalScopeContactsWrite         PersonalScope = "contacts:write"
+	PersonalScopeContactsExport        PersonalScope = "contacts:export"
+	PersonalScopeSuppressionsWrite     PersonalScope = "suppressions:write"
+	PersonalScopeEventsRead            PersonalScope = "events:read"
+	PersonalScopeEventsWrite           PersonalScope = "events:write"
+	PersonalScopeSegmentsRead          PersonalScope = "segments:read"
+	PersonalScopeSegmentsWrite         PersonalScope = "segments:write"
+	PersonalScopeTopicsRead            PersonalScope = "topics:read"
+	PersonalScopeTopicsWrite           PersonalScope = "topics:write"
+	PersonalScopeBroadcastsRead        PersonalScope = "broadcasts:read"
+	PersonalScopeBroadcastsWrite       PersonalScope = "broadcasts:write"
+	PersonalScopeAutomationsRead       PersonalScope = "automations:read"
+	PersonalScopeAutomationsWrite      PersonalScope = "automations:write"
+	PersonalScopeEnrollmentsRead       PersonalScope = "enrollments:read"
+	PersonalScopeMessagesRead          PersonalScope = "messages:read"
+	PersonalScopeTemplatesRead         PersonalScope = "templates:read"
+	PersonalScopeTemplatesWrite        PersonalScope = "templates:write"
+	PersonalScopeWebhooksRead          PersonalScope = "webhooks:read"
+	PersonalScopeWebhooksRotate        PersonalScope = "webhooks:rotate"
+	PersonalScopeWebhooksTest          PersonalScope = "webhooks:test"
+	PersonalScopeCustomFieldsRead      PersonalScope = "custom_fields:read"
+	PersonalScopeCustomFieldsWrite     PersonalScope = "custom_fields:write"
+	PersonalScopeSendingDomainsRead    PersonalScope = "sending_domains:read"
+	PersonalScopeTrackingDomainsRead   PersonalScope = "tracking_domains:read"
+	PersonalScopeIntegrationsRead      PersonalScope = "integrations:read"
+	PersonalScopeEmailsSend            PersonalScope = "emails:send"
+	PersonalScopeBroadcastsSend        PersonalScope = "broadcasts:send"
+	PersonalScopeAutomationsPublish    PersonalScope = "automations:publish"
+	PersonalScopeConfirmationsSend     PersonalScope = "confirmations:send"
+	PersonalScopeMcpSend               PersonalScope = "mcp:send"
+	PersonalScopeMcpPersistentApproval PersonalScope = "mcp:persistent_approval"
+	PersonalScopeContactsImport        PersonalScope = "contacts:import"
+	PersonalScopeSendingDomainsWrite   PersonalScope = "sending_domains:write"
+	PersonalScopeTrackingDomainsWrite  PersonalScope = "tracking_domains:write"
+	PersonalScopeIntegrationsWrite     PersonalScope = "integrations:write"
+	PersonalScopeWebhooksWrite         PersonalScope = "webhooks:write"
 )
 
 // PersonalScopes is every PersonalScope, in the contract's order.
@@ -189,6 +192,7 @@ var PersonalScopes = []PersonalScope{
 	PersonalScopeAutomationsPublish,
 	PersonalScopeConfirmationsSend,
 	PersonalScopeMcpSend,
+	PersonalScopeMcpPersistentApproval,
 	PersonalScopeContactsImport,
 	PersonalScopeSendingDomainsWrite,
 	PersonalScopeTrackingDomainsWrite,

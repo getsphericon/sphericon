@@ -86,6 +86,7 @@ class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable
             'refusals' => fn(ParseNode $n) => $o->setRefusals($n->getCollectionOfObjectValues([ReviewRefusal::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'segmentAuthor' => fn(ParseNode $n) => $o->setSegmentAuthor($n->getObjectValue([Author::class, 'createFromDiscriminatorValue'])),
+            'segmentVersion' => fn(ParseNode $n) => $o->setSegmentVersion($n->getIntegerValue()),
             'warnings' => fn(ParseNode $n) => $o->setWarnings($n->getCollectionOfObjectValues([ReviewWarning::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -155,6 +156,18 @@ class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the segmentVersion property value. The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen
+     * @return int|null
+    */
+    public function getSegmentVersion(): ?int {
+        $val = $this->getBackingStore()->get('segmentVersion');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentVersion'");
+    }
+
+    /**
      * Gets the warnings property value. Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
      * @return array<ReviewWarning>|null
     */
@@ -179,6 +192,7 @@ class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('refusals', $this->getRefusals());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('segmentAuthor', $this->getSegmentAuthor());
+        $writer->writeIntegerValue('segmentVersion', $this->getSegmentVersion());
         $writer->writeCollectionOfObjectValues('warnings', $this->getWarnings());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -245,6 +259,14 @@ class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSegmentAuthor(?Author $value): void {
         $this->getBackingStore()->set('segmentAuthor', $value);
+    }
+
+    /**
+     * Sets the segmentVersion property value. The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen
+     * @param int|null $value Value to set for the segmentVersion property.
+    */
+    public function setSegmentVersion(?int $value): void {
+        $this->getBackingStore()->set('segmentVersion', $value);
     }
 
     /**

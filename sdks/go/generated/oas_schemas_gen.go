@@ -321,6 +321,7 @@ const (
 	APITokenScopeAutomationsPublish    APITokenScope = "automations:publish"
 	APITokenScopeConfirmationsSend     APITokenScope = "confirmations:send"
 	APITokenScopeMcpSend               APITokenScope = "mcp:send"
+	APITokenScopeMcpPersistentApproval APITokenScope = "mcp:persistent_approval"
 	APITokenScopeContactsImport        APITokenScope = "contacts:import"
 	APITokenScopeSendingDomainsWrite   APITokenScope = "sending_domains:write"
 	APITokenScopeTrackingDomainsWrite  APITokenScope = "tracking_domains:write"
@@ -369,6 +370,7 @@ func (APITokenScope) AllValues() []APITokenScope {
 		APITokenScopeAutomationsPublish,
 		APITokenScopeConfirmationsSend,
 		APITokenScopeMcpSend,
+		APITokenScopeMcpPersistentApproval,
 		APITokenScopeContactsImport,
 		APITokenScopeSendingDomainsWrite,
 		APITokenScopeTrackingDomainsWrite,
@@ -449,6 +451,8 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 	case APITokenScopeConfirmationsSend:
 		return []byte(s), nil
 	case APITokenScopeMcpSend:
+		return []byte(s), nil
+	case APITokenScopeMcpPersistentApproval:
 		return []byte(s), nil
 	case APITokenScopeContactsImport:
 		return []byte(s), nil
@@ -575,6 +579,9 @@ func (s *APITokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case APITokenScopeMcpSend:
 		*s = APITokenScopeMcpSend
+		return nil
+	case APITokenScopeMcpPersistentApproval:
+		*s = APITokenScopeMcpPersistentApproval
 		return nil
 	case APITokenScopeContactsImport:
 		*s = APITokenScopeContactsImport
@@ -16446,6 +16453,9 @@ type BroadcastReview struct {
 	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent
 	// while no segment is chosen or when nobody wrote the segment.
 	SegmentAuthor OptAuthor `json:"segmentAuthor"`
+	// The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316):
+	// absent while no segment is chosen.
+	SegmentVersion OptVersionNumber `json:"segmentVersion"`
 	// Every host the broadcast's links and images reach, each once and by name, then the links whose host
 	// is decided per recipient.
 	Hosts []ReviewHost `json:"hosts"`
@@ -16474,6 +16484,11 @@ func (s *BroadcastReview) GetAuthors() []Author {
 // GetSegmentAuthor returns the value of SegmentAuthor.
 func (s *BroadcastReview) GetSegmentAuthor() OptAuthor {
 	return s.SegmentAuthor
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *BroadcastReview) GetSegmentVersion() OptVersionNumber {
+	return s.SegmentVersion
 }
 
 // GetHosts returns the value of Hosts.
@@ -16509,6 +16524,11 @@ func (s *BroadcastReview) SetAuthors(val []Author) {
 // SetSegmentAuthor sets the value of SegmentAuthor.
 func (s *BroadcastReview) SetSegmentAuthor(val OptAuthor) {
 	s.SegmentAuthor = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *BroadcastReview) SetSegmentVersion(val OptVersionNumber) {
+	s.SegmentVersion = val
 }
 
 // SetHosts sets the value of Hosts.
@@ -59941,6 +59961,71 @@ func NewOptTrackingReasonFromPtr(v *TrackingReason) OptTrackingReason {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptTrackingReason) Ptr() *TrackingReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptVersionNumber returns new OptVersionNumber with value set to v.
+func NewOptVersionNumber(v VersionNumber) OptVersionNumber {
+	return OptVersionNumber{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptVersionNumber is optional VersionNumber.
+type OptVersionNumber struct {
+	Value VersionNumber
+	Set   bool
+}
+
+// IsSet returns true if OptVersionNumber was set.
+func (o OptVersionNumber) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptVersionNumber) Reset() {
+	var v VersionNumber
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptVersionNumber) SetTo(v VersionNumber) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptVersionNumber) Get() (v VersionNumber, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptVersionNumber) Or(d VersionNumber) VersionNumber {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptVersionNumberFromPtr returns new OptVersionNumber with value set to *v.
+//
+// A nil v is not set.
+func NewOptVersionNumberFromPtr(v *VersionNumber) OptVersionNumber {
+	if v == nil {
+		return OptVersionNumber{}
+	}
+	return NewOptVersionNumber(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptVersionNumber) Ptr() *VersionNumber {
 	v, ok := o.Get()
 	if !ok {
 		return nil

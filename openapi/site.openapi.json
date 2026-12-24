@@ -2705,8 +2705,8 @@
         "tags": ["Site OAuth"]
       },
       "post": {
-        "operationId": "SiteOAuth_approve",
-        "description": "Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required).",
+        "operationId": "SiteOAuth_consent",
+        "description": "Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required).",
         "parameters": [],
         "responses": {
           "200": {
@@ -2757,7 +2757,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiteOAuthApprovalInput"
+                "$ref": "#/components/schemas/SiteOAuthConsentInput"
               }
             }
           }
@@ -26287,6 +26287,7 @@
           "automations:publish",
           "confirmations:send",
           "mcp:send",
+          "mcp:persistent_approval",
           "contacts:import",
           "sending_domains:write",
           "tracking_domains:write",
@@ -41815,6 +41816,7 @@
           "automations:publish",
           "confirmations:send",
           "mcp:send",
+          "mcp:persistent_approval",
           "contacts:import",
           "sending_domains:write",
           "tracking_domains:write",
@@ -43788,9 +43790,10 @@
           "broadcasts:send",
           "automations:publish",
           "confirmations:send",
-          "mcp:send"
+          "mcp:send",
+          "mcp:persistent_approval"
         ],
-        "description": "Send-class scopes (ADR 0016, \"Send is a second lock\"). An OAuth client gets them\nonly when the user explicitly opts in. mcp:send is the MCP-specific key: send-class\ntools are not listed over /mcp without it, so any send-class grant brings it along.",
+        "description": "Send-class scopes (ADR 0016, \"Send is a second lock\"). An OAuth client gets them\nonly when the user explicitly opts in. mcp:send is the MCP-specific key: send-class\ntools are not listed over /mcp without it, so any send-class grant brings it along.\nmcp:persistent_approval is the Persistent approval (ADR 0365): over /mcp, a message to one address\ngoes without asking a person each time. A client cannot ask for it: the user gives it on a box of\nits own, or puts it on an API token.",
         "x-grant-permissions": [
           {
             "scope": "emails:send"
@@ -43806,6 +43809,9 @@
           },
           {
             "scope": "mcp:send"
+          },
+          {
+            "scope": "mcp:persistent_approval"
           }
         ]
       },
@@ -44939,7 +44945,7 @@
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
-            "description": "When the User approved the application"
+            "description": "When the User consented to the application"
           }
         },
         "description": "An Agent connection: the access a User gave an application (an MCP client) to the Workspace by\nconsenting to it (ADR 0061). It belongs to that User's Membership, can do no more than the\nUser's Role allows and ends with the Membership. Agent connections are not API tokens and are not\nlisted with them."
@@ -47127,6 +47133,10 @@
           "segmentAuthor": {
             "$ref": "#/components/schemas/Author",
             "description": "Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment"
+          },
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen"
           },
           "hosts": {
             "type": "array",
@@ -51852,44 +51862,6 @@
         },
         "description": "New people: Contacts created in the selected range, per Report day and by Contact source"
       },
-      "SiteOAuthApprovalInput": {
-        "type": "object",
-        "required": ["clientId", "redirectUri", "codeChallenge", "workspaceId"],
-        "properties": {
-          "clientId": {
-            "type": "string"
-          },
-          "redirectUri": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string",
-            "description": "Opaque client state, echoed back unchanged"
-          },
-          "codeChallenge": {
-            "type": "string",
-            "description": "PKCE S256 challenge from the authorization request"
-          },
-          "scope": {
-            "type": "string",
-            "description": "Space-delimited scopes from the authorization request"
-          },
-          "workspaceId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)"
-          },
-          "allowSend": {
-            "type": "boolean",
-            "description": "Opt in to the requested send-class scopes (default: not granted)"
-          },
-          "allowSetup": {
-            "type": "boolean",
-            "description": "Opt in to the requested setup scopes (default: not granted); independent of `allowSend`"
-          }
-        },
-        "description": "The user's approval of an authorization request",
-        "additionalProperties": false
-      },
       "SiteOAuthAuthorizationRequest": {
         "type": "object",
         "required": [
@@ -51948,6 +51920,48 @@
           }
         },
         "description": "What an MCP client (dynamically registered) is asking permission for, as\nvalidated by the authorization server. Rendered on the consent screen."
+      },
+      "SiteOAuthConsentInput": {
+        "type": "object",
+        "required": ["clientId", "redirectUri", "codeChallenge", "workspaceId"],
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "redirectUri": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "description": "Opaque client state, echoed back unchanged"
+          },
+          "codeChallenge": {
+            "type": "string",
+            "description": "PKCE S256 challenge from the authorization request"
+          },
+          "scope": {
+            "type": "string",
+            "description": "Space-delimited scopes from the authorization request"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)"
+          },
+          "allowSend": {
+            "type": "boolean",
+            "description": "Opt in to the requested send-class scopes (default: not granted)"
+          },
+          "allowPersistentApproval": {
+            "type": "boolean",
+            "description": "Give the Agent connection a Persistent approval (default: not given): a message to one address goes without asking a person each time (ADR 0365). Counts only with `allowSend`"
+          },
+          "allowSetup": {
+            "type": "boolean",
+            "description": "Opt in to the requested setup scopes (default: not granted); independent of `allowSend`"
+          }
+        },
+        "description": "The user's consent to an authorization request",
+        "additionalProperties": false
       },
       "SiteOAuthDecisionResult": {
         "type": "object",

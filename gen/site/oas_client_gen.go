@@ -1480,14 +1480,14 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 	SiteMembershipsUpdate(ctx context.Context, request *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams, options ...RequestOption) (*SiteMembershipResource, error)
-	// SiteOAuthApprove invokes SiteOAuth_approve operation.
+	// SiteOAuthConsent invokes SiteOAuth_consent operation.
 	//
-	// Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection
-	// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
-	// lacks is refused (403 permission_required).
+	// Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
+	// connection tied to the User's Membership, so any member may consent; a scope whose Permission the
+	// User's Role lacks is refused (403 permission_required).
 	//
 	// POST /oauth/authorization
-	SiteOAuthApprove(ctx context.Context, request *SiteOAuthApprovalInput, options ...RequestOption) (*SiteOAuthDecisionResult, error)
+	SiteOAuthConsent(ctx context.Context, request *SiteOAuthConsentInput, options ...RequestOption) (*SiteOAuthDecisionResult, error)
 	// SiteOAuthDenialsCreate invokes SiteOAuthDenials_create operation.
 	//
 	// Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the
@@ -36762,21 +36762,21 @@ func (c *Client) sendSiteMembershipsUpdate(ctx context.Context, request *SiteUpd
 	return result, nil
 }
 
-// SiteOAuthApprove invokes SiteOAuth_approve operation.
+// SiteOAuthConsent invokes SiteOAuth_consent operation.
 //
-// Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection
-// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
-// lacks is refused (403 permission_required).
+// Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
+// connection tied to the User's Membership, so any member may consent; a scope whose Permission the
+// User's Role lacks is refused (403 permission_required).
 //
 // POST /oauth/authorization
-func (c *Client) SiteOAuthApprove(ctx context.Context, request *SiteOAuthApprovalInput, options ...RequestOption) (*SiteOAuthDecisionResult, error) {
-	res, err := c.sendSiteOAuthApprove(ctx, request, options...)
+func (c *Client) SiteOAuthConsent(ctx context.Context, request *SiteOAuthConsentInput, options ...RequestOption) (*SiteOAuthDecisionResult, error) {
+	res, err := c.sendSiteOAuthConsent(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteOAuthApprove(ctx context.Context, request *SiteOAuthApprovalInput, requestOptions ...RequestOption) (res *SiteOAuthDecisionResult, err error) {
+func (c *Client) sendSiteOAuthConsent(ctx context.Context, request *SiteOAuthConsentInput, requestOptions ...RequestOption) (res *SiteOAuthDecisionResult, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteOAuth_approve"),
+		otelogen.OperationID("SiteOAuth_consent"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/oauth/authorization"),
 	}
@@ -36794,7 +36794,7 @@ func (c *Client) sendSiteOAuthApprove(ctx context.Context, request *SiteOAuthApp
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteOAuthApproveOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteOAuthConsentOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -36830,7 +36830,7 @@ func (c *Client) sendSiteOAuthApprove(ctx context.Context, request *SiteOAuthApp
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteOAuthApproveRequest(request, r); err != nil {
+	if err := encodeSiteOAuthConsentRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -36839,7 +36839,7 @@ func (c *Client) sendSiteOAuthApprove(ctx context.Context, request *SiteOAuthApp
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteOAuthApproveOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteOAuthConsentOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -36898,7 +36898,7 @@ func (c *Client) sendSiteOAuthApprove(ctx context.Context, request *SiteOAuthApp
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteOAuthApproveResponse(resp)
+	result, err := decodeSiteOAuthConsentResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

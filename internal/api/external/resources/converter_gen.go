@@ -1148,6 +1148,7 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 	externalapiBroadcastReview.Revision = revision(source.Revision)
 	externalapiBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
 	externalapiBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
+	externalapiBroadcastReview.SegmentVersion = optVersionNumber(source.SegmentVersion)
 	externalapiBroadcastReview.Hosts = make([]external.ReviewHost, len(source.Hosts))
 	for i := 0; i < len(source.Hosts); i++ {
 		externalapiBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])

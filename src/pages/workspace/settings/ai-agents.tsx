@@ -1,4 +1,4 @@
-import { Anchor, Box, EmptyState, Menu, Stack, Text } from '@mantine/core'
+import { Anchor, Badge, Box, EmptyState, Group, Menu, Stack, Text } from '@mantine/core'
 import { IconBan } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { PersonalScope } from '../../../generated/site-orval/models.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteAgentConnectionsListSuspenseQueryOptions,
@@ -28,7 +29,7 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 const MCP_GUIDE_URL = docsLink('guide-mcp')
 
 // McpSection tells how to connect an AI agent over MCP: the endpoint to paste into a connector
-// and what approving it does. Any member may approve one (ADR 0061).
+// and what connecting it does. Any member may connect one (ADR 0061).
 function McpSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const url = `${workspace.mcpUrl.replace(/\/$/, '')}/mcp`
@@ -40,7 +41,7 @@ function McpSection({ workspace }: { workspace: SiteWorkspaceResource }) {
       </Text>
       <CopyField maw={480} value={url} aria-label={t(($) => $.settings.aiAgents.addressLabel)} />
       <Text variant="description" size="sm" mt="md">
-        {t(($) => $.settings.aiAgents.approveNote)}
+        {t(($) => $.settings.aiAgents.connectNote)}
       </Text>
       <Anchor href={MCP_GUIDE_URL} target="_blank" rel="noreferrer" size="sm" mt="xs">
         {t(($) => $.settings.aiAgents.guideLink)}
@@ -114,7 +115,17 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
         {
           accessorKey: 'scopes',
           header: t(($) => $.settings.agentConnections.scopes),
-          cell: ({ row: { original: record } }) => <ScopesBadge scopes={record.scopes} />,
+          cell: ({ row: { original: record } }) => (
+            <Group gap="xs">
+              <ScopesBadge scopes={record.scopes} />
+              {/* What it may send without asking anyone (ADR 0365); revoking it takes this back. */}
+              {record.scopes.includes(PersonalScope['mcp:persistent_approval']) ? (
+                <Badge variant="light" color="yellow">
+                  {t(($) => $.settings.agentConnections.persistentApproval)}
+                </Badge>
+              ) : null}
+            </Group>
+          ),
         },
         {
           accessorKey: 'createdAt',

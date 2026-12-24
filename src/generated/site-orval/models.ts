@@ -127,6 +127,7 @@ export const ApiTokenScope = {
   'automations:publish': 'automations:publish',
   'confirmations:send': 'confirmations:send',
   'mcp:send': 'mcp:send',
+  'mcp:persistent_approval': 'mcp:persistent_approval',
   'contacts:import': 'contacts:import',
   'sending_domains:write': 'sending_domains:write',
   'tracking_domains:write': 'tracking_domains:write',
@@ -11090,6 +11091,7 @@ export const PersonalScope = {
   'automations:publish': 'automations:publish',
   'confirmations:send': 'confirmations:send',
   'mcp:send': 'mcp:send',
+  'mcp:persistent_approval': 'mcp:persistent_approval',
   'contacts:import': 'contacts:import',
   'sending_domains:write': 'sending_domains:write',
   'tracking_domains:write': 'tracking_domains:write',
@@ -11875,6 +11877,9 @@ export interface SendCap {
  * Send-class scopes (ADR 0016, "Send is a second lock"). An OAuth client gets them
  * only when the user explicitly opts in. mcp:send is the MCP-specific key: send-class
  * tools are not listed over /mcp without it, so any send-class grant brings it along.
+ * mcp:persistent_approval is the Persistent approval (ADR 0365): over /mcp, a message to one address
+ * goes without asking a person each time. A client cannot ask for it: the user gives it on a box of
+ * its own, or puts it on an API token.
  */
 export type SendScope = typeof SendScope[keyof typeof SendScope];
 
@@ -11885,6 +11890,7 @@ export const SendScope = {
   'automations:publish': 'automations:publish',
   'confirmations:send': 'confirmations:send',
   'mcp:send': 'mcp:send',
+  'mcp:persistent_approval': 'mcp:persistent_approval',
 } as const;
 
 export type SenderAttachmentSettings = GenericAttachmentSettings;
@@ -12331,7 +12337,7 @@ export interface SiteAgentConnectionResource {
   userName: string;
   /** That User's email */
   userEmail: EmailAddress;
-  /** When the User approved the application */
+  /** When the User consented to the application */
   createdAt: Timestamp;
 }
 
@@ -13579,6 +13585,8 @@ export interface SiteBroadcastReview {
   authors: Author[];
   /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment */
   segmentAuthor?: Author;
+  /** The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen */
+  segmentVersion?: VersionNumber;
   /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
   hosts: ReviewHost[];
   /** The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted */
@@ -16398,26 +16406,6 @@ export interface SiteNewPeopleReport {
 }
 
 /**
- * The user's approval of an authorization request
- */
-export interface SiteOAuthApprovalInput {
-  clientId: string;
-  redirectUri: string;
-  /** Opaque client state, echoed back unchanged */
-  state?: string;
-  /** PKCE S256 challenge from the authorization request */
-  codeChallenge: string;
-  /** Space-delimited scopes from the authorization request */
-  scope?: string;
-  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member) */
-  workspaceId: EntityId;
-  /** Opt in to the requested send-class scopes (default: not granted) */
-  allowSend?: boolean;
-  /** Opt in to the requested setup scopes (default: not granted); independent of `allowSend` */
-  allowSetup?: boolean;
-}
-
-/**
  * The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest.
  */
 export type SiteOAuthAuthorizationRequestRequiredPermissions = {[key: string]: Permission};
@@ -16443,6 +16431,28 @@ export interface SiteOAuthAuthorizationRequest {
   setupScopes: SetupScope[];
   /** The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest. */
   requiredPermissions: SiteOAuthAuthorizationRequestRequiredPermissions;
+}
+
+/**
+ * The user's consent to an authorization request
+ */
+export interface SiteOAuthConsentInput {
+  clientId: string;
+  redirectUri: string;
+  /** Opaque client state, echoed back unchanged */
+  state?: string;
+  /** PKCE S256 challenge from the authorization request */
+  codeChallenge: string;
+  /** Space-delimited scopes from the authorization request */
+  scope?: string;
+  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member) */
+  workspaceId: EntityId;
+  /** Opt in to the requested send-class scopes (default: not granted) */
+  allowSend?: boolean;
+  /** Give the Agent connection a Persistent approval (default: not given): a message to one address goes without asking a person each time (ADR 0365). Counts only with `allowSend` */
+  allowPersistentApproval?: boolean;
+  /** Opt in to the requested setup scopes (default: not granted); independent of `allowSend` */
+  allowSetup?: boolean;
 }
 
 /**

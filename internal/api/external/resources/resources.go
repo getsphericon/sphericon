@@ -883,6 +883,7 @@ type Converter interface {
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
 	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
+	// goverter:map SegmentVersion | optVersionNumber
 	// goverter:map Recipients | optInt32
 	// goverter:map Refusals | reviewRefusals
 	BroadcastReviewToResource(source broadcasts.Review) externalapi.BroadcastReview
@@ -2489,6 +2490,11 @@ func versionNumber(v int64) externalapi.VersionNumber {
 // nilVersionNumber is the Segment version a use pinned (ADR 0316), null while it pins none.
 func nilVersionNumber(v *int64) externalapi.NilVersionNumber {
 	return convert.NilVia[externalapi.NilVersionNumber](v, versionNumber)
+}
+
+// optVersionNumber is the Segment version a review counted on (ADR 0316), absent for none.
+func optVersionNumber(v *int64) externalapi.OptVersionNumber {
+	return convert.OptVia[externalapi.OptVersionNumber](v, versionNumber)
 }
 
 // revision is a row's revision (ADR 0119) as the contract carries it.

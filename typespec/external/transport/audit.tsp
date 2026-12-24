@@ -434,7 +434,7 @@ enum AuditCredentialKind {
   /** A Personal token of the User */
   personal_token,
 
-  /** An Agent connection: an application the User approved, acting for them */
+  /** An Agent connection: an application the User consented to, acting for them */
   agent_connection,
 
   /** The Workspace's API token */

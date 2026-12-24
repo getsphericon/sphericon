@@ -1466,6 +1466,7 @@ type Converter interface {
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
 	// goverter:map SegmentAuthor | optAuthor
+	// goverter:map SegmentVersion | optVersionNumber
 	// goverter:map Recipients | optInt32
 	// goverter:map Refusals | reviewRefusals
 	BroadcastReviewToResource(source broadcasts.Review) siteapi.SiteBroadcastReview
@@ -3192,6 +3193,11 @@ func versionNumber(v int64) siteapi.VersionNumber {
 // nilVersionNumber is the Segment version a use pinned (ADR 0316), null while it pins none.
 func nilVersionNumber(v *int64) siteapi.NilVersionNumber {
 	return convert.NilVia[siteapi.NilVersionNumber](v, versionNumber)
+}
+
+// optVersionNumber is the Segment version a review counted on (ADR 0316), absent for none.
+func optVersionNumber(v *int64) siteapi.OptVersionNumber {
+	return convert.OptVia[siteapi.OptVersionNumber](v, versionNumber)
 }
 
 // confirmationEmailOf is the confirmation email of the Workspace as its form holds it.

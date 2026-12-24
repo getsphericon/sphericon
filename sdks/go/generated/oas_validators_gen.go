@@ -259,6 +259,8 @@ func (s APITokenScope) Validate() error {
 		return nil
 	case "mcp:send":
 		return nil
+	case "mcp:persistent_approval":
+		return nil
 	case "contacts:import":
 		return nil
 	case "sending_domains:write":

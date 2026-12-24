@@ -129,8 +129,8 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	assert.NotNil(t, req.SetupScopes)
 	assert.Empty(t, req.SetupScopes)
 
-	in := func() *siteapi.SiteOAuthApprovalInput {
-		return &siteapi.SiteOAuthApprovalInput{
+	in := func() *siteapi.SiteOAuthConsentInput {
+		return &siteapi.SiteOAuthConsentInput{
 			ClientID: clientID, RedirectURI: redirect, WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 			CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
 		}
@@ -139,23 +139,23 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	// Decide: foreign workspace, unknown client, bad redirect, bad PKCE, bad scope.
 	foreignIn := in()
 	foreignIn.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	_, err = owner.SiteOAuthApprove(ctx, foreignIn)
+	_, err = owner.SiteOAuthConsent(ctx, foreignIn)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	unknown := in()
 	unknown.ClientID = "nope"
-	_, err = owner.SiteOAuthApprove(ctx, unknown)
+	_, err = owner.SiteOAuthConsent(ctx, unknown)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	badRedirect := in()
 	badRedirect.RedirectURI = "https://evil.example/cb"
-	_, err = owner.SiteOAuthApprove(ctx, badRedirect)
+	_, err = owner.SiteOAuthConsent(ctx, badRedirect)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	badPKCE := in()
 	badPKCE.CodeChallenge = "short"
-	_, err = owner.SiteOAuthApprove(ctx, badPKCE)
+	_, err = owner.SiteOAuthConsent(ctx, badPKCE)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	badScope := in()
 	badScope.Scope = siteapi.NewOptString("bogus")
-	_, err = owner.SiteOAuthApprove(ctx, badScope)
+	_, err = owner.SiteOAuthConsent(ctx, badScope)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	codes, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.WorkspaceID(fixtures.AcmeID), oauthcode.IDNEQ(fixtures.OAuthCodeAcmeID)).IDs(ctx)
 	require.NoError(t, err)
@@ -175,6 +175,6 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 
 	// A plain member may not connect an application.
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	_, err = member.SiteOAuthApprove(ctx, in())
+	_, err = member.SiteOAuthConsent(ctx, in())
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }

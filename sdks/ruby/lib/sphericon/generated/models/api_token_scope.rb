@@ -37,6 +37,7 @@ module Sphericon
         AutomationsPublish: "automations:publish",
         ConfirmationsSend: "confirmations:send",
         McpSend: "mcp:send",
+        McpPersistent_approval: "mcp:persistent_approval",
         ContactsImport: "contacts:import",
         Sending_domainsWrite: "sending_domains:write",
         Tracking_domainsWrite: "tracking_domains:write",

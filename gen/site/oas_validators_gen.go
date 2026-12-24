@@ -75,6 +75,8 @@ func (s APITokenScope) Validate() error {
 		return nil
 	case "mcp:send":
 		return nil
+	case "mcp:persistent_approval":
+		return nil
 	case "contacts:import":
 		return nil
 	case "sending_domains:write":
@@ -22643,6 +22645,8 @@ func (s PersonalScope) Validate() error {
 		return nil
 	case "mcp:send":
 		return nil
+	case "mcp:persistent_approval":
+		return nil
 	case "contacts:import":
 		return nil
 	case "sending_domains:write":
@@ -26032,6 +26036,8 @@ func (s SendScope) Validate() error {
 	case "confirmations:send":
 		return nil
 	case "mcp:send":
+		return nil
+	case "mcp:persistent_approval":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -36118,29 +36124,6 @@ func (s *SiteNewPeopleReport) Validate() error {
 	return nil
 }
 
-func (s *SiteOAuthApprovalInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.WorkspaceID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "workspaceId",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *SiteOAuthAuthorizationRequest) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -36264,6 +36247,29 @@ func (s SiteOAuthAuthorizationRequestRequiredPermissions) Validate() error {
 		}
 	}
 
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteOAuthConsentInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.WorkspaceID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "workspaceId",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}

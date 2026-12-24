@@ -28,7 +28,7 @@ import (
 // code exchange, and returns the Agent connection's first token response.
 func connectAs(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityID, scope string) tokenResponse {
 	t.Helper()
-	in := approval(scope, false)
+	in := consentInput(scope, false)
 	in.WorkspaceID = workspaceID
 	back := consentAs(t, env, email, in)
 	rec := exchange(t, env, tokenForm(back.Query().Get("code")))
@@ -98,19 +98,19 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 		string(siteapi.GrantableScopeSuppressionsWrite): siteapi.PermissionSuppressionsManage,
 	}, described.RequiredPermissions)
 
-	for name, in := range map[string]siteapi.SiteOAuthApprovalInput{
-		"a granted scope":      approval("contacts:read webhooks:read", false),
-		"exporting a Contact":  approval("contacts:read contacts:export", false),
-		"adding a Suppression": approval("contacts:write suppressions:write", false),
-		"a setup scope": func() siteapi.SiteOAuthApprovalInput {
-			in := approval("contacts:read sending_domains:write", false)
+	for name, in := range map[string]siteapi.SiteOAuthConsentInput{
+		"a granted scope":      consentInput("contacts:read webhooks:read", false),
+		"exporting a Contact":  consentInput("contacts:read contacts:export", false),
+		"adding a Suppression": consentInput("contacts:write suppressions:write", false),
+		"a setup scope": func() siteapi.SiteOAuthConsentInput {
+			in := consentInput("contacts:read sending_domains:write", false)
 			in.AllowSetup = siteapi.NewOptBool(true)
 			return in
 		}(),
 	} {
 		t.Run(name, func(t *testing.T) {
 			// test writes: the consent decision is the operation under test: its refusal or issued code is asserted
-			_, err := mary.SiteOAuthApprove(t.Context(), &in)
+			_, err := mary.SiteOAuthConsent(t.Context(), &in)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 			assert.NotEmpty(t, testhelper.SiteMessage(refused))

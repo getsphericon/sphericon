@@ -106,7 +106,7 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 	s := newModule(env, env.DB)
 	good := oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI, State: "st",
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true,
 	}
 	// The codes minted for this test's request in Acme: the fixtures hold codes of their own, those of
 	// Expiring with the same challenge (internal/api/oauth's verifier).
@@ -138,7 +138,7 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 
 	// A denial needs no PKCE or scope, only a registered client and redirect.
 	denied := good
-	denied.Approve, denied.CodeChallenge = false, ""
+	denied.Consent, denied.CodeChallenge = false, ""
 	target, err := s.Decide(t.Context(), denied)
 	require.NoError(t, err)
 	u, err := url.Parse(target)
@@ -174,10 +174,10 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 	s := newModule(env, env.DB)
 	approval := oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true,
 	}
 	denial := approval
-	denial.Approve = false
+	denial.Consent = false
 	denial.Admission.WorkspaceID = fixtures.UmbrellaID
 	unnamed := approval
 	unnamed.Admission.WorkspaceID = 0
@@ -201,7 +201,7 @@ func TestClaimCodeChecksTheRequestBeforeItSpendsTheCode(t *testing.T) {
 	clients := newModule(env, env.DB)
 	target, err := clients.Decide(t.Context(), oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true,
 	})
 	require.NoError(t, err)
 	u, err := url.Parse(target)

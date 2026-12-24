@@ -4475,8 +4475,8 @@ func (s *Server) decodeSiteMembershipsUpdateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteOAuthApproveRequest(r *http.Request) (
-	req *SiteOAuthApprovalInput,
+func (s *Server) decodeSiteOAuthConsentRequest(r *http.Request) (
+	req *SiteOAuthConsentInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -4523,7 +4523,7 @@ func (s *Server) decodeSiteOAuthApproveRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request SiteOAuthApprovalInput
+		var request SiteOAuthConsentInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

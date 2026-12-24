@@ -1146,6 +1146,18 @@ On-site form, a Broadcast series) its live version and makes it active; with no 
 live version active again. The only way the definition of a live one changes.
 _Avoid_: Activate, launch, go live, deploy
 
+**Approval**:
+A person's yes to one act that sends or changes what is sent: a Schedule, a Publish, a message to one
+address, or an edit of a Template that a Transactional send uses. A Member gives it by doing the act in
+the console, or by answering the question an agent's client shows them when the agent asks to do it. It
+holds for that act as it was shown, and for no later one.
+_Avoid_: Confirmation (a Contact's consent), consent (what a User gives an **Agent connection**), authorization
+
+**Persistent approval**:
+An Approval given in advance to an **Agent connection** or an API token, for messages to one address
+only. It never covers a Schedule or a Publish, and ends with what it was given to.
+_Avoid_: Always allow, pre-approval, auto-approval
+
 **Revert**:
 Dropping the draft of a Versioned definition, so that its live version is again the latest. It changes nothing that sends or shows.
 _Avoid_: Discard (that is a delete that keeps the row), reset, undo

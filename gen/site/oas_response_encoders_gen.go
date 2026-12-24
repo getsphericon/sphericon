@@ -4001,7 +4001,7 @@ func encodeSiteMembershipsUpdateResponse(response *SiteMembershipResource, w htt
 	return nil
 }
 
-func encodeSiteOAuthApproveResponse(response *SiteOAuthDecisionResult, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteOAuthConsentResponse(response *SiteOAuthDecisionResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

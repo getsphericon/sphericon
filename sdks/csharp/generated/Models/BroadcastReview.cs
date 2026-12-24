@@ -98,6 +98,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("segmentAuthor", value); }
         }
 #endif
+        /// <summary>The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen</summary>
+        public int? SegmentVersion
+        {
+            get { return BackingStore?.Get<int?>("segmentVersion"); }
+            set { BackingStore?.Set("segmentVersion", value); }
+        }
         /// <summary>Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain&apos;s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -146,6 +152,7 @@ namespace Sphericon.Generated.Models
                 { "refusals", n => { Refusals = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewRefusal>(global::Sphericon.Generated.Models.ReviewRefusal.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "segmentAuthor", n => { SegmentAuthor = n.GetObjectValue<global::Sphericon.Generated.Models.Author>(global::Sphericon.Generated.Models.Author.CreateFromDiscriminatorValue); } },
+                { "segmentVersion", n => { SegmentVersion = n.GetIntValue(); } },
                 { "warnings", n => { Warnings = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewWarning>(global::Sphericon.Generated.Models.ReviewWarning.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -162,6 +169,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewRefusal>("refusals", Refusals);
             writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Author>("segmentAuthor", SegmentAuthor);
+            writer.WriteIntValue("segmentVersion", SegmentVersion);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewWarning>("warnings", Warnings);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -1609,6 +1609,8 @@ func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.Persona
 		tokenscopePersonalScope = tokenscope.PersonalScopeIntegrationsRead
 	case site.PersonalScopeIntegrationsWrite:
 		tokenscopePersonalScope = tokenscope.PersonalScopeIntegrationsWrite
+	case site.PersonalScopeMcpPersistentApproval:
+		tokenscopePersonalScope = tokenscope.PersonalScopeMcpPersistentApproval
 	case site.PersonalScopeMcpSend:
 		tokenscopePersonalScope = tokenscope.PersonalScopeMcpSend
 	case site.PersonalScopeMessagesRead:

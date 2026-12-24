@@ -574,6 +574,7 @@ var (
 	ErrorsTelegramStartNoIntegration                      = ID{key: "errors.telegram_start_no_integration"}
 	ErrorsTelegramStartNotTelegram                        = ID{key: "errors.telegram_start_not_telegram"}
 	ErrorsTelemetryLocked                                 = ID{key: "errors.telemetry_locked"}
+	ErrorsTemplateNeedsApproval                           = ID{key: "errors.template_needs_approval"}
 	ErrorsTemplateNotFound                                = ID{key: "errors.template_not_found"}
 	ErrorsTemplatePurposeUnknown                          = ID{key: "errors.template_purpose_unknown"}
 	ErrorsTemplateRevisionChanged                         = ID{key: "errors.template_revision_changed"}

@@ -72,13 +72,14 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
         deserializerMap.put("authors", (n) -> { this.setAuthors(n.getCollectionOfObjectValues(Author::createFromDiscriminatorValue)); });
         deserializerMap.put("hosts", (n) -> { this.setHosts(n.getCollectionOfObjectValues(ReviewHost::createFromDiscriminatorValue)); });
         deserializerMap.put("recipients", (n) -> { this.setRecipients(n.getIntegerValue()); });
         deserializerMap.put("refusals", (n) -> { this.setRefusals(n.getCollectionOfObjectValues(ReviewRefusal::createFromDiscriminatorValue)); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("segmentAuthor", (n) -> { this.setSegmentAuthor(n.getObjectValue(Author::createFromDiscriminatorValue)); });
+        deserializerMap.put("segmentVersion", (n) -> { this.setSegmentVersion(n.getIntegerValue()); });
         deserializerMap.put("warnings", (n) -> { this.setWarnings(n.getCollectionOfObjectValues(ReviewWarning::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -123,6 +124,14 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("segmentAuthor");
     }
     /**
+     * Gets the segmentVersion property value. The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getSegmentVersion() {
+        return this.backingStore.get("segmentVersion");
+    }
+    /**
      * Gets the warnings property value. Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain&apos;s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
      * @return a {@link java.util.List<ReviewWarning>}
      */
@@ -142,6 +151,7 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeCollectionOfObjectValues("refusals", this.getRefusals());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("segmentAuthor", this.getSegmentAuthor());
+        writer.writeIntegerValue("segmentVersion", this.getSegmentVersion());
         writer.writeCollectionOfObjectValues("warnings", this.getWarnings());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -201,6 +211,13 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setSegmentAuthor(@jakarta.annotation.Nullable final Author value) {
         this.backingStore.set("segmentAuthor", value);
+    }
+    /**
+     * Sets the segmentVersion property value. The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen
+     * @param value Value to set for the segmentVersion property.
+     */
+    public void setSegmentVersion(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("segmentVersion", value);
     }
     /**
      * Sets the warnings property value. Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain&apos;s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap

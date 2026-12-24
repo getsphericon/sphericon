@@ -15,12 +15,12 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
-import { SiteOAuthApproveBody as zSiteOAuthApproveBody } from '../../generated/site-orval/forms.ts'
+import { SiteOAuthConsentBody as zSiteOAuthConsentBody } from '../../generated/site-orval/forms.ts'
 import { GrantableScope } from '../../generated/site-orval/models.ts'
-import type { SiteOAuthApprovalInput } from '../../generated/site-orval/models.ts'
+import type { SiteOAuthConsentInput } from '../../generated/site-orval/models.ts'
 import {
   getSiteOAuthDescribeSuspenseQueryOptions,
-  useSiteOAuthApprove,
+  useSiteOAuthConsent,
   useSiteOAuthDenialsCreate,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
 import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
@@ -32,7 +32,7 @@ import { can } from '../../utils/permissions.ts'
 // The authorization request exactly as the OAuth client sent it (the backend's
 // /oauth/authorize hands the browser here with the same query string).
 export type ConsentRequest = Required<
-  Pick<SiteOAuthApprovalInput, 'clientId' | 'redirectUri' | 'codeChallenge' | 'state' | 'scope'>
+  Pick<SiteOAuthConsentInput, 'clientId' | 'redirectUri' | 'codeChallenge' | 'state' | 'scope'>
 >
 
 export function OAuthConsentPage() {
@@ -52,9 +52,9 @@ export function OAuthConsentPage() {
 }
 
 // OAuthConsent asks the signed-in user whether an MCP client (claude.ai
-// connector, ...) may act on one of their workspaces. Approving makes the backend
+// connector, ...) may act on one of their workspaces. Consenting makes the backend
 // mint a one-time code; the browser is then sent back to the client. Any member may
-// approve, but only the scopes their Role may grant in the chosen workspace (ADR 0061):
+// consent, but only the scopes their Role may grant in the chosen workspace (ADR 0061):
 // the screen offers no other and sends only those, and the server refuses the rest.
 export function OAuthConsent({ request }: { request: ConsentRequest }) {
   const { t } = useTranslation()
@@ -80,12 +80,12 @@ export function OAuthConsent({ request }: { request: ConsentRequest }) {
   )
 }
 
-// What the person decides (ADR 0203): the workspace, none while they have none, and the two
+// What the person decides (ADR 0203): the workspace, none while they have none, and the
 // opt-ins. The rest of the decision is the request as the client sent it, the scopes the chosen
 // workspace lets them grant, and the action, Allow or Deny.
-const decisionSchema = zSiteOAuthApproveBody
-  .pick({ workspaceId: true, allowSend: true, allowSetup: true })
-  .extend({ workspaceId: chosen(zSiteOAuthApproveBody.shape.workspaceId) })
+const decisionSchema = zSiteOAuthConsentBody
+  .pick({ workspaceId: true, allowSend: true, allowPersistentApproval: true, allowSetup: true })
+  .extend({ workspaceId: chosen(zSiteOAuthConsentBody.shape.workspaceId) })
 type DecisionValues = z.input<typeof decisionSchema>
 
 // The second write of the form: Deny. Allow is its plain submit.
@@ -115,6 +115,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const start: DecisionValues = {
     workspaceId: workspaces[0]?.id ?? null,
     allowSend: false,
+    allowPersistentApproval: false,
     allowSetup: false,
   }
   const submits = useSubmitActions<DecisionAction>()
@@ -125,7 +126,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(
           formApi,
-          submits.run(async () => approveWith(value)),
+          submits.run(async () => consentWith(value)),
         ),
     },
   })
@@ -143,13 +144,14 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
       }
     },
   }
-  const approve = useSiteOAuthApprove({ mutation })
+  const consent = useSiteOAuthConsent({ mutation })
   const deny = useSiteOAuthDenialsCreate({ mutation })
-  const pending = approve.isPending || deny.isPending
-  const forbidden = isForbiddenError(approve.error) || isForbiddenError(deny.error)
+  const pending = consent.isPending || deny.isPending
+  const forbidden = isForbiddenError(consent.error) || isForbiddenError(deny.error)
 
   const options = workspaces.map((w) => ({ value: w.id, label: w.name }))
   const selected = useSelector(form.store, (state) => state.values.workspaceId)
+  const sending = useSelector(form.store, (state) => state.values.allowSend === true)
   const workspace = workspaces.find((w) => w.id === selected)
   // A scope whose Permission the User's Role lacks in the chosen workspace is not offered.
   const grantable = <S extends string>(scopes: S[]) =>
@@ -162,16 +164,17 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const setupScopes = grantable(info.setupScopes)
   const offered = [...scopes, ...sendScopes, ...setupScopes]
 
-  async function approveWith(value: DecisionValues) {
+  async function consentWith(value: DecisionValues) {
     if (value.workspaceId === null) {
       return
     }
-    await approve.mutateAsync({
+    await consent.mutateAsync({
       data: {
         ...request,
         scope: offered.join(' '),
         workspaceId: value.workspaceId,
         allowSend: value.allowSend === true,
+        allowPersistentApproval: value.allowPersistentApproval === true,
         allowSetup: value.allowSetup === true,
       },
     })
@@ -248,13 +251,33 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
           {sendScopes.length > 0 ? (
             <Alert color="yellow" title={t(($) => $.oauthConsent.sendTitle)}>
               <Stack gap="xs">
-                <Text size="sm">{t(($) => $.oauthConsent.sendDescription)}</Text>
-                <form.AppField name="allowSend">
+                <form.AppField
+                  name="allowSend"
+                  listeners={{
+                    onChange: ({ value }) => {
+                      if (value !== true) {
+                        form.setFieldValue('allowPersistentApproval', false)
+                      }
+                    },
+                  }}
+                >
                   {(f) => (
                     <f.CheckboxField
                       label={t(($) => $.oauthConsent.sendCheckbox, {
                         scopes: sendScopes,
                       })}
+                      description={t(($) => $.oauthConsent.sendDescription)}
+                    />
+                  )}
+                </form.AppField>
+                {/* A Persistent approval (ADR 0365), which means nothing without sending. */}
+                <form.AppField name="allowPersistentApproval">
+                  {(f) => (
+                    <f.CheckboxField
+                      pl="xl"
+                      disabled={!sending}
+                      label={t(($) => $.oauthConsent.persistentApprovalCheckbox)}
+                      description={t(($) => $.oauthConsent.persistentApprovalDescription)}
                     />
                   )}
                 </form.AppField>

@@ -135,6 +135,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         McpSend,
         #pragma warning restore CS1591
+        [EnumMember(Value = "mcp:persistent_approval")]
+        #pragma warning disable CS1591
+        McpPersistent_approval,
+        #pragma warning restore CS1591
         [EnumMember(Value = "contacts:import")]
         #pragma warning disable CS1591
         ContactsImport,

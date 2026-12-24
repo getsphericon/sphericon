@@ -131,6 +131,7 @@ export const ApiTokenScope = {
   'automations:publish': 'automations:publish',
   'confirmations:send': 'confirmations:send',
   'mcp:send': 'mcp:send',
+  'mcp:persistent_approval': 'mcp:persistent_approval',
   'contacts:import': 'contacts:import',
   'sending_domains:write': 'sending_domains:write',
   'tracking_domains:write': 'tracking_domains:write',
@@ -7046,6 +7047,8 @@ export interface BroadcastReview {
   authors: Author[];
   /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment */
   segmentAuthor?: Author;
+  /** The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen */
+  segmentVersion?: VersionNumber;
   /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
   hosts: ReviewHost[];
   /** The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted */
@@ -14231,6 +14234,9 @@ export interface SendCap {
  * Send-class scopes (ADR 0016, "Send is a second lock"). An OAuth client gets them
  * only when the user explicitly opts in. mcp:send is the MCP-specific key: send-class
  * tools are not listed over /mcp without it, so any send-class grant brings it along.
+ * mcp:persistent_approval is the Persistent approval (ADR 0365): over /mcp, a message to one address
+ * goes without asking a person each time. A client cannot ask for it: the user gives it on a box of
+ * its own, or puts it on an API token.
  */
 export type SendScope = typeof SendScope[keyof typeof SendScope];
 
@@ -14241,6 +14247,7 @@ export const SendScope = {
   'automations:publish': 'automations:publish',
   'confirmations:send': 'confirmations:send',
   'mcp:send': 'mcp:send',
+  'mcp:persistent_approval': 'mcp:persistent_approval',
 } as const;
 
 /**

@@ -1,6 +1,6 @@
 // Package templateediting is the use case that edits an Email template (ADR 0132): the edit of the
-// Templates module, refused first when it is made through an Agent connection without mcp:send to a
-// Template a Transactional send has referenced. The Templates module is content and knows no
+// Templates module, refused first when it is made to a Template a Transactional send has referenced
+// through an Agent connection without mcp:send, or over MCP without a person's Approval (ADR 0365). The Templates module is content and knows no
 // Outbound send, so the refusal, which sending owns (templateuse), is made here.
 package templateediting
 
@@ -24,11 +24,9 @@ func New(templates *emailtemplates.Module, uses *templateuse.Module) *UseCase {
 	return &UseCase{templates: templates, uses: uses}
 }
 
-// Update is emailtemplates.Module.Update, refused with templateuse.ErrSendLocked first when the
-// context is that of an Agent connection without mcp:send and a Transactional send has referenced
-// the Template id.
+// Update is emailtemplates.Module.Update, refused first as templateuse.Module.RefuseEdit says.
 func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in emailtemplates.UpdateInput) (*ent.EmailTemplate, error) {
-	if err := u.uses.RefuseSendLocked(ctx, s, id); err != nil {
+	if err := u.uses.RefuseEdit(ctx, s, id); err != nil {
 		return nil, err
 	}
 	return u.templates.Update(ctx, s, id, in)

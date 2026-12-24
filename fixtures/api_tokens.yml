@@ -242,11 +242,11 @@
   api_version: "RAW='2026-12-10'"
 # Scoped tokens (ids from 905000, "scoped" in the name) that testhelper's ScopedBearerFor hands out,
 # one per Workspace and scope set.
-- id: 905000 # key: [1, "", 0, "", ["attention:read", "audit:read", "automations:publish", "automations:read", "automations:write", "broadcasts:read", "broadcasts:send", "broadcasts:write", "captured_messages:read", "captured_messages:write", "confirmations:send", "contacts:erase", "contacts:export", "contacts:import", "contacts:read", "contacts:write", "custom_fields:read", "custom_fields:write", "emails:send", "enrollments:read", "events:read", "events:write", "integrations:read", "integrations:write", "mcp:send", "messages:read", "segments:read", "segments:write", "sending_domains:read", "sending_domains:write", "suppressions:write", "templates:read", "templates:write", "tokens:read", "tokens:write", "topics:read", "topics:write", "tracking_domains:read", "tracking_domains:write", "webhooks:read", "webhooks:rotate", "webhooks:test", "webhooks:write"]]
-  name: 'scoped attention:read,audit:read,automations:publish,automations:read,automations:write,broadcasts:read,broadcasts:send,broadcasts:write,captured_messages:read,captured_messages:write,confirmations:send,contacts:erase,contacts:export,contacts:import,contacts:read,contacts:write,custom_fields:read,custom_fields:write,emails:send,enrollments:read,events:read,events:write,integrations:read,integrations:write,mcp:send,messages:read,segments:read,segments:write,sending_domains:read,sending_domains:write,suppressions:write,templates:read,templates:write,tokens:read,tokens:write,topics:read,topics:write,tracking_domains:read,tracking_domains:write,webhooks:read,webhooks:rotate,webhooks:test,webhooks:write'
+- id: 905000 # key: [1, "", 0, "", ["attention:read", "audit:read", "automations:publish", "automations:read", "automations:write", "broadcasts:read", "broadcasts:send", "broadcasts:write", "captured_messages:read", "captured_messages:write", "confirmations:send", "contacts:erase", "contacts:export", "contacts:import", "contacts:read", "contacts:write", "custom_fields:read", "custom_fields:write", "emails:send", "enrollments:read", "events:read", "events:write", "integrations:read", "integrations:write", "mcp:persistent_approval", "mcp:send", "messages:read", "segments:read", "segments:write", "sending_domains:read", "sending_domains:write", "suppressions:write", "templates:read", "templates:write", "tokens:read", "tokens:write", "topics:read", "topics:write", "tracking_domains:read", "tracking_domains:write", "webhooks:read", "webhooks:rotate", "webhooks:test", "webhooks:write"]]
+  name: 'scoped attention:read,audit:read,automations:publish,automations:read,automations:write,broadcasts:read,broadcasts:send,broadcasts:write,captured_messages:read,captured_messages:write,confirmations:send,contacts:erase,contacts:export,contacts:import,contacts:read,contacts:write,custom_fields:read,custom_fields:write,emails:send,enrollments:read,events:read,events:write,integrations:read,integrations:write,mcp:persistent_approval,mcp:send,messages:read,segments:read,segments:write,sending_domains:read,sending_domains:write,suppressions:write,templates:read,templates:write,tokens:read,tokens:write,topics:read,topics:write,tracking_domains:read,tracking_domains:write,webhooks:read,webhooks:rotate,webhooks:test,webhooks:write'
   prefix: sc0000905000
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905000"}}'
-  scopes: '["attention:read","audit:read","automations:publish","automations:read","automations:write","broadcasts:read","broadcasts:send","broadcasts:write","captured_messages:read","captured_messages:write","confirmations:send","contacts:erase","contacts:export","contacts:import","contacts:read","contacts:write","custom_fields:read","custom_fields:write","emails:send","enrollments:read","events:read","events:write","integrations:read","integrations:write","mcp:send","messages:read","segments:read","segments:write","sending_domains:read","sending_domains:write","suppressions:write","templates:read","templates:write","tokens:read","tokens:write","topics:read","topics:write","tracking_domains:read","tracking_domains:write","webhooks:read","webhooks:rotate","webhooks:test","webhooks:write"]'
+  scopes: '["attention:read","audit:read","automations:publish","automations:read","automations:write","broadcasts:read","broadcasts:send","broadcasts:write","captured_messages:read","captured_messages:write","confirmations:send","contacts:erase","contacts:export","contacts:import","contacts:read","contacts:write","custom_fields:read","custom_fields:write","emails:send","enrollments:read","events:read","events:write","integrations:read","integrations:write","mcp:persistent_approval","mcp:send","messages:read","segments:read","segments:write","sending_domains:read","sending_domains:write","suppressions:write","templates:read","templates:write","tokens:read","tokens:write","topics:read","topics:write","tracking_domains:read","tracking_domains:write","webhooks:read","webhooks:rotate","webhooks:test","webhooks:write"]'
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3112,6 +3112,113 @@
   prefix: 'sc0000949925'
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000949925"}}'
   scopes: '["attention:read","automations:read","automations:write","broadcasts:read","broadcasts:write","contacts:export","contacts:read","contacts:write","custom_fields:read","custom_fields:write","enrollments:read","events:read","events:write","integrations:read","messages:read","segments:read","segments:write","sending_domains:read","suppressions:write","templates:read","templates:write","topics:read","topics:write","tracking_domains:read","webhooks:read","webhooks:rotate","webhooks:test"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949926 # key: [1, "", 0, "", ["broadcasts:read", "broadcasts:send", "mcp:send"]]
+  name: 'scoped broadcasts:read,broadcasts:send,mcp:send'
+  prefix: 'sc0000949926'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949926"}}'
+  scopes: '["broadcasts:read","broadcasts:send","mcp:send"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949927 # key: [1, "", 0, "", ["automations:publish", "automations:read", "mcp:send"]]
+  name: 'scoped automations:publish,automations:read,mcp:send'
+  prefix: 'sc0000949927'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949927"}}'
+  scopes: '["automations:publish","automations:read","mcp:send"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949928 # key: [1, "", 0, "", ["emails:send", "mcp:send", "templates:read"]]
+  name: 'scoped emails:send,mcp:send,templates:read'
+  prefix: 'sc0000949928'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949928"}}'
+  scopes: '["emails:send","mcp:send","templates:read"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949929 # key: [1, "", 0, "", ["emails:send", "mcp:send", "templates:read", "templates:write"]]
+  name: 'scoped emails:send,mcp:send,templates:read,templates:write'
+  prefix: 'sc0000949929'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949929"}}'
+  scopes: '["emails:send","mcp:send","templates:read","templates:write"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949930 # key: [1, "", 0, "", ["emails:send", "mcp:persistent_approval", "mcp:send", "templates:read", "templates:write"]]
+  name: 'scoped emails:send,mcp:persistent_approval,mcp:send,templates:read,templates:write'
+  prefix: 'sc0000949930'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949930"}}'
+  scopes: '["emails:send","mcp:persistent_approval","mcp:send","templates:read","templates:write"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949931 # key: [900100, "", 0, "", ["broadcasts:read", "broadcasts:send", "mcp:send"]]
+  name: 'scoped broadcasts:read,broadcasts:send,mcp:send'
+  prefix: 'sc0000949931'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949931"}}'
+  scopes: '["broadcasts:read","broadcasts:send","mcp:send"]'
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949932 # key: [1, "info@getsphericon.com", 1, "", ["broadcasts:read", "broadcasts:send", "broadcasts:write", "mcp:send"]]
+  name: 'scoped agent connection broadcasts:read,broadcasts:send,broadcasts:write,mcp:send'
+  prefix: 'sc0000949932'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949932"}}'
+  scopes: '["broadcasts:read","broadcasts:send","broadcasts:write","mcp:send"]'
+  workspace_id: 1
+  membership_id: 1
+  oauth_client_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949933 # key: [1, "info@getsphericon.com", 1, "", ["broadcasts:read", "broadcasts:send", "broadcasts:write", "mcp:persistent_approval", "mcp:send"]]
+  name: 'scoped agent connection broadcasts:read,broadcasts:send,broadcasts:write,mcp:persistent_approval,mcp:send'
+  prefix: 'sc0000949933'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949933"}}'
+  scopes: '["broadcasts:read","broadcasts:send","broadcasts:write","mcp:persistent_approval","mcp:send"]'
+  workspace_id: 1
+  membership_id: 1
+  oauth_client_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949934 # key: [1, "info@getsphericon.com", 1, "", ["emails:send", "mcp:send", "templates:read", "templates:write"]]
+  name: 'scoped agent connection emails:send,mcp:send,templates:read,templates:write'
+  prefix: 'sc0000949934'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949934"}}'
+  scopes: '["emails:send","mcp:send","templates:read","templates:write"]'
+  workspace_id: 1
+  membership_id: 1
+  oauth_client_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949935 # key: [1, "info@getsphericon.com", 1, "", ["emails:send", "mcp:persistent_approval", "mcp:send", "templates:read", "templates:write"]]
+  name: 'scoped agent connection emails:send,mcp:persistent_approval,mcp:send,templates:read,templates:write'
+  prefix: 'sc0000949935'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949935"}}'
+  scopes: '["emails:send","mcp:persistent_approval","mcp:send","templates:read","templates:write"]'
+  workspace_id: 1
+  membership_id: 1
+  oauth_client_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949936 # key: [1, "", 0, "", ["confirmations:send", "contacts:read", "mcp:send"]]
+  name: 'scoped confirmations:send,contacts:read,mcp:send'
+  prefix: 'sc0000949936'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949936"}}'
+  scopes: '["confirmations:send","contacts:read","mcp:send"]'
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

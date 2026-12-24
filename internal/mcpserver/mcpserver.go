@@ -17,7 +17,6 @@ import (
 	"io"
 	"maps"
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"slices"
 	"strconv"
@@ -36,7 +35,9 @@ import (
 )
 
 const instructions = "Sphericon marketing automation. Tools mirror the Sphericon external API and act on " +
-	"the workspace of the Bearer API token used to connect; results and errors are the API's." + untrustedInstructions
+	"the workspace of the Bearer API token used to connect; results and errors are the API's. " +
+	"A tool that sends asks the person at the client to approve it before it runs; when they do not, call it again only if they ask you to." +
+	untrustedInstructions
 
 // listTTL is how long a client may keep the lists of tools and prompts. They change with a release, and
 // the tools also with the token's scopes and its User's Role.
@@ -56,8 +57,8 @@ var _ Authenticator = (*apiauth.ExternalSecurityHandler)(nil)
 //
 // A non-empty resourceMetadataURL is the RFC 9728 protected resource metadata URL that the
 // WWW-Authenticate header of 401 responses advertises to OAuth clients (claude.ai connectors, MCP
-// authorization spec).
-func New(tools *Projection, api http.Handler, auth Authenticator, resourceMetadataURL string) (http.Handler, error) {
+// authorization spec). approvals asks a person before a call that sends (ADR 0365).
+func New(tools *Projection, api http.Handler, auth Authenticator, resourceMetadataURL string, approvals Approvals) (http.Handler, error) {
 	books, err := shippedPrompts()
 	if err != nil {
 		return nil, fmt.Errorf("load prompts: %w", err)
@@ -78,7 +79,7 @@ func New(tools *Projection, api http.Handler, auth Authenticator, resourceMetada
 			},
 		})
 		for _, op := range tools.ops {
-			srv.AddTool(op.tool, op.handler(api))
+			srv.AddTool(op.tool, op.handler(api, approvals))
 		}
 		srv.AddTool(schemaTool(), tools.readSchema)
 		for _, book := range books {
@@ -198,8 +199,9 @@ func boundToRequest(ctx context.Context) (context.Context, context.CancelFunc) {
 	}
 }
 
-// handler dispatches a tool call to the /api handler as the caller.
-func (op *operation) handler(api http.Handler) mcp.ToolHandler {
+// handler dispatches a tool call to the /api handler as the caller, once a person approved it when
+// the operation needs that (approvals.go).
+func (op *operation) handler(api http.Handler, approvals Approvals) mcp.ToolHandler {
 	return func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		ctx, cancel := boundToRequest(ctx)
 		defer cancel()
@@ -208,14 +210,13 @@ func (op *operation) handler(api http.Handler) mcp.ToolHandler {
 			if err := json.Unmarshal(req.Params.Arguments, &args); err != nil {
 				return toolError("arguments must be a JSON object: " + err.Error()), nil
 			}
+			// A JSON null leaves no map to write to.
+			if args == nil {
+				args = map[string]any{}
+			}
 		}
-		httpReq, err := op.request(ctx, args, req.Extra)
-		if err != nil {
-			return toolError(err.Error()), nil
-		}
-		rec := httptest.NewRecorder()
-		api.ServeHTTP(rec, httpReq)
-		return op.result(rec.Code, rec.Body.Bytes()), nil
+		c := &call{op: op, api: api, approvals: approvals, req: req, args: args}
+		return c.run(ctx), nil
 	}
 }
 
@@ -244,7 +245,8 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 		return nil, errors.New("missing required path argument for " + op.path)
 	}
 
-	var body io.Reader
+	// A request a server receives always has a body, if an empty one: the handlers read it unasked.
+	var body io.Reader = http.NoBody
 	switch {
 	case op.bodyWhole:
 		if v, ok := args[bodyArgument]; ok {
@@ -283,7 +285,7 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 		return nil, err
 	}
 	maps.Copy(httpReq.Header, headers)
-	if body != nil {
+	if body != http.NoBody {
 		httpReq.Header.Set("Content-Type", op.bodyType)
 	}
 	httpReq.Header.Set("Accept", "application/json")
