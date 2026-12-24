@@ -28,12 +28,12 @@ import type {
   DeferralCauseCount,
   OpenCount,
 } from '../../generated/site-orval/models.ts'
-import { SiteAnalyticsRange } from '../../generated/site-orval/models.ts'
 import { getSiteAutomationReportsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { daysBetween } from '../../utils/datetime.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
+import { DEFAULT_AUTOMATION_PERIOD } from '../../utils/reportPeriod.ts'
 import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 import { effectSteps, skippedReasons } from './effectFigures.ts'
 import { ResultsCards, ResultsTable } from './ResultsFigures.tsx'
@@ -432,11 +432,17 @@ export function AutomationReport({
   liveVersion: ReactNode
 }) {
   const { t } = useTranslation()
-  const [period, setPeriod] = useState<ReportPeriod>({ range: SiteAnalyticsRange['30d'] })
+  const [period, setPeriod] = useState(DEFAULT_AUTOMATION_PERIOD)
+  // A transition, so the report of the period on screen stays while the next one loads.
+  const pick = (next: ReportPeriod) => startTransition(() => setPeriod(next))
   return (
     <QueryBoundary
+      resetKeys={[period]}
       fallback={<BlockSkeleton />}
       errorTitle={t(($) => $.automations.results.loadError)}
+      errorControl={
+        <ReportPeriodInput workspaceId={workspaceId} size="sm" value={period} onChange={pick} />
+      }
     >
       <ReportView
         workspaceId={workspaceId}
@@ -445,8 +451,7 @@ export function AutomationReport({
         hasGoal={hasGoal}
         liveNumber={liveNumber}
         period={period}
-        // A transition, so the report of the period on screen stays while the next one loads.
-        onPick={(next) => startTransition(() => setPeriod(next))}
+        onPick={pick}
         enrollments={enrollments}
         liveVersion={liveVersion}
       />

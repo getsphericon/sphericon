@@ -41,7 +41,7 @@ model SiteAnalyticsTelegramPoint {
 
 /** The Telegram report: the period asked for, the period just before it, and the range by step */
 model SiteAnalyticsTelegramReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsTelegramPeriod;
 
   /** As many Report days just before it */

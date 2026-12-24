@@ -65,7 +65,7 @@ model SiteAnalyticsSmsPoint {
 
 /** The SMS report: the period asked for, the period just before it, and the range by step */
 model SiteAnalyticsSmsReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsSmsPeriod;
 
   /** As many Report days just before it */

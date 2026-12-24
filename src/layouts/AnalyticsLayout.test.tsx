@@ -67,3 +67,22 @@ test('dates picked by hand are the period, and one date alone changes nothing', 
     .poll(() => router.state.location.search)
     .toEqual({ from: '2026-03-10', to: '2026-03-20' })
 })
+
+test('a narrow screen, whose picker is a drawer, offers no dates further than a year from the first', async () => {
+  const { screen, router } = await renderReport({ from: '2026-03-02', to: '2026-03-04' })
+
+  await screen.getByRole('button', { name: 'Period' }).click()
+  await screen.getByRole('button', { name: '10 March 2026' }).click()
+  await screen.getByRole('button', { name: 'March 2026', exact: true }).click()
+  await screen.getByRole('button', { name: '2026', exact: true }).click()
+  await screen.getByRole('button', { name: '2025', exact: true }).click()
+
+  await expect.element(screen.getByRole('button', { name: 'Feb', exact: true })).toBeDisabled()
+  await screen.getByRole('button', { name: 'Mar', exact: true }).click()
+  await expect.element(screen.getByRole('button', { name: '9 March 2025' })).toBeDisabled()
+  await screen.getByRole('button', { name: '10 March 2025' }).click()
+
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ from: '2025-03-10', to: '2026-03-10' })
+})

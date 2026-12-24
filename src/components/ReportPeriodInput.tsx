@@ -2,7 +2,7 @@ import { VisuallyHidden } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SiteAnalyticsRange as zSiteAnalyticsRange } from '../generated/site-orval/forms.ts'
@@ -34,16 +34,11 @@ export function ReportPeriodInput({
   // The first date, while the last is not picked yet.
   const [first, setFirst] = useState<string | null>(null)
   const today = dayOf(now, zone ?? 'UTC')
-  // The same arrays from one render to the next: a drawer hands a preset's value over only on Save.
-  const presets = useMemo(
-    () =>
-      zSiteAnalyticsRange.options.map((range) => ({
-        range,
-        label: t(($) => $.analytics.range[range]),
-        value: [daysBefore(today, RANGE_DAYS[range] - 1), today] satisfies DatesRangeValue<string>,
-      })),
-    [t, today],
-  )
+  const presets = zSiteAnalyticsRange.options.map((range) => ({
+    range,
+    label: t(($) => $.analytics.range[range]),
+    value: [daysBefore(today, RANGE_DAYS[range] - 1), today] satisfies DatesRangeValue<string>,
+  }))
   const shown = 'range' in value ? presets.find(({ range }) => range === value.range) : undefined
   const dates: DatesRangeValue<string> =
     'range' in value ? (shown?.value ?? [null, null]) : [value.from, value.to]
@@ -68,6 +63,9 @@ export function ReportPeriodInput({
       w={220}
       miw={0}
       allowSingleDateInRange
+      // The drawer of a narrow screen would keep the first date to itself until its Save, and the
+      // dates too far from it could then be picked.
+      applyOnSubmit={false}
       valueFormat="L"
       {...(shown && first === null ? { valueFormatter: () => shown.label } : {})}
       // A label, not an aria-label, as the Audit log's period has: the button shows the period.

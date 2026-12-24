@@ -10,6 +10,7 @@ import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../../sear
 import { enrollmentsListParams } from '../../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
+import { DEFAULT_AUTOMATION_PERIOD } from '../../../../../utils/reportPeriod.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/automations_/$automationId/report')({
   validateSearch: pagedSearch.extend(listTextSearch.shape),
@@ -23,10 +24,14 @@ export const Route = createFileRoute('/workspaces/$workspaceId/automations_/$aut
         context.queryClient,
         getSiteAutomationsGetQueryOptions(params.workspaceId, params.automationId),
       ),
-      // The report's figures for its default period, which the page reads first.
+      // The report's figures for the period the page opens with.
       preload(
         context.queryClient,
-        getSiteAutomationReportsGetQueryOptions(params.workspaceId, params.automationId),
+        getSiteAutomationReportsGetQueryOptions(
+          params.workspaceId,
+          params.automationId,
+          DEFAULT_AUTOMATION_PERIOD,
+        ),
       ),
       preload(
         context.queryClient,

@@ -57,7 +57,7 @@ model SiteAnalyticsEmailPoint {
 
 /** The email report: the period asked for, the period just before it, and the range by step */
 model SiteAnalyticsEmailReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsEmailPeriod;
 
   /** As many Report days just before it */

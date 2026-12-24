@@ -10,7 +10,7 @@ import (
 )
 
 // TelegramReport is the Telegram report (ADR 0211): what Telegram can tell of the range and of the
-// period just before it, and the range by Report day. Telegram reports no delivery and no open, so
+// period just before it, and the range by step. Telegram reports no delivery and no open, so
 // the report has no delivered, failed or opened figure.
 type TelegramReport struct {
 	Current, Previous TelegramPeriod

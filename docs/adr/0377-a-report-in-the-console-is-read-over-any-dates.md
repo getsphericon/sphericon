@@ -5,7 +5,8 @@ build: done
 
 # A report in the console is read over any dates
 
-Amends [[0370-an-agent-reads-the-workspaces-results-in-one-overview-over-dates-it-names]] (the console kept its windows).
+Amends [[0370-an-agent-reads-the-workspaces-results-in-one-overview-over-dates-it-names]] (the console kept its windows)
+and [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] (the overview showed revenue for 7, 30 or 90 days).
 
 ## Context
 

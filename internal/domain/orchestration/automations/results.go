@@ -25,7 +25,8 @@ import (
 // yet, and two periods compare like for like.
 type Results struct {
 	Current, Previous PeriodResults
-	// Series is the current period by Report day, oldest first, a day with nothing at zero.
+	// Series is the current period by step (reportday.Window.Steps), oldest first, a step with
+	// nothing at zero.
 	Series []ResultsPoint
 }
 

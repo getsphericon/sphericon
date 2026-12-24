@@ -211,7 +211,8 @@ func (p RevenuePoint) plus(o RevenuePoint) RevenuePoint {
 }
 
 // WorkspaceRevenueOver reads the revenue of the Workspace behind s over the window w and the period
-// just before it, with a point of its series per step. Until the Reporting currency is set it answers with the currency unset and zeros.
+// just before it, with a point of its series per step. Until the Reporting currency is set it
+// answers with the currency unset and zeros.
 // Its figures are read from one snapshot, so an Order that commits during the read is in all of
 // them or in none: the credited part never exceeds the total it is part of. s already in a
 // transaction is read in it.

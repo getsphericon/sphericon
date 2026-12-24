@@ -177,7 +177,11 @@ export function SendsBlock({ workspaceId, period }: { workspaceId: string; perio
           </Menu.Dropdown>
         </Menu>
       </PageHeader>
-      <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.overview.sends.loadError)}>
+      <QueryBoundary
+        resetKeys={[period]}
+        fallback={<BlockSkeleton />}
+        errorTitle={t(($) => $.overview.sends.loadError)}
+      >
         <SendsTable workspaceId={workspaceId} period={period} />
       </QueryBoundary>
     </Stack>

@@ -7636,7 +7636,7 @@ export type SiteAnalyticsEmailPoint = zod.input<typeof SiteAnalyticsEmailPoint>;
 export type SiteAnalyticsEmailPointOutput = zod.output<typeof SiteAnalyticsEmailPoint>;
 
 export const SiteAnalyticsEmailReport = zod.object({
-  "current": SiteAnalyticsEmailPeriod.describe('The range ending today'),
+  "current": SiteAnalyticsEmailPeriod.describe('The period asked for'),
   "previous": SiteAnalyticsEmailPeriod.describe('As many Report days just before it'),
   "timeseries": zod.array(SiteAnalyticsEmailPoint).describe('One point per step of the range, oldest first')
 }).describe('The email report: the period asked for, the period just before it, and the range by step');
@@ -7689,7 +7689,7 @@ export type SiteAnalyticsPeriodOutput = zod.output<typeof SiteAnalyticsPeriod>;
 
 export const SiteAnalyticsOverviewChannel = zod.object({
   "channel": SiteAnalyticsChannel.describe('The Channel'),
-  "current": SiteAnalyticsChannelFigures.describe('The range ending today'),
+  "current": SiteAnalyticsChannelFigures.describe('The period asked for'),
   "previous": SiteAnalyticsChannelFigures.describe('As many Report days just before it'),
   "timeseries": zod.array(SiteAnalyticsChannelPoint).describe('One point per step of the range, oldest first')
 }).describe('One Channel\'s row of the overview: its figures of the range and of the period just before it, and the range by step');
@@ -7708,7 +7708,7 @@ export type SiteAnalyticsTotalFigures = zod.input<typeof SiteAnalyticsTotalFigur
 export type SiteAnalyticsTotalFiguresOutput = zod.output<typeof SiteAnalyticsTotalFigures>;
 
 export const SiteAnalyticsOverviewTotals = zod.object({
-  "current": SiteAnalyticsTotalFigures.describe('The range ending today'),
+  "current": SiteAnalyticsTotalFigures.describe('The period asked for'),
   "previous": SiteAnalyticsTotalFigures.describe('As many Report days just before it')
 }).describe('The totals row of the overview: the rows\' counts summed');
 
@@ -7718,7 +7718,7 @@ export type SiteAnalyticsOverviewTotalsOutput = zod.output<typeof SiteAnalyticsO
 export const SiteAnalyticsOverview = zod.object({
   "contacts": SiteAnalyticsContacts,
   "automations": SiteAnalyticsAutomations,
-  "current": SiteAnalyticsPeriod.describe('The range ending today'),
+  "current": SiteAnalyticsPeriod.describe('The period asked for'),
   "previous": SiteAnalyticsPeriod.describe('As many Report days just before it'),
   "channels": zod.array(SiteAnalyticsOverviewChannel).describe('A row per Channel the Workspace has a live Integration of or sent through in the range or in the period before it, in the order email, Telegram, SMS'),
   "totals": SiteAnalyticsOverviewTotals.describe('The rows\' counts summed')
@@ -7767,7 +7767,7 @@ export type SiteRevenuePointOutput = zod.output<typeof SiteRevenuePoint>;
 export const SiteAnalyticsRevenue = zod.object({
   "reportingCurrency": zod.union([CurrencyCode,zod.null()]).describe('The Reporting currency, null until the first Order or an Owner or Admin sets it'),
   "firstOrderAt": zod.union([Timestamp,zod.null()]).describe('When the Workspace\'s first Order was completed, in any currency and whatever the range; null\nwhile it has sent none. A Reporting currency chosen before any Order leaves it null.'),
-  "current": SiteAnalyticsRevenuePeriod.describe('The range ending today'),
+  "current": SiteAnalyticsRevenuePeriod.describe('The period asked for'),
   "previous": SiteAnalyticsRevenuePeriod.describe('As many Report days just before it'),
   "series": zod.array(SiteRevenuePoint).describe('One point per step of the current period, oldest first, zero-filled')
 }).describe('The revenue of the orders the Workspace sent to Sphericon (ADR 0064), not of its shop: the\nsum of Order Movements over the range and over the period just before it, both in the Reporting\ncurrency. Until the first Order sets that currency, or an Owner or Admin chooses it,\n`reportingCurrency` is null and every figure is zero.');
@@ -7813,7 +7813,7 @@ export type SiteAnalyticsSmsPoint = zod.input<typeof SiteAnalyticsSmsPoint>;
 export type SiteAnalyticsSmsPointOutput = zod.output<typeof SiteAnalyticsSmsPoint>;
 
 export const SiteAnalyticsSmsReport = zod.object({
-  "current": SiteAnalyticsSmsPeriod.describe('The range ending today'),
+  "current": SiteAnalyticsSmsPeriod.describe('The period asked for'),
   "previous": SiteAnalyticsSmsPeriod.describe('As many Report days just before it'),
   "timeseries": zod.array(SiteAnalyticsSmsPoint).describe('One point per step of the range, oldest first')
 }).describe('The SMS report: the period asked for, the period just before it, and the range by step');
@@ -7853,7 +7853,7 @@ export type SiteAnalyticsTelegramPoint = zod.input<typeof SiteAnalyticsTelegramP
 export type SiteAnalyticsTelegramPointOutput = zod.output<typeof SiteAnalyticsTelegramPoint>;
 
 export const SiteAnalyticsTelegramReport = zod.object({
-  "current": SiteAnalyticsTelegramPeriod.describe('The range ending today'),
+  "current": SiteAnalyticsTelegramPeriod.describe('The period asked for'),
   "previous": SiteAnalyticsTelegramPeriod.describe('As many Report days just before it'),
   "timeseries": zod.array(SiteAnalyticsTelegramPoint).describe('One point per step of the range, oldest first')
 }).describe('The Telegram report: the period asked for, the period just before it, and the range by step');

@@ -20,7 +20,7 @@ import (
 )
 
 // SubscribedPeople is the Subscribed people report, per Channel (ADR 0211): for each one the number
-// of subscribed people now and the flow of subscriptions per Report day. There is no reconstructed
+// of subscribed people now and the flow of subscriptions by step. There is no reconstructed
 // running total, so a series never disagrees with its Current after Contacts are deleted, and no
 // number of the people reachable on any Channel.
 type SubscribedPeople struct {
@@ -37,8 +37,8 @@ type ChannelSubscribers struct {
 	Series  []SubscribedPoint
 }
 
-// SubscribedPoint is one step of a Channel (reportday.Series), From its first Report day To its last: people who subscribed, people who unsubscribed
-// and their difference, each counted from the Channel's own Events (subscriptionActions).
+// SubscribedPoint is one step of a Channel (reportday.Series), From its first Report day To its
+// last: people who subscribed, people who unsubscribed and their difference, each counted from the Channel's own Events (subscriptionActions).
 type SubscribedPoint struct {
 	From, To                      string
 	Subscribed, Unsubscribed, Net int

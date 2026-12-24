@@ -145,7 +145,7 @@ model SiteAnalyticsOverviewChannel {
   /** The Channel */
   channel: SiteAnalyticsChannel;
 
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsChannelFigures;
 
   /** As many Report days just before it */
@@ -172,7 +172,7 @@ model SiteAnalyticsTotalFigures {
 
 /** The totals row of the overview: the rows' counts summed */
 model SiteAnalyticsOverviewTotals {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsTotalFigures;
 
   /** As many Report days just before it */
@@ -186,7 +186,7 @@ model SiteAnalyticsOverview {
   contacts: SiteAnalyticsContacts;
   automations: SiteAnalyticsAutomations;
 
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsPeriod;
 
   /** As many Report days just before it */
@@ -434,7 +434,7 @@ model SiteAnalyticsRevenue {
    * while it has sent none. A Reporting currency chosen before any Order leaves it null. */
   firstOrderAt: Timestamp | null;
 
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsRevenuePeriod;
 
   /** As many Report days just before it */

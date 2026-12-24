@@ -50,6 +50,7 @@ import { pickRange } from '../../test/pickPeriod.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { formatDate, formatLocalTime } from '../../utils/datetime.ts'
@@ -818,6 +819,30 @@ test('a new period keeps the figures on screen until its own are in', async () =
   await expect
     .element(screen.getByText('Under each figure: the previous 90 days and the change since'))
     .toBeInTheDocument()
+})
+
+test('dates the server refuses keep the control, and another period brings every block back', async () => {
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteAnalyticsOverviewUrl(':workspaceId'), ({ request }) =>
+      answerOf(
+        new Map([
+          ['2025-01-01', () => siteRefusal(400, { fields: {}, form: 'The period is too long' })],
+          [null, () => HttpResponse.json(sentByEmailAndSMS)],
+        ]),
+        new URL(request.url).searchParams.get('from'),
+      )(),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <OverviewPage />,
+    withSearch(base, { from: '2025-01-01', to: '2026-03-01' }),
+  )
+  await expect.element(screen.getByText('The period is too long').first()).toBeVisible()
+
+  await pickRange('Last 90 days')
+
+  await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
+  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
 })
 
 test('the period of the URL is the one sent to the server', async () => {

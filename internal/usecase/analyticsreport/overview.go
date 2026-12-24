@@ -19,12 +19,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// Overview is what the dashboard shows of one Workspace and window (ADR 0211): the snapshots, which
+// Overview is what the dashboard shows of one Workspace and period (ADR 0211): the snapshots, which
 // have no earlier period, and a row per Channel of the figures every Channel has, with their totals.
 type Overview struct {
 	Contacts    Contacts
 	Automations Automations
-	// Current is the window ending today; Previous is as many Report days just before it
+	// Current is the period asked for; Previous is as many Report days just before it
 	// (reportday.Window.Previous, the rule of the Automation report).
 	Current, Previous Period
 	// Channels is a row per Channel the Workspace has a live Integration of or sent through in the
@@ -52,7 +52,7 @@ type Automations struct {
 }
 
 // OverviewChannel is one Channel's row: its figures of the window and of the period before it, and
-// the window by Report day. Each figure is the one the Channel's own report has.
+// the window by step (reportday.Window.Steps). Each figure is the one the Channel's own report has.
 type OverviewChannel struct {
 	Channel           channels.Channel
 	Current, Previous ChannelFigures

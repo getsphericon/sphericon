@@ -69822,7 +69822,7 @@ func (s *SiteAnalyticsEmailPoint) SetClicked(val int32) {
 // The email report: the period asked for, the period just before it, and the range by step.
 // Ref: #/components/schemas/SiteAnalyticsEmailReport
 type SiteAnalyticsEmailReport struct {
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsEmailPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsEmailPeriod `json:"previous"`
@@ -70134,7 +70134,7 @@ func (s *SiteAnalyticsOpensCell) SetOpens(val OpenCount) {
 type SiteAnalyticsOverview struct {
 	Contacts    SiteAnalyticsContacts    `json:"contacts"`
 	Automations SiteAnalyticsAutomations `json:"automations"`
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsPeriod `json:"previous"`
@@ -70211,7 +70211,7 @@ func (s *SiteAnalyticsOverview) SetTotals(val SiteAnalyticsOverviewTotals) {
 type SiteAnalyticsOverviewChannel struct {
 	// The Channel.
 	Channel SiteAnalyticsChannel `json:"channel"`
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsChannelFigures `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsChannelFigures `json:"previous"`
@@ -70262,7 +70262,7 @@ func (s *SiteAnalyticsOverviewChannel) SetTimeseries(val []SiteAnalyticsChannelP
 // The totals row of the overview: the rows' counts summed.
 // Ref: #/components/schemas/SiteAnalyticsOverviewTotals
 type SiteAnalyticsOverviewTotals struct {
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsTotalFigures `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsTotalFigures `json:"previous"`
@@ -70390,7 +70390,7 @@ type SiteAnalyticsRevenue struct {
 	// When the Workspace's first Order was completed, in any currency and whatever the range; null while
 	// it has sent none. A Reporting currency chosen before any Order leaves it null.
 	FirstOrderAt NilTimestamp `json:"firstOrderAt"`
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsRevenuePeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsRevenuePeriod `json:"previous"`
@@ -70774,7 +70774,7 @@ func (s *SiteAnalyticsSMSPoint) SetUndelivered(val int32) {
 // The SMS report: the period asked for, the period just before it, and the range by step.
 // Ref: #/components/schemas/SiteAnalyticsSmsReport
 type SiteAnalyticsSMSReport struct {
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsSMSPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsSMSPeriod `json:"previous"`
@@ -71096,7 +71096,7 @@ func (s *SiteAnalyticsTelegramPoint) SetClicked(val int32) {
 // The Telegram report: the period asked for, the period just before it, and the range by step.
 // Ref: #/components/schemas/SiteAnalyticsTelegramReport
 type SiteAnalyticsTelegramReport struct {
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsTelegramPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsTelegramPeriod `json:"previous"`

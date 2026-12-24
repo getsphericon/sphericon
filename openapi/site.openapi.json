@@ -45464,7 +45464,7 @@
         "properties": {
           "current": {
             "$ref": "#/components/schemas/SiteAnalyticsEmailPeriod",
-            "description": "The range ending today"
+            "description": "The period asked for"
           },
           "previous": {
             "$ref": "#/components/schemas/SiteAnalyticsEmailPeriod",
@@ -45611,7 +45611,7 @@
           },
           "current": {
             "$ref": "#/components/schemas/SiteAnalyticsPeriod",
-            "description": "The range ending today"
+            "description": "The period asked for"
           },
           "previous": {
             "$ref": "#/components/schemas/SiteAnalyticsPeriod",
@@ -45641,7 +45641,7 @@
           },
           "current": {
             "$ref": "#/components/schemas/SiteAnalyticsChannelFigures",
-            "description": "The range ending today"
+            "description": "The period asked for"
           },
           "previous": {
             "$ref": "#/components/schemas/SiteAnalyticsChannelFigures",
@@ -45663,7 +45663,7 @@
         "properties": {
           "current": {
             "$ref": "#/components/schemas/SiteAnalyticsTotalFigures",
-            "description": "The range ending today"
+            "description": "The period asked for"
           },
           "previous": {
             "$ref": "#/components/schemas/SiteAnalyticsTotalFigures",
@@ -45725,7 +45725,7 @@
           },
           "current": {
             "$ref": "#/components/schemas/SiteAnalyticsRevenuePeriod",
-            "description": "The range ending today"
+            "description": "The period asked for"
           },
           "previous": {
             "$ref": "#/components/schemas/SiteAnalyticsRevenuePeriod",
@@ -45913,7 +45913,7 @@
         "properties": {
           "current": {
             "$ref": "#/components/schemas/SiteAnalyticsSmsPeriod",
-            "description": "The range ending today"
+            "description": "The period asked for"
           },
           "previous": {
             "$ref": "#/components/schemas/SiteAnalyticsSmsPeriod",
@@ -46078,7 +46078,7 @@
         "properties": {
           "current": {
             "$ref": "#/components/schemas/SiteAnalyticsTelegramPeriod",
-            "description": "The range ending today"
+            "description": "The period asked for"
           },
           "previous": {
             "$ref": "#/components/schemas/SiteAnalyticsTelegramPeriod",

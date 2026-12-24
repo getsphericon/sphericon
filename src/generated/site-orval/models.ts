@@ -12662,7 +12662,7 @@ export interface SiteAnalyticsEmailPoint {
  * The email report: the period asked for, the period just before it, and the range by step
  */
 export interface SiteAnalyticsEmailReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsEmailPeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsEmailPeriod;
@@ -12735,7 +12735,7 @@ export interface SiteAnalyticsPeriod {
 export interface SiteAnalyticsOverviewChannel {
   /** The Channel */
   channel: SiteAnalyticsChannel;
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsChannelFigures;
   /** As many Report days just before it */
   previous: SiteAnalyticsChannelFigures;
@@ -12761,7 +12761,7 @@ export interface SiteAnalyticsTotalFigures {
  * The totals row of the overview: the rows' counts summed
  */
 export interface SiteAnalyticsOverviewTotals {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsTotalFigures;
   /** As many Report days just before it */
   previous: SiteAnalyticsTotalFigures;
@@ -12775,7 +12775,7 @@ export interface SiteAnalyticsOverviewTotals {
 export interface SiteAnalyticsOverview {
   contacts: SiteAnalyticsContacts;
   automations: SiteAnalyticsAutomations;
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsPeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsPeriod;
@@ -12873,7 +12873,7 @@ export interface SiteAnalyticsRevenue {
      * while it has sent none. A Reporting currency chosen before any Order leaves it null.
      */
   firstOrderAt: Timestamp | null;
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsRevenuePeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsRevenuePeriod;
@@ -12942,7 +12942,7 @@ export interface SiteAnalyticsSmsPoint {
  * The SMS report: the period asked for, the period just before it, and the range by step
  */
 export interface SiteAnalyticsSmsReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsSmsPeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsSmsPeriod;
@@ -13000,7 +13000,7 @@ export interface SiteAnalyticsTelegramPoint {
  * The Telegram report: the period asked for, the period just before it, and the range by step
  */
 export interface SiteAnalyticsTelegramReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsTelegramPeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsTelegramPeriod;

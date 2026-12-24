@@ -15,7 +15,7 @@ import (
 )
 
 // EmailReport is the email report (ADR 0211): what email can tell of the range and of the period
-// just before it, and the range by Report day. Opens by hour and Deliverability are its pages.
+// just before it, and the range by step. Opens by hour and Deliverability are its pages.
 type EmailReport struct {
 	Current, Previous EmailPeriod
 	Series            []EmailPoint

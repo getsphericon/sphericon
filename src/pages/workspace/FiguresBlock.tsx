@@ -69,6 +69,7 @@ export function FiguresBlock({ workspaceId, period, periodControl }: FiguresProp
       resetKeys={[period]}
       fallback={<BlockSkeleton />}
       errorTitle={t(($) => $.overview.figuresLoadError)}
+      errorControl={periodControl}
     >
       <Figures workspaceId={workspaceId} period={period} periodControl={periodControl} />
     </QueryBoundary>

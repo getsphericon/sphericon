@@ -16,11 +16,14 @@ interface FailedLoadProps {
   // What a failed load shows instead of the alert, such as nothing for a section the caller may
   // not see. Undefined keeps the alert.
   renderError?: ((error: unknown) => ReactElement | null | undefined) | undefined
+  // The control whose value the load failed for, such as a report's period: it stays above the
+  // alert when it is part of the content, so another value can be picked.
+  errorControl?: ReactNode
 }
 
 // FailedLoad is what the boundary shows in place of its content once a load failed: the alert
 // with the API's detail, and a retry that fetches the failed queries again.
-function FailedLoad({ title, renderError }: FailedLoadProps) {
+function FailedLoad({ title, renderError, errorControl }: FailedLoadProps) {
   const { t } = useTranslation()
   const { error, resetBoundary } = useErrorBoundary()
   const custom = renderError?.(error)
@@ -28,23 +31,26 @@ function FailedLoad({ title, renderError }: FailedLoadProps) {
     return custom
   }
   return (
-    <CenteredEmptyState
-      role="alert"
-      title={title}
-      description={getProblemMessage(error)}
-      icon={<Icon icon={IconAlertCircle} />}
-      color="red"
-      variant="light"
-      py="xl"
-      maw="100%"
-    >
-      <ProblemDebugPanel error={error} />
-      <EmptyState.Actions>
-        <Button variant="default" onClick={resetBoundary}>
-          {t(($) => $.actions.retry)}
-        </Button>
-      </EmptyState.Actions>
-    </CenteredEmptyState>
+    <>
+      {errorControl}
+      <CenteredEmptyState
+        role="alert"
+        title={title}
+        description={getProblemMessage(error)}
+        icon={<Icon icon={IconAlertCircle} />}
+        color="red"
+        variant="light"
+        py="xl"
+        maw="100%"
+      >
+        <ProblemDebugPanel error={error} />
+        <EmptyState.Actions>
+          <Button variant="default" onClick={resetBoundary}>
+            {t(($) => $.actions.retry)}
+          </Button>
+        </EmptyState.Actions>
+      </CenteredEmptyState>
+    </>
   )
 }
 
@@ -54,6 +60,7 @@ interface QueryBoundaryProps {
   // The title of the alert a failed load shows, with the API's detail under it.
   errorTitle: string
   renderError?: FailedLoadProps['renderError']
+  errorControl?: FailedLoadProps['errorControl']
   // Values whose change clears a failed load, such as a block's period. Unlike a key, a change
   // keeps the boundary: a change made in a transition or through a deferred value then keeps the
   // content shown until the new is in, rather than falling back to the skeleton.
@@ -68,6 +75,7 @@ function Boundary({
   fallback,
   errorTitle,
   renderError,
+  errorControl,
   resetKeys = NO_RESET_KEYS,
   children,
 }: QueryBoundaryProps) {
@@ -80,7 +88,9 @@ function Boundary({
     <ErrorBoundary
       onReset={reset}
       resetKeys={resetKeys}
-      fallback={<FailedLoad title={errorTitle} renderError={renderError} />}
+      fallback={
+        <FailedLoad title={errorTitle} renderError={renderError} errorControl={errorControl} />
+      }
     >
       <Suspense fallback={fallback}>{children}</Suspense>
     </ErrorBoundary>

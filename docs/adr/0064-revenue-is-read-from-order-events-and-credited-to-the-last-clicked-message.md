@@ -2,6 +2,9 @@
 status: accepted
 ---
 
+> **Amended by [[0377-a-report-in-the-console-is-read-over-any-dates]]:** the overview
+> shows revenue over any dates, of which the last 7, 30 and 90 days are presets.
+
 > **Amended by [[0355-orders-are-read-only-from-what-the-shops-server-reports]]:** an order Event of
 > the tracker is an ordinary Event; Orders are read only from the external API, an Event source and a
 > Connection.

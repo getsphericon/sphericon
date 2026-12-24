@@ -219,9 +219,7 @@ func figuresOn(ctx context.Context, s *ent.Scoped, span compared, row *ChannelRe
 		return 0, err
 	}
 	flow := func(w reportday.Window) Flow {
-		p := reportday.Sum(w, subscriptions, func(a, b SubscribedPoint) SubscribedPoint {
-			return SubscribedPoint{Subscribed: a.Subscribed + b.Subscribed, Unsubscribed: a.Unsubscribed + b.Unsubscribed}
-		})
+		p := reportday.Sum(w, subscriptions, SubscribedPoint.plus)
 		return Flow{Subscribed: p.Subscribed, Unsubscribed: p.Unsubscribed}
 	}
 	switch row.Channel {

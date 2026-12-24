@@ -17,7 +17,7 @@ import (
 )
 
 // SMSReport is the SMS report (ADR 0211): what SMS can tell of the range and of the period just
-// before it, and the range by Report day. It has no opens, bounces or complaints, which SMS has not.
+// before it, and the range by step. It has no opens, bounces or complaints, which SMS has not.
 type SMSReport struct {
 	Current, Previous SMSPeriod
 	Series            []SMSPoint

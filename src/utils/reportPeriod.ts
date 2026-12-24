@@ -14,6 +14,9 @@ export const DEFAULT_ANALYTICS_RANGE = SiteAnalyticsRange['7d']
 // The period of the Workspace overview when its URL names none.
 export const DEFAULT_OVERVIEW_RANGE = SiteAnalyticsRange['30d']
 
+// The period an Automation's report opens with.
+export const DEFAULT_AUTOMATION_PERIOD: ReportPeriod = { range: SiteAnalyticsRange['30d'] }
+
 export const RANGE_DAYS: Record<SiteAnalyticsRange, number> = { '7d': 7, '30d': 30, '90d': 90 }
 
 const calendarDay = z.iso.date().optional().catch(undefined)
