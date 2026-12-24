@@ -947,7 +947,7 @@ var identityPackage = do.Package(
 		return apitokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*oauthclients.Module](i),
 			do.MustInvoke[*admission.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
-	// The Instance's first token, minted by its bootstrap token (ADR 0372).
+	// The Instance's first token, minted by its bootstrap token (ADR 0373).
 	do.Lazy(func(i do.Injector) (*apitokens.Bootstrap, error) {
 		return apitokens.NewBootstrap(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*config.Config](i).BootstrapToken), nil
 	}),
