@@ -50,13 +50,14 @@ var (
 type Module struct {
 	unscoped *ent.Unscoped
 	bus      *events.Bus
+	members  *memberships.Module
 	cipher   *secrets.Cipher
 	now      func() time.Time
 }
 
-// New builds the module; cipher seals the token at rest and now is the clock a link expires by.
-func New(unscoped *ent.Unscoped, bus *events.Bus, cipher *secrets.Cipher, now func() time.Time) *Module {
-	return &Module{unscoped: unscoped, bus: bus, cipher: cipher, now: now}
+// New builds the module; members reads the creator's right to invite, cipher seals the token at rest and now is the clock a link expires by.
+func New(unscoped *ent.Unscoped, bus *events.Bus, members *memberships.Module, cipher *secrets.Cipher, now func() time.Time) *Module {
+	return &Module{unscoped: unscoped, bus: bus, members: members, cipher: cipher, now: now}
 }
 
 // Link is a Join link with its raw token, which only the Workspace's managers see.
@@ -104,7 +105,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	// the first's link, so the one link per Workspace is never a unique violation.
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
-		if _, err := memberships.RequireMemberIn(ctx, ts, in.CreatorID, memberships.PermMembersManage); err != nil {
+		if _, err := m.members.RequireMemberIn(ctx, ts, in.CreatorID, memberships.PermMembersManage); err != nil {
 			return err
 		}
 		replaced, err := ts.JoinLink().Delete().Exec(ctx)

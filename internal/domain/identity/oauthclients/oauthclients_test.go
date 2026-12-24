@@ -202,6 +202,7 @@ func TestAnApprovalOfAnEndedSessionStoresNoCode(t *testing.T) {
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
 		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true,
 	}
+	// test writes: the sessions end between the read of the User and the approval
 	require.NoError(t, testhelper.Module[*users.Module](env).EndSessions(t.Context(), fixtures.OwnerJohnID))
 
 	_, err := s.Decide(t.Context(), approval)

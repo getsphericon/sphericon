@@ -327,10 +327,10 @@ func TestAChangeByACallerWhoLostTheRightIsRefused(t *testing.T) {
 	require.ErrorIs(t, deactivated, refused)
 	require.ErrorIs(t, reactivated, refused)
 	require.ErrorIs(t, deleted, refused)
-	max, err := s.Membership().Get(t.Context(), fixtures.InitechMemberMembershipID)
+	kept, err := s.Membership().Get(t.Context(), fixtures.InitechMemberMembershipID)
 	require.NoError(t, err)
-	assert.Equal(t, memberrole.Member, max.Role)
-	assert.Nil(t, max.DeactivatedAt)
+	assert.Equal(t, memberrole.Member, kept.Role)
+	assert.Nil(t, kept.DeactivatedAt)
 }
 
 // Every change of a Membership takes the Workspace's lock, as inviting does, so what a member hands

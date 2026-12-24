@@ -51,7 +51,7 @@ type ChangeRoleInput struct {
 // their Role, are read again under the locks (RequireMemberIn), as in every change below. The Invitations and the Join link of a member
 // whose new Role may not invite are the use case's to end in the same transaction (teammembers).
 func (ms *Module) ChangeRoleIn(ctx context.Context, ts *ent.Scoped, caller Caller, in ChangeRoleInput) (*ent.Membership, error) {
-	callerRole, target, owners, err := lockedChange(ctx, ts, caller, membership.ID(in.ID))
+	callerRole, target, owners, err := ms.lockedChange(ctx, ts, caller, membership.ID(in.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +93,7 @@ func (ms *Module) RaiseToAdminIn(ctx context.Context, ts *ent.Scoped, actor even
 // end in the same transaction (teammembers): this module sits below apitokens, invitations and
 // joinlinks. A target outside the Workspace is ErrMemberNotFound, one already deactivated ErrMemberDeactivated. The returned Membership carries its User.
 func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
-	callerRole, target, owners, err := lockedChange(ctx, ts, caller, membership.ID(targetID))
+	callerRole, target, owners, err := ms.lockedChange(ctx, ts, caller, membership.ID(targetID))
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +122,7 @@ func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Calle
 // at the deactivation comes back. A target outside the Workspace is ErrMemberNotFound, one with
 // access ErrMemberNotDeactivated. The returned Membership carries its User.
 func (ms *Module) ReactivateIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
-	callerRole, target, owners, err := lockedChange(ctx, ts, caller, membership.ID(targetID))
+	callerRole, target, owners, err := ms.lockedChange(ctx, ts, caller, membership.ID(targetID))
 	if err != nil {
 		return nil, err
 	}
@@ -151,7 +151,7 @@ func (ms *Module) ReactivateIn(ctx context.Context, ts *ent.Scoped, caller Calle
 // a Deactivation takes a member out. The Invitations and the Join link they made are the use case's to
 // end in the same transaction (teammembers); it returns the Membership deleted, with its User.
 func (ms *Module) DeleteForGoodIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
-	callerRole, target, owners, err := lockedChange(ctx, ts, caller, membership.ID(targetID))
+	callerRole, target, owners, err := ms.lockedChange(ctx, ts, caller, membership.ID(targetID))
 	if err != nil {
 		return nil, err
 	}
@@ -270,12 +270,12 @@ func lockedTarget(ctx context.Context, ts *ent.Scoped, target predicate.Membersh
 // lockedChange is lockedTarget for a change the member caller makes: after the Owner rows are
 // locked it reads the caller's own Membership again, refusing one who may no longer manage members,
 // and returns the Role they hold now. A target outside the Workspace is ErrMemberNotFound.
-func lockedChange(ctx context.Context, ts *ent.Scoped, caller Caller, target predicate.Membership) (memberrole.Role, *ent.Membership, int, error) {
+func (ms *Module) lockedChange(ctx context.Context, ts *ent.Scoped, caller Caller, target predicate.Membership) (memberrole.Role, *ent.Membership, int, error) {
 	m, owners, err := lockedTarget(ctx, ts, target)
 	if err != nil && !ent.IsNotFound(err) {
 		return "", nil, 0, err
 	}
-	role, rerr := RequireMemberIn(ctx, ts, caller.Membership.UserID, PermMembersManage)
+	role, rerr := ms.RequireMemberIn(ctx, ts, caller.Membership.UserID, PermMembersManage)
 	if rerr != nil {
 		return "", nil, 0, rerr
 	}

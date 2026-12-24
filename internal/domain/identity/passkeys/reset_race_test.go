@@ -35,6 +35,7 @@ func TestARegistrationQueuedBehindAResetStoresNoPasskey(t *testing.T) {
 
 	errs := env.QueueBehind(t, func() { require.NoError(t, hold.Rollback()) },
 		testhelper.Writer{Name: "a reset", Run: func() error {
+			// test writes: the reset is the write racing the registration
 			return testhelper.Module[*secondfactors.Module](env).ResetByStaff(t.Context(), fixtures.PasskeyPatEmail)
 		}},
 		testhelper.Writer{Name: "a registration", Run: func() error {

@@ -133,6 +133,17 @@ func (a *Profile) ProveIdentity(ctx context.Context, u *ent.User, proof Identity
 	return ErrIdentityProofRequired
 }
 
+// RequireStillProven refuses with ErrIdentityProofRequired a step the User u proved their identity for
+// once held, the row as the step's transaction locked it, has moved off the session epoch or the
+// password of u: a password change, a reset or a sign-out everywhere since ended the session the
+// proof was given on.
+func RequireStillProven(held, u *ent.User) error {
+	if held.SessionEpoch != u.SessionEpoch || held.PasswordHash != u.PasswordHash {
+		return ErrIdentityProofRequired
+	}
+	return nil
+}
+
 // CodeStep is a step that takes a Second factor code after the proof of identity: Check verifies the
 // code and applies the step, and returns Wrong for a wrong code.
 type CodeStep struct {

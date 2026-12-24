@@ -71,16 +71,17 @@ var (
 type Module struct {
 	unscoped *ent.Unscoped
 	bus      *events.Bus
+	members  *memberships.Module
 	now      func() time.Time
 	// perDay is how many Invitations a Workspace may create or renew in 24 hours.
 	perDay int
 }
 
 // New builds the module over the ent client; the bus opens the transactions of an issue and a
-// revocation, which record their Audit entries. now is the Instance clock a link expires by, and
+// revocation, which record their Audit entries, and members reads the inviter's right. now is the Instance clock a link expires by, and
 // perDay the number of Invitations a Workspace may create or renew in 24 hours.
-func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time, perDay int) *Module {
-	return &Module{unscoped: unscoped, bus: bus, now: now, perDay: perDay}
+func New(unscoped *ent.Unscoped, bus *events.Bus, members *memberships.Module, now func() time.Time, perDay int) *Module {
+	return &Module{unscoped: unscoped, bus: bus, members: members, now: now, perDay: perDay}
 }
 
 // AcceptableOver refuses with ErrDeactivatedMember an acceptance over the Membership existing, when
@@ -226,7 +227,7 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	var out Invited
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
-		if err := requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
+		if err := m.requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
 			return err
 		}
 		members, err := ts.Membership().Query().
@@ -286,7 +287,7 @@ func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	var out Issued
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
-		if err := requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
+		if err := m.requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
 			return err
 		}
 		inv, err := ts.Invitation().Query().Where(invitation.ID(in.ID), invitation.AcceptedAtIsNil()).Only(ctx)
@@ -308,8 +309,8 @@ func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 
 // requireInviterIn refuses an invite, on the transaction ts is bound to, by a member who may no
 // longer invite (ADR 0354), and one into a Workspace that admits nobody.
-func requireInviterIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
-	if _, err := memberships.RequireMemberIn(ctx, ts, userID, memberships.PermMembersManage); err != nil {
+func (m *Module) requireInviterIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
+	if _, err := m.members.RequireMemberIn(ctx, ts, userID, memberships.PermMembersManage); err != nil {
 		return err
 	}
 	ws, err := ts.Workspace(ctx)

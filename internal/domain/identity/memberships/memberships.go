@@ -219,7 +219,7 @@ type SecondFactorResetTargetInput struct {
 // second_factor:manage, and owners:manage for an Owner's, refused as Require refuses them; and nobody resets their own (ErrResetOwnSecondFactor). A target outside the
 // Workspace is ErrMemberNotFound. The member's other Workspaces are SecondFactorResetElsewhereIn's.
 func (ms *Module) SecondFactorResetTarget(ctx context.Context, s *ent.Scoped, in SecondFactorResetTargetInput) (*ent.Membership, error) {
-	callerRole, err := RequireMemberIn(ctx, s, in.CallerID, PermSecondFactorManage)
+	callerRole, err := ms.RequireMemberIn(ctx, s, in.CallerID, PermSecondFactorManage)
 	if err != nil {
 		return nil, err
 	}

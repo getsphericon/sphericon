@@ -27,7 +27,9 @@ func TestAFactorChangeOnAnEndedSessionIsRefused(t *testing.T) {
 	require.NoError(t, err)
 	code, err := totp.GenerateCode(enrollment.Secret, c.Now())
 	require.NoError(t, err)
+	// test writes: the sessions end between the read of the User and the change
 	require.NoError(t, accounts.EndSessions(t.Context(), sam.ID))
+	// test writes: the same for John
 	require.NoError(t, accounts.EndSessions(t.Context(), john.ID))
 	johnProof := users.IdentityProof{Password: fixtures.OwnerJohnPassword}
 	samStep := secondfactors.CodeInput{Code: samCode(t, c), Proof: users.IdentityProof{Password: fixtures.SecondFactorSamPassword}}

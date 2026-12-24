@@ -26,6 +26,7 @@ func TestAMemberWhoMayNoLongerInviteHandsOutNothing(t *testing.T) {
 	links := testhelper.Module[*joinlinks.Module](env)
 	s := env.DB.Scoped(fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
+	// test writes: the Invitation the refused resend must leave as it was, its raw token known
 	issued, err := invites.Invite(t.Context(), s, actor, invitations.InviteInput{
 		Emails: []string{"held@initech.test"}, Role: memberrole.InvitedMember, InvitedBy: fixtures.InitechOwnerOlgaID,
 	})
@@ -57,6 +58,7 @@ func TestASuspendedWorkspaceNeitherInvitesNorIsJoinedByInvitation(t *testing.T) 
 	issued, err := invites.Invite(t.Context(), s, actor, input)
 	require.NoError(t, err)
 	id := issued.Issued[0].Invitation.ID
+	// test writes: the suspension between the Invitation and its use is the operation under test
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.InitechID, suspension.SuspendInput{By: suspension.CLI, Reason: "a review"})
 	require.NoError(t, err)
 

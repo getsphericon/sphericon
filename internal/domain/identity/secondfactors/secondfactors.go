@@ -117,10 +117,7 @@ func snapshotIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, er
 // against (ADR 0020): users.ErrIdentityProofRequired. A change that writes the User row (move) then
 // takes it only as before read it.
 func provenBy(before snapshot, u *ent.User) error {
-	if before.User.SessionEpoch != u.SessionEpoch || before.User.PasswordHash != u.PasswordHash {
-		return users.ErrIdentityProofRequired
-	}
-	return nil
+	return users.RequireStillProven(before.User, u)
 }
 
 // lockedIn locks the User row, then reads its factor (the lock order every change keeps).

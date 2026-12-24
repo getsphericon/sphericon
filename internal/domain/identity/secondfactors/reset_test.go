@@ -67,6 +67,7 @@ func TestResetOfTheCallersOwnSecondFactorIsRefused(t *testing.T) {
 	ctx := t.Context()
 	jane := janeResets(events.Actor{Kind: events.ActorUser, ID: "2"})
 	jane.Membership.UserID = fixtures.OwnerJaneID
+	// test writes: Sam becomes an Owner, so that the refusal is for the reset of their own factor
 	_, err := testhelper.Module[*teammembers.UseCase](env).ChangeRole(ctx, env.DB.Scoped(fixtures.GlobexID), jane, memberships.ChangeRoleInput{ID: fixtures.GlobexSamMembershipID, Role: memberrole.Owner})
 	require.NoError(t, err)
 	sam := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "9"}, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.SecondFactorSamID}}}}
@@ -198,7 +199,7 @@ func TestResetIsRefusedWhenTheMemberIsAnOwnerOfAnotherWorkspaceTheCallerOnlyAdmi
 func TestResetWithoutASecondFactorChangesNothing(t *testing.T) {
 	env, _ := setup(t)
 	ctx := t.Context()
-	admin := env.DB.Membership.GetX(ctx, fixtures.AcmeAdminMembershipID).UserID
+	const admin = fixtures.AdminAliceID
 	before, err := env.DB.User.Get(ctx, admin)
 	require.NoError(t, err)
 	john := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "1"}, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnerJohnID}}}}
