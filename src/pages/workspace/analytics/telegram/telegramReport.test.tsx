@@ -39,6 +39,9 @@ test("shows Telegram's figures, each with the previous period, and says it repor
   const sent = screen.getByRole('article', { name: 'Sent' })
   await expect.element(sent.getByText('860', { exact: true })).toBeVisible()
   await expectAccessible()
+  await expect
+    .element(screen.getByRole('figure', { name: 'Telegram messages by day' }))
+    .toBeVisible()
   await expect.element(sent.getByText(/Previous 7 days: 640/)).toBeVisible()
   await expect
     .element(screen.getByRole('article', { name: 'Unconfirmed' }).getByText('3', { exact: true }))

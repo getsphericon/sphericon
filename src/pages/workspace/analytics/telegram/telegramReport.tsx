@@ -75,6 +75,9 @@ function TelegramReport() {
         <ReportEmptyState title={t(($) => $.analytics.telegram.empty)} />
       ) : (
         <ReportSeriesChart
+          label={t(($) => $.analytics.report.daily, {
+            channel: t(($) => $.analytics.channels.telegram),
+          })}
           points={report.timeseries}
           series={[
             { name: 'sent', label: t(($) => $.analytics.report.sent), color: 'blue.6' },

@@ -28,6 +28,7 @@ test('shows how many people joined in the window and the legend of the sources',
 
   await expect.element(screen.getByText('8', { exact: true })).toBeInTheDocument()
   await expectAccessible()
+  await expect.element(screen.getByRole('figure', { name: 'New people by day' })).toBeVisible()
   await expect.element(screen.getByText('Manual')).toBeInTheDocument()
   await expect.element(screen.getByText('Tracker')).toBeInTheDocument()
   await expect.element(screen.getByText('Event source')).toBeInTheDocument()

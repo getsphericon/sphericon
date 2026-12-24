@@ -28,6 +28,7 @@ test('names the opens of each hour by weekday and hour', async () => {
 
   await expect.element(screen.getByText('Low confidence', { exact: true })).toBeVisible()
   await expectAccessible()
+  await expect.element(screen.getByRole('figure', { name: 'Opens by hour' })).toBeVisible()
   await expect
     .element(screen.getByLabelText('Tuesday 22:00, 7 opens, Low confidence'))
     .toBeInTheDocument()

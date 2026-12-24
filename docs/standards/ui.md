@@ -583,6 +583,27 @@ the action to take, and runs past the popover's length limit above);
 unpublished changes above a live version are a detail of that status, not a second one
 (`AutomationStatus`, `RuleStatus`, `FormStatus`).
 
+## Charts
+
+[Data visualization](https://cloudscape.design/patterns/general/data-vis/) and its
+[colors](https://cloudscape.design/foundation/visual-foundation/data-vis-colors/).
+
+- A line for how figures change over time (`LineChart`). Bars for the amount of each day or category
+  (`BarChart`). Stacked bars or areas only for parts of a whole, where the series add up to a total
+  that means something (the Contact sources of New people): figures that are not parts of one total
+  (sent and clicked, views and closes) are never filled or stacked, as the fills hide each other.
+- The value axis starts at zero, which is the default of Mantine's charts: none moves it.
+- At most 8 series in a chart. More are split into charts that each answer one question, such as
+  what visitors did with an On-site form and what came of it.
+- Color is never the only way to tell series apart: a chart of two series or more has `withLegend`,
+  whose entries highlight their series on hover, and keeps the tooltip, which names each value. Two
+  series whose colors read alike get different colors.
+- Every chart has an accessible name that says what it draws: it is a `ChartFigure`
+  (`src/components/ChartFigure.tsx`), a `figure` with an `aria-label`. A page test finds the chart by
+  that name.
+
+The charts are Mantine's (`@mantine/charts`), with their defaults.
+
 ## Empty states
 
 [Empty states](https://cloudscape.design/patterns/general/empty-states/).

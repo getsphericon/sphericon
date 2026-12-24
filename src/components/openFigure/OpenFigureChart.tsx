@@ -1,4 +1,4 @@
-import { AreaChart, MatrixChart } from '@mantine/charts'
+import { LineChart, MatrixChart } from '@mantine/charts'
 import type { MatrixChartCell } from '@mantine/charts'
 import { ScrollArea, Stack, Text } from '@mantine/core'
 import { IconChartBar } from '@tabler/icons-react'
@@ -14,6 +14,7 @@ import type {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { weekdayName } from '../../utils/datetime.ts'
 import { CenteredEmptyState } from '../CenteredEmptyState.tsx'
+import { ChartFigure } from '../ChartFigure.tsx'
 import { Icon } from '../Icon.tsx'
 import { OpenFigure } from './OpenFigure.tsx'
 import { useOpenFigureConfidence } from './useOpenFigureConfidence.ts'
@@ -64,25 +65,26 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
       <Text size="sm" c="dimmed">
         {t(($) => $.analytics.opensByHour.note)}
       </Text>
-      <ScrollArea viewportProps={{ tabIndex: 0 }} scrollFade="x">
-        <MatrixChart
-          aria-label={t(($) => $.analytics.nav.opensByHour)}
-          data={data}
-          xLabels={HOURS}
-          yLabels={days}
-          withXLabels
-          withYLabels
-          xLabelsPosition="top"
-          xLabelsRotation={0}
-          xLabelsHeight={24}
-          yLabelsWidth={96}
-          cellSize={26}
-          colors={['blue.1', 'blue.3', 'blue.5', 'blue.7', 'blue.9']}
-          withTooltip
-          getTooltipLabel={(cell) => labels.get(cell)}
-          getCellProps={(cell) => ({ role: 'img', 'aria-label': labels.get(cell) })}
-        />
-      </ScrollArea>
+      <ChartFigure label={t(($) => $.analytics.nav.opensByHour)}>
+        <ScrollArea viewportProps={{ tabIndex: 0 }} scrollFade="x">
+          <MatrixChart
+            data={data}
+            xLabels={HOURS}
+            yLabels={days}
+            withXLabels
+            withYLabels
+            xLabelsPosition="top"
+            xLabelsRotation={0}
+            xLabelsHeight={24}
+            yLabelsWidth={96}
+            cellSize={26}
+            colors={['blue.1', 'blue.3', 'blue.5', 'blue.7', 'blue.9']}
+            withTooltip
+            getTooltipLabel={(cell) => labels.get(cell)}
+            getCellProps={(cell) => ({ role: 'img', 'aria-label': labels.get(cell) })}
+          />
+        </ScrollArea>
+      </ChartFigure>
     </Stack>
   )
 }
@@ -104,27 +106,31 @@ export function EmailEngagementChart({ points }: { points: SiteAnalyticsEmailPoi
     [openedKey(opened.confidence)]: opened.value,
   }))
   return (
-    <AreaChart
-      h={260}
-      data={data}
-      dataKey="date"
-      xAxisProps={{ tickFormatter: formatDay }}
-      valueFormatter={formatNumber}
-      withLegend
-      curveType="monotone"
-      series={[
-        { name: 'sent', label: t(($) => $.analytics.report.sent), color: 'blue.6' },
-        ...confidences.map((confidence) => ({
-          name: openedKey(confidence),
-          label: t(($) => $.analytics.series.opened, { confidence: label(confidence) }),
-          color: 'teal.6',
-        })),
-        {
-          name: 'clicked',
-          label: t(($) => $.analytics.report.clicked),
-          color: 'grape.6',
-        },
-      ]}
-    />
+    <ChartFigure
+      label={t(($) => $.analytics.report.daily, { channel: t(($) => $.analytics.channels.email) })}
+    >
+      <LineChart
+        h={260}
+        data={data}
+        dataKey="date"
+        xAxisProps={{ tickFormatter: formatDay }}
+        valueFormatter={formatNumber}
+        withLegend
+        curveType="monotone"
+        series={[
+          { name: 'sent', label: t(($) => $.analytics.report.sent), color: 'blue.6' },
+          ...confidences.map((confidence) => ({
+            name: openedKey(confidence),
+            label: t(($) => $.analytics.series.opened, { confidence: label(confidence) }),
+            color: 'teal.6',
+          })),
+          {
+            name: 'clicked',
+            label: t(($) => $.analytics.report.clicked),
+            color: 'grape.6',
+          },
+        ]}
+      />
+    </ChartFigure>
   )
 }

@@ -3,6 +3,7 @@ import { Alert, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { ChartFigure } from '../../components/ChartFigure.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
@@ -80,13 +81,17 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
         />
       </SimpleGrid>
       {current.orders > 0 && (
-        <BarChart
-          h={160}
-          data={revenue.series}
-          dataKey="date"
-          valueFormatter={(amount) => formatMoney(amount, currency)}
-          series={[{ name: 'amount', label: t(($) => $.overview.revenue.total), color: 'teal.6' }]}
-        />
+        <ChartFigure label={t(($) => $.overview.revenue.daily)}>
+          <BarChart
+            h={160}
+            data={revenue.series}
+            dataKey="date"
+            valueFormatter={(amount) => formatMoney(amount, currency)}
+            series={[
+              { name: 'amount', label: t(($) => $.overview.revenue.total), color: 'teal.6' },
+            ]}
+          />
+        </ChartFigure>
       )}
       {current.otherCurrencyOrders.map((other) => (
         <Alert key={other.currency} color="yellow">

@@ -672,6 +672,7 @@ test('revenue shows the total, the credited share and the orders against the pre
   await expect.element(screen.getByText('Previous 30 days: $617.28 (+100%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 50% (-25 pp)')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 0', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByRole('figure', { name: 'Revenue by day' })).toBeVisible()
 })
 
 // earned is a Revenue per recipient in USD of the given revenue over the given tracked messages.
