@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.22.0](https://github.com/getsphericon/sphericon/compare/v0.21.0...v0.22.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** /site is now /ui and /staff is /ui-staff. Upgrade: give a sign-in provider the URI /ui/sign-in-providers/{provider}/callback.
+* **sdks:** packages/node is gone. Upgrade: nothing to do on the instance; code that uses @sphericon/node installs github:getsphericon/sphericon-sdk-node.
+* **sdks:** the Go module is github.com/getsphericon/sphericon-sdk-go, the Java package com.getsphericon:sphericon-sdk, and the others are installed from their repositories. Upgrade: nothing to do on the instance; code that uses one of these SDKs installs it from its new repository.
+
+### Features
+
+* **console:** keep the sidebar always shown on a wide screen ([f62873d](https://github.com/getsphericon/sphericon/commit/f62873d518e1fbfbe3f270c1a0540817d0094156))
+* **email:** add a merge tag that writes the Postal address on one line ([#3917](https://github.com/getsphericon/sphericon/issues/3917)) ([50e746c](https://github.com/getsphericon/sphericon/commit/50e746ce45c9607316b27bbc085a3986a36dd779)), refs [#3813](https://github.com/getsphericon/sphericon/issues/3813)
+* **email:** give a variable a fallback and keep Liquid out of an email's text ([#3929](https://github.com/getsphericon/sphericon/issues/3929)) ([468e95f](https://github.com/getsphericon/sphericon/commit/468e95fe2d43512c383cf72a8440a223b0391bab))
+* **i18n:** show the interface in Russian and Spanish, chosen by SPHERICON_APP_LOCALE ([#3920](https://github.com/getsphericon/sphericon/issues/3920)) ([2749170](https://github.com/getsphericon/sphericon/commit/2749170979fce549faf2541ae65b96684d3fb1b8))
+* let a workspace write its confirmation email's button label and closing line ([#3919](https://github.com/getsphericon/sphericon/issues/3919)) ([952124a](https://github.com/getsphericon/sphericon/commit/952124a549fabbd1417bb77960f933c7d0a1f3ca)), refs [#3886](https://github.com/getsphericon/sphericon/issues/3886)
+* **sdks:** the Node client moves to a repository of its own ([#3924](https://github.com/getsphericon/sphericon/issues/3924)) ([e7a7594](https://github.com/getsphericon/sphericon/commit/e7a75944411a48e25206f2a4b89da89c3340cbf0))
+* **sdks:** the server SDKs move to repositories of their own ([#3910](https://github.com/getsphericon/sphericon/issues/3910)) ([1a81de6](https://github.com/getsphericon/sphericon/commit/1a81de6a15ce8182df71be175595d2d3a0b5d8de))
+* **sending:** write the sender setup test in the Workspace's Brand kit ([#3916](https://github.com/getsphericon/sphericon/issues/3916)) ([a54da2a](https://github.com/getsphericon/sphericon/commit/a54da2a2aa780b3a609322f127fc403099bd9482))
+
+
+### Bug Fixes
+
+* **brand-kit:** refuse a footer whose Liquid cannot be rendered ([#3922](https://github.com/getsphericon/sphericon/issues/3922)) ([f897363](https://github.com/getsphericon/sphericon/commit/f89736309415b824bd0bcd6f2df9a6fbe82e438a))
+* **ci:** bring the nightly's links, timing and provider share test back to green ([#3927](https://github.com/getsphericon/sphericon/issues/3927)) ([7d182cb](https://github.com/getsphericon/sphericon/commit/7d182cbf90aad88c3b98e3258efefc0fe555b27f))
+* **connections:** give a Data source its receiving address when it is connected ([#3915](https://github.com/getsphericon/sphericon/issues/3915)) ([6cf4053](https://github.com/getsphericon/sphericon/commit/6cf405315ab2ecae0638e2eb2acca43c61f45696))
+* **i18n:** word the app's own texts in the Instance's language on the console ([#3930](https://github.com/getsphericon/sphericon/issues/3930)) ([13e5d02](https://github.com/getsphericon/sphericon/commit/13e5d021a297c8ec83b196b096e20b6c94ce6f99))
+* **liquid:** bound the tags a template leaves open ([#3932](https://github.com/getsphericon/sphericon/issues/3932)) ([1f36118](https://github.com/getsphericon/sphericon/commit/1f361184209b8e996f165eadc2fb3da0ffbd79f5))
+
+
+### Code Refactoring
+
+* **api:** the consoles' own APIs move to /ui and /ui-staff ([#3926](https://github.com/getsphericon/sphericon/issues/3926)) ([df8ba2e](https://github.com/getsphericon/sphericon/commit/df8ba2e643cdde5472ba4167d155a1b90d0a4501))
+
 ## [0.21.0](https://github.com/getsphericon/sphericon/compare/v0.20.2...v0.21.0) (2026-12-25)
 
 

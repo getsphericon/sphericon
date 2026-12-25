@@ -12,7 +12,7 @@
 name: sphericon
 
 x-sphericon: &sphericon
-  image: ghcr.io/getsphericon/sphericon:${SPHERICON_VERSION:-0.21.0} # x-release-please-version
+  image: ghcr.io/getsphericon/sphericon:${SPHERICON_VERSION:-0.22.0} # x-release-please-version
   # The app's settings (docs/configuration.md). `environment` below wins over it.
   env_file:
     - path: .env
@@ -105,7 +105,7 @@ services:
   # itself and needs no backup: a lost volume is loaded again from Postgres. It refuses to start
   # without the token and the key; with `:?` here Compose would ask every installation for them.
   analytics-store:
-    image: ghcr.io/getsphericon/sphericon-analytics-store:${SPHERICON_VERSION:-0.21.0} # x-release-please-version
+    image: ghcr.io/getsphericon/sphericon-analytics-store:${SPHERICON_VERSION:-0.22.0} # x-release-please-version
     profiles: [analytics-store]
     restart: unless-stopped
     environment:
