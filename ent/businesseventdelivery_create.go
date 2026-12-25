@@ -79,6 +79,20 @@ func (_c *BusinessEventDeliveryCreate) SetNormalizedDelivery(v []byte) *Business
 	return _c
 }
 
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (_c *BusinessEventDeliveryCreate) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryCreate {
+	_c.mutation.SetNotificationFactsEncrypted(v)
+	return _c
+}
+
+// SetNillableNotificationFactsEncrypted sets the "notification_facts_encrypted" field if the given value is not nil.
+func (_c *BusinessEventDeliveryCreate) SetNillableNotificationFactsEncrypted(v *string) *BusinessEventDeliveryCreate {
+	if v != nil {
+		_c.SetNotificationFactsEncrypted(*v)
+	}
+	return _c
+}
+
 // SetPersonDigests sets the "person_digests" field.
 func (_c *BusinessEventDeliveryCreate) SetPersonDigests(v []string) *BusinessEventDeliveryCreate {
 	_c.mutation.SetPersonDigests(v)
@@ -332,6 +346,10 @@ func (_c *BusinessEventDeliveryCreate) createSpec() (*BusinessEventDelivery, *sq
 		_spec.SetField(businesseventdelivery.FieldNormalizedDelivery, field.TypeBytes, value)
 		_node.NormalizedDelivery = value
 	}
+	if value, ok := _c.mutation.NotificationFactsEncrypted(); ok {
+		_spec.SetField(businesseventdelivery.FieldNotificationFactsEncrypted, field.TypeString, value)
+		_node.NotificationFactsEncrypted = value
+	}
 	if value, ok := _c.mutation.PersonDigests(); ok {
 		_spec.SetField(businesseventdelivery.FieldPersonDigests, field.TypeJSON, value)
 		_node.PersonDigests = value
@@ -499,6 +517,24 @@ func (u *BusinessEventDeliveryUpsert) UpdateNormalizedDelivery() *BusinessEventD
 // ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
 func (u *BusinessEventDeliveryUpsert) ClearNormalizedDelivery() *BusinessEventDeliveryUpsert {
 	u.SetNull(businesseventdelivery.FieldNormalizedDelivery)
+	return u
+}
+
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (u *BusinessEventDeliveryUpsert) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryUpsert {
+	u.Set(businesseventdelivery.FieldNotificationFactsEncrypted, v)
+	return u
+}
+
+// UpdateNotificationFactsEncrypted sets the "notification_facts_encrypted" field to the value that was provided on create.
+func (u *BusinessEventDeliveryUpsert) UpdateNotificationFactsEncrypted() *BusinessEventDeliveryUpsert {
+	u.SetExcluded(businesseventdelivery.FieldNotificationFactsEncrypted)
+	return u
+}
+
+// ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
+func (u *BusinessEventDeliveryUpsert) ClearNotificationFactsEncrypted() *BusinessEventDeliveryUpsert {
+	u.SetNull(businesseventdelivery.FieldNotificationFactsEncrypted)
 	return u
 }
 
@@ -714,6 +750,27 @@ func (u *BusinessEventDeliveryUpsertOne) UpdateNormalizedDelivery() *BusinessEve
 func (u *BusinessEventDeliveryUpsertOne) ClearNormalizedDelivery() *BusinessEventDeliveryUpsertOne {
 	return u.Update(func(s *BusinessEventDeliveryUpsert) {
 		s.ClearNormalizedDelivery()
+	})
+}
+
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (u *BusinessEventDeliveryUpsertOne) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryUpsertOne {
+	return u.Update(func(s *BusinessEventDeliveryUpsert) {
+		s.SetNotificationFactsEncrypted(v)
+	})
+}
+
+// UpdateNotificationFactsEncrypted sets the "notification_facts_encrypted" field to the value that was provided on create.
+func (u *BusinessEventDeliveryUpsertOne) UpdateNotificationFactsEncrypted() *BusinessEventDeliveryUpsertOne {
+	return u.Update(func(s *BusinessEventDeliveryUpsert) {
+		s.UpdateNotificationFactsEncrypted()
+	})
+}
+
+// ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
+func (u *BusinessEventDeliveryUpsertOne) ClearNotificationFactsEncrypted() *BusinessEventDeliveryUpsertOne {
+	return u.Update(func(s *BusinessEventDeliveryUpsert) {
+		s.ClearNotificationFactsEncrypted()
 	})
 }
 
@@ -1115,6 +1172,27 @@ func (u *BusinessEventDeliveryUpsertBulk) UpdateNormalizedDelivery() *BusinessEv
 func (u *BusinessEventDeliveryUpsertBulk) ClearNormalizedDelivery() *BusinessEventDeliveryUpsertBulk {
 	return u.Update(func(s *BusinessEventDeliveryUpsert) {
 		s.ClearNormalizedDelivery()
+	})
+}
+
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (u *BusinessEventDeliveryUpsertBulk) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryUpsertBulk {
+	return u.Update(func(s *BusinessEventDeliveryUpsert) {
+		s.SetNotificationFactsEncrypted(v)
+	})
+}
+
+// UpdateNotificationFactsEncrypted sets the "notification_facts_encrypted" field to the value that was provided on create.
+func (u *BusinessEventDeliveryUpsertBulk) UpdateNotificationFactsEncrypted() *BusinessEventDeliveryUpsertBulk {
+	return u.Update(func(s *BusinessEventDeliveryUpsert) {
+		s.UpdateNotificationFactsEncrypted()
+	})
+}
+
+// ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
+func (u *BusinessEventDeliveryUpsertBulk) ClearNotificationFactsEncrypted() *BusinessEventDeliveryUpsertBulk {
+	return u.Update(func(s *BusinessEventDeliveryUpsert) {
+		s.ClearNotificationFactsEncrypted()
 	})
 }
 

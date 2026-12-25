@@ -35,6 +35,8 @@ type BusinessEventDelivery struct {
 	DeliveryKey string `json:"-"`
 	// NormalizedDelivery holds the value of the "normalized_delivery" field.
 	NormalizedDelivery []byte `json:"-"`
+	// NotificationFactsEncrypted holds the value of the "notification_facts_encrypted" field.
+	NotificationFactsEncrypted string `json:"-"`
 	// PersonDigests holds the value of the "person_digests" field.
 	PersonDigests []string `json:"-"`
 	// Operations holds the value of the "operations" field.
@@ -123,7 +125,7 @@ func (*BusinessEventDelivery) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case businesseventdelivery.FieldID, businesseventdelivery.FieldWorkspaceID, businesseventdelivery.FieldConnectionID, businesseventdelivery.FieldIdentifiedContact, businesseventdelivery.FieldConflictAcknowledgedBy:
 			values[i] = new(sql.NullInt64)
-		case businesseventdelivery.FieldDeliveryKey, businesseventdelivery.FieldProcessingState:
+		case businesseventdelivery.FieldDeliveryKey, businesseventdelivery.FieldNotificationFactsEncrypted, businesseventdelivery.FieldProcessingState:
 			values[i] = new(sql.NullString)
 		case businesseventdelivery.FieldCreatedAt, businesseventdelivery.FieldUpdatedAt, businesseventdelivery.FieldConflictAcknowledgedAt, businesseventdelivery.FieldSettledAt:
 			values[i] = new(sql.NullTime)
@@ -183,6 +185,12 @@ func (_m *BusinessEventDelivery) assignValues(columns []string, values []any) er
 				return fmt.Errorf("unexpected type %T for field normalized_delivery", values[i])
 			} else if value != nil {
 				_m.NormalizedDelivery = *value
+			}
+		case businesseventdelivery.FieldNotificationFactsEncrypted:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field notification_facts_encrypted", values[i])
+			} else if value.Valid {
+				_m.NotificationFactsEncrypted = value.String
 			}
 		case businesseventdelivery.FieldPersonDigests:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -304,6 +312,8 @@ func (_m *BusinessEventDelivery) String() string {
 	builder.WriteString("delivery_key=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("normalized_delivery=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("notification_facts_encrypted=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("person_digests=<sensitive>")
 	builder.WriteString(", ")

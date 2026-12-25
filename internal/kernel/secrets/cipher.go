@@ -154,21 +154,32 @@ func (c *Cipher) Current(value string) (bool, error) {
 // Rewrap returns value sealed under the primary key, and whether it had to change: a value that
 // is already current comes back as it is, so re-encrypting is idempotent.
 func (c *Cipher) Rewrap(value string) (rewrapped string, changed bool, err error) {
+	return c.RewrapAt(value, "")
+}
+
+// RewrapAt is Rewrap for a value bound to its place (EncryptAt).
+func (c *Cipher) RewrapAt(value, place string) (rewrapped string, changed bool, err error) {
 	current, err := c.Current(value)
 	if err != nil || current {
 		return value, false, err
 	}
-	pt, err := c.Decrypt(value)
+	pt, err := c.DecryptAt(value, place)
 	if err != nil {
 		return "", false, err
 	}
-	sealed, err := c.Encrypt(pt)
+	sealed, err := c.EncryptAt(pt, place)
 	return sealed, true, err
 }
 
 // Encrypt seals plaintext and returns a base64 string safe to store in a text column.
 func (c *Cipher) Encrypt(plaintext []byte) (string, error) {
-	ct, err := c.aead.Encrypt(plaintext, nil)
+	return c.EncryptAt(plaintext, "")
+}
+
+// EncryptAt is Encrypt bound to the place the value is stored at: it decrypts there alone, so a value
+// copied to another row or column does not open.
+func (c *Cipher) EncryptAt(plaintext []byte, place string) (string, error) {
+	ct, err := c.aead.Encrypt(plaintext, []byte(place))
 	if err != nil {
 		return "", err
 	}
@@ -177,11 +188,16 @@ func (c *Cipher) Encrypt(plaintext []byte) (string, error) {
 
 // Decrypt reverses Encrypt.
 func (c *Cipher) Decrypt(value string) ([]byte, error) {
+	return c.DecryptAt(value, "")
+}
+
+// DecryptAt reverses EncryptAt.
+func (c *Cipher) DecryptAt(value, place string) ([]byte, error) {
 	ct, err := base64.StdEncoding.DecodeString(value)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrCiphertext, err)
 	}
-	pt, err := c.aead.Decrypt(ct, nil)
+	pt, err := c.aead.Decrypt(ct, []byte(place))
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrCiphertext, err)
 	}

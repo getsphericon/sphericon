@@ -21,6 +21,7 @@ type Mutation struct {
 	updated_at                   *time.Time
 	delivery_key                 *string
 	normalized_delivery          *[]byte
+	notification_facts_encrypted *string
 	person_digests               *[]string
 	appendperson_digests         []string
 	operations                   *[]businesseventprocessing.Operation
@@ -179,6 +180,38 @@ func (m *Mutation) NormalizedDeliveryCleared() bool {
 func (m *Mutation) ResetNormalizedDelivery() {
 	m.normalized_delivery = nil
 	delete(m.clearedFields, FieldNormalizedDelivery)
+}
+
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (m *Mutation) SetNotificationFactsEncrypted(s string) {
+	m.notification_facts_encrypted = &s
+}
+
+// NotificationFactsEncrypted returns the value of the "notification_facts_encrypted" field in the mutation.
+func (m *Mutation) NotificationFactsEncrypted() (r string, exists bool) {
+	v := m.notification_facts_encrypted
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
+func (m *Mutation) ClearNotificationFactsEncrypted() {
+	m.notification_facts_encrypted = nil
+	m.clearedFields[FieldNotificationFactsEncrypted] = struct{}{}
+}
+
+// NotificationFactsEncryptedCleared returns if the "notification_facts_encrypted" field was cleared in this mutation.
+func (m *Mutation) NotificationFactsEncryptedCleared() bool {
+	_, ok := m.clearedFields[FieldNotificationFactsEncrypted]
+	return ok
+}
+
+// ResetNotificationFactsEncrypted resets all changes to the "notification_facts_encrypted" field.
+func (m *Mutation) ResetNotificationFactsEncrypted() {
+	m.notification_facts_encrypted = nil
+	delete(m.clearedFields, FieldNotificationFactsEncrypted)
 }
 
 // SetPersonDigests sets the "person_digests" field.
@@ -592,7 +625,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -610,6 +643,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.normalized_delivery != nil {
 		fields = append(fields, FieldNormalizedDelivery)
+	}
+	if m.notification_facts_encrypted != nil {
+		fields = append(fields, FieldNotificationFactsEncrypted)
 	}
 	if m.person_digests != nil {
 		fields = append(fields, FieldPersonDigests)
@@ -652,6 +688,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.DeliveryKey()
 	case FieldNormalizedDelivery:
 		return m.NormalizedDelivery()
+	case FieldNotificationFactsEncrypted:
+		return m.NotificationFactsEncrypted()
 	case FieldPersonDigests:
 		return m.PersonDigests()
 	case FieldOperations:
@@ -723,6 +761,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetNormalizedDelivery(v)
+		return nil
+	case FieldNotificationFactsEncrypted:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNotificationFactsEncrypted(v)
 		return nil
 	case FieldPersonDigests:
 		v, ok := value.([]string)
@@ -809,6 +854,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldNormalizedDelivery) {
 		fields = append(fields, FieldNormalizedDelivery)
 	}
+	if m.FieldCleared(FieldNotificationFactsEncrypted) {
+		fields = append(fields, FieldNotificationFactsEncrypted)
+	}
 	if m.FieldCleared(FieldPersonDigests) {
 		fields = append(fields, FieldPersonDigests)
 	}
@@ -843,6 +891,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldNormalizedDelivery:
 		m.ClearNormalizedDelivery()
+		return nil
+	case FieldNotificationFactsEncrypted:
+		m.ClearNotificationFactsEncrypted()
 		return nil
 	case FieldPersonDigests:
 		m.ClearPersonDigests()
@@ -887,6 +938,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldNormalizedDelivery:
 		m.ResetNormalizedDelivery()
+		return nil
+	case FieldNotificationFactsEncrypted:
+		m.ResetNotificationFactsEncrypted()
 		return nil
 	case FieldPersonDigests:
 		m.ResetPersonDigests()

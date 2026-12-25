@@ -7705,6 +7705,23 @@ func (m *BusinessEventDeliveryMutation) OldNormalizedDelivery(ctx context.Contex
 	return oldValue.NormalizedDelivery, nil
 }
 
+// OldNotificationFactsEncrypted returns the old "notification_facts_encrypted" field's value of the BusinessEventDelivery entity.
+// If the BusinessEventDelivery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BusinessEventDeliveryMutation) OldNotificationFactsEncrypted(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNotificationFactsEncrypted is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNotificationFactsEncrypted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNotificationFactsEncrypted: %w", err)
+	}
+	return oldValue.NotificationFactsEncrypted, nil
+}
+
 // OldPersonDigests returns the old "person_digests" field's value of the BusinessEventDelivery entity.
 // If the BusinessEventDelivery object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -7841,6 +7858,8 @@ func (m *BusinessEventDeliveryMutation) OldField(ctx context.Context, name strin
 		return m.OldDeliveryKey(ctx)
 	case businesseventdelivery.FieldNormalizedDelivery:
 		return m.OldNormalizedDelivery(ctx)
+	case businesseventdelivery.FieldNotificationFactsEncrypted:
+		return m.OldNotificationFactsEncrypted(ctx)
 	case businesseventdelivery.FieldPersonDigests:
 		return m.OldPersonDigests(ctx)
 	case businesseventdelivery.FieldOperations:

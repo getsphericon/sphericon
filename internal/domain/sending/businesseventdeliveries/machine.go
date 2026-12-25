@@ -25,9 +25,9 @@ func (m *Module) move(ctx context.Context, s *ent.Scoped, delivery *ent.Business
 				SetProcessingState(to)
 			switch to {
 			case businesseventprocessing.Applied, businesseventprocessing.Invalid, businesseventprocessing.Ignored, businesseventprocessing.Discarded:
-				update.ClearNormalizedDelivery().ClearIdentifiedContact().ClearPersonDigests().SetSettledAt(m.now())
+				update.ClearNormalizedDelivery().ClearIdentifiedContact().ClearPersonDigests().ClearNotificationFactsEncrypted().SetSettledAt(m.now())
 			case businesseventprocessing.Conflict:
-				update.ClearNormalizedDelivery().ClearIdentifiedContact().ClearPersonDigests()
+				update.ClearNormalizedDelivery().ClearIdentifiedContact().ClearPersonDigests().ClearNotificationFactsEncrypted()
 			case businesseventprocessing.Pending, businesseventprocessing.Failed:
 			}
 			count, err := update.Save(ctx)
@@ -38,7 +38,7 @@ func (m *Module) move(ctx context.Context, s *ent.Scoped, delivery *ent.Business
 
 // processingMachine is the table of legal moves of the processing_state of a delivery that stands in
 // before, over the write of storage (its Read is not called). A move is fired by the state it
-// goes to. Only a failed delivery goes back to pending, a retry: every other state refuses it with
+// goes to. A failed delivery is ignored only by an Erasure. Only a failed delivery goes back to pending, a retry: every other state refuses it with
 // ErrDeliveryNotFailed (ADR 0208). Fire it once.
 func processingMachine(before businesseventprocessing.State, storage lifecycle.Storage[businesseventprocessing.State]) *stateless.StateMachine {
 	machine, _ := lifecycle.Loaded(before, storage.Write)
@@ -52,7 +52,9 @@ func processingMachine(before businesseventprocessing.State, storage lifecycle.S
 		Ignore(businesseventprocessing.Pending, refuse.Refuse(ErrDeliveryNotFailed))
 	machine.Configure(businesseventprocessing.Failed).
 		Permit(businesseventprocessing.Pending, businesseventprocessing.Pending).
-		Permit(businesseventprocessing.Discarded, businesseventprocessing.Discarded)
+		Permit(businesseventprocessing.Discarded, businesseventprocessing.Discarded).
+		// An Erasure takes the whole delivery of a Notification reference about the person (ADR 0337).
+		Permit(businesseventprocessing.Ignored, businesseventprocessing.Ignored)
 	for _, settled := range []businesseventprocessing.State{
 		businesseventprocessing.Applied, businesseventprocessing.Conflict, businesseventprocessing.Invalid,
 		businesseventprocessing.Ignored, businesseventprocessing.Discarded,

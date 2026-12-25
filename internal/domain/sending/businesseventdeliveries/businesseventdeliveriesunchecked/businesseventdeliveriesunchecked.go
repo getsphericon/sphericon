@@ -21,10 +21,12 @@ import (
 
 // Module holds the Business event delivery part of a Contact's Erasure; the use case that runs it builds
 // its own in its constructor (docs/architecture/modules.md, the unchecked operations).
-type Module struct{}
+type Module struct {
+	deliveries *businesseventdeliveries.Module
+}
 
-// New builds the unchecked operations; they need nothing but the scope each call is given.
-func New() *Module { return &Module{} }
+// New builds the unchecked operations over the module that moves a delivery it settles.
+func New(deliveries *businesseventdeliveries.Module) *Module { return &Module{deliveries: deliveries} }
 
 // Subject is whom an Erasure takes from the deliveries: the names of the person, and its Contact (0 for an
 // address no Contact holds).
@@ -56,6 +58,7 @@ func held(ctx context.Context, s *ent.Scoped, subject Subject) ([]*ent.BusinessE
 // ErasePerson is the Business event delivery part of a Contact's Erasure (ADR 0337): every delivery of the
 // Workspace that waits or has failed and names the person loses them (businesseventdeliveries.ForgetPerson)
 // and keeps its state. It settles as any other, an Order in it then one of no known Contact (ADR 0064). The
+// delivery of a Notification reference about the person is settled here as ignored, its facts dropped. The
 // digests of the person's names go too, so the names find it no more. A settled delivery keeps neither
 // its body nor a digest, so it is never found. Run it inside the Erasure's transaction, after Hold.
 func (m *Module) ErasePerson(ctx context.Context, s *ent.Scoped, subject Subject) error {
@@ -74,11 +77,17 @@ func (m *Module) ErasePerson(ctx context.Context, s *ent.Scoped, subject Subject
 	for _, delivery := range deliveries {
 		update := s.BusinessEventDelivery().UpdateOneID(delivery.ID)
 		left, ok := businesseventdeliveries.ForgetPerson(delivery, erased)
+		if left.Settled {
+			if err := m.deliveries.SettleErasedIn(ctx, s, delivery, left); err != nil {
+				return err
+			}
+			continue
+		}
 		if ok {
 			update.SetNormalizedDelivery(left.Body).SetOperations(left.Operations)
 		} else {
 			// An unreadable delivery must not retain any personal data.
-			update.ClearNormalizedDelivery()
+			update.ClearNormalizedDelivery().ClearNotificationFactsEncrypted()
 		}
 		if len(left.Digests) != 0 {
 			update.SetPersonDigests(left.Digests)

@@ -64,5 +64,14 @@ person after their Erasure and, once processed, made them a Contact again.
   being recorded, then resolves whom it erases, so a Contact that operation made is erased with the rest, and
   the two never wait for each other in a cycle. The Workspace lock would order them as well, and would hold
   every delivery of the Workspace for as long as the Erasure runs.
-- **A Notification reference holds no person**, so an Erasure leaves it. What the service answers when it is
-  resolved later is new input, as any later Identify is: ADR 0021 blocks no return.
+- **A Notification reference about the person ends with the Erasure.** The reference says whom its facts are
+  about ([[0340-a-notification-reference-is-kept-before-acknowledgement-and-resolved-after-it]]), and the delivery
+  keeps the digests of that address and number, after it is resolved too, beside those its operations name. A
+  delivery that waits or has failed and keeps a digest of the person that none of its operations carries is
+  wholly theirs: it is settled as ignored, its unfinished operations with the reason `erased` (an unresolved
+  reference stands for one), and it drops its facts. So a failed delivery moves to ignored, by an Erasure
+  alone. A read under way meanwhile finds the delivery settled and drops what it read; the reference sent
+  again is the same delivery for as long as the settled one is kept. A reference resolved to operations that
+  carry the person's names is treated as any delivery of theirs.
+- **A reference that names no one holds no person**, so an Erasure leaves it. What the service answers when it
+  is resolved later is new input, as any later Identify is: ADR 0021 blocks no return.

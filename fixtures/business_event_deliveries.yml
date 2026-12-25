@@ -86,6 +86,16 @@
   processing_state: pending
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# A failed Notification reference with its sealed facts, which the Secret re-encryption sweeps.
+- id: 985030
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-reference
+  normalized_delivery: '\x1a320a0c666978747572652d6b696e64120e666978747572652d6f626a6563741a12666978747572652d6f6363757272656e6365'
+  notification_facts_encrypted: '{{ encryptAt "business_event_deliveries.notification_facts_encrypted:3:985009:fixture-delivery-reference" "\"\x05facts" }}'
+  processing_state: failed
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 # SxCursor's store holds three settled deliveries, read by number by numbered_pages_test.go; the newest is the highest id.
 - id: 944151 # fixture: SxCursorBusinessEventDeliveryA
   workspace_id: 944100

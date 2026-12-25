@@ -1558,7 +1558,8 @@ facts itself. The app keeps it before acknowledging the service and later resolv
 Business events through the service, preferring the occurrence as the service stored it and
 otherwise the object as it stands at the read. The Event takes the service's time; whether it is
 live is judged by when the reference arrived. A reference to an object that no longer exists
-ends ignored.
+ends ignored. What the callback alone said of the occurrence is kept sealed until the reference is
+resolved, and an Erasure of the person it is about ends it.
 _Avoid_: Thin event, thin notification, pointer, Event reference
 
 **Sending integration** (Integration in the sending context):

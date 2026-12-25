@@ -1701,6 +1701,9 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.NormalizedDelivery).IsZero() {
 					b.SetNormalizedDelivery(src.NormalizedDelivery)
 				}
+				if !reflect.ValueOf(src.NotificationFactsEncrypted).IsZero() {
+					b.SetNotificationFactsEncrypted(src.NotificationFactsEncrypted)
+				}
 				if !reflect.ValueOf(src.PersonDigests).IsZero() {
 					b.SetPersonDigests(src.PersonDigests)
 				}

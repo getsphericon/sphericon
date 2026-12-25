@@ -230,12 +230,32 @@ func (m *Module) arrivals(ctx context.Context, row *ent.Connection, delivery *v1
 		if err != nil || len(body) > inboundfacts.MaxBodyBytes {
 			return nil, inboundfacts.ErrUnreadable
 		}
+		// A reference is kept without its facts and whom they are about, which are sealed apart (ADR 0340).
+		var private *v1.NotificationReference
+		if len(references) != 0 {
+			private, part = withoutFacts(references[i])
+			if body, err = (proto.MarshalOptions{Deterministic: true}).Marshal(part); err != nil {
+				return nil, inboundfacts.ErrUnreadable
+			}
+		}
 		arrivals[i] = businesseventdeliveries.Arrival{
+			Reference:    private,
 			ConnectionID: row.ID, Key: businesseventdeliveries.Key(receivingKey, part, body, hasOrder, allowOrder), Body: body,
 			Named: part.GetOperations(), Operations: businessOperations(part.GetOperations(), allowOrder),
 		}
 	}
 	return arrivals, nil
+}
+
+// withoutFacts parts a reference into its facts and whom they are about, nil when it has neither, and the
+// delivery kept in clear.
+func withoutFacts(reference *v1.NotificationReference) (private *v1.NotificationReference, kept *v1.BusinessEvents) {
+	clear := proto.CloneOf(reference)
+	clear.Facts, clear.Person = nil, nil
+	if len(reference.GetFacts()) != 0 || reference.GetPerson() != nil {
+		private = &v1.NotificationReference{Facts: reference.GetFacts(), Person: reference.GetPerson()}
+	}
+	return private, &v1.BusinessEvents{NotificationReferences: []*v1.NotificationReference{clear}}
 }
 
 func (m *Module) checkNotificationReferences(ctx context.Context, row *ent.Connection, references []*v1.NotificationReference) error {

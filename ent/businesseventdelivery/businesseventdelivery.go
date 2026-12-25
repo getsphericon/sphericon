@@ -28,6 +28,8 @@ const (
 	FieldDeliveryKey = "delivery_key"
 	// FieldNormalizedDelivery holds the string denoting the normalized_delivery field in the database.
 	FieldNormalizedDelivery = "normalized_delivery"
+	// FieldNotificationFactsEncrypted holds the string denoting the notification_facts_encrypted field in the database.
+	FieldNotificationFactsEncrypted = "notification_facts_encrypted"
 	// FieldPersonDigests holds the string denoting the person_digests field in the database.
 	FieldPersonDigests = "person_digests"
 	// FieldOperations holds the string denoting the operations field in the database.
@@ -91,6 +93,7 @@ var Columns = []string{
 	FieldConnectionID,
 	FieldDeliveryKey,
 	FieldNormalizedDelivery,
+	FieldNotificationFactsEncrypted,
 	FieldPersonDigests,
 	FieldOperations,
 	FieldIdentifiedContact,
@@ -160,6 +163,11 @@ func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
 // ByDeliveryKey orders the results by the delivery_key field.
 func ByDeliveryKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeliveryKey, opts...).ToFunc()
+}
+
+// ByNotificationFactsEncrypted orders the results by the notification_facts_encrypted field.
+func ByNotificationFactsEncrypted(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNotificationFactsEncrypted, opts...).ToFunc()
 }
 
 // ByIdentifiedContact orders the results by the identified_contact field.
