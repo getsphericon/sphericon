@@ -124,6 +124,7 @@ import { Route as WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRouteImport } 
 import { Route as WorkspacesWorkspaceIdRulesRuleIdIndexRouteImport } from './routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { Route as WorkspacesWorkspaceIdRulesRuleIdEditRouteImport } from './routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdIndexRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
+import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesNewRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesBackendRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources_/backend.tsx'
@@ -1176,6 +1177,16 @@ const WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute =
+  WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRouteImport.update({
+    id: '/segments/$segmentId/duplicate',
+    path: '/segments/$segmentId/duplicate',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/segments/$segmentId/duplicate.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute =
   WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport.update({
     id: '/segments/$segmentId/edit',
@@ -1634,6 +1645,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit': typeof WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
+  '/workspaces/$workspaceId/segments/$segmentId/duplicate': typeof WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
   '/workspaces/$workspaceId/settings/data-sources/new': typeof WorkspacesWorkspaceIdSettingsDataSourcesNewRoute
   '/workspaces/$workspaceId/settings/data-sources/backend': typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
@@ -1774,6 +1786,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit': typeof WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
+  '/workspaces/$workspaceId/segments/$segmentId/duplicate': typeof WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
   '/workspaces/$workspaceId/settings/data-sources/new': typeof WorkspacesWorkspaceIdSettingsDataSourcesNewRoute
   '/workspaces/$workspaceId/settings/data-sources/backend': typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
@@ -1925,6 +1938,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit': typeof WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
+  '/workspaces/$workspaceId/segments/$segmentId/duplicate': typeof WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
   '/workspaces/$workspaceId/settings/data-sources/new': typeof WorkspacesWorkspaceIdSettingsDataSourcesNewRoute
   '/workspaces/$workspaceId/settings/data-sources_/backend': typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
@@ -2075,6 +2089,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
+    | '/workspaces/$workspaceId/segments/$segmentId/duplicate'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
     | '/workspaces/$workspaceId/settings/data-sources/new'
     | '/workspaces/$workspaceId/settings/data-sources/backend'
@@ -2215,6 +2230,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
+    | '/workspaces/$workspaceId/segments/$segmentId/duplicate'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
     | '/workspaces/$workspaceId/settings/data-sources/new'
     | '/workspaces/$workspaceId/settings/data-sources/backend'
@@ -2365,6 +2381,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
+    | '/workspaces/$workspaceId/segments/$segmentId/duplicate'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
     | '/workspaces/$workspaceId/settings/data-sources/new'
     | '/workspaces/$workspaceId/settings/data-sources_/backend'
@@ -3242,6 +3259,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/segments/$segmentId/duplicate': {
+      id: '/workspaces/$workspaceId/segments/$segmentId/duplicate'
+      path: '/segments/$segmentId/duplicate'
+      fullPath: '/workspaces/$workspaceId/segments/$segmentId/duplicate'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
     '/workspaces/$workspaceId/segments/$segmentId/edit': {
       id: '/workspaces/$workspaceId/segments/$segmentId/edit'
       path: '/segments/$segmentId/edit'
@@ -4032,6 +4056,7 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRoute
   WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute: typeof WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute
   WorkspacesWorkspaceIdRulesRuleIdEditRoute: typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
+  WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute
   WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
   WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEditRoute
   WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdReportRoute
@@ -4103,6 +4128,8 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute,
     WorkspacesWorkspaceIdRulesRuleIdEditRoute:
       WorkspacesWorkspaceIdRulesRuleIdEditRoute,
+    WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute:
+      WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute,
     WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute:
       WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute,
     WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEditRoute:

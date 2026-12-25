@@ -10,6 +10,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
+// previewedContacts is how many of the matching Contacts a preview shows (SitePreviewSegmentResult).
+const previewedContacts = 5
+
 func (h *Handlers) SiteSegmentsList(ctx context.Context, params siteapi.SiteSegmentsListParams) (*siteapi.SiteSegmentsListOK, error) {
 	ws := workspaceScope(ctx)
 
@@ -95,6 +98,7 @@ func (h *Handlers) SiteSegmentsPreview(ctx context.Context, req *siteapi.SitePre
 	if err != nil {
 		return nil, err
 	}
+	in.Sample = previewedContacts
 	preview, err := h.SegmentPreview.Run(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err

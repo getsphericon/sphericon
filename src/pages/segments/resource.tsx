@@ -1,7 +1,8 @@
 import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Navigate, useNavigate } from '@tanstack/react-router'
+import { linkOptions, Navigate, useNavigate } from '@tanstack/react-router'
+import type { NavigateOptions } from '@tanstack/react-router'
 import { isEqual } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
@@ -22,6 +23,7 @@ import {
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { Route as segmentsDuplicateRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
@@ -30,15 +32,61 @@ import { blankSegment, segmentSchema } from './segmentSchema.ts'
 import type { SegmentValues } from './segmentSchema.ts'
 import { SegmentSaveNotice } from './SegmentUses.tsx'
 
-// A new Segment: a success opens its edit page, where the list reads it again (src/queryClient.ts).
 export function SegmentCreatePage() {
+  const { workspaceId } = workspaceRoute.useParams()
+  return (
+    <SegmentCreateForm
+      initial={blankSegment}
+      cancel={linkOptions({ to: segmentsRoute.to, params: { workspaceId } })}
+    />
+  )
+}
+
+// A new Segment that starts from another one's Condition, under a name that says so. Nothing is
+// made until it is saved.
+export function SegmentDuplicatePage() {
+  const { t } = useTranslation()
+  const { segmentId } = segmentsDuplicateRoute.useParams()
+  return (
+    <QueryBoundary
+      fallback={<PageSkeleton />}
+      errorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
+    >
+      <SegmentDuplicate key={segmentId} />
+    </QueryBoundary>
+  )
+}
+
+function SegmentDuplicate() {
+  const { t } = useTranslation()
+  const { workspaceId, segmentId } = segmentsDuplicateRoute.useParams()
+  const { data } = useSuspenseQuery(getSiteSegmentsGetSuspenseQueryOptions(workspaceId, segmentId))
+  return (
+    <SegmentCreateForm
+      initial={{
+        name: t(($) => $.segments.copyName, { name: data.name }),
+        condition: data.condition,
+      }}
+      cancel={linkOptions({ to: segmentsDetailRoute.to, params: { workspaceId, segmentId } })}
+    />
+  )
+}
+
+// The form of a new Segment: a success opens the Segment's page, which shows whom it matches.
+function SegmentCreateForm({
+  initial,
+  cancel,
+}: {
+  initial: SegmentValues
+  cancel: NavigateOptions
+}) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
-    defaultValues: blankSegment,
+    defaultValues: initial,
     validators: {
       onDynamic: segmentSchema,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
@@ -50,7 +98,7 @@ export function SegmentCreatePage() {
       onSuccess: async (created) => {
         actionFeedback.success(t(($) => $.notifications.segmentCreated))
         return navigate({
-          to: segmentsEditRoute.to,
+          to: segmentsDetailRoute.to,
           params: { workspaceId, segmentId: created.id },
         })
       },
@@ -80,8 +128,8 @@ export function SegmentCreatePage() {
       />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <SegmentFields form={form} />
-          <SegmentButtons pending={mutation.isPending} />
+          <SegmentFields form={form} saved={undefined} />
+          <SegmentButtons cancel={cancel} pending={mutation.isPending} />
         </Stack>
       </SaveForm>
       <form.AppForm>
@@ -174,7 +222,7 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
       </PageHeader>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <SegmentFields form={form} />
+          <SegmentFields form={form} saved={segment.condition} />
           {conditionChanged && (
             <SegmentSaveNotice
               workspaceId={workspaceId}
@@ -182,7 +230,10 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
               version={segment.version}
             />
           )}
-          <SegmentButtons pending={mutation.isPending} />
+          <SegmentButtons
+            cancel={linkOptions({ to: segmentsDetailRoute.to, params: { workspaceId, segmentId } })}
+            pending={mutation.isPending}
+          />
         </Stack>
       </SaveForm>
       <form.AppForm>
@@ -192,12 +243,12 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
   )
 }
 
-function SegmentButtons({ pending }: { pending: boolean }) {
+// Cancel goes back to where the form was opened from: the list, or the Segment's page.
+function SegmentButtons({ cancel, pending }: { cancel: NavigateOptions; pending: boolean }) {
   const { t } = useTranslation()
-  const { workspaceId } = workspaceRoute.useParams()
   return (
     <Group justify="flex-end">
-      <ButtonLink variant="default" to={segmentsRoute.to} params={{ workspaceId }}>
+      <ButtonLink variant="default" {...cancel}>
         {t(($) => $.actions.cancel)}
       </ButtonLink>
       <Button type="submit" loading={pending}>

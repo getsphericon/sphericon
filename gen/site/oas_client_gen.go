@@ -2095,7 +2095,7 @@ type Invoker interface {
 	SiteSegmentsList(ctx context.Context, params SiteSegmentsListParams, options ...RequestOption) (*SiteSegmentsListOK, error)
 	// SiteSegmentsPreview invokes SiteSegments_preview operation.
 	//
-	// Preview how many active contacts match an unsaved Condition.
+	// Preview how many active contacts match an unsaved Condition, and the first of them.
 	//
 	// POST /workspaces/{workspaceId}/segments/preview
 	SiteSegmentsPreview(ctx context.Context, request *SitePreviewSegmentInput, params SiteSegmentsPreviewParams, options ...RequestOption) (*SitePreviewSegmentResult, error)
@@ -51378,7 +51378,7 @@ func (c *Client) sendSiteSegmentsList(ctx context.Context, params SiteSegmentsLi
 
 // SiteSegmentsPreview invokes SiteSegments_preview operation.
 //
-// Preview how many active contacts match an unsaved Condition.
+// Preview how many active contacts match an unsaved Condition, and the first of them.
 //
 // POST /workspaces/{workspaceId}/segments/preview
 func (c *Client) SiteSegmentsPreview(ctx context.Context, request *SitePreviewSegmentInput, params SiteSegmentsPreviewParams, options ...RequestOption) (*SitePreviewSegmentResult, error) {

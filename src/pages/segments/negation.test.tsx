@@ -11,7 +11,10 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
-import { getSiteSegmentUsesListMockHandler } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
+import {
+  getSiteSegmentsPreviewMockHandler,
+  getSiteSegmentUsesListMockHandler,
+} from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import {
   getSiteSegmentsGetUrl,
   getSiteSegmentsUpdateUrl,
@@ -111,6 +114,7 @@ test.each(editors)(
       getSiteCustomFieldsListMockHandler(page([])),
       getSiteEventsActionsMockHandler(eventActions()),
       getSiteSegmentUsesListMockHandler({ items: [] }),
+      getSiteSegmentsPreviewMockHandler({ count: 0, contacts: [], unknownEngagement: 0 }),
       http.get<{ workspaceId: string; segmentId: string }>(
         getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
         () => HttpResponse.json(saved.current),

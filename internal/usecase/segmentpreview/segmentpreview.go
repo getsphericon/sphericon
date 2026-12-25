@@ -21,6 +21,8 @@ type Input struct {
 	IntegrationID *int64
 	// TopicID is the Topic of the Broadcast, nil for none: the recipients leave out who left it.
 	TopicID *int64
+	// Sample is how many of the matching Contacts to read, 0 for none.
+	Sample int
 }
 
 // UseCase previews the match and audience of an unsaved Condition in a Workspace.
@@ -36,7 +38,7 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, in Input) (segments.Co
 	if err := messagesenders.New().RequireInSegment(ctx, s, in.Condition, segments.RefuseUnknownSender); err != nil {
 		return segments.Counts{}, err
 	}
-	match := segments.PreviewInput{Condition: in.Condition, Channel: in.Channel, TopicID: lo.FromPtr(in.TopicID)}
+	match := segments.PreviewInput{Condition: in.Condition, Channel: in.Channel, TopicID: lo.FromPtr(in.TopicID), Sample: in.Sample}
 	if in.Channel != nil {
 		id, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, *in.Channel, in.IntegrationID)
 		if err != nil {

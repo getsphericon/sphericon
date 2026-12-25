@@ -9,7 +9,8 @@ import { MissingPermission } from './MissingPermission.tsx'
 // The dialog with an address of its own over its list (ADR 0348). `list` is the path it closes to.
 // Without `allowed` it says so in place of its body. `pending` refuses closing while a write whose
 // answer only the dialog shows is in flight. `sent` says its form is sent, so closing replaces the
-// history entry and Back does not return to it. The body gets `close` for its Cancel and for the
+// history entry and Back does not return to it. `ownSearch` names the dialog's own search params,
+// which closing drops. The body gets `close` for its Cancel and for the
 // success of its write.
 export function RoutedDialog({
   list,
@@ -19,6 +20,7 @@ export function RoutedDialog({
   missingMessage,
   pending = false,
   sent = false,
+  ownSearch,
   children,
 }: {
   list: FileRouteTypes['to']
@@ -28,9 +30,10 @@ export function RoutedDialog({
   missingMessage?: string | undefined
   pending?: boolean
   sent?: boolean
+  ownSearch?: string[]
   children: (close: ReturnType<typeof useCloseDialog>) => ReactNode
 }) {
-  const close = useCloseDialog(list)
+  const close = useCloseDialog(list, ownSearch)
   return (
     <Modal
       opened

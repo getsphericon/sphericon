@@ -6,7 +6,7 @@ export function least(min: number | null): { min?: number } {
 }
 
 // A count or a window holds a few digits: the inputs keep to them, so the units sit beside.
-export const NUMBER_WIDTH = 72
+export const NUMBER_WIDTH = 60
 
 // A typed number, or nothing for a cleared input.
 export function typed(input: unknown): number | undefined {

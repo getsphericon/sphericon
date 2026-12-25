@@ -1960,6 +1960,7 @@ func (c *InputsImpl) SegmentPreview(source *site.SitePreviewSegmentInput) (segme
 		segmentpreviewInput.Channel = broadcastChannelPtrIn(c, (*source).Channel)
 		segmentpreviewInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
 		segmentpreviewInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
+		// segmentpreviewInput.Sample: ignore
 	}
 	return segmentpreviewInput, nil
 }

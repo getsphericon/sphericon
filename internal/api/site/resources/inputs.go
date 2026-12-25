@@ -641,6 +641,7 @@ type Inputs interface {
 	// goverter:map Condition | segmentConditionPatch
 	SegmentUpdate(source *siteapi.SiteUpdateSegmentInput) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
+	// goverter:ignore Sample
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
 
 	TopicCreate(source *siteapi.SiteCreateTopicInput) topics.CreateInput

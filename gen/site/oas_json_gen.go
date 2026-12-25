@@ -145031,6 +145031,14 @@ func (s *SitePreviewSegmentResult) encodeFields(e *jx.Encoder) {
 		e.Int32(s.Count)
 	}
 	{
+		e.FieldStart("contacts")
+		e.ArrStart()
+		for _, elem := range s.Contacts {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("unknownEngagement")
 		e.Int32(s.UnknownEngagement)
 	}
@@ -145042,10 +145050,11 @@ func (s *SitePreviewSegmentResult) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSitePreviewSegmentResult = [3]string{
+var jsonFieldsNameOfSitePreviewSegmentResult = [4]string{
 	0: "count",
-	1: "unknownEngagement",
-	2: "recipients",
+	1: "contacts",
+	2: "unknownEngagement",
+	3: "recipients",
 }
 
 // Decode decodes SitePreviewSegmentResult from json.
@@ -145069,8 +145078,26 @@ func (s *SitePreviewSegmentResult) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"count\"")
 			}
-		case "unknownEngagement":
+		case "contacts":
 			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Contacts = make([]SiteContactResource, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteContactResource
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Contacts = append(s.Contacts, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"contacts\"")
+			}
+		case "unknownEngagement":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int32()
 				s.UnknownEngagement = int32(v)
@@ -145101,7 +145128,7 @@ func (s *SitePreviewSegmentResult) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

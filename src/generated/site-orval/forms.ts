@@ -10731,9 +10731,10 @@ export type SitePreviewSegmentInputOutput = zod.output<typeof SitePreviewSegment
 
 export const SitePreviewSegmentResult = zod.object({
   "count": zod.int().describe('Number of active contacts matching the condition'),
+  "contacts": zod.array(SiteContactResource).describe('The first five matching contacts, ascending by id: who they are, before the condition is saved'),
   "unknownEngagement": zod.int().describe('Number of contacts the condition leaves out because their engagement is unknown: it counts their\nopens or clicks, and their Destination on that Channel is not tracked now (its Engagement\ntracking consent, else the Workspace\'s default). They match neither the test nor its negation.'),
   "recipients": zod.int().exactOptional().describe('Number of matching contacts a Broadcast on the asked Channel would take: on email those with a\nmailable address, on Telegram those with an eligible Binding on the routed Integration. Absent\nunless a channel was given.')
-}).describe('Result of a segment preview: how many deliverable contacts match');
+}).describe('Result of a segment preview: how many deliverable contacts match, and the first of them');
 
 export type SitePreviewSegmentResult = zod.input<typeof SitePreviewSegmentResult>;
 export type SitePreviewSegmentResultOutput = zod.output<typeof SitePreviewSegmentResult>;
@@ -17124,7 +17125,7 @@ export const SiteSegmentsCreateResponse = SiteSegmentResource
 
 
 /**
- * Preview how many active contacts match an unsaved Condition
+ * Preview how many active contacts match an unsaved Condition, and the first of them
  */
 export const SiteSegmentsPreviewParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')

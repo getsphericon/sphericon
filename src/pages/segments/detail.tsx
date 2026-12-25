@@ -1,7 +1,7 @@
-import { Button, Menu, Stack, Tabs } from '@mantine/core'
+import { Button, Group, Menu, Stack, Tabs } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
-import { IconArchive, IconArchiveOff } from '@tabler/icons-react'
+import { IconArchive, IconArchiveOff, IconCopy } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +17,7 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
@@ -28,6 +28,8 @@ import {
   useSiteSegmentsUnarchive,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
+import { Route as segmentsDuplicateRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import {
   Route as segmentsDetailRoute,
@@ -41,6 +43,7 @@ import { isOneOf } from '../../utils/oneOf.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { SegmentErasure, SegmentErasureMenuItem } from './SegmentErasure.tsx'
+import { SegmentOverview } from './SegmentOverview.tsx'
 import { SegmentUses } from './SegmentUses.tsx'
 import { SegmentVersions } from './SegmentVersions.tsx'
 
@@ -131,19 +134,31 @@ function SegmentDetail() {
             </Menu.Item>
           </ResourceActionsMenu>
         ) : (
-          <Button.Group>
-            <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
-            <ResourceActionsChevron label={t(($) => $.segments.actions)}>
-              <Menu.Item
-                leftSection={<Icon icon={IconArchive} />}
-                disabled={archive.isPending}
-                onClick={() => archive.mutate({ workspaceId, segmentId })}
-              >
-                {t(($) => $.actions.archive)}
-              </Menu.Item>
-              {canErase && <SegmentErasureMenuItem path={erasurePath} onClick={openErasure} />}
-            </ResourceActionsChevron>
-          </Button.Group>
+          <Group gap="xs">
+            <ButtonLink to={newBroadcastRoute.to} params={{ workspaceId }} search={{ segmentId }}>
+              {t(($) => $.segments.createBroadcast)}
+            </ButtonLink>
+            <Button.Group>
+              <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
+              <ResourceActionsChevron label={t(($) => $.segments.actions)}>
+                <MenuItemLink
+                  leftSection={<Icon icon={IconCopy} />}
+                  to={segmentsDuplicateRoute.to}
+                  params={{ workspaceId, segmentId }}
+                >
+                  {t(($) => $.actions.duplicate)}
+                </MenuItemLink>
+                <Menu.Item
+                  leftSection={<Icon icon={IconArchive} />}
+                  disabled={archive.isPending}
+                  onClick={() => archive.mutate({ workspaceId, segmentId })}
+                >
+                  {t(($) => $.actions.archive)}
+                </Menu.Item>
+                {canErase && <SegmentErasureMenuItem path={erasurePath} onClick={openErasure} />}
+              </ResourceActionsChevron>
+            </Button.Group>
+          </Group>
         )}
       </PageHeader>
 
@@ -158,8 +173,8 @@ function SegmentDetail() {
         </QueryBoundary>
       )}
 
-      {/* The Segment's three lists, one at a time: whom it matches first, then what uses it and its
-          versions. */}
+      {/* What the Segment is first, then its three lists, one at a time: whom it matches, what uses
+          it and its versions. */}
       <Tabs
         value={tab}
         // A new tab leaves the other tabs' search and pages out of the URL.
@@ -171,10 +186,14 @@ function SegmentDetail() {
         keepMounted={false}
       >
         <Tabs.List>
+          <Tabs.Tab value="overview">{t(($) => $.segments.overview.title)}</Tabs.Tab>
           <Tabs.Tab value="contacts">{t(($) => $.segments.matchingContacts)}</Tabs.Tab>
           <Tabs.Tab value="uses">{t(($) => $.segments.uses.title)}</Tabs.Tab>
           <Tabs.Tab value="versions">{t(($) => $.segments.versions.title)}</Tabs.Tab>
         </Tabs.List>
+        <Tabs.Panel value="overview" pt="md">
+          <SegmentOverview workspaceId={workspaceId} segment={segment} />
+        </Tabs.Panel>
         <Tabs.Panel value="contacts" pt="md">
           <QueryBoundary
             fallback={<TableSkeleton />}

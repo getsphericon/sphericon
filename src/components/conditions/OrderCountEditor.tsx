@@ -28,6 +28,7 @@ export function OrderCountEditor(props: MantineValueEditorProps) {
     <Stack gap={4}>
       <Group gap="xs" wrap="nowrap">
         <NumberInput
+          size="xs"
           w={NUMBER_WIDTH}
           hideControls
           aria-label={t(($) => $.segments.orderCountLabel)}
@@ -39,7 +40,7 @@ export function OrderCountEditor(props: MantineValueEditorProps) {
           error={errors.at('test.times')}
           onChange={(input) => change({ times: typed(input) })}
         />
-        <Text size="sm" c="dimmed">
+        <Text size="xs" c="dimmed">
           {t(($) => $.segments.orderCountUnit, { count: count.times ?? 0 })}
         </Text>
         <WindowInput

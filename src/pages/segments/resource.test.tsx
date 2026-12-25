@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { isEqual } from 'es-toolkit'
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
@@ -24,6 +25,7 @@ import {
 import {
   getSiteSegmentUsesListMockHandler,
   getSiteSegmentsGetMockHandler,
+  getSiteSegmentsPreviewMockHandler,
 } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import {
   getSiteSegmentsCreateUrl,
@@ -34,6 +36,8 @@ import {
   getSiteSegmentsPreviewUrl,
   getSiteSegmentsUpdateUrl,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { Route as segmentsDuplicateRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
@@ -42,10 +46,12 @@ import {
   and,
   EMPTY_CONDITION,
   eventActions,
+  NO_CONTACT_FIELDS,
   page,
   propertyIs,
   testId,
   TIMESTAMPS,
+  workspace,
 } from '../../test/payloads.ts'
 import { readAgain } from '../../test/queryClients.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
@@ -55,7 +61,8 @@ import { revisioned } from '../../test/revisioned.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
-import { SegmentCreatePage, SegmentEditPage } from './resource.tsx'
+import { SegmentDetailPage } from './detail.tsx'
+import { SegmentCreatePage, SegmentDuplicatePage, SegmentEditPage } from './resource.tsx'
 
 const RULE = containing('@x')
 
@@ -114,10 +121,11 @@ function serveCatalogue() {
     getSiteEventsActionsMockHandler(eventActions()),
     getSiteCustomFieldsListMockHandler(page([])),
     getSiteSegmentUsesListMockHandler({ items: [] }),
+    getSiteSegmentsPreviewMockHandler({ count: 0, contacts: [], unknownEngagement: 0 }),
   )
 }
 
-test('creating a segment sends name and a rule, refreshes the list and opens the edit page', async () => {
+test('creating a segment sends name and a rule, refreshes the list and opens its page', async () => {
   const bodies: unknown[] = []
   const listRequests: string[] = []
   serveCatalogue()
@@ -151,7 +159,9 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(segmentsEditRoute, { workspaceId: '101', segmentId: testId(42) }).initialPath)
+    .toBe(
+      routeMount(segmentsDetailRoute, { workspaceId: '101', segmentId: testId(42) }).initialPath,
+    )
 })
 
 // The name is sent as typed: the server trims it and refuses one that is blank (ADR 0206).
@@ -577,63 +587,102 @@ const BOUGHT_TWICE: SegmentCondition = {
 }
 const BUYERS = segment({ name: 'Buyers', condition: BOUGHT_TWICE })
 
-test('the preview counts the Contacts the Condition being edited matches, once it is complete', async () => {
-  const previews: unknown[] = []
+// The count of a Condition that only one Contact is shown for.
+function matching(count: number, email: string, unknownEngagement: number) {
+  return HttpResponse.json({
+    count,
+    contacts: [
+      { ...NO_CONTACT_FIELDS, id: testId(count), email, tags: [], revision: 1, ...TIMESTAMPS },
+    ],
+    unknownEngagement,
+  })
+}
+
+// Counts the stored Condition of BUYERS one way and any other, the edited one, another.
+function previewOf(answers: { saved: () => Response; edited: () => Response }) {
+  return http.post<{ workspaceId: string }, SitePreviewSegmentInput>(
+    getSiteSegmentsPreviewUrl(':workspaceId'),
+    async ({ request }) => {
+      const { condition } = await request.json()
+      return isEqual(condition, BOUGHT_TWICE) ? answers.saved() : answers.edited()
+    },
+  )
+}
+
+test('the edited Condition is counted by itself, once it is complete, beside what the saved one matches', async () => {
   serveCatalogue()
   worker.use(
     getSiteEventsActionsMockHandler(eventActions(['purchase'])),
     getSiteSegmentsGetMockHandler(BUYERS),
-    http.post<{ workspaceId: string }, SitePreviewSegmentInput>(
-      getSiteSegmentsPreviewUrl(':workspaceId'),
-      recording(previews, { count: 3, unknownEngagement: 2 }),
-    ),
+    previewOf({
+      saved: () => matching(5, 'twice@example.com', 0),
+      edited: () => matching(3, 'thrice@example.com', 2),
+    }),
   )
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
-  const preview = screen.getByRole('button', { name: 'Preview segment' })
+  const match = screen.getByRole('region', { name: 'Matching contacts' })
+  await expect.element(match.getByText('5 matching contacts')).toBeVisible()
+  await expect.element(match.getByRole('link', { name: 'twice@example.com' })).toBeVisible()
 
   await screen.getByLabelText('Times').clear()
-  await expect.element(preview).toBeDisabled()
+  await expect.element(match.getByText('Complete the condition to see who matches')).toBeVisible()
   await screen.getByLabelText('Times').fill('3')
-  await preview.click()
 
+  await expect.element(match.getByText('3 matching contacts')).toBeVisible()
+  await expect.element(match.getByText('With the saved condition: 5')).toBeVisible()
+  await expect.element(match.getByRole('link', { name: 'thrice@example.com' })).toBeVisible()
   await expect
-    .poll(() => previews)
-    .toEqual([
-      {
-        condition: {
-          ...EMPTY_CONDITION,
-          entries: [
-            {
-              kind: 'event',
-              selection: { kind: 'customer', action: 'purchase' },
-              operator: 'atLeast',
-              times: 3,
-            },
-          ],
-        },
-      },
-    ])
-  await expect.element(screen.getByText('3 matching contacts')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('2 contacts left out: their opens and clicks are not tracked'))
-    .toBeInTheDocument()
+    .element(match.getByText('2 contacts left out: their opens and clicks are not tracked'))
+    .toBeVisible()
+  await expectAccessible()
 })
 
-test('a preview the server refuses says so', async () => {
+test('a count the server refuses says so, and the next edit is counted', async () => {
   serveCatalogue()
   worker.use(
     getSiteEventsActionsMockHandler(eventActions(['purchase'])),
     getSiteSegmentsGetMockHandler(BUYERS),
-    http.post<{ workspaceId: string }, SitePreviewSegmentInput>(
-      getSiteSegmentsPreviewUrl(':workspaceId'),
-      () => siteRefusal(500),
-    ),
+    previewOf({
+      saved: () => siteRefusal(500),
+      edited: () => HttpResponse.json({ count: 3, contacts: [], unknownEngagement: 0 }),
+    }),
   )
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  await expect.element(screen.getByText('Failed to preview segment')).toBeVisible()
 
-  await screen.getByRole('button', { name: 'Preview segment' }).click()
+  await screen.getByLabelText('Times').fill('3')
 
-  await expect.element(screen.getByText('Failed to preview segment')).toBeInTheDocument()
+  await expect.element(screen.getByText('3 matching contacts')).toBeVisible()
+})
+
+test('a duplicate starts from the condition under a name that says so, and is made on Save', async () => {
+  const creates: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    getSiteEventsActionsMockHandler(eventActions(['purchase'])),
+    getSiteSegmentsGetMockHandler(BUYERS),
+    http.post<{ workspaceId: string }, CreateSegmentInput>(
+      getSiteSegmentsCreateUrl(':workspaceId'),
+      recording(creates, { id: testId(42), name: 'Copy of Buyers' }, 201),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(
+    <SegmentDuplicatePage />,
+    routeMount(segmentsDuplicateRoute, { workspaceId: '101', segmentId: testId(7) }),
+  )
+
+  await expect
+    .element(screen.getByLabelText('Name', { exact: false }))
+    .toHaveValue('Copy of Buyers')
+  expect(creates).toEqual([])
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => creates).toEqual([{ name: 'Copy of Buyers', condition: BOUGHT_TWICE }])
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      routeMount(segmentsDetailRoute, { workspaceId: '101', segmentId: testId(42) }).initialPath,
+    )
 })
 
 // The Condition builder's caveat on a test of an open (ADR 0189).
@@ -701,6 +750,7 @@ test('creates and reopens a Segment counting purchases with a qualifying line, t
   const updates: unknown[] = []
   serveCatalogue()
   worker.use(
+    getSiteWorkspacesListMockHandler([workspace()]),
     getSiteEventsActionsMockHandler(eventActions(['purchase'])),
     getSiteEventsPropertyKeysMockHandler({ keys: [] }),
     http.post<{ workspaceId: string }, CreateSegmentInput>(
@@ -715,7 +765,10 @@ test('creates and reopens a Segment counting purchases with a qualifying line, t
   )
   const { screen } = await renderWithRouter(<SegmentCreatePage />, {
     ...CREATE_ROUTE,
-    destinations: [{ route: segmentsEditRoute, ui: <SegmentEditPage /> }],
+    destinations: [
+      { route: segmentsDetailRoute, ui: <SegmentDetailPage /> },
+      { route: segmentsEditRoute, ui: <SegmentEditPage /> },
+    ],
   })
   await screen.getByLabelText('Name', { exact: false }).fill(stored.name)
   await screen.getByRole('button', { name: 'Add rule' }).click()
@@ -749,6 +802,7 @@ test('creates and reopens a Segment counting purchases with a qualifying line, t
   await expect
     .poll(() => creates)
     .toEqual([{ name: stored.name, condition: purchasesWithQuantityOver(1) }])
+  await screen.getByRole('link', { name: 'Edit' }).click()
 
   await screen.getByRole('button', { name: 'Filter (1 test)', exact: true }).click()
   await events.getByRole('button', { name: 'Element filter (2 tests)', exact: true }).click()

@@ -798,7 +798,7 @@ export const useSiteSegmentsCreate = <TError = globalThis.Error & { info?: SiteE
 }
 
 /**
- * Preview how many active contacts match an unsaved Condition
+ * Preview how many active contacts match an unsaved Condition, and the first of them
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -835,57 +835,180 @@ export const siteSegmentsPreview = async (workspaceId: string,
 
 
 
-export const getSiteSegmentsPreviewMutationKey = () => ['siteSegmentsPreview'] as const;
-
-export const getSiteSegmentsPreviewMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError,SiteSegmentsPreviewMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError,SiteSegmentsPreviewMutationVariables, TContext> => {
-
-const mutationKey = getSiteSegmentsPreviewMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteSegmentsPreview>>, SiteSegmentsPreviewMutationVariables> = (props) => {
-          const {workspaceId,data} = props ?? {};
-
-          return  siteSegmentsPreview(workspaceId,data,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SiteSegmentsPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsPreview>>>
-    export type SiteSegmentsPreviewMutationBody = SitePreviewSegmentInput
-    export type SiteSegmentsPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSegmentsPreviewMutationVariables = {
-/**
-   * The Workspace id: its short opaque public address and the route key for nested
-   * workspace resources (ADR 0043)
-   */
-workspaceId: string;data: SitePreviewSegmentInput}
-
-    /** Preview how many active contacts match an unsaved Condition */
-export const useSiteSegmentsPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError,SiteSegmentsPreviewMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteSegmentsPreview>>,
-        TError,
-        SiteSegmentsPreviewMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSiteSegmentsPreviewMutationOptions(options), queryClient);
+export const getSiteSegmentsPreviewQueryKey = (workspaceId: string,
+    sitePreviewSegmentInput?: SitePreviewSegmentInput,) => {
+    const queryKey = [
+    'POST', `/ui/workspaces/${workspaceId}/segments/preview`, sitePreviewSegmentInput
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
-    export const getSiteSegmentsGetUrl = (workspaceId: string,
+
+
+export const getSiteSegmentsPreviewQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentsPreviewQueryKey(workspaceId,sitePreviewSegmentInput);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentsPreview>>> = ({ signal }) => siteSegmentsPreview(workspaceId,sitePreviewSegmentInput, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> }
+}
+
+export type SiteSegmentsPreviewQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsPreview>>>
+export type SiteSegmentsPreviewQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Preview how many active contacts match an unsaved Condition, and the first of them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteSegmentsPreview<TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteSegmentsPreview>>,
+          TError,
+          Awaited<ReturnType<typeof siteSegmentsPreview>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> }
+/**
+ * Preview how many active contacts match an unsaved Condition, and the first of them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteSegmentsPreview<TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteSegmentsPreview>>,
+          TError,
+          Awaited<ReturnType<typeof siteSegmentsPreview>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> }
+/**
+ * Preview how many active contacts match an unsaved Condition, and the first of them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteSegmentsPreview<TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> }
+/**
+ * Preview how many active contacts match an unsaved Condition, and the first of them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteSegmentsPreview<TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> } {
+
+  const queryOptions = getSiteSegmentsPreviewQueryOptions(workspaceId,sitePreviewSegmentInput,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSegmentsPreviewSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentsPreviewQueryKey(workspaceId,sitePreviewSegmentInput);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentsPreview>>> = ({ signal }) => siteSegmentsPreview(workspaceId,sitePreviewSegmentInput, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteSegmentsPreviewSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsPreview>>>
+export type SiteSegmentsPreviewSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Preview how many active contacts match an unsaved Condition, and the first of them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteSegmentsPreviewSuspense<TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> }
+/**
+ * Preview how many active contacts match an unsaved Condition, and the first of them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteSegmentsPreviewSuspense<TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> }
+/**
+ * Preview how many active contacts match an unsaved Condition, and the first of them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteSegmentsPreviewSuspense<TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> }
+/**
+ * Preview how many active contacts match an unsaved Condition, and the first of them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteSegmentsPreviewSuspense<TData = Awaited<ReturnType<typeof siteSegmentsPreview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePreviewSegmentInput: SitePreviewSegmentInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> } {
+
+  const queryOptions = getSiteSegmentsPreviewSuspenseQueryOptions(workspaceId,sitePreviewSegmentInput,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSegmentsGetUrl = (workspaceId: string,
     segmentId: string,) => {
 
 

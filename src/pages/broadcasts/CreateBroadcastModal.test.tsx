@@ -13,11 +13,13 @@ import {
   getSiteEmailBroadcastsCreateUrl,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteSegmentsGetMockHandler } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as emailEditRoute } from '../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
 import { Route as telegramEditRoute } from '../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
+import { EVERYONE } from '../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { DEFAULT_FOOTER, emailIntegration, page, testId } from '../../test/payloads.ts'
@@ -78,6 +80,42 @@ test('an SMS broadcast is created through its own endpoint and opens on its own 
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(smsEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath)
+})
+
+test('a broadcast opened from a segment names it and starts with it as its audience', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
+    getSiteSegmentsGetMockHandler({ ...EVERYONE, name: 'Big spenders' }),
+    http.post<{ workspaceId: string }, SiteCreateSmsBroadcastInput>(
+      getSiteSmsBroadcastsCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(42), name: 'Spring' }, 201),
+    ),
+  )
+  const { screen } = await renderBroadcasts(
+    `${NEW}?segmentId=${encodeURIComponent(JSON.stringify(EVERYONE.id))}`,
+  )
+
+  await expect.element(screen.getByText('Audience: Big spenders')).toBeVisible()
+  await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
+  await pickChannel(screen, /^SMS/)
+  await screen.getByRole('button', { name: 'Create' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ name: 'Spring', segmentId: EVERYONE.id }])
+})
+
+test('closing a broadcast opened from a segment leaves the list as it is, without the segment', async () => {
+  worker.use(
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
+    getSiteSegmentsGetMockHandler(EVERYONE),
+  )
+  const { screen, router } = await renderBroadcasts(
+    `${NEW}?segmentId=${encodeURIComponent(JSON.stringify(EVERYONE.id))}`,
+  )
+
+  await screen.getByRole('button', { name: 'Cancel' }).click()
+
+  await expect.poll(() => router.state.location.href).toBe(LIST)
 })
 
 test('a Workspace without senders can create a Telegram draft and open its editor', async () => {

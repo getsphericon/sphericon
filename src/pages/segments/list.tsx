@@ -1,6 +1,6 @@
 import { Menu, Stack, Text, Tooltip } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { IconArchive, IconArchiveOff, IconEye, IconPencil } from '@tabler/icons-react'
+import { IconArchive, IconArchiveOff, IconCopy, IconEye, IconPencil } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -20,6 +20,7 @@ import {
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as segmentsDuplicateRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
@@ -160,6 +161,13 @@ export function SegmentsListPage() {
                       params={{ workspaceId, segmentId: record.id }}
                     >
                       {t(($) => $.actions.edit)}
+                    </MenuItemLink>
+                    <MenuItemLink
+                      leftSection={<Icon icon={IconCopy} />}
+                      to={segmentsDuplicateRoute.to}
+                      params={{ workspaceId, segmentId: record.id }}
+                    >
+                      {t(($) => $.actions.duplicate)}
                     </MenuItemLink>
                     <Menu.Item
                       leftSection={<Icon icon={IconArchive} />}

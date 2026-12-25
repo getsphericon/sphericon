@@ -87361,11 +87361,13 @@ func (s *SitePreviewSegmentInput) SetTopicID(val OptNilEntityID) {
 	s.TopicID = val
 }
 
-// Result of a segment preview: how many deliverable contacts match.
+// Result of a segment preview: how many deliverable contacts match, and the first of them.
 // Ref: #/components/schemas/SitePreviewSegmentResult
 type SitePreviewSegmentResult struct {
 	// Number of active contacts matching the condition.
 	Count int32 `json:"count"`
+	// The first five matching contacts, ascending by id: who they are, before the condition is saved.
+	Contacts []SiteContactResource `json:"contacts"`
 	// Number of contacts the condition leaves out because their engagement is unknown: it counts their
 	// opens or clicks, and their Destination on that Channel is not tracked now (its Engagement tracking
 	// consent, else the Workspace's default). They match neither the test nor its negation.
@@ -87381,6 +87383,11 @@ func (s *SitePreviewSegmentResult) GetCount() int32 {
 	return s.Count
 }
 
+// GetContacts returns the value of Contacts.
+func (s *SitePreviewSegmentResult) GetContacts() []SiteContactResource {
+	return s.Contacts
+}
+
 // GetUnknownEngagement returns the value of UnknownEngagement.
 func (s *SitePreviewSegmentResult) GetUnknownEngagement() int32 {
 	return s.UnknownEngagement
@@ -87394,6 +87401,11 @@ func (s *SitePreviewSegmentResult) GetRecipients() OptInt32 {
 // SetCount sets the value of Count.
 func (s *SitePreviewSegmentResult) SetCount(val int32) {
 	s.Count = val
+}
+
+// SetContacts sets the value of Contacts.
+func (s *SitePreviewSegmentResult) SetContacts(val []SiteContactResource) {
+	s.Contacts = val
 }
 
 // SetUnknownEngagement sets the value of UnknownEngagement.

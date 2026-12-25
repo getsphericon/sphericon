@@ -17,10 +17,11 @@ export function WindowInput({ least, days, error, onChange }: WindowInputProps) 
   const { t } = useTranslation()
   return (
     <>
-      <Text size="sm" c="dimmed">
+      <Text size="xs" c="dimmed">
         {t(($) => $.segments.eventWindowLead)}
       </Text>
       <NumberInput
+        size="xs"
         w={NUMBER_WIDTH}
         hideControls
         aria-label={t(($) => $.segments.eventWindowLabel)}
@@ -32,7 +33,7 @@ export function WindowInput({ least, days, error, onChange }: WindowInputProps) 
         error={error}
         onChange={(input) => onChange(typed(input))}
       />
-      <Text size="sm" c="dimmed">
+      <Text size="xs" c="dimmed">
         {t(($) => $.segments.eventWindowDays, { count: days ?? 0 })}
       </Text>
     </>

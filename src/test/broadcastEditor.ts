@@ -51,7 +51,12 @@ export function broadcastReads() {
   return [
     getSiteSegmentsListMockHandler(page([EVERYONE])),
     getSiteSegmentsGetMockHandler(EVERYONE),
-    getSiteSegmentsPreviewMockHandler({ count: 0, recipients: 0, unknownEngagement: 0 }),
+    getSiteSegmentsPreviewMockHandler({
+      count: 0,
+      contacts: [],
+      recipients: 0,
+      unknownEngagement: 0,
+    }),
     getSiteTopicChoicesListMockHandler(page([])),
     getSiteSendingWindowForecastsCreateMockHandler({ held: 0, schedule: null }),
     getSiteBroadcastsReviewMockHandler(reviewOf({ recipients: 0 })),
