@@ -106,19 +106,25 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 			input.seen[binding.IdentityKey] = true
 			continue
 		}
-		switch {
-		case binding.Fingerprint != input.fingerprint || cmp.Or(binding.Currency, fallback) != input.currency ||
-			(input.occurred != "" && input.occurred != binding.OccurrenceTime):
-			input.conflict = conflictIdentity
-		// An Event that claims no lines, or an identity that holds none, agrees with any.
-		case input.claimedLinesDigest != "" && binding.LinesDigest != "" && input.claimedLinesDigest != binding.LinesDigest:
-			input.conflict = cmp.Or(input.conflict, conflictLines)
-		}
-		input.occurred = binding.OccurrenceTime
-		input.boundLinesDigest = binding.LinesDigest
-		input.seen[binding.IdentityKey] = true
+		input.compare(binding, fallback)
 	}
 	return input, nil
+}
+
+// compare reads an accepted identity of the Event: whether the Event agrees with it, and the time and
+// the lines it was accepted with, which stand.
+func (input *financialInput) compare(binding *ent.OrderFactIdentity, fallback string) {
+	switch {
+	case binding.Fingerprint != input.fingerprint || cmp.Or(binding.Currency, fallback) != input.currency ||
+		(input.occurred != "" && input.occurred != binding.OccurrenceTime):
+		input.conflict = conflictIdentity
+	// An Event that claims no lines, or an identity that holds none, agrees with any.
+	case input.claimedLinesDigest != "" && binding.LinesDigest != "" && input.claimedLinesDigest != binding.LinesDigest:
+		input.conflict = cmp.Or(input.conflict, conflictLines)
+	}
+	input.occurred = binding.OccurrenceTime
+	input.boundLinesDigest = binding.LinesDigest
+	input.seen[binding.IdentityKey] = true
 }
 
 // An accepted completion supplies the currency even before its Order has been projected: its

@@ -14,12 +14,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
-// reportedLine is a line as a service without SKUs reports it.
+// reportedLine is a line as a service without SKUs reports it, its numbers in the form a report keeps
+// them in (money.Canonical).
 func reportedLine(productID, variant, name string) map[string]string {
 	return map[string]string{
 		string(conditiontree.LineKeyProductID): productID, string(conditiontree.LineKeyVariant): variant,
 		string(conditiontree.LineKeyName): name, string(conditiontree.LineKeySku): "",
-		string(conditiontree.LineKeyQuantity): "1", string(conditiontree.LineKeyPrice): "5",
+		string(conditiontree.LineKeyQuantity): "1e0", string(conditiontree.LineKeyPrice): "5e0",
 	}
 }
 
