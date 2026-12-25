@@ -25,9 +25,9 @@ var _ = db.Declare(db.Fault("orderreport_workspace_id_order_key", "a first repor
 // known (ADR 0386). Total is the amount before refunds, and a line holds its values by the contract's
 // line keys, each as text.
 type Purchase struct {
-	Currency string
-	Total    string
-	Lines    []map[string]string
+	Currency string              `json:"currency"`
+	Total    string              `json:"total"`
+	Lines    []map[string]string `json:"lines"`
 }
 
 // The keys of a line that name its product: one that became empty is no change.
@@ -119,6 +119,12 @@ type ReportedOrder struct {
 	origin  string
 }
 
+// NewReportedOrder is the order orderID of the origin key origin, whose earlier reports left row, nil
+// for none.
+func NewReportedOrder(s *ent.Scoped, row *ent.OrderReport, orderID, origin string) *ReportedOrder {
+	return &ReportedOrder{s: s, row: row, orderID: orderID, origin: origin}
+}
+
 // AcceptsFeed reports whether the Workspace takes new facts about orders of origin from feed.
 func (m *Module) AcceptsFeed(ctx context.Context, s *ent.Scoped, origin orderorigin.Origin, feed orderorigin.Feed) (bool, error) {
 	return feedAccepted(ctx, s, origin, feed)
@@ -126,16 +132,12 @@ func (m *Module) AcceptsFeed(ctx context.Context, s *ent.Scoped, origin orderori
 
 // Reported reads what is known of the order orderID of origin from its earlier reports.
 func (m *Module) Reported(ctx context.Context, s *ent.Scoped, origin orderorigin.Origin, orderID string) (*ReportedOrder, error) {
-	o := &ReportedOrder{s: s, orderID: orderID, origin: originKey(s.WorkspaceID(), origin)}
-	row, err := s.OrderReport().Query().Where(orderreport.OrderKey(o.key())).Only(ctx)
-	if ent.IsNotFound(err) {
-		return o, nil
-	}
-	if err != nil {
+	key := originKey(s.WorkspaceID(), origin)
+	row, err := s.OrderReport().Query().Where(orderreport.OrderKey(orderKey(s.WorkspaceID(), orderID, key))).Only(ctx)
+	if err != nil && !ent.IsNotFound(err) {
 		return nil, fmt.Errorf("read the reports of order %q: %w", orderID, err)
 	}
-	o.row = row
-	return o, nil
+	return NewReportedOrder(s, row, orderID, key), nil
 }
 
 func (o *ReportedOrder) key() string { return orderKey(o.s.WorkspaceID(), o.orderID, o.origin) }
@@ -146,28 +148,28 @@ func (o *ReportedOrder) Known() bool { return o.row != nil }
 // Currency is the currency of a Known order, which does not change.
 func (o *ReportedOrder) Currency() string { return o.row.Currency }
 
-// Keep records the first accepted report of the order: its purchase, the service's updatedAt of it
-// and the time of its completion.
-func (o *ReportedOrder) Keep(ctx context.Context, p Purchase, updatedAt, completedAt time.Time) error {
+// KeepInput dates a first report: the service's updatedAt of it and the time of its completion.
+type KeepInput struct {
+	UpdatedAt, CompletedAt time.Time
+	// Disputed marks a report that disagrees with the completion another reporter accepted, dated
+	// CompletedAt. Its purchase is not kept as known, so that the next newer report states its own as a
+	// correction; the same report read again states nothing.
+	Disputed bool
+}
+
+// Keep records the first report of the order.
+func (o *ReportedOrder) Keep(ctx context.Context, p Purchase, in KeepInput) error {
 	p = p.canonical()
-	return o.keep(ctx, p, p.Total, p.Lines, updatedAt, completedAt)
-}
-
-// KeepDisputed records a first report that disagrees with the completion another reporter accepted,
-// dated completedAt. Its purchase is not kept as known, so that the next newer report states its own as
-// a correction; the same report read again states nothing.
-func (o *ReportedOrder) KeepDisputed(ctx context.Context, p Purchase, updatedAt, completedAt time.Time) error {
-	return o.keep(ctx, p.canonical(), "", []map[string]string{}, updatedAt, completedAt)
-}
-
-// keep creates the row of a report p with the purchase known from it, an empty total for none.
-func (o *ReportedOrder) keep(ctx context.Context, p Purchase, total string, lines []map[string]string, updatedAt, completedAt time.Time) error {
 	digest, err := p.digest()
 	if err != nil {
 		return err
 	}
+	total, lines := p.Total, p.Lines
+	if in.Disputed {
+		total, lines = "", []map[string]string{}
+	}
 	o.row, err = o.s.OrderReport().Create().SetOrderKey(o.key()).SetCurrency(p.Currency).SetTotal(total).SetLines(lines).
-		SetPurchaseUpdatedAt(updatedAt.Truncate(time.Microsecond)).SetPurchaseStatedAt(completedAt.Truncate(time.Microsecond)).
+		SetPurchaseUpdatedAt(in.UpdatedAt.Truncate(time.Microsecond)).SetPurchaseStatedAt(in.CompletedAt.Truncate(time.Microsecond)).
 		SetReportedDigests([]string{digest}).Save(ctx)
 	if err != nil {
 		return fmt.Errorf("keep the report of order %q: %w", o.orderID, err)

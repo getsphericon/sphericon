@@ -413,7 +413,7 @@ type supportOrders struct {
 func (d supportOrders) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	page, err := d.ManagedSupportDesk.ReadImportPage(ctx, req)
 	if page != nil {
-		page.Operations = lo.Filter(page.Operations, func(o *v1.ImportOperation, _ int) bool { return o.GetEvent() != nil })
+		page.Operations = lo.Filter(page.GetOperations(), func(o *v1.ImportOperation, _ int) bool { return o.GetEvent() != nil })
 	}
 	return page, err
 }

@@ -32,7 +32,7 @@ func TestAReportedLineTakesNamesOnlyFromTheSameProduct(t *testing.T) {
 	require.NoError(t, err)
 	at := time.Date(2026, time.January, 1, 10, 0, 0, 0, time.UTC)
 	removed, staying := reportedLine("product-a", "variant-1", "Stapler"), reportedLine("product-c", "", "Folder")
-	require.NoError(t, reported.Keep(t.Context(), orders.Purchase{Currency: "USD", Total: "10", Lines: []map[string]string{removed, staying}}, at, at))
+	require.NoError(t, reported.Keep(t.Context(), orders.Purchase{Currency: "USD", Total: "10", Lines: []map[string]string{removed, staying}}, orders.KeepInput{UpdatedAt: at, CompletedAt: at}))
 
 	correction, err := reported.Correct(t.Context(), orders.Purchase{
 		Currency: "USD", Total: "5", Lines: []map[string]string{reportedLine("product-c", "", "Folder")},

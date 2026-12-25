@@ -129,11 +129,11 @@ func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact Provider
 			return false, nil, err
 		}
 		pastOrder = completion.backfill
+		first := orders.KeepInput{UpdatedAt: report.updatedAt, CompletedAt: completion.at}
 		if conflict != nil && accepted != nil {
-			err = known.KeepDisputed(ctx, report.purchase, report.updatedAt, accepted.At)
-		} else {
-			err = known.Keep(ctx, report.purchase, report.updatedAt, completion.at)
+			first.CompletedAt, first.Disputed = accepted.At, true
 		}
+		err = known.Keep(ctx, report.purchase, first)
 		if err != nil {
 			return false, nil, err
 		}
