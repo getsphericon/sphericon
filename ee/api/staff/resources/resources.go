@@ -70,6 +70,7 @@ type StaffConverter interface {
 
 	// A Hold the reading Staff member set is marked; any other leaves the mark absent.
 	// goverter:context staffMemberID
+	// goverter:map . ID | holdID
 	// goverter:map . SetByCurrentStaff | setByCurrentStaff
 	HoldToResource(source *ent.Hold, staffMemberID int64) staffeeapi.StaffHold
 	WorkspaceChangeToResult(source WorkspaceChange) staffeeapi.StaffWorkspaceChange
@@ -150,6 +151,14 @@ type StaffConverter interface {
 	SignupSourceToResource(source signupsurvey.HeardFrom) staffeeapi.SignupSource
 	// goverter:enum:transform value
 	SuspensionActorKindToResource(source suspensionactor.Kind) staffeeapi.StaffSuspensionActorKind
+}
+
+// holdID is null for the pending-deletion Hold, which is not a row (holds.Standing).
+func holdID(h *ent.Hold) staffeeapi.NilEntityID {
+	if h.ID == 0 {
+		return staffeeapi.NilEntityID{Null: true}
+	}
+	return staffeeapi.NewNilEntityID(StaffeeEntityID(h.ID))
 }
 
 // setByCurrentStaff marks a Hold the reading Staff member set; any other leaves the mark absent.

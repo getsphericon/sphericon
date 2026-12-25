@@ -1636,6 +1636,72 @@ func (o NilAuditCredential) Ptr() *AuditCredential {
 	return &v
 }
 
+// NewNilEntityID returns new NilEntityID with value set to v.
+func NewNilEntityID(v EntityID) NilEntityID {
+	return NilEntityID{
+		Value: v,
+	}
+}
+
+// NilEntityID is nullable EntityID.
+type NilEntityID struct {
+	Value EntityID
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEntityID) SetTo(v EntityID) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEntityID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEntityID) SetToNull() {
+	o.Null = true
+	var v EntityID
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEntityID) Get() (v EntityID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEntityID) Or(d EntityID) EntityID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEntityIDFromPtr returns new NilEntityID with value set to *v.
+//
+// A nil v is null.
+func NewNilEntityIDFromPtr(v *EntityID) NilEntityID {
+	if v == nil {
+		return NilEntityID{
+			Null: true,
+		}
+	}
+	return NewNilEntityID(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEntityID) Ptr() *EntityID {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilFloat64 returns new NilFloat64 with value set to v.
 func NewNilFloat64(v float64) NilFloat64 {
 	return NilFloat64{
@@ -3961,8 +4027,9 @@ func (s *StaffDomainRates) SetBounceRate(val StaffRate) {
 // An active Staff hold on a Workspace, as the console shows it.
 // Ref: #/components/schemas/StaffHold
 type StaffHold struct {
-	// Unique identifier.
-	ID EntityID `json:"id"`
+	// Unique identifier; null for the Hold that the Workspace's deletion sets, which lasts for the
+	// deletion window and lifts when the Workspace is restored.
+	ID NilEntityID `json:"id"`
 	// Unique per setter and Workspace.
 	Key string `json:"key"`
 	// Machine reason code.
@@ -3982,7 +4049,7 @@ type StaffHold struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffHold) GetID() EntityID {
+func (s *StaffHold) GetID() NilEntityID {
 	return s.ID
 }
 
@@ -4027,7 +4094,7 @@ func (s *StaffHold) GetActionURL() NilString {
 }
 
 // SetID sets the value of ID.
-func (s *StaffHold) SetID(val EntityID) {
+func (s *StaffHold) SetID(val NilEntityID) {
 	s.ID = val
 }
 

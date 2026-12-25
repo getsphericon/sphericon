@@ -2205,8 +2205,15 @@
         ],
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "Unique identifier"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unique identifier; null for the Hold that the Workspace's deletion sets, which lasts for the\ndeletion window and lifts when the Workspace is restored"
           },
           "key": {
             "type": "string",

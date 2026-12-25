@@ -81,7 +81,8 @@ export function HoldsCard({
           refreshQueryKey={refreshQueryKey}
           rowClick="none"
           data={holds}
-          getRowId={(hold) => hold.id}
+          // The pending deletion's Hold has no id; its key names it.
+          getRowId={(hold) => hold.id ?? hold.key}
           emptyState={<EmptyState title={t(($) => $.console.workspace.holds.empty)} />}
           columns={[
             { accessorKey: 'key', header: t(($) => $.console.workspace.holds.key) },

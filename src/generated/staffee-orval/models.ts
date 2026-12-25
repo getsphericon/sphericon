@@ -776,8 +776,11 @@ export interface StaffDeliverability {
  * An active Staff hold on a Workspace, as the console shows it
  */
 export interface StaffHold {
-  /** Unique identifier */
-  id: EntityId;
+  /**
+     * Unique identifier; null for the Hold that the Workspace's deletion sets, which lasts for the
+     * deletion window and lifts when the Workspace is restored
+     */
+  id: EntityId | null;
   /** Unique per setter and Workspace */
   key: string;
   /** Machine reason code */

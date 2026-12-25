@@ -390,7 +390,7 @@ export type StaffDeliverability = zod.input<typeof StaffDeliverability>;
 export type StaffDeliverabilityOutput = zod.output<typeof StaffDeliverability>;
 
 export const StaffHold = zod.object({
-  "id": EntityId.describe('Unique identifier'),
+  "id": zod.union([EntityId,zod.null()]).describe('Unique identifier; null for the Hold that the Workspace\'s deletion sets, which lasts for the\ndeletion window and lifts when the Workspace is restored'),
   "key": zod.string().describe('Unique per setter and Workspace'),
   "reasonCode": zod.string().describe('Machine reason code'),
   "message": zod.string().describe('The message the setter gave for the Owner'),

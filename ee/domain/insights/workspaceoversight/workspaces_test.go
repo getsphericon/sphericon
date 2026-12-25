@@ -16,6 +16,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	sendingholds "github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -400,6 +401,18 @@ func TestAnExpiredHoldIsNotListedAndAnUnaffectedWorkspaceShowsNone(t *testing.T)
 
 	assert.Empty(t, active, "Acme's three holds have expired")
 	assert.Empty(t, globex.Holds, "Globex's hold has expired too")
+}
+
+func TestTheWorkspaceDetailOfADeletedWorkspaceListsThePendingDeletionBesideItsStaffHolds(t *testing.T) {
+	h := newHarness(t)
+	c, _ := h.staffSession(t)
+
+	listed := h.holdsOf(t, c, fixtures.DoomedHeldID)
+
+	require.Equal(t, []string{sendingholds.KeyPendingDeletion, fixtures.HoldDoomedHeldReviewKey}, lo.Map(listed, func(hold staffeeapi.StaffHold, _ int) string { return hold.Key }))
+	assert.True(t, listed[0].ID.Null, "the deletion's Hold is not a row")
+	assert.False(t, listed[0].SetByCurrentStaff.Value, "no Staff member set the deletion's Hold, so none may clear it")
+	assert.Equal(t, testhelper.EID[staffeeapi.EntityID](fixtures.HoldDoomedHeldReviewID), listed[1].ID.Value)
 }
 
 func TestTheWorkspaceListHidesADeletedWorkspaceUnlessFilteredToDeleted(t *testing.T) {
