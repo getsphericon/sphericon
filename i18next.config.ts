@@ -51,7 +51,6 @@ export default defineConfig({
       'console.workspaces.reasons.*',
       'console.workspaces.review.*',
       'contactCsvExport.columns.*',
-      'contacts.channelStateFilters.*',
       'customFields.types.*',
       'eventActionGroups.*',
       'eventActions.*',

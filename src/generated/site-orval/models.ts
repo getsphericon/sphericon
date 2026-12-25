@@ -21269,15 +21269,17 @@ export type SiteBroadcastsListFilterSearchParameter = string;
  */
 export type SiteBroadcastsListFilterSendStateParameter = BroadcastSendState[];
 
+export type SiteContactsListFilterChannelParameter = ChannelStateChannel;
+
+/**
+ * Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel
+ */
+export type SiteContactsListFilterChannelStateParameter = ChannelState[];
+
 /**
  * Keeps the contacts in any of these countries
  */
 export type SiteContactsListFilterCountryParameter = CountryCode[];
-
-/**
- * Keeps the contacts whose `emailState` is one of these; every state when absent
- */
-export type SiteContactsListFilterEmailStateParameter = ChannelState[];
 
 /**
  * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
@@ -21290,19 +21292,9 @@ export type SiteContactsListFilterLeftTopicParameter = EntityId[];
 export type SiteContactsListFilterSearchParameter = string;
 
 /**
- * Keeps the contacts whose `smsState` is one of these; every state when absent
- */
-export type SiteContactsListFilterSmsStateParameter = ChannelState[];
-
-/**
  * Keeps the contacts that carry any of these Tags, by exact name
  */
 export type SiteContactsListFilterTagsParameter = string[];
-
-/**
- * Keeps the contacts whose `telegramState` is one of these; every state when absent
- */
-export type SiteContactsListFilterTelegramStateParameter = ChannelState[];
 
 /**
  * Text contained in the name or identifying text of a record
@@ -21904,12 +21896,10 @@ export type SiteContactsListParams = {
   tags?: SiteContactsListFilterTagsParameter;
   /** Keeps the contacts in any of these countries */
   country?: SiteContactsListFilterCountryParameter;
-  /** Keeps the contacts whose `emailState` is one of these; every state when absent */
-  emailState?: SiteContactsListFilterEmailStateParameter;
-  /** Keeps the contacts whose `smsState` is one of these; every state when absent */
-  smsState?: SiteContactsListFilterSmsStateParameter;
-  /** Keeps the contacts whose `telegramState` is one of these; every state when absent */
-  telegramState?: SiteContactsListFilterTelegramStateParameter;
+  /** A Channel a Contact has a Channel state on */
+  channel?: SiteContactsListFilterChannelParameter;
+  /** Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel */
+  channelState?: SiteContactsListFilterChannelStateParameter;
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   leftTopic?: SiteContactsListFilterLeftTopicParameter;
 };
@@ -21971,12 +21961,10 @@ export type SiteContactCsvExportsCreateParams = {
   tags?: SiteContactsListFilterTagsParameter;
   /** Keeps the contacts in any of these countries */
   country?: SiteContactsListFilterCountryParameter;
-  /** Keeps the contacts whose `emailState` is one of these; every state when absent */
-  emailState?: SiteContactsListFilterEmailStateParameter;
-  /** Keeps the contacts whose `smsState` is one of these; every state when absent */
-  smsState?: SiteContactsListFilterSmsStateParameter;
-  /** Keeps the contacts whose `telegramState` is one of these; every state when absent */
-  telegramState?: SiteContactsListFilterTelegramStateParameter;
+  /** A Channel a Contact has a Channel state on */
+  channel?: SiteContactsListFilterChannelParameter;
+  /** Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel */
+  channelState?: SiteContactsListFilterChannelStateParameter;
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   leftTopic?: SiteContactsListFilterLeftTopicParameter;
 };

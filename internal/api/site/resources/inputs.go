@@ -547,13 +547,15 @@ type Inputs interface {
 	ContactCsvExport(source *siteapi.SiteContactCsvExportInput) contactsexport.LinkInput
 	// The Contacts list's filter: the Channel states member by member (ChannelStateIn).
 	// goverter:map Country Countries
-	// goverter:map . States | listStatesIn
+	// goverter:map Channel | anyChannelIn
+	// goverter:map ChannelState States
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
 	// The Contacts list's filter a CSV export's query carries: the list's own parameters, read as
 	// ContactsListFilter reads them.
 	// goverter:map Country Countries
-	// goverter:map . States | exportStatesIn
+	// goverter:map Channel | anyChannelIn
+	// goverter:map ChannelState States
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) contacts.Filter
 	// goverter:enum:transform value
@@ -874,25 +876,13 @@ func leftTopicsIn(ids []siteapi.EntityID) []int64 {
 	return convert.Keys(ids)
 }
 
-// listStatesIn is the Channel states the Contacts list keeps on each Channel it names states of.
-func listStatesIn(c Inputs, p siteapi.SiteContactsListParams) map[channels.Channel][]eligibility.State {
-	return statesIn(c, p.EmailState, p.SMSState, p.TelegramState)
-}
-
-// exportStatesIn is listStatesIn of a CSV export's query.
-func exportStatesIn(c Inputs, p siteapi.SiteContactCsvExportsCreateParams) map[channels.Channel][]eligibility.State {
-	return statesIn(c, p.EmailState, p.SMSState, p.TelegramState)
-}
-
-// statesIn is the Channel states of each Channel that names some, member by member.
-func statesIn(c Inputs, email, sms, tg []siteapi.ChannelState) map[channels.Channel][]eligibility.State {
-	out := map[channels.Channel][]eligibility.State{}
-	for ch, states := range map[channels.Channel][]siteapi.ChannelState{channels.Email: email, channels.SMS: sms, channels.Telegram: tg} {
-		if len(states) > 0 {
-			out[ch] = lo.Map(states, func(st siteapi.ChannelState, _ int) eligibility.State { return c.ChannelStateIn(st) })
-		}
+// anyChannelIn is the Channel the Contacts list's states are asked on, empty for any Channel.
+func anyChannelIn(c Inputs, o siteapi.OptChannelStateChannel) channels.Channel {
+	ch, ok := o.Get()
+	if !ok {
+		return ""
 	}
-	return out
+	return c.ChannelStateChannelIn(ch)
 }
 
 func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {

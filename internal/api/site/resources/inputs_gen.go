@@ -741,7 +741,13 @@ func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreat
 			contactsFilter.Countries[j] = string(source.Country[j])
 		}
 	}
-	contactsFilter.States = exportStatesIn(c, source)
+	contactsFilter.Channel = anyChannelIn(c, source.Channel)
+	if source.ChannelState != nil {
+		contactsFilter.States = make([]eligibility.State, len(source.ChannelState))
+		for k := 0; k < len(source.ChannelState); k++ {
+			contactsFilter.States[k] = c.ChannelStateIn(source.ChannelState[k])
+		}
+	}
 	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
 	return contactsFilter
 }
@@ -760,7 +766,13 @@ func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) cont
 			contactsFilter.Countries[j] = string(source.Country[j])
 		}
 	}
-	contactsFilter.States = listStatesIn(c, source)
+	contactsFilter.Channel = anyChannelIn(c, source.Channel)
+	if source.ChannelState != nil {
+		contactsFilter.States = make([]eligibility.State, len(source.ChannelState))
+		for k := 0; k < len(source.ChannelState); k++ {
+			contactsFilter.States[k] = c.ChannelStateIn(source.ChannelState[k])
+		}
+	}
 	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
 	return contactsFilter
 }

@@ -11718,13 +11718,10 @@
             "$ref": "#/components/parameters/SiteContactsListFilter.country"
           },
           {
-            "$ref": "#/components/parameters/SiteContactsListFilter.emailState"
+            "$ref": "#/components/parameters/SiteContactsListFilter.channel"
           },
           {
-            "$ref": "#/components/parameters/SiteContactsListFilter.smsState"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactsListFilter.telegramState"
+            "$ref": "#/components/parameters/SiteContactsListFilter.channelState"
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
@@ -13133,13 +13130,10 @@
             "$ref": "#/components/parameters/SiteContactsListFilter.country"
           },
           {
-            "$ref": "#/components/parameters/SiteContactsListFilter.emailState"
+            "$ref": "#/components/parameters/SiteContactsListFilter.channel"
           },
           {
-            "$ref": "#/components/parameters/SiteContactsListFilter.smsState"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactsListFilter.telegramState"
+            "$ref": "#/components/parameters/SiteContactsListFilter.channelState"
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
@@ -25643,6 +25637,28 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SiteContactsListFilter.channel": {
+        "name": "channel",
+        "in": "query",
+        "required": false,
+        "description": "The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself",
+        "schema": {
+          "$ref": "#/components/schemas/ChannelStateChannel"
+        },
+        "explode": false
+      },
+      "SiteContactsListFilter.channelState": {
+        "name": "channelState",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ChannelState"
+          }
+        }
+      },
       "SiteContactsListFilter.country": {
         "name": "country",
         "in": "query",
@@ -25652,18 +25668,6 @@
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/CountryCode"
-          }
-        }
-      },
-      "SiteContactsListFilter.emailState": {
-        "name": "emailState",
-        "in": "query",
-        "required": false,
-        "description": "Keeps the contacts whose `emailState` is one of these; every state when absent",
-        "schema": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/ChannelState"
           }
         }
       },
@@ -25689,18 +25693,6 @@
         },
         "explode": false
       },
-      "SiteContactsListFilter.smsState": {
-        "name": "smsState",
-        "in": "query",
-        "required": false,
-        "description": "Keeps the contacts whose `smsState` is one of these; every state when absent",
-        "schema": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/ChannelState"
-          }
-        }
-      },
       "SiteContactsListFilter.tags": {
         "name": "tags",
         "in": "query",
@@ -25710,18 +25702,6 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
-        }
-      },
-      "SiteContactsListFilter.telegramState": {
-        "name": "telegramState",
-        "in": "query",
-        "required": false,
-        "description": "Keeps the contacts whose `telegramState` is one of these; every state when absent",
-        "schema": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/ChannelState"
           }
         }
       },

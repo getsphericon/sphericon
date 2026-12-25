@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import {
   ChannelState as zChannelState,
+  ChannelStateChannel as zChannelStateChannel,
   CountryCode as zCountryCode,
 } from '../../../generated/site-orval/forms.ts'
 import { getSiteContactsListQueryOptions } from '../../../generated/site-orval/site-contacts/site-contacts.ts'
@@ -20,9 +21,8 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts')({
     ...listTextSearch.shape,
     tags: z.array(z.coerce.string()).optional().catch(undefined),
     country: z.array(zCountryCode).optional().catch(undefined),
-    emailState: z.array(zChannelState).optional().catch(undefined),
-    smsState: z.array(zChannelState).optional().catch(undefined),
-    telegramState: z.array(zChannelState).optional().catch(undefined),
+    channel: zChannelStateChannel.optional().catch(undefined),
+    channelState: z.array(zChannelState).optional().catch(undefined),
     leftTopic: z.array(z.coerce.string()).optional().catch(undefined),
     page: pageParam,
   }),

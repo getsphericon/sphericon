@@ -21488,25 +21488,16 @@ func (c *Client) sendSiteContactCsvExportsCreate(ctx context.Context, request *S
 		}
 	}
 	{
-		// Encode "emailState" parameter.
+		// Encode "channel" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "emailState",
+			Name:    "channel",
 			Style:   uri.QueryStyleForm,
-			Explode: true,
+			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.EmailState != nil {
-				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.EmailState {
-						if err := func() error {
-							return e.EncodeValue(conv.StringToString(string(item)))
-						}(); err != nil {
-							return errors.Wrapf(err, "[%d]", i)
-						}
-					}
-					return nil
-				})
+			if val, ok := params.Channel.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
 			}
 			return nil
 		}); err != nil {
@@ -21514,43 +21505,17 @@ func (c *Client) sendSiteContactCsvExportsCreate(ctx context.Context, request *S
 		}
 	}
 	{
-		// Encode "smsState" parameter.
+		// Encode "channelState" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "smsState",
+			Name:    "channelState",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.SMSState != nil {
+			if params.ChannelState != nil {
 				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.SMSState {
-						if err := func() error {
-							return e.EncodeValue(conv.StringToString(string(item)))
-						}(); err != nil {
-							return errors.Wrapf(err, "[%d]", i)
-						}
-					}
-					return nil
-				})
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "telegramState" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "telegramState",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.TelegramState != nil {
-				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.TelegramState {
+					for i, item := range params.ChannelState {
 						if err := func() error {
 							return e.EncodeValue(conv.StringToString(string(item)))
 						}(); err != nil {
@@ -24639,25 +24604,16 @@ func (c *Client) sendSiteContactsList(ctx context.Context, params SiteContactsLi
 		}
 	}
 	{
-		// Encode "emailState" parameter.
+		// Encode "channel" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "emailState",
+			Name:    "channel",
 			Style:   uri.QueryStyleForm,
-			Explode: true,
+			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.EmailState != nil {
-				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.EmailState {
-						if err := func() error {
-							return e.EncodeValue(conv.StringToString(string(item)))
-						}(); err != nil {
-							return errors.Wrapf(err, "[%d]", i)
-						}
-					}
-					return nil
-				})
+			if val, ok := params.Channel.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
 			}
 			return nil
 		}); err != nil {
@@ -24665,43 +24621,17 @@ func (c *Client) sendSiteContactsList(ctx context.Context, params SiteContactsLi
 		}
 	}
 	{
-		// Encode "smsState" parameter.
+		// Encode "channelState" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "smsState",
+			Name:    "channelState",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.SMSState != nil {
+			if params.ChannelState != nil {
 				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.SMSState {
-						if err := func() error {
-							return e.EncodeValue(conv.StringToString(string(item)))
-						}(); err != nil {
-							return errors.Wrapf(err, "[%d]", i)
-						}
-					}
-					return nil
-				})
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "telegramState" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "telegramState",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.TelegramState != nil {
-				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.TelegramState {
+					for i, item := range params.ChannelState {
 						if err := func() error {
 							return e.EncodeValue(conv.StringToString(string(item)))
 						}(); err != nil {

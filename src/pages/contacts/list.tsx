@@ -1,11 +1,20 @@
-import { Group, Pill, Stack, ThemeIcon, Tooltip, VisuallyHidden } from '@mantine/core'
+import {
+  Checkbox,
+  Group,
+  Pill,
+  Select,
+  Stack,
+  ThemeIcon,
+  Tooltip,
+  VisuallyHidden,
+} from '@mantine/core'
 import { DataGrid, selectFilterFn, useDataGridContext } from '@mantine/data-grid'
-import type { DataGridColumnDef } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
 import { union } from 'es-toolkit'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactCell } from '../../components/ContactCell.tsx'
@@ -23,7 +32,11 @@ import {
   ChannelState as zChannelState,
   ChannelStateChannel as zChannelStateChannel,
 } from '../../generated/site-orval/forms.ts'
-import type { ChannelStateChannel, SiteContactListItem } from '../../generated/site-orval/models.ts'
+import type {
+  ChannelState,
+  ChannelStateChannel,
+  SiteContactListItem,
+} from '../../generated/site-orval/models.ts'
 import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { getSiteTopicsGetQueryOptions } from '../../generated/site-orval/site-topics/site-topics.ts'
@@ -34,6 +47,7 @@ import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
+import { columnFilters } from '../../utils/columnFilters.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
@@ -74,13 +88,80 @@ function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: stri
   )
 }
 
-// The column of a Contact's Channel state on one Channel (ADR 0213): hidden, it holds the filter
-// of the state's chip, named by its header, by any of the states picked.
-function channelStateColumn(
-  channel: ChannelStateChannel,
-  header: string,
-): DataGridColumnDef<SiteContactListItem> {
-  return { accessorKey: `${channel}State`, header, filterFn: selectFilterFn }
+// The one filter of the Channels column (ADR 0213): a Channel, or any, and the states on it, so the
+// toolbar does not grow with the Channels. A Channel alone narrows nothing: until a state is picked
+// it is the chip's own and the route does not hold it.
+function ChannelFilter({
+  channel: filtered,
+  states,
+}: {
+  channel: ChannelStateChannel | undefined
+  states: ChannelState[]
+}) {
+  const { t } = useTranslation()
+  const { table } = useDataGridContext()
+  const [chosen, setChosen] = useState<ChannelStateChannel>()
+  const channel = states.length > 0 ? filtered : chosen
+  // Both params change in one navigation.
+  const filterBy = (next: ChannelStateChannel | undefined, nextStates: ChannelState[]) => {
+    setChosen(nextStates.length > 0 ? undefined : next)
+    table.setColumnFilters((filters) => [
+      ...filters.filter(({ id }) => id !== 'channel' && id !== 'channelState'),
+      ...(nextStates.length > 0 ? columnFilters({ channel: next, channelState: nextStates }) : []),
+    ])
+  }
+  const anyChannel = t(($) => $.contacts.channelFilter.any)
+  const label = t(($) => $.contacts.channelFilter.channel)
+  return (
+    <DataGrid.FilterChip
+      label={label}
+      value={
+        states.length > 0
+          ? t(($) => $.contacts.channelFilter.value, {
+              channel: channel ? t(($) => $.broadcasts.channels[channel]) : anyChannel,
+              states: states.map((state) => t(($) => $.channelStates[state])).join(', '),
+            })
+          : undefined
+      }
+      onClear={() => filterBy(undefined, [])}
+    >
+      <Stack gap="sm" miw={220}>
+        <Select
+          label={label}
+          allowDeselect={false}
+          // Inside the chip's popover, which a click outside it closes.
+          comboboxProps={{ withinPortal: false }}
+          data={[
+            { value: 'any', label: anyChannel },
+            ...zChannelStateChannel.options.map((value) => ({
+              value,
+              label: t(($) => $.broadcasts.channels[value]),
+            })),
+          ]}
+          value={channel ?? 'any'}
+          onChange={(value) => {
+            const next = zChannelStateChannel.options.find((option) => option === value)
+            if (states.length > 0) {
+              filterBy(next, states)
+            } else {
+              setChosen(next)
+            }
+          }}
+        />
+        <Checkbox.Group
+          label={t(($) => $.contacts.channelFilter.state)}
+          value={states}
+          onChange={(next) => filterBy(channel, next)}
+        >
+          <Stack gap="xs" mt="xs">
+            {zChannelState.options.map((state) => (
+              <Checkbox key={state} value={state} label={t(($) => $.channelStates[state])} />
+            ))}
+          </Stack>
+        </Checkbox.Group>
+      </Stack>
+    </DataGrid.FilterChip>
+  )
 }
 
 // The selected filter values come from the URL and resolve independently of the picker search.
@@ -138,26 +219,27 @@ function LeftTopicFilter({ workspaceId, picked }: { workspaceId: string; picked:
   )
 }
 
-// ChannelStates is a Contact's state on every Channel as a row of the Channels' icons, each in its
-// place and in its state's color, a Channel without a destination dimmed. The Channel and the state
-// name the icon, in its tooltip and, hidden, in the text: a color alone says no state.
+// ChannelStates is a Contact's state on each Channel it has a Destination on as a row of the
+// Channels' icons, each in its state's color, so a row does not grow with the Channels of the app.
+// The Channel and the state name the icon, in its tooltip and, hidden, in the text: a color alone
+// says no state.
 function ChannelStates({ record }: { record: SiteContactListItem }) {
   const { t } = useTranslation()
+  const channels = zChannelStateChannel.options.filter(
+    (channel) => record[`${channel}State`] !== 'none',
+  )
+  if (channels.length === 0) {
+    return '-'
+  }
   return (
     <Group gap={4} wrap="nowrap">
-      {zChannelStateChannel.options.map((channel) => {
+      {channels.map((channel) => {
         const state = record[`${channel}State`]
         const Glyph = channelIcons[channel]
         const name = `${t(($) => $.broadcasts.channels[channel])}: ${t(($) => $.channelStates[state])}`
         return (
           <Tooltip key={channel} label={name}>
-            <ThemeIcon
-              variant="transparent"
-              size="sm"
-              {...(state === 'none'
-                ? { c: 'dimmed', opacity: 0.4 }
-                : { color: channelStateColors[state] })}
-            >
+            <ThemeIcon variant="transparent" size="sm" color={channelStateColors[state]}>
               <Icon icon={Glyph} />
               <VisuallyHidden>{name}</VisuallyHidden>
             </ThemeIcon>
@@ -177,10 +259,6 @@ export function ContactsListPage() {
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
-  const stateOptions = zChannelState.options.map((state) => ({
-    value: state,
-    label: t(($) => $.channelStates[state]),
-  }))
 
   return (
     <Stack flex={1}>
@@ -224,25 +302,12 @@ export function ContactsListPage() {
               )}
             </AddSplitButton>
           ),
-          // Narrower than the grid's 15rem before it grows, so the search, the six chips and the
-          // table's actions fit one row of a 1280px screen.
-          search: (
-            <DataGrid.GlobalFilter
-              flex="1 1 12rem"
-              placeholder={t(($) => $.contacts.searchNameOrEmail)}
-            />
-          ),
+          search: <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />,
           toolbar: (
             <>
               <TagsFilter workspaceId={workspaceId} picked={search.tags ?? []} />
               <DataGrid.SelectFilter column="country" searchable data={countryOptions} />
-              {zChannelStateChannel.options.map((channel) => (
-                <DataGrid.SelectFilter
-                  key={channel}
-                  column={`${channel}State`}
-                  data={stateOptions}
-                />
-              ))}
+              <ChannelFilter channel={search.channel} states={search.channelState ?? []} />
               <LeftTopicFilter workspaceId={workspaceId} picked={search.leftTopic ?? []} />
             </>
           ),
@@ -258,15 +323,9 @@ export function ContactsListPage() {
             />
           ),
         }}
-        // The Tags and each Channel's state are filtered by, not shown as columns: a row stays one
-        // line, and the Channels column shows every state.
-        columnVisibility={{
-          tags: false,
-          ...Object.fromEntries(
-            zChannelStateChannel.options.map((channel) => [`${channel}State`, false]),
-          ),
-          leftTopic: false,
-        }}
+        // The Tags, the Channel and the state are filtered by, not shown as columns: a row stays one
+        // line, and the Channels column shows the states.
+        columnVisibility={{ tags: false, channel: false, channelState: false, leftTopic: false }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         columns={[
           {
@@ -296,12 +355,18 @@ export function ContactsListPage() {
             cell: ({ row: { original: record } }) =>
               record.country ? <CountryFlag code={record.country} /> : '-',
           },
-          ...zChannelStateChannel.options.map((channel) =>
-            channelStateColumn(
-              channel,
-              t(($) => $.contacts.channelStateFilters[channel]),
-            ),
-          ),
+          {
+            id: 'channel',
+            accessorFn: () => undefined,
+            header: t(($) => $.contacts.channelFilter.channel),
+            filterFn: selectFilterFn,
+          },
+          {
+            id: 'channelState',
+            accessorFn: () => undefined,
+            header: t(($) => $.contacts.channelFilter.state),
+            filterFn: selectFilterFn,
+          },
           {
             id: 'channels',
             header: t(($) => $.contacts.channelsTitle),

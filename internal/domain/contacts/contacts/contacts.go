@@ -1115,9 +1115,14 @@ type Filter struct {
 	Tags []string `json:"tags,omitempty"`
 	// Countries keeps the Contacts in any of these ISO 3166-1 alpha-2 countries.
 	Countries []string `json:"countries,omitempty"`
-	// States keeps the Contacts whose Channel state on each Channel it keys is one of its states (ADR
-	// 0213); a Channel it does not key, or keys with no state, keeps every state.
-	States map[channels.Channel][]eligibility.State `json:"states,omitempty"`
+	// Channel is the Channel States are asked on, empty for any Channel. Without States it narrows
+	// nothing.
+	Channel channels.Channel `json:"channel,omitempty"`
+	// States keeps the Contacts whose Channel state is one of these (ADR 0213): the state on Channel,
+	// or without one the state on at least one Channel. StateNone on any Channel would keep nearly
+	// everyone, so without a Channel it keeps a Contact with no Destination on any. No States keep
+	// every Contact.
+	States []eligibility.State `json:"states,omitempty"`
 	// LeftTopicIDs keeps the Contacts whose email address has left one of the Topics (ADR 0276),
 	// exactly it: an opt-out of another Topic, of an Automation or of everything keeps nobody. No
 	// Topics keeps every Contact.
@@ -1149,13 +1154,29 @@ func (f Filter) Where() []predicate.Contact {
 			return eligibility.EmailOptedOutOf(sendingsource.Topic(id))
 		})...))
 	}
-	for _, ch := range channels.All() {
-		// No states is no narrowing: StateIn of none keeps nobody.
-		if states := f.States[ch]; len(states) > 0 {
-			out = append(out, eligibility.StateIn(ch, states...))
-		}
+	// No states is no narrowing: StateIn of none keeps nobody.
+	if len(f.States) > 0 {
+		out = append(out, f.inStates())
 	}
 	return out
+}
+
+// inStates is the filter's States on its Channel, or on any Channel, as one predicate.
+func (f Filter) inStates() predicate.Contact {
+	if f.Channel != "" {
+		return eligibility.StateIn(f.Channel, f.States...)
+	}
+	onEach := func(states ...eligibility.State) []predicate.Contact {
+		return lo.Map(channels.All(), func(ch channels.Channel, _ int) predicate.Contact { return eligibility.StateIn(ch, states...) })
+	}
+	var kept []predicate.Contact
+	if standing := lo.Without(f.States, eligibility.StateNone); len(standing) > 0 {
+		kept = onEach(standing...)
+	}
+	if lo.Contains(f.States, eligibility.StateNone) {
+		kept = append(kept, contact.And(onEach(eligibility.StateNone)...))
+	}
+	return contact.Or(kept...)
 }
 
 // List returns one page of the Workspace's Contacts, ascending by id, narrowed by f: the one list /ui
