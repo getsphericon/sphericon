@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.23.0](https://github.com/getsphericon/sphericon/compare/v0.22.0...v0.23.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **config:** SPHERICON_CORS_ORIGINS and the variables of those bounds are removed, and two variables are renamed; the start names the ones still set. Upgrade: rename SPHERICON_PROVIDER_OAUTH_SECRETS to SPHERICON_PROVIDER_OAUTH_APPS and SPHERICON_RIVER_DB_MAX_CONNS to SPHERICON_DB_QUEUE_MAX_CONNS, and remove analyticsStore.lag from the Helm values.
+
+### Features
+
+* **config:** a variable only for what an operator knows better than the product ([#3935](https://github.com/getsphericon/sphericon/issues/3935)) ([2ec8290](https://github.com/getsphericon/sphericon/commit/2ec82906b98f64585e871396bc5077907a65ca1d))
+* **segments:** open a segment on its overview and count its condition as it is edited ([#3933](https://github.com/getsphericon/sphericon/issues/3933)) ([3a247f1](https://github.com/getsphericon/sphericon/commit/3a247f1f1b8eed2e177a61a1d53f46eb29719182))
+* **segments:** show each segment's size and uses in the list and sort it ([#3936](https://github.com/getsphericon/sphericon/issues/3936)) ([3c7898e](https://github.com/getsphericon/sphericon/commit/3c7898eda06c244943fb01a5f6ac903398e0449d))
+
+
+### Bug Fixes
+
+* **console:** read a Workspace in its deletion window instead of answering 500 ([#3934](https://github.com/getsphericon/sphericon/issues/3934)) ([fc9b0cd](https://github.com/getsphericon/sphericon/commit/fc9b0cded9fc126f047f0647d7761cf5b3995ac1)), refs [#3931](https://github.com/getsphericon/sphericon/issues/3931)
+
 ## [0.22.0](https://github.com/getsphericon/sphericon/compare/v0.21.0...v0.22.0) (2026-12-25)
 
 
