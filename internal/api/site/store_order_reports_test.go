@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"cmp"
-	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -15,7 +14,6 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/samber/lo"
@@ -405,24 +403,11 @@ func TestOneCancellationFromTheAPIAndAStore(t *testing.T) {
 	assert.ElementsMatch(t, []string{"Order Completed 58 30", "Order Cancelled 58", "Order Completed 59 30", "Order Cancelled 59"}, stored)
 }
 
-// supportOrders is the managed support desk without the record of its orders stream it cannot report.
-type supportOrders struct {
-	*integrationstest.ManagedSupportDesk
-}
-
-func (d supportOrders) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
-	page, err := d.ManagedSupportDesk.ReadImportPage(ctx, req)
-	if page != nil {
-		page.Operations = lo.Filter(page.GetOperations(), func(o *v1.ImportOperation, _ int) bool { return o.GetEvent() != nil })
-	}
-	return page, err
-}
-
 // An import can report an order before the Workspace knows its customer. Once it does, the order's
 // completion, refund and cancellation are recorded from the next import, as history, once.
 func TestImportedStoreOrderWaitsForItsCustomer(t *testing.T) {
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(supportOrders{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}}))
+	require.NoError(t, registry.Register(&integrationstest.ManagedSupportDesk{}))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: the Connection whose import is under test.

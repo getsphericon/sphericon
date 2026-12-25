@@ -114,7 +114,7 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore.get("kind");
     }
     /**
-     * Gets the lastSkipped property value. The last record of the run the app refused. The run skipped it and went on.
+     * Gets the lastSkipped property value. The last record the run could not take. The run skipped it and went on.
      * @return a {@link SyncRunSkippedRecord}
      */
     @jakarta.annotation.Nullable
@@ -204,7 +204,7 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
         this.backingStore.set("kind", value);
     }
     /**
-     * Sets the lastSkipped property value. The last record of the run the app refused. The run skipped it and went on.
+     * Sets the lastSkipped property value. The last record the run could not take. The run skipped it and went on.
      * @param value Value to set for the lastSkipped property.
      */
     public void setLastSkipped(@jakarta.annotation.Nullable final SyncRunSkippedRecord value) {

@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class SyncRunSkippedRecord(AdditionalDataHolder, BackedModel, Parsable):
     """
-    A record the app refused: its id at the service, and what of it was refused.
+    A record a run skipped: its id at the service, empty when it has none, and why.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -20,7 +20,7 @@ class SyncRunSkippedRecord(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The id property
     id: Optional[str] = None
-    # What of a record the app refused.
+    # Why a record was skipped.
     reason: Optional[SyncRunSkipReason] = None
     
     @staticmethod

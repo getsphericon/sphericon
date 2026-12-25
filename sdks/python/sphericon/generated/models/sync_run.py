@@ -30,7 +30,7 @@ class SyncRun(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # What started a Sync run: a Member's import, or the schedule's reconciliation.
     kind: Optional[SyncRunKind] = None
-    # The last record of the run the app refused. The run skipped it and went on.
+    # The last record the run could not take. The run skipped it and went on.
     last_skipped: Optional[SyncRunSkippedRecord] = None
     # Where a Sync run stands, or how it ended.
     run_state: Optional[SyncRunState] = None

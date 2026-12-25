@@ -54,9 +54,19 @@ func (t sms) NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID in
 	return []int64{suppressions.DestinationLockKey(s, channels.SMS, destination)}, nil
 }
 
-// DeliveryNotice records a carrier's final observation. Only the first valid final
+// DeliveryNotices records each report by itself.
+func (t sms) DeliveryNotices(ctx context.Context, tx Tx, notices []inboundfacts.DeliveryNotice) error {
+	for _, n := range notices {
+		if err := t.deliveryNotice(ctx, tx, n); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// deliveryNotice records a carrier's final observation. Only the first valid final
 // report can change the Outbound message or its Suppression and Hold state.
-func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice) error {
+func (t sms) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice) error {
 	if n.TestSend {
 		return nil
 	}

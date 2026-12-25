@@ -153,7 +153,7 @@ func ErrorCodeValidator(ec syncrun.ErrorCode) error {
 // SkipReasonValidator is a validator for the "skip_reason" field enum values. It is called by the builders before save.
 func SkipReasonValidator(sr syncrun.SkipReason) error {
 	switch sr {
-	case "email_invalid", "phone_invalid", "data_invalid":
+	case "email_invalid", "phone_invalid", "data_invalid", "record_unreadable", "record_unsupported":
 		return nil
 	default:
 		return fmt.Errorf("connectionsyncrun: invalid enum value for skip_reason field: %q", sr)

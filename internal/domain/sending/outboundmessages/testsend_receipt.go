@@ -3,6 +3,9 @@ package outboundmessages
 import (
 	"context"
 	"errors"
+	"fmt"
+	"maps"
+	"slices"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -11,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Keep an unmatched callback retryable during the provider call. A send interrupted before
@@ -44,6 +48,29 @@ const (
 	PossibleTestSend
 	ConfirmedTestSend
 )
+
+// TestSendDestinations are those of addresses a Test send went to through the Integration, read
+// together: for any other address MatchTestSend answers NoTestSend.
+func (m *Module) TestSendDestinations(ctx context.Context, s *ent.Scoped, integrationID int64, addresses []emailaddress.Address) (map[emailaddress.Address]bool, error) {
+	byDigest := make(map[string]emailaddress.Address, len(addresses))
+	for _, address := range addresses {
+		byDigest[testsendreceipts.Destination(s.WorkspaceID(), address.String())] = address
+	}
+	sent := map[emailaddress.Address]bool{}
+	if len(byDigest) == 0 {
+		return sent, nil
+	}
+	digests, err := s.TestSendReceipt().Query().
+		Where(testsendreceipt.IntegrationID(integrationID), testsendreceipt.DestinationDigestIn(slices.Collect(maps.Keys(byDigest))...)).
+		Unique(true).Select(testsendreceipt.FieldDestinationDigest).Strings(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("find test send receipts: %w", err)
+	}
+	for _, digest := range digests {
+		sent[byDigest[digest]] = true
+	}
+	return sent, nil
+}
 
 // MatchTestSend resolves provider ids exactly, however old the receipt is: a receipt is kept as
 // the send it identifies is (ADR 0215). A receipt for the same recipient and Integration with a

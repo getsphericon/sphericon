@@ -49,10 +49,16 @@ function Failure({ error: { code, action } }: { error: SyncRunError }) {
   )
 }
 
-/** The last record a run could not take, by its id at the service. */
+/** The last record a run could not take, by its id at the service when it has one there. */
 function Skipped({ record: { id, reason } }: { record: SyncRunSkippedRecord }) {
   const { t } = useTranslation()
-  return <Text size="xs">{t(($) => $.settings.streamImport.runs.lastSkipped[reason], { id })}</Text>
+  return (
+    <Text size="xs">
+      {id
+        ? t(($) => $.settings.streamImport.runs.lastSkipped[reason], { id })
+        : t(($) => $.settings.streamImport.runs.lastSkippedUnnamed[reason])}
+    </Text>
+  )
 }
 
 /** The stream's recent Sync runs: when it last worked and why it stopped (ADR 0350). */

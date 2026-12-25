@@ -177819,6 +177819,10 @@ func (s *SyncRunSkipReason) Decode(d *jx.Decoder) error {
 		*s = SyncRunSkipReasonPhoneInvalid
 	case SyncRunSkipReasonDataInvalid:
 		*s = SyncRunSkipReasonDataInvalid
+	case SyncRunSkipReasonRecordUnreadable:
+		*s = SyncRunSkipReasonRecordUnreadable
+	case SyncRunSkipReasonRecordUnsupported:
+		*s = SyncRunSkipReasonRecordUnsupported
 	default:
 		*s = SyncRunSkipReason(v)
 	}

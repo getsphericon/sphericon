@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A record the app refused: its id at the service, and what of it was refused.
+      # A record a run skipped: its id at the service, empty when it has none, and why.
       class SyncRunSkippedRecord
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -32,7 +32,7 @@ module Sphericon
           @backing_store.set("id", value)
         end
 
-        # What of a record the app refused.
+        # Why a record was skipped.
         def reason
           @backing_store.get("reason")
         end

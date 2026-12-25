@@ -24,18 +24,37 @@ type EmailCallbackReference struct {
 	MessageID     string
 }
 
-// FindEmailMessage is the Outbound message a Delivery notice names by the provider's
-// message id (ADR 0053), nil when there is none: the notice then stays at the level of the
-// address. Several messages with the same id (a provider that reuses ids) resolve to the
-// newest.
-func (m *Module) FindEmailMessage(ctx context.Context, s *ent.Scoped, ref EmailCallbackReference) (*ent.OutboundMessage, error) {
-	if ref.MessageID == "" {
-		return nil, nil
+// FindEmailMessages are the Outbound messages the Delivery notices of one Integration name by the
+// provider's message id (ADR 0053), read together: a callback reports thousands. A reference with
+// no message has no entry: its notice then stays at the level of the address. Several messages with
+// the same id (a provider that reuses ids) resolve to the newest.
+func (m *Module) FindEmailMessages(ctx context.Context, s *ent.Scoped, integrationID int64, refs []EmailCallbackReference) (map[EmailCallbackReference]*ent.OutboundMessage, error) {
+	named := lo.Filter(refs, func(ref EmailCallbackReference, _ int) bool { return ref.MessageID != "" })
+	found := map[EmailCallbackReference]*ent.OutboundMessage{}
+	if len(named) == 0 {
+		return found, nil
 	}
-	return newestMessage(ctx, s.OutboundMessage().Query().
-		Where(outboundmessage.ProviderMessageID(ref.MessageID), outboundmessage.ChannelEQ(channels.Email),
-			outboundmessage.IntegrationID(ref.IntegrationID), outboundmessage.DestinationEQ(ref.Address.String())),
-		"find message by provider id")
+	rows, err := s.OutboundMessage().Query().
+		Where(
+			outboundmessage.ProviderMessageIDIn(lo.Uniq(lo.Map(named, func(ref EmailCallbackReference, _ int) string { return ref.MessageID }))...),
+			outboundmessage.ChannelEQ(channels.Email), outboundmessage.IntegrationID(integrationID),
+			outboundmessage.DestinationIn(lo.Uniq(lo.Map(named, func(ref EmailCallbackReference, _ int) string { return ref.Address.String() }))...),
+		).
+		Order(outboundmessage.ByID()).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("find messages by provider id: %w", err)
+	}
+	// The newest is written last.
+	byIDAndDestination := map[[2]string]*ent.OutboundMessage{}
+	for _, row := range rows {
+		byIDAndDestination[[2]string{lo.FromPtr(row.ProviderMessageID), row.Destination}] = row
+	}
+	for _, ref := range named {
+		if row := byIDAndDestination[[2]string{ref.MessageID, ref.Address.String()}]; row != nil {
+			found[ref] = row
+		}
+	}
+	return found, nil
 }
 
 // FindTelegramMessage is the Outbound message a Telegram button press was made on, nil when none

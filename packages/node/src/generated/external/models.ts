@@ -15677,7 +15677,7 @@ export interface SyncRunError {
 }
 
 /**
- * What of a record the app refused.
+ * Why a record was skipped.
  */
 export type SyncRunSkipReason = typeof SyncRunSkipReason[keyof typeof SyncRunSkipReason];
 
@@ -15686,10 +15686,12 @@ export const SyncRunSkipReason = {
   email_invalid: 'email_invalid',
   phone_invalid: 'phone_invalid',
   data_invalid: 'data_invalid',
+  record_unreadable: 'record_unreadable',
+  record_unsupported: 'record_unsupported',
 } as const;
 
 /**
- * A record the app refused: its id at the service, and what of it was refused.
+ * A record a run skipped: its id at the service, empty when it has none, and why.
  */
 export interface SyncRunSkippedRecord {
   id: string;
@@ -15706,7 +15708,7 @@ export interface SyncRun {
   counts: StreamImportProgress;
   /** The last failed read: of a failed run, or of a running one that waits to try again. */
   error?: SyncRunError;
-  /** The last record of the run the app refused. The run skipped it and went on. */
+  /** The last record the run could not take. The run skipped it and went on. */
   lastSkipped?: SyncRunSkippedRecord;
 }
 

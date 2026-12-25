@@ -4971,7 +4971,16 @@
         "lastSkipped": {
           "data_invalid": "Record {{id}} was skipped: some of its data is not valid.",
           "email_invalid": "Record {{id}} was skipped: its email address is not valid.",
-          "phone_invalid": "Record {{id}} was skipped: its phone number is not valid."
+          "phone_invalid": "Record {{id}} was skipped: its phone number is not valid.",
+          "record_unreadable": "Record {{id}} was skipped: some of its data is missing or cannot be read.",
+          "record_unsupported": "Record {{id}} was skipped: it holds something that cannot be imported, such as an amount in points."
+        },
+        "lastSkippedUnnamed": {
+          "data_invalid": "A record without an ID was skipped: some of its data is not valid.",
+          "email_invalid": "A record without an ID was skipped: its email address is not valid.",
+          "phone_invalid": "A record without an ID was skipped: its phone number is not valid.",
+          "record_unreadable": "A record without an ID was skipped: some of its data is missing or cannot be read.",
+          "record_unsupported": "A record without an ID was skipped: it holds something that cannot be imported, such as an amount in points."
         },
         "loadError": "Failed to load runs",
         "records": "Records",

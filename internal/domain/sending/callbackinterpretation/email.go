@@ -33,27 +33,69 @@ func (email) NoticeLockKeys(_ context.Context, s *ent.Scoped, _ int64, n *inboun
 	return []int64{suppressions.DestinationLockKey(s, channels.Email, n.Destination)}, nil
 }
 
-// DeliveryNotice publishes the notice as an email delivery Event, linked to the Contact with
+// emailLookups is what the notices of one transaction look up, read once for all of them.
+type emailLookups struct {
+	// contacts are the ids of the Contacts with the addresses the notices name.
+	contacts map[emailaddress.Address]int64
+	messages map[outboundmessages.EmailCallbackReference]*ent.OutboundMessage
+	// testSent are the addresses a Test send went to through the Integration.
+	testSent map[emailaddress.Address]bool
+}
+
+func (e email) look(ctx context.Context, tx Tx, notices []inboundfacts.DeliveryNotice) (emailLookups, error) {
+	var addresses []emailaddress.Address
+	var refs []outboundmessages.EmailCallbackReference
+	for _, n := range notices {
+		parsed, err := emailaddress.Parse(n.Destination)
+		if err != nil {
+			continue
+		}
+		addresses = append(addresses, parsed)
+		refs = append(refs, outboundmessages.EmailCallbackReference{IntegrationID: tx.Integration.ID, Address: parsed, MessageID: n.MessageID})
+	}
+	found := emailLookups{contacts: map[emailaddress.Address]int64{}}
+	contacts, err := contactlock.New().ReferenceAll(ctx, tx.Scoped, contact.EmailIn(addresses...))
+	if err != nil {
+		return found, fmt.Errorf("lookup the contacts: %w", err)
+	}
+	for _, c := range contacts {
+		found.contacts[lo.FromPtr(c.Email)] = c.ID
+	}
+	found.messages, err = e.out.FindEmailMessages(ctx, tx.Scoped, tx.Integration.ID, refs)
+	if err != nil {
+		return found, err
+	}
+	found.testSent, err = e.out.TestSendDestinations(ctx, tx.Scoped, tx.Integration.ID, addresses)
+	return found, err
+}
+
+// DeliveryNotices records each notice over what all of them look up.
+func (e email) DeliveryNotices(ctx context.Context, tx Tx, notices []inboundfacts.DeliveryNotice) error {
+	found, err := e.look(ctx, tx, notices)
+	if err != nil {
+		return err
+	}
+	for _, n := range notices {
+		if err := e.deliveryNotice(ctx, tx, found, n); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// deliveryNotice publishes the notice as an email delivery Event, linked to the Contact with
 // the address and to the Outbound message the provider's message id names, and stamps that
 // message's delivery result. A redelivery of the same provider event dedupes downstream on its
 // DedupID (the provider's event id plus the Destination), and a stamp is set only while it is
 // empty, so it never changes. The Suppressions subscriber decides whether the notice suppresses.
-func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice) error {
+func (e email) deliveryNotice(ctx context.Context, tx Tx, found emailLookups, n inboundfacts.DeliveryNotice) error {
 	parsed, err := emailaddress.Parse(n.Destination)
 	if err != nil {
 		return nil //nolint:nilerr // a notice for what is no address has no Contact and nothing to suppress
 	}
 	address := parsed.String()
-	var contactID int64
-	c, err := contactlock.New().Reference(ctx, tx.Scoped, contact.EmailEQ(parsed))
-	switch {
-	case err == nil:
-		contactID = c.ID
-	case ent.IsNotFound(err):
-		// An address that is no Contact is suppressed anyway, with no Contact link.
-	default:
-		return fmt.Errorf("lookup contact %q: %w", address, err)
-	}
+	// An address that is no Contact is suppressed anyway, with no Contact link.
+	contactID := found.contacts[parsed]
 	ev := &sendingevents.MessageDelivery{
 		ObservedAt:        tx.Now,
 		Action:            deliverynotice.Action(n.Kind),
@@ -83,12 +125,9 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inboundfacts.Deliver
 		return tx.Pub.Publish(ctx, ev)
 	}
 	ref := outboundmessages.EmailCallbackReference{IntegrationID: tx.Integration.ID, Address: parsed, MessageID: n.MessageID}
-	msg, err := e.out.FindEmailMessage(ctx, tx.Scoped, ref)
-	if err != nil {
-		return err
-	}
+	msg := found.messages[ref]
 	runEligible := true
-	if msg == nil {
+	if msg == nil && found.testSent[parsed] {
 		match, err := e.out.MatchTestSend(ctx, tx.Scoped, ref)
 		if err != nil {
 			return err

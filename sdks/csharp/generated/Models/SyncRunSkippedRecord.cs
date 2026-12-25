@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A record the app refused: its id at the service, and what of it was refused.
+    /// A record a run skipped: its id at the service, empty when it has none, and why.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SyncRunSkippedRecord : IAdditionalDataHolder, IBackedModel, IParsable
@@ -38,7 +38,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("id", value); }
         }
 #endif
-        /// <summary>What of a record the app refused.</summary>
+        /// <summary>Why a record was skipped.</summary>
         public global::Sphericon.Generated.Models.SyncRunSkipReason? Reason
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SyncRunSkipReason?>("reason"); }

@@ -47,7 +47,7 @@ func NewReceiver(client *ent.Unscoped, integ *integrations.Ingest, interpretatio
 
 // Receive reads one callback. The Integration's Inbound adapter verifies the request and turns
 // its payload into facts. Receive confirms a subscription the adapter asks to confirm and
-// interprets the facts in one transaction of the Integration's Workspace as the ingest actor.
+// interprets the facts in the Integration's Workspace as the ingest actor (Interpret).
 //
 // The refusals come back as the Inbound adapters' own (inboundfacts.ErrUnauthentic, ErrUnavailable,
 // ErrMalformed, ErrUnreadable, ErrNoHook), beside ErrUnconfirmed; any other error is our own

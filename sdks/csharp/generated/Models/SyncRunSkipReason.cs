@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>What of a record the app refused.</summary>
+    /// <summary>Why a record was skipped.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum SyncRunSkipReason
     {
@@ -18,6 +18,14 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "data_invalid")]
         #pragma warning disable CS1591
         Data_invalid,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "record_unreadable")]
+        #pragma warning disable CS1591
+        Record_unreadable,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "record_unsupported")]
+        #pragma warning disable CS1591
+        Record_unsupported,
         #pragma warning restore CS1591
     }
 }

@@ -68,7 +68,7 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
-        # The last record of the run the app refused. The run skipped it and went on.
+        # The last record the run could not take. The run skipped it and went on.
         def last_skipped
           @backing_store.get("lastSkipped")
         end

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A record the app refused: its id at the service, and what of it was refused.
+ * A record a run skipped: its id at the service, empty when it has none, and why.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SyncRunSkippedRecord implements AdditionalDataHolder, BackedModel, Parsable {
@@ -78,7 +78,7 @@ public class SyncRunSkippedRecord implements AdditionalDataHolder, BackedModel, 
         return this.backingStore.get("id");
     }
     /**
-     * Gets the reason property value. What of a record the app refused.
+     * Gets the reason property value. Why a record was skipped.
      * @return a {@link SyncRunSkipReason}
      */
     @jakarta.annotation.Nullable
@@ -118,7 +118,7 @@ public class SyncRunSkippedRecord implements AdditionalDataHolder, BackedModel, 
         this.backingStore.set("id", value);
     }
     /**
-     * Sets the reason property value. What of a record the app refused.
+     * Sets the reason property value. Why a record was skipped.
      * @param value Value to set for the reason property.
      */
     public void setReason(@jakarta.annotation.Nullable final SyncRunSkipReason value) {

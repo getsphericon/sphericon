@@ -1539,8 +1539,8 @@ marketing comes with the customer: a subscription is a **Confirmation**, and an 
 
 **Sync run**:
 One execution of an **Import stream**, a historical import or a reconciliation of later changes, with
-its result and counts. A record the app refuses is skipped, and the run names the last one. A resumed import goes on in the same run, and the retries of a failing
-reconciliation are one run.
+its result and counts. A record the app refuses, or the adapter cannot return, is skipped, and the run names the last one. A resumed import goes
+on in the same run, and the retries of a failing reconciliation are one run.
 _Avoid_: Sync job, import (for one execution)
 
 **Business event**:
@@ -2001,8 +2001,8 @@ _Avoid_: Webhook registration, callbacks set
 **Callback interpretation**:
 What the core makes of the facts an **Inbound adapter** parsed from an Integration's callbacks: a delivery
 result settles its **Outbound message** or adds a **Suppression** of the Destination, an **Inbound message** or a
-**Reachability change** is recorded, a stop is a **Channel stop**, all in one transaction before the
-**Ingest hook** answers. The adapter parses; the core interprets.
+**Reachability change** is recorded, a stop is a **Channel stop**, all before the **Ingest hook**
+answers. The adapter parses; the core interprets.
 _Avoid_: Webhook handling, callback processing
 
 **Inbound adapter**:

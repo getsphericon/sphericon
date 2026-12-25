@@ -31470,6 +31470,10 @@ func (s SyncRunSkipReason) Validate() error {
 		return nil
 	case "data_invalid":
 		return nil
+	case "record_unreadable":
+		return nil
+	case "record_unsupported":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

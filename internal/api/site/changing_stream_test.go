@@ -35,6 +35,8 @@ type changingFeed struct {
 	afterImportPage func()
 	// outage, while set, fails every read of a window with a text only the Provider knows.
 	outage atomic.Bool
+	// unreturned ends every read to the end with these records, which the adapter cannot return.
+	unreturned []*v1.ImportOperation
 }
 
 func (f *changingFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
@@ -42,6 +44,9 @@ func (f *changingFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPag
 		return nil, errors.New(providerText)
 	}
 	page, err := f.ChangingFeed.ReadImportPage(ctx, req)
+	if page.GetComplete() {
+		page.Operations = append(page.Operations, f.unreturned...)
+	}
 	if hook := f.afterImportPage; hook != nil && req.GetWindow().GetUpdatedFrom() == "" {
 		f.afterImportPage = nil
 		hook()
@@ -360,6 +365,53 @@ func TestACustomerTheAppRefusesIsSkippedAndNamed(t *testing.T) {
 		require.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1, Skipped: 1})}, ranOf(runs))
 		assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
 			ID: "broken", Reason: siteapi.SyncRunSkipReasonEmailInvalid,
+		}), runs[0].LastSkipped)
+	})
+}
+
+func TestACustomerTheAdapterCannotReturnIsSkippedByAnImportAndAReconciliation(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		f.changed(&v1.Customer{ExternalId: "broken", Email: "not an address"}, 48*time.Hour)
+		f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer}, 24*time.Hour)
+		f.feed.unreturned = []*v1.ImportOperation{unreturned("unread", v1.SkippedRecordReason_SKIPPED_RECORD_REASON_INVALID)}
+		f.importAll(t, integrationstest.ChangingFeedPeople)
+
+		f.contact(t, feedCustomer)
+		people := f.stream(integrationstest.ChangingFeedPeople)
+		imported := syncRuns(t, f.owner, people)
+		require.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1, Skipped: 2})}, ranOf(imported))
+		assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
+			ID: "unread", Reason: siteapi.SyncRunSkipReasonRecordUnreadable,
+		}), imported[0].LastSkipped)
+
+		f.feed.unreturned = []*v1.ImportOperation{unreturned("points", v1.SkippedRecordReason_SKIPPED_RECORD_REASON_UNREPRESENTABLE)}
+		f.later(t, time.Hour)
+
+		runs := syncRuns(t, f.owner, people)
+		require.Equal(t, []ran{
+			reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Skipped: 1}),
+			importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1, Skipped: 2}),
+		}, ranOf(runs))
+		assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
+			ID: "points", Reason: siteapi.SyncRunSkipReasonRecordUnsupported,
+		}), runs[0].LastSkipped)
+	})
+}
+
+func TestACustomerWithoutAnIDIsSkippedWithItsReason(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer}, 24*time.Hour)
+		f.feed.unreturned = []*v1.ImportOperation{{Effect: &v1.ImportOperation_Customer{Customer: &v1.Customer{Email: "nobody@example.com"}}}}
+		f.importAll(t, integrationstest.ChangingFeedPeople)
+
+		runs := syncRuns(t, f.owner, f.stream(integrationstest.ChangingFeedPeople))
+		require.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1, Skipped: 1})}, ranOf(runs))
+		assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
+			Reason: siteapi.SyncRunSkipReasonRecordUnreadable,
 		}), runs[0].LastSkipped)
 	})
 }

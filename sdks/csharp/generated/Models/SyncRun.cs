@@ -81,7 +81,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SyncRunKind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-        /// <summary>The last record of the run the app refused. The run skipped it and went on.</summary>
+        /// <summary>The last record the run could not take. The run skipped it and went on.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.SyncRunSkippedRecord? LastSkipped

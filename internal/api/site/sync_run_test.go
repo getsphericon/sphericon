@@ -300,6 +300,70 @@ func TestSiteSyncRunsSkipARecordTheAppRefusesAndTakeTheRest(t *testing.T) {
 	}), runs[0].LastSkipped)
 }
 
+// gappedDesk gives the desk's stream of Events a first page of records it cannot return and nothing
+// else, and a second with one Event between two more of them.
+type gappedDesk struct{ *hookedDesk }
+
+func unreturned(id string, reason v1.SkippedRecordReason) *v1.ImportOperation {
+	return &v1.ImportOperation{Effect: &v1.ImportOperation_Skipped{Skipped: &v1.SkippedRecord{ExternalId: id, Reason: reason}}}
+}
+
+func (gappedDesk) ReadImportPage(_ context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
+	if len(req.GetCheckpoint()) == 0 {
+		return &v1.ReadImportPageResponse{Checkpoint: []byte("past the gap"), Operations: []*v1.ImportOperation{
+			unreturned("gone", v1.SkippedRecordReason_SKIPPED_RECORD_REASON_INVALID),
+			unreturned("", v1.SkippedRecordReason_SKIPPED_RECORD_REASON_INVALID),
+		}}, nil
+	}
+	return &v1.ReadImportPageResponse{Complete: true, Operations: []*v1.ImportOperation{
+		unreturned("gone-too", v1.SkippedRecordReason_SKIPPED_RECORD_REASON_INVALID),
+		{Effect: &v1.ImportOperation_Event{Event: &v1.EventSourceResult{
+			MessageId: "kept", Email: fixtures.ContactAliceEmail, Call: v1.EventSourceCall_EVENT_SOURCE_CALL_TRACK,
+			OccurredAt: timestamppb.New(time.Now().Add(-time.Hour)),
+			Operation:  &v1.EventSourceResult_Track{Track: &v1.EventSourceTrack{Action: "Ticket Closed"}},
+		}}},
+		unreturned("in-points", v1.SkippedRecordReason_SKIPPED_RECORD_REASON_UNREPRESENTABLE),
+	}}, nil
+}
+
+func TestSiteSyncRunsSkipARecordTheAdapterCannotReturnAndGoOn(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			d := setupImportOf(t, mode, func(desk *hookedDesk) gappedDesk { return gappedDesk{desk} })
+			done := runStreamImport(t, d.env, d.owner, d.stream())
+			assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
+			runs := syncRuns(t, d.owner, d.stream())
+			require.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1, Skipped: 4})}, ranOf(runs))
+			assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
+				ID: "in-points", Reason: siteapi.SyncRunSkipReasonRecordUnsupported,
+			}), runs[0].LastSkipped)
+		})
+	}
+}
+
+// The support desk's paid orders hold one in points, which the contract cannot carry.
+func TestSiteSyncRunsCountAnOrderTheAdapterCannotReturn(t *testing.T) {
+	env := testhelper.Setup(t, managedSupportDeskExecution(t, &integrationstest.ManagedSupportDesk{}, "embedded"))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: authorize the desk the test imports from.
+	account, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
+		ProviderID: integrationstest.SupportDeskProviderID, Name: "Support desk", Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	orders := streamImportAt{WorkspaceID: acme(), ConnectionID: account.ID, StreamID: "orders"}
+	// test writes: configure the stream the test imports.
+	saveStreamImport(t, owner, orders, &siteapi.SetStreamImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}})
+
+	done := runStreamImport(t, env, owner, orders)
+
+	assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
+	runs := syncRuns(t, owner, orders)
+	require.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Processed: 1, Skipped: 1})}, ranOf(runs))
+	assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
+		ID: "desk-order-2", Reason: siteapi.SyncRunSkipReasonRecordUnsupported,
+	}), runs[0].LastSkipped)
+}
+
 func TestSiteSyncRunsStopWithANewStart(t *testing.T) {
 	inBothModes(t, func(t *testing.T, d *deskImport) {
 		t.Helper()
