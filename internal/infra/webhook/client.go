@@ -43,13 +43,15 @@ func noRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastRe
 // NewClient builds an SSRF-hardened HTTP client via doyensec/safeurl: it blocks
 // dialing private/loopback/link-local/CGNAT/metadata addresses on the *resolved*
 // IP (defeating DNS rebinding), restricts schemes to http(s), and does not follow
-// redirects.
+// redirects. Workspaces and strangers choose the hosts, each of which could hold an idle connection
+// open, so a connection serves one request.
 func NewClient(timeout time.Duration) Doer {
 	cfg := safeurl.GetConfigBuilder().
 		SetTimeout(timeout).
 		SetAllowedSchemes("http", "https").
 		EnableIPv6(true).
 		SetCheckRedirect(noRedirect).
+		SetTransport(&http.Transport{DisableKeepAlives: true}).
 		Build()
 	client := safeurl.Client(cfg)
 	client.Client = httptelemetry.New(
