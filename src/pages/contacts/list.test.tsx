@@ -180,6 +180,7 @@ test('a row erases its contact after a confirmation that names it, and the list 
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
     getSiteContactsListMockHandler(page([ALICE])),
+    getSiteContactErasuresListMockHandler(page([])),
     http.delete<{ workspaceId: string; contactId: string }>(
       getSiteContactsDeleteUrl(':workspaceId', ':contactId'),
       ({ params }) => {

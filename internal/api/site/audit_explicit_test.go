@@ -367,6 +367,10 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	_, err = olga.SiteContactErasuresCreate(ctx, // contact.erasure
+		&siteapi.SiteStartContactErasureInput{ContactIds: contactIDs(fixtures.ContactRefuserID), ConfirmedCount: 1}, selectionParams)
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
 
 	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry
 	scheduleConfirmingEmail(t, env, time.Now())
