@@ -425,6 +425,7 @@ type Inputs interface {
 
 	// Backfill is the batch's flag, not an Event's: it is passed along and holds for each Event.
 	// goverter:context backfill
+	// goverter:map SubjectID | nilTextIn
 	// goverter:map Properties | eventPropertiesIn
 	// goverter:map Backfill | backfillIn
 	// The door is the external API's, nil (eventrecording.Door).
@@ -621,6 +622,7 @@ func nilLocalePtrIn(o externalapi.OptNilLocaleTag) *string        { return (*str
 func nilImageURLPtrIn(o externalapi.OptNilImageURL) *string       { return (*string)(o.Ptr()) }
 func nilContactNamePtrIn(o externalapi.OptNilContactName) *string { return (*string)(o.Ptr()) }
 func nilContactCityPtrIn(o externalapi.OptNilContactCity) *string { return (*string)(o.Ptr()) }
+func nilTextIn(o externalapi.OptNilString) string                 { return o.Or("") }
 func nilClientEventIDIn(o externalapi.OptNilClientEventID) string { return string(o.Or("")) }
 func nilDatePtrIn(o externalapi.OptNilDate) *time.Time            { return o.Ptr() }
 func nilEntityIDPtrIn(o externalapi.OptNilEntityID) *int64 {

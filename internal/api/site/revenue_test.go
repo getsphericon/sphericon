@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The site's revenue overview: how a shop's order Events reach it, who reads it and the shape it
@@ -57,7 +56,7 @@ func orderInput(subject, action string, props map[string]string) externalapi.Eve
 		raw[k] = jx.Raw(v)
 	}
 	return externalapi.EventInput{
-		SubjectID:  subject,
+		SubjectID:  externalapi.NewOptNilString(subject),
 		Email:      externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 		Action:     action,
 		Properties: externalapi.NewOptNilJSONObject(raw),
@@ -184,7 +183,8 @@ func TestACurrencyChosenBeforeAnyOrderLeavesFirstOrderAtNull(t *testing.T) {
 	assert.True(t, got.FirstOrderAt.Null, "a chosen currency is not an Order")
 }
 
-func TestAnOrderOfAnUnknownContactCountsAndCreatesNoContact(t *testing.T) {
+// An order of someone new counts and belongs to the Contact its Event claims (ADR 0396).
+func TestAnOrderOfAnUnknownContactCountsAndIsTheNewContacts(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	in := orderInput("guest-checkout-1", "Order Completed", map[string]string{"order_id": `"G-1"`, "total": `7.25`, "currency": `"USD"`})
@@ -194,10 +194,10 @@ func TestAnOrderOfAnUnknownContactCountsAndCreatesNoContact(t *testing.T) {
 
 	got := revenue(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), siteapi.OptSiteAnalyticsRange{})
 	assert.EqualValues(t, 725, got.Current.Total)
-	created := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": ""})
-	assert.Empty(t, created, "no Contact is created")
+	created, err := env.DB.Scoped(fixtures.ShopfrontID).Contact().Query().Where(contact.SubjectID("guest-checkout-1")).Only(t.Context())
+	require.NoError(t, err)
 	guest := env.DB.Scoped(fixtures.ShopfrontID).Order().Query().Where(order.OrderID("G-1")).OnlyX(t.Context())
-	assert.Nil(t, guest.ContactID)
+	assert.Equal(t, &created.ID, guest.ContactID)
 }
 
 func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {

@@ -121,10 +121,10 @@ func TestExternalEventsCreateMixedItems(t *testing.T) {
 
 	ok, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
-			{SubjectID: "user:" + fixtures.ContactAliceEmail, Action: "batch_a"},
-			{SubjectID: "user:" + fixtures.ContactAliceEmail, Action: "  "}, // blank action
-			{SubjectID: "", Action: "batch_c"},                              // blank subject
-			{SubjectID: "user:" + fixtures.ContactBobEmail, Action: "batch_d"},
+			{SubjectID: externalapi.NewOptNilString("user:" + fixtures.ContactAliceEmail), Action: "batch_a"},
+			{SubjectID: externalapi.NewOptNilString("user:" + fixtures.ContactAliceEmail), Action: "  "}, // blank action
+			{SubjectID: externalapi.NewOptNilString(""), Action: "batch_c"},                              // blank subject
+			{SubjectID: externalapi.NewOptNilString("user:" + fixtures.ContactBobEmail), Action: "batch_d"},
 		},
 	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
@@ -168,7 +168,7 @@ func TestExternalEventsBackfill(t *testing.T) {
 		Backfill: externalapi.NewOptBool(true),
 		Events: []externalapi.EventInput{
 			{
-				SubjectID: "s-1", Action: "order_paid", ClientEventID: externalapi.NewOptNilClientEventID("order-1"),
+				SubjectID: externalapi.NewOptNilString("s-1"), Action: "order_paid", ClientEventID: externalapi.NewOptNilClientEventID("order-1"),
 				OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow.AddDate(-2, 0, 0))),
 			},
 		},
@@ -229,7 +229,7 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 
 	// test writes: recording the Event is the operation under test: its refusal is asserted
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectID: "s-1", Action: "order_paid", OccurredAt: old}},
+		Events: []externalapi.EventInput{{SubjectID: externalapi.NewOptNilString("s-1"), Action: "order_paid", OccurredAt: old}},
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	detail := refused.Detail.Or("")
@@ -237,9 +237,9 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 
 	ok, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
-			{SubjectID: "s-1", Action: "order_paid", OccurredAt: old},
-			{SubjectID: "s-1", Action: systemevent.EmailOpened},
-			{SubjectID: "s-1", Action: "order_paid"},
+			{SubjectID: externalapi.NewOptNilString("s-1"), Action: "order_paid", OccurredAt: old},
+			{SubjectID: externalapi.NewOptNilString("s-1"), Action: systemevent.EmailOpened},
+			{SubjectID: externalapi.NewOptNilString("s-1"), Action: "order_paid"},
 		},
 	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
@@ -262,11 +262,11 @@ func TestExternalEventsRejectReservedNamespacesInLiveAndHistoricalIntake(t *test
 		result, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 			Backfill: externalapi.NewOptBool(backfill),
 			Events: []externalapi.EventInput{
-				{SubjectID: "s-1", Action: "  MeSSage.unknown  ", OccurredAt: occurredAt},
-				{SubjectID: "s-1", Action: "AuDiT.entry", OccurredAt: occurredAt},
-				{SubjectID: "s-1", Action: " Suppression.future ", OccurredAt: occurredAt},
-				{SubjectID: "s-1", Action: "unseen.customer_action", OccurredAt: occurredAt},
-				{SubjectID: "s-1", Action: "page_view", OccurredAt: occurredAt},
+				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "  MeSSage.unknown  ", OccurredAt: occurredAt},
+				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "AuDiT.entry", OccurredAt: occurredAt},
+				{SubjectID: externalapi.NewOptNilString("s-1"), Action: " Suppression.future ", OccurredAt: occurredAt},
+				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "unseen.customer_action", OccurredAt: occurredAt},
+				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "page_view", OccurredAt: occurredAt},
 			},
 		}, externalapi.EventsCreateParams{})
 		require.NoError(t, err)
@@ -289,7 +289,7 @@ func TestExternalEventsRefuseSMSActions(t *testing.T) {
 
 	// test writes: recording the Event is the operation under test: its refusal is asserted
 	err := testhelper.RecordEvents(t.Context(), env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectID: "s-1", Action: systemevent.MessageDelivered}},
+		Events: []externalapi.EventInput{{SubjectID: externalapi.NewOptNilString("s-1"), Action: systemevent.MessageDelivered}},
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")

@@ -113,17 +113,18 @@ model EventsListFilter {
 
 /** Event payload */
 model EventInput {
-  /** Canonical subject identifier */
-  subjectId: string;
+  /** Your own id of the person. An Event names its Contact by `subjectId`, `email` or `phone`, at
+   * least one of them; with several, the first that names a Contact wins, in that order */
+  subjectId?: string | null;
 
   /** Customer Event action. System events and Instance activity actions are reserved. */
   @untrusted
   action: string;
 
-  /** Email address associated with the event */
+  /** Email address of the person */
   email?: EmailAddress | null;
 
-  /** Phone number associated with the event */
+  /** Phone number of the person, in the international form: `+14155550100` */
   phone?: string | null;
 
   /**
@@ -250,9 +251,17 @@ interface Events {
    * error shaped like a problem. A request that is refused as a whole (a body that is not valid,
    * more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
    *
+   * An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that
+   * holds one of them and changes nothing on it. A live Event of a person the Workspace does not
+   * know creates the Contact with the keys the Event carries; an Event whose only key is an email
+   * address at a domain that cannot receive mail fails. Events with `backfill: true` create no
+   * Contact: those of an unknown person are recorded without one and are not linked later, so load
+   * the Contacts first, through `POST /contacts/batch`.
+   *
    * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
-   * without consent: it is not a confirmation of a subscription. The consent a customer collected
-   * is recorded only through `POST /confirmations`.
+   * without consent: it is not a confirmation of a subscription, and it gets no marketing email
+   * until a consent is recorded. Record the consent you collected through `POST /confirmations`, or
+   * with the Contact in `POST /contacts/batch`.
    */
   @summary("Record Events")
   @createsResource(EventResource)

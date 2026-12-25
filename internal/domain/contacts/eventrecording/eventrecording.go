@@ -1,7 +1,7 @@
 // Package eventrecording is the Event recording (GLOSSARY): it records a customer's Events in the
-// Event log. Record resolves each Event's identity to an existing Contact (contacts, ADR 0002),
-// checks an order Event's shape (orders) and publishes the batch on the bus in a single
-// transaction. It is a domain module of the contacts context without a table (ADR 0112): the bus
+// Event log. Record resolves each Event's identity to a Contact by any of its alias keys (contacts,
+// ADR 0002), claims a Contact for someone new (ADR 0396), checks an order Event's shape (orders) and
+// publishes the batch on the bus in a single transaction. It is a domain module of the contacts context without a table (ADR 0112): the bus
 // stores the Events, and the Event log's reads are the bus's (eventlogpage.ListLog,
 // eventlogpage.DistinctActions).
 //
@@ -11,6 +11,7 @@ package eventrecording
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 	"time"
@@ -31,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
@@ -59,10 +61,10 @@ func New(bus *events.Bus, people *contacts.Module, shop *orders.Module, visits *
 }
 
 // Input is one customer Event to record. Action and Properties are the customer's
-// own and are stored as-is; the alias keys (SubjectID, Email, Phone) identify the
-// Contact it belongs to, if one exists.
+// own and are stored as-is; the alias keys (SubjectID, Email, Phone), at least one of
+// them, identify the Contact it belongs to.
 type Input struct {
-	SubjectID  string
+	SubjectID  string // "" => none
 	Email      *string
 	Phone      *string
 	Action     string
@@ -119,12 +121,13 @@ func (m *Module) liveBoundary(in Input) time.Time {
 	return m.live.Now().Add(-m.live.Window)
 }
 
-// validate refuses an Event the module must not publish: one without an identity or an
+// validate refuses an Event the module must not publish: one without an alias key or an
 // action, one that claims a reserved action, a client event id outside the contract's bounds, a
 // Backfill without a time that has passed, and a live Event old enough to be history.
 func (m *Module) validate(in Input) error {
-	if strings.TrimSpace(in.SubjectID) == "" {
-		return eventintake.Reject(i18n.Msg(i18n.ErrorsEventActionRequired, nil))
+	named := func(key string) bool { return strings.TrimSpace(key) != "" }
+	if !named(in.SubjectID) && !named(lo.FromPtr(in.Email)) && !named(lo.FromPtr(in.Phone)) {
+		return eventintake.Reject(i18n.Msg(i18n.ErrorsEventIdentityRequired, nil))
 	}
 	return m.validateEvent(in)
 }
@@ -160,10 +163,10 @@ func (m *Module) validateTime(in Input) error {
 	return nil
 }
 
-// Record attaches each Event to an existing Contact by stable identity (an unknown
-// identity stays anonymous; a Contact is never created) and publishes the whole batch
-// atomically: either every Event is accepted or none is. An Event that fails validate
-// refuses the whole batch with an events.ErrRejected.
+// Record attaches each Event to the Contact its alias keys name and publishes the whole batch
+// atomically: either every Event is accepted or none is. A live Event of someone the Workspace does
+// not know creates the Contact as a claim (ADR 0396); a Backfill creates none and stays without a
+// Contact. An Event that fails validate refuses the whole batch with an events.ErrRejected.
 func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) error {
 	return m.record(ctx, s, inputs, 0)
 }
@@ -174,6 +177,14 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 		if err := m.validate(in); err != nil {
 			return err
 		}
+	}
+	claims := make([]*contacts.UpsertInput, len(inputs))
+	for i, in := range inputs {
+		claim, err := m.contactClaim(ctx, s, in)
+		if err != nil {
+			return err
+		}
+		claims[i] = claim
 	}
 	hasOrders := slices.ContainsFunc(inputs, func(in Input) bool { return orders.IsOrderAction(in.Action) })
 	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
@@ -187,18 +198,71 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 		for i, in := range inputs {
 			collected := m.collected(ts, in, in.Door.namespace())
 			itemCtx := trackingintake.At(ctx, offset+i)
-			contactID, err := m.contacts.ResolveID(ctx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
+			contactID, err := m.contacts.ResolveID(ctx, ts, in.keys())
 			if err != nil {
 				return err
 			}
 			collected.ContactID = contactID
-			trackingintake.Attribute(itemCtx, contactID)
-			if err := m.accept(itemCtx, ts, in, collected, nil); err != nil {
+			err = m.accept(itemCtx, ts, in, collected, func() error {
+				if collected.ContactID != 0 || claims[i] == nil {
+					return nil
+				}
+				var err error
+				collected.ContactID, err = m.claimContact(itemCtx, ts, in, *claims[i])
+				return err
+			})
+			if err != nil {
 				return err
 			}
+			trackingintake.Attribute(itemCtx, collected.ContactID)
 		}
 		return nil
 	})
+}
+
+// keys are the alias keys in names its Contact by.
+func (in Input) keys() contacts.AliasKeys {
+	return contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone}
+}
+
+// contactClaim is the Contact a live Event of someone the Workspace does not know creates (ADR
+// 0395), nil for a Backfill and for a known person. It reads the address's domain, so it runs
+// before the transaction. An Event whose only key is an address that cannot receive mail (ADR 0117)
+// is refused, since it would be recorded of nobody.
+func (m *Module) contactClaim(ctx context.Context, s *ent.Scoped, in Input) (*contacts.UpsertInput, error) {
+	if in.Backfill {
+		return nil, nil //nolint:nilnil // no claim is an answer
+	}
+	known, err := m.contacts.Resolve(ctx, s, in.keys())
+	if err != nil || known != nil {
+		return nil, err
+	}
+	claim, err := m.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
+		SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone, Claimed: true,
+		// A number that cannot be read does not cost the Event its other keys.
+		LeavesOutBadPhone: true,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if claim.SubjectID == nil && claim.Email == nil && claim.Phone == nil {
+		return nil, eventintake.Reject(i18n.Msg(i18n.ErrorsEmailDomainNoMail, nil))
+	}
+	return &claim, nil
+}
+
+// claimContact creates the Contact of claim and returns its id. A request that created the same
+// person first wins the key, and the Event is that Contact's.
+func (m *Module) claimContact(ctx context.Context, ts *ent.Scoped, in Input, claim contacts.UpsertInput) (int64, error) {
+	result, err := m.contacts.UpsertIn(ctx, ts, contactsource.DataSource, claim)
+	switch {
+	case err == nil:
+		return result.Contact.ID, nil
+	case errors.Is(err, contacts.ErrSubjectIDTaken), errors.Is(err, contacts.ErrEmailTaken), errors.Is(err, contacts.ErrPhoneTaken):
+		return m.contacts.ResolveID(ctx, ts, in.keys())
+	default:
+		return 0, err
+	}
 }
 
 // collected is the Event in as the intake publishes it, before its Contact is resolved. External

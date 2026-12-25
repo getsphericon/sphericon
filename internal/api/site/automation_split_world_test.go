@@ -217,7 +217,7 @@ func (w *acmeSplit) achieveFromHistory(t *testing.T, emails []string, at time.Ti
 	in := &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true)}
 	for _, email := range emails {
 		in.Events = append(in.Events, externalapi.EventInput{
-			SubjectID: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: w.spec.goal,
+			SubjectID: externalapi.NewOptNilString("shopper-" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: w.spec.goal,
 			OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(at)),
 		})
 	}

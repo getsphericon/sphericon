@@ -83,7 +83,7 @@ func TestExternalClientEventIDIsBoundedInLength(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	event := func(id string) externalapi.EventInput {
-		return externalapi.EventInput{SubjectID: "crm-1", Action: "order.viewed", ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(id))}
+		return externalapi.EventInput{SubjectID: externalapi.NewOptNilString("crm-1"), Action: "order.viewed", ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(id))}
 	}
 
 	for name, id := range map[string]string{"empty": "", "too long": strings.Repeat("e", 256)} {

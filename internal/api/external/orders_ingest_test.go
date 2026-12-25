@@ -23,7 +23,7 @@ func orderEvent(action string, props map[string]string) externalapi.EventInput {
 		raw[k] = jx.Raw(v)
 	}
 	return externalapi.EventInput{
-		SubjectID:  "user:" + fixtures.ContactAliceEmail,
+		SubjectID:  externalapi.NewOptNilString("user:" + fixtures.ContactAliceEmail),
 		Action:     action,
 		Properties: externalapi.NewOptNilJSONObject(raw),
 	}

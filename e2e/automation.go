@@ -298,7 +298,7 @@ func (w *Workspace) recordEvent(email, action string, properties externalapi.Opt
 	w.t.Helper()
 	recorded, err := w.api.EventsCreate(w.t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{
-			SubjectID:  "subject-" + email,
+			SubjectID:  externalapi.NewOptNilString("subject-" + email),
 			Action:     action,
 			Email:      externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 			Properties: properties,

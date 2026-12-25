@@ -263,7 +263,7 @@ func enrollSMSAutomation(t *testing.T, env *testhelper.TestEnv) {
 	shop := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	// test writes: a recorded Event enrolls the confirmed Contact on the published version.
 	require.NoError(t, testhelper.RecordEvents(t.Context(), shop, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-		SubjectID: "sms-subscriber",
+		SubjectID: externalapi.NewOptNilString("sms-subscriber"),
 		Phone:     externalapi.NewOptNilString(fixtures.ContactTexterConfirmedPhone),
 		Action:    smsAutomationTrigger,
 	}}}))

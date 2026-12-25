@@ -16,7 +16,7 @@ import (
 var apiDoor = map[string]string{"channel": "api", "platform": "none"}
 
 func apiEvent(action string) externalapi.EventInput {
-	return externalapi.EventInput{SubjectID: "metrics-person", Action: action}
+	return externalapi.EventInput{SubjectID: externalapi.NewOptNilString("metrics-person"), Action: action}
 }
 
 // Each Event of a batch is counted where it is read and stored: the batch is received as many

@@ -52,8 +52,8 @@ func TestBuiltInDataSourcesWorkWithAnEmptyExternalCatalog(t *testing.T) {
 
 	api := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	batch := &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
-		{SubjectID: "external-customer", Action: "ticket.closed"},
-		{SubjectID: "external-customer", Action: "message.sent"},
+		{SubjectID: externalapi.NewOptNilString("external-customer"), Action: "ticket.closed"},
+		{SubjectID: externalapi.NewOptNilString("external-customer"), Action: "message.sent"},
 	}}
 	params := externalapi.EventsCreateParams{IdempotencyKey: externalapi.NewOptString("built-in-workflow-batch")}
 	// test writes: check partial acceptance of a mixed batch through a scoped token.

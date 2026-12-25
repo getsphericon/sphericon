@@ -398,6 +398,7 @@ var (
 	ErrorsEventBackfillTimeRequired                       = ID{key: "errors.event_backfill_time_required"}
 	ErrorsEventFinancialConflict                          = ID{key: "errors.event_financial_conflict"}
 	ErrorsEventIdentityConflict                           = ID{key: "errors.event_identity_conflict"}
+	ErrorsEventIdentityRequired                           = ID{key: "errors.event_identity_required"}
 	ErrorsEventMessageIdRequired                          = ID{key: "errors.event_message_id_required"}
 	ErrorsEventNotFound                                   = ID{key: "errors.event_not_found"}
 	ErrorsEventRejected                                   = ID{key: "errors.event_rejected"}

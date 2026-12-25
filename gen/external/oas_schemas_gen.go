@@ -30829,13 +30829,14 @@ func NewSentByLeafEventFilterNodeSum(v SentByLeaf) EventFilterNodeSum {
 // Event payload.
 // Ref: #/components/schemas/EventInput
 type EventInput struct {
-	// Canonical subject identifier.
-	SubjectID string `json:"subjectId"`
+	// Your own id of the person. An Event names its Contact by `subjectId`, `email` or `phone`, at least
+	// one of them; with several, the first that names a Contact wins, in that order.
+	SubjectID OptNilString `json:"subjectId"`
 	// Customer Event action. System events and Instance activity actions are reserved.
 	Action string `json:"action"`
-	// Email address associated with the event.
+	// Email address of the person.
 	Email OptNilEmailAddress `json:"email"`
-	// Phone number associated with the event.
+	// Phone number of the person, in the international form: `+14155550100`.
 	Phone OptNilString `json:"phone"`
 	// Event properties. Supply both `order_system` and `order_store` as stable external text identifiers
 	// on order events when the Workspace receives orders from several stores. Forwarded copies of the same
@@ -30856,7 +30857,7 @@ type EventInput struct {
 }
 
 // GetSubjectID returns the value of SubjectID.
-func (s *EventInput) GetSubjectID() string {
+func (s *EventInput) GetSubjectID() OptNilString {
 	return s.SubjectID
 }
 
@@ -30891,7 +30892,7 @@ func (s *EventInput) GetClientEventID() OptNilClientEventID {
 }
 
 // SetSubjectID sets the value of SubjectID.
-func (s *EventInput) SetSubjectID(val string) {
+func (s *EventInput) SetSubjectID(val OptNilString) {
 	s.SubjectID = val
 }
 
@@ -71751,7 +71752,7 @@ type UpsertContactInput struct {
 	// on SMS. An item with it and no phone fails.
 	SMSConsent OptImportedConsentEvidence `json:"smsConsent"`
 	// The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as
-	// `imported`, as `POST /engagement-tracking-consents` does. An item with consent for its email and no
+	// `imported`, as `POST /engagement-tracking-grants` does. An item with consent for its email and no
 	// email fails, and so does one with consent for its phone and no phone.
 	EngagementTracking OptContactEngagementTrackingInput `json:"engagementTracking"`
 }

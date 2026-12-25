@@ -671,7 +671,7 @@ func (c *InputsImpl) EntryPolicy(source external.EntryPolicy) entrypolicy.Policy
 }
 func (c *InputsImpl) Event(source external.EventInput, context bool) (eventrecording.Input, error) {
 	var eventrecordingInput eventrecording.Input
-	eventrecordingInput.SubjectID = source.SubjectID
+	eventrecordingInput.SubjectID = nilTextIn(source.SubjectID)
 	eventrecordingInput.Email = nilEmailPtrIn(source.Email)
 	eventrecordingInput.Phone = nilStringPtrIn(source.Phone)
 	eventrecordingInput.Action = source.Action

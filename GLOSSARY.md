@@ -61,8 +61,8 @@ _Avoid_: Profile, tracking profile, lead, subscriber, user, recipient
 How a Contact first came to exist in the Workspace: created by hand (`manual`), through the
 external API, the batch upsert included (`api`), by a **CSV import** (`import`), identified by the
 tracker (`tracker`), by a **Form submit** (`onsite_form`), through an **Event source**
-(`event_source`), by a **Business event** of a connected service (`data_source`), or by the
-Instance as an **Internal Contact** (`instance`). An
+(`event_source`), by a **Business event** of a connected service or an Event the external API records
+(`data_source`), or by the Instance as an **Internal Contact** (`instance`). An
 Integration's ingest hook never creates a Contact. Set once at creation and never changed, even when the same person later arrives through another door. A Contact that
 predates the field has no source. Not a **Sending source** (the unsubscribe scope).
 _Avoid_: Origin, channel, acquisition source
@@ -212,8 +212,8 @@ _Avoid_: Event log, list of recently seen actions
 
 **Event log**:
 A Workspace's Events as they are recorded and read: a customer's Events enter it through the API,
-attached to an existing Contact by stable identity (never creating one), and the app and the API
-list it, filter it and name its distinct actions. Append-only like the Events it holds.
+attached to the Contact its alias keys name, a live one of someone new creating that Contact as a
+claim without consent, and the app and the API list it, filter it and name its distinct actions. Append-only like the Events it holds.
 Not the **Audit log**, which records changes to the Workspace.
 _Avoid_: Event stream, activity feed
 

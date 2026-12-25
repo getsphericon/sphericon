@@ -175,7 +175,7 @@ model UpsertContactInput {
   smsConsent?: ImportedConsentEvidence;
 
   /** The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as
-   * `imported`, as `POST /engagement-tracking-consents` does. An item with consent for its email
+   * `imported`, as `POST /engagement-tracking-grants` does. An item with consent for its email
    * and no email fails, and so does one with consent for its phone and no phone */
   engagementTracking?: ContactEngagementTrackingInput;
 }
@@ -291,9 +291,9 @@ namespace ContactsBatch {
    * does not answer for is accepted. With `backfill: true` the contacts are brought as history and
    * start nothing.
    *
-   * The Contacts are written as the HTTP API Data source. A Contact this creates is a claim
-   * without consent: it is not a confirmation of a subscription. The consent a customer collected
-   * is recorded only through `POST /confirmations`.
+   * The Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation
+   * of a subscription. Send the consent you collected with the item, in `emailConsent` and
+   * `smsConsent`, or record it through `POST /confirmations`.
    */
   @summary("Create or update many Contacts")
   @post

@@ -159,7 +159,7 @@ func TestAnExitedEnrollmentConvertsOnAGoalEventWithinTheWindow(t *testing.T) {
 	shop := w.env.ExternalWithToken(t, w.env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeEventsWrite))
 	in := &externalapi.RecordEventsInput{}
 	for _, email := range control {
-		in.Events = append(in.Events, externalapi.EventInput{SubjectID: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: "cart_left"})
+		in.Events = append(in.Events, externalapi.EventInput{SubjectID: externalapi.NewOptNilString("shopper-" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: "cart_left"})
 	}
 	// test writes: the Event enrolls them; only the Split's step is run, so each stands on the Wait
 	require.NoError(t, testhelper.RecordEvents(t.Context(), shop, in))
