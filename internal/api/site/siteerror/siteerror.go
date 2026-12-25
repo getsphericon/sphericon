@@ -12,6 +12,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -125,7 +126,7 @@ func body(f response.Failure) *siteapi.SiteError {
 
 // ReviewRefusal renders one reason listed in a successful Broadcast review.
 func ReviewRefusal(err error) siteapi.SiteReviewRefusal {
-	f, _ := response.Refusal(err)
+	f, _ := response.Refusal(i18n.Instance(), err)
 	out := siteapi.SiteReviewRefusal{Code: siteCode(f.Code), Message: *f.Detail}
 	if len(f.Fields) > 0 {
 		if name := f.Fields[0].Path.FormName(); name != "" {

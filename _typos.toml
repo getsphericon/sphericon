@@ -13,6 +13,8 @@ extend-exclude = [
   "mise.lock",
   "internal/kernel/i18n/locales",
   "locales",
+  # The Russian and Spanish phrases of the On-site forms, a catalog too.
+  "packages/analytics/src/formPhrases.ts",
   "internal/server/assets",
   "CHANGELOG.md",
   ".agents/skills",

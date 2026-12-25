@@ -323,6 +323,7 @@ var (
 	ErrorsEventSourceRotationInProgress                   = ID{key: "errors.event_source_rotation_in_progress"}
 	ErrorsExportCursorInvalid                             = ID{key: "errors.export_cursor_invalid"}
 	ErrorsFeedCursorInvalid                               = ID{key: "errors.feed_cursor_invalid"}
+	ErrorsFormClosed                                      = ID{key: "errors.form_closed"}
 	ErrorsFrequencyCapPeriod                              = ID{key: "errors.frequency_cap_period"}
 	ErrorsHoldActionUrlInvalid                            = ID{key: "errors.hold_action_url_invalid"}
 	ErrorsHoldExpiryInPast                                = ID{key: "errors.hold_expiry_in_past"}
@@ -490,6 +491,7 @@ var (
 	ErrorsProviderSettingsDoNotFit                        = ID{key: "errors.provider_settings_do_not_fit"}
 	ErrorsProviderSettingsInvalid                         = ID{key: "errors.provider_settings_invalid"}
 	ErrorsProviderSetupUnsupported                        = ID{key: "errors.provider_setup_unsupported"}
+	ErrorsRateLimited                                     = ID{key: "errors.rate_limited"}
 	ErrorsRegionalFormatMalformed                         = ID{key: "errors.regional_format_malformed"}
 	ErrorsReportDayInvalid                                = ID{key: "errors.report_day_invalid"}
 	ErrorsReportIntervalTooFine                           = ID{key: "errors.report_interval_too_fine"}
@@ -543,6 +545,7 @@ var (
 	ErrorsSendingWindowChannel                            = ID{key: "errors.sending_window_channel"}
 	ErrorsSendingWindowHours                              = ID{key: "errors.sending_window_hours"}
 	ErrorsSendingWindowNeverOpens                         = ID{key: "errors.sending_window_never_opens"}
+	ErrorsServerFault                                     = ID{key: "errors.server_fault"}
 	ErrorsServiceCredentialForbidden                      = ID{key: "errors.service_credential_forbidden"}
 	ErrorsServiceCredentialInactive                       = ID{key: "errors.service_credential_inactive"}
 	ErrorsServiceCredentialInvalid                        = ID{key: "errors.service_credential_invalid"}

@@ -52,6 +52,6 @@ func (failures requestFailures) write(ctx context.Context, w http.ResponseWriter
 // limitRequests sends a pre-handler refusal through its surface's renderer.
 func (failures requestFailures) limitRequests(limiter *ratelimit.Limiter) func(http.Handler) http.Handler {
 	return limiter.Middleware(func(w http.ResponseWriter, r *http.Request) {
-		failures.write(r.Context(), w, r, response.RateLimited(w.Header()))
+		failures.write(r.Context(), w, r, response.RateLimited(r.Context(), w.Header()))
 	})
 }

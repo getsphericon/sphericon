@@ -1036,11 +1036,12 @@ description = "Unused files, exports and dependencies (knip.ts)"
 run = "heavy -- pnpm exec knip"
 
 ["check:i18n"]
-description = "i18n key drift (read-only: --dry-run never writes, --ci exits non-zero on drift)"
+description = "i18n key drift (read-only: --dry-run never writes, --ci exits non-zero on drift), and the recipients' texts complete in en, ru and es (check-translations.ts)"
 run = [
   "pnpm exec i18next-cli extract --ci --dry-run",
   "pnpm exec i18next-cli types --ci",
   "pnpm exec i18next-cli lint",
+  "node mise/scripts/check-translations.ts",
 ]
 
 ["check:diff"]

@@ -41,8 +41,9 @@ type ConfirmationEmailSettings struct {
 	Revision  int64
 }
 
-// ConfirmationEmailSettingsOf is the confirmation email's settings of ws, its defaults in the
-// Instance's language read now, so a rename of the Workspace carries into them.
+// ConfirmationEmailSettingsOf is the confirmation email's settings of ws, its defaults in English,
+// as everything the app puts into a message (ADR 0381), and read now, so a rename of the Workspace
+// carries into them.
 func ConfirmationEmailSettingsOf(ws *ent.Workspace) ConfirmationEmailSettings {
 	named := map[string]any{"Workspace": ws.Name}
 	return ConfirmationEmailSettings{
@@ -52,8 +53,8 @@ func ConfirmationEmailSettingsOf(ws *ent.Workspace) ConfirmationEmailSettings {
 		Intro:     ws.ConfirmationIntro,
 		Defaults: ConfirmationEmailDefaults{
 			FromName: ws.Name,
-			Subject:  i18n.T(i18n.EmailConfirmationRequestSubject, named),
-			Intro:    i18n.T(i18n.EmailConfirmationRequestIntro, named),
+			Subject:  i18n.TIn(i18n.English, i18n.EmailConfirmationRequestSubject, named),
+			Intro:    i18n.TIn(i18n.English, i18n.EmailConfirmationRequestIntro, named),
 		},
 		Revision: ws.Revision,
 	}
@@ -72,13 +73,14 @@ func ConfirmationEmailOf(ws *ent.Workspace) ConfirmationEmail {
 }
 
 // PreferenceEmailOf uses the configured From and words of the Workspace's confirmation email.
-// Where it sets no words, the fresh link has its own default subject and needs no introduction.
-func PreferenceEmailOf(ws *ent.Workspace) ConfirmationEmail {
+// Where it sets no words, the fresh link has its own default subject, in the language of the page it
+// was asked for on, and needs no introduction.
+func PreferenceEmailOf(ws *ent.Workspace, page i18n.Language) ConfirmationEmail {
 	set := ConfirmationEmailSettingsOf(ws)
 	return ConfirmationEmail{
 		FromEmail: lo.FromPtr(set.FromEmail),
 		FromName:  lo.FromPtrOr(set.FromName, set.Defaults.FromName),
-		Subject:   lo.FromPtrOr(set.Subject, i18n.T(i18n.EmailPreferenceLinkSubject, nil)),
+		Subject:   lo.FromPtrOr(set.Subject, i18n.TIn(page, i18n.EmailPreferenceLinkSubject, nil)),
 		Intro:     lo.FromPtr(set.Intro),
 	}
 }

@@ -16,7 +16,7 @@ func WriteFailure(ctx context.Context, w http.ResponseWriter, f response.Failure
 
 // WriteRateLimited sends a 429 with the wait provided by the limiter.
 func WriteRateLimited(ctx context.Context, w http.ResponseWriter) {
-	WriteFailure(ctx, w, response.RateLimited(w.Header()))
+	WriteFailure(ctx, w, response.RateLimited(ctx, w.Header()))
 }
 
 // ErrorHandler renders errors on hand-written endpoints.

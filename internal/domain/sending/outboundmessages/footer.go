@@ -16,13 +16,13 @@ import (
 
 // withMissingFooter is the body with the paragraphs it lacks added after its content, in the
 // message's own style, as ordinary paragraphs of the renderer: the unsubscribe line when it has no
-// {{ unsubscribe_url }}, then the Postal address when it has no {{ postal_address }}, in the
-// Instance's language. A Workspace with no address contributes no address paragraph.
+// {{ unsubscribe_url }}, then the Postal address when it has no {{ postal_address }}, the app's words
+// in English (ADR 0381). A Workspace with no address contributes no address paragraph.
 func withMissingFooter(body string, used emailrender.FooterTags, unsubscribeURL string, address *postaladdress.Address) string {
 	var paragraphs []string
 	if !used.Unsubscribe {
-		link := `<a href="` + stdhtml.EscapeString(unsubscribeURL) + `">` + stdhtml.EscapeString(i18n.T(i18n.EmailFooterUnsubscribeLink, nil)) + `</a>`
-		paragraphs = append(paragraphs, i18n.T(i18n.EmailFooterUnsubscribe, map[string]any{"Link": link}))
+		link := `<a href="` + stdhtml.EscapeString(unsubscribeURL) + `">` + stdhtml.EscapeString(i18n.TIn(i18n.English, i18n.EmailFooterUnsubscribeLink, nil)) + `</a>`
+		paragraphs = append(paragraphs, i18n.TIn(i18n.English, i18n.EmailFooterUnsubscribe, map[string]any{"Link": link}))
 	}
 	if markup := address.FooterHTML(); !used.Address && markup != "" {
 		paragraphs = append(paragraphs, markup)

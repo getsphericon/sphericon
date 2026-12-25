@@ -1,6 +1,7 @@
 import { h, render } from 'preact'
 
 import type { FormDocument } from './formBlocks.tsx'
+import { browserPhrases } from './formPhrases.ts'
 import { createFilling } from './formSubmit.ts'
 import type { FormSubmission } from './formSubmit.ts'
 import { FormView } from './formView.tsx'
@@ -59,7 +60,7 @@ export function renderForm(
   const dialog = doc.createElement('dialog')
   const { capture, theme } = content.root.props
   const heading = capture.find((block) => block.type === 'Heading')
-  const label = heading?.props.text ?? 'Form'
+  const label = heading?.props.text ?? browserPhrases().form
   dialog.setAttribute('aria-label', label)
   dialog.style.setProperty('--sph-background', theme.background)
   dialog.style.setProperty('--sph-text', theme.text)

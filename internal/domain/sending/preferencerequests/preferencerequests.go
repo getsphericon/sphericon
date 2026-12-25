@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -51,13 +52,21 @@ func New(bus *events.Bus, budget Budget, out *outboundmessages.Module) *Module {
 // takeEmail reserves one email of a Destination from the Workspace.
 type takeEmail func(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
 
-// Ask queues one fresh link for the Destination of a verified Preference page link from a message. A
-// recipient who cannot receive the link for any reason still gets the same answer.
-func (m *Module) Ask(ctx context.Context, s *ent.Scoped, target linktarget.Preference) error {
-	return m.ask(ctx, s, target, m.budget.TakeLinkConfirmation)
+// PageRequest is a request for a fresh link made on a Preference page: where the link goes, and the
+// language of the page, which the message's own words are in.
+type PageRequest struct {
+	Target   linktarget.Preference
+	Language i18n.Language
 }
 
-func (m *Module) ask(ctx context.Context, s *ent.Scoped, target linktarget.Preference, email takeEmail) error {
+// Ask queues one fresh link for the Destination of a verified Preference page link from a message. A
+// recipient who cannot receive the link for any reason still gets the same answer.
+func (m *Module) Ask(ctx context.Context, s *ent.Scoped, in PageRequest) error {
+	return m.ask(ctx, s, in, m.budget.TakeLinkConfirmation)
+}
+
+func (m *Module) ask(ctx context.Context, s *ent.Scoped, in PageRequest, email takeEmail) error {
+	target := in.Target
 	recipient, availability, err := evaluate(ctx, s, target)
 	if err != nil || availability != Available {
 		return err
@@ -74,6 +83,7 @@ func (m *Module) ask(ctx context.Context, s *ent.Scoped, target linktarget.Prefe
 		return q.Enqueue(ctx, SendArgs{
 			WorkspaceID: ts.WorkspaceID(), ContactID: contactID, Request: ulid.Make().String(),
 			Channel: target.Channel, Destination: target.Destination, IntegrationID: recipient.integrationID,
+			Language: in.Language,
 		}, nil)
 	})
 }
@@ -133,7 +143,8 @@ func evaluate(ctx context.Context, s *ent.Scoped, target linktarget.Preference) 
 type recipient struct {
 	contact       *ent.Contact
 	integrationID int64
-	sender        workspaces.ConfirmationEmail
+	// workspace is set for an email link alone: it names the sender.
+	workspace *ent.Workspace
 }
 
 func resolve(ctx context.Context, s *ent.Scoped, target linktarget.Preference) (recipient, Availability, error) {
@@ -150,7 +161,7 @@ func resolve(ctx context.Context, s *ent.Scoped, target linktarget.Preference) (
 		if ent.IsNotFound(err) {
 			return recipient{}, Unavailable, nil
 		}
-		return recipient{contact: holder, sender: workspaces.PreferenceEmailOf(ws)}, Available, err
+		return recipient{contact: holder, workspace: ws}, Available, err
 	case channels.Telegram:
 		row, err := bindings.NewReads().TelegramRecipient(ctx, s, target.Destination, target.IntegrationID)
 		if err != nil || row == nil {
@@ -176,6 +187,7 @@ type SendArgs struct {
 	Channel       channels.Channel `json:"channel"`
 	Destination   string           `json:"destination"`
 	IntegrationID int64            `json:"integration_id,omitempty"`
+	Language      i18n.Language    `json:"language"`
 }
 
 // Kind identifies the job in River.
@@ -207,5 +219,9 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 	if availability != Available || recipient.contact.ID != args.ContactID {
 		return m.out.EndQueued(ctx, s, outboundmessages.EndQueuedInput{Key: outboundmessages.PreferenceKey(args.Request), Cause: errUnavailable, Attempt: attempt})
 	}
-	return m.out.SendQueued(ctx, s, outboundmessages.Preference(args.Request, target, recipient.contact, recipient.sender), attempt)
+	message := outboundmessages.PreferenceMessage{Request: args.Request, Target: target, Contact: recipient.contact, Language: args.Language}
+	if recipient.workspace != nil {
+		message.Sender = workspaces.PreferenceEmailOf(recipient.workspace, args.Language)
+	}
+	return m.out.SendQueued(ctx, s, outboundmessages.Preference(message), attempt)
 }

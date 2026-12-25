@@ -35,31 +35,31 @@ func Starters(k Kit) []Starter {
 	return []Starter{
 		k.starter(i18n.BrandkitWelcomeName, i18n.BrandkitWelcomeSubject,
 			k.logo(),
-			heading(1, i18n.T(i18n.BrandkitWelcomeHeading, mergeTags)),
-			paragraph(i18n.T(i18n.BrandkitWelcomeBody, nil)),
-			k.button(i18n.T(i18n.BrandkitWelcomeButton, nil)),
+			heading(1, english(i18n.BrandkitWelcomeHeading, mergeTags)),
+			paragraph(english(i18n.BrandkitWelcomeBody, nil)),
+			k.button(english(i18n.BrandkitWelcomeButton, nil)),
 		),
 		k.starter(i18n.BrandkitReceiptName, i18n.BrandkitReceiptSubject,
 			k.logo(),
-			heading(1, i18n.T(i18n.BrandkitReceiptHeading, nil)),
-			paragraph(i18n.T(i18n.BrandkitReceiptBody, nil)),
-			paragraph(i18n.T(i18n.BrandkitReceiptOrder, mergeTags)),
-			paragraph(i18n.T(i18n.BrandkitReceiptTotal, mergeTags)),
+			heading(1, english(i18n.BrandkitReceiptHeading, nil)),
+			paragraph(english(i18n.BrandkitReceiptBody, nil)),
+			paragraph(english(i18n.BrandkitReceiptOrder, mergeTags)),
+			paragraph(english(i18n.BrandkitReceiptTotal, mergeTags)),
 		),
 		k.starter(i18n.BrandkitDigestName, i18n.BrandkitDigestSubject,
 			k.logo(),
-			heading(1, i18n.T(i18n.BrandkitDigestHeading, nil)),
-			paragraph(i18n.T(i18n.BrandkitDigestIntro, nil)),
-			heading(2, i18n.T(i18n.BrandkitDigestFirstTitle, nil)),
-			paragraph(i18n.T(i18n.BrandkitDigestFirstBody, nil)),
+			heading(1, english(i18n.BrandkitDigestHeading, nil)),
+			paragraph(english(i18n.BrandkitDigestIntro, nil)),
+			heading(2, english(i18n.BrandkitDigestFirstTitle, nil)),
+			paragraph(english(i18n.BrandkitDigestFirstBody, nil)),
 			divider(),
-			heading(2, i18n.T(i18n.BrandkitDigestSecondTitle, nil)),
-			paragraph(i18n.T(i18n.BrandkitDigestSecondBody, nil)),
+			heading(2, english(i18n.BrandkitDigestSecondTitle, nil)),
+			paragraph(english(i18n.BrandkitDigestSecondBody, nil)),
 		),
 		k.starter(i18n.BrandkitButtonName, i18n.BrandkitButtonSubject,
 			k.logo(),
-			paragraph(i18n.T(i18n.BrandkitButtonBody, nil)),
-			k.button(i18n.T(i18n.BrandkitButtonButton, nil)),
+			paragraph(english(i18n.BrandkitButtonBody, nil)),
+			k.button(english(i18n.BrandkitButtonButton, nil)),
 		),
 	}
 }
@@ -89,8 +89,8 @@ func (k Kit) starter(name, subject i18n.ID, blocks ...node) Starter {
 		panic(fmt.Sprintf("brandkit: marshal the %s starter: %v", name.Key(), err))
 	}
 	return Starter{
-		Name:    i18n.T(name, nil),
-		Subject: i18n.T(subject, nil),
+		Name:    english(name, nil),
+		Subject: english(subject, nil),
 		Style:   k.Style(),
 		Doc:     raw,
 	}
@@ -110,9 +110,9 @@ func DefaultFooter() json.RawMessage {
 
 func defaultFooter() []node {
 	sentence := slices.Concat(
-		inlines(i18n.T(i18n.BrandkitFooterUnsubscribeBefore, nil)),
-		[]node{{typeKey: "link", "href": "{{ unsubscribe_url }}", "content": inlines(i18n.T(i18n.BrandkitFooterUnsubscribeLink, nil))}},
-		inlines(i18n.T(i18n.BrandkitFooterUnsubscribeAfter, nil)),
+		inlines(english(i18n.BrandkitFooterUnsubscribeBefore, nil)),
+		[]node{{typeKey: "link", "href": "{{ unsubscribe_url }}", "content": inlines(english(i18n.BrandkitFooterUnsubscribeLink, nil))}},
+		inlines(english(i18n.BrandkitFooterUnsubscribeAfter, nil)),
 	)
 	return []node{
 		{typeKey: "paragraph", "content": sentence},
@@ -172,6 +172,10 @@ func (k Kit) logo() node {
 		return nil
 	}
 	return node{typeKey: "image", "props": node{
-		"url": k.LogoURL, "name": i18n.T(i18n.BrandkitLogoAlt, nil), "textAlignment": "left", "previewWidth": logoWidth,
+		"url": k.LogoURL, "name": english(i18n.BrandkitLogoAlt, nil), "textAlignment": "left", "previewWidth": logoWidth,
 	}}
 }
+
+// english words a starter text: what the app puts into a message is English on every Instance
+// (ADR 0381).
+func english(id i18n.ID, data map[string]any) string { return i18n.TIn(i18n.English, id, data) }

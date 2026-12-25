@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
@@ -142,7 +143,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		if ex != nil {
 			headers = ex.w.Header()
 		}
-		p := RateLimited(headers)
+		p := RateLimited(ctx, headers)
 		if ex != nil && timedRefusal && wait.Policy == ratelimit.PolicyVerificationAddress {
 			p.NextRequestAt = new(NextRequestAt(wait.At.Add(wait.Wait)))
 		}
@@ -164,10 +165,10 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	// 0119) stays the conflict its kind makes. The header decides, not the surface.
 	if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Code() == validation.CodeRevisionChanged &&
 		ex != nil && ex.r.Header.Get(ifMatch) != "" {
-		return Body(http.StatusPreconditionFailed, validation.Message(err))
+		return Body(http.StatusPreconditionFailed, validation.MessageIn(i18n.Of(ctx), err))
 	}
 	// A refusal of a module that every surface answers alike (review rule 15).
-	if body, ok := Refusal(err); ok {
+	if body, ok := Refusal(i18n.Of(ctx), err); ok {
 		if body.Status == http.StatusServiceUnavailable {
 			// A refusal because a service did not answer: the request may be sent again shortly.
 			if ex != nil {
@@ -229,7 +230,21 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	if invalid := invalidProperties(err); len(invalid) > 0 && code == http.StatusBadRequest {
 		p.Fields = invalid
 	}
+	if l, ok := i18n.Requested(ctx); ok {
+		wordRefusedEmail(l, p.Fields)
+	}
 	return p
+}
+
+// wordRefusedEmail words the refusal of the address a visitor typed into an On-site form, the one
+// field a form shows the server's words under. An address the contract's format does not take never
+// reaches the module that refuses it, and its decoder's words are English.
+func wordRefusedEmail(l i18n.Language, fields []FieldFailure) {
+	for i := range fields {
+		if fields[i].Path.Pointer() == "/email" {
+			fields[i].Detail = i18n.TIn(l, i18n.ErrorsEmailInvalid, nil)
+		}
+	}
 }
 
 // fault is the answer to the server fault err. The client is told nothing about it, so the log is
@@ -237,6 +252,11 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 func fault(ex *exchange, status int, err error) Failure {
 	p := Failure{Status: status, Code: StatusCode(status)}
 	if ex != nil {
+		// A recipient is shown the answer as it is, so it says what failed in their language rather
+		// than with the status's own English words.
+		if l, ok := i18n.Requested(ex.r.Context()); ok {
+			p.Detail = new(i18n.TIn(l, i18n.ErrorsServerFault, nil))
+		}
 		p.Debug = Debug(ex.r, ex.w, err.Error(), "")
 	}
 	return p
@@ -250,8 +270,8 @@ func Body(status int, detail string) Failure {
 // RateLimited is the 429 body of a request a rate limit refused: the Retry-After seconds on the
 // response's headers, which the limit set, are repeated as retryAfter, so a client that only sees the
 // body can show the wait.
-func RateLimited(headers http.Header) Failure {
-	p := Body(http.StatusTooManyRequests, "rate limit exceeded, retry later")
+func RateLimited(ctx context.Context, headers http.Header) Failure {
+	p := Body(http.StatusTooManyRequests, i18n.TIn(i18n.Of(ctx), i18n.ErrorsRateLimited, nil))
 	if secs, err := strconv.Atoi(headers.Get("Retry-After")); err == nil {
 		p.RetryAfter = new(narrow.Int32(secs))
 	}

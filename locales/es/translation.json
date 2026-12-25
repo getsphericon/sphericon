@@ -1,0 +1,65 @@
+{
+  "accessibility": {
+    "skipToMain": "Saltar al contenido principal"
+  },
+  "actions": {
+    "retry": "Reintentar"
+  },
+  "confirmSubscription": {
+    "alreadyConfirmedBody": "Tu dirección ya está confirmada: recibes correos de {{workspace}}",
+    "alreadyConfirmedTitle": "Ya estaba confirmada",
+    "body": "Pulsa el botón de abajo para confirmar tu dirección y empezar a recibir correos de {{workspace}}",
+    "confirm": "Confirmar suscripción",
+    "doneBody": "Gracias: recibirás correos de {{workspace}}",
+    "doneTitle": "Suscripción confirmada",
+    "errorBody": "Algo ha fallado. Inténtalo de nuevo.",
+    "errorTitle": "No se pudo confirmar",
+    "expiredBody": "Este enlace de confirmación de {{workspace}} ha caducado. Podemos enviarte uno nuevo.",
+    "expiredTitle": "Enlace caducado",
+    "invalidBody": "Este enlace de confirmación no es válido. Usa el enlace del último correo que recibiste.",
+    "invalidTitle": "Enlace no válido",
+    "renew": "Enviar un enlace nuevo",
+    "renewedBody": "Si esta dirección puede recibirlo, un nuevo enlace de confirmación va en camino. Revisa tu bandeja de entrada.",
+    "renewedTitle": "Revisa tu bandeja de entrada",
+    "title": "Confirma tu suscripción"
+  },
+  "notifications": {
+    "rateLimited": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo."
+  },
+  "preferences": {
+    "allBroadcasts": "Todos los envíos",
+    "automation": "Mensajes automáticos",
+    "botStart": "Envía /start al bot para volver a recibir mensajes.",
+    "cannotDeliver": "En este momento el remitente no puede entregar mensajes a esta dirección.",
+    "confirmationRequested": "Busca en tu bandeja de entrada un correo de confirmación de este remitente.",
+    "covered": "{{source}} · Detenido junto con el tema de arriba",
+    "everything": "Todo",
+    "failed": "No se pudo guardar tu preferencia",
+    "freshLinkRequested": "Espera un enlace nuevo de este remitente.",
+    "freshLinkRequired": "Para hacer este cambio se necesita un enlace nuevo.",
+    "invalidBody": "Puede que este enlace sea incorrecto o ya no esté disponible. Si ha caducado, pide uno nuevo donde lo recibiste.",
+    "invalidTitle": "Enlace de preferencias no válido",
+    "loadFailed": "No se pudieron cargar tus preferencias",
+    "maskedSms": "Número terminado en {{digits}}",
+    "noSender": "En este momento el remitente no puede enviar un enlace nuevo.",
+    "optedOut": "{{source}} · Dado de baja",
+    "optOut": "Darte de baja de: {{source}}",
+    "receiving": "{{source}} · Lo recibes",
+    "requestConfirmation": "Envíame un correo de confirmación",
+    "requestFreshLink": "Envíame un enlace nuevo",
+    "returnTo": "Volver a recibir: {{source}}",
+    "startKeyword": "Envía START al número para volver a recibir mensajes.",
+    "stopSms": "Dejar de recibir SMS",
+    "testAction": "Probar la baja",
+    "testDone": "No se ha cambiado nada.",
+    "testLink": "Este es un enlace de prueba.",
+    "title": "Preferencias de mensajes"
+  },
+  "preferenceTracking": {
+    "allowed": "Este remitente puede saber si abres un mensaje o haces clic en un enlace.",
+    "grant": "Permitir el seguimiento",
+    "refuse": "Rechazar el seguimiento",
+    "refused": "Este remitente no puede saber si abres un mensaje o haces clic en un enlace.",
+    "title": "Seguimiento de aperturas y clics"
+  }
+}

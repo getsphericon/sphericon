@@ -233,6 +233,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 		// whole protection.
 		outer = append(outer, SchemaGuard(schema))
 	}
+	outer = append(outer, recipientLanguage)
 	inner := chi.Middlewares{
 		clientip.New(cfg.TrustedProxyCIDRs).Middleware,
 		failures.limitRequests(limiter),
