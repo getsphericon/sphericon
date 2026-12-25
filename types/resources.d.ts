@@ -4529,10 +4529,10 @@ export default interface Resources {
         "windowLabel": "Attribution window (days)"
       },
       "revokeAll": {
-        "button": "Revoke all",
-        "confirm": "Revoke all",
+        "button": "Revoke all of mine",
+        "confirm": "Revoke all of mine",
         "confirmDescription": "Every personal token and agent connection of yours, in every workspace, stops working at once. This cannot be undone: scripts need a new token and agents a new consent.",
-        "confirmTitle": "Revoke all tokens and connections",
+        "confirmTitle": "Revoke all your tokens and connections",
         "done": "Your tokens and connections are revoked",
         "error": "Failed to revoke your tokens and connections"
       },
