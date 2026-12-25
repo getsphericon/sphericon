@@ -92,9 +92,9 @@ func (m *Module) ReapplyTopicSubscription(ctx context.Context, s *ent.Scoped, id
 	if inspection.Held != nil {
 		return inspection.Held
 	}
-	var denied *issueError
 	refusal := requireResourceAccess(inspection.Report, inspection.Report.GetSubscriptionTopics(), topic, fieldname.TopicID)
-	if refusal != nil && (!errors.As(refusal, &denied) || denied.issue == IssueTemporarilyUnavailable) {
+	denied, named := errors.AsType[*issueError](refusal)
+	if refusal != nil && (!named || denied.issue == IssueTemporarilyUnavailable) {
 		return m.postponeReapply(ctx, s, row, topicReapplyRetry)
 	}
 	call, err := m.claimReapply(ctx, s, id, topic, account)

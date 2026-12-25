@@ -10,7 +10,7 @@ terms: [Import stream]
 > each subscription and Import stream has a row of its own, an import runs in the background, and its
 > runs are recorded.
 
-> **Amended by [[0385-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]]:** a subscription
+> **Amended by [[0388-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]]:** a subscription
 > is applied again periodically, and a check names the account the Connection is bound to.
 
 Amends [[0294-direct-business-events-and-imports-share-a-connection]] and

@@ -3,6 +3,7 @@ package askedparameters_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/askedparameters"
@@ -26,17 +27,11 @@ func TestWhichSetsOfParametersAreKept(t *testing.T) {
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			var asked []map[string]string
-			for _, queue := range tc.asked {
-				asked = append(asked, set(queue))
-			}
+			asked := lo.Map(tc.asked, func(queue string, _ int) map[string]string { return set(queue) })
 
 			result := askedparameters.With(asked, set(tc.next), func(sets []map[string]string) bool { return len(sets) <= tc.room })
 
-			var kept []string
-			for _, values := range result {
-				kept = append(kept, values["queue"])
-			}
+			kept := lo.Map(result, func(values map[string]string, _ int) string { return values["queue"] })
 			assert.Equal(t, tc.kept, kept)
 		})
 	}

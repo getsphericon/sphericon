@@ -6,7 +6,7 @@ terms: [Sync run]
 
 # Each subscription and Import stream keeps its own state and runs in the background
 
-> **Amended by [[0385-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]]:** a subscription
+> **Amended by [[0388-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]]:** a subscription
 > keeps the secret its service made and the parameters it was asked for, and is applied again periodically.
 
 Amends [[0294-direct-business-events-and-imports-share-a-connection]] and

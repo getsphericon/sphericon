@@ -1,6 +1,6 @@
 // Package askedparameters keeps the sets of parameters a topic subscription was asked for since the
 // last change its service confirmed, which an adapter is told so that it can remove what an earlier
-// call registered (ADR 0385).
+// call registered (ADR 0388).
 package askedparameters
 
 import (

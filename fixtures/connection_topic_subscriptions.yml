@@ -50,6 +50,8 @@
   subscription_state: failed
   issue: temporarily_unavailable
   registered_at: '{{daysAgo 1}}'
+  # A secret its service made, which the Secret re-encryption sweeps.
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"fixture-made-secret\"}" }}'
   callback_key: fixture-globex-order-key
   callback_url: https://app.example.com/hooks/connections/fixture-globex-order-key
   created_at: '{{daysAgo 1}}'

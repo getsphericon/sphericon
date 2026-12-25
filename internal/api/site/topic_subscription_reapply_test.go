@@ -11,6 +11,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -201,11 +202,9 @@ func TestSiteAPausedConnectionIsNotSubscribedAgain(t *testing.T) {
 func TestSiteParametersChangedWhileTheServiceFailsAreAllToldToIt(t *testing.T) {
 	d := newPlainDesk(t)
 	previous := func() []string {
-		var queues []string
-		for _, set := range d.desk.Subscription("ticket-closed").GetPreviousParameters() {
-			queues = append(queues, set.GetValues()["queue"])
-		}
-		return queues
+		return lo.Map(d.desk.Subscription("ticket-closed").GetPreviousParameters(), func(set *v1.TopicParameters, _ int) string {
+			return set.GetValues()["queue"]
+		})
 	}
 
 	d.set("general")
