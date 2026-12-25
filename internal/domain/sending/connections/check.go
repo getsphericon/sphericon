@@ -113,7 +113,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 			ProviderID: auth.Provider, Version: auth.Version, AccountID: row.ProviderAccountID,
 			Credentials: auth.SendCredentials(),
 		})
-		result := checkReport(report, auth.Setup.Capabilities, false)
+		result := checkReport(report, auth.Setup.AccountCapabilities, false)
 		addResourceChecks(&result, report, auth.Setup.DataSource)
 		return result, nil
 	}
@@ -131,7 +131,7 @@ func (m *Module) checkAccount(ctx context.Context, account SMSAccount, hook stri
 	raw := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
 		Version: account.Version, Credentials: account.SendCredentials(), AccountID: account.AccountID, ExpectedHookURL: hook,
 	})
-	return raw, checkReport(raw, account.Setup.Capabilities, len(account.CallbackCredentials()) != 0)
+	return raw, checkReport(raw, account.Setup.AccountCapabilities, len(account.CallbackCredentials()) != 0)
 }
 
 // SenderWarnings asks the Provider of the account about the settings of a sender that uses it, and
@@ -284,7 +284,7 @@ func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connectio
 		ProviderID: row.ProviderID, Version: narrow.Uint32(int64(row.SettingsVersion)),
 		OAuth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
 	})
-	result := checkReport(report, manifest.GetCapabilities(), false)
+	result := checkReport(report, providercatalog.AccountCapabilities(manifest), false)
 	addResourceChecks(&result, report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {
 		return result

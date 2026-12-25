@@ -392,7 +392,7 @@ export function SmsCallbackDetails({
   )
 }
 
-function DeliveryNoticeStatus({
+export function DeliveryNoticeStatus({
   lastReceivedAt,
 }: {
   lastReceivedAt: SiteIntegrationResource['lastDeliveryNoticeAt']

@@ -7,18 +7,20 @@ import { PageHeader } from '../PageHeader.tsx'
 import { StatusIndicator } from '../StatusIndicator.tsx'
 
 // SetupSection is one part of a sender's setup: a region named by its heading, marked done or to
-// do in words. A finished part is its heading and one line; an open one shows what is left. A
-// section without `done` is only a region (the readiness lines).
+// do in words. A finished part is its heading and one line, with what is still worth reading of it
+// below; an open one shows what is left. A section without `done` is only a region (the readiness lines).
 export function SetupSection({
   title,
   done,
   doneText,
+  doneDetails,
   actions,
   children,
 }: {
   title: string
   done?: boolean
   doneText?: string
+  doneDetails?: ReactNode
   // The section's controls, at the right of its heading (docs/standards/ui.md, "Page header").
   actions?: ReactNode
   children?: ReactNode
@@ -43,7 +45,14 @@ export function SetupSection({
       >
         {actions}
       </PageHeader>
-      {done && doneText ? <Text size="sm">{doneText}</Text> : children}
+      {done && doneText ? (
+        <>
+          <Text size="sm">{doneText}</Text>
+          {doneDetails}
+        </>
+      ) : (
+        children
+      )}
     </Stack>
   )
 }

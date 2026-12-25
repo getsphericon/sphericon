@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import type { SiteIntegrationResource } from '../../generated/site-orval/models.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
-import { InboundForm, SmsCallbackDetails } from './InboundForm.tsx'
+import { DeliveryNoticeStatus, InboundForm, SmsCallbackDetails } from './InboundForm.tsx'
 import { callbackSetupOf, deliveryNoticesSet, isConnectedSms } from './senderSetup.ts'
 import { SetupSection } from './SetupSection.tsx'
 import { useProviderName } from './useProviderName.ts'
@@ -35,7 +35,12 @@ export function DeliveryNoticesSetup({
   }
   const title = t(($) => $.settings.sendingProviders.setup.noticesTitle, { name: sender.name })
   const section = (body: ReactNode) => (
-    <SetupSection title={title} done={done} doneText={doneText}>
+    <SetupSection
+      title={title}
+      done={done}
+      doneText={doneText}
+      doneDetails={<DeliveryNoticeStatus lastReceivedAt={sender.lastDeliveryNoticeAt} />}
+    >
       {body}
     </SetupSection>
   )

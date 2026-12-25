@@ -680,8 +680,12 @@ function noticed(record: SiteIntegrationResource) {
   return { ...record, inbound: mailgunNotices }
 }
 
-test('a finished section is one line, a verified domain is shared, and a part that does not apply is absent', async () => {
-  const news = { ...noticed(sender(1, 'Newsletter', 'news@example.com')), isDefault: true }
+test('a finished section is short, a verified domain is shared, and a part that does not apply is absent', async () => {
+  const news = {
+    ...noticed(sender(1, 'Newsletter', 'news@example.com')),
+    isDefault: true,
+    lastDeliveryNoticeAt: '2026-01-03T12:34:00Z',
+  }
   const updates = noticed(sender(2, 'Announcements', 'updates@example.com'))
   // Its Provider takes no Inbound adapter and it sends SMS: no domain, but its Callback setup is shown.
   const texts = emailIntegration(testId(3), 'Alerts', {
@@ -737,6 +741,10 @@ test('a finished section is one line, a verified domain is shared, and a part th
   await expect.element(domain.getByRole('button')).not.toBeInTheDocument()
   const notices = screen.getByRole('region', { name: 'Delivery notifications of Newsletter' })
   await expect.element(notices.getByText('Delivery notifications are set up.')).toBeVisible()
+  await expect.element(notices.getByText(/^Last delivery notice received.*2026/)).toBeVisible()
+  const silent = screen.getByRole('region', { name: 'Delivery notifications of Announcements' })
+  await expect.element(silent.getByText('Delivery notifications are set up.')).toBeVisible()
+  await expect.element(silent.getByText('No delivery notice has arrived yet')).toBeVisible()
   const callbacks = screen.getByRole('region', { name: 'Delivery notifications of Alerts' })
   await expect.element(callbacks.getByText('Callbacks not configured')).toBeVisible()
   await expect.element(callbacks.getByText(texts.hookUrl)).toBeVisible()
@@ -794,16 +802,22 @@ test('an SMS sender whose callbacks could not be set shows the address to paste,
 test.each([
   {
     setup: 'registered' as const,
+    receivedAt: '2026-01-03T12:34:00Z',
     text: 'Delivery callbacks registered with Vonage',
+    notice: /^Last delivery notice received.*2026/,
   },
   {
     setup: 'none' as const,
+    receivedAt: null,
     text: 'This sender has no callbacks at Vonage: it receives no replies or delivery reports.',
+    notice: 'No delivery notice has arrived yet',
   },
-])('an SMS sender of any Provider with callbacks $setup is done', async ({ setup, text }) => {
-  const texter = smsTexter(setup)
+])('an SMS sender of any Provider with callbacks $setup is done: $notice', async (row) => {
+  const { setup, receivedAt, text, notice } = row
+  const texter = { ...smsTexter(setup), lastDeliveryNoticeAt: receivedAt }
   const section = await mountTexter(texter)
   await expect.element(section.getByText(text)).toBeVisible()
+  await expect.element(section.getByText(notice)).toBeVisible()
   await expect.element(section.getByText('Done', { exact: true })).toBeVisible()
   await expect.element(section.getByText('Callbacks not configured')).not.toBeInTheDocument()
   await expect.element(section.getByText(texter.hookUrl)).not.toBeInTheDocument()
