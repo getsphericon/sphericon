@@ -136,13 +136,13 @@ func StoredSteps(p automationstep.Path) automationstep.Path {
 
 // refuse is ErrInvalidStep naming the Step by its id and kind (ADR 0122), and why. The save places
 // it at the Step's location in the request (placeStep), where it says why alone.
-func refuse(st *automationstep.Step, why string) error { return refuseAt(st, "", why) }
+func refuse(st *automationstep.Step, why i18n.Text) error { return refuseAt(st, "", why) }
 
 // refuseAt is refuse for a rule about one field of the Step: the refusal is reported against that
 // field (`seconds`, `paths[1].weight`) below the Step's location in the request, where a client
 // shows it under the field's input.
-func refuseAt(st *automationstep.Step, at, why string) error {
-	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why), why: why, at: at}
+func refuseAt(st *automationstep.Step, at string, why i18n.Text) error {
+	return &stepRefusalError{step: st.ID, detail: i18n.Msg(i18n.ReasonsStep, map[string]any{i18n.ArgStep: st.ID, "Kind": st.Kind(), i18n.ArgWhy: why}), why: why, at: at}
 }
 
 // stepRefusalError is ErrInvalidStep of one Step, which its detail names by its id and kind, reported
@@ -154,10 +154,10 @@ type stepRefusalError struct {
 	field string
 	// at is the field of the Step the refusal is about, "" for the Step as a whole.
 	at     string
-	detail string
+	detail i18n.Text
 	// why is the detail without the Step's name: what a refusal placed at the Step says, beside the
 	// Step it is shown with.
-	why     string
+	why     i18n.Text
 	bound   *validation.RefusalError
 	boundAt string
 	// content is the refusal of an email step's content (refuseContent): every reason under its
@@ -197,7 +197,7 @@ func (e *stepRefusalError) refusal() error {
 	if e.at != "" {
 		field = validation.Nested(field, e.at)
 	}
-	return ErrInvalidStep.Reason(field, e.why, validation.Message(ErrInvalidStep.With(e.detail)))
+	return ErrInvalidStep.Reason(field, e.why, validation.TextOf(ErrInvalidStep.With(e.detail)))
 }
 
 // contentRefusal is the refusal of the step's content, each field at its path within the Step's
@@ -206,13 +206,13 @@ func (e *stepRefusalError) refusal() error {
 func (e *stepRefusalError) contentRefusal() *validation.FieldsError {
 	named := &validation.FieldsError{}
 	for _, f := range e.content.Fields {
-		named.Add(f.Name, f.Label, lo.Map(f.Messages, func(reason string, _ int) string { return e.detail + ": " + reason })...)
+		named.Add(f.Name, f.Label, lo.Map(f.Messages, func(reason i18n.Text, _ int) i18n.Text { return i18n.Concat(e.detail, i18n.Raw(": "), reason) })...)
 	}
 	if e.field == "" {
 		return named
 	}
 	placed := e.content.Under(e.field)
-	placed.Summary = named.Detail()
+	placed.Summary = validation.FormDetail(named)
 	return placed
 }
 
@@ -220,7 +220,7 @@ func (e *stepRefusalError) contentRefusal() *validation.FieldsError {
 // refused, at its path in the Step (`doc[0].props.level`, `style.accentColor`), each reason naming
 // the Step by its id and kind.
 func refuseContent(st *automationstep.Step, refused *validation.FieldsError) error {
-	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s)", st.ID, st.Kind()), content: refused}
+	return &stepRefusalError{step: st.ID, detail: i18n.Msg(i18n.ReasonsStepNamed, map[string]any{i18n.ArgStep: st.ID, "Kind": st.Kind()}), content: refused}
 }
 
 // stepsField is the json name of the request field that writes a version's steps.
@@ -240,7 +240,7 @@ func boundRefusal(err error) (*validation.RefusalError, bool) {
 func refusePart(st *automationstep.Step, within string, err error) error {
 	bound, ok := boundRefusal(err)
 	if !ok {
-		return refuse(st, validation.Message(err))
+		return refuse(st, validation.TextOf(err))
 	}
 	at := bound.Field()
 	if within != "" {
@@ -344,7 +344,7 @@ func NeedsUnknownPath(conditions []conditiontree.Branch) bool {
 func identify(steps automationstep.Path) (automationstep.Path, error) {
 	out, err := automationstep.Identify(steps, automationstep.NewID)
 	if bad, ok := errors.AsType[*automationstep.BadIDError](err); ok {
-		return automationstep.Path{}, ErrInvalidStep.With(bad.Detail)
+		return automationstep.Path{}, ErrInvalidStep.With(i18n.Raw(bad.Detail))
 	}
 	return out, err
 }
@@ -453,21 +453,21 @@ func NewDefinitionChecks(enrollers *rules.Module, people *contacts.Module, notif
 // dateFieldProblem says why the Workspace's catalogue cannot hold the date d names: a Custom
 // field it lacks, or holds with another type than datetime, whose date would never come. Empty
 // when it can, and for the birthday, which every Contact has.
-func (m *DefinitionChecks) dateFieldProblem(ctx context.Context, s *ent.Scoped, d datetrigger.Date) (string, error) {
+func (m *DefinitionChecks) dateFieldProblem(ctx context.Context, s *ent.Scoped, d datetrigger.Date) (i18n.Text, error) {
 	if d.Field.Kind != datetrigger.CustomField {
-		return "", nil
+		return nil, nil
 	}
 	field, err := m.people.CustomFieldByKey(ctx, s, d.Field.Key)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	if field == nil {
-		return fmt.Sprintf("the Workspace has no Custom field %q", d.Field.Key), nil
+		return i18n.Msg(i18n.ReasonsNoCustomField, map[string]any{"Key": d.Field.Key}), nil
 	}
 	if field.Type != customfieldtype.Datetime {
-		return fmt.Sprintf("the Custom field %q is a %s, not a datetime", d.Field.Key, field.Type), nil
+		return i18n.Msg(i18n.ReasonsCustomFieldNotDatetime, map[string]any{"Key": d.Field.Key, "Type": field.Type}), nil
 	}
-	return "", nil
+	return nil, nil
 }
 
 // checkDateFields refuses a Wait until on a date whose Custom field the Workspace's catalogue cannot
@@ -478,7 +478,7 @@ func (m *DefinitionChecks) checkDateFields(ctx context.Context, s *ent.Scoped, s
 		if err != nil {
 			return err
 		}
-		if problem != "" {
+		if problem != nil {
 			return refuseAt(st, validation.Nested(fieldname.Until, fieldname.Field), problem)
 		}
 	}
@@ -527,7 +527,7 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 		}
 		switch {
 		case errors.Is(err, emailrender.ErrInvalidContent):
-			return automationstep.Step{}, refuse(st, validation.Message(err))
+			return automationstep.Step{}, refuse(st, validation.TextOf(err))
 		case err != nil:
 			return automationstep.Step{}, err
 		}
@@ -548,9 +548,9 @@ func (m *DefinitionChecks) checkBranches(ctx context.Context, s *ent.Scoped, ste
 			continue
 		}
 		for i, p := range b.Paths {
-			at := fmt.Sprintf("path %d: ", i+1)
+			at := i18n.Msg(i18n.ReasonsPath, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: i18n.Raw("")})
 			check := func(ctx context.Context, s *ent.Scoped) error { return m.conditions.CheckBranch(ctx, s, p.Condition) }
-			refusal := func(why string) error { return refuseAt(st, stepcheck.PathField(i, fieldname.Condition), why) }
+			refusal := func(why i18n.Text) error { return refuseAt(st, stepcheck.PathField(i, fieldname.Condition), why) }
 			c := conditionCheck{step: st, group: p.Condition.Group, check: check, refusal: refusal, at: at, sizeAt: at}
 			if err := c.validate(ctx, s, m.senders); err != nil {
 				return err
@@ -564,8 +564,8 @@ type conditionCheck struct {
 	step       *automationstep.Step
 	group      conditiontree.Group
 	check      func(context.Context, *ent.Scoped) error
-	refusal    func(why string) error
-	sizeAt, at string
+	refusal    func(why i18n.Text) error
+	sizeAt, at i18n.Text
 }
 
 // validate checks the Step's Condition with the condition module's check
@@ -574,11 +574,11 @@ type conditionCheck struct {
 // does not have (messagesenders) is ErrUnknownSender (ADR 0153).
 func (c conditionCheck) validate(ctx context.Context, s *ent.Scoped, senders *messagesenders.Module) error {
 	if size := c.group.Size(); size > rules.MaxConditionNodes {
-		return c.refusal(fmt.Sprintf("%sa condition has at most %d groups and tests, this one has %d", c.sizeAt, rules.MaxConditionNodes, size))
+		return c.refusal(i18n.Concat(c.sizeAt, i18n.Msg(i18n.ReasonsBranchConditionTooBig, map[string]any{i18n.ArgCount: rules.MaxConditionNodes, "Got": size})))
 	}
 	err := c.check(ctx, s)
 	if errors.Is(err, condition.ErrInvalid) {
-		return c.refusal(c.at + err.Error())
+		return c.refusal(i18n.Concat(c.at, i18n.TextOf(err)))
 	}
 	if err != nil {
 		return err
@@ -588,7 +588,7 @@ func (c conditionCheck) validate(ctx context.Context, s *ent.Scoped, senders *me
 		return err
 	}
 	if unknown != nil {
-		return ErrUnknownSender.With(fmt.Sprintf("step %s (%s): %s%s", c.step.ID, c.step.Kind(), c.at, unknown.Missing()))
+		return ErrUnknownSender.With(i18n.Msg(i18n.ReasonsStep, map[string]any{i18n.ArgStep: c.step.ID, "Kind": c.step.Kind(), i18n.ArgWhy: i18n.Concat(c.at, unknown.Missing())}))
 	}
 	return nil
 }
@@ -612,21 +612,21 @@ func validateStartMatcher(m eventmatcher.Matcher) error {
 
 func validateMatcher(m eventmatcher.Matcher, use systemevent.Use, at string, refusal *validation.RefusalError) error {
 	if wrong := m.Selection().Check(use); wrong != nil {
-		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), selectionField(wrong.Field)), wrong.Reason, "")
+		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), selectionField(wrong.Field)), validation.SelectionReason(wrong), nil)
 	}
 	if m.Filter == nil {
 		return nil
 	}
 	at = validation.Nested(at, fieldname.Filter)
 	if size := m.Filter.Size(); size > rules.MaxConditionNodes {
-		return refusal.Reason(at, fmt.Sprintf("a filter has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size), "")
+		return refusal.Reason(at, i18n.Msg(i18n.ReasonsFilterTooBig, map[string]any{i18n.ArgCount: rules.MaxConditionNodes, "Got": size}), nil)
 	}
 	_, err := compileSelectedFilter(m, *m.Filter)
 	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
 		return errors.Join(fields.Under(at), refusal)
 	}
 	if err != nil {
-		return refusal.Reason(at, "the filter: "+err.Error(), "")
+		return refusal.Reason(at, i18n.Msg(i18n.ReasonsFilter, map[string]any{i18n.ArgWhy: i18n.TextOf(err)}), nil)
 	}
 	return nil
 }
@@ -645,7 +645,7 @@ func validateEvents(def definition) error {
 	for i, e := range def.exits {
 		if e.CoversAutomationEmail && e.Action != systemevent.EmailUnsubscribed {
 			return ErrInvalidExitEvent.Reason(validation.Nested(fieldpath.Index(fieldname.ExitEvents, i), fieldname.CoversAutomationEmail),
-				"only email.unsubscribed can be limited to opt-outs that cover this automation's email", "")
+				i18n.Msg(i18n.ReasonsOnlyUnsubscribedCovers, nil), nil)
 		}
 		if err := validateMatcher(e, systemevent.UseExit, fieldpath.Index(fieldname.ExitEvents, i), ErrInvalidExitEvent); err != nil {
 			return err
@@ -659,8 +659,8 @@ func validateEvents(def definition) error {
 
 // refuseFilter is the refusal, worded by base, of the filter of the Event matcher at the request
 // field at (`trigger`, `exitEvents[1]`, `goalEvent`): what checkNamed words.
-func refuseFilter(base *validation.RefusalError, at string) func(why string) error {
-	return func(why string) error { return base.Reason(validation.Nested(at, fieldname.Filter), why, "") }
+func refuseFilter(base *validation.RefusalError, at string) func(why i18n.Text) error {
+	return func(why i18n.Text) error { return base.Reason(validation.Nested(at, fieldname.Filter), why, nil) }
 }
 
 // Trigger enrolls a Contact through an Event or a date occurrence.
@@ -723,7 +723,7 @@ func triggerColumns(t Trigger) (action string, selectedChannels []channels.Chann
 
 // errDateTriggerEntry is the refusal of an Entry policy, a cooldown or an Enrollment key given with
 // a date Trigger, which has none (ADR 0126).
-const errDateTriggerEntry = "a date trigger takes no entry policy, cooldown or enrollment key"
+var errDateTriggerEntry = i18n.Msg(i18n.ReasonsDateTriggerTakesNoEntry, nil)
 
 // checkDate refuses a date Trigger whose date cannot be stored (stepcheck.Date), or whose Custom field
 // the Workspace's catalogue cannot hold (dateFieldProblem): such a Trigger would never fire. A Wait
@@ -733,14 +733,14 @@ func (m *DefinitionChecks) checkDate(ctx context.Context, s *ent.Scoped, d datet
 		if bound, ok := boundRefusal(err); ok {
 			return bound.On(validation.Nested(fieldname.Trigger, bound.Field()))
 		}
-		return errDateTriggerRefused.With(err.Error())
+		return errDateTriggerRefused.With(i18n.TextOf(err))
 	}
 	problem, err := m.dateFieldProblem(ctx, s, d)
 	if err != nil {
 		return err
 	}
-	if problem != "" {
-		return ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.Field), problem, "")
+	if problem != nil {
+		return ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.Field), problem, nil)
 	}
 	return nil
 }
@@ -811,7 +811,7 @@ var defaultEntry = entrySettings{
 func normalizeEntry(e Entry) (entrySettings, error) {
 	policy := cmp.Or(e.Policy, entrypolicy.Once)
 	if err := automationversion.EntryPolicyValidator(policy); err != nil {
-		return entrySettings{}, ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.EntryPolicy), fmt.Sprintf("%q is not an entry policy", policy), "")
+		return entrySettings{}, ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.EntryPolicy), i18n.Msg(i18n.ReasonsNotEntryPolicy, map[string]any{"Policy": policy}), nil)
 	}
 	hours := automationversionbounds.TriggerCooldownHoursDefault
 	if e.CooldownHours != nil {
@@ -1157,7 +1157,7 @@ func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps a
 	for id, st := range named {
 		target, ok := held[id]
 		if !ok {
-			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d not found", id))
+			return refuseAt(st, fieldname.AutomationID, i18n.Msg(i18n.ReasonsAutomationNotFound, map[string]any{"ID": id}))
 		}
 		reason := enrollmenttarget.Unavailable(target, self)
 		if !publish && reason == enrollmenttarget.Archived {
@@ -1166,11 +1166,11 @@ func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps a
 		}
 		switch reason {
 		case enrollmenttarget.Self:
-			return refuseAt(st, fieldname.AutomationID, "an enroll step cannot enroll the Contact in its own automation")
+			return refuseAt(st, fieldname.AutomationID, i18n.Msg(i18n.ReasonsEnrollOwnAutomation, nil))
 		case enrollmenttarget.Archived:
-			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d is archived", id))
+			return refuseAt(st, fieldname.AutomationID, i18n.Msg(i18n.ReasonsAutomationArchived, map[string]any{"ID": id}))
 		case enrollmenttarget.DateTrigger:
-			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %q starts on a date, and an enroll step cannot enroll the Contact in it", target.Name))
+			return refuseAt(st, fieldname.AutomationID, i18n.Msg(i18n.ReasonsEnrollStepDateTarget, map[string]any{i18n.ArgName: target.Name}))
 		}
 	}
 	return nil
@@ -1288,7 +1288,7 @@ func eventMatcherOf(v *ent.AutomationVersion) eventmatcher.Matcher {
 func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) error {
 	switch t := t.(type) {
 	case EventTrigger:
-		return m.checks.checkNamed(ctx, s, t.Matcher, "", refuseFilter(ErrInvalidTrigger, fieldname.Trigger))
+		return m.checks.checkNamed(ctx, s, t.Matcher, nil, refuseFilter(ErrInvalidTrigger, fieldname.Trigger))
 	case DateTrigger:
 		return m.checks.checkDate(ctx, s, t.Date)
 	}
@@ -1299,7 +1299,7 @@ func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) err
 // its place in exits.
 func (m *DefinitionChecks) checkExits(ctx context.Context, s *ent.Scoped, exits []eventmatcher.Matcher) error {
 	for i, exit := range exits {
-		if err := m.checkNamed(ctx, s, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
+		if err := m.checkNamed(ctx, s, exit, nil, refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
 			return err
 		}
 	}
@@ -1311,7 +1311,7 @@ func (m *DefinitionChecks) checkGoal(ctx context.Context, s *ent.Scoped, goal *e
 	if goal == nil {
 		return nil
 	}
-	return m.checkNamed(ctx, s, *goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent))
+	return m.checkNamed(ctx, s, *goal, nil, refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent))
 }
 
 // ExitsOf is the version's exit events, the Event matchers that end an Enrollment on it early;
@@ -1470,7 +1470,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 			return err
 		}
 		if err := content.CheckWritten(); err != nil {
-			return refuse(&st.Step, err.Error())
+			return refuse(&st.Step, i18n.TextOf(err))
 		}
 	}
 	asked := map[sendRoute]bool{}
@@ -1494,7 +1494,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 // checkSMSUnsubscribe reports each missing tag, even when several Steps use the same route.
 func (v versioned) checkSMSUnsubscribe(ctx context.Context, s *ent.Scoped, steps automationstep.Path, sends []SendStep) error {
 	var refusals validation.FieldsError
-	var reasons []string
+	var reasons []i18n.Text
 	var locations map[automationstep.ID]string
 	for _, send := range sends {
 		sms, ok := send.Step.Payload.(automationstep.SMS)
@@ -1512,14 +1512,14 @@ func (v versioned) checkSMSUnsubscribe(ctx context.Context, s *ent.Scoped, steps
 			locations = automationstep.Locations(steps)
 		}
 		at := validation.Nested(stepsField, locations[send.Step.ID])
-		reason := validation.Message(err)
+		reason := validation.TextOf(err)
 		refusals.Add(validation.Nested(at, fieldname.Text), i18n.ID{}, reason)
-		reasons = append(reasons, validation.Message(refuse(&send.Step, reason)))
+		reasons = append(reasons, validation.TextOf(refuse(&send.Step, reason)))
 	}
 	if len(reasons) == 0 {
 		return nil
 	}
-	refusals.Summary = strings.Join(reasons, "\n")
+	refusals.Summary = i18n.Joined("\n", reasons...)
 	return &refusals
 }
 
@@ -1534,7 +1534,7 @@ func (v versioned) armable(ctx context.Context, ts *ent.Scoped, st *SendStep) er
 	}
 	err = v.m.out.Armable(ctx, ts, content, st.Step.Integration())
 	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
-		return ErrUnverifiedFrom.With(fmt.Sprintf("%s sends from %s", unverified.Integration, unverified.Address))
+		return ErrUnverifiedFrom.With(i18n.Msg(i18n.ReasonsSendsFrom, map[string]any{"Integration": unverified.Integration, "Address": unverified.Address}))
 	}
 	return err
 }
@@ -1553,17 +1553,17 @@ func (m *DefinitionChecks) refuseEnrollers(ctx context.Context, l *ent.Workspace
 	if err != nil {
 		return err
 	}
-	var named []string
+	var named []i18n.Text
 	if len(enrollingRules) > 0 {
-		named = append(named, "the active rules "+strings.Join(lo.Map(enrollingRules, func(r *ent.Rule, _ int) string { return fmt.Sprintf("%q", r.Name) }), ", "))
+		named = append(named, i18n.Msg(i18n.ReasonsActiveRules, map[string]any{"Names": strings.Join(lo.Map(enrollingRules, func(r *ent.Rule, _ int) string { return fmt.Sprintf("%q", r.Name) }), ", ")}))
 	}
 	if len(enrollingAutomations) > 0 {
-		named = append(named, "the active automations "+strings.Join(lo.Map(enrollingAutomations, func(a *ent.Automation, _ int) string { return fmt.Sprintf("%q", a.Name) }), ", "))
+		named = append(named, i18n.Msg(i18n.ReasonsActiveAutomations, map[string]any{"Names": strings.Join(lo.Map(enrollingAutomations, func(a *ent.Automation, _ int) string { return fmt.Sprintf("%q", a.Name) }), ", ")}))
 	}
 	if len(named) == 0 {
 		return nil
 	}
-	return ErrDateTriggerEnrolledInto.With("enrolled into by " + strings.Join(named, " and "))
+	return ErrDateTriggerEnrolledInto.With(i18n.Msg(i18n.ReasonsEnrolledIntoBy, map[string]any{"Who": i18n.List(named...)}))
 }
 
 // Published publishes the successful Publish (orchestrationevents.AutomationPublished). For a date Trigger,
@@ -1687,7 +1687,7 @@ func checkIntegration(ctx context.Context, s *ent.Scoped, id *int64) error {
 // or an Automation the Workspace does not have, archived ones being its own (messagesenders), is
 // ErrUnknownSender (ADR 0153), its message after at, where the matcher stands ("" for none of the
 // Steps).
-func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher, at string, refusal func(why string) error) error {
+func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher, at i18n.Text, refusal func(why i18n.Text) error) error {
 	if matcher.Filter == nil {
 		return nil
 	}
@@ -1696,7 +1696,10 @@ func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matche
 		return err
 	}
 	if unknown != nil {
-		return ErrUnknownSender.With(at + "the filter: " + unknown.Missing())
+		if at == nil {
+			at = i18n.Raw("")
+		}
+		return ErrUnknownSender.With(i18n.Concat(at, i18n.Msg(i18n.ReasonsFilter, map[string]any{i18n.ArgWhy: unknown.Missing()})))
 	}
 	named := condition.NamedDefinitions(matcher.Action, *matcher.Filter)
 	for _, name := range named.Tags {
@@ -1705,7 +1708,7 @@ func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matche
 			return err
 		}
 		if !ok {
-			return refusal(fmt.Sprintf("the filter names the Tag %q, which the Workspace does not have", name))
+			return refusal(i18n.Msg(i18n.ReasonsFilterNamesTag, map[string]any{i18n.ArgName: name}))
 		}
 	}
 	for _, key := range named.CustomFields {
@@ -1714,20 +1717,20 @@ func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matche
 			return err
 		}
 		if !ok {
-			return refusal(fmt.Sprintf("the filter names the Custom field %q, which the Workspace does not have", key))
+			return refusal(i18n.Msg(i18n.ReasonsFilterNamesCustomField, map[string]any{i18n.ArgName: key}))
 		}
 	}
 	for _, form := range named.Forms {
 		id, err := strconv.ParseInt(form, 10, 64)
 		if err != nil || id <= 0 || strconv.FormatInt(id, 10) != form {
-			return refusal("formId must be the id of an On-site form in this Workspace")
+			return refusal(i18n.Msg(i18n.ReasonsFormId, nil))
 		}
 		ok, err := s.OnsiteForm().Query().Where(onsiteform.ID(id)).Exist(ctx)
 		if err != nil {
 			return err
 		}
 		if !ok {
-			return refusal(fmt.Sprintf("the filter names the On-site form %q, which the Workspace does not have", form))
+			return refusal(i18n.Msg(i18n.ReasonsFilterNamesForm, map[string]any{i18n.ArgName: form}))
 		}
 	}
 	return nil

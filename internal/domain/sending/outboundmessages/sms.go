@@ -181,7 +181,7 @@ func (call *send) smsAtHandOver(ctx context.Context, s *ent.Scoped, msg smsMessa
 		return Route{}, &Result{Outcome: Held, Hold: route.Hold}, nil
 	}
 	if !call.req.source().IsZero() && route.needsSMSUnsubscribe() && !msg.hasUnsubscribe {
-		return Route{}, &Result{Outcome: Failed, Failure: validation.Message(ErrSMSUnsubscribeRequired)}, nil
+		return Route{}, &Result{Outcome: Failed, Failure: validation.MessageIn(i18n.English, ErrSMSUnsubscribeRequired)}, nil
 	}
 	short, err := call.m.reserve(ctx, s, call.req, route, call.ws)
 	if err != nil {
@@ -328,16 +328,16 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 	rendered, err := smsChannel{m}.render(ctx, s, rendering{req: Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, dest: to, ws: ws}, !content.NoLinkTracking)
 	if err != nil {
 		if isContentError(err) {
-			return emailrender.InvalidContent("", err.Error())
+			return emailrender.InvalidContent("", i18n.TextOf(err))
 		}
 		return err
 	}
 	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messagesurface.Test}); err != nil {
 		if refused, ok := errors.AsType[*messaging.SMSError](err); ok {
-			return ErrTestRefused.With(refused.Reason())
+			return ErrTestRefused.With(i18n.Raw(refused.Reason()))
 		}
 		if errors.Is(err, messaging.ErrAmbiguous) {
-			return ErrTestRefused.With(err.Error())
+			return ErrTestRefused.With(i18n.TextOf(err))
 		}
 		if messaging.AccountRefused(err) ||
 			errors.Is(err, messaging.ErrNoProvider) || deferralBackoff(err) > 0 {
@@ -373,7 +373,7 @@ func previewVariables() map[string]any {
 func (m *Module) PreviewSMS(ctx context.Context, s *ent.Scoped, content SMSContent) (SMSPreview, error) {
 	text, err := liquid.Render(content.Text, previewVariables())
 	if err != nil {
-		return SMSPreview{}, emailrender.InvalidContent("text", err.Error())
+		return SMSPreview{}, emailrender.InvalidContent("text", i18n.TextOf(err))
 	}
 	linkLength := 0
 	if !content.NoLinkTracking {

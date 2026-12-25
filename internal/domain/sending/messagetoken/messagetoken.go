@@ -16,6 +16,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -185,7 +187,7 @@ func (t *Tracker) DecodeLinkIdentity(token string) (LinkIdentity, error) {
 		return LinkIdentity{}, fmt.Errorf("%w: %w", ErrLinkInvalid, err)
 	}
 	if c.WorkspaceID == 0 || c.ContactID == 0 {
-		return LinkIdentity{}, ErrLinkInvalid.With("missing ws or cid claim")
+		return LinkIdentity{}, ErrLinkInvalid.With(i18n.Raw("missing ws or cid claim"))
 	}
 	return LinkIdentity{WorkspaceID: c.WorkspaceID, ContactID: c.ContactID}, nil
 }

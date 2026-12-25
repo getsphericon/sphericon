@@ -201,31 +201,34 @@ func (r *RefusalError) MessageIn(l i18n.Language) string { return i18n.TIn(l, r.
 
 // With is the refusal for one input: the sentinel's message followed by detail, which says what
 // is wrong with it. errors.Is still matches the sentinel, and errors.As finds it for its kind.
-func (r *RefusalError) With(detail string) error { return &detailedError{base: r, detail: detail} }
+func (r *RefusalError) With(detail i18n.Text) error { return &detailedError{base: r, detail: detail} }
+
+// text is the refusal's message as a text.
+func (r *RefusalError) words() i18n.Text { return i18n.Msg(r.key, r.args) }
 
 type detailedError struct {
 	base   *RefusalError
-	detail string
+	detail i18n.Text
 }
 
-func (e *detailedError) Error() string { return e.base.text + ": " + e.detail }
+func (e *detailedError) Error() string { return e.base.text + ": " + e.detail.In(i18n.English) }
 func (e *detailedError) MessageIn(l i18n.Language) string {
-	return e.base.MessageIn(l) + ": " + e.detail
+	return e.base.MessageIn(l) + ": " + e.detail.In(l)
 }
 func (e *detailedError) Unwrap() error { return e.base }
 
 // Reason is the refusal of the request field named field for reason, worded under the field by
 // reason alone: the field a client shows it under already says what was refused and where, so
 // neither the sentinel's message nor the place ("action 2", "step 01J… (tag)") is said again there.
-// whole is what the refusal says where no field shows it (the problem's detail, a log): "" for the
+// whole is what the refusal says where no field shows it (the problem's detail, a log): nil for the
 // sentinel's message followed by reason, as With words it. It is a *FieldsError of that one field,
 // and errors.Is still matches r.
-func (r *RefusalError) Reason(field, reason, whole string) error {
-	if whole == "" {
-		whole = r.Message() + ": " + reason
+func (r *RefusalError) Reason(field string, reason, whole i18n.Text) error {
+	if whole == nil {
+		whole = i18n.Concat(r.words(), i18n.Raw(": "), reason)
 	}
 	form := &FieldsError{Summary: whole}
-	form.add(field, i18n.ID{}, r.code, []string{reason})
+	form.add(field, i18n.ID{}, r.code, []i18n.Text{reason})
 	return &reasonError{form: form, base: r}
 }
 
@@ -234,12 +237,9 @@ type reasonError struct {
 	base *RefusalError
 }
 
-func (e *reasonError) Error() string { return e.base.text + ": " + e.form.Summary }
-
-// MessageIn is the words the reason was given in, which are the Instance's whatever l is: a reason is
-// written for the console's forms.
-func (e *reasonError) MessageIn(i18n.Language) string { return e.form.Summary }
-func (e *reasonError) Unwrap() []error                { return []error{e.form, e.base} }
+func (e *reasonError) Error() string                    { return e.base.text + ": " + e.form.Summary.In(i18n.English) }
+func (e *reasonError) MessageIn(l i18n.Language) string { return e.form.Summary.In(l) }
+func (e *reasonError) Unwrap() []error                  { return []error{e.form, e.base} }
 
 type messaged interface {
 	error
@@ -257,18 +257,27 @@ func IsRefusal(err error) bool {
 	return ok
 }
 
-// Shown is the text a user is shown for err when it is a refusal of a domain module (a
-// RefusalError or a FieldsError in its chain), and false for any other error, whose text is not
-// written for a user. A result that reports several items at once (a batch) words each failed item
-// with it.
+// Shown is the text a user is shown for err, in the Instance's language, when it is a refusal of a
+// domain module (a RefusalError or a FieldsError in its chain), and false for any other error,
+// whose text is not written for a user. A result that reports several items at once (a batch) words
+// each failed item with it.
 func Shown(err error) (string, bool) {
+	words, ok := WordsOf(err)
+	if !ok {
+		return "", false
+	}
+	return words.In(i18n.Instance()), true
+}
+
+// WordsOf is Shown worded in the reader's language.
+func WordsOf(err error) (i18n.Text, bool) {
 	if form, ok := errors.AsType[*FieldsError](err); ok {
-		return form.Detail(), true
+		return formDetail{form}, true
 	}
 	if _, ok := errors.AsType[*RefusalError](err); ok {
-		return Message(err), true
+		return TextOf(err), true
 	}
-	return "", false
+	return nil, false
 }
 
 // Message is the text to show a user for a domain error: the message of the refusal in its
@@ -281,5 +290,19 @@ func MessageIn(l i18n.Language, err error) string {
 	if m, ok := errors.AsType[messaged](err); ok {
 		return m.MessageIn(l)
 	}
-	return err.Error()
+	return i18n.TextOf(err).In(l)
 }
+
+// TextOf is Message worded in the reader's language, for a refusal that another one quotes.
+func TextOf(err error) i18n.Text { return errorText{err} }
+
+type errorText struct{ err error }
+
+func (t errorText) In(l i18n.Language) string { return MessageIn(l, t.err) }
+
+// FormDetail is the form's DetailIn as a text, for a refusal that quotes it.
+func FormDetail(form *FieldsError) i18n.Text { return formDetail{form} }
+
+type formDetail struct{ form *FieldsError }
+
+func (t formDetail) In(l i18n.Language) string { return t.form.DetailIn(l) }

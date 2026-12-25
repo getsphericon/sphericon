@@ -28,7 +28,7 @@ func (r *rejection) Unwrap() []error { return []error{r.refusal, r.cause} }
 
 // Reject is the refusal of a customer's Event for reason; errors.Is matches events.ErrRejected.
 func Reject(reason string) error {
-	return &rejection{refusal: errRejected.With(reason), cause: events.ErrRejected}
+	return &rejection{refusal: errRejected.With(i18n.Raw(reason)), cause: events.ErrRejected}
 }
 
 // CheckAction refuses an action that is empty or reserved for the system.
@@ -38,7 +38,7 @@ func CheckAction(action string) error {
 		return Reject("subject id and action are required")
 	case systemevent.ReservedAction(action):
 		return &rejection{
-			refusal: errRejected.Args(nil).With(fmt.Sprintf("action %q is reserved for the system", action)),
+			refusal: errRejected.Args(nil).With(i18n.Raw(fmt.Sprintf("action %q is reserved for the system", action))),
 			cause:   events.ErrReservedAction,
 		}
 	}

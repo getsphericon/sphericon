@@ -165,6 +165,10 @@ func (s *TelemetryLocale) Decode(d *jx.Decoder) error {
 	switch TelemetryLocale(v) {
 	case TelemetryLocaleEn:
 		*s = TelemetryLocaleEn
+	case TelemetryLocaleRu:
+		*s = TelemetryLocaleRu
+	case TelemetryLocaleEs:
+		*s = TelemetryLocaleEs
 	default:
 		*s = TelemetryLocale(v)
 	}

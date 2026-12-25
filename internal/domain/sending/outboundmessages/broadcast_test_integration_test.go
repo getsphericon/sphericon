@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -170,7 +172,7 @@ func TestBroadcastTestSendWithoutAVerifiedDomainKeepsTheSystemSenderForARealInte
 
 	_, err = globexBroadcastTestVia(env, "stranger@example.com", via, own)
 	require.ErrorIs(t, err, outboundmessages.ErrTestRefused, "only the asker's own address")
-	require.ErrorContains(t, err, outboundmessages.RefuseDetail(outboundmessages.RefuseOtherRecipient))
+	require.ErrorContains(t, err, outboundmessages.RefuseDetail(outboundmessages.RefuseOtherRecipient).In(i18n.English))
 }
 
 func TestBroadcastTestSendWithoutAVerifiedDomainIsCapturedByATestInboxOfTheBroadcast(t *testing.T) {

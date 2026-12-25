@@ -3,6 +3,8 @@ package instancestates
 import (
 	"runtime"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
 )
@@ -21,7 +23,7 @@ func HostOf(version string, licensed bool) TelemetryHost {
 		DeployShape: deployShapeOf(upgrade.DetectContainer()),
 		OS:          runtime.GOOS,
 		Arch:        runtime.GOARCH,
-		Locale:      telemetryapi.TelemetryLocaleEn,
+		Locale:      telemetryapi.TelemetryLocale(i18n.Instance()),
 	}
 }
 

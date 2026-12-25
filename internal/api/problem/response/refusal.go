@@ -21,8 +21,7 @@ import (
 // which the problem carries as it is (refusalBody).
 
 // Refusal is the failure err is answered with, or false when err is not one of the
-// refusals a module decides. A module's sentinel refusal is worded in l; a refused form keeps the
-// words it was gathered in, the Instance's.
+// refusals a module decides, worded in l.
 func Refusal(l i18n.Language, err error) (Failure, bool) {
 	if errors.Is(err, workspaces.ErrNotFound) {
 		// An unknown Workspace and one the caller is not a member of read the same.
@@ -42,8 +41,8 @@ func Refusal(l i18n.Language, err error) (Failure, bool) {
 	}
 	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
 		status := kindStatus(validation.KindRefused)
-		p := Body(status, form.Detail())
-		p.Fields = fieldsOf(form)
+		p := Body(status, form.DetailIn(l))
+		p.Fields = fieldsOf(l, form)
 		return p, true
 	}
 
@@ -124,10 +123,10 @@ func fieldBody(status int, field string, code validation.Code, detail string) Fa
 
 // fieldsOf is the entries of a refused form's `errors`: one per failure, in the order the module
 // reported the fields.
-func fieldsOf(form *validation.FieldsError) []FieldFailure {
+func fieldsOf(l i18n.Language, form *validation.FieldsError) []FieldFailure {
 	var out []FieldFailure
 	for _, f := range form.Fields {
-		for _, message := range f.Messages {
+		for _, message := range f.MessagesIn(l) {
 			out = append(out, FieldFailure{Path: namePath(f.Name), Code: fieldCode(http.StatusBadRequest, f.Code), Detail: message})
 		}
 	}

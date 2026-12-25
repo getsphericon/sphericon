@@ -343,7 +343,8 @@ an outbound call to a third-party URL, such as a Webhook endpoint delivery, may 
 the address is private or loopback, such as `n8n:5678` (ADR 0039). Redirects are still never
 followed; a malformed value stops the start. The fetch of an OAuth client's metadata document
 does not take it. Leave it empty on a multi-tenant host.
- - `SPHERICON_APP_LOCALE` (default: `en`) - The Instance's language for the UI and its own mail. `en` is the only one.
+ - `SPHERICON_APP_LOCALE` (default: `en`) - The Instance's language, for the console and the app's own mail: `en`, `ru` or `es`, and
+any other value is `en`. The external API and MCP answer in English whatever it is.
  - `SPHERICON_DO_NOT_TRACK` - `true` (or `1`) turns off the Telemetry report and automatic Release checks. It also
 locks the Telemetry setting in the Staff console (ADR 0032).
 When upgrading a deployment that sets `DO_NOT_TRACK`, rename it to `SPHERICON_DO_NOT_TRACK`.

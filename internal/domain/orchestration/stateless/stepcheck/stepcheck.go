@@ -12,10 +12,11 @@
 package stepcheck
 
 import (
-	"errors"
 	"fmt"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 
 	"github.com/samber/lo"
 
@@ -38,24 +39,24 @@ type StepError struct {
 	// as a whole.
 	At string
 	// Why is the reason, without the Step's name; empty when Err holds it.
-	Why string
+	Why i18n.Text
 	// Err is the kernel's own refusal of the part of the Step at At (a bound of the contract, a date),
 	// which names the field within that part it is about, if any.
 	Err error
 }
 
 func (e *StepError) Error() string {
-	why := e.Why
-	if e.Err != nil {
-		why = e.Err.Error()
+	why := i18n.TextOf(e.Err)
+	if e.Err == nil {
+		why = e.Why
 	}
-	return fmt.Sprintf("stepcheck: step %s (%s): %s", e.Step.ID, e.Step.Kind(), why)
+	return fmt.Sprintf("stepcheck: step %s (%s): %s", e.Step.ID, e.Step.Kind(), why.In(i18n.English))
 }
 
 func (e *StepError) Unwrap() error { return e.Err }
 
 // wrong is the Step st breaking a rule about its field at, "" for the Step as a whole.
-func wrong(st *automationstep.Step, at, why string) error {
+func wrong(st *automationstep.Step, at string, why i18n.Text) error {
 	return &StepError{Step: st, At: at, Why: why}
 }
 
@@ -101,7 +102,7 @@ type Owned struct {
 func Each(steps automationstep.Path, b Bounds, owned Owned) error {
 	for pos, st := range automationstep.All(steps) {
 		if pos >= MaxSteps {
-			return wrong(st, "", fmt.Sprintf("a version has at most %d steps over all its paths", MaxSteps))
+			return wrong(st, "", i18n.Msg(i18n.ReasonsVersionMaxSteps, map[string]any{i18n.ArgCount: MaxSteps}))
 		}
 		if err := checkStep(st, b, owned); err != nil {
 			return err
@@ -124,7 +125,7 @@ func checkStep(st *automationstep.Step, b Bounds, owned Owned) error {
 		}
 	case automationstep.Wait:
 		if s.Seconds < b.WaitSecondsMin {
-			return wrong(st, fieldname.Seconds, fmt.Sprintf("a wait lasts at least %d seconds", b.WaitSecondsMin))
+			return wrong(st, fieldname.Seconds, i18n.Msg(i18n.ReasonsWaitMinSeconds, map[string]any{i18n.ArgCount: b.WaitSecondsMin}))
 		}
 	case automationstep.WaitUntil:
 		if err := checkUntil(s.Until); err != nil {
@@ -132,11 +133,11 @@ func checkStep(st *automationstep.Step, b Bounds, owned Owned) error {
 		}
 	case automationstep.Tagging:
 		if utf8.RuneCountInString(strings.TrimSpace(s.TagName())) < b.TagMinLength {
-			return wrong(st, fieldname.Tag, "a tag step needs a tag name")
+			return wrong(st, fieldname.Tag, i18n.Msg(i18n.ReasonsTagStepNeedsTag, nil))
 		}
 	case automationstep.Enroll:
 		if s.AutomationID < 1 {
-			return wrong(st, fieldname.AutomationID, "an enroll step names the automation to enroll in")
+			return wrong(st, fieldname.AutomationID, i18n.Msg(i18n.ReasonsEnrollStepNeedsAutomation, nil))
 		}
 	case automationstep.SetField:
 		if err := checkSetField(st, s); err != nil {
@@ -162,7 +163,7 @@ func checkStep(st *automationstep.Step, b Bounds, owned Owned) error {
 			return err
 		}
 	default:
-		return wrong(st, "", "the step has no known kind")
+		return wrong(st, "", i18n.Msg(i18n.ReasonsStepUnknownKind, nil))
 	}
 	return nil
 }
@@ -179,7 +180,7 @@ func checkUntil(u automationstep.Until) error {
 	case automationstep.OnDate:
 		return Date(u.Date)
 	case nil:
-		return errors.New("a wait until needs the moment it waits for")
+		return i18n.Error(i18n.ReasonsWaitUntilNeedsMoment, nil)
 	}
 	return nil
 }
@@ -196,16 +197,16 @@ func Date(d datetrigger.Date) error {
 	switch d.Field.Kind {
 	case datetrigger.Birthday:
 		if d.Recurrence == localcalendar.Once {
-			return errors.New("a birthday is always past, so it is only yearly")
+			return i18n.Error(i18n.ReasonsBirthdayOnlyYearly, nil)
 		}
 		return nil
 	case datetrigger.CustomField:
 		if d.Field.Key == "" {
-			return errors.New("the custom field has no key")
+			return i18n.Error(i18n.ReasonsCustomFieldNoKey, nil)
 		}
 		return nil
 	}
-	return fmt.Errorf("%q is not a date field", d.Field.Kind)
+	return i18n.Error(i18n.ReasonsNotDateField, map[string]any{"Field": d.Field.Kind})
 }
 
 // checkBranch checks the shape of a Branch (ADR 0124): the contract's count of listed paths
@@ -213,12 +214,11 @@ func Date(d datetrigger.Date) error {
 // Whether each Condition names what the Workspace holds is the shell's to check.
 func checkBranch(st *automationstep.Step, b Bounds, br automationstep.Branch) error {
 	if n := len(br.Paths); n < b.BranchPathsMin || n > b.BranchPathsMax {
-		return wrong(st, "", fmt.Sprintf("a branch has %d to %d paths besides otherwise, this one has %d",
-			b.BranchPathsMin, b.BranchPathsMax, n))
+		return wrong(st, "", i18n.Msg(i18n.ReasonsBranchPathCount, map[string]any{"Min": b.BranchPathsMin, "Max": b.BranchPathsMax, "Got": n}))
 	}
 	for i, p := range br.Paths {
 		if !p.Condition.Tests() {
-			return wrong(st, PathField(i, fieldname.Condition), fmt.Sprintf("path %d has no condition", i+1))
+			return wrong(st, PathField(i, fieldname.Condition), i18n.Msg(i18n.ReasonsPathNoCondition, map[string]any{i18n.ArgNumber: i + 1}))
 		}
 	}
 	return nil
@@ -228,20 +228,20 @@ func checkBranch(st *automationstep.Step, b Bounds, br automationstep.Branch) er
 // (Bounds), its Conversion window (ADR 0192) and least weight, and the weights summing to 100.
 func checkSplit(st *automationstep.Step, b Bounds, sp automationstep.Split) error {
 	if n := len(sp.Paths); n < b.SplitPathsMin || n > b.SplitPathsMax {
-		return wrong(st, "", fmt.Sprintf("a split has %d to %d paths, this one has %d", b.SplitPathsMin, b.SplitPathsMax, n))
+		return wrong(st, "", i18n.Msg(i18n.ReasonsSplitPathCount, map[string]any{"Min": b.SplitPathsMin, "Max": b.SplitPathsMax, "Got": n}))
 	}
 	if d := sp.ConversionWindowDays; d < b.ConversionWindowMin || d > b.ConversionWindowMax {
-		return wrong(st, fieldname.ConversionWindowDays, fmt.Sprintf("the conversion window is %d days, and a split's is %d to %d", d, b.ConversionWindowMin, b.ConversionWindowMax))
+		return wrong(st, fieldname.ConversionWindowDays, i18n.Msg(i18n.ReasonsSplitWindow, map[string]any{i18n.ArgCount: d, "Min": b.ConversionWindowMin, "Max": b.ConversionWindowMax}))
 	}
 	sum := 0
 	for i, p := range sp.Paths {
 		if p.Weight < b.WeightMin {
-			return wrong(st, PathField(i, fieldname.Weight), fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, b.WeightMin, p.Weight))
+			return wrong(st, PathField(i, fieldname.Weight), i18n.Msg(i18n.ReasonsSplitWeightMin, map[string]any{i18n.ArgNumber: i + 1, "Min": b.WeightMin, "Got": p.Weight}))
 		}
 		sum += p.Weight
 	}
 	if sum != splitWhole {
-		return wrong(st, "", fmt.Sprintf("the weights of a split sum to %d, these sum to %d", splitWhole, sum))
+		return wrong(st, "", i18n.Msg(i18n.ReasonsSplitWeightSum, map[string]any{"Want": splitWhole, "Got": sum}))
 	}
 	return nil
 }
@@ -253,7 +253,7 @@ const splitWhole = 100
 // finishes its path (ADR 0124), so the Step would never run. The steps carry their ids.
 func Ends(steps automationstep.Path) error {
 	if st, after := automationstep.AfterEnd(steps); after {
-		return wrong(st, "", "it comes after an end step, which finishes its path")
+		return wrong(st, "", i18n.Msg(i18n.ReasonsAfterEnd, nil))
 	}
 	return nil
 }
@@ -279,7 +279,7 @@ func Names(steps automationstep.Path) error {
 	for st, n := range automationstep.NamedSteps(steps) {
 		name := n.StepName()
 		if held, ok := named[name]; ok {
-			return wrong(st, fieldname.Name, fmt.Sprintf("the name %q is step %s's", name, held))
+			return wrong(st, fieldname.Name, i18n.Msg(i18n.ReasonsNameTakenByStep, map[string]any{i18n.ArgName: name, i18n.ArgStep: held}))
 		}
 		named[name] = st.ID
 	}
@@ -295,7 +295,7 @@ func UnknownPaths(steps automationstep.Path, canBeUnknown func([]conditiontree.B
 	for _, st := range automationstep.All(steps) {
 		if w, ok := st.Payload.(automationstep.WaitForEvent); ok {
 			if _, onMessage := w.Message(); onMessage && w.Unknown == nil {
-				return wrong(st, "", "a wait for an open or a click needs an unknown path, taken when the app cannot know whether one happened")
+				return wrong(st, "", i18n.Msg(i18n.ReasonsMessageWaitNeedsUnknown, nil))
 			}
 			continue
 		}
@@ -306,9 +306,9 @@ func UnknownPaths(steps automationstep.Path, canBeUnknown func([]conditiontree.B
 		needs := canBeUnknown(b.Conditions())
 		switch {
 		case needs && b.Unknown == nil:
-			return wrong(st, "", "a branch whose conditions count an open or a click, or test a message of the enrollment, needs an unknown path, taken when one is unknown for the contact")
+			return wrong(st, "", i18n.Msg(i18n.ReasonsBranchNeedsUnknown, nil))
 		case !needs && b.Unknown != nil:
-			return wrong(st, "", "a branch whose conditions count no open or click and test no message of the enrollment is never unknown, so it takes no unknown path")
+			return wrong(st, "", i18n.Msg(i18n.ReasonsBranchTakesNoUnknown, nil))
 		}
 	}
 	return nil
@@ -332,9 +332,9 @@ func Messages(steps automationstep.Path, tests func(conditiontree.Branch) []auto
 			passed := before()
 			for i, path := range p.Paths {
 				for _, test := range tests(path.Condition) {
-					refusal := messageRefusal{names: "the message test names step", before: "the branch"}
-					if why := refusal.problem(passed[test.Step], test.Step, test.Engagement); why != "" {
-						return wrong(st, PathField(i, fieldname.Condition), fmt.Sprintf("path %d: %s", i+1, why))
+					refusal := messageRefusal{missing: i18n.ReasonsMessageTestNoSendStep, sendsNothing: i18n.ReasonsMessageTestSendsNothing}
+					if why := refusal.problem(passed[test.Step], test.Step, test.Engagement); why != nil {
+						return wrong(st, PathField(i, fieldname.Condition), i18n.Msg(i18n.ReasonsPath, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: why}))
 					}
 				}
 			}
@@ -343,8 +343,8 @@ func Messages(steps automationstep.Path, tests func(conditiontree.Branch) []auto
 			if !ok {
 				continue
 			}
-			refusal := messageRefusal{names: "it waits for the message of step", before: "it"}
-			if why := refusal.problem(before()[m.Step], m.Step, m.Engagement); why != "" {
+			refusal := messageRefusal{missing: i18n.ReasonsWaitMessageNoSendStep, sendsNothing: i18n.ReasonsWaitMessageSendsNothing}
+			if why := refusal.problem(before()[m.Step], m.Step, m.Engagement); why != nil {
 				return wrong(st, "", why)
 			}
 		}
@@ -353,29 +353,29 @@ func Messages(steps automationstep.Path, tests func(conditiontree.Branch) []auto
 }
 
 // messageRefusal is how the refusal of a Step that reads the message of a send Step before it words
-// that send Step (names) and the Step itself (before).
+// a named Step that is no send Step before it (missing) and one that sends no message (sendsNothing).
 type messageRefusal struct {
-	names, before string
+	missing, sendsNothing i18n.ID
 }
 
 // problem is why the reader cannot read the open or click (e) of the message of the Step named,
-// which is sent, one of the Steps before the reader (nil for none of them); "" when it can.
-func (r messageRefusal) problem(sent *automationstep.Step, named automationstep.ID, e conditiontree.Engagement) string {
+// which is sent, one of the Steps before the reader (nil for none of them); nil when it can.
+func (r messageRefusal) problem(sent *automationstep.Step, named automationstep.ID, e conditiontree.Engagement) i18n.Text {
 	if sent == nil {
-		return fmt.Sprintf("%s %s, which is no send step before %s", r.names, named, r.before)
+		return i18n.Msg(r.missing, map[string]any{i18n.ArgStep: named})
 	}
 	ch, sends := sent.Kind().Channel()
 	if !sends {
-		return fmt.Sprintf("%s %s (%s), which sends no message", r.names, sent.ID, sent.Kind())
+		return i18n.Msg(r.sendsNothing, map[string]any{i18n.ArgStep: sent.ID, "Kind": sent.Kind()})
 	}
 	switch e {
 	case conditiontree.MessageOpened:
 		if ch != channels.Email {
-			return fmt.Sprintf("only an email step's message is opened, step %s sends %s", sent.ID, ch)
+			return i18n.Msg(i18n.ReasonsOnlyEmailOpened, map[string]any{i18n.ArgStep: sent.ID, "Channel": ch})
 		}
 	case conditiontree.MessageClicked:
 	}
-	return ""
+	return nil
 }
 
 // checkSetField checks a Set field on its own: it names a field, and its value is a literal, a
@@ -384,7 +384,7 @@ func (r messageRefusal) problem(sent *automationstep.Step, named automationstep.
 // comes before is AwaitedTests' to check).
 func checkSetField(st *automationstep.Step, s automationstep.SetField) error {
 	if s.Field == "" {
-		return wrong(st, fieldname.Field, "a set field step names the custom field it sets")
+		return wrong(st, fieldname.Field, i18n.Msg(i18n.ReasonsSetFieldNeedsField, nil))
 	}
 	switch s.Value.Kind {
 	case ruleaction.Literal, ruleaction.Clear:
@@ -393,16 +393,16 @@ func checkSetField(st *automationstep.Step, s automationstep.SetField) error {
 		case conditiontree.SourceTrigger:
 		case conditiontree.SourceAwaited, conditiontree.SourceHttp:
 			if s.Value.Name == "" {
-				return wrong(st, validation.Nested(validation.Nested(fieldname.Value, fieldname.Subject), fieldname.Name), "a set field step copying from a wait for event or an http step names it")
+				return wrong(st, validation.Nested(validation.Nested(fieldname.Value, fieldname.Subject), fieldname.Name), i18n.Msg(i18n.ReasonsSetFieldSourceNeedsName, nil))
 			}
 		default:
-			return wrong(st, validation.Nested(fieldname.Value, fieldname.Subject), "a set field step copies a property of the event the enrollment began with an awaited event or an http step's response")
+			return wrong(st, validation.Nested(fieldname.Value, fieldname.Subject), i18n.Msg(i18n.ReasonsSetFieldBadSource, nil))
 		}
 		if s.Value.Key == "" {
-			return wrong(st, validation.Nested(fieldname.Value, fieldname.Key), "a set field step needs the property's key")
+			return wrong(st, validation.Nested(fieldname.Value, fieldname.Key), i18n.Msg(i18n.ReasonsSetFieldNeedsKey, nil))
 		}
 	default:
-		return wrong(st, validation.Nested(fieldname.Value, fieldname.Kind), fmt.Sprintf("unknown set field value %q", s.Value.Kind))
+		return wrong(st, validation.Nested(fieldname.Value, fieldname.Kind), i18n.Msg(i18n.ReasonsSetFieldUnknownValue, map[string]any{"Kind": s.Value.Kind}))
 	}
 	return nil
 }
@@ -411,7 +411,7 @@ func checkSetField(st *automationstep.Step, s automationstep.SetField) error {
 // (ruleaction.OptOutMember.Problem, ADR 0277). That an Automation it names is the Workspace's is
 // the shell's to check.
 func checkOptOut(st *automationstep.Step, s automationstep.OptOut) error {
-	if _, why := ruleaction.OptOutMember(s).Problem(); why != "" {
+	if _, why := validation.OptOutProblem(ruleaction.OptOutMember(s)); why != nil {
 		return wrong(st, "", why)
 	}
 	return nil
@@ -438,11 +438,11 @@ func AwaitedTests(steps automationstep.Path, awaited func(conditiontree.Group) [
 		case automationstep.Branch:
 			for i, path := range p.Paths {
 				at := PathField(i, fieldname.Condition)
-				if field, why := awaitedProblem(steps, st.ID, awaited(path.Condition.Group), "the branch"); why != "" {
-					return wrong(st, validation.Nested(at, field), fmt.Sprintf("path %d: %s", i+1, why))
+				if field, why := awaitedProblem(steps, st.ID, awaited(path.Condition.Group), i18n.ReasonsBeforeBranch); why != nil {
+					return wrong(st, validation.Nested(at, field), i18n.Msg(i18n.ReasonsPath, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: why}))
 				}
-				if why := responseProblem(steps, st.ID, responses(path.Condition.Group)); why != "" {
-					return wrong(st, at, fmt.Sprintf("path %d: %s", i+1, why))
+				if why := responseProblem(steps, st.ID, responses(path.Condition.Group)); why != nil {
+					return wrong(st, at, i18n.Msg(i18n.ReasonsPath, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: why}))
 				}
 			}
 		case automationstep.SetField:
@@ -451,12 +451,12 @@ func AwaitedTests(steps automationstep.Path, awaited func(conditiontree.Group) [
 			}
 			switch p.Value.Source {
 			case conditiontree.SourceAwaited:
-				if why := awaitedNameProblem(awaitedStepsBefore(steps, st.ID), p.Value.Name, "the awaited event the set field step copies from", "it"); why != "" {
+				if why := awaitedNameProblem(awaitedStepsBefore(steps, st.ID), p.Value.Name, copyRefusal, i18n.ReasonsBeforeIt); why != nil {
 					return wrong(st, "", why)
 				}
 			case conditiontree.SourceHttp:
 				if !httpBefore(steps, st.ID, p.Value.Name) {
-					return wrong(st, "", fmt.Sprintf("the set field step copies from %q, which is no http step before it", p.Value.Name))
+					return wrong(st, "", i18n.Msg(i18n.ReasonsSetFieldCopyNoHttp, map[string]any{i18n.ArgName: p.Value.Name}))
 				}
 			case conditiontree.SourceTrigger:
 			}
@@ -465,9 +465,9 @@ func AwaitedTests(steps automationstep.Path, awaited func(conditiontree.Group) [
 			if cond == nil {
 				continue
 			}
-			if field, why := awaitedProblem(steps, st.ID, awaited(cond.Group), "it"); why != "" {
+			if field, why := awaitedProblem(steps, st.ID, awaited(cond.Group), i18n.ReasonsBeforeIt); why != nil {
 				at := validation.Nested(fieldname.Awaits, fieldname.Condition)
-				return wrong(st, validation.Nested(at, field), "the condition: "+why)
+				return wrong(st, validation.Nested(at, field), i18n.Msg(i18n.ReasonsCondition, map[string]any{i18n.ArgWhy: why}))
 			}
 		}
 	}
@@ -476,19 +476,19 @@ func AwaitedTests(steps automationstep.Path, awaited func(conditiontree.Group) [
 
 // awaitedProblem is why the first of the tests of the awaited Event refs that cannot read a copy, at
 // the Step at in steps (named before in the refusal), cannot: the name it reads is held by no Wait
-// for event that can come before the Step, or by one on an open or a click, which keeps none; ""
+// for event that can come before the Step, or by one on an open or a click, which keeps none; nil
 // when every test can.
-func awaitedProblem(steps automationstep.Path, at automationstep.ID, refs []AwaitedReference, before string) (field, why string) {
+func awaitedProblem(steps automationstep.Path, at automationstep.ID, refs []AwaitedReference, before i18n.ID) (field string, why i18n.Text) {
 	if len(refs) == 0 {
-		return "", ""
+		return "", nil
 	}
 	keeps := awaitedStepsBefore(steps, at)
 	for _, ref := range refs {
-		if why := awaitedNameProblem(keeps, ref.Name, "the awaited event test", before); why != "" {
+		if why := awaitedNameProblem(keeps, ref.Name, testRefusal, before); why != nil {
 			return ref.Field, why
 		}
 	}
-	return "", ""
+	return "", nil
 }
 
 // awaitedStepsBefore records which earlier waits keep a copy when they arrive.
@@ -503,16 +503,27 @@ func awaitedStepsBefore(steps automationstep.Path, at automationstep.ID) map[str
 	return keeps
 }
 
+// nameRefusal is how the refusal of a reference to a wait words one that names no wait before the
+// reader (missing) and one that names a wait on a message, which keeps no event (message).
+type nameRefusal struct {
+	missing, message i18n.ID
+}
+
+var (
+	testRefusal = nameRefusal{missing: i18n.ReasonsAwaitedTestNoWait, message: i18n.ReasonsAwaitedTestMessageWait}
+	copyRefusal = nameRefusal{missing: i18n.ReasonsAwaitedCopyNoWait, message: i18n.ReasonsAwaitedCopyMessageWait}
+)
+
 // awaitedNameProblem is the refusal of a reference to a wait that cannot supply a copy.
-func awaitedNameProblem(keeps map[string]bool, name, what, before string) string {
+func awaitedNameProblem(keeps map[string]bool, name string, refusal nameRefusal, before i18n.ID) i18n.Text {
 	onEvent, found := keeps[name]
 	switch {
 	case !found:
-		return fmt.Sprintf("%s names %q, which is no wait for event before %s", what, name, before)
+		return i18n.Msg(refusal.missing, map[string]any{i18n.ArgName: name, "Before": i18n.Msg(before, nil)})
 	case !onEvent:
-		return fmt.Sprintf("%s names %q, a wait for an open or a click, which keeps no event", what, name)
+		return i18n.Msg(refusal.message, map[string]any{i18n.ArgName: name})
 	}
-	return ""
+	return nil
 }
 
 // httpBefore reports whether an HTTP step named name can come before the Step at in steps.
@@ -525,12 +536,12 @@ func httpBefore(steps automationstep.Path, at automationstep.ID, name string) bo
 
 // responseProblem is why the first of the HTTP steps named, whose responses a Condition of the
 // Branch at in steps tests, cannot be read: no HTTP step of that name can come before the Branch
-// (ADR 0161); "" when every one can.
-func responseProblem(steps automationstep.Path, at automationstep.ID, named []string) string {
+// (ADR 0161); nil when every one can.
+func responseProblem(steps automationstep.Path, at automationstep.ID, named []string) i18n.Text {
 	for _, name := range named {
 		if !httpBefore(steps, at, name) {
-			return fmt.Sprintf("the http response test names %q, which is no http step before the branch", name)
+			return i18n.Msg(i18n.ReasonsHttpTestNoStep, map[string]any{i18n.ArgName: name})
 		}
 	}
-	return ""
+	return nil
 }

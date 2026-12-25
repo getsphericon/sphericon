@@ -61,7 +61,7 @@
       },
       "TelemetryLocale": {
         "type": "string",
-        "enum": ["en"]
+        "enum": ["en", "ru", "es"]
       },
       "TelemetryReport": {
         "type": "object",

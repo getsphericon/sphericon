@@ -132,7 +132,7 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		// Suppression's (the global hard floor), the only skip of a Transactional send.
 		return m.Message(ctx, s, res.MessageID)
 	case Failed:
-		return nil, emailrender.InvalidContent("", res.Failure)
+		return nil, emailrender.InvalidContent("", i18n.Raw(res.Failure))
 	case Held:
 		// A Hold is reversible: its answer is not kept under an Idempotency-Key, so a retry sends once it lifts (ADR 0245).
 		return nil, retryable.Mark(ErrHeld.With(HoldDetail(res.Hold)))
@@ -167,7 +167,7 @@ func decodeVariables(raw map[string]json.RawMessage) (map[string]any, error) {
 	for k, v := range raw {
 		var val any
 		if err := json.Unmarshal(v, &val); err != nil {
-			return nil, ErrTransactionalInvalidVariables.With(fmt.Sprintf("variable %q: %v", k, err))
+			return nil, ErrTransactionalInvalidVariables.With(i18n.Raw(fmt.Sprintf("variable %q: %v", k, err)))
 		}
 		out[k] = val
 	}

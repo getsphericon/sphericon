@@ -85,7 +85,7 @@ func (in Input) check(now time.Time, maxExpiry time.Duration) error {
 		return ErrExpiryInPast
 	}
 	if in.ExpiresAt.After(now.Add(maxExpiry)) {
-		return ErrTooLong.With("at most " + maxExpiry.String() + " from now")
+		return ErrTooLong.With(i18n.Msg(i18n.ReasonsAtMostFromNow, map[string]any{"Max": maxExpiry.String()}))
 	}
 	return nil
 }

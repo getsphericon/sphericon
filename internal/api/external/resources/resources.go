@@ -12,6 +12,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -2987,7 +2989,7 @@ func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx c
 
 // lintErrors is the one finding a message that cannot render carries, none for one that renders.
 func lintErrors(c Converter, report emailrender.Report) []externalapi.LintFinding {
-	return c.LintFindingsToResource(report.Errors())
+	return c.LintFindingsToResource(report.Errors(i18n.English))
 }
 
 // optComparisonDirection is the direction of a significant comparison, absent with none.

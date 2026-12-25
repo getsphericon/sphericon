@@ -15,6 +15,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/oauthex"
 
@@ -119,7 +121,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	row, err := s.clients.Register(r.Context(), meta.ClientName, meta.RedirectURIs)
 	if errors.Is(err, oauthclients.ErrRedirectURIsCount) || errors.Is(err, oauthclients.ErrRedirectURIInvalid) {
 		// RFC 7591 names the error of a refused redirect URI; the module's message says why.
-		registrationError(r.Context(), w, errInvalidRedirectURI, validation.Message(err))
+		registrationError(r.Context(), w, errInvalidRedirectURI, validation.MessageIn(i18n.English, err))
 		return
 	}
 	if err != nil {
@@ -214,7 +216,7 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if code, ok := exchangeRefusal(err); ok {
-		writeOAuthError(r.Context(), w, http.StatusBadRequest, code, validation.Message(err))
+		writeOAuthError(r.Context(), w, http.StatusBadRequest, code, validation.MessageIn(i18n.English, err))
 		return
 	}
 	if err != nil {

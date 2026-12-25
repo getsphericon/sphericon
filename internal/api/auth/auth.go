@@ -147,7 +147,7 @@ func RequireTokenScopes(ctx context.Context, required ...apitokens.Scope) error 
 	auth := GetTokenAuth(ctx)
 	missing := lo.Reject(required, func(s apitokens.Scope, _ int) bool { return HasScope(auth, s) })
 	if len(missing) > 0 {
-		return ErrScopeRequired.With(strings.Join(lo.Map(missing, func(s apitokens.Scope, _ int) string { return string(s) }), ", "))
+		return ErrScopeRequired.With(i18n.Raw(strings.Join(lo.Map(missing, func(s apitokens.Scope, _ int) string { return string(s) }), ", ")))
 	}
 	if auth.Membership == nil {
 		return nil

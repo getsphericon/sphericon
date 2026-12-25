@@ -29,12 +29,6 @@ func TestPreferredIsTheFirstLanguageOfTheBrowsersThatIsWritten(t *testing.T) {
 	}
 }
 
-func TestAMessageACatalogLacksComesThroughInEnglish(t *testing.T) {
-	got := i18n.TIn(i18n.Russian, i18n.EmailFooterUnsubscribeLink, nil)
-
-	assert.Equal(t, "unsubscribe or change your preferences", got)
-}
-
 func FuzzPreferred(f *testing.F) {
 	for _, header := range []string{"", "ru-RU,ru;q=0.9", "de, es;q=0.1", ";q=;,,*"} {
 		f.Add(header)

@@ -28,6 +28,8 @@ enum TelemetryDeployShape {
 
 enum TelemetryLocale {
   en,
+  ru,
+  es,
 }
 
 enum TelemetrySendingChannel {

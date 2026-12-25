@@ -127,7 +127,7 @@ var (
 
 // UnverifiedConfirmationFrom refuses a confirmation email From on the named domain.
 func UnverifiedConfirmationFrom(domain string) error {
-	return ErrConfirmationFromNotVerified.With(domain)
+	return ErrConfirmationFromNotVerified.With(i18n.Raw(domain))
 }
 
 // SetConfirmationEmailInput is the confirmation email's settings, saved on Revision (ADR 0119).

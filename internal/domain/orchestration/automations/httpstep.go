@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -76,13 +75,13 @@ func (m *Module) sealSteps(steps, stored automationstep.Path) (automationstep.Pa
 			return *st, nil
 		}
 		if calls >= MaxHTTPStepsPerAutomation {
-			return automationstep.Step{}, refuse(st, fmt.Sprintf("an automation has at most %d http steps", MaxHTTPStepsPerAutomation))
+			return automationstep.Step{}, refuse(st, i18n.Msg(i18n.ReasonsMaxHttpSteps, map[string]any{i18n.ArgCount: MaxHTTPStepsPerAutomation}))
 		}
 		calls++
 		var err error
-		h.Call, err = httpcall.Seal(m.cipher, h.Call, prev[st.ID].Call, "http step")
+		h.Call, err = httpcall.Seal(m.cipher, h.Call, prev[st.ID].Call, i18n.ReasonsHttpStep)
 		if bad, ok := errors.AsType[httpcall.InvalidError](err); ok {
-			return automationstep.Step{}, refuseAt(st, bad.Field, bad.Error())
+			return automationstep.Step{}, refuseAt(st, bad.Field, bad.Reason)
 		}
 		return automationstep.Step{ID: st.ID, Payload: h}, err
 	})

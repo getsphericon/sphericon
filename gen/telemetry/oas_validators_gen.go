@@ -62,6 +62,10 @@ func (s TelemetryLocale) Validate() error {
 	switch s {
 	case "en":
 		return nil
+	case "ru":
+		return nil
+	case "es":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

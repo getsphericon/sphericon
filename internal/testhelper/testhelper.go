@@ -24,6 +24,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -1188,4 +1190,12 @@ func (env *TestEnv) Earlier(by time.Duration, ask func()) {
 	env.clockHeldBack.Add(int64(by))
 	defer env.clockHeldBack.Add(-int64(by))
 	ask()
+}
+
+// WithLocale runs the Instance in locale (SPHERICON_APP_LOCALE). The language is the process's, so
+// the test that asks for it is not parallel, and English is restored when it ends.
+func WithLocale(t *testing.T, locale string) Option {
+	t.Helper()
+	t.Cleanup(func() { i18n.Configure(string(i18n.English)) })
+	return WithConfig(func(c *config.Config) { c.Locale = locale })
 }

@@ -584,8 +584,12 @@ type NamedSender struct {
 
 // Missing is the refusal's message of a filter naming n when the Workspace does not have it: the
 // path of the test and the id as the filter names it.
-func (n NamedSender) Missing() string {
-	return fmt.Sprintf("%sthe Workspace has no %s %d", n.Path, n.Sender, n.ID)
+func (n NamedSender) Missing() i18n.Text {
+	id := i18n.ReasonsNoSenderBroadcast
+	if n.Sender == conditiontree.SenderAutomation {
+		id = i18n.ReasonsNoSenderAutomation
+	}
+	return i18n.Msg(id, map[string]any{"At": n.Path, "ID": n.ID})
 }
 
 // NamedSenders is every Broadcast and Automation the sent-by tests of the Condition's event leaves
@@ -650,15 +654,15 @@ func CheckRuleTriggerProperties(g conditiontree.Rule, action string, selected []
 	if !known {
 		return nil
 	}
-	refusal := &validation.FieldsError{Summary: "a Trigger property test is unavailable"}
+	refusal := &validation.FieldsError{Summary: i18n.Msg(i18n.ReasonsTriggerPropertyUnavailable, nil)}
 	walkPropertySources(g.Group, "", func(leaf propertyLeaf, at string) {
 		kind := policy.FilterKind(leaf.key, selected)
 		if kind == "" {
 			refusal.Add(validation.Nested(at, fieldname.Key), i18n.ID{},
-				fmt.Sprintf("property %q is unavailable for %s on the selected Channels", leaf.key, action))
+				i18n.Msg(i18n.ReasonsPropertyUnavailable, map[string]any{"Key": leaf.key, "Action": action}))
 		} else if !testFitsProperty(leaf.test, kind) {
 			refusal.Add(validation.Nested(at, fieldname.Test), i18n.ID{},
-				fmt.Sprintf("property %q does not accept this test", leaf.key))
+				i18n.Msg(i18n.ReasonsPropertyWrongTest, map[string]any{"Key": leaf.key}))
 		}
 	})
 	if len(refusal.Fields) == 0 {

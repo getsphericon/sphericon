@@ -14,7 +14,8 @@ func TestNormalize(t *testing.T) {
 		"":        "en",
 		"de":      "en",
 		"EN":      "en", // case-sensitive: only exact matches are supported
-		"ru":      "en",
+		"ru":      "ru",
+		"es":      "es",
 		"ru-RU":   "en",
 		"garbage": "en",
 	}

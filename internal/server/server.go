@@ -219,7 +219,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 	// sits inside CORS so preflights are answered before the check. The instrumentation
 	// (ADR 0204) wraps them all, so it measures what the client got, a recovered panic too.
 	failures := requestFailures{}
-	outer := chi.Middlewares{recipientLanguage, failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
+	outer := chi.Middlewares{requestLanguage, failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
 	if cfg.IsDev {
 		// Development only: a 500 carries what failed, for the page to show (devdebug.go).
 		outer = append(chi.Middlewares{response.DevDebug}, outer...)

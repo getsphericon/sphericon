@@ -237,8 +237,8 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 // withoutDetail leaves a recipient who reads another language the sentinel's message alone: what a
 // refusal adds to it is written in English, for whoever builds the request.
 func withoutDetail(ctx context.Context, err error, body *Failure) {
-	l := i18n.Of(ctx)
-	if refused, ok := errors.AsType[*validation.RefusalError](err); ok && l != i18n.English {
+	l, recipient := i18n.Requested(ctx)
+	if refused, ok := errors.AsType[*validation.RefusalError](err); ok && recipient && l != i18n.English {
 		body.Detail = new(refused.MessageIn(l))
 	}
 }

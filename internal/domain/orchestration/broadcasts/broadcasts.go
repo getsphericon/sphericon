@@ -317,7 +317,7 @@ func (l LocalTime) arm(now time.Time) (armed, error) {
 		return armed{}, err
 	}
 	if !now.Before(span.Start) {
-		return armed{}, ErrLocalTimePassed.With("the earliest date " + l.Time + " can still take is " + l.earliestDate(now).String())
+		return armed{}, ErrLocalTimePassed.With(i18n.Msg(i18n.ReasonsLocalTimeEarliest, map[string]any{"Time": l.Time, "Date": l.earliestDate(now).String()}))
 	}
 	return armed{runAt: span.Start, write: func(u *ent.BroadcastScopedUpdate) {
 		u.SetScheduledAt(span.Start)
@@ -403,7 +403,7 @@ func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *en
 // check's own refusal on its From field (ADR 0233, ADR 0010); every other answer is sending's own.
 func fromRefusal(err error) error {
 	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
-		return ErrFromNotVerified.With(unverified.Address)
+		return ErrFromNotVerified.With(i18n.Raw(unverified.Address))
 	}
 	return err
 }
@@ -423,7 +423,7 @@ func checkWritten(b *ent.Broadcast) error {
 	case errors.Is(err, outboundmessages.ErrNothingToSend):
 		return ErrTextBlank
 	}
-	return ErrTextTooLong.With(err.Error())
+	return ErrTextTooLong.With(i18n.TextOf(err))
 }
 
 // Unschedule returns a scheduled Broadcast to draft and drops its schedule. The
@@ -664,7 +664,7 @@ func checkFrom(ctx context.Context, s *ent.Scoped, from string) (emailaddress.Ad
 		return "", err
 	}
 	if !ok {
-		return "", ErrFromNotVerified.With(address.Domain())
+		return "", ErrFromNotVerified.With(i18n.Raw(address.Domain()))
 	}
 	return address, nil
 }
@@ -790,7 +790,7 @@ func keptTopic(ctx context.Context, owner *topics.Module, s *ent.Scoped, id int6
 		return err
 	}
 	if topics.RefuseArchived(t) != nil {
-		return ErrTopicArchived.With(t.Name)
+		return ErrTopicArchived.With(i18n.Raw(t.Name))
 	}
 	return nil
 }
@@ -829,7 +829,7 @@ func keptSegment(ctx context.Context, owner *segments.Module, s *ent.Scoped, id 
 		return nil, err
 	}
 	if segments.RefuseArchived(seg) != nil {
-		return nil, ErrSegmentArchived.With(seg.Name)
+		return nil, ErrSegmentArchived.With(i18n.Raw(seg.Name))
 	}
 	return seg, nil
 }

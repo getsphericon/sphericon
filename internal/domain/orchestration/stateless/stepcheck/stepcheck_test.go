@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -37,7 +39,11 @@ func foundIn(t *testing.T, err error) found {
 	t.Helper()
 	wrong, ok := errors.AsType[*stepcheck.StepError](err)
 	require.True(t, ok, "a rule found a Step wrong")
-	return found{step: wrong.Step.ID, at: wrong.At, why: wrong.Why}
+	why := ""
+	if wrong.Why != nil {
+		why = wrong.Why.In(i18n.English)
+	}
+	return found{step: wrong.Step.ID, at: wrong.At, why: why}
 }
 
 // nothingOwned accepts every message and every Wait for event.

@@ -586,8 +586,8 @@ func under(err error, field, label string) error {
 }
 
 func eventFieldError(path, message string) *validation.FieldsError {
-	refusal := &validation.FieldsError{Summary: message}
-	refusal.Add(path, i18n.ID{}, message)
+	refusal := &validation.FieldsError{Summary: i18n.Raw(message)}
+	refusal.Add(path, i18n.ID{}, i18n.Raw(message))
 	return refusal
 }
 

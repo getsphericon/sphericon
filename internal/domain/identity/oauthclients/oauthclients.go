@@ -75,7 +75,7 @@ var ErrSessionEnded = validation.Unauthorized("oauthclients: the session ended",
 var errUnknownCode = InvalidGrant("unknown or expired code")
 
 // InvalidGrant is ErrInvalidGrant with what was wrong with the grant.
-func InvalidGrant(description string) error { return ErrInvalidGrant.With(description) }
+func InvalidGrant(description string) error { return ErrInvalidGrant.With(i18n.Raw(description)) }
 
 const (
 	// codeTTL is how long an authorization code can be exchanged.
@@ -221,7 +221,7 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 		return s.RedirectWith(d.RedirectURI, url.Values{"error": {"access_denied"}}, d.State)
 	}
 	if !ValidPKCE(d.CodeChallenge) {
-		return "", ErrInvalidRequest.With("code_challenge must be a PKCE S256 challenge")
+		return "", ErrInvalidRequest.With(i18n.Raw("code_challenge must be a PKCE S256 challenge"))
 	}
 	granted, send, setup, err := requestedScopes(d.Scope)
 	if err != nil {
@@ -313,7 +313,7 @@ func (s *Module) Client(ctx context.Context, clientID, redirectURI string) (*ent
 	}
 	registered := slices.ContainsFunc(c.RedirectUris, func(u string) bool { return redirectURIMatches(u, redirectURI) })
 	if !registered {
-		return nil, ErrInvalidRequest.With("redirect_uri is not registered for this client")
+		return nil, ErrInvalidRequest.With(i18n.Raw("redirect_uri is not registered for this client"))
 	}
 	return c, nil
 }
@@ -355,7 +355,7 @@ func withoutLoopbackPort(raw string) (string, bool) {
 func (s *Module) RedirectWith(redirectURI string, params url.Values, state string) (string, error) {
 	u, err := url.Parse(redirectURI)
 	if err != nil {
-		return "", ErrInvalidRequest.With("bad redirect_uri")
+		return "", ErrInvalidRequest.With(i18n.Raw("bad redirect_uri"))
 	}
 	q := u.Query()
 	maps.Copy(q, params)

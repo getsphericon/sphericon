@@ -194,12 +194,16 @@ type TelemetryLocale string
 
 const (
 	TelemetryLocaleEn TelemetryLocale = "en"
+	TelemetryLocaleRu TelemetryLocale = "ru"
+	TelemetryLocaleEs TelemetryLocale = "es"
 )
 
 // AllValues returns all TelemetryLocale values.
 func (TelemetryLocale) AllValues() []TelemetryLocale {
 	return []TelemetryLocale{
 		TelemetryLocaleEn,
+		TelemetryLocaleRu,
+		TelemetryLocaleEs,
 	}
 }
 
@@ -207,6 +211,10 @@ func (TelemetryLocale) AllValues() []TelemetryLocale {
 func (s TelemetryLocale) MarshalText() ([]byte, error) {
 	switch s {
 	case TelemetryLocaleEn:
+		return []byte(s), nil
+	case TelemetryLocaleRu:
+		return []byte(s), nil
+	case TelemetryLocaleEs:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -218,6 +226,12 @@ func (s *TelemetryLocale) UnmarshalText(data []byte) error {
 	switch TelemetryLocale(data) {
 	case TelemetryLocaleEn:
 		*s = TelemetryLocaleEn
+		return nil
+	case TelemetryLocaleRu:
+		*s = TelemetryLocaleRu
+		return nil
+	case TelemetryLocaleEs:
+		*s = TelemetryLocaleEs
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
