@@ -2127,7 +2127,7 @@ export default interface Resources {
     "contactCsvExport": {
       "action": "Export CSV",
       "allDescription": "Every contact of the workspace, one row each, with the columns you choose. The link to the file works once, for a minute.",
-      "chosenDescription": "The {{count, number}} contact you selected" | "The {{count, number}} contacts you selected, one row each",
+      "chosenDescription": "The {{count, number}} contact you selected, with the columns you choose. The link to the file works once, for a minute." | "The {{count, number}} contacts you selected, one row each, with the columns you choose. The link to the file works once, for a minute.",
       "columns": {
         "avatar": "Photo",
         "birthday": "Birthday",
