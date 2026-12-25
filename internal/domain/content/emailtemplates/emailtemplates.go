@@ -50,7 +50,7 @@ func footerTagRefused(field string) error {
 }
 
 // refuseFooterTags refuses a transactional Template whose subject, preview text or document uses
-// {{ unsubscribe_url }} or {{ postal_address }}, each field that does on its own (ADR 0255). A
+// {{ unsubscribe_url }} or an address tag, each field that does on its own (ADR 0255). A
 // marketing Template is never refused.
 func refuseFooterTags(purpose templatepurpose.Purpose, w emailrender.Written) error {
 	if purpose != templatepurpose.Transactional {

@@ -42,7 +42,7 @@ type Kit struct {
 	ButtonTextColor string
 	ButtonRadius    int
 	// Footer is the document of Email blocks a new message and a new marketing Template start with
-	// (ADR 0255): paragraphs carrying {{ unsubscribe_url }} and {{ postal_address }}. Empty when the
+	// (ADR 0255): paragraphs carrying {{ unsubscribe_url }} and an address tag. Empty when the
 	// Workspace has set none; FooterOrDefault is what a reader uses.
 	Footer json.RawMessage
 

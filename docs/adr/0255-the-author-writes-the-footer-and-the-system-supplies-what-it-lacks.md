@@ -28,20 +28,26 @@ check.
 - **Email gets the merge tags `{{ unsubscribe_url }}` and `{{ postal_address }}`**, as SMS and Telegram
   already have `unsubscribe_url`. The footer is ordinary paragraphs in the message, with no special
   block.
-- **The Brand kit's footer is formatted content carrying both tags.** It is copied into a new message
+- **The address has a second tag, `{{ postal_address_line }}`**, the same Postal address on one line:
+  the fields in the same order of the country's format and the country in its own language, the lines
+  joined by a comma and a space. It is for an author who writes something on the same line, such as the
+  company's name, as text around it. The tags take no parameter and a filter typed in the message text
+  does not render, so a second tag is how a second layout is asked for. A message that uses either
+  address tag carries the address.
+- **The Brand kit's footer is formatted content carrying the unsubscribe link and the address.** It is copied into a new message
   and a Template when authored, as the Brand kit's other values are (ADR 0218), so changing it never
   changes a written message. A Workspace that sets none has a default footer.
 - **At send, the system supplies only what is missing.** A marketing email without `unsubscribe_url`
-  gets a system unsubscribe line appended; one without `postal_address` gets the Postal address
-  appended. Each is in the Instance's language; localizing the fallback waits for the app's second
-  language.
+  gets a system unsubscribe line appended; one with neither `postal_address` nor
+  `postal_address_line` gets the Postal address appended, in the country's layout. Each is in the
+  Instance's language; localizing the fallback waits for the app's second language.
 - **A content check warns in the editor** (ADR 0188) that the system will add the line or the address.
   It never blocks.
 - **`List-Unsubscribe` and its one-click `POST` are unchanged** (ADR 0012).
 - **A Template has a purpose, marketing or transactional, chosen when it is created.** The Brand kit's
   footer is copied into a marketing Template and into Broadcast and Automation messages, never into a
   transactional Template. A Transactional send references only a transactional Template; a Broadcast
-  or an Automation step copies only a marketing one. A transactional Template that uses either tag is
+  or an Automation step copies only a marketing one. A transactional Template that uses any of these tags is
   refused when it is saved, the one case the footer blocks: it has no Sending source and no footer.
   This replaces ADR 0121's page link with no source for an email.
 - **The Postal address is written in its country's local layout** in the footer, the fields as the

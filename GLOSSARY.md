@@ -1438,7 +1438,7 @@ _Avoid_: Plain-text email, text template, text version
 **Brand kit**:
 A Workspace's visual identity as data — colors, fonts, logo, website, button style and footer. It
 sets the style a message starts with (its fonts, colors and button style), where the starter Templates link, and what an agent is told to
-use. Its footer is formatted content carrying `{{ unsubscribe_url }}` and `{{ postal_address }}`, with a default when the Workspace sets none. Its values are written into a message when the message is authored, so changing the Brand kit
+use. Its footer is formatted content carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` (or `{{ postal_address_line }}`), with a default when the Workspace sets none. Its values are written into a message when the message is authored, so changing the Brand kit
 never changes a message that is already written. The **Preference page** reads it live, as the sender's page.
 _Avoid_: Theme, style guide
 
@@ -1707,10 +1707,10 @@ blocks and is never a score.
 _Avoid_: Spam score, spam check
 
 **Postal address**:
-The Workspace's physical mailing address that every marketing email carries, by the `{{ postal_address }}` tag of its footer (the system appends it when the tag is missing): a street
+The Workspace's physical mailing address that every marketing email carries, by the `{{ postal_address }}` tag of its footer, or `{{ postal_address_line }}`, the same address on one line (the system appends it when both tags are missing): a street
 address, a PO box registered with the postal service, or a mailbox at a commercial mail receiving agency,
 in the fields its country's format names (a city and a country are not an address). Marketing email is not armed without one, and while some is armed it can be
-changed but not cleared. Only a person sets it. It is written in its country's own layout and the country in its own language.
+changed but not cleared. Only a person sets it. It is written in its country's own layout, or on one line with the layout's lines joined by commas, and the country in its own language.
 _Avoid_: Physical address (unqualified), company address, sender address (that is the From)
 
 **Complaint rate**:

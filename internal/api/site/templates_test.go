@@ -139,7 +139,7 @@ func TestSiteTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testing.T
 	ctx := t.Context()
 	params := siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
-	for _, tag := range []string{"{{ unsubscribe_url }}", "{{ postal_address }}"} {
+	for _, tag := range []string{"{{ unsubscribe_url }}", "{{ postal_address }}", "{{ postal_address_line }}"} {
 		_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 			Purpose: siteapi.TemplatePurposeTransactional, Name: siteapi.Name("Receipt " + tag),
 			Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks "+tag)),

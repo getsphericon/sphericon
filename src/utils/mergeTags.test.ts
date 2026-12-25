@@ -57,6 +57,7 @@ test('each Channel offers the tags its render binds around the bound ones', () =
     'event.action',
     'unsubscribe_url',
     'postal_address',
+    'postal_address_line',
   ])
   expect(channelTags('sms', bound)).toEqual([...contact, 'event.action', 'unsubscribe_url'])
   expect(channelTags('telegram', bound)).toEqual([
@@ -83,6 +84,7 @@ const variable = (name: string) => ({ type: 'variable', props: { name } })
 
 test.each([
   { what: 'a variable', content: [variable('postal_address')], uses: true },
+  { what: 'the one-line address', content: [variable('postal_address_line')], uses: true },
   { what: 'a link', content: [{ type: 'link', href: '{{ unsubscribe_url }}' }], uses: true },
   { what: 'a condition', content: [run('{% if unsubscribe_url %}x{% endif %}')], uses: true },
   { what: 'its name as text', content: [run('Write postal_address here')], uses: false },

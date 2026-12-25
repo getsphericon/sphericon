@@ -116,6 +116,16 @@ func TestABodyWithOnlyTheAddressGetsTheLine(t *testing.T) {
 	})
 }
 
+// The one-line tag is the address too: it shows once, on one line, and nothing is appended.
+func TestABodyWithTheOneLineAddressGetsNoAddressAppended(t *testing.T) {
+	eachSend(t, `<p><a href="{{ unsubscribe_url }}">Leave</a></p><p>Acme, {{ postal_address_line }}</p>`, func(t *testing.T, msg messaging.EmailMessage) {
+		t.Helper()
+		requireOnce(t, msg, "Acme, 100 Market Street, Springfield, IL 62701, United States", 1)
+		requireOnce(t, msg, footerAddress, 1)
+		assert.NotContains(t, msg.HTML, footerSentence)
+	})
+}
+
 // A tag inside a Liquid condition counts as used, even where the condition is false.
 func TestATagInsideAConditionCountsAsUsed(t *testing.T) {
 	eachSend(t, `{% if first_name == "nobody" %}<a href="{{ unsubscribe_url }}">x</a>{{ postal_address }}{% endif %}<p>Hi</p>`, func(t *testing.T, msg messaging.EmailMessage) {

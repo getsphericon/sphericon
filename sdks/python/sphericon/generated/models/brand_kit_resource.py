@@ -32,7 +32,7 @@ class BrandKitResource(AdditionalDataHolder, BackedModel, Parsable):
     button_text_color: Optional[str] = None
     # The default footer, in the Instance's language: what `footer` is while none is set, and what a save restores it to
     default_footer: Optional[list[EmailBlock]] = None
-    # The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+    # The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and the Postal address, `{{ postal_address }}` in its country's layout or `{{ postal_address_line }}` on one line, as variables. The default footer while the Workspace has set none
     footer: Optional[list[EmailBlock]] = None
     # The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save
     footer_warnings: Optional[list[LintFinding]] = None

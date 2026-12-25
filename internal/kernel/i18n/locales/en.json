@@ -383,7 +383,7 @@
   "errors.broadcast_from_not_verified": "from email must be on a verified sending domain",
   "errors.confirmation_from_not_verified": "the From address must be on a verified sending domain",
   "errors.template_not_found": "template not found",
-  "errors.transactional_template_footer_tag": "a transactional template has no footer, so it cannot use {{ unsubscribe_url }} or {{ postal_address }}",
+  "errors.transactional_template_footer_tag": "a transactional template has no footer, so it cannot use {{ unsubscribe_url }}, {{ postal_address }} or {{ postal_address_line }}",
   "errors.template_purpose_unknown": "the purpose must be marketing or transactional",
   "errors.transactional_provider_unavailable": "the provider did not take the message: nothing was sent, send it again",
   "errors.transactional_template_marketing": "a transactional send uses only transactional templates; this template is for marketing",

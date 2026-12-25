@@ -108,7 +108,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("defaultFooter", value); }
         }
 #endif
-        /// <summary>The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message&apos;s `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none</summary>
+        /// <summary>The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message&apos;s `doc`, carrying `{{ unsubscribe_url }}` and the Postal address, `{{ postal_address }}` in its country&apos;s layout or `{{ postal_address_line }}` on one line, as variables. The default footer while the Workspace has set none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Sphericon.Generated.Models.EmailBlock>? Footer
