@@ -105,7 +105,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
-  await expect.element(screen.getByText('Welcome series')).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Welcome series' })).toBeInTheDocument()
   await expectAccessible()
   await screen.getByRole('tab', { name: 'Engagement · all time' }).click()
   await expect
@@ -1238,7 +1238,7 @@ test('Publish shows the Content checks of the draft saved since the page loaded'
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
-  await expect.element(screen.getByText('Welcome series')).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Welcome series' })).toBeVisible()
   current = saved
   await screen.getByRole('button', { name: 'Publish' }).click()
 

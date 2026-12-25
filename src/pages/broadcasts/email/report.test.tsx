@@ -108,7 +108,7 @@ test('reports delivery and engagement rates against their respective totals', as
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
-  await expect.element(screen.getByText('Big news')).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Big news' })).toBeInTheDocument()
   await expect.element(screen.getByRole('definition').getByText('Read this')).toBeInTheDocument()
   await expect.element(screen.getByText('of 200 recipients')).toBeVisible()
   // A headline card is named by its label: the table's Sent row repeats the Sent card's rate, and
@@ -172,7 +172,7 @@ test('leaves out a subject that starts with the name', async () => {
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
-  await expect.element(screen.getByText('Big news')).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Big news' })).toBeInTheDocument()
   await expect.element(screen.getByText(/^Subject:/)).not.toBeInTheDocument()
 })
 
@@ -551,7 +551,7 @@ test('shows no orders or revenue until the first order sets the reporting curren
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
-  await expect.element(screen.getByText('Big news')).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Big news' })).toBeInTheDocument()
   await expect.element(screen.getByText('Orders', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Revenue', { exact: true })).not.toBeInTheDocument()
 })
