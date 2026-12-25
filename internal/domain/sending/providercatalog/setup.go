@@ -102,8 +102,7 @@ type OptionSource struct {
 }
 
 type Setup struct {
-	Capabilities []integrationv1.Capability
-	ProviderID   providers.ID
+	ProviderID providers.ID
 	// Version is the settings version the manifest writes and VersionsRead those it reads, the
 	// written one among them (ADR 0349).
 	Version           uint32
@@ -113,6 +112,8 @@ type Setup struct {
 	AccountFree       bool
 	SMS               *Schema
 	DeliveryCallbacks bool
+	// AccountCapabilities are the Provider's Capabilities an account's check answers for.
+	AccountCapabilities []integrationv1.Capability
 	// DisplayName is the Provider's name as its manifest gives it, which a refusal names.
 	DisplayName string
 	// HookSetup is the adapter's capability to register a sender's hook URL at the Provider and

@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
+func TestSiteConnectionCheckReportsAFeatureRequiringSetupUntilItsSecretIsSaved(t *testing.T) {
 	for _, mode := range []string{"embedded", "grpc"} {
 		t.Run(mode, func(t *testing.T) { checkCredentialAccount(t, mode) })
 	}
@@ -91,6 +91,19 @@ func checkCredentialAccount(t *testing.T, mode string) {
 	require.NoError(t, err)
 	assert.NotContains(t, string(encoded), "fixture-key")
 	assert.NotContains(t, string(encoded), "fixture-secret")
+
+	// test writes: the callback secret is what sets up an x-callback account's delivery callbacks.
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
+		Name:          created.Name,
+		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"signatureSecret": "fixture-signature"}),
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: created.ID})
+	require.NoError(t, err)
+	configured, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme, ConnectionID: created.ID})
+	require.NoError(t, err)
+	assert.Contains(t, configured.Features, siteapi.ConnectionFeatureCheck{
+		Capability: siteapi.ProviderCapabilityDeliveryCallbacks, Availability: siteapi.ConnectionCheckStateUnknown,
+		HookState: siteapi.NewOptConnectionHookState(siteapi.ConnectionHookStateConfigured),
+	})
 }
 
 func connectionCheckExecutor(t *testing.T, registry *providerexec.Registry, mode string) providerexec.Executor {

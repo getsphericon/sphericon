@@ -228,7 +228,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 				return err
 			}
 		}
-		if len(notices) > 0 && attempt == 0 && adapter != "" {
+		if len(notices) > 0 && attempt == 0 {
 			return m.integ.RecordDeliveryNotice(ctx, ts, row.ID, now)
 		}
 		return nil

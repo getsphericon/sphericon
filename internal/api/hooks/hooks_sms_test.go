@@ -8,7 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+
 	"github.com/getsphericon/sphericon/config"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -73,4 +76,25 @@ func TestAnSMSCallbackOfAConnectedAccountIsTakenAndAForgedOneRefused(t *testing.
 
 	require.Equal(t, http.StatusOK, signed.Code, signed.Body.String())
 	assert.Equal(t, http.StatusForbidden, forged.Code)
+}
+
+// The delivery notifications of an SMS sender show when its last Delivery notice arrived, though its
+// callbacks are read by no Inbound adapter.
+func TestAnSMSSenderShowsTheReceiptOfItsLatestDeliveryNotice(t *testing.T) {
+	env := setupHooks(t)
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	hookURL := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
+
+	posted := env.PostSMSCallback(t, hookURL, testhelper.SMSReply(&integrationv1.SMSEvents{Notices: []*integrationv1.DeliveryNotice{{
+		EventId: "text-1/delivered", MessageId: "text-1", Destination: "+14155552671",
+		Status: integrationv1.DeliveryStatus_DELIVERY_STATUS_DELIVERED,
+	}}}))
+
+	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
+	sender, err := actor.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSmsID),
+	})
+	require.NoError(t, err)
+	require.False(t, sender.LastDeliveryNoticeAt.Null)
+	assert.WithinDuration(t, hookClock, time.Time(sender.LastDeliveryNoticeAt.Value), 0)
 }

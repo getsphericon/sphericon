@@ -172,6 +172,19 @@ func setupSteps(manifest *integrationv1.ProviderManifest) []SetupStep {
 	return steps
 }
 
+// AccountCapabilities are the Capabilities of the Provider that a check of an account answers for.
+// Callbacks an Inbound adapter reads are set up on each sender, not on the account (ADR 0254), so
+// the check of a Provider that lists adapters says nothing of its delivery callbacks.
+func AccountCapabilities(manifest *integrationv1.ProviderManifest) []integrationv1.Capability {
+	capabilities := slices.Clone(manifest.GetCapabilities())
+	if len(manifest.GetInboundAdapters()) == 0 {
+		return capabilities
+	}
+	return slices.DeleteFunc(capabilities, func(capability integrationv1.Capability) bool {
+		return capability == integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK
+	})
+}
+
 // sendingChannels are the Channels the use schemas are for, in the Channels' order: what the
 // Provider can send, whether or not any sender of it exists yet.
 func sendingChannels(uses map[Capability]string) []channels.Channel {
@@ -655,19 +668,19 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	}
 	smsErr = errors.Join(append(useErrs, smsErr)...)
 	settings := Setup{
-		Capabilities:      slices.Clone(manifest.GetCapabilities()),
-		ProviderID:        ManifestID(manifest),
-		Account:           account,
-		DataSource:        manifest.GetDataSource(),
-		AccountFree:       connectionDataSource(manifest) && !sends(manifest) && manifest.GetOauth() == nil && manifest.GetAccountSchemaJson() == "",
-		SMS:               sms,
-		Version:           manifest.GetSettingsVersion(),
-		VersionsRead:      manifest.GetSettingsVersionsRead(),
-		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
-		DisplayName:       manifest.GetDisplayName(),
-		RequestHeaders:    manifest.GetRequestHeaders(),
-		SendersPerAccount: sendersPerAccountOf(manifest),
-		HookSetup:         slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_HOOK_SETUP),
+		ProviderID:          ManifestID(manifest),
+		Account:             account,
+		DataSource:          manifest.GetDataSource(),
+		AccountFree:         connectionDataSource(manifest) && !sends(manifest) && manifest.GetOauth() == nil && manifest.GetAccountSchemaJson() == "",
+		SMS:                 sms,
+		Version:             manifest.GetSettingsVersion(),
+		VersionsRead:        manifest.GetSettingsVersionsRead(),
+		DeliveryCallbacks:   slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
+		AccountCapabilities: AccountCapabilities(manifest),
+		DisplayName:         manifest.GetDisplayName(),
+		SendersPerAccount:   sendersPerAccountOf(manifest),
+		RequestHeaders:      manifest.GetRequestHeaders(),
+		HookSetup:           slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_HOOK_SETUP),
 	}
 	status := setupStatus(manifest)
 	// A schema the app cannot compile or take is no setup flow: the Provider is shown as one that
