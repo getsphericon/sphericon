@@ -250,12 +250,12 @@ func (m *Module) arrivals(ctx context.Context, row *ent.Connection, delivery *v1
 // withoutFacts parts a reference into its facts and whom they are about, nil when it has neither, and the
 // delivery kept in clear.
 func withoutFacts(reference *v1.NotificationReference) (private *v1.NotificationReference, kept *v1.BusinessEvents) {
-	clear := proto.CloneOf(reference)
-	clear.Facts, clear.Person = nil, nil
+	open := proto.CloneOf(reference)
+	open.Facts, open.Person = nil, nil
 	if len(reference.GetFacts()) != 0 || reference.GetPerson() != nil {
 		private = &v1.NotificationReference{Facts: reference.GetFacts(), Person: reference.GetPerson()}
 	}
-	return private, &v1.BusinessEvents{NotificationReferences: []*v1.NotificationReference{clear}}
+	return private, &v1.BusinessEvents{NotificationReferences: []*v1.NotificationReference{open}}
 }
 
 func (m *Module) checkNotificationReferences(ctx context.Context, row *ent.Connection, references []*v1.NotificationReference) error {
