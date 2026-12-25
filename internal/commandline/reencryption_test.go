@@ -121,18 +121,7 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 		_, err := retired.Decrypt(row.InboundSettingsEncrypted)
 		require.NoError(t, err, "integration %d inbound settings", row.ID)
 	}
-	webhooks, err := env.Unscoped.WebhookEndpoint.Query().All(ctx)
-	require.NoError(t, err)
-	for _, row := range webhooks {
-		_, err := retired.Decrypt(row.SecretEncrypted)
-		require.NoError(t, err, "webhook endpoint %d", row.ID)
-	}
-	rotating := lo.Filter(webhooks, func(row *ent.WebhookEndpoint, _ int) bool { return row.PreviousSecretEncrypted != nil })
-	require.NotEmpty(t, rotating, "a fixture endpoint is in the overlap of a rotation")
-	for _, row := range rotating {
-		_, err := retired.Decrypt(*row.PreviousSecretEncrypted)
-		require.NoError(t, err, "webhook endpoint %d previous secret", row.ID)
-	}
+	assertWebhookSecretsReadable(t, env, retired)
 	domains, err := env.Unscoped.SendingDomain.Query().All(ctx)
 	require.NoError(t, err)
 	for _, row := range domains {
@@ -256,6 +245,23 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 		URL: "https://hooks.example.test/rule", Secret: ruleDraftSecret,
 		Headers: map[string]string{"Authorization": "Bearer rule-draft"},
 	})
+}
+
+// Every Webhook endpoint's secret opens under the retired keyset, the previous one of a rotation included.
+func assertWebhookSecretsReadable(t *testing.T, env *testhelper.TestEnv, retired *secrets.Cipher) {
+	t.Helper()
+	webhooks, err := env.Unscoped.WebhookEndpoint.Query().All(t.Context())
+	require.NoError(t, err)
+	for _, row := range webhooks {
+		_, err := retired.Decrypt(row.SecretEncrypted)
+		require.NoError(t, err, "webhook endpoint %d", row.ID)
+	}
+	rotating := lo.Filter(webhooks, func(row *ent.WebhookEndpoint, _ int) bool { return row.PreviousSecretEncrypted != nil })
+	require.NotEmpty(t, rotating, "a fixture endpoint is in the overlap of a rotation")
+	for _, row := range rotating {
+		_, err := retired.Decrypt(*row.PreviousSecretEncrypted)
+		require.NoError(t, err, "webhook endpoint %d previous secret", row.ID)
+	}
 }
 
 // A value the keyset cannot read means a key is missing: the run stops and says where.
