@@ -484,6 +484,7 @@ var (
 	ErrorsLinkIdentityHostRequired                        = ID{key: "errors.link_identity_host_required"}
 	ErrorsLinkedIdentityLastSignIn                        = ID{key: "errors.linked_identity_last_sign_in"}
 	ErrorsLinkedIdentityNotFound                          = ID{key: "errors.linked_identity_not_found"}
+	ErrorsLiveBodyNotJson                                 = ID{key: "errors.live_body_not_json"}
 	ErrorsLiveBodyUnread                                  = ID{key: "errors.live_body_unread"}
 	ErrorsLiveItemFailed                                  = ID{key: "errors.live_item_failed"}
 	ErrorsLiveRequestFailed                               = ID{key: "errors.live_request_failed"}

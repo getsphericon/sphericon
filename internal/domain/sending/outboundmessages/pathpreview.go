@@ -10,6 +10,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -29,8 +31,9 @@ type PreviewSend struct {
 	SkippedReason *skipreason.Reason
 	HoldReason    *holdreason.Reason
 	DeferralCause *deferralcause.Cause
-	// RenderError is why the message cannot be rendered for the Contact, in the renderer's words.
-	RenderError   *string
+	// RenderError is why the message cannot be rendered for the Contact: the app's own words or the
+	// renderer's, which each surface words for its reader (ADR 0381).
+	RenderError   i18n.Text
 	DeferredUntil *time.Time
 	Subject       *string
 	Text          *string
@@ -79,7 +82,7 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 	switch {
 	case isContentError(err):
 		if out.Verdict != PreviewSkipped {
-			out = PreviewSend{Verdict: PreviewSkipped, RenderError: new(err.Error()), StopsPath: true}
+			out = PreviewSend{Verdict: PreviewSkipped, RenderError: validation.TextOf(err), StopsPath: true}
 		}
 	case err != nil:
 		return PreviewSend{}, err

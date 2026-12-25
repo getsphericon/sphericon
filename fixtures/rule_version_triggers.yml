@@ -296,3 +296,9 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+- id: 948100
+  version_id: 948100
+  action: rule_record_opt_out
+  workspace_id: 1
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'

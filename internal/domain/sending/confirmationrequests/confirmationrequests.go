@@ -36,10 +36,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 

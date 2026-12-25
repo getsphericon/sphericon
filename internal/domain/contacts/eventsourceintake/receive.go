@@ -2,6 +2,7 @@ package eventsourceintake
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"iter"
 	"log/slog"
@@ -105,10 +106,21 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 		countUnreadable()
 		return Answer{}, eventintake.Reject(reason)
 	}
-	if req.Mode == Live && len(results) == 1 && results[0].GetRefusal().GetInvalidBody() {
+	// An adapter words its refusals in English. That a body is no JSON the app tells for itself, so
+	// Live events say it in the Instance's language (ADR 0381).
+	var unreadable i18n.Text
+	invalidBody := len(results) == 1 && results[0].GetRefusal().GetInvalidBody()
+	if invalidBody && !json.Valid(body) {
+		unreadable = i18n.Msg(i18n.ErrorsLiveBodyNotJson, nil)
+	}
+	if req.Mode == Live && invalidBody {
 		reason := results[0].GetRefusal().GetReason()
 		attempt.Call = callOf(results[0])
-		recordRejection(reason)
+		kept := reason
+		if unreadable != nil {
+			kept = unreadable.In(i18n.Instance())
+		}
+		recordRejection(kept)
 		countUnreadable()
 		return Answer{}, eventintake.Reject(i18n.Raw(reason))
 	}
@@ -121,7 +133,7 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 			}
 		}
 	})
-	d := delivery{Input: req.Input, Platform: platform, KeyID: req.KeyID, Attempt: attempt, Items: items}
+	d := delivery{Input: req.Input, Platform: platform, KeyID: req.KeyID, Attempt: attempt, Items: items, Unreadable: unreadable}
 	if req.Mode == Sample {
 		return Answer{}, u.messages.sampleDelivery(ctx, s, d)
 	}

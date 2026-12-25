@@ -5824,7 +5824,7 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 	siteapiPathPreviewSend.SkippedReason = optSkippedReason(c, source.SkippedReason)
 	siteapiPathPreviewSend.HoldReason = optHoldReason(c, source.HoldReason)
 	siteapiPathPreviewSend.DeferralCause = optDeferralCause(c, source.DeferralCause)
-	siteapiPathPreviewSend.RenderError = site.NewOptStringFromPtr(source.RenderError)
+	siteapiPathPreviewSend.RenderError = previewRenderError(source)
 	siteapiPathPreviewSend.DeferredUntil = optTimestamp(source.DeferredUntil)
 	siteapiPathPreviewSend.Subject = site.NewOptStringFromPtr(source.Subject)
 	siteapiPathPreviewSend.Text = site.NewOptStringFromPtr(source.Text)

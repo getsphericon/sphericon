@@ -60,10 +60,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/etag"
+	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
+	"github.com/getsphericon/sphericon/internal/kernel/rulewords"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
@@ -90,12 +92,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
-	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction/rulewords"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -1350,6 +1350,7 @@ type Converter interface {
 	// goverter:map SkippedReason | optSkippedReason
 	// goverter:map HoldReason | optHoldReason
 	// goverter:map DeferralCause | optDeferralCause
+	// goverter:map . RenderError | previewRenderError
 	PreviewSendToResource(source outboundmessages.PreviewSend) externalapi.PathPreviewSend
 	// goverter:enum:transform value
 	PreviewVerdictToResource(source outboundmessages.PreviewVerdict) externalapi.PreviewSendVerdict
@@ -3020,6 +3021,14 @@ func timelineBranchOutcomes(c Converter, m map[string]conditiontree.Truth) exter
 
 func previewBranchOutcomes(c Converter, m map[string]conditiontree.Truth) externalapi.OptPathPreviewStepBranchOutcomes {
 	return convert.OptMapVia[externalapi.OptPathPreviewStepBranchOutcomes, externalapi.PathPreviewStepBranchOutcomes](m, c.ConditionTruthToResource)
+}
+
+// previewRenderError is why a previewed message cannot be rendered, in English (ADR 0381).
+func previewRenderError(in outboundmessages.PreviewSend) externalapi.OptString {
+	if in.RenderError == nil {
+		return externalapi.OptString{}
+	}
+	return externalapi.NewOptString(in.RenderError.In(i18n.English))
 }
 
 func previewSend(c Converter, in *outboundmessages.PreviewSend) externalapi.OptPathPreviewSend {

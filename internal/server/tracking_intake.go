@@ -198,7 +198,8 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 
 // decodeReason is why a body that is JSON was not decoded, as Live events says it: the problem's
 // detail on an English Instance, and elsewhere each refused property with the catalog's words for
-// its failure, since the decoder's own are English.
+// its failure, or the catalog's words for the whole body when the failure names no property: the
+// decoder's own are English.
 func decodeReason(ctx context.Context, err error, detail string) string {
 	if i18n.Instance() == i18n.English {
 		return detail
@@ -206,5 +207,5 @@ func decodeReason(ctx context.Context, err error, detail string) string {
 	if reason, ok := response.DecodeReason(ctx, i18n.Instance(), err); ok {
 		return reason
 	}
-	return detail
+	return i18n.T(i18n.ErrorsLiveRequestUndecoded, nil)
 }

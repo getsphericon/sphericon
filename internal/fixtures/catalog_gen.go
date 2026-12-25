@@ -1575,6 +1575,12 @@ const (
 	AutomationLacunaSmsCartUntrackedVersionID = 7743
 	// AutomationLacunaSmsCartVersionID is from fixtures/automation_versions.
 	AutomationLacunaSmsCartVersionID = 7742
+	// AutomationLacunaSmsEmptyID is from fixtures/automations.
+	AutomationLacunaSmsEmptyID = 7746
+	// AutomationLacunaSmsEmptyName is from fixtures/automations.
+	AutomationLacunaSmsEmptyName = "Text nothing"
+	// AutomationLacunaSmsEmptyVersionID is from fixtures/automation_versions.
+	AutomationLacunaSmsEmptyVersionID = 7746
 	// AutomationLapsedActiveID is from fixtures/automations.
 	AutomationLapsedActiveID = 900401
 	// AutomationLapsedActiveName is from fixtures/automations.
@@ -4193,6 +4199,10 @@ const (
 	BroadcastLacunaSmsDeliveryID = 1010000
 	// BroadcastLacunaSmsDeliveryName is from fixtures/broadcasts.
 	BroadcastLacunaSmsDeliveryName = "Lacuna SMS delivered"
+	// BroadcastLacunaSmsEmptyID is from fixtures/broadcasts.
+	BroadcastLacunaSmsEmptyID = 7906
+	// BroadcastLacunaSmsEmptyName is from fixtures/broadcasts.
+	BroadcastLacunaSmsEmptyName = "Lacuna SMS empty"
 	// BroadcastLacunaSmsGreetingID is from fixtures/broadcasts.
 	BroadcastLacunaSmsGreetingID = 7901
 	// BroadcastLacunaSmsGreetingName is from fixtures/broadcasts.
@@ -15003,6 +15013,10 @@ const (
 	RuleFiringOldAction = "rule_vip"
 	// RuleFiringOldID is from fixtures/rule_firings.
 	RuleFiringOldID = 102
+	// RuleFiringOptOutPendingAction is from fixtures/rule_firings.
+	RuleFiringOptOutPendingAction = "rule_record_opt_out"
+	// RuleFiringOptOutPendingID is from fixtures/rule_firings.
+	RuleFiringOptOutPendingID = 948100
 	// RuleFiringOrScenariosDoneAction is from fixtures/rule_firings.
 	RuleFiringOrScenariosDoneAction = "rule_click"
 	// RuleFiringOrScenariosDoneID is from fixtures/rule_firings.
@@ -15135,6 +15149,10 @@ const (
 	RuleQuahogHookNumberVersionID = 7652
 	// RuleQuahogHookVersionID is from fixtures/rule_versions.
 	RuleQuahogHookVersionID = 7650
+	// RuleRecordOptOutID is from fixtures/rules.
+	RuleRecordOptOutID = 948100
+	// RuleRecordOptOutName is from fixtures/rules.
+	RuleRecordOptOutName = "Record an opt-out"
 	// RuleResealDeletedDraftVersionID is from fixtures/rule_versions.
 	RuleResealDeletedDraftVersionID = 1130002
 	// RuleResealDeletedFirstVersionID is from fixtures/rule_versions.

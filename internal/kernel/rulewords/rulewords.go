@@ -17,10 +17,11 @@ func Said(status ruleaction.Outcome, words i18n.Text) ruleaction.Result {
 	return ruleaction.Result{Status: status, Detail: stored.In(i18n.English), Words: lo.Must(json.Marshal(stored))}
 }
 
-// Detail is the Result's Detail as a reader of l is told it.
+// Detail is the Result's Detail as a reader of l is told it: the row's own English for an English
+// reader, and for one whose catalog no longer has the message.
 func Detail(r ruleaction.Result, l i18n.Language) string {
 	var words i18n.Stored
-	if len(r.Words) == 0 || json.Unmarshal(r.Words, &words) != nil {
+	if l == i18n.English || len(r.Words) == 0 || json.Unmarshal(r.Words, &words) != nil || !words.KnownIn(l) {
 		return r.Detail
 	}
 	return words.In(l)

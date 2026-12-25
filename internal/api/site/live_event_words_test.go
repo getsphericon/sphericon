@@ -34,6 +34,8 @@ func TestARejectedLiveEventsReasonIsInTheInstancesLanguage(t *testing.T) {
 
 	wrongType := post("/collect/events", "X-Collect-Key", fixtures.AcmeCollectKey, `{"events":[{"visitorId":"v-1","action":7}]}`)
 	post("/collect/events", "X-Collect-Key", fixtures.AcmeCollectKey, `{"events":`)
+	// JSON that fails at its root names no property to say it of.
+	post("/collect/events", "X-Collect-Key", fixtures.AcmeCollectKey, `[]`)
 	withoutID := post("/sources/segment", "Authorization", "Bearer "+key.Key, `{"type":"track","anonymousId":"v-3","event":"Seen"}`)
 	// test writes: collecting an Event that claims a reserved action is the operation under test
 	answered, err := env.CollectAcme(t).CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
@@ -44,6 +46,7 @@ func TestARejectedLiveEventsReasonIsInTheInstancesLanguage(t *testing.T) {
 	listed, err := admin.SiteLiveEventsList(ctx, siteapi.SiteLiveEventsListParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	reasons := lo.Map(listed.Items, func(a siteapi.SiteTrackingAttempt, _ int) string { return a.Reason })
+	assert.Empty(t, lo.Filter(reasons, func(reason string, _ int) bool { return strings.Contains(reason, "decode") }), "the decoder's English")
 	assert.Subset(t, reasons, []string{
 		"/events/0/action: неверный тип значения",
 		"не удалось разобрать запрос на приём событий",

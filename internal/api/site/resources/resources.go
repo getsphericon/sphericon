@@ -78,11 +78,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
+	"github.com/getsphericon/sphericon/internal/kernel/rulewords"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -124,13 +126,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
-	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction/rulewords"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -1332,6 +1332,7 @@ type Converter interface {
 	// goverter:map SkippedReason | optSkippedReason
 	// goverter:map HoldReason | optHoldReason
 	// goverter:map DeferralCause | optDeferralCause
+	// goverter:map . RenderError | previewRenderError
 	PreviewSendToResource(source outboundmessages.PreviewSend) siteapi.PathPreviewSend
 	// goverter:enum:transform value
 	PreviewVerdictToResource(source outboundmessages.PreviewVerdict) siteapi.PreviewSendVerdict
@@ -3759,6 +3760,14 @@ func timelineBranchOutcomes(c Converter, m map[string]conditiontree.Truth) sitea
 
 func previewBranchOutcomes(c Converter, m map[string]conditiontree.Truth) siteapi.OptPathPreviewStepBranchOutcomes {
 	return convert.OptMapVia[siteapi.OptPathPreviewStepBranchOutcomes, siteapi.PathPreviewStepBranchOutcomes](m, c.ConditionTruthToResource)
+}
+
+// previewRenderError is why a previewed message cannot be rendered, in the Instance's language (ADR 0381).
+func previewRenderError(in outboundmessages.PreviewSend) siteapi.OptString {
+	if in.RenderError == nil {
+		return siteapi.OptString{}
+	}
+	return siteapi.NewOptString(in.RenderError.In(i18n.Instance()))
 }
 
 func previewSend(c Converter, in *outboundmessages.PreviewSend) siteapi.OptPathPreviewSend {

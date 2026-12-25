@@ -3,10 +3,13 @@ package i18n
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"reflect"
 	"slices"
+
+	goi18n "github.com/nicksnyder/go-i18n/v2/i18n"
 )
 
 // Stored is a Text as the database keeps it, for a text that several surfaces word each for their
@@ -106,6 +109,27 @@ func (s *Stored) UnmarshalJSON(data []byte) error {
 	}
 	*s = Stored(out)
 	return nil
+}
+
+// KnownIn reports whether the catalog of l has every message s names: a stored text outlives the
+// release that wrote it.
+func (s Stored) KnownIn(l Language) bool {
+	if s.Key != "" {
+		localizer, ok := localizers[l]
+		if !ok {
+			return false
+		}
+		_, err := localizer.Localize(&goi18n.LocalizeConfig{MessageID: s.Key})
+		if _, missing := errors.AsType[*goi18n.MessageNotFoundErr](err); missing {
+			return false
+		}
+	}
+	for _, text := range s.Texts {
+		if !text.KnownIn(l) {
+			return false
+		}
+	}
+	return !slices.ContainsFunc(s.Parts, func(part Stored) bool { return !part.KnownIn(l) })
 }
 
 // In words the stored text in l.

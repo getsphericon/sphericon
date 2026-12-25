@@ -393,3 +393,12 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Acme: opts its Contact out of email from everything, for a test that refuses the opt-out.
+- id: 948100 # fixture: RuleRecordOptOut
+  revision: 1
+  name: Record an opt-out
+  activity_state: active
+  activated_at: '{{daysAgo 30}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 30}}'

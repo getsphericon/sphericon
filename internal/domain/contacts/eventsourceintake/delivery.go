@@ -29,6 +29,9 @@ type delivery struct {
 	KeyID    int64
 	Attempt  events.TrackingRequest
 	Items    iter.Seq2[Item, error]
+	// Unreadable says, in the app's words, why the whole body is no message; nil when the app
+	// cannot tell and the adapter's words are all there is.
+	Unreadable i18n.Text
 }
 
 // receiveDelivery settles each item in input order. A temporary failure stops

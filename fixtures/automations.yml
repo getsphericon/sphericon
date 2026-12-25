@@ -3427,3 +3427,12 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Lacuna: its one SMS renders to nothing.
+- id: 7746 # fixture: AutomationLacunaSmsEmpty
+  revision: 1
+  name: Text nothing
+  public_name: Empty texts
+  activity_state: inactive
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

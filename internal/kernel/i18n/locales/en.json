@@ -453,6 +453,7 @@
   "errors.live_request_failed": "Tracking request failed",
   "errors.live_item_failed": "Tracking item failed",
   "errors.live_request_undecoded": "Could not decode the tracking request",
+  "errors.live_body_not_json": "the body is not valid JSON",
   "errors.live_body_unread": "Could not read the request body",
   "errors.rule_not_found": "rule not found",
   "errors.rule_nothing_to_publish": "nothing to publish",

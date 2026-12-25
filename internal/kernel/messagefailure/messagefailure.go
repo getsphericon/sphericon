@@ -42,7 +42,10 @@ var messages = map[string]i18n.Text{
 // codeError is a cause that ends a message with a code.
 type codeError struct{ code string }
 
-func (e codeError) Error() string { return messages[e.code].In(i18n.English) }
+func (e codeError) Error() string { return e.MessageIn(i18n.English) }
+
+// MessageIn words the cause for a reader of l, as validation reads the words of an error.
+func (e codeError) MessageIn(l i18n.Language) string { return messages[e.code].In(l) }
 
 // Cause is the error of code, for a job that ends a message for a reason the app words.
 func Cause(code string) error { return codeError{code: code} }

@@ -3729,7 +3729,7 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 	externalapiPathPreviewSend.SkippedReason = optSkippedReason(c, source.SkippedReason)
 	externalapiPathPreviewSend.HoldReason = optHoldReason(c, source.HoldReason)
 	externalapiPathPreviewSend.DeferralCause = optDeferralCause(c, source.DeferralCause)
-	externalapiPathPreviewSend.RenderError = external.NewOptStringFromPtr(source.RenderError)
+	externalapiPathPreviewSend.RenderError = previewRenderError(source)
 	externalapiPathPreviewSend.DeferredUntil = optTimestamp(source.DeferredUntil)
 	externalapiPathPreviewSend.Subject = external.NewOptStringFromPtr(source.Subject)
 	externalapiPathPreviewSend.Text = external.NewOptStringFromPtr(source.Text)

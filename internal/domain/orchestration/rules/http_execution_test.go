@@ -18,11 +18,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction/rulewords"
 )
 
 type httpResponse struct {
@@ -99,14 +97,12 @@ func TestHTTPExecutionRecordsAMissingContactAsFailed(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.Unscoped.RuleFiring.GetX(t.Context(), f.ID)
-	want := rulewords.Said(ruleaction.Failed, i18n.Msg(i18n.ErrorsContactNotFound, nil))
 	types := lo.Map(stored.Results, func(r ruleaction.Result, _ int) ruleaction.Type { return r.Type })
 	require.Equal(t, []ruleaction.Type{ruleaction.HTTP}, types)
 	got := stored.Results[0]
-	assert.Equal(t, want.Status, got.Status)
-	assert.Equal(t, want.Detail, got.Detail)
-	// The column keeps JSON in its own form, so the words are compared as JSON.
-	assert.JSONEq(t, string(want.Words), string(got.Words))
+	assert.Equal(t, ruleaction.Failed, got.Status)
+	assert.Equal(t, "contact not found", got.Detail)
+	assert.JSONEq(t, `{"key":"errors.contact_not_found"}`, string(got.Words))
 	assert.NotNil(t, stored.CompletedAt)
 }
 
