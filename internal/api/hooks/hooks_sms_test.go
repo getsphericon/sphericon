@@ -85,12 +85,10 @@ func TestAnSMSSenderShowsTheReceiptOfItsLatestDeliveryNotice(t *testing.T) {
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	hookURL := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
 
-	posted := env.PostSMSCallback(t, hookURL, testhelper.SMSCallback{Reply: &integrationv1.VerifyCallbackResponse{
-		Result: &integrationv1.VerifyCallbackResponse_Notices{Notices: &integrationv1.DeliveryNotices{Notices: []*integrationv1.DeliveryNotice{{
-			EventId: "text-1/delivered", MessageId: "text-1", Destination: "+14155552671",
-			Status: integrationv1.DeliveryStatus_DELIVERY_STATUS_DELIVERED,
-		}}}},
-	}})
+	posted := env.PostSMSCallback(t, hookURL, testhelper.SMSReply(&integrationv1.SMSEvents{Notices: []*integrationv1.DeliveryNotice{{
+		EventId: "text-1/delivered", MessageId: "text-1", Destination: "+14155552671",
+		Status: integrationv1.DeliveryStatus_DELIVERY_STATUS_DELIVERED,
+	}}}))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	sender, err := actor.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{
