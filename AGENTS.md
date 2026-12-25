@@ -104,9 +104,8 @@ CI run.
   the packages changed against `origin/main` and of those that import them;
   `mise run test` waits for the heavy queue and the test database.
 - Checks: `mise run check:diff` runs the ones that cover the change against `origin/main`
-  (committed or not): `check:adr`, `check:i18n`, `check:upgrade`, `check:vet`, `check:be` on the
-  changed Go packages and their importers, `check:copies`; `check:fe` and the tests are left to CI.
-  Or the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
+  (committed or not; its description in `mise/tasks.toml` names them); `check:fe` and the tests are
+  left to CI. Or the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
   `mise run check:be -- <packages>` for the Go packages changed, `check:ast`, `check:copies`,
   `check:generated`, `check:arch`, `check:i18n`, `check:schema` and `check:schema:last-release` when
   their inputs changed (the task list is in `mise/tasks.toml`).

@@ -1,14 +1,16 @@
 // The checks that cover this branch's change against origin/main, committed or not: the ones CI runs
-// on every branch (check:adr, check:i18n, check:upgrade on the last commit), then check:vet and
-// check:be on the changed Go packages and their importers, and check:copies when its inputs changed.
-// check:fe and the tests are left to CI. It is the local signal to run when it is worth the machine's
-// time: `mise run land` runs none of it, and CI runs all of it on the pull request.
+// on every branch (check:adr, check:i18n, check:upgrade on the last commit), then the ones whose
+// inputs changed: check:deps, check:ast, check:providers, check:vet and check:be on the changed Go
+// packages and their importers (check:be over the whole module when .golangci.yml changed),
+// check:copies, and check:arch when an import or easement.yml changed. check:fe and the tests are left
+// to CI. It is the local signal to run when it is worth the machine's time: `mise run land` runs none
+// of it, and CI runs all of it on the pull request.
 //
 //   mise run check:diff
 import { execFileSync, spawnSync } from 'node:child_process'
 
-import { handwritten, lintPackages, planFor } from './diff-checks.ts'
-import { changedFiles, changedPackages, importers } from './go-packages.ts'
+import { handwritten, importsChanged, lintPackages, planFor } from './diff-checks.ts'
+import { changedFiles, changedLines, changedPackages, importers } from './go-packages.ts'
 
 // The first red check stops the run with its status and one readable line.
 function run(task: string, args: string[] = []): void {
@@ -26,8 +28,21 @@ const leftToCi: string[] = []
 run('check:adr')
 run('check:i18n')
 run('check:upgrade')
+if (plan.deps) {
+  run('check:deps')
+}
+if (plan.ast) {
+  run('check:ast')
+}
+if (plan.providers) {
+  run('check:providers')
+}
 if (plan.go) {
   run('check:vet')
+}
+if (plan.lintConfig) {
+  run('check:be')
+} else if (plan.go) {
   // golangci-lint reads an import path as a directory: it is given ./relative ones.
   const modulePath = execFileSync('go', ['list', '-m'], { encoding: 'utf8' }).trim()
   const changed = changedPackages()
@@ -47,6 +62,10 @@ if (plan.go) {
 }
 if (plan.copies) {
   run('check:copies')
+}
+// The slowest one, minutes when the indexes are cold.
+if (plan.boundaries || importsChanged(changedLines(['*.go', '*.ts', '*.tsx']))) {
+  run('check:arch')
 }
 if (plan.frontend) {
   leftToCi.push('check:fe (tsc, oxlint over the whole project)')

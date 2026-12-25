@@ -1018,7 +1018,7 @@ run = [
 ]
 
 ["check:diff"]
-description = "The checks that cover the change against origin/main, committed or not: check:adr, check:i18n, check:upgrade, then check:vet and check:be on the changed Go packages and their importers (the changed ones alone past 40), check:copies when its inputs changed; check:fe and the tests are left to CI. The local signal before land, when it is worth the machine's time"
+description = "The checks that cover the change against origin/main, committed or not: check:adr, check:i18n, check:upgrade, then the ones whose inputs changed: check:deps, check:ast, check:providers, check:vet and check:be on the changed Go packages and their importers (the changed ones alone past 40; the whole module when .golangci.yml changed), check:copies, check:arch when an import or easement.yml changed; check:fe and the tests are left to CI. The local signal before land, when it is worth the machine's time"
 run = "node mise/scripts/check-diff.ts"
 
 ["check:vet"]

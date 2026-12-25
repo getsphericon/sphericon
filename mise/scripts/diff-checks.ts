@@ -4,6 +4,18 @@
 export interface Plan {
   // check:vet and check:be: any Go file changed (they pick the packages themselves).
   go: boolean
+  // check:be over the whole module: a rule of the linter's config can refuse a package that the change
+  // does not touch.
+  lintConfig: boolean
+  // check:ast: its rules read Go and TypeScript.
+  ast: boolean
+  // check:deps: knip reads the TypeScript and the package manifests.
+  deps: boolean
+  // check:providers: which files it scans is its own list (internal/providerguard); it takes seconds, so
+  // only a change of Markdown alone skips it.
+  providers: boolean
+  // check:arch, when a boundary itself changed; importsChanged says whether an import did.
+  boundaries: boolean
   // check:copies: its inputs are the Go and TypeScript sources, the fixtures, the contracts and the
   // click-to-load rule (internal/contractcopy).
   copies: boolean
@@ -23,6 +35,19 @@ function isGoSource(file: string): boolean {
 export function planFor(files: string[]): Plan {
   return {
     go: files.some((file) => file.endsWith('.go')),
+    lintConfig: files.includes('.golangci.yml'),
+    ast: files.some(
+      (file) =>
+        file.endsWith('.go') ||
+        isTypeScript(file) ||
+        file.startsWith('ast-grep/') ||
+        file === 'sgconfig.yml',
+    ),
+    deps: files.some(
+      (file) => isTypeScript(file) || file === 'package.json' || file.endsWith('/package.json'),
+    ),
+    providers: files.some((file) => !file.endsWith('.md')),
+    boundaries: files.includes('easement.yml'),
     copies: files.some(
       (file) =>
         isGoSource(file) ||
@@ -37,6 +62,27 @@ export function planFor(files: string[]): Plan {
         (isTypeScript(file) || file.endsWith('.css')),
     ),
   }
+}
+
+// The lines that import a package or a module.
+const importForms = [
+  // A Go import spec, alone on its line, with or without a name.
+  /^(?:(?!return\b)[\w.]+ )?"[^"\s]+"$/,
+  // An import statement of either language.
+  /^import\b/,
+  // The last line of a long TypeScript import, and a re-export.
+  /\bfrom ['"]/,
+  // A dynamic import and a require.
+  /\b(?:import|require)\(/,
+]
+
+// Whether a diff of the Go and TypeScript sources adds or drops an import: easement indexes the whole
+// repository for minutes, and only an import can cross a boundary.
+export function importsChanged(diff: string): boolean {
+  return diff
+    .split('\n')
+    .filter((line) => line.startsWith('+') || line.startsWith('-'))
+    .some((line) => importForms.some((form) => form.test(line.slice(1).trim())))
 }
 
 // A change to a widely imported package would lint most of the repo, through heavy.

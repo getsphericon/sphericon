@@ -1,7 +1,7 @@
 // The Go packages a branch changed against origin/main and the packages that import them, which
 // check:vet vets and `mise run check:diff` lints.
 import { execFileSync } from 'node:child_process'
-import { statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 function output(command: string, args: string[]): string {
@@ -23,14 +23,37 @@ function isDirectory(path: string): boolean {
   }
 }
 
+function mergeBase(): string {
+  return output('git', ['merge-base', 'origin/main', 'HEAD']).trim()
+}
+
+function untrackedFiles(patterns: string[] = []): string[] {
+  // NUL-separated: a quote, a space or a non-ASCII byte in a path comes through as it is.
+  return output('git', ['ls-files', '-z', '--others', '--exclude-standard', '--', ...patterns])
+    .split('\0')
+    .filter((file) => file !== '')
+}
+
 // The files changed against origin/main: committed, staged, unstaged or untracked.
 export function changedFiles(): string[] {
-  const base = output('git', ['merge-base', 'origin/main', 'HEAD']).trim()
-  // NUL-separated: a quote, a space or a non-ASCII byte in a path comes through as it is.
   return [
-    ...output('git', ['diff', '-z', '--no-renames', '--name-only', base]).split('\0'),
-    ...output('git', ['ls-files', '-z', '--others', '--exclude-standard']).split('\0'),
+    ...output('git', ['diff', '-z', '--no-renames', '--name-only', mergeBase()]).split('\0'),
+    ...untrackedFiles(),
   ].filter((file) => file !== '')
+}
+
+// The changed lines of the files that match the patterns, as a diff without context. A moved file is a
+// removed and an added one, and an untracked file is added whole.
+export function changedLines(patterns: string[]): string {
+  const added = untrackedFiles(patterns).flatMap((file) =>
+    readFileSync(file, 'utf8')
+      .split('\n')
+      .map((line) => `+${line}`),
+  )
+  return [
+    output('git', ['diff', '--no-renames', '--no-ext-diff', '-U0', mergeBase(), '--', ...patterns]),
+    ...added,
+  ].join('\n')
 }
 
 export function changedGoFiles(): string[] {
