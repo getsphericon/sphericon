@@ -61,6 +61,26 @@ func withLicense(load func(now time.Time) (*licensekey.License, error)) testhelp
 	}, workers)
 }
 
+// WithSettings changes the Edition's settings, read from the process environment as a server does.
+func WithSettings(change func(*wiring.Settings)) testhelper.Option {
+	return testhelper.WithEditionOverride(func(injector do.Injector) {
+		do.Override(injector, func(do.Injector) (*wiring.Settings, error) {
+			settings, err := wiring.LoadSettings()
+			if err != nil {
+				return nil, err
+			}
+			change(settings)
+			return settings, nil
+		})
+	})
+}
+
+// WithStaffVolumeFloor sets the fewest sends in the Staff console's window for a rate to be defined, so a
+// test crosses the floor with a handful of fixture Events.
+func WithStaffVolumeFloor(n int) testhelper.Option {
+	return WithSettings(func(s *wiring.Settings) { s.Abuse.VolumeFloor = n })
+}
+
 // workers are the workers of the Edition's jobs: the consumer of the Audit log, and the ticks over
 // every Workspace with the job each fans out into (ADR 0144).
 func workers(i do.Injector, w testhelper.Workers) {

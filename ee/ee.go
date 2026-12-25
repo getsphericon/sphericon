@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -153,7 +152,7 @@ func Hooks(lic *licensekey.License, now func() time.Time) []entgo.Hook {
 // composition root to mount behind the core one, or nil without the `staff` license, in
 // which case its routes answer 404.
 func (e *Edition) StaffSections() interface {
-	Server(opts ...staffeeapi.ServerOption) (http.Handler, error)
+	Handler() (http.Handler, error)
 } {
 	if e.staffSessions == nil {
 		return nil

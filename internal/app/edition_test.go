@@ -17,7 +17,6 @@ import (
 func TestTheCoreAloneBuildsWithNothingOfAnEdition(t *testing.T) {
 	baseline(t)
 	t.Setenv("SPHERICON_MODE", "selfhosted")
-	t.Setenv("SPHERICON_LICENSE_KEY", "")
 	t.Setenv("SPHERICON_INTERNAL_ADDR", freeAddr(t))
 	a, err := app.New("test")
 	require.NoError(t, err)
@@ -37,5 +36,5 @@ func TestTheCoreAloneRefusesTheSaaSMode(t *testing.T) {
 
 	_, err := app.New("test")
 
-	require.ErrorContains(t, err, "SPHERICON_MODE=saas needs a license key with the `staff` feature")
+	require.ErrorContains(t, err, "SPHERICON_MODE=saas needs an Edition that grants the `staff` feature")
 }

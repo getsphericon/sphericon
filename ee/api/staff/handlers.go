@@ -16,7 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
@@ -34,10 +36,13 @@ func NewSurface(m *workspaceoversight.Module, s *staffmembers.Sessions) *Surface
 	return &Surface{handlers: &Handlers{module: m}, security: &SecurityHandler{sessions: s}}
 }
 
-// Server builds the ogen server under the /ui-staff prefix.
-func (s *Surface) Server(opts ...staffeeapi.ServerOption) (http.Handler, error) {
-	return staffeeapi.NewServer(s.handlers, s.security,
-		append([]staffeeapi.ServerOption{staffeeapi.WithPathPrefix(paths.Staff), staffeeapi.WithErrorHandler(staffeeerror.ErrorHandler)}, opts...)...)
+// Handler builds the ogen server under the /ui-staff prefix.
+func (s *Surface) Handler() (http.Handler, error) {
+	srv, err := staffeeapi.NewServer(s.handlers, s.security, staffeeapi.WithPathPrefix(paths.Staff), staffeeapi.WithErrorHandler(staffeeerror.ErrorHandler))
+	if err != nil {
+		return nil, err
+	}
+	return response.Middleware[staffeeapi.Handler](httptelemetry.APIRoute(paths.Staff, srv)), nil
 }
 
 // Handlers implements staffeeapi.Handler.

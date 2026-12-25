@@ -14,7 +14,11 @@ import (
 // it (ADR 0035).
 func CheckLicense(cfg *config.Config, now time.Time) doctor.Check {
 	const name = "license key"
-	l, err := licensekey.Parse(cfg.LicenseKey, licensekey.VerifyingKey(cfg.TrustsDevLicense()), now)
+	settings, err := LoadSettings()
+	if err != nil {
+		return doctor.Check{Name: name, Status: doctor.Fail, Detail: err.Error()}
+	}
+	l, err := licensekey.Parse(settings.LicenseKey, licensekey.VerifyingKey(cfg.IsDevBuild()), now)
 	if errors.Is(err, licensekey.ErrInvalid) {
 		return doctor.Check{
 			Name: name, Status: doctor.Fail,
@@ -32,7 +36,7 @@ func CheckLicense(cfg *config.Config, now time.Time) doctor.Check {
 			Fix:    "Set a renewed key as SPHERICON_LICENSE_KEY.",
 		}
 	}
-	if cfg.LicenseKey == "" {
+	if settings.LicenseKey == "" {
 		return doctor.Check{Name: name, Status: doctor.Pass, Detail: "none: running the free core"}
 	}
 	features := make([]string, 0, len(licensekey.All()))

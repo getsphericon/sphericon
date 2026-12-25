@@ -32,9 +32,15 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
 - **A rule of the core stays in the core, whoever licenses it.** The Holds and the gate that keeps
   `audit.entry` from Webhook endpoints (ADR 0022) are built by the core from the grant and the
   Audit log, not by the Edition.
+- **The Edition reads its own configuration.** Its variables and bounds are `wiring.Settings`, not
+  fields of `config.Config`, and their reference is `ee/CONFIGURATION.md`. The core is told only their
+  names (`commands.Edition.Variables`), so it does not report them as read by nothing and `sphericon
+  doctor` redacts the secret ones; a core given none names a leftover `SPHERICON_LICENSE_KEY`.
+- **A surface of the Edition is an `http.Handler` to the core.** `internal/server` mounts the Staff
+  sections and the service endpoints, and imports no client or server generated from their contracts.
 - **The command line is a package, and a binary is a main over it.** `commands.Main` of
-  `internal/commandline/commands` takes a `commands.Edition`: the `app.Edition`, the doctor's line on
-  the License key and the Edition's own commands. `cmd/sphericon` is one call with
+  `internal/commandline/commands` takes a `commands.Edition`: the `app.Edition`, the names of its variables, the
+  doctor's line on the License key and the Edition's own commands. `cmd/sphericon` is one call with
   the `Edition` of `ee/commandline/commands`, which adds `service-credential`. The zero value is the
   core's command line.
 

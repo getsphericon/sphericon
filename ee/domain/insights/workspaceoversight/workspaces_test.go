@@ -280,7 +280,7 @@ func TestBelowTheVolumeFloorTheRatesAreUndefinedButTheCountsShow(t *testing.T) {
 }
 
 func TestAtOrAboveTheVolumeFloorTheRatesAreDefined(t *testing.T) {
-	d := soylentDeliverability(t, newHarness(t, testhelper.WithStaffVolumeFloor(8), testhelper.WithComplaintRateFloor(6)))
+	d := soylentDeliverability(t, newHarness(t, eetest.WithStaffVolumeFloor(8), testhelper.WithComplaintRateFloor(6)))
 
 	assert.EqualValues(t, 8, d.VolumeFloor)
 	assert.EqualValues(t, 6, d.ComplaintFloor)
@@ -298,7 +298,7 @@ func TestAtOrAboveTheVolumeFloorTheRatesAreDefined(t *testing.T) {
 // 6 while its 8 sends are under a volume floor of 9, so its Complaint rate is defined and its
 // Bounce rate is not.
 func TestTheComplaintRateIsJudgedAgainstItsOwnFloor(t *testing.T) {
-	d := soylentDeliverability(t, newHarness(t, testhelper.WithStaffVolumeFloor(9), testhelper.WithComplaintRateFloor(6)))
+	d := soylentDeliverability(t, newHarness(t, eetest.WithStaffVolumeFloor(9), testhelper.WithComplaintRateFloor(6)))
 
 	mail := domainRates(t, d, fixtures.SendingDomainSoylentDomain)
 	require.False(t, mail.ComplaintRate.Rate.Null)

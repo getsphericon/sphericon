@@ -16,8 +16,10 @@ import (
 )
 
 // grantOf is what the Edition grants an Instance of the Mode with this License key.
-func grantOf(mode config.Mode, key string) (app.EditionGrant, error) {
-	injector := app.Container(&config.Config{IsDev: true, Mode: mode, LicenseKey: key})
+func grantOf(t *testing.T, mode config.Mode, key string) (app.EditionGrant, error) {
+	t.Helper()
+	t.Setenv("SPHERICON_LICENSE_KEY", key)
+	injector := app.Container(&config.Config{IsDev: true, Mode: mode})
 	wiring.Edition(injector)
 	return do.Invoke[app.EditionGrant](injector)
 }
@@ -31,18 +33,18 @@ func keyWith(t *testing.T, features ...licensekey.Feature) string {
 }
 
 func TestASaaSInstanceNeedsAKeyWithStaff(t *testing.T) {
-	_, without := grantOf(config.ModeSaaS, "")
-	_, lacking := grantOf(config.ModeSaaS, keyWith(t, licensekey.FeatureAudit))
-	granted, err := grantOf(config.ModeSaaS, keyWith(t, licensekey.FeatureStaff))
+	_, without := grantOf(t, config.ModeSaaS, "")
+	_, lacking := grantOf(t, config.ModeSaaS, keyWith(t, licensekey.FeatureAudit))
+	granted, err := grantOf(t, config.ModeSaaS, keyWith(t, licensekey.FeatureStaff))
 
-	require.ErrorContains(t, without, "staff")
+	require.ErrorContains(t, without, "SPHERICON_LICENSE_KEY")
 	require.ErrorContains(t, lacking, "staff")
 	require.NoError(t, err)
 	assert.Equal(t, []instancestates.LicenseFeature{instancestates.LicenseStaff}, granted.Features)
 }
 
 func TestASelfHostedInstanceRunsWithoutAKey(t *testing.T) {
-	granted, err := grantOf(config.ModeSelfHosted, "")
+	granted, err := grantOf(t, config.ModeSelfHosted, "")
 
 	require.NoError(t, err)
 	assert.False(t, granted.Licensed)
@@ -55,7 +57,7 @@ func TestAnExpiredKeyGrantsNothingAndSaysWhenItLapsed(t *testing.T) {
 	key, err := licensekey.Issue(licensekey.DevPrivateKey(), &expiredOn, licensekey.FeatureStaff)
 	require.NoError(t, err)
 
-	granted, err := grantOf(config.ModeSelfHosted, key)
+	granted, err := grantOf(t, config.ModeSelfHosted, key)
 
 	require.NoError(t, err)
 	assert.False(t, granted.Licensed)

@@ -28,6 +28,12 @@ func WithEdition(edition Edition) Option {
 	return func(o *options) { o.edition = edition }
 }
 
+// WithEditionVariables names the variables of the environment the Edition reads, which Serve then does
+// not report as read by nothing.
+func WithEditionVariables(names ...string) Option {
+	return func(o *options) { o.variables = names }
+}
+
 // EditionGrant is what the Edition switches on in this Instance. It is read before any module is
 // built, since the ent client carries its hooks and the event bus its consumers, so its provider
 // takes only the configuration and the clock.
@@ -82,7 +88,7 @@ var editionPackage = do.Package(
 // provider of each EditionGrant asks it.
 func RequireStaffForSaaS(mode config.Mode, staff bool) error {
 	if mode.SaaS() && !staff {
-		return errors.New("SPHERICON_MODE=saas needs a license key with the `staff` feature in SPHERICON_LICENSE_KEY")
+		return errors.New("SPHERICON_MODE=saas needs an Edition that grants the `staff` feature")
 	}
 	return nil
 }

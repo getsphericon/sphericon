@@ -16,7 +16,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	entgen "github.com/getsphericon/sphericon/ent"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
@@ -32,7 +31,7 @@ import (
 // serviceFake is a service surface that answers with the handler a test controls.
 type serviceFake struct{ handler http.Handler }
 
-func (f serviceFake) Server(...serviceapi.ServerOption) (http.Handler, error) { return f.handler, nil }
+func (f serviceFake) Handler() (http.Handler, error) { return f.handler, nil }
 
 func (serviceFake) WriteFailure(ctx context.Context, w http.ResponseWriter, failure response.Failure) {
 	w.Header().Set("X-Test-Renderer", "service")

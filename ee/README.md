@@ -23,7 +23,7 @@ The one exception is the Analytics store (ADR 0347), a process of its own built 
 its own, since its database engine needs cgo.
 
 Implemented so far: the **Audit log** (`ee/domain/insights/auditentries`, ADR 0022), unlocked by the `audit`
-feature of the license key (`ee/licensekey`, set through `SPHERICON_LICENSE_KEY`), and the
+feature of the license key (`ee/licensekey`, set through `SPHERICON_LICENSE_KEY`, [`CONFIGURATION.md`](./CONFIGURATION.md)), and the
 advanced-retention control (`ee/usecase/auditlogretention`, `retention` feature): a Workspace's
 `retention_days` window, applied to the Audit log by one periodic job.
 

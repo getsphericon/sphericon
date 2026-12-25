@@ -50,7 +50,7 @@ other value stops the start.
   VictoriaMetrics, OpenTelemetry) do not depend on the Mode.
 - **A development or end-to-end Instance trusts a development license key**, one signed by a key
   pair committed to the repository, so `mise run dev:saas` and the end-to-end suite can start `saas`.
-  It does so only outside a release build (`Config.TrustsDevLicense`: a development or end-to-end
+  It does so only outside a release build (`Config.IsDevBuild`: a development or end-to-end
   env and not `buildinfo.IsRelease`): an empty `SPHERICON_ENV` counts as development, so the env
   alone would let a self-hoster who never set it unlock `ee/`.
 

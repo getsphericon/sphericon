@@ -18,7 +18,7 @@ func doctorCommand(p Program) *cli.Command {
 		Flags: []cli.Flag{&cli.BoolFlag{Name: flagJSON, Usage: "print the report as JSON, for monitoring"}},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			seams := doctor.DefaultSeams()
-			seams.License = p.edition.License
+			seams.License, seams.EditionVariables = p.edition.License, p.edition.Variables
 			return doctor.Diagnose(ctx, p.env, seams, Out(cmd), cmd.Bool(flagJSON))
 		},
 	}
