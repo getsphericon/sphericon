@@ -56,8 +56,8 @@ func TestARemovalAndAResetOfOneUserQueueOnTheUserRow(t *testing.T) {
 }
 
 // A User without a password or a Linked identity keeps one Passkey: two removals of their last two,
-// each proven by the session's fresh Passkey check, take the User row in turn, so the second sees
-// the first gone and is refused.
+// each proven by the session's fresh Passkey check, take the User row in turn, so the second finds
+// its session ended by the first and is refused. Asked again, it is the last way to sign in.
 func TestTwoRemovalsCannotTakeAPasswordlessUsersLastTwoPasskeys(t *testing.T) {
 	r := newRace(t)
 	ready, release := pauseFirst(t, r.client, deletesPasskey)
@@ -76,7 +76,9 @@ func TestTwoRemovalsCannotTakeAPasswordlessUsersLastTwoPasskeys(t *testing.T) {
 
 	err := testhelper.Receive(t, first, "the first removal finished")
 	require.NoError(t, err)
-	require.ErrorIs(t, errs["second removal"], passkeys.ErrLastSignIn)
+	require.ErrorIs(t, errs["second removal"], users.ErrIdentityProofRequired)
+	err = remove(fixtures.PasskeyRueKeyID)
+	require.ErrorIs(t, err, passkeys.ErrLastSignIn)
 	left, err := r.client.Passkey.Query().Where(passkey.UserID(fixtures.PasskeyPairRueID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.PasskeyRueKeyID}, left)

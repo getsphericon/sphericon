@@ -239,7 +239,8 @@ type RemoveInput struct {
 // (users.Profile.ProveIdentity), and bumps the session epoch, ending every session of the User, in
 // one transaction, which publishes identityevents.PasskeyChange (the owner is told, ADR 0105).
 // ErrPasskeyNotFound when the Passkey is not theirs; ErrLastSignIn when it is the last way the
-// User can sign in.
+// User can sign in; users.ErrIdentityProofRequired when the session epoch or the password moved off
+// u, the ones the session and the proof were checked against.
 func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Removal, error) {
 	if err := p.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return Removal{}, err
@@ -253,6 +254,10 @@ func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Remov
 		// in check them one after the other.
 		held, err := p.users.LockIn(ctx, tx, userID)
 		if err != nil {
+			return err
+		}
+		// The removal renews the session it is asked on, so not one that ended since the proof.
+		if err := users.RequireStillProven(held, u); err != nil {
 			return err
 		}
 		row, err := tx.Passkey.Query().Where(passkey.ID(id), passkey.UserID(userID)).Only(ctx)

@@ -99,6 +99,21 @@ func TestRemovingAPasskeyTakesTheIdentityProofAndTellsWhetherNoneIsLeft(t *testi
 	assert.Empty(t, held)
 }
 
+// A removal proven before a sign-out everywhere is refused after it: the session it was asked on has
+// ended, so the removal must not renew it.
+func TestARemovalProvenBeforeTheSessionsEndedRemovesNothing(t *testing.T) {
+	env, m := setup(t)
+	pat := user(t, env, fixtures.PasskeyPatID)
+	// test writes: the sessions end between the read of the User and the removal
+	env.Unscoped.User.UpdateOneID(pat.ID).AddSessionEpoch(1).ExecX(t.Context())
+
+	_, err := m.Remove(t.Context(), pat, passkeys.RemoveInput{ID: fixtures.PasskeyPatLaptopID, Proof: users.IdentityProof{Password: fixtures.PasskeyPatPassword}})
+
+	require.ErrorIs(t, err, users.ErrIdentityProofRequired)
+	held := passkeysOf(t, env, pat.ID)
+	assert.Equal(t, []int64{fixtures.PasskeyPatLaptopID}, held)
+}
+
 // A Passkey is registered only once its User proves their identity: a wrong password refuses the
 // finished ceremony, and no Passkey is stored.
 func TestRegisteringAPasskeyTakesTheIdentityProof(t *testing.T) {

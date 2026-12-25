@@ -59,7 +59,7 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Member, error) {
 }
 
 // ChangeRole changes the Role of a Membership and, in the same transaction, ends the Invitations and
-// the Join link of a member whose new Role may not invite (ADR 0354). See
+// the Join link of a member whose new Role may not invite, and a pending Invitation to them (ADR 0354). See
 // memberships.Module.ChangeRoleIn for the rules and the refusals.
 func (u *UseCase) ChangeRole(ctx context.Context, s *ent.Scoped, caller memberships.Caller, in memberships.ChangeRoleInput) (Member, error) {
 	var changed *ent.Membership
@@ -72,7 +72,7 @@ func (u *UseCase) ChangeRole(ctx context.Context, s *ent.Scoped, caller membersh
 		if memberships.Allows(m.Role, memberships.PermMembersManage) {
 			return nil
 		}
-		return u.endAdmissionsIn(ctx, ts, m.UserID)
+		return u.endAdmissionsIn(ctx, ts, m)
 	})
 	if err != nil {
 		return Member{}, err
@@ -111,7 +111,7 @@ func (u *UseCase) Deactivate(ctx context.Context, s *ent.Scoped, caller membersh
 		if err := u.tokens.RevokeOfUser(ctx, ts, m.UserID); err != nil {
 			return err
 		}
-		return u.endAdmissionsIn(ctx, ts, m.UserID)
+		return u.endAdmissionsIn(ctx, ts, m)
 	})
 	if err != nil {
 		return Member{}, err
@@ -127,7 +127,7 @@ func (u *UseCase) DeleteForGood(ctx context.Context, s *ent.Scoped, caller membe
 		if err != nil {
 			return err
 		}
-		return u.endAdmissionsIn(ctx, ts, target.UserID)
+		return u.endAdmissionsIn(ctx, ts, target)
 	})
 }
 
@@ -136,10 +136,11 @@ func (u *UseCase) DeleteForGood(ctx context.Context, s *ent.Scoped, caller membe
 // memberships.Module.LeaveIn for the rules.
 func (u *UseCase) Leave(ctx context.Context, s *ent.Scoped, userID int64) error {
 	err := u.locked(ctx, s, func(ts *ent.Scoped) error {
-		if err := u.memberships.LeaveIn(ctx, ts, userID); err != nil {
+		left, err := u.memberships.LeaveIn(ctx, ts, userID)
+		if err != nil {
 			return err
 		}
-		return u.endAdmissionsIn(ctx, ts, userID)
+		return u.endAdmissionsIn(ctx, ts, left)
 	})
 	return memberships.RefuseOnlyOwnerLeaving(err)
 }
@@ -151,13 +152,17 @@ func (u *UseCase) locked(ctx context.Context, s *ent.Scoped, write func(ts *ent.
 	})
 }
 
-// endAdmissionsIn ends what userID, who may no longer invite, had handed out: their pending
-// Invitations and their Join link (ADR 0354).
-func (u *UseCase) endAdmissionsIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
-	if err := u.invitations.EndOfInviterIn(ctx, ts, userID); err != nil {
+// endAdmissionsIn ends what the member of m, loaded with its User, who may no longer invite, had
+// handed out: their pending Invitations and their Join link. It ends a pending Invitation to them too,
+// which would give back a Role the change took away (ADR 0354).
+func (u *UseCase) endAdmissionsIn(ctx context.Context, ts *ent.Scoped, m *ent.Membership) error {
+	if err := u.invitations.EndOfInviterIn(ctx, ts, m.UserID); err != nil {
 		return err
 	}
-	return u.joinLinks.EndOfCreatorIn(ctx, ts, userID)
+	if err := u.invitations.EndToIn(ctx, ts, m.Edges.User.Email); err != nil {
+		return err
+	}
+	return u.joinLinks.EndOfCreatorIn(ctx, ts, m.UserID)
 }
 
 // member is m with whether its member made the standing Join link.

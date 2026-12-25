@@ -429,8 +429,21 @@ func (m *Module) RevokeInvitation(ctx context.Context, s *ent.Scoped, actor even
 // `invitation.revoke` for each with the system as the actor. The change that takes the right away
 // (the teammembers and userdeletion use cases) calls it in the same transaction.
 func (m *Module) EndOfInviterIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
+	return m.endAllIn(ctx, ts, invitation.InvitedBy(userID))
+}
+
+// EndToIn ends the Workspace's pending Invitation to email, on the transaction ts is bound to (ADR
+// 0354): the Role it gives was decided before the change that lowers or takes away the Membership of
+// the User who holds the address. It records `invitation.revoke` with the system as the actor. The
+// teammembers use case calls it in the transaction of that change.
+func (m *Module) EndToIn(ctx context.Context, ts *ent.Scoped, email emailaddress.Address) error {
+	return m.endAllIn(ctx, ts, invitation.Email(email))
+}
+
+// endAllIn ends the pending Invitations which matches, with the system as the actor.
+func (m *Module) endAllIn(ctx context.Context, ts *ent.Scoped, which predicate.Invitation) error {
 	ids, err := ts.Invitation().Query().
-		Where(invitation.InvitedBy(userID), invitation.AcceptedAtIsNil()).
+		Where(which, invitation.AcceptedAtIsNil()).
 		Order(ent.Asc(invitation.FieldID)).
 		IDs(ctx)
 	if err != nil {

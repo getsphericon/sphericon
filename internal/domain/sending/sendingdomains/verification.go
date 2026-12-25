@@ -72,11 +72,13 @@ func (m *Module) RecheckRecords(ctx context.Context, s *ent.Scoped, id int64) ([
 
 // checkDKIM looks the DKIM record of a kept domain already read up and stores the outcome
 // (recordDKIM). The write lands only while the domain is still kept, so one deleted during the
-// lookup is neither changed nor reported.
+// lookup is neither changed nor reported. A lookup the resolver failed is returned and only stamps
+// the check time, which moves the domain to the back of RecheckSchedule.Due's order: domains whose
+// DNS does not answer cannot hold back the re-check of the others.
 func (m *Module) checkDKIM(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain) error {
 	verified, err := m.dns.VerifyDKIM(ctx, dom)
 	if err != nil {
-		return err
+		return errors.Join(err, stampCheck(ctx, events.Unaudited(s), dom, m.now()))
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		return m.recordDKIM(ctx, ts, pub, dom, verified, m.now())
@@ -126,8 +128,7 @@ func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publi
 	if !moved {
 		// The check found what the state says: only the check time moves, while the domain is
 		// still the one the check judged.
-		_, err := s.SendingDomain().Update().Where(asJudged(dom)...).SetLastCheckedAt(now).Save(ctx)
-		return err
+		return stampCheck(ctx, s, dom, now)
 	}
 	if verified {
 		userID, err := events.UserOf(actor)
@@ -143,6 +144,12 @@ func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publi
 		WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, Domain: dom.Domain,
 		Record: host,
 	})
+}
+
+// stampCheck moves only the check time of dom, while it is still the domain the check judged.
+func stampCheck(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, now time.Time) error {
+	_, err := s.SendingDomain().Update().Where(asJudged(dom)...).SetLastCheckedAt(now).Save(ctx)
+	return err
 }
 
 // recordDMARC stores what a DMARC lookup of dom found (ADR 0012): dmarc_checked_at that a lookup

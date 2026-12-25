@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -76,10 +77,47 @@ func TestAMemberWhoMayNoLongerInviteEndsTheInvitationsAndTheJoinLinkTheyMade(t *
 			err = lookUpInvitation(t, env, fixtures.InvitationAcmeNewcomerToken)
 			require.NoError(t, err, "John's Invitation stays")
 			revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionInvitationRevoke)
-			assert.Equal(t, []string{testhelper.ID(fixtures.InvitationSentByAliceID)}, auditTargetIDs(revoked))
-			assert.Equal(t, []string{events.ActorSystem}, actorKindsOf(revoked), "the system ends the Invitation")
+			assert.Contains(t, auditTargetIDs(revoked), testhelper.ID(fixtures.InvitationSentByAliceID))
+			assert.Equal(t, []string{events.ActorSystem}, lo.Uniq(actorKindsOf(revoked)), "the system ends the Invitation")
 			unlinked := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionJoinLinkRevoke)
 			assert.Equal(t, []string{events.ActorSystem}, actorKindsOf(unlinked), "the system ends the link")
+		})
+	}
+}
+
+// A pending Invitation to a member ends when their Role is lowered or their Membership goes (ADR
+// 0354): Alice, an admin of Acme, cannot take back by its link what an Owner took away.
+func TestAnInvitationToAMemberEndsWithTheRoleOrTheMembership(t *testing.T) {
+	for name, lose := range map[string]func(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client){
+		"made a member": func(t *testing.T, _ *testhelper.TestEnv, owner *siteapi.Client) {
+			t.Helper()
+			setRoleOf(t, owner, fixtures.AcmeAdminMembershipID, siteapi.SiteMembershipRoleMember)
+		},
+		"deactivated": func(t *testing.T, _ *testhelper.TestEnv, owner *siteapi.Client) {
+			t.Helper()
+			deactivate(t, owner, membershipOf(t, owner, fixtures.AdminAliceEmail))
+		},
+		"left": func(t *testing.T, env *testhelper.TestEnv, _ *siteapi.Client) {
+			t.Helper()
+			// test writes: Leaving is the operation under test
+			err := env.SiteActor(t, fixtures.AdminAliceEmail).SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: acmeID})
+			require.NoError(t, err)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := ownerClient(t, env)
+			err := lookUpInvitation(t, env, fixtures.InvitationAcmeAliceMemberToken)
+			require.NoError(t, err, "the Invitation to Alice works before the change")
+
+			lose(t, env, owner)
+
+			err = lookUpInvitation(t, env, fixtures.InvitationAcmeAliceMemberToken)
+			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			err = lookUpInvitation(t, env, fixtures.InvitationAcmeMaryAdminToken)
+			require.NoError(t, err, "the Invitation to another member stays")
+			revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionInvitationRevoke)
+			assert.Contains(t, auditTargetIDs(revoked), testhelper.ID(fixtures.InvitationAcmeAliceMemberID))
 		})
 	}
 }

@@ -168,14 +168,17 @@ func TestRecheck_unknownDomainIsAnError(t *testing.T) {
 func TestRecheck_resolverErrorDoesNotChangeState(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
+	before, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	require.NoError(t, err)
 	lookup := dnstest.Resolver(t, map[string]mockdns.Zone{"sphericon._domainkey.mail.acme.com.": {Err: errors.New("servfail")}}).LookupTXT
 
-	err := domains(env, lookup).Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
+	err = domains(env, lookup).Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 	require.ErrorContains(t, err, "server misbehaving")
 
 	reloaded, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.True(t, sendingdomains.IsVerified(reloaded), "a transient resolver failure must not flip verified")
+	assert.NotEqual(t, before.LastCheckedAt, reloaded.LastCheckedAt, "the attempt is stamped, so the re-check goes on to the other domains")
 }
 
 // A check judged on a row another check already changed is stale: the lookup runs between the
