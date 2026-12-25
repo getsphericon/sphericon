@@ -320,6 +320,7 @@ func answering(issue v1.CheckIssue) func(context.Context, *v1.TopicSubscriptionR
 func (d *madeSecretDesk) reapplyNow() {
 	d.t.Helper()
 	d.clock.Advance(7 * time.Hour)
+	// test writes: the re-apply is the operation under test.
 	require.NoError(d.t, testhelper.Module[*connections.Module](d.env).ReapplyTopicSubscription(
 		d.t.Context(), d.env.DB.Scoped(fixtures.AcmeID), resources.EntityKey(d.connection), "ticket-closed"))
 }
@@ -344,6 +345,7 @@ func TestSiteARefusedReapplyFailsTheSubscriptionAndNeedsAttention(t *testing.T) 
 	d.set("general")
 
 	desk.next = func(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+		//nolint:contextcheck // the helpers of the harness take the test's context
 		assert.False(t, d.needsAttention(), "a subscription asked again is still in effect")
 		return desk.ManagedSupportDesk.SetTopicSubscription(ctx, req)
 	}
@@ -396,7 +398,7 @@ func TestSiteALateAnswerToAReapplyLeavesTheLaterChange(t *testing.T) {
 
 	desk.next = func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
 		d.clock.Advance(2 * time.Minute)
-		d.set("priority")
+		d.set("priority") //nolint:contextcheck // the helpers of the harness take the test's context
 		return &v1.TopicSubscriptionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED}, nil
 	}
 	d.reapplyNow()

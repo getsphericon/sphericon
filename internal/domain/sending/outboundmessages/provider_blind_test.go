@@ -27,7 +27,7 @@ func TestSendPathDoesNotCompareAProviderName(t *testing.T) {
 // notProviderNames are the Provider-prefixed names that name no provider: the provider's id of a
 // message, its digest on a Test send receipt, and the hold of a provider that stopped the account.
 var notProviderNames = map[string]bool{
-	"ProviderMessageID": true, "ProviderIDDigest": true, "ProviderIDDigestIsNil": true,
+	"ProviderMessageID": true, "ProviderMessageIDIn": true, "ProviderIDDigest": true, "ProviderIDDigestIsNil": true,
 	"ProviderStopped": true, "ProviderRefused": true, "ProviderRefusedAt": true,
 }
 
