@@ -78,6 +78,8 @@ func TemplateFuncs(cipher *secrets.Cipher, now time.Time) template.FuncMap {
 			return start.AddDate(0, 0, dayOfMonth-1).Add(time.Duration(hour)*time.Hour + time.Duration(minute)*time.Minute).Format(timeLayout)
 		},
 		"encrypt": func(s string) (string, error) { return cipher.Encrypt([]byte(s)) },
+		// A value sealed to the place it is stored at (secrets.Cipher.EncryptAt).
+		"encryptAt": func(place, s string) (string, error) { return cipher.EncryptAt([]byte(s), place) },
 		// Recovery codes are stored only as a hash (ADR 0020); the fixture states the
 		// code and the generator lifts it into the catalog (fixtures.<Name>Code).
 		"recoveryCodeHash": credentials.HashRecoveryCode,

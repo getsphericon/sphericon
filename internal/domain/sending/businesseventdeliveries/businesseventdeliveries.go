@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
 // Module holds the kept deliveries of Business events.
@@ -17,9 +18,10 @@ type Module struct {
 	client *ent.Unscoped
 	bus    *events.Bus
 	now    func() time.Time
+	cipher *secrets.Cipher
 }
 
 // New builds the module over the access across Workspaces its pruning needs.
-func New(client *ent.Unscoped, bus *events.Bus, now func() time.Time) *Module {
-	return &Module{client: client, bus: bus, now: now}
+func New(client *ent.Unscoped, bus *events.Bus, now func() time.Time, cipher *secrets.Cipher) *Module {
+	return &Module{client: client, bus: bus, now: now, cipher: cipher}
 }

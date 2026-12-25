@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 // buyer is the person the Erasure of these tests takes; no Contact named beside them stays.
@@ -177,6 +178,89 @@ func TestForgettingAPersonLeavesEachOperationToWhoseItIs(t *testing.T) {
 			got, err := protojson.Marshal(&kept)
 			require.NoError(t, err)
 			assert.JSONEq(t, string(want), string(got))
+		})
+	}
+}
+
+// resolvedReference is a delivery of a Notification reference about about, resolved to operations that stand
+// at outcomes, as the intake keeps it: the digests of whom the reference was about beside those the
+// operations name.
+func resolvedReference(t *testing.T, about deliveryperson.Person, named []string, operations []*v1.EventSourceResult, outcomes ...businesseventprocessing.OperationOutcome) *ent.BusinessEventDelivery {
+	t.Helper()
+	body, err := proto.Marshal(&v1.BusinessEvents{Operations: operations})
+	require.NoError(t, err)
+	stands := make([]businesseventprocessing.Operation, len(outcomes))
+	for position, outcome := range outcomes {
+		stands[position] = businesseventprocessing.Operation{Kind: businesseventprocessing.Track, Outcome: outcome}
+	}
+	digests := about.Digests(1)
+	for _, name := range named {
+		digests = append(digests, deliveryperson.Named(name, "", "").Digests(1)...)
+	}
+	return &ent.BusinessEventDelivery{WorkspaceID: 1, NormalizedDelivery: body, Operations: stands, PersonDigests: digests}
+}
+
+// The paid Order of a reference about the person stays without its customer, and neither their address nor
+// their number finds it, whether the Erasure knows both or the address alone.
+func TestForgettingWhomAReferenceWasAboutKeepsItsOrder(t *testing.T) {
+	about := deliveryperson.Person{Email: "buyer@example.com", Phone: "+14155550107"}
+	for name, erased := range map[string]deliveryperson.Person{"a Contact": about, "an address": {Email: "buyer@example.com"}} {
+		t.Run(name, func(t *testing.T) {
+			delivery := resolvedReference(t, about, nil, []*v1.EventSourceResult{order(&v1.EventSourceResult{}, "buyer@example.com")}, businesseventprocessing.OperationPending)
+
+			left, ok := businesseventdeliveries.ForgetPerson(delivery, businesseventdeliveries.Erased{Person: erased})
+
+			require.True(t, ok)
+			var kept v1.BusinessEvents
+			require.NoError(t, proto.Unmarshal(left.Body, &kept))
+			want := &v1.BusinessEvents{Operations: []*v1.EventSourceResult{order(&v1.EventSourceResult{AnonymousId: "erased"}, "")}}
+			same := proto.Equal(want, &kept)
+			assert.True(t, same, "kept %v", &kept)
+			assert.Empty(t, left.Settled)
+			assert.Empty(t, left.Digests)
+			assert.Equal(t, delivery.Operations, left.Operations)
+		})
+	}
+}
+
+// What a reference about the person resolved to for a Contact that stays is still that Contact's.
+func TestForgettingWhomAReferenceWasAboutKeepsAnotherContactsTrack(t *testing.T) {
+	staying := deliveryperson.Person{Email: "bob@example.com"}
+	operation := track(&v1.EventSourceResult{Email: "bob@example.com"})
+	delivery := resolvedReference(t, deliveryperson.Person{Email: "buyer@example.com"}, nil, []*v1.EventSourceResult{operation}, businesseventprocessing.OperationPending)
+	delivery.PersonDigests = append(delivery.PersonDigests, staying.Digests(1)...)
+
+	left, ok := businesseventdeliveries.ForgetPerson(delivery, businesseventdeliveries.Erased{Person: buyer.Person, Staying: []deliveryperson.Person{staying}})
+
+	require.True(t, ok)
+	var kept v1.BusinessEvents
+	require.NoError(t, proto.Unmarshal(left.Body, &kept))
+	want := &v1.BusinessEvents{Operations: []*v1.EventSourceResult{track(&v1.EventSourceResult{Email: "bob@example.com"})}}
+	same := proto.Equal(want, &kept)
+	assert.True(t, same, "kept %v", &kept)
+	assert.Empty(t, left.Settled)
+	assert.Equal(t, staying.Digests(1), left.Digests)
+	assert.Equal(t, delivery.Operations, left.Operations)
+}
+
+// A delivery the Erasure leaves nothing to process ends with the outcome of what was done before.
+func TestForgettingWhomAReferenceWasAboutSettlesWithWhatWasDone(t *testing.T) {
+	for done, state := range map[businesseventprocessing.OperationOutcome]businesseventprocessing.State{
+		businesseventprocessing.OperationAccepted: businesseventprocessing.Applied,
+		businesseventprocessing.OperationConflict: businesseventprocessing.Conflict,
+	} {
+		t.Run(string(done), func(t *testing.T) {
+			operations := []*v1.EventSourceResult{track(&v1.EventSourceResult{UserId: "desk-user-7"}), track(&v1.EventSourceResult{UserId: "desk-user-7"})}
+			delivery := resolvedReference(t, buyer.Person, []string{"desk-user-7"}, operations, done, businesseventprocessing.OperationFailed)
+
+			left, ok := businesseventdeliveries.ForgetPerson(delivery, buyer)
+
+			require.True(t, ok)
+			assert.Equal(t, state, left.Settled)
+			assert.Equal(t, []businesseventprocessing.Operation{
+				{Kind: businesseventprocessing.Track, Outcome: done},
+				{Kind: businesseventprocessing.Track, Outcome: businesseventprocessing.OperationIgnored, Reason: new("erased")},
+			}, left.Operations)
 		})
 	}
 }

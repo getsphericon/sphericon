@@ -4,9 +4,11 @@ import (
 	"context"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -33,6 +35,8 @@ type Arrival struct {
 	Named []*v1.EventSourceResult
 	// Operations are where each operation stands.
 	Operations []businesseventprocessing.Operation
+	// Reference is what of a Notification reference Body leaves out: its facts and whom they are about.
+	Reference *v1.NotificationReference
 }
 
 // KeepIn keeps a delivery that arrived, waiting, and queues it unless its Connection is paused. One already kept
@@ -41,7 +45,17 @@ func (m *Module) KeepIn(ctx context.Context, l *ent.WorkspaceLocked, arrival Arr
 	ts := l.Scope()
 	create := ts.BusinessEventDelivery().Create().SetConnectionID(arrival.ConnectionID).SetDeliveryKey(arrival.Key).
 		SetNormalizedDelivery(arrival.Body).SetOperations(arrival.Operations).SetProcessingState(businesseventprocessing.Pending)
-	if digests := personDigests(ts.WorkspaceID(), arrival.Named); len(digests) != 0 {
+	digests := personDigests(ts.WorkspaceID(), arrival.Named)
+	if reference := arrival.Reference; reference != nil {
+		sealed, err := m.sealReference(ts.WorkspaceID(), arrival.ConnectionID, arrival.Key, reference)
+		if err != nil {
+			return err
+		}
+		create.SetNotificationFactsEncrypted(sealed)
+		person := reference.GetPerson()
+		digests = deliveryperson.Named("", person.GetEmail(), person.GetPhone()).Digests(ts.WorkspaceID())
+	}
+	if len(digests) != 0 {
 		create.SetPersonDigests(digests)
 	}
 	id, err := create.OnConflictColumns(businesseventdelivery.FieldWorkspaceID, businesseventdelivery.FieldConnectionID, businesseventdelivery.FieldDeliveryKey).
@@ -97,9 +111,11 @@ type Resolution struct {
 func (m *Module) SaveResolutionIn(ctx context.Context, ts *ent.Scoped, delivery *ent.BusinessEventDelivery, resolution Resolution) error {
 	update := ts.BusinessEventDelivery().UpdateOneID(delivery.ID).SetOperations(resolution.Operations)
 	if resolution.Body != nil {
-		update.SetNormalizedDelivery(resolution.Body)
+		update.SetNormalizedDelivery(resolution.Body).ClearNotificationFactsEncrypted()
 	}
-	if digests := personDigests(ts.WorkspaceID(), resolution.Named); len(digests) != 0 {
+	// Whom the reference was about stays beside whom the operations name: an Erasure of either finds the
+	// delivery, one that waited for this write included.
+	if digests := lo.Union(delivery.PersonDigests, personDigests(ts.WorkspaceID(), resolution.Named)); len(digests) != 0 {
 		update.SetPersonDigests(digests)
 	}
 	return update.Exec(ctx)

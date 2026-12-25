@@ -23,6 +23,9 @@ func (BusinessEventDelivery) Fields() []ent.Field {
 		field.Int64("connection_id").Immutable(),
 		field.String("delivery_key").Immutable().Sensitive(),
 		field.Bytes("normalized_delivery").Optional().Sensitive(),
+		// The facts and the person of the Notification reference the delivery keeps, sealed and bound to the
+		// delivery (ADR 0340): normalized_delivery holds the reference without them, until it is resolved.
+		field.Text("notification_facts_encrypted").Optional().Sensitive(),
 		// The digests of every subject_id, email and phone the delivery names a person by, one delivery
 		// naming several. Erasure looks each up until the delivery settles (ADR 0337).
 		field.Strings("person_digests").Optional().Sensitive(),

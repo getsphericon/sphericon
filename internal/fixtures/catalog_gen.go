@@ -5055,6 +5055,8 @@ const (
 	BusinessEventDeliveryErasableIdentifyID = 985014
 	// BusinessEventDeliveryErasableWaitingID is from fixtures/business_event_deliveries.
 	BusinessEventDeliveryErasableWaitingID = 985010
+	// BusinessEventDeliveryReferenceFailedID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryReferenceFailedID = 985030
 	// BusinessEventDeliveryUnheldIdentifyID is from fixtures/business_event_deliveries.
 	BusinessEventDeliveryUnheldIdentifyID = 3374000
 	// BusinessEventDeliveryUnheldMonaID is from fixtures/business_event_deliveries.

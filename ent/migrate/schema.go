@@ -1176,6 +1176,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "delivery_key", Type: field.TypeString},
 		{Name: "normalized_delivery", Type: field.TypeBytes, Nullable: true},
+		{Name: "notification_facts_encrypted", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "person_digests", Type: field.TypeJSON, Nullable: true},
 		{Name: "operations", Type: field.TypeJSON, Nullable: true},
 		{Name: "processing_state", Type: field.TypeEnum, Enums: []string{"pending", "applied", "conflict", "invalid", "failed", "discarded", "ignored"}},
@@ -1194,25 +1195,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "business_event_deliveries_contacts_identified_person",
-				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[10]},
+				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[11]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "business_event_deliveries_users_conflict_acknowledger",
-				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[11]},
+				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[12]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "business_event_deliveries_connections_business_event_deliveries",
-				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[12]},
+				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[13]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "business_event_deliveries_workspaces_business_event_deliveries",
-				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[13]},
+				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[14]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1221,22 +1222,22 @@ var (
 			{
 				Name:    "businesseventdelivery_workspace_id_connection_id_delivery_key",
 				Unique:  true,
-				Columns: []*schema.Column{BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[12], BusinessEventDeliveriesColumns[3]},
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[14], BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[3]},
 			},
 			{
 				Name:    "businesseventdelivery_workspace_id_connection_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[12], BusinessEventDeliveriesColumns[0]},
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[14], BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[0]},
 			},
 			{
 				Name:    "businesseventdelivery_workspace_id_identified_contact",
 				Unique:  false,
-				Columns: []*schema.Column{BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[10]},
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[14], BusinessEventDeliveriesColumns[11]},
 			},
 			{
 				Name:    "businesseventdelivery_person_digests",
 				Unique:  false,
-				Columns: []*schema.Column{BusinessEventDeliveriesColumns[5]},
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Type:  "GIN",
 					Where: "person_digests IS NOT NULL",
@@ -1245,12 +1246,12 @@ var (
 			{
 				Name:    "businesseventdelivery_conflict_acknowledged_by",
 				Unique:  false,
-				Columns: []*schema.Column{BusinessEventDeliveriesColumns[11]},
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[12]},
 			},
 			{
 				Name:    "businesseventdelivery_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[12]},
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[14], BusinessEventDeliveriesColumns[13]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "processing_state = 'failed' OR (processing_state = 'conflict' AND conflict_acknowledged_at IS NULL)",
 				},
@@ -1258,7 +1259,7 @@ var (
 			{
 				Name:    "businesseventdelivery_settled_at",
 				Unique:  false,
-				Columns: []*schema.Column{BusinessEventDeliveriesColumns[9]},
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[10]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "settled_at IS NOT NULL",
 				},

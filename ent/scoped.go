@@ -22661,6 +22661,24 @@ func (x *BusinessEventDeliveryScopedCreate) SetNormalizedDelivery(v []byte) *Bus
 
 const RoleOf_BusinessEventDeliveryScopedCreate_SetNormalizedDelivery = RoleStep
 
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (x *BusinessEventDeliveryScopedCreate) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetNotificationFactsEncrypted(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNotificationFactsEncrypted = RoleStep
+
+// SetNillableNotificationFactsEncrypted sets the "notification_facts_encrypted" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedCreate) SetNillableNotificationFactsEncrypted(v *string) *BusinessEventDeliveryScopedCreate {
+	if v != nil {
+		x.SetNotificationFactsEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNillableNotificationFactsEncrypted = RoleStep
+
 // SetPersonDigests sets the "person_digests" field.
 func (x *BusinessEventDeliveryScopedCreate) SetPersonDigests(v []string) *BusinessEventDeliveryScopedCreate {
 	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetPersonDigests(v) })
@@ -22961,6 +22979,30 @@ func (u *BusinessEventDeliveryScopedUpsert) ClearNormalizedDelivery() *BusinessE
 }
 
 const RoleOf_BusinessEventDeliveryScopedUpsert_ClearNormalizedDelivery = RoleStep
+
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (u *BusinessEventDeliveryScopedUpsert) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryScopedUpsert {
+	u.u.Set(businesseventdelivery.FieldNotificationFactsEncrypted, v)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_SetNotificationFactsEncrypted = RoleStep
+
+// UpdateNotificationFactsEncrypted sets the "notification_facts_encrypted" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdateNotificationFactsEncrypted() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldNotificationFactsEncrypted)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdateNotificationFactsEncrypted = RoleStep
+
+// ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
+func (u *BusinessEventDeliveryScopedUpsert) ClearNotificationFactsEncrypted() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetNull(businesseventdelivery.FieldNotificationFactsEncrypted)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_ClearNotificationFactsEncrypted = RoleStep
 
 // SetPersonDigests sets the "person_digests" field.
 func (u *BusinessEventDeliveryScopedUpsert) SetPersonDigests(v []string) *BusinessEventDeliveryScopedUpsert {
@@ -23323,6 +23365,32 @@ func (x *BusinessEventDeliveryScopedUpdateOne) ClearNormalizedDelivery() *Busine
 
 const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearNormalizedDelivery = RoleStep
 
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetNotificationFactsEncrypted(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNotificationFactsEncrypted = RoleStep
+
+// SetNillableNotificationFactsEncrypted sets the "notification_facts_encrypted" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNillableNotificationFactsEncrypted(v *string) *BusinessEventDeliveryScopedUpdateOne {
+	if v != nil {
+		x.SetNotificationFactsEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNillableNotificationFactsEncrypted = RoleStep
+
+// ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearNotificationFactsEncrypted() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearNotificationFactsEncrypted() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearNotificationFactsEncrypted = RoleStep
+
 // SetPersonDigests sets the "person_digests" field.
 func (x *BusinessEventDeliveryScopedUpdateOne) SetPersonDigests(v []string) *BusinessEventDeliveryScopedUpdateOne {
 	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetPersonDigests(v) })
@@ -23676,6 +23744,32 @@ func (x *BusinessEventDeliveryScopedUpdate) ClearNormalizedDelivery() *BusinessE
 }
 
 const RoleOf_BusinessEventDeliveryScopedUpdate_ClearNormalizedDelivery = RoleStep
+
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetNotificationFactsEncrypted(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNotificationFactsEncrypted = RoleStep
+
+// SetNillableNotificationFactsEncrypted sets the "notification_facts_encrypted" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdate) SetNillableNotificationFactsEncrypted(v *string) *BusinessEventDeliveryScopedUpdate {
+	if v != nil {
+		x.SetNotificationFactsEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNillableNotificationFactsEncrypted = RoleStep
+
+// ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
+func (x *BusinessEventDeliveryScopedUpdate) ClearNotificationFactsEncrypted() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearNotificationFactsEncrypted() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearNotificationFactsEncrypted = RoleStep
 
 // SetPersonDigests sets the "person_digests" field.
 func (x *BusinessEventDeliveryScopedUpdate) SetPersonDigests(v []string) *BusinessEventDeliveryScopedUpdate {

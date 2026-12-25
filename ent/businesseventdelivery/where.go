@@ -86,6 +86,11 @@ func NormalizedDelivery(v []byte) predicate.BusinessEventDelivery {
 	return predicate.BusinessEventDelivery(sql.FieldEQ(FieldNormalizedDelivery, v))
 }
 
+// NotificationFactsEncrypted applies equality check predicate on the "notification_facts_encrypted" field. It's identical to NotificationFactsEncryptedEQ.
+func NotificationFactsEncrypted(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldEQ(FieldNotificationFactsEncrypted, v))
+}
+
 // IdentifiedContact applies equality check predicate on the "identified_contact" field. It's identical to IdentifiedContactEQ.
 func IdentifiedContact(v int64) predicate.BusinessEventDelivery {
 	return predicate.BusinessEventDelivery(sql.FieldEQ(FieldIdentifiedContact, v))
@@ -339,6 +344,81 @@ func NormalizedDeliveryIsNil() predicate.BusinessEventDelivery {
 // NormalizedDeliveryNotNil applies the NotNil predicate on the "normalized_delivery" field.
 func NormalizedDeliveryNotNil() predicate.BusinessEventDelivery {
 	return predicate.BusinessEventDelivery(sql.FieldNotNull(FieldNormalizedDelivery))
+}
+
+// NotificationFactsEncryptedEQ applies the EQ predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedEQ(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldEQ(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedNEQ applies the NEQ predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedNEQ(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldNEQ(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedIn applies the In predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedIn(vs ...string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldIn(FieldNotificationFactsEncrypted, vs...))
+}
+
+// NotificationFactsEncryptedNotIn applies the NotIn predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedNotIn(vs ...string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldNotIn(FieldNotificationFactsEncrypted, vs...))
+}
+
+// NotificationFactsEncryptedGT applies the GT predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedGT(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldGT(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedGTE applies the GTE predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedGTE(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldGTE(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedLT applies the LT predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedLT(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldLT(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedLTE applies the LTE predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedLTE(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldLTE(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedContains applies the Contains predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedContains(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldContains(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedHasPrefix applies the HasPrefix predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedHasPrefix(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldHasPrefix(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedHasSuffix applies the HasSuffix predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedHasSuffix(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldHasSuffix(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedIsNil applies the IsNil predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedIsNil() predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldIsNull(FieldNotificationFactsEncrypted))
+}
+
+// NotificationFactsEncryptedNotNil applies the NotNil predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedNotNil() predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldNotNull(FieldNotificationFactsEncrypted))
+}
+
+// NotificationFactsEncryptedEqualFold applies the EqualFold predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedEqualFold(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldEqualFold(FieldNotificationFactsEncrypted, v))
+}
+
+// NotificationFactsEncryptedContainsFold applies the ContainsFold predicate on the "notification_facts_encrypted" field.
+func NotificationFactsEncryptedContainsFold(v string) predicate.BusinessEventDelivery {
+	return predicate.BusinessEventDelivery(sql.FieldContainsFold(FieldNotificationFactsEncrypted, v))
 }
 
 // PersonDigestsIsNil applies the IsNil predicate on the "person_digests" field.

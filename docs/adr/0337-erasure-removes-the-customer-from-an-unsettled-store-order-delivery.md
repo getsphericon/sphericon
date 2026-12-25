@@ -64,5 +64,20 @@ person after their Erasure and, once processed, made them a Contact again.
   being recorded, then resolves whom it erases, so a Contact that operation made is erased with the rest, and
   the two never wait for each other in a cycle. The Workspace lock would order them as well, and would hold
   every delivery of the Workspace for as long as the Erasure runs.
-- **A Notification reference holds no person**, so an Erasure leaves it. What the service answers when it is
-  resolved later is new input, as any later Identify is: ADR 0021 blocks no return.
+- **A Notification reference about the person ends with the Erasure.** The reference says whom its facts are
+  about ([[0340-a-notification-reference-is-kept-before-acknowledgement-and-resolved-after-it]]), and the delivery
+  keeps the digests of that address and number, after it is resolved too, beside those its operations name. A
+  delivery that keeps a digest of the person that none of its operations carries is of a reference about them.
+  Unresolved, it is settled as ignored, one operation with the reason `erased` standing for the reference, and
+  it drops its facts. Resolved, every operation that names no Contact that stays is the person's: an Order stays
+  without its customer and an Identify or a Track goes, while what names a Contact that stays loses only the
+  erased names. The reference's digests go, and a delivery with nothing left to process is settled with the
+  outcome of its operations. So a failed delivery can end, by an Erasure alone, in any state processing ends
+  in. A read under way meanwhile finds an unresolved delivery settled and drops what it read; the reference
+  sent again is the same delivery for as long as the settled one is kept.
+- **A reference that names no one holds no person**, so an Erasure leaves it. What the service answers when it
+  is resolved later is new input, as any later Identify is: ADR 0021 blocks no return.
+
+## Consequences
+
+An answer that names an erased person and is saved after the Erasure is new input, as any callback is.

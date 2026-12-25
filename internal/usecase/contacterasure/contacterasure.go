@@ -60,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints/webhookendpointsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries/businesseventdeliveriesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap/frequencycapunchecked"
@@ -254,6 +255,7 @@ type ErasureOwners struct {
 	Segments           *segments.Module
 	Topics             *topics.Module
 	Analytics          *analyticsstore.Module
+	Deliveries         *businesseventdeliveries.Module
 }
 
 // New builds the Contact erasure use case over the bus whose transaction every erasure runs in,
@@ -277,7 +279,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		optOuts:       unsubscribesunchecked.New(),
 		suppressions:  suppressionsunchecked.New(),
 		confirmations: confirmationsunchecked.New(),
-		deliveries:    businesseventdeliveriesunchecked.New(),
+		deliveries:    businesseventdeliveriesunchecked.New(owners.Deliveries),
 		events:        eventsunchecked.New(bus.Registry()),
 		webhooks:      webhookendpointsunchecked.New(),
 		automations:   automationsunchecked.New(),

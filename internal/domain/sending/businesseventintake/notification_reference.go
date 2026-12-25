@@ -36,6 +36,9 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 	if err != nil || row.Paused {
 		return false, err
 	}
+	if err := m.deliveries.OpenReference(event, reference); err != nil {
+		return false, err
+	}
 	// Read with the Connection's own credentials, which may be refreshed while obtaining access.
 	reply, err := m.connections.ResolveNotification(ctx, s, event.ConnectionID, reference)
 	if err != nil {

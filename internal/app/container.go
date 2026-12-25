@@ -263,7 +263,7 @@ func SecretSweeps(client *ent.Client, u *ent.Unscoped) []secrets.Sweep {
 	return slices.Concat(
 		connections.SecretSweeps(u), integrations.SecretSweeps(u), webhookendpoints.SecretSweeps(u), sendingdomains.SecretSweeps(u),
 		secondfactors.SecretSweeps(client), staffmembers.SecretSweeps(client), automations.SecretSweeps(u), rules.SecretSweeps(u),
-		joinlinks.SecretSweeps(u), instancestates.SecretSweeps(u),
+		joinlinks.SecretSweeps(u), instancestates.SecretSweeps(u), businesseventdeliveries.SecretSweeps(u),
 	)
 }
 
@@ -1320,7 +1320,7 @@ var sendingPackage = do.Package(
 			do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[Clock](i), callbacks), nil
 	}),
 	do.Lazy(func(i do.Injector) (*businesseventdeliveries.Module, error) {
-		return businesseventdeliveries.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		return businesseventdeliveries.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*secrets.Cipher](i)), nil
 	}),
 	// The intake of Business events finds the Connection a callback names before any scope exists, so it
 	// holds the raw client as well.
@@ -1572,6 +1572,7 @@ var usecasePackage = do.Package(
 			Segments:           do.MustInvoke[*segments.Module](i),
 			Topics:             do.MustInvoke[*topics.Module](i),
 			Analytics:          do.MustInvoke[*analyticsstore.Module](i),
+			Deliveries:         do.MustInvoke[*businesseventdeliveries.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*senderattention.UseCase, error) {

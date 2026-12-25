@@ -51,6 +51,26 @@ func (_u *BusinessEventDeliveryUpdate) ClearNormalizedDelivery() *BusinessEventD
 	return _u
 }
 
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (_u *BusinessEventDeliveryUpdate) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryUpdate {
+	_u.mutation.SetNotificationFactsEncrypted(v)
+	return _u
+}
+
+// SetNillableNotificationFactsEncrypted sets the "notification_facts_encrypted" field if the given value is not nil.
+func (_u *BusinessEventDeliveryUpdate) SetNillableNotificationFactsEncrypted(v *string) *BusinessEventDeliveryUpdate {
+	if v != nil {
+		_u.SetNotificationFactsEncrypted(*v)
+	}
+	return _u
+}
+
+// ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
+func (_u *BusinessEventDeliveryUpdate) ClearNotificationFactsEncrypted() *BusinessEventDeliveryUpdate {
+	_u.mutation.ClearNotificationFactsEncrypted()
+	return _u
+}
+
 // SetPersonDigests sets the "person_digests" field.
 func (_u *BusinessEventDeliveryUpdate) SetPersonDigests(v []string) *BusinessEventDeliveryUpdate {
 	_u.mutation.SetPersonDigests(v)
@@ -315,6 +335,12 @@ func (_u *BusinessEventDeliveryUpdate) sqlSave(ctx context.Context) (_node int, 
 	if _u.mutation.NormalizedDeliveryCleared() {
 		_spec.ClearField(businesseventdelivery.FieldNormalizedDelivery, field.TypeBytes)
 	}
+	if value, ok := _u.mutation.NotificationFactsEncrypted(); ok {
+		_spec.SetField(businesseventdelivery.FieldNotificationFactsEncrypted, field.TypeString, value)
+	}
+	if _u.mutation.NotificationFactsEncryptedCleared() {
+		_spec.ClearField(businesseventdelivery.FieldNotificationFactsEncrypted, field.TypeString)
+	}
 	if value, ok := _u.mutation.PersonDigests(); ok {
 		_spec.SetField(businesseventdelivery.FieldPersonDigests, field.TypeJSON, value)
 	}
@@ -447,6 +473,26 @@ func (_u *BusinessEventDeliveryUpdateOne) SetNormalizedDelivery(v []byte) *Busin
 // ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
 func (_u *BusinessEventDeliveryUpdateOne) ClearNormalizedDelivery() *BusinessEventDeliveryUpdateOne {
 	_u.mutation.ClearNormalizedDelivery()
+	return _u
+}
+
+// SetNotificationFactsEncrypted sets the "notification_facts_encrypted" field.
+func (_u *BusinessEventDeliveryUpdateOne) SetNotificationFactsEncrypted(v string) *BusinessEventDeliveryUpdateOne {
+	_u.mutation.SetNotificationFactsEncrypted(v)
+	return _u
+}
+
+// SetNillableNotificationFactsEncrypted sets the "notification_facts_encrypted" field if the given value is not nil.
+func (_u *BusinessEventDeliveryUpdateOne) SetNillableNotificationFactsEncrypted(v *string) *BusinessEventDeliveryUpdateOne {
+	if v != nil {
+		_u.SetNotificationFactsEncrypted(*v)
+	}
+	return _u
+}
+
+// ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
+func (_u *BusinessEventDeliveryUpdateOne) ClearNotificationFactsEncrypted() *BusinessEventDeliveryUpdateOne {
+	_u.mutation.ClearNotificationFactsEncrypted()
 	return _u
 }
 
@@ -743,6 +789,12 @@ func (_u *BusinessEventDeliveryUpdateOne) sqlSave(ctx context.Context) (_node *B
 	}
 	if _u.mutation.NormalizedDeliveryCleared() {
 		_spec.ClearField(businesseventdelivery.FieldNormalizedDelivery, field.TypeBytes)
+	}
+	if value, ok := _u.mutation.NotificationFactsEncrypted(); ok {
+		_spec.SetField(businesseventdelivery.FieldNotificationFactsEncrypted, field.TypeString, value)
+	}
+	if _u.mutation.NotificationFactsEncryptedCleared() {
+		_spec.ClearField(businesseventdelivery.FieldNotificationFactsEncrypted, field.TypeString)
 	}
 	if value, ok := _u.mutation.PersonDigests(); ok {
 		_spec.SetField(businesseventdelivery.FieldPersonDigests, field.TypeJSON, value)
