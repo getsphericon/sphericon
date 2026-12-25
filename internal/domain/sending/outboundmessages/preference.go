@@ -106,7 +106,7 @@ func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, in re
 	if err != nil {
 		return messaging.EmailMessage{}, err
 	}
-	language := preferenceLanguage(req)
+	language := preferenceLanguage(in.req)
 	frame := confirmationFrame{
 		intro: paragraphs(content.Body),
 		url:   url, confirm: i18n.TIn(language, i18n.EmailPreferenceLinkButton, nil),
@@ -120,7 +120,7 @@ func (m *Module) renderPreferenceTelegram(ctx context.Context, s *ent.Scoped, in
 	if err != nil {
 		return telegramMessage{}, err
 	}
-	language := preferenceLanguage(req)
+	language := preferenceLanguage(in.req)
 	return telegramMessage{
 		text:          i18n.TIn(language, i18n.EmailPreferenceLinkUnchanged, nil),
 		buttons:       []messaging.TelegramButton{{Label: i18n.TIn(language, i18n.EmailPreferenceLinkButton, nil), URL: url}},
