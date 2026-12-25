@@ -24,7 +24,7 @@ Check exactly one. You answer for every line of this change, whoever or whatever
 
 - [ ] No AI tool was used.
 - [ ] An AI tool helped; I reviewed the change and understand every line.
-- [ ] An AI tool wrote most of the change; I reviewed it and understand every line.
+- [ ] An AI tool wrote most of the change.
 
 ## Checklist
 

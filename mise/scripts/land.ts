@@ -23,7 +23,7 @@ type Ai = 'none' | 'helped' | 'wrote'
 const aiLines: Record<Ai, string> = {
   none: 'No AI tool was used.',
   helped: 'An AI tool helped; I reviewed the change and understand every line.',
-  wrote: 'An AI tool wrote most of the change; I reviewed it and understand every line.',
+  wrote: 'An AI tool wrote most of the change.',
 }
 
 // A failing child ends land with its status and one readable line, not execFileSync's stack trace.
