@@ -13,7 +13,7 @@
 - How a screen behaves (delete confirmations, form validation, tables, empty states, loading,
   error messages, wording) is `docs/standards/ui.md`, after Cloudscape (ADR 0091); read it before
   you add or change a screen, and look a component up in the Mantine docs before you write
-  one (<https://mantine.dev/llms.txt>, or the Mantine MCP server when your agent has it).
+  one (`mantine.dev/llms.txt`, or the Mantine MCP server when your agent has it).
 - A library comes before a hand-written helper: `@mantine/hooks` for hooks, `es-toolkit`
   for utilities, `@mantine/charts` for charts, dates through `src/utils/datetime.ts` (dayjs, which
   `easement.yml` refuses elsewhere; feeds show `<RelativeTime>`).
