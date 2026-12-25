@@ -405,6 +405,7 @@ func TestRevokingAllEndsAnAgentConnection(t *testing.T) {
 	env := testhelper.Setup(t)
 	tok := connectAs(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "contacts:read")
 
+	// test writes: revoking all is the operation under test
 	err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserCredentialsDelete(t.Context())
 	require.NoError(t, err)
 

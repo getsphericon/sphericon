@@ -151,7 +151,7 @@ func TestRevokingAllTakesASession(t *testing.T) {
 
 	err := env.SiteAnonymous(t).SiteUserCredentialsDelete(t.Context())
 
-	assert.ErrorContains(t, err, "code 401")
+	require.ErrorContains(t, err, "code 401")
 	works := env.ListContactsWith(t, melsToken)
 	require.NoError(t, works)
 }

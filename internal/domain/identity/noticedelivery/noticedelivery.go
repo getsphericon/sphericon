@@ -108,10 +108,24 @@ type Module struct {
 	cfg        Config
 }
 
-// New builds Notice delivery over the account Notice issuer and the modules whose Workspace
+// Deps is what Notice delivery is built over: the account Notice issuer and the modules whose
 // changes it reports.
-func New(client *ent.Client, accounts *AccountNotices, factors *secondfactors.Module, tokens *apitokens.Module, ws *workspaces.Module, owners *memberships.Module, cfg Config) *Module {
-	return &Module{client: client, accounts: accounts, factors: factors, tokens: tokens, workspaces: ws, owners: owners, cfg: cfg}
+type Deps struct {
+	Client     *ent.Client
+	Accounts   *AccountNotices
+	Factors    *secondfactors.Module
+	Tokens     *apitokens.Module
+	Workspaces *workspaces.Module
+	Owners     *memberships.Module
+	Config     Config
+}
+
+// New builds Notice delivery.
+func New(deps Deps) *Module {
+	return &Module{
+		client: deps.Client, accounts: deps.Accounts, factors: deps.Factors, tokens: deps.Tokens,
+		workspaces: deps.Workspaces, owners: deps.Owners, cfg: deps.Config,
+	}
 }
 
 // Issue answers the Notices ev calls for (CallsForNotices), none when it calls for none: an event

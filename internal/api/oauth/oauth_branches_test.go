@@ -126,7 +126,7 @@ func TestRegistrationNamesAndBoundsClients(t *testing.T) {
 func TestStorageFailureIsAServerError(t *testing.T) {
 	mux := http.NewServeMux()
 	closed := testhelper.ClosedClient(t)
-	clients := oauthclients.New(closed, nil, oauthclients.NewFetcher(), nil, nil, "https://app.test", time.Now)
+	clients := oauthclients.New(oauthclients.Deps{Client: closed, Fetcher: oauthclients.NewFetcher(), Issuer: "https://app.test", Now: time.Now})
 	bus := events.New(closed, time.Now, app.EventRegistry())
 	oauth.New(apitokens.New(testhelper.ClosedUnscoped(t), clients, nil, nil, bus, time.Now), clients, "https://app.test", "https://app.test").Mount(mux)
 	do := func(req *http.Request) *httptest.ResponseRecorder {
