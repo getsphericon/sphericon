@@ -147,9 +147,13 @@ func readExpression(token parser.Token) string {
 }
 
 // liveTokens are the tags and outputs of text a render reads, in the renderer's own tokenization:
-// those inside a raw or a comment block are left out, unfinished syntax in a comment included.
+// those inside a raw or a comment block are left out, unfinished syntax in a comment included. A text
+// no render takes (checkOpen) has none.
 func liveTokens(text string) iter.Seq[parser.Token] {
 	return func(yield func(parser.Token) bool) {
+		if checkOpen(text) != nil {
+			return
+		}
 		var closing string
 		for _, token := range parser.Scan(text, parser.SourceLoc{}, nil) {
 			switch {
