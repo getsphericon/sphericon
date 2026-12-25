@@ -8,6 +8,7 @@ import {
   awaitedEvent,
   channelTags,
   httpResponse,
+  propertyPaths,
   propertyTag,
   usesFooterTag,
   withoutSchemeBeforeVariable,
@@ -47,6 +48,14 @@ test("a key of an HTTP step's response is read from its body, and its status is 
   })
 })
 
+test("an Event's properties and an HTTP step's response are named under their source", () => {
+  expect(propertyPaths(automationTags(['purchase'], ['coupon']).sources)).toEqual([
+    'event.properties.',
+    'awaited.purchase.properties.',
+    'http.coupon.body.',
+  ])
+})
+
 test('each Channel offers the tags its render binds around the bound ones', () => {
   const bound = automationTags([], [])
   const contact = CONTACT_TAGS
@@ -80,22 +89,20 @@ test('a link whose whole address is a variable loses the scheme the link toolbar
 })
 
 const run = (text: string) => ({ type: 'text', text })
-const variable = (name: string) => ({ type: 'variable', props: { name } })
+const variable = (name: string, fallback = '') => ({
+  type: 'variable',
+  props: { name, fallback },
+})
 
 test.each([
   { what: 'a variable', content: [variable('postal_address')], uses: true },
   { what: 'the one-line address', content: [variable('postal_address_line')], uses: true },
   { what: 'a link', content: [{ type: 'link', href: '{{ unsubscribe_url }}' }], uses: true },
-  { what: 'a condition', content: [run('{% if unsubscribe_url %}x{% endif %}')], uses: true },
+  { what: 'a variable with a fallback', content: [variable('postal_address', 'x')], uses: true },
   { what: 'its name as text', content: [run('Write postal_address here')], uses: false },
   {
     what: "another object's property",
     content: [variable('event.properties.postal_address')],
-    uses: false,
-  },
-  {
-    what: 'a variable in a comment',
-    content: [run('{% comment %}'), variable('postal_address'), run('{% endcomment %}')],
     uses: false,
   },
 ])('a block with $what uses a footer tag: $uses', ({ content, uses }) => {

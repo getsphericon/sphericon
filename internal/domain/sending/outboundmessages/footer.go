@@ -33,6 +33,15 @@ func withMissingFooter(body string, used emailrender.FooterTags, unsubscribeURL 
 // bindAddress binds the two address tags to the address as the footer writes it and on one line,
 // markup the renderer must not escape. A nil address binds both empty.
 func bindAddress(bindings map[string]any, address *postaladdress.Address) {
-	bindings[emailrender.PostalAddressTag] = liquid.Raw(address.FooterHTML())
-	bindings[emailrender.PostalAddressLineTag] = liquid.Raw(address.FooterLineHTML())
+	bindings[emailrender.PostalAddressTag] = rawOrEmpty(address.FooterHTML())
+	bindings[emailrender.PostalAddressLineTag] = rawOrEmpty(address.FooterLineHTML())
+}
+
+// rawOrEmpty binds markup as it is, and nothing as an empty string: a raw value is never empty to
+// Liquid, so a variable's fallback would not show (ADR 0391).
+func rawOrEmpty(markup string) any {
+	if markup == "" {
+		return ""
+	}
+	return liquid.Raw(markup)
 }

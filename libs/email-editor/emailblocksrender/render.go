@@ -52,7 +52,7 @@ type inline struct {
 // Render checks a document and a style (Check) and renders them to the body of an email: an HTML
 // document, light only, with the preview text as its first, hidden element, a 600 px centred
 // table with a fixed-width table for Outlook, and one row per top-level block, every style inline.
-// Text is HTML-escaped; the address of a link or a button is written as it is (its Liquid runs
+// Text is HTML-escaped and holds no Liquid (escapeText); the address of a link or a button is written as it is (its Liquid runs
 // at send), with the characters around its Liquid tags escaped. A document Check refuses is its
 // *ValidationError, and nothing is rendered.
 //
@@ -278,9 +278,9 @@ func (r renderer) image(b block, room int) string {
 	background := colorStyle("", str(b.Props, "backgroundColor", ""))
 	out := fmt.Sprintf(`<table role="presentation" width="100%%" border="0" cellpadding="0" cellspacing="0" style="margin:0 0 12px"><tr><td align="%s" style="text-align:%[1]s%s">`+
 		`<img src="%[3]s" alt="%[4]s" width="%[5]d" style="display:block;width:%[6]s;height:auto;margin:%[7]s;border:0;outline:none;text-decoration:none">`,
-		align, background, attrURL(src), html.EscapeString(str(b.Props, "name", "")), w, width, margin)
+		align, background, attrURL(src), escapeText(str(b.Props, "name", "")), w, width, margin)
 	if caption := str(b.Props, "caption", ""); caption != "" {
-		out += fmt.Sprintf(`<p style="margin:6px 0 0;font-size:13px;color:%s">%s</p>`, captionColor, html.EscapeString(caption))
+		out += fmt.Sprintf(`<p style="margin:6px 0 0;font-size:13px;color:%s">%s</p>`, captionColor, escapeText(caption))
 	}
 	return out + `</td></tr></table>`
 }
@@ -294,7 +294,7 @@ func (r renderer) button(b block) string {
 		`<a href="%[4]s" target="_blank" style="display:inline-block;font-family:%[5]s;font-size:16px;font-weight:600;line-height:1.2;color:%[6]s;text-decoration:none">%[7]s</a>`+
 		`</td></tr></table></td></tr></table>`,
 		str(b.Props, "alignment", "center"), s.AccentColor, s.ButtonRadius, attrURL(str(b.Props, "url", "")), s.BodyFont, s.ButtonTextColor,
-		html.EscapeString(str(b.Props, "text", "")))
+		escapeText(str(b.Props, "text", "")))
 }
 
 func (r renderer) inline(content []inline) string {
@@ -307,7 +307,7 @@ func (r renderer) inline(content []inline) string {
 			fmt.Fprintf(&sb, `<a href="%s" target="_blank" style="color:%s;text-decoration:underline">%s</a>`,
 				attrURL(in.Href), r.style.AccentColor, r.inline(in.Content))
 		case inlineVariable:
-			sb.WriteString(liquid.MergeTag(str(in.Props, "name", "")))
+			sb.WriteString(liquid.MergeTagWithDefault(str(in.Props, propName, ""), str(in.Props, propFallback, "")))
 		}
 	}
 	return sb.String()
@@ -316,7 +316,7 @@ func (r renderer) inline(content []inline) string {
 // styled escapes text and wraps it in the tags of its styles; a hard line break (Shift+Enter) is a
 // "\n" in the text.
 func styled(text string, styles map[string]any) string {
-	out := strings.ReplaceAll(html.EscapeString(text), "\n", "<br>")
+	out := strings.ReplaceAll(escapeText(text), "\n", "<br>")
 	for _, s := range []struct{ name, tag string }{
 		{styleBold, "strong"}, {styleItalic, "em"}, {styleUnderline, "u"}, {styleStrike, "s"},
 	} {
@@ -329,6 +329,12 @@ func styled(text string, styles map[string]any) string {
 		out = `<span style="` + strings.TrimPrefix(css, ";") + `">` + out + `</span>`
 	}
 	return out
+}
+
+// escapeText is a text of the document as the body holds it: HTML-escaped, and with every `{` as a
+// character reference, so that no text, alone or beside another, is a Liquid tag (ADR 0391).
+func escapeText(text string) string {
+	return strings.ReplaceAll(html.EscapeString(text), "{", "&#123;")
 }
 
 // blockStyle is the style of the props every default block may carry: its alignment and colors,

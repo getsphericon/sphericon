@@ -2,6 +2,7 @@ import '@blocknote/mantine/blocknoteStyles.css'
 import {
   BlockNoteSchema,
   COLORS_DEFAULT,
+  createExtension,
   createHeadingBlockSpec,
   defaultBlockSpecs,
   defaultInlineContentSpecs,
@@ -10,6 +11,7 @@ import {
   insertOrUpdateBlockForSlashMenu,
 } from '@blocknote/core'
 import type { Dictionary } from '@blocknote/core'
+import { SuggestionMenu } from '@blocknote/core/extensions'
 import * as locales from '@blocknote/core/locales'
 import { BlockNoteView } from '@blocknote/mantine'
 import type { Theme } from '@blocknote/mantine'
@@ -46,6 +48,7 @@ import { createContext, use, useMemo } from 'react'
 
 import { PICTURE_SCHEMES, LINK_SCHEMES, sendable } from './sendableAddress.ts'
 import type { EmailBlock, MessageStyle } from './src/generated/models.ts'
+import { typedProperty } from './variableMenu.ts'
 
 import { editor as editorClass } from './EmailBlocksEditor.module.css'
 
@@ -71,6 +74,10 @@ interface Labels {
   buttonItemHint: string
   buttonDefaultText: string
   collapse: string
+  fallbackLabel: string
+  fallbackDescription: string
+  fallbackMaxLength: number
+  propertyHint: string
 }
 const LabelsContext = createContext<Labels | null>(null)
 
@@ -165,18 +172,94 @@ const createButton = createReactBlockSpec(
   },
 )
 
-// A variable: an atom in the text, stored as its name and sent as Liquid `{{ name }}`. Copied out
-// of the editor, it is that Liquid.
-const Variable = createReactInlineContentSpec(
-  { type: 'variable', propSchema: { name: { default: '' } }, content: 'none' },
-  {
-    render: ({ inlineContent }) => (
-      <Badge component="span" variant="light" radius="sm" tt="none">
-        {mergeTag(inlineContent.props.name)}
-      </Badge>
-    ),
-    toExternalHTML: ({ inlineContent }) => <span>{mergeTag(inlineContent.props.name)}</span>,
+// A variable's tag as the email holds it, and its fallback, set in a popover on it as the button's
+// props are.
+function VariableBadge({
+  name,
+  fallback,
+  onFallbackChange,
+}: {
+  name: string
+  fallback: string
+  onFallbackChange: (fallback: string) => void
+}) {
+  const labels = use(LabelsContext)
+  const tag = mergeTag(name, fallback)
+  // Outside the editor's own render (copied out of it) there is the tag alone.
+  if (!labels) {
+    return <span>{tag}</span>
+  }
+  return (
+    <span contentEditable={false}>
+      <Popover position="bottom" trapFocus returnFocus withinPortal={false}>
+        <Popover.Target>
+          {/* The larger size is as high as a target a pointer hits needs to be (WCAG 2.5.8). */}
+          <Badge component="button" type="button" variant="light" radius="sm" size="lg" tt="none">
+            {tag}
+          </Badge>
+        </Popover.Target>
+        <Popover.Dropdown>
+          <TextInput
+            w={280}
+            label={labels.fallbackLabel}
+            description={labels.fallbackDescription}
+            value={fallback}
+            maxLength={labels.fallbackMaxLength}
+            data-mantine-stop-propagation="true"
+            onChange={(event) => onFallbackChange(event.currentTarget.value)}
+          />
+        </Popover.Dropdown>
+      </Popover>
+    </span>
+  )
+}
+
+// Enter on a selection of one variable (Shift with an arrow selects it) opens its popover, as a
+// click does: without it the fallback is out of the keyboard's reach, since BlockNote makes inline
+// content with no content of its own unselectable as a node and Tab does not enter the text.
+const openVariable = createExtension({
+  key: 'openVariable',
+  keyboardShortcuts: {
+    Enter: ({ editor }) => {
+      const { from, to } = editor.prosemirrorState.selection
+      // A variable takes one position of the document.
+      const node = to - from === 1 ? editor.prosemirrorView.nodeDOM(from) : null
+      const badge =
+        node instanceof HTMLElement
+          ? node.querySelector<HTMLElement>('[data-inline-content-type="variable"] button')
+          : null
+      badge?.click()
+      return badge !== null
+    },
   },
+})
+
+// A variable: an atom in the text, stored as its name and fallback and sent as Liquid
+// `{{ name | default: "fallback" }}`. Copied out of the editor, it is that Liquid.
+const Variable = createReactInlineContentSpec(
+  {
+    type: 'variable',
+    propSchema: { name: { default: '' }, fallback: { default: '' } },
+    content: 'none',
+  },
+  {
+    render: ({ inlineContent, updateInlineContent }) => (
+      <VariableBadge
+        name={inlineContent.props.name}
+        fallback={inlineContent.props.fallback}
+        onFallbackChange={(fallback) => {
+          updateInlineContent({
+            type: 'variable',
+            props: { name: inlineContent.props.name, fallback },
+          })
+        }}
+      />
+    ),
+    toExternalHTML: ({ inlineContent }) => (
+      <span>{mergeTag(inlineContent.props.name, inlineContent.props.fallback)}</span>
+    ),
+  },
+  [openVariable],
 )
 
 // The schema of the Email blocks. All three spec maps are given: one left out falls back to every
@@ -408,6 +491,9 @@ export interface EmailBlocksEditorProps {
   messageStyle: MessageStyle
   // The merge tags the `{{` menu offers.
   variables: readonly string[]
+  // The names properties are under (`event.properties.`): the `{{` menu takes a property typed
+  // under one.
+  propertyPaths: readonly string[]
   // Stores a picture put into the message; null on an instance with no storage for uploads, where
   // a picture goes in by its address.
   upload: ((file: File) => Promise<string>) | null
@@ -424,6 +510,7 @@ export function EmailBlocksEditor({
   expanded,
   onCollapse,
   variables,
+  propertyPaths,
   upload,
 }: EmailBlocksEditorProps) {
   const scheme = useComputedColorScheme('light')
@@ -487,13 +574,28 @@ export function EmailBlocksEditor({
     }
     return items.toSpliced(items.findLastIndex((item) => item.group === basic) + 1, 0, button)
   }
-  const variableItems = (): DefaultReactSuggestionItem[] =>
-    variables.map((name) => ({
-      title: name,
-      onItemClick: () => {
-        editor.insertInlineContent([{ type: 'variable', props: { name } }, ' '])
-      },
-    }))
+  const insertVariable = (name: string) => {
+    editor.insertInlineContent([{ type: 'variable', props: { name, fallback: '' } }, ' '])
+  }
+  // The merge tags, each path a property's name is typed under, and the property typed. The paths
+  // hold the menu open while a name is typed: BlockNote closes it three characters after it last
+  // had an item.
+  const variableItems = (query: string): DefaultReactSuggestionItem[] => {
+    const typed = typedProperty(propertyPaths, query)
+    const names = typed === null ? variables : [...variables, typed]
+    return [
+      ...names.map((name) => ({ title: name, onItemClick: () => insertVariable(name) })),
+      ...propertyPaths.map((path) => ({
+        title: path,
+        subtext: labels.propertyHint,
+        // The menu opens again with the path typed, for the property's name.
+        onItemClick: () => {
+          editor.getExtension(SuggestionMenu)?.openSuggestionMenu('{{')
+          editor.insertInlineContent(path)
+        },
+      })),
+    ]
+  }
 
   const view = (
     <LabelsContext value={labels}>
@@ -526,7 +628,7 @@ export function EmailBlocksEditor({
               <SuggestionMenuController
                 triggerCharacter="{{"
                 // oxlint-disable-next-line typescript/require-await -- BlockNote's menu takes its items as a promise; these are at hand
-                getItems={async (query) => filterSuggestionItems(variableItems(), query)}
+                getItems={async (query) => filterSuggestionItems(variableItems(query), query)}
               />
             </BlockNoteView>
           </Box>

@@ -217,6 +217,10 @@ var Bounds = []Bound{
 		Spec: site, Schema: "PreviewText", Owners: []string{"internal/kernel/emailrender"},
 	},
 	{
+		Name: "VariableFallback", Doc: "is the text a variable of an email shows a Contact who has no value (ADR 0391).",
+		Spec: site, Schema: "VariableFallback", Owners: []string{styleOwner},
+	},
+	{
 		Name: signupSurveyOther, Doc: "is the short text of a Sign-up survey answer: an `other` choice's, or who recommended the product.",
 		Spec: site, Schema: signupSurveyInput, Property: "roleOther", Owners: []string{"SignupSurveyResponse"},
 	},

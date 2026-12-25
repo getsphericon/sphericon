@@ -59,6 +59,15 @@ func Split(text string) []string {
 // MergeTag formats the direct output of a variable in a template.
 func MergeTag(name string) string { return "{{ " + name + " }}" }
 
+// MergeTagWithDefault is MergeTag with the text a render writes when the variable has no value. A
+// Liquid string keeps a double quote and a backslash only escaped, so fallback holds neither.
+func MergeTagWithDefault(name, fallback string) string {
+	if fallback == "" {
+		return MergeTag(name)
+	}
+	return MergeTag(name + ` | default: "` + fallback + `"`)
+}
+
 // HasOutput reports whether text directly outputs name outside raw and comment blocks.
 // It scans the source without evaluating conditions or counting filtered expressions.
 func HasOutput(text, name string) bool {

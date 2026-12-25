@@ -6,6 +6,10 @@ terms: [Email block]
 
 # An email is written in BlockNote and rendered to HTML in Go
 
+> **Amended by [[0391-an-email-is-personalized-by-its-variables-and-its-text-holds-no-liquid]]:** a
+> variable has a fallback, a text of the document holds no Liquid, a property of an Event is inserted
+> by its name, and an email has no conditions or loops.
+
 > **Amended by [[0256-a-test-send-and-the-preview-show-the-real-mail]]:** Preview renders the email
 > as the marketing send, footer, headers, wrapped links and pixel included, with sample data and
 > inert tokens.
@@ -101,7 +105,8 @@ read in a browser at desktop and phone widths.
     or converted (the project is greenfield).
 
 Not built now: columns, a spacer, a link on an image, Brand kit colors on text, tables, code, check
-lists, duplicating a block. A condition on a block (`{% if %}` around it) is not planned.
+lists, duplicating a block. An email has no condition
+(ADR 0391).
 
 ## Considered options
 

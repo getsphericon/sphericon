@@ -30,6 +30,8 @@ const (
 	KindFont                    Kind = "Font"
 	KindBlank                   Kind = "Blank"
 	KindVariableName            Kind = "VariableName"
+	KindVariableFallback        Kind = "VariableFallback"
+	KindLiquidInText            Kind = "LiquidInText"
 	KindAddressEmpty            Kind = "AddressEmpty"
 	KindAddressUnsafe           Kind = "AddressUnsafe"
 	KindImageAddressUnsafe      Kind = "ImageAddressUnsafe"
@@ -62,6 +64,8 @@ var reasons = map[Kind]string{
 	KindFont:                    "A font is a CSS font-family list of web-safe families, such as \"Arial, Helvetica, sans-serif\": letters, digits, spaces, commas and hyphens, got {Got}.",
 	KindBlank:                   "Must not be blank.",
 	KindVariableName:            "The variable's name {Got} is not a Liquid name: write a name such as first_name or a dotted path such as event.action, letters, digits, _ and - only.",
+	KindVariableFallback:        "The fallback {Got} holds a double quote, a backslash, a brace or a line break; write plain text without any.",
+	KindLiquidInText:            "A text holds no {{ or {%: insert a variable instead.",
 	KindAddressEmpty:            "The address is empty: write the absolute URL it opens.",
 	KindAddressUnsafe:           "The address {Got} holds a space, a control character, a quote or an angle bracket; write the URL without any.",
 	KindImageAddressUnsafe:      "The image's address {Got} holds a space, a control character, a quote or an angle bracket; write the URL without any.",

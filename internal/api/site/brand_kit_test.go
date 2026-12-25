@@ -376,7 +376,7 @@ func TestSiteBrandKitRefusesAnInvalidFooterOnItsOwnField(t *testing.T) {
 	}
 }
 
-// A footer whose Liquid cannot be rendered is refused where it is written, under the footer's field
+// A footer whose link holds Liquid that cannot be rendered is refused where it is written, under the footer's field
 // with the reason, on the first save of a kit (Vandelay has none) and on a later one (Initech). The
 // refused save stores nothing and makes no starter Template.
 func TestSiteBrandKitRefusesAFooterWhoseLiquidCannotBeRendered(t *testing.T) {
@@ -385,11 +385,11 @@ func TestSiteBrandKitRefusesAFooterWhoseLiquidCannotBeRendered(t *testing.T) {
 	for name, tc := range map[string]struct {
 		owner     string
 		workspace int64
-		footer    string
+		href      string
 		reason    string
 	}{
-		"unclosed tag, first save":   {fixtures.VandelayOwnerArtEmail, fixtures.VandelayID, "Bye {% if x %}", `unterminated "if" block`},
-		"unclosed tag, later save":   {fixtures.InitechOwnerOlgaEmail, fixtures.InitechID, "Bye {% if x %}", `unterminated "if" block`},
+		"unclosed tag, first save":   {fixtures.VandelayOwnerArtEmail, fixtures.VandelayID, "https://example.com/{% if x %}", `unterminated "if" block`},
+		"unclosed tag, later save":   {fixtures.InitechOwnerOlgaEmail, fixtures.InitechID, "https://example.com/{% if x %}", `unterminated "if" block`},
 		"unknown filter, first save": {fixtures.VandelayOwnerArtEmail, fixtures.VandelayID, "{{ unsubscribe_url | nofilter }}", `undefined filter "nofilter"`},
 		"unknown filter, later save": {fixtures.InitechOwnerOlgaEmail, fixtures.InitechID, "{{ unsubscribe_url | nofilter }}", `undefined filter "nofilter"`},
 	} {
@@ -401,7 +401,7 @@ func TestSiteBrandKitRefusesAFooterWhoseLiquidCannotBeRendered(t *testing.T) {
 			before := getBrandKit(t, c, workspaceID)
 			templatesBefore := s.EmailTemplate().Query().IDsX(ctx)
 			in := brandKitInput()
-			in.Footer = testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks(tc.footer))
+			in.Footer = testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.LinkBlocks(tc.href))
 
 			_, err := c.SiteBrandKitSave(ctx, in, siteapi.SiteBrandKitSaveParams{WorkspaceID: workspaceID})
 
@@ -417,8 +417,8 @@ func TestSiteBrandKitRefusesAFooterWhoseLiquidCannotBeRendered(t *testing.T) {
 	}
 }
 
-// Liquid that renders saves: the default footer, both footer tags, and a condition around a tag.
-func TestSiteBrandKitSavesAFooterWhoseLiquidRenders(t *testing.T) {
+// A footer that renders saves: the default one and both footer tags.
+func TestSiteBrandKitSavesAFooterThatRenders(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	initech := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
@@ -427,9 +427,7 @@ func TestSiteBrandKitSavesAFooterWhoseLiquidRenders(t *testing.T) {
 	for name, footer := range map[string][]siteapi.EmailBlock{
 		"default footer": defaults.DefaultFooter,
 		"both footer tags": testhelper.Blocks[[]siteapi.EmailBlock](t,
-			testhelper.ParagraphBlocks("{{ unsubscribe_url }} {{ postal_address_line }}")),
-		"condition around a tag": testhelper.Blocks[[]siteapi.EmailBlock](t,
-			testhelper.ParagraphBlocks("{% if first_name %}{{ unsubscribe_url }}{% endif %} {{ postal_address }}")),
+			testhelper.VariableBlocks("", "unsubscribe_url", "postal_address_line")),
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := brandKitInput()

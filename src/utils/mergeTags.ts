@@ -39,7 +39,7 @@ const EMAIL_FOOTER_TAGS = [
 ] as const
 
 // The Liquid of a block as its render writes it, in order: its texts and addresses, and each
-// variable as its merge tag, so a comment around a variable holds it.
+// variable as its merge tag.
 function liquidOf(block: unknown): string[] {
   if (typeof block === 'string') {
     return [block]
@@ -110,6 +110,17 @@ const PLAIN_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
 // A Liquid string literal has no escapes, and `}` would end the tag early.
 const UNQUOTABLE = /["}]/
 
+// Where a tag reads the properties of a source.
+function eventProperties(source: string): string {
+  return `${source}.${propertiesOf(source)}`
+}
+
+// The names the properties of a message's sources are under, as the editor's variable menu takes a
+// property by its name: `event.properties.`, `http.<name>.body.`.
+export function propertyPaths(sources: readonly string[]): string[] {
+  return sources.map((source) => `${eventProperties(source)}.`)
+}
+
 // The merge tag of one property of an Event a message binds (`event`, or an awaitedEvent), or of
 // one key of the body of an httpResponse: dotted for a plain name, bracketed for any other (a name
 // with a space or a dash), null for a blank name or one a tag cannot quote.
@@ -118,7 +129,7 @@ export function propertyTag(source: string, name: string): string | null {
   if (key === '' || UNQUOTABLE.test(key)) {
     return null
   }
-  const of = `${source}.${propertiesOf(source)}`
+  const of = eventProperties(source)
   return PLAIN_NAME.test(key) ? `${of}.${key}` : `${of}["${key}"]`
 }
 

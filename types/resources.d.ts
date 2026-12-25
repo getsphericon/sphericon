@@ -2503,6 +2503,8 @@ export default interface Resources {
       "buttonUrlLabel": "Button link",
       "collapse": "Collapse editor",
       "expand": "Expand editor",
+      "fallbackDescription": "Plain text of up to 200 characters, with no double quote, backslash or brace. Empty shows nothing.",
+      "fallbackLabel": "Text when the contact has no value",
       "previewButton": "Preview",
       "previewDesktop": "Desktop",
       "previewDesktopTitle": "Preview at desktop width",
@@ -2513,6 +2515,7 @@ export default interface Resources {
       "previewTextDescription": "The line an inbox shows after the subject",
       "previewTextLabel": "Preview text",
       "previewTitle": "Email preview",
+      "propertyHint": "Then type the property's name",
       "styleButton": "Style",
       "styleTitle": "Message style",
       "templateReplace": {

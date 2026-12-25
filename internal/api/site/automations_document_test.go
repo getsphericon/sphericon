@@ -139,7 +139,7 @@ func TestSiteAutomationDocumentSavedAgainIsNoChange(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	step := docStep(t, "Hi", testhelper.ParagraphBlocks("Hello {{ first_name }}"))
+	step := docStep(t, "Hi", testhelper.VariableBlocks("Hello ", "first_name"))
 	step.PreviewText = siteapi.NewOptPreviewText("A gift inside")
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Saved twice", Trigger: testhelper.SiteTrigger("saved.twice"), Steps: testhelper.SitePathEdit(step),

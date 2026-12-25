@@ -188,9 +188,80 @@ test.each(['first_name', 'telegram_start_url'])(
 
     await expect
       .poll(() => JSON.stringify(savedBlocks(bodies)))
-      .toContain(JSON.stringify({ type: 'variable', props: { name: tag } }))
+      .toContain(JSON.stringify({ type: 'variable', props: { name: tag, fallback: '' } }))
   },
 )
+
+// A name under a source the message does not have is not offered: a Template binds no Event.
+test('"{{" offers no property to a message that binds no Event', async () => {
+  const { screen } = await openEditor()
+  await newLine(screen)
+  await userEvent.keyboard('{{{{')
+  const first = screen.getByRole('option', { name: 'first_name', exact: true })
+  await expect.element(first).toBeVisible()
+  // The menu has answered what is typed once a variable it does not match is gone from it.
+  await userEvent.keyboard('event.properties.amount')
+  await expect.element(first).not.toBeInTheDocument()
+
+  await expect
+    .element(screen.getByRole('option', { name: 'event.properties.amount' }))
+    .not.toBeInTheDocument()
+})
+
+// A variable's fallback is set in a popover on it (ADR 0391).
+test('a click on a variable sets its fallback, which the save sends', async () => {
+  const { screen, bodies } = await openEditor()
+  await newLine(screen)
+  await userEvent.keyboard('{{{{')
+  await screen.getByRole('option', { name: 'first_name', exact: true }).click()
+  await screen.getByRole('button', { name: '{{ first_name }}' }).click()
+  await screen.getByRole('textbox', { name: 'Text when the contact has no value' }).fill('there')
+  await userEvent.keyboard('{Escape}')
+  await expect
+    .element(screen.getByRole('button', { name: '{{ first_name | default: "there" }}' }))
+    .toBeVisible()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => JSON.stringify(savedBlocks(bodies)))
+    .toContain('"props":{"name":"first_name","fallback":"there"}')
+})
+
+const GREETING = emailTemplate({
+  doc: [
+    {
+      type: 'paragraph',
+      content: [{ type: 'variable', props: { name: 'first_name', fallback: 'friend' } }],
+    },
+    { type: 'paragraph', content: [{ type: 'text', text: 'Hello there', styles: {} }] },
+  ],
+})
+
+// The keys that take a fallback of up to ten characters out of its field, from wherever the focus
+// put the caret.
+const ERASE = `${'{ArrowRight}'.repeat(10)}${'{Backspace}'.repeat(10)}`
+
+// Shift with an arrow selects a variable and Enter opens it, so its fallback is changed and cleared with
+// no mouse.
+test.each([
+  { typed: 'you', saved: '"fallback":"you"' },
+  { typed: '', saved: '"fallback":""' },
+])('the keyboard changes a stored fallback to $saved', async ({ typed, saved }) => {
+  const { screen, bodies } = await openEditor(GREETING)
+  const badge = screen.getByRole('button', { name: '{{ first_name | default: "friend" }}' })
+  await expect.element(badge).toBeVisible()
+  // The caret at the start of the next line, back over the line break, then the variable selected.
+  await screen.getByText('Hello there').click({ position: { x: 1, y: 5 } })
+  await userEvent.keyboard('{ArrowLeft}{Shift>}{ArrowLeft}{/Shift}{Enter}')
+  const field = screen.getByRole('textbox', { name: 'Text when the contact has no value' })
+  await expect.element(field).toHaveFocus()
+  await expectAccessible()
+  await userEvent.keyboard(`${ERASE}${typed}`)
+  await userEvent.keyboard('{Escape}')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => JSON.stringify(savedBlocks(bodies))).toContain(saved)
+})
 
 // A picture put into the message goes to the Workspace's image library (ADR 0078), and the message
 // holds its public address.

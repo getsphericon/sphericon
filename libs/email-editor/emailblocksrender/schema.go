@@ -52,6 +52,12 @@ const (
 	keyHref     = "href"
 )
 
+// The props of a variable.
+const (
+	propName     = "name"
+	propFallback = "fallback"
+)
+
 // The formats of the string props a JSON Schema has no word for: Check registers each
 // (formats.go), and the agent reads them in the props' descriptions and the rules.
 const (
@@ -64,6 +70,11 @@ const (
 	formatImageURL = "image-url"
 	// formatVariableName is the name of a variable: a Liquid variable, variableNamePattern.
 	formatVariableName = "variable-name"
+	// formatVariableFallback is the text a variable shows a Contact who has no value, written into
+	// a Liquid string.
+	formatVariableFallback = "variable-fallback"
+	// formatEmailText is a text of the document: it holds no Liquid (ADR 0391).
+	formatEmailText = "email-text"
 )
 
 // notBlank is the pattern of a string prop the block cannot do without, though BlockNote's default
@@ -165,16 +176,16 @@ func documentSchema() *jsonschema.Schema {
 		{blockImage, false, nil, []property{
 			textAlignment,
 			backgroundColor,
-			{"name", withDefault(&jsonschema.Schema{Type: jsonString}, "")},
+			{"name", withDefault(emailText(), "")},
 			{"url", withDefault(&jsonschema.Schema{Type: jsonString, Format: formatImageURL, Description: urlDescription(formatImageURL)}, "")},
-			{"caption", withDefault(&jsonschema.Schema{Type: jsonString}, "")},
+			{"caption", withDefault(emailText(), "")},
 			// Stored images can carry showPreview. The editor now omits it and always shows the image.
 			{"showPreview", withDefault(&jsonschema.Schema{Type: jsonBoolean}, true)},
 			{"previewWidth", between(jsonNumber, 1, maxImageWidth)},
 		}},
 		{blockDivider, false, nil, nil},
 		{blockButton, false, []string{"text", "url"}, []property{
-			{"text", &jsonschema.Schema{Type: jsonString, Pattern: notBlank, Description: "The button's text, not blank."}},
+			{"text", &jsonschema.Schema{Type: jsonString, Pattern: notBlank, Format: formatEmailText, Description: "The button's text, not blank."}},
 			{"url", &jsonschema.Schema{Type: jsonString, Format: formatLinkURL, Description: urlDescription(formatLinkURL)}},
 			{"alignment", enum(jsonString, "center", alignLeft, "center", "right")},
 		}},
@@ -188,7 +199,7 @@ func documentSchema() *jsonschema.Schema {
 
 	defs[defInline+"."+inlineText] = object([]string{keyType, keyText},
 		property{keyType, constant(inlineText)},
-		property{keyText, &jsonschema.Schema{Type: jsonString}},
+		property{keyText, emailText()},
 		property{keyStyles, ref(defStyles)})
 	defs[defInline+"."+inlineLink] = object([]string{keyType, keyHref, keyContent},
 		property{keyType, constant(inlineLink)},
@@ -196,10 +207,15 @@ func documentSchema() *jsonschema.Schema {
 		property{keyContent, &jsonschema.Schema{Type: jsonArray, Items: ref(defLinkInline)}})
 	defs[defInline+"."+inlineVariable] = object([]string{keyType, keyProps},
 		property{keyType, constant(inlineVariable)},
-		property{keyProps, object([]string{"name"}, property{"name", &jsonschema.Schema{
-			Type: jsonString, Format: formatVariableName,
-			Description: "A Liquid variable: a name such as first_name or a dotted path such as event.action, letters, digits, _ and - only.",
-		}})})
+		property{keyProps, object([]string{propName},
+			property{propName, &jsonschema.Schema{
+				Type: jsonString, Format: formatVariableName,
+				Description: "A Liquid variable: a name such as first_name or a dotted path such as event.action, letters, digits, _ and - only.",
+			}},
+			property{propFallback, withDefault(&jsonschema.Schema{
+				Type: jsonString, Format: formatVariableFallback, MaxLength: new(emailblocksrenderbounds.VariableFallbackMaxLength),
+				Description: "What a Contact who has no value reads, such as there; empty shows nothing. No double quote, backslash, brace or line break.",
+			}, "")})})
 	defs[defInline] = discriminated(defInline, []string{inlineText, inlineLink, inlineVariable})
 	// A link holds text only: no link inside a link, no variable in its text.
 	defs[defLinkInline] = discriminated(defInline, []string{inlineText})
@@ -306,6 +322,11 @@ func urlDescription(format string) string {
 	}
 	return fmt.Sprintf("An absolute URL starting with %s, or one that begins with a Liquid output tag such as {{ cta_url }}.",
 		strings.Join(prefixed(linkSchemes), ", "))
+}
+
+// emailText is the schema of a text of the document.
+func emailText() *jsonschema.Schema {
+	return &jsonschema.Schema{Type: jsonString, Format: formatEmailText}
 }
 
 // object is the schema of a JSON object with these properties, in this order, and no others.

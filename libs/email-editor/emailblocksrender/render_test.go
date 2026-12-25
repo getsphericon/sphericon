@@ -2,14 +2,17 @@ package emailblocksrender_test
 
 import (
 	"flag"
+	"html"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
+	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
 var update = flag.Bool("update", false, "rewrite testdata/golden.html from the current render")
@@ -78,4 +81,35 @@ func TestAnImageKeepsItsWidthInTheEmailCappedAtTheRoom(t *testing.T) {
 			require.Contains(t, body, tc.want)
 		})
 	}
+}
+
+// A Contact who has the value reads it, one who has not reads the fallback, both escaped at send.
+func TestAVariableWithAFallbackRendersTheValueOrTheFallback(t *testing.T) {
+	doc := []byte(`[{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},` +
+		`{"type":"variable","props":{"name":"first_name","fallback":"<you> & O'Neil | % :"}}]}]`)
+	body, err := emailblocksrender.Render(doc, style, "")
+	require.NoError(t, err)
+
+	named, err := liquid.RenderHTML(body, map[string]any{"first_name": "Ada <3"})
+	require.NoError(t, err)
+	unnamed, err := liquid.RenderHTML(body, map[string]any{})
+	require.NoError(t, err)
+
+	assert.Contains(t, named, "Hi Ada &lt;3</p>")
+	assert.Contains(t, unnamed, "Hi &lt;you&gt; &amp; O&#39;Neil | % :</p>")
+}
+
+// Two texts side by side, or a text before a variable, make no tag: what was typed is what arrives.
+func TestBracesOfAdjacentTextsReachTheRecipientAsTyped(t *testing.T) {
+	doc := []byte(`[{"type":"paragraph","content":[` +
+		`{"type":"text","text":"a {","styles":{}},{"type":"text","text":"{ first_name }} b {","styles":{}},` +
+		`{"type":"variable","props":{"name":"first_name"}},{"type":"text","text":" {","styles":{}},` +
+		`{"type":"text","text":"% if a %}","styles":{}}]}]`)
+	body, err := emailblocksrender.Render(doc, style, "")
+	require.NoError(t, err)
+
+	sent, err := liquid.RenderHTML(body, map[string]any{"first_name": "Ada"})
+
+	require.NoError(t, err)
+	assert.Contains(t, html.UnescapeString(sent), ">a {{ first_name }} b {Ada {% if a %}</p>")
 }

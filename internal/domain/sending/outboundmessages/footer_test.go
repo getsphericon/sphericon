@@ -239,3 +239,33 @@ func TestTheAppendedFooterIsInTheMessagesStyle(t *testing.T) {
 		assert.Less(t, strings.Index(msg.HTML, footerSentence), strings.Index(msg.HTML, "</body>"), "inside the message, not after it")
 	})
 }
+
+// A variable of an address tag shows its fallback where the message has no address to bind, as a
+// Transactional send has none, and the address as its markup where it has one (ADR 0391).
+func TestAnAddressTagShowsItsFallbackOnlyWithoutAnAddress(t *testing.T) {
+	const body = `<p><a href="{{ unsubscribe_url }}">Leave</a></p>` +
+		`<p>{{ postal_address | default: "by mail" }}</p><p>{{ postal_address_line | default: "on one line" }}</p>`
+
+	t.Run("without an address", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		req := transactional("footer:fallback", "reader@example.com")
+		req.Content = outboundmessages.EmailContent{Subject: "Receipt", Body: body}
+
+		// test writes: the send is the operation under test, and the message it delivers is what the test checks
+		res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+
+		require.NoError(t, err)
+		require.Equal(t, outboundmessages.Sent, res.Outcome)
+		msgs := env.CustomerMail.Messages()
+		html := msgs[len(msgs)-1].HTML
+		assert.Contains(t, html, "by mail")
+		assert.Contains(t, html, "on one line")
+	})
+	t.Run("with an address", func(t *testing.T) {
+		msg := sendFooter(t, sendingsource.Broadcasts(), false, body)
+
+		assert.NotContains(t, msg.HTML, "by mail")
+		assert.NotContains(t, msg.HTML, "on one line")
+		requireOnce(t, msg, footerAddress, 2)
+	})
+}

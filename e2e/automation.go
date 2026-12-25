@@ -25,7 +25,7 @@ const kindKey = "kind"
 type Automation struct {
 	TriggerEvent string
 	Subject      string
-	// Text is the paragraph of the step's document of Email blocks; merge tags are allowed. The
+	// Text is the paragraph of the step's document of Email blocks, as Paragraph takes it. The
 	// server renders the body from the document (ADR 0218).
 	Text string
 	// PreviewText is the line an inbox shows after the subject; "" for none.

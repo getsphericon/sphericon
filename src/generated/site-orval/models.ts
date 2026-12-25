@@ -21119,6 +21119,12 @@ export interface UpdateWebhookInput {
 }
 
 /**
+ * The text a variable of an email's document shows a Contact who has no value: plain text with no double quote, backslash, brace or line break (ADR 0391)
+ * @maxLength 200
+ */
+export type VariableFallback = string;
+
+/**
  * What the receiver answered to a test delivery. The endpoint's failure state is not touched.
  */
 export interface WebhookTestResult {

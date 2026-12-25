@@ -139,10 +139,11 @@ func TestSiteTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testing.T
 	ctx := t.Context()
 	params := siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
-	for _, tag := range []string{"{{ unsubscribe_url }}", "{{ postal_address }}", "{{ postal_address_line }}"} {
+	for _, name := range []string{"unsubscribe_url", "postal_address", "postal_address_line"} {
+		tag := "{{ " + name + " }}"
 		_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 			Purpose: siteapi.TemplatePurposeTransactional, Name: siteapi.Name("Receipt " + tag),
-			Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks "+tag)),
+			Doc: testhelper.SiteBlocks(t, testhelper.VariableBlocks("Thanks ", name)),
 		}, params)
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest, tag)
 		assert.Contains(t, map[string]string(refused.Fields), "doc", tag)
@@ -157,7 +158,7 @@ func TestSiteTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testing.T
 		_, err = c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 			Purpose: siteapi.TemplatePurposeMarketing, Name: siteapi.Name("Campaign " + tag),
 			Subject: siteapi.NewOptString("News " + tag),
-			Doc:     testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi "+tag)),
+			Doc:     testhelper.SiteBlocks(t, testhelper.VariableBlocks("Hi ", name)),
 		}, params)
 		require.NoError(t, err, tag)
 	}
@@ -193,7 +194,7 @@ func TestSiteTransactionalTemplateUpdateRefusesTheFootersTags(t *testing.T) {
 	receipt := idStr(fixtures.TemplateWithVariablesID)
 
 	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks {{ postal_address }}")),
+		Doc: testhelper.SiteBlocks(t, testhelper.VariableBlocks("Thanks ", "postal_address")),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceID: workspaceID, TemplateID: receipt})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
