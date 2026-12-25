@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"bytes"
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -72,37 +73,7 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	require.Zero(t, segmentCount())
 
 	const secret = "desk-fixture-secret"
-	// The service asks for the address before it shows its secret, so the address is there before the settings.
-	receptionParams := siteapi.SiteConnectionsGetReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID}
-	unsaved, err := owner.SiteConnectionsGetReception(ctx, receptionParams)
-	require.NoError(t, err)
-	require.False(t, unsaved.Address.Null)
-	assert.False(t, unsaved.Configured)
-	disabled := func() bool {
-		t.Helper()
-		sources, listErr := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: acme()})
-		require.NoError(t, listErr)
-		desk, found := lo.Find(sources, func(s siteapi.SiteDataSourceSummary) bool {
-			return s.ProviderID == integrationstest.SupportDeskProviderID
-		})
-		require.True(t, found)
-		return desk.Disabled
-	}
-	assert.True(t, disabled())
-	early := integrationstest.SupportDeskClosure(secret, "ticket-closed-0", "user:export-subject", "7")
-	request := httptest.NewRequestWithContext(ctx, early.GetMethod(), unsaved.Address.Value, bytes.NewReader(early.GetBody()))
-	for _, header := range early.GetHeaders() {
-		for _, value := range header.GetValues() {
-			request.Header.Add(header.GetName(), string(value))
-		}
-	}
-	// test writes: a callback that arrives before the settings are saved is refused.
-	refused := env.Serve(request)
-	require.Equal(t, http.StatusForbidden, refused.Code, refused.Body.String())
-	history, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx,
-		siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: acme(), ConnectionID: row.ID})
-	require.NoError(t, err)
-	require.Empty(t, history.Items)
+	unsaved := assertAddressBeforeSettings(t, env, row.ID, secret)
 	settings := &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": secret}, ConsentQuestions: siteapi.ConnectionSettings{}}
 	// test writes: exercise the Member authorization check before saving the verification material.
 	_, err = member.SiteConnectionsPutReception(ctx, settings, siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
@@ -110,9 +81,10 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: enable the verified callback and get its address.
 	reception, err := owner.SiteConnectionsPutReception(ctx, settings, siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
 	require.NoError(t, err)
-	assert.Equal(t, unsaved.Address, reception.Address)
+	assert.Equal(t, unsaved, reception.Address)
 	assert.True(t, reception.Configured)
-	assert.False(t, disabled())
+	disabled := supportDeskDisabled(t, owner)
+	assert.False(t, disabled)
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err = other.SiteConnectionsGetReception(ctx, siteapi.SiteConnectionsGetReceptionParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: row.ID,
@@ -125,14 +97,8 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 		fixtureURL, parseErr := url.Parse(input.GetUrl())
 		require.NoError(t, parseErr)
 		address.RawQuery = fixtureURL.RawQuery
-		req := httptest.NewRequestWithContext(ctx, input.GetMethod(), address.String(), bytes.NewReader(input.GetBody()))
-		for _, header := range input.GetHeaders() {
-			for _, value := range header.GetValues() {
-				req.Header.Add(header.GetName(), string(value))
-			}
-		}
 		// test writes: drive the public callback with the original signed material.
-		reply := env.Serve(req)
+		reply := env.Serve(callbackRequest(ctx, input, address.String()))
 		require.Equal(t, status, reply.Code, reply.Body.String())
 		if body != "" {
 			require.Equal(t, body, reply.Body.String())
@@ -211,6 +177,51 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	assert.Equal(t, beforeConsent, afterConsent)
 
 	assertLiveContactEnrollments(t, env, deliver, segmentCount, secret)
+}
+
+// callbackRequest is the signed callback input sent to address.
+func callbackRequest(ctx context.Context, input *v1.VerifyCallbackRequest, address string) *http.Request {
+	req := httptest.NewRequestWithContext(ctx, input.GetMethod(), address, bytes.NewReader(input.GetBody()))
+	for _, header := range input.GetHeaders() {
+		for _, value := range header.GetValues() {
+			req.Header.Add(header.GetName(), string(value))
+		}
+	}
+	return req
+}
+
+func supportDeskDisabled(t *testing.T, owner *siteapi.Client) bool {
+	t.Helper()
+	sources, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	desk, found := lo.Find(sources, func(s siteapi.SiteDataSourceSummary) bool {
+		return s.ProviderID == integrationstest.SupportDeskProviderID
+	})
+	require.True(t, found)
+	return desk.Disabled
+}
+
+// assertAddressBeforeSettings returns the address a Connection has before its verification settings are
+// saved: the service asks for it before it shows its secret. Until then the address refuses callbacks.
+func assertAddressBeforeSettings(t *testing.T, env *testhelper.TestEnv, connection siteapi.EntityID, secret string) siteapi.NilString {
+	t.Helper()
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	unsaved, err := owner.SiteConnectionsGetReception(ctx, siteapi.SiteConnectionsGetReceptionParams{WorkspaceID: acme(), ConnectionID: connection})
+	require.NoError(t, err)
+	require.False(t, unsaved.Address.Null)
+	assert.False(t, unsaved.Configured)
+	disabled := supportDeskDisabled(t, owner)
+	assert.True(t, disabled)
+	early := integrationstest.SupportDeskClosure(secret, "ticket-closed-0", "user:export-subject", "7")
+	// test writes: a callback that arrives before the settings are saved is refused.
+	refused := env.Serve(callbackRequest(ctx, early, unsaved.Address.Value))
+	require.Equal(t, http.StatusForbidden, refused.Code, refused.Body.String())
+	history, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx,
+		siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: acme(), ConnectionID: connection})
+	require.NoError(t, err)
+	require.Empty(t, history.Items)
+	return unsaved.Address
 }
 
 func assertOrderedBusinessOutcomes(t *testing.T, operations []siteapi.BusinessOperation) {
