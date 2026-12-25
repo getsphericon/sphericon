@@ -61,10 +61,9 @@ interface Images {
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.templatesRead])
-  list(
-    ...ResourceCollectionParameters<ImageResource>,
-    ...NumberedQuery,
-  ): RateLimited<ImagePage> | ApiProblem;
+  list(...ResourceCollectionParameters<ImageResource>, ...NumberedQuery):
+    | RateLimited<ImagePage>
+    | ApiProblem;
 
   /** Read one Image. An Image of another Workspace answers 404. */
   @summary("Read an Image")
