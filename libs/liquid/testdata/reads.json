@@ -1,0 +1,93 @@
+{
+  "about": "Whether a render of a text reads the variable `url`, read by both liquid.Reads (libs/liquid) and readsVariable (libs/liquid/liquid.ts).",
+  "cases": [
+    { "name": "an output", "text": "{{ url }}", "reads": true },
+    { "name": "an output with trimming", "text": "{{- url -}}", "reads": true },
+    { "name": "a filtered output", "text": "{{ url | default: \"x\" }}", "reads": true },
+    { "name": "a filter's argument", "text": "{{ name | default: url }}", "reads": true },
+    { "name": "a property of the variable", "text": "{{ url.size }}", "reads": true },
+    { "name": "an index", "text": "{{ list[url] }}", "reads": true },
+    { "name": "a link's address", "text": "<a href=\"{{ url }}\">x</a>", "reads": true },
+    { "name": "a formatted run", "text": "<strong>{{ url }}</strong>", "reads": true },
+    { "name": "if", "text": "{% if url %}x{% endif %}", "reads": true },
+    { "name": "elsif", "text": "{% if a %}{% elsif b == url %}x{% endif %}", "reads": true },
+    { "name": "unless", "text": "{% unless url == nil %}x{% endunless %}", "reads": true },
+    { "name": "case", "text": "{% case url %}{% when 1 %}x{% endcase %}", "reads": true },
+    { "name": "when", "text": "{% case a %}{% when url %}x{% endcase %}", "reads": true },
+    { "name": "an assigned value", "text": "{% assign a = url %}", "reads": true },
+    { "name": "a loop's collection", "text": "{% for a in url %}{% endfor %}", "reads": true },
+    {
+      "name": "a collection with no space after in",
+      "text": "{% for a in(url) %}{% endfor %}",
+      "reads": true
+    },
+    {
+      "name": "a loop's limit",
+      "text": "{% for a in list limit: url %}{% endfor %}",
+      "reads": true
+    },
+    { "name": "a read before a write", "text": "{{ url }}{% assign url = 1 %}", "reads": true },
+    {
+      "name": "a write that reads it",
+      "text": "{% assign url = url | default: \"x\" %}",
+      "reads": true
+    },
+    { "name": "plain text", "text": "Write url here", "reads": false },
+    { "name": "text in a comment", "text": "{% comment %}url{% endcomment %}", "reads": false },
+    { "name": "a comment", "text": "{% comment %}{{ url }}{% endcomment %}", "reads": false },
+    {
+      "name": "a comment around formatting",
+      "text": "{% comment %}<b>{{ url }}</b>{% endcomment %}",
+      "reads": false
+    },
+    { "name": "a raw block", "text": "{% raw %}{{ url }}{% endraw %}", "reads": false },
+    { "name": "an inline comment", "text": "{% # url %}", "reads": false },
+    {
+      "name": "a property of another object",
+      "text": "{{ event.properties.url }}",
+      "reads": false
+    },
+    {
+      "name": "a string literal",
+      "text": "{{ \"url\" }} {{ a | default: 'url' }}",
+      "reads": false
+    },
+    {
+      "name": "an escaped quote in a literal",
+      "text": "{{ \"a\\\" url \\\"b\" }}",
+      "reads": false
+    },
+    { "name": "other names", "text": "{{ url_alt }} {{ my_url }} {{ url-2 }}", "reads": false },
+    { "name": "a filter's name", "text": "{{ a | url }} {{ a |url }}", "reads": false },
+    {
+      "name": "names a tag writes to",
+      "text": "{% assign url = 1 %}{% capture url %}{% endcapture %}",
+      "reads": false
+    },
+    {
+      "name": "an assigned variable's output",
+      "text": "{% assign url = 1 %}{{ url }}",
+      "reads": false
+    },
+    {
+      "name": "a captured variable's output",
+      "text": "{% capture url %}a{% endcapture %}{{ url }}",
+      "reads": false
+    },
+    {
+      "name": "a loop's item",
+      "text": "{% for url in list %}{{ url }}{% endfor %}",
+      "reads": false
+    },
+    {
+      "name": "arguments of an end tag",
+      "text": "{% if a %}{% else url %}{% endif url %}",
+      "reads": false
+    },
+    {
+      "name": "another name in a condition",
+      "text": "{% if a == url_alt %}{% endif %}",
+      "reads": false
+    }
+  ]
+}

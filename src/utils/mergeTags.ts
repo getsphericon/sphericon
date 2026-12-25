@@ -1,4 +1,4 @@
-import { mergeTag } from '@sphericon/liquid'
+import { mergeTag, readsVariable } from '@sphericon/liquid'
 
 import type { IntegrationChannel } from '../generated/site-orval/models.ts'
 
@@ -28,11 +28,28 @@ const UNSUBSCRIBE_URL_TAG = 'unsubscribe_url'
 // The Workspace's Postal address, in its country's layout, which an email's footer carries (ADR 0255).
 const POSTAL_ADDRESS_TAG = 'postal_address'
 
-// Whether a block of a document (BlockNote's, as stored) uses a tag of the footer: the server tells a
-// footer by the same rule, the tag named anywhere in the block (ADR 0255).
+// The Liquid of a block as its render writes it, in order: its texts and addresses, and each
+// variable as its merge tag, so a comment around a variable holds it.
+function liquidOf(block: unknown): string[] {
+  if (typeof block === 'string') {
+    return [block]
+  }
+  if (typeof block !== 'object' || block === null) {
+    return []
+  }
+  if ('type' in block && block.type === 'variable' && 'props' in block) {
+    const { props } = block
+    const named = typeof props === 'object' && props !== null && 'name' in props
+    return named && typeof props.name === 'string' ? [mergeTag(props.name)] : []
+  }
+  return Object.values(block).flatMap((value) => liquidOf(value))
+}
+
+// Whether a block of a document (BlockNote's, as stored) uses a tag of the footer: a render of the
+// block would read it (ADR 0255), as the server decides it. The name as text is none.
 export function usesFooterTag(block: unknown): boolean {
-  const source = JSON.stringify(block)
-  return source.includes(UNSUBSCRIBE_URL_TAG) || source.includes(POSTAL_ADDRESS_TAG)
+  const source = liquidOf(block).join(' ')
+  return [UNSUBSCRIBE_URL_TAG, POSTAL_ADDRESS_TAG].some((tag) => readsVariable(source, tag))
 }
 
 // A merge tag a message binds on its Channel, whoever sends it.

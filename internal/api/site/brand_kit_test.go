@@ -345,6 +345,11 @@ func TestSiteBrandKitWarnsOfAFooterLackingATag(t *testing.T) {
 	assert.ElementsMatch(t, want, codes(saved))
 	assert.ElementsMatch(t, want, codes(read))
 
+	named := brandKitInput()
+	named.Footer = testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Write unsubscribe_url and postal_address here"))
+	mentioned := saveBrandKit(t, c, vandelay, named)
+	assert.ElementsMatch(t, want, codes(mentioned), "a tag's name as text is no tag")
+
 	cleared := brandKitInput()
 	cleared.Footer = []siteapi.EmailBlock{}
 	again := saveBrandKit(t, c, vandelay, cleared)

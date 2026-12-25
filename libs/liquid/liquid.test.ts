@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { liquidEnd, splitLiquid } from './liquid.ts'
+import { liquidEnd, readsVariable, splitLiquid } from './liquid.ts'
+import reads from './testdata/reads.json' with { type: 'json' }
 import scan from './testdata/scan.json' with { type: 'json' }
 
 describe('splitLiquid', () => {
@@ -55,5 +56,12 @@ describe('liquidEnd', () => {
 describe('the shared table of tags', () => {
   it.each(scan.cases)('$name', ({ text, tags }) => {
     expect(splitLiquid(text).filter((_, i) => i % 2 === 1)).toEqual(tags)
+  })
+})
+
+// The table libs/liquid reads too: what a render reads is the same on both sides.
+describe('the shared table of reads', () => {
+  it.each(reads.cases)('$name', ({ text, reads: expected }) => {
+    expect(readsVariable(text, 'url')).toBe(expected)
   })
 })
