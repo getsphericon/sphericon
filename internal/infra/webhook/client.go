@@ -40,18 +40,26 @@ type Doer interface {
 // noRedirect surfaces a 3xx and never follows it.
 func noRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
+// Transport is the transport under NewClient, for safeurl to clone and guard the dials of. Workspaces
+// and strangers choose the hosts, each of which could hold an idle connection open, so a connection
+// serves one request. HTTP/2 is asked for by name: a transport with a dialer of its own, as safeurl's
+// clone has, leaves it off yet still offers it in the TLS handshake, and then writes HTTP/1.1 to a
+// receiver that agreed on HTTP/2.
+func Transport() *http.Transport {
+	return &http.Transport{DisableKeepAlives: true, ForceAttemptHTTP2: true}
+}
+
 // NewClient builds an SSRF-hardened HTTP client via doyensec/safeurl: it blocks
 // dialing private/loopback/link-local/CGNAT/metadata addresses on the *resolved*
 // IP (defeating DNS rebinding), restricts schemes to http(s), and does not follow
-// redirects. Workspaces and strangers choose the hosts, each of which could hold an idle connection
-// open, so a connection serves one request.
+// redirects.
 func NewClient(timeout time.Duration) Doer {
 	cfg := safeurl.GetConfigBuilder().
 		SetTimeout(timeout).
 		SetAllowedSchemes("http", "https").
 		EnableIPv6(true).
 		SetCheckRedirect(noRedirect).
-		SetTransport(&http.Transport{DisableKeepAlives: true}).
+		SetTransport(Transport()).
 		Build()
 	client := safeurl.Client(cfg)
 	client.Client = httptelemetry.New(
