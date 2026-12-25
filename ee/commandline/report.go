@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/commandline"
 )
 
 // What the `sphericon service-credential` commands print (ADR 0026): each Report function takes
@@ -33,7 +34,7 @@ func ParseScopes(list string) []servicecredentials.Scope {
 }
 
 // errNoLicense explains servicecredentials.ErrNotLicensed to the operator.
-var errNoLicense = refuse("this instance has no staff license (feature `staff`)")
+var errNoLicense = commandline.Refuse("this instance has no staff license (feature `staff`)")
 
 // ReportCredentialIssued reports `service-credential create`: the credential and its value,
 // shown once.
@@ -107,13 +108,13 @@ func explainCredential(err error, id int64) error {
 	case errors.Is(err, servicecredentials.ErrNotLicensed):
 		return errNoLicense
 	case errors.Is(err, servicecredentials.ErrInvalidScope):
-		return refuse("a service credential needs one or more known scopes (%s)", KnownScopes())
+		return commandline.Refuse("a service credential needs one or more known scopes (%s)", KnownScopes())
 	case errors.Is(err, servicecredentials.ErrInvalidCredential):
-		return refuse("a service credential needs an expiry in the future")
+		return commandline.Refuse("a service credential needs an expiry in the future")
 	case errors.Is(err, servicecredentials.ErrCredentialNotFound):
-		return refuse("no service credential %d; nothing changed", id)
+		return commandline.Refuse("no service credential %d; nothing changed", id)
 	case errors.Is(err, servicecredentials.ErrCredentialInactive):
-		return refuse("service credential %d is revoked or expired; nothing changed", id)
+		return commandline.Refuse("service credential %d is revoked or expired; nothing changed", id)
 	}
 	return err
 }

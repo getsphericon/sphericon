@@ -1,11 +1,11 @@
 id: cli-flag-is-a-constant
 language: Go
 severity: error
-message: 'rule 6: a command reads a flag or argument by a string literal; fix: name it by the constant its declaration uses (flags.go)'
+message: 'rule 6: a command reads a flag or argument by a string literal; fix: name it by the constant its declaration uses'
 note: >-
   urfave/cli answers a lookup of a name no flag declares with the zero value, so a lookup by a
   misspelt name reads nothing without an error. A command declares each flag and argument with a
-  constant of flags.go and reads it back by the same constant, so the two cannot drift.
+  constant (flags.go for the core's) and reads it back by the same constant, so the two cannot drift.
 rule:
   pattern:
     context: 'func _() { cmd.$LOOKUP($NAME) }'
@@ -18,5 +18,7 @@ constraints:
 files:
   - 'cmd/**/*.go'
   - 'tools/**/*.go'
+  - 'internal/commandline/**/*.go'
+  - 'ee/commandline/**/*.go'
 ignores:
   - 'tools/analyzers/**'

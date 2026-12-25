@@ -23,7 +23,7 @@ for the Go interfaces. The browser imports private workspace packages.
 **Package boundaries are checked by easement (`easement.yml`, `mise run check:arch`).** A surface
 package (`internal/api/{site,external,collect,forms,staff}`) never imports another surface, the core (`internal/{kernel,infra,domain,usecase}`)
 imports neither a surface nor `ee/`, and only the wiring packages (`internal/app`,
-`internal/server`, `internal/testhelper`, `internal/doctor`, `internal/healthcheck`) assemble them. The core's wiring names no Edition: `ee/wiring` (component `ee-wiring`) adds the Enterprise Edition to its container, and only the program (`cmd/sphericon`) and the test harness import it (ADR 0393). The command line also imports the Service credentials. Inside `ee/`, the Enterprise surfaces (`ee/api/**`,
+`internal/server`, `internal/testhelper`, `internal/doctor`, `internal/healthcheck`) assemble them. The core's wiring names no Edition: `ee/wiring` (component `ee-wiring`) adds the Enterprise Edition to its container, and only the Edition's command line (`ee/commandline`) and the test harness import it (ADR 0393). Inside `ee/`, the Enterprise surfaces (`ee/api/**`,
 component `ee-api`) call an Enterprise use case or domain module and hold neither the raw client
 nor the container, and only the Edition (`ee/ee.go`, component `ee-edition`) builds them: no
 Enterprise module imports a handler (see [Enterprise Edition layout](enterprise.md#enterprise-edition-layout)). The drivers (ADR 0102) are the API surfaces, their shared security
@@ -36,8 +36,8 @@ surfaces' rules; `internal/server` keeps the router and the
 middleware), MCP (`internal/mcpserver`,
 component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, component `runner`), the Enterprise job runner (`ee/jobs`, component
 `ee-runner`, with the runner's rules, ADR 0111) and the command line (the `sphericon` binary's
-commands in `cmd/sphericon` and their driver package `internal/commandline`, which holds what they
-print, component `cli`, ADR 0111): each receives input, calls one operation of a domain module or
+commands in `internal/commandline/commands` and their driver package `internal/commandline`, which holds what they
+print, component `cli`, ADR 0111, and the Edition's in `ee/commandline`, component `ee-cli`): each receives input, calls one operation of a domain module or
 a use case and returns or records the result (review rule 5, analyzer `driverops`), and no core
 tier imports one. A driver reads no table either: the one read it keeps is the scope lookup of a job, a
 row's Workspace id by its id (`Query().Where(<entity>.ID(...)).Select(<entity>.FieldWorkspaceID)`), and the
@@ -102,7 +102,7 @@ and one anywhere else under `ee/` by none: it fails the check until it is placed
 is no catch-all for the rest of `internal/`: a new package elsewhere there fails the check until
 it is put in a tier, a context or a component of its own (the drivers, the wiring, `tools` for
 the packages of the repository's commands under `tools/`, `testsupport` for what the tests share
-below the harness). `cmd/sphericon` is the driver `cli`, the one command of the application; the
+below the harness). `cmd/sphericon` is `program`, the one command of the application: a main that runs the command line with the Edition (ADR 0393); the
 repository's own commands live under `tools/<name>` (`commands`: the generators, the CI checks, the
 development database and the seeding), beside `tools/analyzers`, a Go module of its own. A new
 top-level tree must be assigned a component or listed as `unowned` in `easement.yml`. Generated Go (`*_gen.go`) is `target_only`: a handler may import

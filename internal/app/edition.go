@@ -23,7 +23,7 @@ import (
 // no Edition; the program passes one with WithEdition.
 type Edition func(do.Injector)
 
-// WithEdition builds the App with what edition adds to the core.
+// WithEdition builds the App with what edition adds to the core; nil adds nothing.
 func WithEdition(edition Edition) Option {
 	return func(o *options) { o.edition = edition }
 }

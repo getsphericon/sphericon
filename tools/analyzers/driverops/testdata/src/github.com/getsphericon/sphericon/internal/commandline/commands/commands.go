@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -10,5 +10,3 @@ func run(ctx context.Context, m *users.Module) error { // want `rule 5: run call
 	_, _ = m.Get(ctx, 1)
 	return m.Rename(ctx, 1, "x")
 }
-
-func main() {}

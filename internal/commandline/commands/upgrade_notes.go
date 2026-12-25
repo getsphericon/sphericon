@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -22,7 +22,7 @@ func upgradeNotesCommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-			_, err = io.WriteString(out(cmd), upgradenote.Render(releases))
+			_, err = io.WriteString(Out(cmd), upgradenote.Render(releases))
 			return err
 		},
 	}

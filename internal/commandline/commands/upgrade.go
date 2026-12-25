@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -51,7 +51,7 @@ func upgradeCommand() *cli.Command {
 				Check:   cmd.Bool(flagCheck),
 				Service: service,
 			})
-			return commandline.WriteUpgrade(out(cmd), progress)
+			return commandline.WriteUpgrade(Out(cmd), progress)
 		},
 	}
 }

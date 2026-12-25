@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
@@ -27,7 +28,7 @@ func genkeyCommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-			_, _ = fmt.Fprintln(out(cmd), key)
+			_, _ = fmt.Fprintln(Out(cmd), key)
 			return nil
 		},
 	}
@@ -46,7 +47,7 @@ func keysCommand() *cli.Command {
 				return err
 			}
 			for _, k := range keys {
-				_, _ = fmt.Fprintf(out(cmd), "%s=%s\n", k.Variable, k.Value)
+				_, _ = fmt.Fprintf(Out(cmd), "%s=%s\n", k.Variable, k.Value)
 			}
 			return nil
 		},
@@ -59,8 +60,8 @@ func keysCommand() *cli.Command {
 // seals every stored secret under that key; `retire` then prints the keyset without the old keys.
 // `adopt` is the way out when the key is lost (ADR 0375).
 // `rotate` and `retire` print the keyset and nothing else on stdout: a script captures it.
-func encryptionKeyCommand(env string) *cli.Command {
-	return group("encryption-key", "rotate SPHERICON_ENCRYPTION_KEY, or start over when it is lost",
+func encryptionKeyCommand(p Program) *cli.Command {
+	return Group("encryption-key", "rotate SPHERICON_ENCRYPTION_KEY, or start over when it is lost",
 		&cli.Command{
 			Name:   "rotate",
 			Usage:  "add a new primary key to the keyset and print the new keyset",
@@ -74,25 +75,25 @@ func encryptionKeyCommand(env string) *cli.Command {
 		&cli.Command{
 			Name:  "reencrypt",
 			Usage: "seal every stored secret under the primary key; idempotent",
-			Action: withCoreWithin(env, reencryptTimeout, func(ctx context.Context, cmd *cli.Command, c core) error {
-				reencrypt, err := c.SecretReencryption()
+			Action: withCoreWithin(p, reencryptTimeout, func(ctx context.Context, cmd *cli.Command, a *app.App) error {
+				reencrypt, err := a.SecretReencryption()
 				if err != nil {
 					return err
 				}
 				counts, err := reencrypt(ctx)
-				return commandline.WriteReencryptionReport(out(cmd), counts, err)
+				return commandline.WriteReencryptionReport(Out(cmd), counts, err)
 			}),
 		},
 		&cli.Command{
 			Name:  "adopt",
 			Usage: "run this database with a new key because its own is lost; the secrets stored under the lost key stay unreadable",
-			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
-				key, err := c.EncryptionKey()
+			Action: withCore(p, func(ctx context.Context, cmd *cli.Command, a *app.App) error {
+				key, err := a.EncryptionKey()
 				if err != nil {
 					return err
 				}
 				adopted, err := key.Adopt(ctx)
-				return commandline.ReportKeyAdoption(out(cmd), adopted, err)
+				return commandline.ReportKeyAdoption(Out(cmd), adopted, err)
 			}),
 		},
 	)
@@ -110,7 +111,7 @@ func keysetCommand(change func(string) (commandline.KeysetChange, error)) cli.Ac
 		if err != nil {
 			return err
 		}
-		_, _ = fmt.Fprintln(out(cmd), next.Keyset)
+		_, _ = fmt.Fprintln(Out(cmd), next.Keyset)
 		_, _ = fmt.Fprint(cmd.Root().ErrWriter, next.Next)
 		return nil
 	}

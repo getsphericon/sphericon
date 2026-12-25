@@ -55,7 +55,7 @@ var handlers = []string{
 
 // drivers are every package that receives input from outside the program: the handlers with the
 // security handlers, the Problem mapping and the modules they share, MCP, the job runners of the
-// core and of the Enterprise Edition, and the command line with its driver package.
+// core and of the Enterprise Edition, and their command lines.
 var drivers = append([]string{
 	"internal/api/auth",
 	"internal/api/problem",
@@ -63,12 +63,12 @@ var drivers = append([]string{
 	"internal/mcpserver",
 	"internal/jobs",
 	"ee/jobs",
-	"cmd/sphericon",
 	"internal/commandline",
+	"ee/commandline",
 }, handlers...)
 
 // wiring builds the program: the composition root, the router, the test harness, the doctor, the
-// health check and the Enterprise Edition's wiring. The Edition is the package ee alone (edition), not the tree under it.
+// health check, the Enterprise Edition's wiring and the main of the binary. The Edition is the package ee alone (edition), not the tree under it.
 var wiring = []string{
 	"internal/app",
 	"internal/server",
@@ -76,6 +76,7 @@ var wiring = []string{
 	"internal/doctor",
 	"internal/healthcheck",
 	"ee/wiring",
+	"cmd/sphericon",
 }
 
 // edition is the Enterprise Edition's assembly, ee/ee.go.

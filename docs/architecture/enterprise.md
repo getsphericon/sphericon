@@ -6,8 +6,8 @@
 
 **Enterprise Edition (`ee/`)**: same binary, gated by the runtime license key (`SPHERICON_LICENSE_KEY`,
 verified by `ee/licensekey`; empty = plain core, a bad key fails boot). The core names no Edition
-(ADR 0393): a program hands it one with `app.WithEdition`, as `cmd/sphericon` does with
-`wiring.Edition` of `ee/wiring`, which registers the License, `ee.New`'s `Edition` and its jobs in
+(ADR 0393): a program hands the command line a `commands.Edition`, as `cmd/sphericon` does with
+`commandline.Edition` of `ee/commandline`. Its `App` is `wiring.Edition` of `ee/wiring`, which registers the License, `ee.New`'s `Edition` and its jobs in
 the core's container and overrides the two values the core reads. `app.EditionGrant` is what is
 switched on (the License features in effect, when the key lapsed, the ent hooks, the event
 consumers), read before any module is built; `app.EditionParts` is what the Edition fills over the
@@ -73,5 +73,6 @@ and the Enterprise modules of those contexts, never a module above nor a use cas
 use case imports domain modules only, never an unchecked operation of the core (`domain-<context>-unchecked`
 admits only the core's use cases; the Edition's own would be `ee-domain-<context>-unchecked`, ADR 0110) and is imported only by `ee/api`, the Edition and the wiring. The boundary with the core is
 unchanged: no core component may import an `ee` component, and each `ee` component names its
-importers; the command line (`cli`) may import the Service credentials, which only it issues,
-rotates and revokes (ADR 0026), and `ee/wiring`, which it builds the program with (ADR 0393).
+importers; the Edition's command line (`ee/commandline`, component `ee-cli`) adds the
+`service-credential` commands, the only ones that issue, rotate and revoke a Service credential
+(ADR 0026), and the doctor's line on the License key.

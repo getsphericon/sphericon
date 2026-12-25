@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -16,10 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-func providersCommand(env string) *cli.Command {
+func providersCommand(p Program) *cli.Command {
 	const providerArg = "provider"
-	return group("providers", "inspect Provider execution and provision managed accounts",
-		managedAccountCommand(env),
+	return Group("providers", "inspect Provider execution and provision managed accounts",
+		managedAccountCommand(p),
 		&cli.Command{
 			Name:      "affected",
 			Usage:     "list Connections before withdrawing a Provider",
@@ -27,15 +28,15 @@ func providersCommand(env string) *cli.Command {
 			Arguments: []cli.Argument{
 				&cli.StringArg{Name: providerArg, Required: true},
 			},
-			Action: withModule(env, core.ConnectionWithdrawal, func(ctx context.Context, cmd *cli.Command, withdrawal *connections.Withdrawal) error {
+			Action: WithModule(p, (*app.App).ConnectionWithdrawal, func(ctx context.Context, cmd *cli.Command, withdrawal *connections.Withdrawal) error {
 				rows, err := withdrawal.Affected(ctx, providers.ID(cmd.StringArg(providerArg)))
-				return commandline.ReportProviderWithdrawal(out(cmd), rows, err)
+				return commandline.ReportProviderWithdrawal(Out(cmd), rows, err)
 			}),
 		},
 	)
 }
 
-func managedAccountCommand(env string) *cli.Command {
+func managedAccountCommand(p Program) *cli.Command {
 	return &cli.Command{
 		Name:      "provision-account",
 		Usage:     "provision a managed Connection of a Provider and its first sender; read authorization JSON from stdin",
@@ -53,7 +54,7 @@ func managedAccountCommand(env string) *cli.Command {
 			&cli.BoolFlag{Name: flagAllowPause, Usage: "allow Workspace managers to pause or resume the Connection"},
 			&cli.BoolFlag{Name: flagAllowDelete, Usage: "allow Workspace managers to delete the Connection after its uses are removed"},
 		},
-		Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
+		Action: withCore(p, func(ctx context.Context, cmd *cli.Command, a *app.App) error {
 			const maxAuthorizationSize = 64 << 10
 			raw, err := io.ReadAll(io.LimitReader(cmd.Root().Reader, maxAuthorizationSize+1))
 			if err != nil {
@@ -63,7 +64,7 @@ func managedAccountCommand(env string) *cli.Command {
 			if len(raw) > maxAuthorizationSize || json.Unmarshal(raw, &authorization) != nil || authorization == nil {
 				return errors.New("expected an authorization JSON object on stdin of at most 64 KiB")
 			}
-			sender, err := c.ProvisionManaged(ctx, cmd.Int64Arg(flagWorkspaceID), integrations.ManagedInput{
+			sender, err := a.ProvisionManaged(ctx, cmd.Int64Arg(flagWorkspaceID), integrations.ManagedInput{
 				Channel:   channels.Channel(cmd.String(flagChannel)),
 				Sender:    cmd.StringMap(flagSenderSetting),
 				IsDefault: cmd.Bool(flagDefault),
@@ -83,7 +84,7 @@ func managedAccountCommand(env string) *cli.Command {
 			if err != nil {
 				return err
 			}
-			_, err = fmt.Fprintf(out(cmd), "Connection %d, sender %d\n", *sender.Config.Generic.ConnectionID, sender.Row.ID)
+			_, err = fmt.Fprintf(Out(cmd), "Connection %d, sender %d\n", *sender.Config.Generic.ConnectionID, sender.Row.ID)
 			return err
 		}),
 	}
