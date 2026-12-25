@@ -45,7 +45,8 @@ type emailLookups struct {
 func (e email) look(ctx context.Context, tx Tx, notices []inboundfacts.DeliveryNotice) (emailLookups, error) {
 	var addresses []emailaddress.Address
 	var refs []outboundmessages.EmailCallbackReference
-	for _, n := range notices {
+	for i := range notices {
+		n := &notices[i]
 		parsed, err := emailaddress.Parse(n.Destination)
 		if err != nil {
 			continue
@@ -75,8 +76,8 @@ func (e email) DeliveryNotices(ctx context.Context, tx Tx, notices []inboundfact
 	if err != nil {
 		return err
 	}
-	for _, n := range notices {
-		if err := e.deliveryNotice(ctx, tx, found, n); err != nil {
+	for i := range notices {
+		if err := e.deliveryNotice(ctx, tx, found, notices[i]); err != nil {
 			return err
 		}
 	}
