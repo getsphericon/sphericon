@@ -24,7 +24,10 @@ when a stronger Confirmation already stands. An event receipt is consumed once a
   entry for each Provider and account. It outlives the Unsubscribe and needs no Contact.
 - **A refusal that says no time, from a store already kept, changes nothing.** One from a store not kept counts, and
   so does every refusal that says its time, which the order of observations decides (ADR 0154).
-- **A store that says the person subscribed is removed**, so its next refusal counts again.
+- **A store that no longer says the person refuses is removed**, whether it says they subscribed or says nothing, so its
+  next refusal counts again. Many services never report a subscription.
+- **A time later than the app's clock counts as now**, not as no time.
+- **An Erasure keeps the stores only together with the opt-out.** Without it, the next refusal of any store counts.
 
 Being opted out is the safe side: whatever cannot be told counts as a new refusal.
 

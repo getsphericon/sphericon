@@ -155,6 +155,23 @@ func (f *feedImport) email(t *testing.T, contact siteapi.SiteContactResource) si
 	return siteChannelOf(t, f.owner, siteapi.SiteContactConsentsGetParams{WorkspaceID: f.workspace, ContactID: contact.ID}, siteapi.ChannelStateChannelEmail).State
 }
 
+// subscribeHere is the feed's customer subscribing in the app by their own act.
+func (f *feedImport) subscribeHere(t *testing.T) {
+	t.Helper()
+	customer := f.contact(t, feedCustomer)
+	link, err := f.env.Tracker.ConfirmURL(linktarget.Confirmation{
+		Destination: feedCustomer, WorkspaceID: fixtures.AcmeID, ContactID: f.env.Unscoped.Contact.Query().Where(entcontact.EmailEQ(emailaddress.Address(feedCustomer))).OnlyIDX(t.Context()),
+	})
+	require.NoError(t, err)
+	f.clock.Advance(time.Second)
+	// test writes: the person's own act every caller weighs a store's refusal against
+	err = f.env.SiteAnonymous(t).SitePublicConfirmationsPerform(t.Context(),
+		siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, link, "/e/confirm/")})
+	require.NoError(t, err)
+	state := f.email(t, customer)
+	require.Equal(t, siteapi.ChannelStateMayReceive, state)
+}
+
 func inBothFeedModes(t *testing.T, test func(t *testing.T, mode string)) {
 	t.Helper()
 	for _, mode := range []string{"embedded", "grpc"} {
@@ -270,14 +287,7 @@ func TestAStoreRefusalWithoutItsTimeCountsOnceUntilTheStoreSaysOtherwise(t *test
 		require.Equal(t, siteapi.ChannelStateOptedOut, reported)
 
 		// The person subscribes here afterwards, by their own act.
-		link, err := f.env.Tracker.ConfirmURL(linktarget.Confirmation{
-			Destination: feedCustomer, WorkspaceID: fixtures.AcmeID, ContactID: f.env.Unscoped.Contact.Query().Where(entcontact.EmailEQ(emailaddress.Address(feedCustomer))).OnlyIDX(t.Context()),
-		})
-		require.NoError(t, err)
-		f.clock.Advance(time.Second)
-		confirmed := f.env.SiteAnonymous(t).SitePublicConfirmationsPerform(t.Context(),
-			siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, link, "/e/confirm/")})
-		require.NoError(t, confirmed)
+		f.subscribeHere(t)
 
 		store("Renamed", v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED)
 		f.later(t, time.Hour)
@@ -292,7 +302,49 @@ func TestAStoreRefusalWithoutItsTimeCountsOnceUntilTheStoreSaysOtherwise(t *test
 		f.later(t, time.Hour)
 		anew := f.email(t, customer)
 		assert.Equal(t, siteapi.ChannelStateOptedOut, anew, "a refusal after a subscription is a new one")
+
+		f.subscribeHere(t)
+		store("Silent", v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSPECIFIED)
+		f.later(t, time.Hour)
+		store("Left", v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED)
+		f.later(t, time.Hour)
+		left := f.email(t, customer)
+		assert.Equal(t, siteapi.ChannelStateOptedOut, left, "a refusal after the store said nothing is a new one")
+
+		f.subscribeHere(t)
+		f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: "Ahead", EmailSubscription: &v1.EmailSubscription{
+			State:      v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED,
+			RecordedAt: timestamppb.New(f.clock.Now().Add(2 * time.Hour)),
+		}}, 0)
+		f.later(t, time.Hour)
+		ahead := f.email(t, customer)
+		assert.Equal(t, siteapi.ChannelStateOptedOut, ahead, "a refusal dated by a clock ahead of ours says its time")
 	})
+}
+
+// The stamp row stays after the Erasure for the tracking refusal alone.
+func TestAStoreRefusalWithoutItsTimeCountsAgainAfterAnErasure(t *testing.T) {
+	f := setupFeed(t, "embedded", time.Hour)
+	refused := func(name string) {
+		f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: name, EmailSubscription: &v1.EmailSubscription{
+			State: v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED,
+		}}, 0)
+	}
+	refused("First")
+	f.importAll(t, integrationstest.ChangingFeedPeople)
+	f.subscribeHere(t)
+	contactID := f.env.Unscoped.Contact.Query().Where(entcontact.EmailEQ(emailaddress.Address(feedCustomer))).OnlyIDX(t.Context())
+	_, err := recordTracking(t.Context(), f.owner, siteapi.EngagementTrackingStateDenied, trackingOfEmail(feedCustomer), contactID)
+	require.NoError(t, err)
+	err = eraseByEmail(t, f.owner, f.workspace, feedCustomer)
+	require.NoError(t, err)
+
+	refused("Again")
+	f.later(t, time.Hour)
+
+	again := f.contact(t, feedCustomer)
+	state := f.email(t, again)
+	assert.Equal(t, siteapi.ChannelStateOptedOut, state)
 }
 
 func TestACustomerTheAppRefusesIsSkippedAndNamed(t *testing.T) {

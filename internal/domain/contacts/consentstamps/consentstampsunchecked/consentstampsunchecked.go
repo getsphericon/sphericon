@@ -39,7 +39,8 @@ type EraseInput struct {
 // where an opt-out of a sending source still stands (in.Standing reports it), the time the person
 // stopped keeps ordering the observations that come later, kept by what the stamp is stored by
 // (consentstamps.Stored: the number's hash on sms, the Destination elsewhere), and so does the time
-// of a tracking `denied` the Erasure keeps (in.TrackingDenied); nothing else of the stamp stays:
+// of a tracking `denied` the Erasure keeps (in.TrackingDenied). The stores that refuse stay with the
+// opt-out: without it the next refusal of any of them is a new one. Nothing else of the stamp stays:
 // not the time of a Confirmation, whose proof the Erasure deletes, nor that of a tracking
 // `granted`, which it deletes too, so an older refusal of a Contact made again is not superseded
 // by a grant that is gone.
@@ -71,7 +72,7 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 		default:
 			update := s.ConsentStamp().UpdateOneID(row.ID).ClearConfirmationOccurredAt()
 			if !keepStop {
-				update.ClearOptOutOccurredAt().ClearOptOutIntegrationID().ClearOptOutSequence()
+				update.ClearOptOutOccurredAt().ClearOptOutIntegrationID().ClearOptOutSequence().ClearRefusingStores()
 			}
 			if !keepRefusal {
 				update.ClearEngagementTrackingOccurredAt()

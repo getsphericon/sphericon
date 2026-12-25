@@ -183,14 +183,14 @@ func (m *Module) UnsubscribedInStoreIn(ctx context.Context, ts *ent.Scoped, in H
 	return m.EmailUnsubscribeIn(ctx, ts, in)
 }
 
-// SubscribedInStoreIn keeps that the store says the address is subscribed there, so its next refusal
-// counts. It changes no consent. Run it inside the bus transaction ts is bound to.
-func (m *Module) SubscribedInStoreIn(ctx context.Context, ts *ent.Scoped, destination, store string) error {
+// NotRefusedInStoreIn keeps that the store does not say the address refuses, so its next refusal
+// counts. Many stores never say that a person is subscribed. It changes no consent. Run it inside the bus transaction ts is bound to.
+func (m *Module) NotRefusedInStoreIn(ctx context.Context, ts *ent.Scoped, destination, store string) error {
 	key, erased, err := m.storeKey(ctx, ts, destination)
 	if err != nil || erased {
 		return err
 	}
-	return m.stamps.StoreSubscribed(ctx, ts, key, store)
+	return m.stamps.StoreNotRefused(ctx, ts, key, store)
 }
 
 // storeKey is the stamp that keeps what stores say of destination, and whether the Workspace is

@@ -165,17 +165,17 @@ func (m *Module) recordStoreSubscription(ctx context.Context, ts *ent.Scoped, st
 		return nil
 	}
 	var err error
-	switch subscription.GetState() {
-	case v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED:
+	if subscription.GetState() == v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED {
 		at := recordedAt(subscription)
-		if at.After(m.now()) {
-			at = time.Time{}
+		// A store whose clock is ahead still says a time: only a refusal without one can be a repeat.
+		if now := m.now(); at.After(now) {
+			at = now
 		}
 		err = m.stops.UnsubscribedInStoreIn(events.WithCause(ctx, events.Backfill()), ts, channelstop.HandStop{
 			Destination: *email, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: at,
 		}, store.stamp())
-	case v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED:
-		err = m.stops.SubscribedInStoreIn(ctx, ts, *email, store.stamp())
+	} else {
+		err = m.stops.NotRefusedInStoreIn(ctx, ts, *email, store.stamp())
 	}
 	// An address the app cannot read has nothing to opt out; its row was refused for it.
 	if validation.IsRefusal(err) {

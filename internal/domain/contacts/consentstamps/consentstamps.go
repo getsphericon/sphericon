@@ -130,9 +130,9 @@ func (m *Module) StoreRefused(ctx context.Context, s *ent.Scoped, k Key, store s
 	return false, setRefusingStores(ctx, s, held, append(held.row.RefusingStores, store))
 }
 
-// StoreSubscribed drops what StoreRefused kept of store: its next refusal is a new one. It makes no
+// StoreNotRefused drops what StoreRefused kept of store: its next refusal is a new one. It makes no
 // stamp where there is none.
-func (m *Module) StoreSubscribed(ctx context.Context, s *ent.Scoped, k Key, store string) error {
+func (m *Module) StoreNotRefused(ctx context.Context, s *ent.Scoped, k Key, store string) error {
 	row, err := m.Stamp(ctx, s, k)
 	if err != nil || row == nil || !slices.Contains(row.RefusingStores, store) {
 		return err

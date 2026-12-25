@@ -19,8 +19,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/suppression"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // SendGrid, Resend and Telnyx sign a callback over headers of their own names, which the app hands to
@@ -103,5 +105,10 @@ func TestASignedTelnyxCallbackIsAccepted(t *testing.T) {
 		"Telnyx-Signature-Ed25519": base64.StdEncoding.EncodeToString(signature),
 	})
 
-	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	optedOut, err := env.Unscoped.Unsubscribe.Query().Where(
+		unsubscribe.WorkspaceID(fixtures.UmbrellaID), unsubscribe.ChannelEQ(channels.SMS), unsubscribe.Destination("+14155550177"),
+	).Exist(t.Context())
+	require.NoError(t, err)
+	assert.True(t, optedOut)
 }
