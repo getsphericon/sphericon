@@ -16,10 +16,10 @@ import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
 import { AppNavbar } from './AppNavbar.tsx'
 
-test("the overview's period does not ride into the analytics links", async () => {
+test('outside analytics its links name no period', async () => {
   const { screen } = await renderWithRouter(
     <AppNavbar workspaceId="1" />,
-    withSearch(routeMount(overviewRoute, { workspaceId: '1' }), { range: '90d' }),
+    routeMount(overviewRoute, { workspaceId: '1' }),
   )
   await screen.getByText('Analytics', { exact: true }).click()
 

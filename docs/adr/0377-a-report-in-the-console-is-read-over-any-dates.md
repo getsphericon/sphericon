@@ -5,6 +5,9 @@ build: done
 
 # A report in the console is read over any dates
 
+> **Amended by [[0394-the-overview-shows-the-last-30-days-and-the-analytics-summary-any-dates]]:** the Overview
+> shows the last 30 days and has no control of dates.
+
 Amends [[0370-an-agent-reads-the-workspaces-results-in-one-overview-over-dates-it-names]] (the console kept its windows)
 and [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] (the overview showed revenue for 7, 30 or 90 days).
 

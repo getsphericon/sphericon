@@ -170,7 +170,8 @@
       "events": "Eventos",
       "newPeople": "Personas nuevas",
       "opensByHour": "Aperturas por hora",
-      "subscribedPeople": "Personas suscritas"
+      "subscribedPeople": "Personas suscritas",
+      "summary": "Informe general"
     },
     "newPeople": {
       "daily": "Personas nuevas a lo largo del tiempo",
@@ -239,6 +240,9 @@
       "net": "Neto",
       "subscribed": "Altas",
       "unsubscribed": "Bajas"
+    },
+    "summary": {
+      "empty": "No hay mensajes ni pedidos en este periodo"
     },
     "telegram": {
       "empty": "No se envió ningún mensaje de Telegram en este periodo",
@@ -3343,13 +3347,14 @@
       "total": "Total"
     },
     "contacts": {
+      "daily": "Contactos nuevos a lo largo del tiempo",
       "new": "Contactos nuevos",
       "report": "Personas nuevas",
-      "share": "{{share}} de los nuevos",
       "title": "Contactos",
-      "total": "En total"
+      "total": "{{total, number}} en total"
     },
     "figuresLoadError": "Error al cargar las cifras del periodo",
+    "otherDates": "Otras fechas",
     "pointChange": "{{change}} pp",
     "previous_one": "Día anterior",
     "previous_many": "{{count, number}} de días anteriores",
@@ -3365,7 +3370,8 @@
       "otherCurrency_many": "{{count, number}} de pedidos en {{currency}} no se cuentan: los ingresos se suman en {{reportingCurrency}}.",
       "otherCurrency_other": "{{count, number}} pedidos en {{currency}} no se cuentan: los ingresos se suman en {{reportingCurrency}}.",
       "title": "Ingresos",
-      "total": "Ingresos totales"
+      "total": "Ingresos totales",
+      "uncredited": "No atribuidos a mensajes"
     },
     "sends": {
       "allAutomations": "Todas las automatizaciones",

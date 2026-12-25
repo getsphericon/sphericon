@@ -170,7 +170,8 @@ export default interface Resources {
         "events": "Events",
         "newPeople": "New people",
         "opensByHour": "Opens by hour",
-        "subscribedPeople": "Subscribed people"
+        "subscribedPeople": "Subscribed people",
+        "summary": "Summary"
       },
       "newPeople": {
         "daily": "New people over time",
@@ -237,6 +238,9 @@ export default interface Resources {
         "net": "Net",
         "subscribed": "Subscribed",
         "unsubscribed": "Unsubscribed"
+      },
+      "summary": {
+        "empty": "No messages or orders in this window"
       },
       "telegram": {
         "empty": "No Telegram messages sent in this window",
@@ -3213,13 +3217,14 @@ export default interface Resources {
         "total": "Total"
       },
       "contacts": {
+        "daily": "New contacts over time",
         "new": "New contacts",
         "report": "New people",
-        "share": "{{share}} of the new ones",
         "title": "Contacts",
-        "total": "In all"
+        "total": "{{total, number}} in all"
       },
       "figuresLoadError": "Failed to load the figures of the period",
+      "otherDates": "Other dates",
       "pointChange": "{{change}} pp",
       "previous": "Previous day" | "Previous {{count, number}} days",
       "revenue": {
@@ -3231,7 +3236,8 @@ export default interface Resources {
         "orders": "Orders",
         "otherCurrency": "{{count, number}} order in {{currency}} is not counted: revenue is summed in {{reportingCurrency}}." | "{{count, number}} orders in {{currency}} are not counted: revenue is summed in {{reportingCurrency}}.",
         "title": "Revenue",
-        "total": "Total revenue"
+        "total": "Total revenue",
+        "uncredited": "Not credited to messages"
       },
       "sends": {
         "allAutomations": "All automations",

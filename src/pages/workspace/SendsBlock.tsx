@@ -27,7 +27,7 @@ import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceI
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import type { ReportPeriod } from '../../utils/reportPeriod.ts'
+import { OVERVIEW_PERIOD } from '../../utils/reportPeriod.ts'
 
 const LIMIT = 5
 
@@ -36,13 +36,13 @@ const LIMIT = 5
 // reports (ADR 0211), and a line with how many Automations are live. A Workspace that has none of
 // them yet gets the table's empty state instead, under its header (docs/standards/ui.md), with no
 // Automations line of zeros. The Automations snapshot does not depend on
-// the page's period, but it comes in the overview, so it is read with the page's period: the
-// same query the figures read, once.
+// a period, but it comes in the overview, so it is read with the page's: the same query the figures
+// read, once.
 //
 // It has no Refresh, against "every server-backed grid has Refresh" (docs/standards/ui.md): it is
 // a digest of two lists and a snapshot on a landing page, not a list to manage, and each of them
 // already refreshes on its own when it goes stale. The full list, with its Refresh, is a link away.
-function SendsTable({ workspaceId, period }: { workspaceId: string; period: ReportPeriod }) {
+function SendsTable({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const broadcastReport = (record: SiteBroadcastSummary) =>
     linkOptions({
@@ -61,7 +61,7 @@ function SendsTable({ workspaceId, period }: { workspaceId: string; period: Repo
         order: 'sentLatest',
         pageSize: LIMIT,
       }),
-      getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId, period),
+      getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId, OVERVIEW_PERIOD),
     ],
   })
   const automations = overview.data.automations
@@ -146,9 +146,8 @@ function SendsTable({ workspaceId, period }: { workspaceId: string; period: Repo
 
 // SendsBlock replaces the create cards and the list of what was created last: what is going out
 // and what went out tells more than creation order, and creating is a button in its header. It
-// is live, not bound to the page's period: `period` is only the period the overview it reads its
-// Automations from is read for.
-export function SendsBlock({ workspaceId, period }: { workspaceId: string; period: ReportPeriod }) {
+// is live, not bound to the page's period.
+export function SendsBlock({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
     <Stack component="section" gap="md">
@@ -177,12 +176,8 @@ export function SendsBlock({ workspaceId, period }: { workspaceId: string; perio
           </Menu.Dropdown>
         </Menu>
       </PageHeader>
-      <QueryBoundary
-        resetKeys={[period]}
-        fallback={<BlockSkeleton />}
-        errorTitle={t(($) => $.overview.sends.loadError)}
-      >
-        <SendsTable workspaceId={workspaceId} period={period} />
+      <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.overview.sends.loadError)}>
+        <SendsTable workspaceId={workspaceId} />
       </QueryBoundary>
     </Stack>
   )

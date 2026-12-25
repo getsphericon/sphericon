@@ -2,6 +2,9 @@
 status: accepted
 ---
 
+> **Amended by [[0394-the-overview-shows-the-last-30-days-and-the-analytics-summary-any-dates]]:** the overview
+> shows the revenue of the last 30 days, and the analytics' Summary over any dates.
+
 > **Amended by [[0377-a-report-in-the-console-is-read-over-any-dates]]:** the overview
 > shows revenue over any dates, of which the last 7, 30 and 90 days are presets.
 

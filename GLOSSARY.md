@@ -1744,7 +1744,8 @@ _Avoid_: Delivery-failure rate (that would fold in soft bounces)
 **Analytics report**:
 A read-only figure of a Workspace over a chosen period of **Report days**, read live from the rows
 that hold the facts and never stored: the Overview (what every Channel has, a row per Channel:
-sent, clicked, its click rate, unsubscribed; Contacts, Automations, Revenue and the series by day or, over a long period, by week),
+sent, clicked, its click rate, unsubscribed; Contacts, Automations, Revenue and the series by day or, over a long period, by week;
+the console's Overview page shows its last 30 days, and the **Summary** report any dates),
 a report per Channel with the figures only that Channel has (email's opens, bounces, complaints,
 opens by hour and deliverability; SMS's delivered and undelivered), and the reports Channels share
 (Events, subscribed and new people, clicks by link, Revenue).
