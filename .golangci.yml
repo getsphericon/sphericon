@@ -214,6 +214,19 @@ linters:
               desc: no HTML in Go; pages are rendered by the SPA
             - pkg: github.com/google/uuid
               desc: use the standard library's uuid (Go 1.27), the type ogen generates for format uuid
+        # easement holds the test harness in one component with the core's wiring, and the harness
+        # imports the Enterprise Edition; this rule holds the rest of the core to ADR 0393.
+        core:
+          list-mode: lax
+          files:
+            - '**/internal/**'
+            - '!**/internal/testhelper/**'
+            # it prints the Service credentials, which only the command line issues (ADR 0026)
+            - '!**/internal/commandline/**'
+            - '!$test'
+          deny:
+            - pkg: github.com/getsphericon/sphericon/ee
+              desc: the core names no Edition; a program hands it one with app.WithEdition (ADR 0393)
     gocritic:
       enabled-tags:
         - diagnostic

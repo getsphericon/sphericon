@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
@@ -37,6 +36,8 @@ type Seams struct {
 	ProbeSystemMail func(ctx context.Context, cfg *config.Config) error
 	HTTP            *http.Client
 	LookupTXT       domainname.TXTLookup
+	// License is the Edition's check of the License key (Input.License); nil for the core alone.
+	License func(cfg *config.Config, now time.Time) Check
 }
 
 // DefaultSeams are the real ones: the clock, the System sender, the network and the host's
@@ -68,7 +69,7 @@ func Diagnose(ctx context.Context, env string, s Seams, w io.Writer, asJSON bool
 		ProbeSystemMail:  s.ProbeSystemMail,
 		HTTP:             s.HTTP,
 		LookupTXT:        s.LookupTXT,
-		LicensePublicKey: licensekey.VerifyingKey(cfg != nil && cfg.TrustsDevLicense()),
+		License:          s.License,
 	}
 	if cfg != nil {
 		db, err := openProbe(ctx, cfg.DatabaseURL)

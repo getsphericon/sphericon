@@ -23,6 +23,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/licensekey"
+	"github.com/getsphericon/sphericon/ee/wiring"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -149,7 +150,7 @@ func Boot() (_ *Env, _ func(), err error) {
 		return nil, nil, err
 	}
 	testEnv := &Env{}
-	a, err := app.New(config.EnvTest, app.WithListener(ln), app.WithClock(testEnv.now))
+	a, err := app.New(config.EnvTest, app.WithListener(ln), app.WithClock(testEnv.now), app.WithEdition(wiring.Edition))
 	if err != nil {
 		cleanup.Close(ln, "listener")
 		return nil, nil, fmt.Errorf("start application: %w", err)

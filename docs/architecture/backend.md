@@ -14,11 +14,12 @@ one `surface.Shared` (`internal/api/surface`), which both surfaces' `Deps` embed
 so a module both call is added there once. The server (`app.New`), the commands
 (`app.NewCommandApp`) and the test harness (`testhelper.Setup`) all build from it, the harness
 replacing only the seams `Container` names (`do.Override`) and setting the rest through the
-config. A new dependency is a provider there, never a constructor call in a handler, the
+config. The Edition's own singletons are providers of `ee/wiring`, which a program adds with
+`app.WithEdition` (ADR 0393). A new dependency of the core is a provider in `container.go`, never a constructor call in a handler, the
 server package, the job client (`jobs.NewClient` takes its modules in `jobs.Deps`) or the
 harness. No domain module or handler sees the container: `samber/do` is
-imported by `internal/app` and the test harness only. The app also reports container shutdown
-failures. Easement refuses container imports in the core, a surface or `ee/`.
+imported by `internal/app`, the Edition's wiring (`ee/wiring`, ADR 0393) and the test harness only. The app also reports container shutdown
+failures. Easement refuses container imports in the core, a surface or the rest of `ee/`.
 
 ## HTTP routing
 

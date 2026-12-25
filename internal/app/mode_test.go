@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/licensekey"
+	"github.com/getsphericon/sphericon/ee/wiring"
 	"github.com/getsphericon/sphericon/internal/app"
 )
 
@@ -34,7 +35,7 @@ func TestNewRefusesASaaSInstanceWithoutALicenseKey(t *testing.T) {
 	saas(t)
 	t.Setenv("SPHERICON_LICENSE_KEY", "")
 
-	_, err := app.New("test")
+	_, err := app.New("test", app.WithEdition(wiring.Edition))
 
 	require.ErrorContains(t, err, "staff")
 }
@@ -43,7 +44,7 @@ func TestNewRefusesASaaSInstanceWhoseKeyLacksStaff(t *testing.T) {
 	saas(t)
 	licenseWith(t, licensekey.FeatureAudit)
 
-	_, err := app.New("test")
+	_, err := app.New("test", app.WithEdition(wiring.Edition))
 
 	require.ErrorContains(t, err, "staff")
 }
@@ -52,7 +53,7 @@ func TestNewStartsASaaSInstanceLicensedForStaff(t *testing.T) {
 	saas(t)
 	licenseWith(t, licensekey.FeatureStaff)
 
-	a, err := app.New("test")
+	a, err := app.New("test", app.WithEdition(wiring.Edition))
 
 	require.NoError(t, err)
 	app.ReportShutdown(a.Shutdown(t.Context()))
@@ -63,7 +64,7 @@ func TestNewStartsASelfHostedInstanceWithoutALicenseKey(t *testing.T) {
 	t.Setenv("SPHERICON_MODE", "selfhosted")
 	t.Setenv("SPHERICON_LICENSE_KEY", "")
 
-	a, err := app.New("test")
+	a, err := app.New("test", app.WithEdition(wiring.Edition))
 
 	require.NoError(t, err)
 	app.ReportShutdown(a.Shutdown(t.Context()))

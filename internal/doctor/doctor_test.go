@@ -3,8 +3,6 @@ package doctor_test
 import (
 	"bytes"
 	"context"
-	"crypto/ed25519"
-	"crypto/rand"
 	"errors"
 	"net"
 	"net/http"
@@ -18,7 +16,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/internal/doctor"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -71,7 +68,6 @@ func healthy(t *testing.T) doctor.Input {
 			}
 			return nil, &net.DNSError{Err: "no such host", Name: name, IsNotFound: true}
 		},
-		LicensePublicKey: licensekey.ProductionKey,
 	}
 }
 
@@ -284,35 +280,17 @@ func TestJWTSecretMustBeLongAndGenerated(t *testing.T) {
 	}
 }
 
-func TestLicenseKeyStates(t *testing.T) {
-	pub, priv, err := ed25519.GenerateKey(rand.Reader)
-	require.NoError(t, err)
-	issue := func(expires *time.Time) string {
-		key, err := licensekey.Issue(priv, expires, licensekey.FeatureAudit)
-		require.NoError(t, err)
-		return key
+func TestTheLicenseKeyIsTheEditionsLine(t *testing.T) {
+	in := healthy(t)
+	core := statuses(doctor.Run(t.Context(), in))
+	in.License = func(*config.Config, time.Time) doctor.Check {
+		return doctor.Check{Name: "license key", Status: doctor.Warn, Detail: "expired"}
 	}
-	past, future := now.Add(-24*time.Hour), now.Add(24*time.Hour)
 
-	for name, tc := range map[string]struct {
-		key    string
-		status doctor.Status
-		detail string
-	}{
-		"none":    {key: "", status: doctor.Pass, detail: "none"},
-		"valid":   {key: issue(&future), status: doctor.Pass, detail: "audit"},
-		"expired": {key: issue(&past), status: doctor.Warn, detail: "expired on 2026-10-18"},
-		"invalid": {key: "not.a.key", status: doctor.Fail, detail: "not valid"},
-	} {
-		t.Run(name, func(t *testing.T) {
-			in := healthy(t)
-			in.Config.LicenseKey, in.LicensePublicKey = tc.key, pub
-			c := find(t, doctor.Run(t.Context(), in), "license key")
+	got := find(t, doctor.Run(t.Context(), in), "license key")
 
-			assert.Equal(t, tc.status, c.Status)
-			assert.Contains(t, c.Detail, tc.detail)
-		})
-	}
+	assert.NotContains(t, core, "license key", "the core alone knows no key")
+	assert.Equal(t, doctor.Check{Name: "license key", Status: doctor.Warn, Detail: "expired"}, got)
 }
 
 func TestDKIMIsCheckedForEveryKeptSendingDomain(t *testing.T) {

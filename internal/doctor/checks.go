@@ -9,7 +9,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
@@ -200,33 +199,12 @@ func checkKeyOfDatabase(ctx context.Context, r *Report, in Input, cipher *secret
 	}
 }
 
-// checkLicense reports the License key's state the way the server judges it (ADR 0035).
+// checkLicense adds the program's Edition's line on the License key; the core alone has none.
 func checkLicense(r *Report, in Input) {
-	cfg := in.Config
-	if cfg.LicenseKey == "" {
-		r.add("license key", Pass, "none: running the free core", "")
+	if in.License == nil {
 		return
 	}
-	l, err := licensekey.Parse(cfg.LicenseKey, in.LicensePublicKey, in.Now())
-	if errors.Is(err, licensekey.ErrInvalid) {
-		r.add("license key", Fail, "SPHERICON_LICENSE_KEY is not valid, and the server refuses to start with it: "+err.Error(),
-			"Copy the key again from the license email, or unset SPHERICON_LICENSE_KEY to run the core.")
-		return
-	}
-	if err != nil {
-		r.add("license key", Fail, err.Error(), "")
-		return
-	}
-	if at, lapsed := l.LapsedAt(); lapsed {
-		r.add("license key", Warn, "the license key expired on "+at.UTC().Format("2006-01-02")+": running the free core",
-			"Set a renewed key as SPHERICON_LICENSE_KEY.")
-		return
-	}
-	var features []string
-	for _, f := range l.Features() {
-		features = append(features, string(f))
-	}
-	r.add("license key", Pass, "valid: "+strings.Join(features, ", "), "")
+	r.Checks = append(r.Checks, in.License(in.Config, in.Now()))
 }
 
 // checkDKIM resolves the DKIM record of every Sending domain of every live Workspace; a deleted

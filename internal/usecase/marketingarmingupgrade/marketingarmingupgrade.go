@@ -27,7 +27,8 @@ type ArmingEvidence struct {
 	history     BroadcastHistory
 }
 
-// NewArmingEvidence builds the reader of current and retained scheduling evidence.
+// NewArmingEvidence builds the reader of current and retained scheduling evidence; a nil history is
+// an Instance that retains none.
 func NewArmingEvidence(au *automations.Module, bc *broadcasts.Module, history BroadcastHistory) *ArmingEvidence {
 	return &ArmingEvidence{automations: au, broadcasts: bc, history: history}
 }
@@ -108,6 +109,9 @@ func (u *ArmingEvidence) hasPriorArming(ctx context.Context, s *ent.Scoped) (boo
 	armed, err = u.automations.HasPriorMarketingEmailArming(ctx, s)
 	if err != nil || armed {
 		return armed, err
+	}
+	if u.history == nil {
+		return false, nil
 	}
 	scheduledIDs, err := u.history.PreviouslyScheduledBroadcasts(ctx, s)
 	if err != nil || len(scheduledIDs) == 0 {

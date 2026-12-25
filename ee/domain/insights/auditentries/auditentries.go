@@ -32,26 +32,6 @@ var _ = db.Declare(
 	db.Fault("audit_entries_workspace_id_entry_key", "an entry is inserted ON CONFLICT (workspace_id, entry_key), the Event's envelope id"),
 )
 
-// Forwarder wraps the webhook dispatcher so `audit.entry` reaches Webhook endpoints
-// only under a license that includes the audit feature (ADR 0022); without one nothing
-// is delivered, whatever an endpoint's free-form event types list. Customer events pass
-// through untouched.
-func Forwarder(next events.WebhookDispatcher, lic *licensekey.License) events.WebhookDispatcher {
-	return forwarder{next: next, lic: lic}
-}
-
-type forwarder struct {
-	next events.WebhookDispatcher
-	lic  *licensekey.License
-}
-
-func (f forwarder) Dispatch(ctx context.Context, s *ent.Scoped, d events.WebhookDelivery) error {
-	if d.Name == events.NameAuditEntry && !f.lic.Has(licensekey.FeatureAudit) {
-		return nil
-	}
-	return f.next.Dispatch(ctx, s, d)
-}
-
 func persist(ctx context.Context, client *ent.Unscoped, env events.Envelope, e *events.AuditEntry) error {
 	kind, ok := closedset.ParseValid(e.Actor.Kind, auditentry.ActorKindValidator)
 	if !ok {
