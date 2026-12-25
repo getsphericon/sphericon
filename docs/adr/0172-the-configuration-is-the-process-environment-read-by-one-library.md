@@ -53,7 +53,8 @@ The project is greenfield: no Instance depends on the variables' names or format
   `SPHERICON_JWT_SECRET` or `SPHERICON_ENCRYPTION_KEY` (`required,notEmpty`), a value that does not
   parse as its type, and an unknown `SPHERICON_MODE`. Ranges, cross-field rules and the JWT secret's
   strength are not checked at the start; `sphericon doctor` keeps its own check of the secret.
-- **envdoc writes the reference** (`docs/configuration.md`) from the same tags and the fields' doc
+- **envdoc writes the reference** (`docs/configuration.md`, and `ee/CONFIGURATION.md` for the Enterprise
+  Edition) from the same tags and the fields' doc
   comments, between markers in a hand-written page (`mise run generate:configdoc`).
 - **The variables' contract changes with it:** the retention and live-window variables are Go
   durations (`SPHERICON_EVENTS_RETENTION=9600h` for 400 days, `SPHERICON_MESSAGES_RETENTION`,

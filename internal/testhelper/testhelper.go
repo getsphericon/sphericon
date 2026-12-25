@@ -546,7 +546,7 @@ func WithEdition(edition app.Edition, workers func(do.Injector, Workers)) Option
 }
 
 // WithEditionOverride replaces services the Instance's Edition registered, whichever option gave the
-// Edition.
+// Edition. A Setup takes one: the last replaces the others.
 func WithEditionOverride(override func(do.Injector)) Option {
 	return func(s *setup) { s.editionOverride = override }
 }

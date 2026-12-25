@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/caarlos0/env/v11"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 )
@@ -58,14 +59,18 @@ func LoadSettings() (*Settings, error) {
 // Variables are the names under the core's prefix that a program of the Edition may find in its
 // environment besides the core's: those of Environment, and what the Analytics store, a process of its
 // own, reads from an environment it may share with the app.
-var Variables = []string{
-	"SPHERICON_LICENSE_KEY",
-	"SPHERICON_ANALYTICS_STORE_URL",
-	"SPHERICON_ANALYTICS_STORE_TOKEN",
-	"SPHERICON_ANALYTICS_STORE_ADDR",
-	"SPHERICON_ANALYTICS_STORE_DIR",
-	"SPHERICON_ANALYTICS_STORE_MAX_OPEN_FILES",
-	"SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT",
-	"SPHERICON_ANALYTICS_STORE_SWEEP",
-	"SPHERICON_ANALYTICS_STORE_THREADS",
+func Variables() []string {
+	params, err := env.GetFieldParams(&Environment{})
+	if err != nil {
+		// The struct's tags are fixed at compile time; a malformed one fails LoadSettings too.
+		panic("wiring: read the env tags: " + err.Error())
+	}
+	return append(lo.Map(params, func(p env.FieldParams, _ int) string { return p.Key }),
+		"SPHERICON_ANALYTICS_STORE_ADDR",
+		"SPHERICON_ANALYTICS_STORE_DIR",
+		"SPHERICON_ANALYTICS_STORE_MAX_OPEN_FILES",
+		"SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT",
+		"SPHERICON_ANALYTICS_STORE_SWEEP",
+		"SPHERICON_ANALYTICS_STORE_THREADS",
+	)
 }

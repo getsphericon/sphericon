@@ -867,7 +867,7 @@ run = [
   { task = "generate:scopes" },
   { task = "generate:bounds" },
   # Side by side, about half a minute of each: the Go branch writes only Go files and
-  # docs/configuration.md, which oxfmt ignores, and the other reads none of them. The heavy steps
+  # the configuration references, which oxfmt ignores, and the other reads none of them. The heavy steps
   # take turns (heavy has one slot on a four-core runner), so the server SDKs build ogen's last.
   { tasks = ["generate:go-side", "generate:other-side"] },
 ]

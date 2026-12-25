@@ -20,7 +20,7 @@ import (
 // Edition is the Enterprise Edition for commands.Main.
 var Edition = core.Edition{
 	App:       wiring.Edition,
-	Variables: wiring.Variables,
+	Variables: wiring.Variables(),
 	License:   wiring.CheckLicense,
 	Commands: func(p core.Program) []*cli.Command {
 		return []*cli.Command{serviceCredentialCommand(p)}

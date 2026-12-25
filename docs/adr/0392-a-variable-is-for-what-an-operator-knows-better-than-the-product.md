@@ -25,7 +25,8 @@ variable, and a misspelled name was ignored in silence.
 
 - **A setting has a variable when the operator knows something the product does not**: an address, a
   secret, a public origin, the size of the machine and of Postgres, the traffic the Instance serves. A
-  bound the product chooses is a constant in the `config` package.
+  bound the product chooses is a constant in the `config` package, or, of the Enterprise Edition, in
+  its `wiring.Settings` (ADR 0393).
 - **Constants now**: the abuse detector's limits and the Complaint rate's floor; the rate limits that guard
   credentials, Sign-up, password recovery, the public human endpoints and the service endpoints; the body
   limits other than an upload's; the live window, the retention of Unverified Users and of the Test inbox;
@@ -61,4 +62,5 @@ variable, and a misspelled name was ignored in silence.
 ## Consequences
 
 - Changing one of the constants takes a release.
-- A test sets the same bounds through the fields of `config.Config`, which no variable reaches.
+- A test sets the same bounds through the fields of `config.Config` or `wiring.Settings`, which no
+  variable reaches.

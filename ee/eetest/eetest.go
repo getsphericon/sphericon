@@ -61,7 +61,8 @@ func withLicense(load func(now time.Time) (*licensekey.License, error)) testhelp
 	}, workers)
 }
 
-// WithSettings changes the Edition's settings, read from the process environment as a server does.
+// WithSettings changes the Edition's settings, read from the process environment as a server does. A
+// Setup takes one, WithStaffVolumeFloor included: the last replaces the others.
 func WithSettings(change func(*wiring.Settings)) testhelper.Option {
 	return testhelper.WithEditionOverride(func(injector do.Injector) {
 		do.Override(injector, func(do.Injector) (*wiring.Settings, error) {

@@ -5,10 +5,10 @@ import (
 	"testing"
 
 	"github.com/caarlos0/env/v11"
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/wiring"
 )
 
@@ -25,18 +25,32 @@ func TestTheSettingsComeFromTheEnvironment(t *testing.T) {
 	}, settings.Environment)
 }
 
-// A variable the Edition reads and does not name is reported to the operator as read by nothing, and one
-// missing from the reference means the generation was not rerun.
-func TestEveryVariableOfTheEditionIsNamedAndInTheReference(t *testing.T) {
+// The names reach the core, which otherwise tells the operator that nothing reads them and prints a secret
+// the doctor would redact.
+func TestTheCoreKnowsTheEditionsVariables(t *testing.T) {
+	t.Setenv("SPHERICON_LICENSE_KEY", "a-key")
+	t.Setenv("SPHERICON_ANALYTICS_STORE_TOKEN", "a-token")
+	t.Setenv("SPHERICON_ANALYTICS_STORE_URL", "http://store.example")
+	t.Setenv("SPHERICON_ANALYTICS_STORE_THREADS", "2")
+
+	unknown := config.UnknownVariables(wiring.Variables()...)
+	secrets := config.SecretValues(wiring.Variables()...)
+
+	assert.NotContains(t, unknown, "SPHERICON_LICENSE_KEY")
+	assert.NotContains(t, unknown, "SPHERICON_ANALYTICS_STORE_URL")
+	assert.NotContains(t, unknown, "SPHERICON_ANALYTICS_STORE_THREADS")
+	assert.Subset(t, secrets, []string{"a-key", "a-token"})
+}
+
+// A variable missing from the reference means the generation was not rerun.
+func TestEveryVariableOfTheEditionIsInTheReference(t *testing.T) {
 	params, err := env.GetFieldParams(&wiring.Environment{})
 	require.NoError(t, err)
-	read := lo.Map(params, func(p env.FieldParams, _ int) string { return p.Key })
 	raw, err := os.ReadFile("../CONFIGURATION.md")
 	require.NoError(t, err)
 	reference := string(raw)
 
-	assert.Subset(t, wiring.Variables, read)
-	for _, name := range read {
-		assert.Contains(t, reference, "`"+name+"`", "%s is missing: run `mise run generate:configdoc`", name)
+	for _, p := range params {
+		assert.Contains(t, reference, "`"+p.Key+"`", "%s is missing: run `mise run generate:configdoc`", p.Key)
 	}
 }
