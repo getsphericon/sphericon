@@ -9,6 +9,13 @@ if [ "$CADDY_PORT" != 443 ]; then
   port=":$CADDY_PORT"
 fi
 
+# Only when the backend exports to the containers of `mise run dev:telemetry`.
+grafana=""
+if [ -n "${SPHERICON_DEV_TELEMETRY:-}" ]; then
+  grafana="
+  Grafana · metrics, traces   http://localhost:3000 (mise run dev:telemetry)"
+fi
+
 cat <<EOF
 
 Open in your browser
@@ -16,7 +23,7 @@ Open in your browser
   Staff sign-in               $SPHERICON_APP_URL/console/sign-in
   Mailpit · captured email    https://$SPHERICON_MAIL_HOST$port
   Brightpath · demo site      https://$SPHERICON_DEMO_HOST$port
-  Sentry · browser errors     $spotlight_viewer
+  Sentry · browser errors     $spotlight_viewer$grafana
 
 Connect from your code
   External API base URL       $SPHERICON_DEMO_API_URL

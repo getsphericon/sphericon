@@ -119,6 +119,14 @@ run = [{ task = "dev:down" }, { task = "db:reset" }, { task = "db:seed" }, { tas
 description = "Expose this checkout's running dev stack at a temporary public https://<name>.trycloudflare.com URL until Ctrl+C"
 run = 'cloudflared tunnel --no-autoupdate --url "https://localhost:$CADDY_PORT" --http-host-header "$SPHERICON_APP_HOST" --origin-server-name "$SPHERICON_APP_HOST" --no-tls-verify'
 
+["dev:telemetry"]
+description = "Start VictoriaMetrics, VictoriaTraces and Grafana (http://localhost:3000) in Docker for the dev backend's metrics and traces; SPHERICON_DEV_TELEMETRY = \"1\" in .mise.local.toml turns its export on"
+run = "docker compose -f dev/telemetry/compose.yaml up -d --wait"
+
+["dev:telemetry:down"]
+description = "Stop the containers of dev:telemetry; what they stored stays in their volumes"
+run = "docker compose -f dev/telemetry/compose.yaml down"
+
 # --- database --------------------------------------------------------------------
 
 ["db:up"]

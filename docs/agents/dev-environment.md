@@ -196,6 +196,17 @@ read from the server's stream: `curl -sN -m 2 "$SENTRY_SPOTLIGHT"` prints the ev
 shows them to a person. `dev` returns once Vite transforms `/src/main.tsx` (`ready_cmd`), so the
 first page opened after `dev` or `dev:restart` renders.
 
+**Metrics and traces.** `mise run dev:telemetry` starts VictoriaMetrics, VictoriaTraces and Grafana in
+Docker (`dev/telemetry/compose.yaml`), one set per machine for every checkout; `dev:telemetry:down` stops
+them and keeps what they stored, a week of it. A checkout's backend exports to them when its
+`.mise.local.toml` sets `SPHERICON_DEV_TELEMETRY = "1"` under `[env]`, from its next start
+(`mise daemons restart backend`): the tests and the other daemons never export. Grafana at
+http://localhost:3000 opens on the Sphericon dashboard, whose Checkout filter tells the worktrees apart;
+its Explore searches the traces. The dashboard and the data sources are files (`dev/telemetry/grafana/`), so a
+change made in Grafana is kept by exporting the dashboard's JSON over
+`dev/telemetry/grafana/dashboards/sphericon.json`. Metric names read as on the Prometheus listener
+(`docs/metrics.md`). Logs are not there: they stay on stdout (ADR 0224), each line with its `trace_id`.
+
 **Which stack wrote a line.** Log lines name no checkout, and every worktree has its own database in
 the one Postgres (`sphericon_<worktree>`). A job id from a pasted line is found with
 `for d in $(psql -Atc "select datname from pg_database where datname ~ '^sphericon' and datname !~ '_(test|e2e|diff)$'"); do psql -d "$d" -Atc "select current_database(), kind, state from river_job where id = <id>"; done`;

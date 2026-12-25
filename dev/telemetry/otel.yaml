@@ -1,0 +1,26 @@
+# What the dev backend exports when SPHERICON_DEV_TELEMETRY is set: OTLP straight to the containers of
+# compose.yaml, with no collector between. An operator's example is docs/otel.example.yaml.
+file_format: '1.0'
+resource:
+  attributes:
+    # Every checkout exports to the same containers: this tells their series apart.
+    - name: service.instance.id
+      value: ${SPHERICON_APP_HOST}
+tracer_provider:
+  sampler:
+    parent_based:
+      root:
+        always_on: {}
+  processors:
+    - batch:
+        exporter:
+          otlp_http:
+            endpoint: http://127.0.0.1:10428/insert/opentelemetry/v1/traces
+meter_provider:
+  readers:
+    - periodic:
+        # Milliseconds. The default minute is long to wait for a graph while developing.
+        interval: 10000
+        exporter:
+          otlp_http:
+            endpoint: http://127.0.0.1:8428/opentelemetry/v1/metrics
