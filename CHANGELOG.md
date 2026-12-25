@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.23.1](https://github.com/getsphericon/sphericon/compare/v0.23.0...v0.23.1) (2026-12-25)
+
+
+### Features
+
+* **ui:** the Overview shows the last 30 days, and a Summary report any dates ([#3946](https://github.com/getsphericon/sphericon/issues/3946)) ([3263b6d](https://github.com/getsphericon/sphericon/commit/3263b6d3f6b43a9b4275bca415cd370f1bd28af6))
+
+
+### Bug Fixes
+
+* **webhooks:** speak HTTP/2 to a receiver that agreed on it ([#3943](https://github.com/getsphericon/sphericon/issues/3943)) ([4a94a80](https://github.com/getsphericon/sphericon/commit/4a94a80e16ed48c71ee8eea0b88176360f31a3ac)), refs [#3941](https://github.com/getsphericon/sphericon/issues/3941)
+* **worktrees:** refuse to remove a guarded worktree before anything is deleted ([891e091](https://github.com/getsphericon/sphericon/commit/891e09185de0d0fb5576eeb196c3deeedc1a5a0a))
+
+
+### Performance Improvements
+
+* read once what a loop read for every row ([#3942](https://github.com/getsphericon/sphericon/issues/3942)) ([69da40e](https://github.com/getsphericon/sphericon/commit/69da40e74dabf256b68e58c514173f4ff80d933b))
+
 ## [0.23.0](https://github.com/getsphericon/sphericon/compare/v0.22.0...v0.23.0) (2026-12-25)
 
 
