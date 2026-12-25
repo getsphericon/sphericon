@@ -41,7 +41,7 @@ var endpoint = regexp.MustCompile(`(?i)(?:https?|smtps?)://[\w.:-]+`)
 // word. Require Provider context to recognize those spellings outside DNS names.
 func ambiguousID(id string) bool {
 	_, channel := channels.Parse(id)
-	return channel || slices.Contains([]string{"whatsapp", "make", "meta", "segment", "ses", "smtp"}, id)
+	return channel || slices.Contains([]string{"whatsapp", "make", "meta", "resend", "segment", "ses", "smtp"}, id)
 }
 
 type matcher struct {
