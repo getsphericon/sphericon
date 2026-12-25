@@ -870,17 +870,15 @@ layers:
 # the vocabulary below it, and import the generated ent client.
 common: [infra, kernel, catalogues, bus, vocabulary, kernel-bounds, ent]
 
-# Tests drive whole programs. The sdks directory contains independent consumer packages, each
-# compiled against the external HTTP contract by test:sdks, outside the app's component graph. So is
-# the Analytics store, a Go module of its own (ADR 0347) that links DuckDB: it imports the core, which
-# never imports it, so it is a program beside the graph, not a part of it.
+# Tests drive whole programs. The Analytics store is a Go module of its own (ADR 0347) that links
+# DuckDB: it imports the core, which never imports it, so it is a program beside the graph, not a
+# part of it.
 exclude:
   - '**/*_test.go'
   - '**/*.test.ts'
   - '**/*.test.tsx'
   - 'src/test/**'
   - '**/testdata/**'
-  - 'sdks/**'
   - 'ee/analyticsstore/**'
 
 # Generated code stays in the graph as a target (a page may import a client, a handler its ogen

@@ -14,7 +14,6 @@ export default defineConfig({
     'docs/configuration.md',
     'libs/email-editor/editor/src/generated',
     'src/generated',
-    'sdks/**/generated',
     'src/routeTree.gen.ts',
     'internal/contractcopy/testdata',
     'types/resources.d.ts',

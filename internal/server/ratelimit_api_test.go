@@ -96,7 +96,7 @@ func TestSuccessfulResponsesCarryTheRateLimitHeaders(t *testing.T) {
 }
 
 // The contract declares RateLimit and RateLimit-Policy on every success response, but the server's
-// types do not carry them (sdks/ogen-server.jq): the rate-limit middleware's values reach the client
+// types do not carry them (openapi/ogen-server.jq): the rate-limit middleware's values reach the client
 // whatever the shape of the answer (ADR 0222).
 func TestEverySuccessShapeKeepsTheRateLimitHeadersOfTheMiddleware(t *testing.T) {
 	for _, tc := range []struct {

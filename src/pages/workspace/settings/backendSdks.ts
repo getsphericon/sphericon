@@ -18,7 +18,7 @@ export function sdkSample(sdk: BackendSdk, apiUrl: string) {
 }
 
 // Each sample sends the event of ApiEventSample through the SDK's own generated call. The names are
-// those of the packages under sdks/ and packages/node, which a README of each also shows.
+// those of each SDK's package, which the README of its repository also shows (sdks/README.md).
 export const BACKEND_SDKS: BackendSdk[] = [
   {
     id: 'node',
@@ -48,8 +48,8 @@ import (
 	"log"
 	"os"
 
-	sphericon "github.com/getsphericon/sphericon/sdks/go"
-	"github.com/getsphericon/sphericon/sdks/go/generated"
+	sphericon "github.com/getsphericon/sphericon-sdk-go"
+	"github.com/getsphericon/sphericon-sdk-go/generated"
 )
 
 func main() {
@@ -70,9 +70,9 @@ func main() {
     label: 'Java',
     docs: 'sdk-java',
     language: 'java',
-    sample: (apiUrl) => `import com.sphericon.Sphericon;
-import com.sphericon.generated.models.EventInput;
-import com.sphericon.generated.models.RecordEventsInput;
+    sample: (apiUrl) => `import com.getsphericon.Sphericon;
+import com.getsphericon.generated.models.EventInput;
+import com.getsphericon.generated.models.RecordEventsInput;
 ${apiUrl ? 'import java.net.URI;\n' : ''}import java.util.List;
 
 var client = Sphericon.connect(System.getenv("SPHERICON_API_TOKEN")${apiUrl ? `, URI.create("${apiUrl}")` : ''});

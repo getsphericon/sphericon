@@ -1,16 +1,14 @@
 # Server SDKs
 
-Each SDK includes its own copy of the MIT license.
+Clients of the external API for your server. Each has a repository, a version and releases of its
+own, and the MIT license. Its README says how to install the client and make the first call:
 
-Clients of the external API for your server, one per language, each generated from the external
-OpenAPI document. Each README says how to install the client and make the first call:
-
-- [Go](go/README.md)
-- [Java](java/README.md)
-- [C#](csharp/README.md)
-- [Python](python/README.md)
-- [PHP](php/README.md)
-- [Ruby](ruby/README.md)
+- [Go](https://github.com/getsphericon/sphericon-sdk-go)
+- [Java](https://github.com/getsphericon/sphericon-sdk-java)
+- [C#](https://github.com/getsphericon/sphericon-sdk-dotnet)
+- [Python](https://github.com/getsphericon/sphericon-sdk-python)
+- [PHP](https://github.com/getsphericon/sphericon-sdk-php)
+- [Ruby](https://github.com/getsphericon/sphericon-sdk-ruby)
 - [Node](../packages/node/README.md) (`@sphericon/node`), and for the browser,
   [`@sphericon/analytics`](../packages/analytics/README.md)
 
@@ -25,9 +23,11 @@ refused with `unknown_api_version`, whose `servedVersions` lists the ones it doe
 also what keeps the `ApiVersion` enum in the generated models, since Kiota only generates schemas a
 body uses.
 
-## Regeneration
+## How an SDK follows the API
 
-Run `mise run generate:sdks` from the repository root after updating the external OpenAPI document.
-The full `mise run generate` includes this step. Go uses ogen in client-only mode. Kiota generates
-Java, C#, Python, PHP and Ruby. Its backing store preserves the distinction between an omitted
-property and one explicitly set to null. Run `mise run test:sdks` to check the packages.
+Once a day each repository looks for a new Sphericon release
+([`sdk-update.yml`](../.github/workflows/sdk-update.yml)) and generates its client again from the
+release's `openapi/external.openapi.json` (ADR 0385). Go uses ogen in client-only mode. Kiota
+generates Java, C#, Python, PHP and Ruby through [`kiota.jq`](kiota.jq), read from the release too.
+Its backing store preserves the distinction between an omitted property and one explicitly set to
+null. `mise run check:sdks` runs the generators over the contract as it is here.
