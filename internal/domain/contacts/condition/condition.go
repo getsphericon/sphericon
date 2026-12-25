@@ -322,7 +322,7 @@ func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error
 	for i, n := range g.entries {
 		p, err := n.compile(ctx, c)
 		if err != nil {
-			return nil, under(err, fieldpath.Index(fieldname.Entries, i), fmt.Sprintf("entry %d", i))
+			return nil, under(err, fieldpath.Index(fieldname.Entries, i), i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}))
 		}
 		preds = append(preds, p)
 	}
@@ -589,7 +589,7 @@ func (l eventCountLeaf) compile(ctx context.Context, c *compiler) (predicate.Con
 			return nil, err
 		}
 		if !exists {
-			return nil, eventFieldError(fieldname.Filter, fmt.Sprintf("the filter names an unknown Tag %q", name))
+			return nil, eventFieldError(fieldname.Filter, i18n.Msg(i18n.ConditionsUnknownTag, map[string]any{i18n.ArgName: name}))
 		}
 	}
 	for _, key := range named.CustomFields {
@@ -597,7 +597,7 @@ func (l eventCountLeaf) compile(ctx context.Context, c *compiler) (predicate.Con
 			if errors.Is(err, errStorage) {
 				return nil, err
 			}
-			return nil, eventFieldError(fieldname.Filter, err.Error())
+			return nil, eventFieldError(fieldname.Filter, validation.TextOf(err))
 		}
 	}
 	test := EventSetTest{
@@ -697,7 +697,7 @@ func eventPath(t EventSetTest) (*Path, error) {
 	}
 	path, err := CompileSelectedEventFilter(t.Action, t.Channels, *t.Filter)
 	if err != nil {
-		return nil, fmt.Errorf("filter: %w", err)
+		return nil, &labeledError{label: i18n.Msg(i18n.ConditionsFilter, nil), err: err}
 	}
 	return &path, nil
 }
@@ -822,7 +822,7 @@ func (c *compiler) customText(key string, t customfieldtype.Type, test textTest)
 		return c.customCompare(key, t, test, "!=")
 	case conditiontree.TextBeginsWith:
 	}
-	return nil, fmt.Errorf("custom field %q of type %s takes no text test %q", key, t, test.op)
+	return nil, i18n.Error(i18n.ConditionsFieldTakesNoTextTest, map[string]any{i18n.ArgName: key, "Type": t, "Operator": test.op})
 }
 
 // customCompare is eq or neq (compare) of a Custom field of type t, against the operand read as t.
@@ -855,7 +855,7 @@ func customOperand(key string, t customfieldtype.Type, test textTest) (any, erro
 		return raw, nil
 	case customfieldtype.Datetime:
 	}
-	return nil, fmt.Errorf("custom field %q of type %s reads no operand %q of its text test %q", key, t, raw, test.op)
+	return nil, i18n.Error(i18n.ConditionsFieldReadsNoOperand, map[string]any{i18n.ArgName: key, "Type": t, "Value": raw, "Operator": test.op})
 }
 
 // fits refuses the leaf's test on a Custom field of type t unless t takes the test and its operator
@@ -874,7 +874,7 @@ func (l customFieldLeaf) fits(t customfieldtype.Type) error {
 		kind, op, takes = conditiontree.TestMoment, string(test.op), slices.Contains(tests.Moment, test.op)
 	case withinLastTest:
 		if !tests.WithinLast {
-			return fmt.Errorf("custom field %q of type %s takes no %s test", l.key, t, conditiontree.TestWithinLast)
+			return i18n.Error(i18n.ConditionsFieldTakesNoTest, map[string]any{i18n.ArgName: l.key, "Type": t, "Test": conditiontree.TestWithinLast})
 		}
 		return nil
 	case presenceTest:
@@ -883,7 +883,7 @@ func (l customFieldLeaf) fits(t customfieldtype.Type) error {
 		return fmt.Errorf("unsupported test %T for custom field %q", l.test, l.key)
 	}
 	if !takes {
-		return fmt.Errorf("custom field %q of type %s takes no %s test %q", l.key, t, kind, op)
+		return i18n.Error(i18n.ConditionsFieldTakesNoTestOperator, map[string]any{i18n.ArgName: l.key, "Type": t, "Test": kind, "Operator": op})
 	}
 	return nil
 }
@@ -970,7 +970,7 @@ func (c *compiler) customFieldType(ctx context.Context, key string) (customfield
 	}
 	t, ok := cat.keys[key]
 	if !ok {
-		return "", fmt.Errorf("unknown custom field %q", key)
+		return "", i18n.Error(i18n.ConditionsUnknownCustomField, map[string]any{i18n.ArgName: key})
 	}
 	return t, nil
 }

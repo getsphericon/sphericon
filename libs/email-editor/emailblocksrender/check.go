@@ -23,10 +23,13 @@ import (
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrenderbounds"
 )
 
-// Violation identifies a problem at a path in the document or style.
+// Violation identifies a problem at a path in the document or style: its Reason in English, and the
+// Kind and Args a reader of another language words it from.
 type Violation struct {
 	Path   string
 	Reason string
+	Kind   Kind
+	Args   map[string]any
 }
 
 // ValidationError lists every problem in document order, then style order.
@@ -36,8 +39,8 @@ func (v *ValidationError) Error() string {
 	return fmt.Sprintf("email blocks: %d validation failures", len(v.Fields))
 }
 
-func (v *ValidationError) add(path, reason string) {
-	v.Fields = append(v.Fields, Violation{Path: path, Reason: reason})
+func (v *ValidationError) add(path string, why refusal) {
+	v.Fields = append(v.Fields, Violation{Path: path, Reason: why.Error(), Kind: why.kind, Args: why.args})
 }
 
 // Check holds a document (BlockNote's Block[] as JSON) and a style to their JSON Schemas (schema.go)
@@ -87,7 +90,7 @@ func checkStyle(style emailblocks.Style, root string, refused *ValidationError) 
 func checkDocument(doc []byte, root string, refused *ValidationError) {
 	// The size is counted on the bytes, before they are decoded: a JSON Schema has no word for it.
 	if len(doc) > maxBytes {
-		refused.add(root, fmt.Sprintf("The document is %d bytes and the limit is %d.", len(doc), maxBytes))
+		refused.add(root, refuse(KindDocumentTooLarge, map[string]any{"Bytes": len(doc), "Limit": maxBytes}))
 		return
 	}
 	// JSON leaves a key given twice in an object to the reader: the schema holds the last value,
@@ -95,12 +98,12 @@ func checkDocument(doc []byte, root string, refused *ValidationError) {
 	// jsontext refuses such a document, and one that is not UTF-8, as RFC 7493 has it, so there
 	// is one reading of it.
 	if _, err := jsontext.NewDecoder(bytes.NewReader(doc)).ReadValue(); err != nil {
-		refused.add(root, fmt.Sprintf("The document is not valid JSON: %s.", err.Error()))
+		refused.add(root, refuse(KindNotJSON, map[string]any{"Detail": err.Error()}))
 		return
 	}
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(doc))
 	if err != nil {
-		refused.add(root, fmt.Sprintf("The document is not valid JSON: %s.", err.Error()))
+		refused.add(root, refuse(KindNotJSON, map[string]any{"Detail": err.Error()}))
 		return
 	}
 	if path, reason, over := overLimit(value, root); over {
@@ -114,22 +117,22 @@ func checkDocument(doc []byte, root string, refused *ValidationError) {
 // JSON Schema cannot count; it is walked before the schema, so the schema never walks more than an
 // email holds. A node is a block or an inline content: an object of the document's array, or of a
 // "children" or "content" array under one, each a level deeper than the object holding it.
-func overLimit(doc any, root string) (path, reason string, over bool) {
+func overLimit(doc any, root string) (path string, reason refusal, over bool) {
 	nodes := 0
-	var walk func(items any, path string, depth int) (string, string, bool)
-	walk = func(items any, path string, depth int) (string, string, bool) {
+	var walk func(items any, path string, depth int) (string, refusal, bool)
+	walk = func(items any, path string, depth int) (string, refusal, bool) {
 		list, ok := items.([]any)
 		if !ok {
-			return "", "", false
+			return "", refusal{}, false
 		}
 		for i, item := range list {
 			at := path + "[" + strconv.Itoa(i) + "]"
 			if depth > maxDepth {
-				return at, fmt.Sprintf("The document nests deeper than %d levels here, the limit.", maxDepth), true
+				return at, refuse(KindTooDeep, map[string]any{"Limit": maxDepth}), true
 			}
 			nodes++
 			if nodes > maxNodes {
-				return root, fmt.Sprintf("The document has more than %d blocks and inline content in all, the limit.", maxNodes), true
+				return root, refuse(KindTooManyNodes, map[string]any{"Limit": maxNodes}), true
 			}
 			node, ok := item.(map[string]any)
 			if !ok {
@@ -141,7 +144,7 @@ func overLimit(doc any, root string) (path, reason string, over bool) {
 				}
 			}
 		}
-		return "", "", false
+		return "", refusal{}, false
 	}
 	return walk(doc, root, 1)
 }
@@ -188,10 +191,10 @@ func mustDecode(written json.RawMessage) any {
 }
 
 // violation is one thing a schema refused: where it is, as the keys and indexes into the value,
-// and why, in words.
+// and why.
 type violation struct {
 	at     []string
-	reason string
+	reason refusal
 }
 
 // addViolations adds what a schema refused of value to refused, each under root and its path into
@@ -231,69 +234,62 @@ func violationsOf(e *jsonschema.ValidationError, value any) []violation {
 	case *kind.Required:
 		out := make([]violation, len(k.Missing))
 		for i, key := range k.Missing {
-			out[i] = violation{at: append(slices.Clip(at), key), reason: "Missing: this is required."}
+			out[i] = violation{at: append(slices.Clip(at), key), reason: refuse(KindMissing, nil)}
 		}
 		return out
 	case *kind.AdditionalProperties:
 		allowed := quoted(allowedKeys(e.SchemaURL))
 		out := make([]violation, len(k.Properties))
 		for i, key := range k.Properties {
-			out[i] = violation{at: append(slices.Clip(at), key), reason: fmt.Sprintf("Unknown key %s. The keys here are %s.", show(key), allowed)}
+			out[i] = violation{at: append(slices.Clip(at), key), reason: refuse(KindUnknownKey, map[string]any{"Key": show(key), "Allowed": allowed})}
 		}
 		return out
 	}
 	return []violation{{at: at, reason: reasonOf(e.ErrorKind, valueAt(value, at))}}
 }
 
-// patternReasons word the patterns of the schemas, which a person cannot be expected to read.
-var patternReasons = map[string]string{
-	emailblocksrenderbounds.HexColorPattern: "A color is written #rrggbb, got %s.",
-	emailblocksrenderbounds.FontFamilyPattern: `A font is a CSS font-family list of web-safe families, such as "Arial, Helvetica, sans-serif": ` +
-		"letters, digits, spaces, commas and hyphens, got %s.",
-	notBlank: "Must not be blank.",
+// patternKinds word the patterns of the schemas, which a person cannot be expected to read.
+var patternKinds = map[string]Kind{
+	emailblocksrenderbounds.HexColorPattern:   KindColor,
+	emailblocksrenderbounds.FontFamilyPattern: KindFont,
+	notBlank: KindBlank,
 }
 
 // english words a failure this package has no words of its own for.
 var english = message.NewPrinter(language.English)
 
 // reasonOf words a failure of the value got.
-func reasonOf(failure jsonschema.ErrorKind, got any) string {
+func reasonOf(failure jsonschema.ErrorKind, got any) refusal {
 	switch k := failure.(type) {
 	case *kind.Type:
-		return fmt.Sprintf("Must be %s, got %s.", strings.Join(lo.Map(k.Want, func(t string, _ int) string { return typeName(t) }), " or "), typeName(k.Got))
+		return refuse(KindType, map[string]any{"Want": k.Want, "Got": k.Got})
 	case *kind.Enum:
-		return fmt.Sprintf("Must be %s, got %s.", oneOf(k.Want), show(got))
+		if len(k.Want) == 1 {
+			return refuse(KindValue, map[string]any{"Want": show(k.Want[0]), "Got": show(got)})
+		}
+		want := strings.Join(lo.Map(k.Want, func(v any, _ int) string { return show(v) }), ", ")
+		return refuse(KindOneOf, map[string]any{"Want": want, "Got": show(got)})
 	case *kind.Const:
-		return fmt.Sprintf("Must be %s, got %s.", show(k.Want), show(got))
+		return refuse(KindValue, map[string]any{"Want": show(k.Want), "Got": show(got)})
 	case *kind.Minimum:
-		return fmt.Sprintf("Must be at least %s, got %s.", k.Want.RatString(), show(got))
+		return refuse(KindMinimum, map[string]any{"Limit": k.Want.RatString(), "Got": show(got)})
 	case *kind.Maximum:
-		return fmt.Sprintf("Must be at most %s, got %s.", k.Want.RatString(), show(got))
+		return refuse(KindMaximum, map[string]any{"Limit": k.Want.RatString(), "Got": show(got)})
 	case *kind.MaxLength:
-		return fmt.Sprintf("Must be at most %d characters, got %d.", k.Want, k.Got)
+		return refuse(KindMaxLength, map[string]any{"Limit": k.Want, "Got": k.Got})
 	case *kind.Pattern:
-		if reason, ok := patternReasons[k.Want]; ok {
-			return strings.Replace(reason, "%s", show(k.Got), 1)
+		if words, ok := patternKinds[k.Want]; ok {
+			return refuse(words, map[string]any{"Got": show(k.Got)})
 		}
 	case *kind.Format:
 		// The formats of formats.go word their own refusals.
-		return k.Err.Error()
+		if why, ok := errors.AsType[refusal](k.Err); ok {
+			return why
+		}
+		return refusal{text: k.Err.Error()}
 	}
 	text := failure.LocalizedString(english)
-	return strings.ToUpper(text[:1]) + text[1:] + "."
-}
-
-// typeName is a JSON type as a reason names it.
-func typeName(t string) string {
-	switch t {
-	case jsonInteger:
-		return "a whole number"
-	case jsonBoolean:
-		return "true or false"
-	case jsonArray, jsonObject:
-		return "an " + t
-	}
-	return "a " + t
+	return refusal{text: strings.ToUpper(text[:1]) + text[1:] + "."}
 }
 
 // allowedKeys are the keys the object schema at the location (a resource's URL, # and a JSON
@@ -370,13 +366,6 @@ func compareTokens(a, b string) int {
 		return cmp.Compare(x, y)
 	}
 	return cmp.Compare(a, b)
-}
-
-func oneOf(values []any) string {
-	if len(values) == 1 {
-		return show(values[0])
-	}
-	return "one of " + strings.Join(lo.Map(values, func(v any, _ int) string { return show(v) }), ", ")
 }
 
 func quoted(names []string) string {

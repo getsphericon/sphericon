@@ -2,6 +2,8 @@ package server_test
 
 import (
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -57,4 +59,15 @@ func TestARussianInstanceAnswersARecipientInTheBrowsersLanguage(t *testing.T) {
 			require.Contains(t, response.Body.String(), c.want)
 		})
 	}
+}
+
+// The answers no module words are the console's in the Instance's language too.
+func TestARussianInstanceWordsTheAnswersOfTheMiddleware(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"), withSmallBodyCap())
+
+	unsigned := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/me", nil))
+	large := postJSON(t, env, "/site/session", `{"password":"`+strings.Repeat("x", bodyCap)+`"}`, nil)
+
+	assert.JSONEq(t, `{"fields":{},"form":"Требуется вход"}`, unsigned.Body.String())
+	assert.JSONEq(t, `{"fields":{},"form":"тело запроса больше предела в 4096 байт"}`, large.Body.String())
 }

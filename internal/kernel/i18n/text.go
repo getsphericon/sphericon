@@ -71,7 +71,25 @@ func (items list) In(l Language) string {
 		return strings.Join(words, "")
 	}
 	last := len(words) - 1
-	return TIn(l, ListLast, map[string]any{"Head": strings.Join(words[:last], ", "), "Last": words[last]})
+	id := ListLast
+	if l == Spanish && startsWithSoundI(words[last]) {
+		id = ListLastBeforeI
+	}
+	return TIn(l, id, map[string]any{"Head": strings.Join(words[:last], ", "), "Last": words[last]})
+}
+
+// startsWithSoundI reports whether a Spanish word starts with the sound i, before which "y" is
+// said "e": "i" or "hi", but not "hi" before a vowel ("hielo"). Quotes around the word are passed
+// over.
+func startsWithSoundI(word string) bool {
+	w := strings.ToLower(strings.TrimLeft(word, `"'«“¿¡(`))
+	if rest, ok := strings.CutPrefix(w, "h"); ok {
+		w = rest
+		if after, ok := strings.CutPrefix(w, "i"); ok && after != "" && strings.ContainsRune("aeouáéóú", []rune(after)[0]) {
+			return false
+		}
+	}
+	return strings.HasPrefix(w, "i") || strings.HasPrefix(w, "í")
 }
 
 // Error is an error whose words are the catalog's: Error() reads in English, for a log, and TextOf

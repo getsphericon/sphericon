@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -75,7 +76,7 @@ func TestContactFieldNewValueFilterRejectsListsAndComparesBooleans(t *testing.T)
 	_, err := condition.CompileSelectedEventFilter(systemevent.ContactFieldChanged, nil, list)
 	var refusal *validation.FieldsError
 	require.ErrorAs(t, err, &refusal)
-	assert.Contains(t, refusal.Summary, "does not accept this test")
+	assert.Contains(t, refusal.Summary.In(i18n.English), "does not accept this test")
 
 	env := testhelper.Setup(t)
 	f := filterOf(prop("newValue", leaf{"kind": "boolean", "operator": "isFalse"}))

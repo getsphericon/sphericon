@@ -50,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/server/spa"
@@ -620,7 +621,7 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if siteRequest(r) {
 				if err := cop.Check(r); err != nil || crossSiteJoin(r) {
-					siteerror.Write(r.Context(), w, response.Body(http.StatusForbidden, "cross-origin request denied"))
+					siteerror.Write(r.Context(), w, response.Body(http.StatusForbidden, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemCrossOrigin, nil)))
 					return
 				}
 				next.ServeHTTP(w, r)

@@ -2,13 +2,14 @@ package emailrender
 
 import (
 	"errors"
-	"fmt"
 	"io"
 	"slices"
 	"strings"
 
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
+
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
 
 // optionalEnd are the elements whose end tag HTML lets an author leave out.
@@ -36,13 +37,13 @@ func checkHTML(src string) error {
 		case html.ErrorToken:
 			err := z.Err()
 			if !errors.Is(err, io.EOF) {
-				return fmt.Errorf("html: %w", err)
+				return i18n.Error(i18n.EmailrenderHtmlUnreadable, map[string]any{"Detail": err.Error()})
 			}
 			if raw := z.Raw(); len(raw) > 0 && raw[0] == '<' {
-				return errors.New("html: a tag or comment is not terminated")
+				return i18n.Error(i18n.EmailrenderHtmlUnterminated, nil)
 			}
 			if n := len(open); n > 0 {
-				return fmt.Errorf("html: <%s> is never closed", open[n-1])
+				return i18n.Error(i18n.EmailrenderHtmlNeverClosed, map[string]any{"Tag": open[n-1]})
 			}
 			return nil
 		case html.StartTagToken:
@@ -69,10 +70,10 @@ func closeTag(open []string, name string) ([]string, error) {
 		}
 		for _, skipped := range open[i+1:] {
 			if !optionalEnd[skipped] {
-				return nil, fmt.Errorf("html: <%s> is never closed before </%s>", skipped, name)
+				return nil, i18n.Error(i18n.EmailrenderHtmlNeverClosedBefore, map[string]any{"Tag": skipped, "Before": name})
 			}
 		}
 		return open[:i], nil
 	}
-	return nil, fmt.Errorf("html: </%s> closes nothing", name)
+	return nil, i18n.Error(i18n.EmailrenderHtmlClosesNothing, map[string]any{"Tag": name})
 }

@@ -36,9 +36,9 @@ func requestLanguage(next http.Handler) http.Handler {
 }
 
 // faultDetail is what a server fault or a timeout says: english, or the plain failure message for a
-// recipient who reads another language.
+// reader of another language.
 func faultDetail(ctx context.Context, english string) string {
-	if l, ok := i18n.Requested(ctx); ok && l != i18n.English {
+	if l := i18n.Of(ctx); l != i18n.English {
 		return i18n.TIn(l, i18n.ErrorsServerFault, nil)
 	}
 	return english

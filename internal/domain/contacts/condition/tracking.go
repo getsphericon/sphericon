@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -44,7 +45,7 @@ func decodeEngagementTracking(e entry) (node, error) {
 		}
 		state := engagementtracking.State(t.value)
 		if err := engagementtrackingconsent.StateValidator(state); err != nil {
-			return nil, fmt.Errorf("an engagement tracking consent is %s or %s, not %q", engagementtracking.Granted, engagementtracking.Denied, t.value)
+			return nil, i18n.Error(i18n.ConditionsTrackingValue, map[string]any{"Granted": engagementtracking.Granted, "Denied": engagementtracking.Denied, "Value": t.value})
 		}
 		return engagementTrackingLeaf{channel: channel, state: &state, negated: op == conditiontree.StateNeq}, nil
 	}

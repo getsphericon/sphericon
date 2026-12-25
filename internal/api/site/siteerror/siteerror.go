@@ -20,7 +20,7 @@ import (
 // New handles a refusal returned by a Site handler.
 func New(ctx context.Context, err error) *siteapi.SiteErrorStatusCodeWithHeaders {
 	failure := classify(ctx, err)
-	return &siteapi.SiteErrorStatusCodeWithHeaders{StatusCode: failure.Status, Response: *body(failure)}
+	return &siteapi.SiteErrorStatusCodeWithHeaders{StatusCode: failure.Status, Response: *body(i18n.Of(ctx), failure)}
 }
 
 // ErrorHandler handles errors detected by the generated Site server.
@@ -30,15 +30,41 @@ func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, e
 
 // Replace decoder diagnostics that expose Go types. Other refusals already carry
 // a message the form can display.
-func decodeDetail(code validation.Code, detail string) string {
-	switch code {
-	case validation.CodeInvalidType:
-		return "invalid value type"
-	case validation.CodeInvalidValue:
-		return "value does not match the allowed format"
-	default:
-		return detail
+func decodeDetail(l i18n.Language, code validation.Code, detail string) string {
+	if id, worded := decodeMessages[code]; worded {
+		return i18n.TIn(l, id, nil)
 	}
+	return detail
+}
+
+var decodeMessages = map[validation.Code]i18n.ID{
+	validation.CodeInvalidType:     i18n.ProblemInvalidType,
+	validation.CodeInvalidValue:    i18n.ProblemInvalidValue,
+	validation.CodeRequired:        i18n.ProblemFieldRequired,
+	validation.CodeUnknownProperty: i18n.ProblemUnknownProperty,
+}
+
+// statusMessages word the statuses an answer with no reason of its own is shown as.
+var statusMessages = map[int]i18n.ID{
+	http.StatusBadRequest:            i18n.ProblemStatus400,
+	http.StatusUnauthorized:          i18n.ProblemStatus401,
+	http.StatusForbidden:             i18n.ProblemStatus403,
+	http.StatusNotFound:              i18n.ProblemStatus404,
+	http.StatusMethodNotAllowed:      i18n.ProblemStatus405,
+	http.StatusConflict:              i18n.ProblemStatus409,
+	http.StatusRequestEntityTooLarge: i18n.ProblemStatus413,
+	http.StatusUnsupportedMediaType:  i18n.ProblemStatus415,
+	http.StatusTooManyRequests:       i18n.ProblemStatus429,
+	http.StatusInternalServerError:   i18n.ProblemStatus500,
+	http.StatusServiceUnavailable:    i18n.ProblemStatus503,
+	http.StatusGatewayTimeout:        i18n.ProblemStatus504,
+}
+
+func statusText(l i18n.Language, status int) string {
+	if id, worded := statusMessages[status]; worded {
+		return i18n.TIn(l, id, nil)
+	}
+	return http.StatusText(status)
 }
 
 func classify(ctx context.Context, err error) response.Failure {
@@ -47,7 +73,7 @@ func classify(ctx context.Context, err error) response.Failure {
 	if decoding {
 		for i := range failure.Fields {
 			field := &failure.Fields[i]
-			field.Detail = decodeDetail(field.Code, field.Detail)
+			field.Detail = decodeDetail(i18n.Of(ctx), field.Code, field.Detail)
 		}
 	}
 	_, security := errors.AsType[*ogenerrors.SecurityError](err)
@@ -62,10 +88,10 @@ func classify(ctx context.Context, err error) response.Failure {
 
 // Write sends a classified failure from middleware or the Site server.
 func Write(ctx context.Context, w http.ResponseWriter, failure response.Failure) {
-	response.WriteJSON(ctx, w, failure, "application/json", body(failure))
+	response.WriteJSON(ctx, w, failure, "application/json", body(i18n.Of(ctx), failure))
 }
 
-func body(f response.Failure) *siteapi.SiteError {
+func body(l i18n.Language, f response.Failure) *siteapi.SiteError {
 	p := &siteapi.SiteError{Fields: make(siteapi.SiteErrorFields, len(f.Fields))}
 	for _, field := range f.Fields {
 		if name := field.Path.FormName(); name != "" {
@@ -90,7 +116,7 @@ func body(f response.Failure) *siteapi.SiteError {
 		}
 	}
 	if len(p.Fields) == 0 && strings.TrimSpace(p.Form.Or("")) == "" {
-		p.Form = siteapi.NewOptString(http.StatusText(f.Status))
+		p.Form = siteapi.NewOptString(statusText(l, f.Status))
 	}
 	p.Code = siteCode(f.Code)
 	if f.Status == http.StatusTooManyRequests && f.RetryAfter != nil {

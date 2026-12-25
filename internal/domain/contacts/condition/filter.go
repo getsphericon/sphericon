@@ -63,10 +63,10 @@ func (sentByLeaf) isFilterNode()  {}
 
 // leaves yields every test of the group, at any depth and under a negation too, in the tree's order,
 // each with the path of its entry ("entry 0: entry 2: ") after prefix.
-func (g filterGroup) leaves(prefix string) iter.Seq2[string, filterNode] {
-	return func(yield func(string, filterNode) bool) {
+func (g filterGroup) leaves(prefix i18n.Text) iter.Seq2[i18n.Text, filterNode] {
+	return func(yield func(i18n.Text, filterNode) bool) {
 		for i, n := range g.entries {
-			at := fmt.Sprintf("%sentry %d: ", prefix, i)
+			at := i18n.Concat(prefix, i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}), i18n.Raw(": "))
 			if sub, ok := n.(filterGroup); ok {
 				for path, l := range sub.leaves(at) {
 					if !yield(path, l) {
@@ -111,7 +111,7 @@ func decodeFilterOf(g conditiontree.Group, place filterPlace) (filterGroup, erro
 	for i, raw := range g.Entries {
 		n, err := decodeFilterEntry(raw, place)
 		if err != nil {
-			return filterGroup{}, fmt.Errorf("entry %d: %w", i, err)
+			return filterGroup{}, &labeledError{label: i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}), err: err}
 		}
 		d.entries = append(d.entries, n)
 	}
@@ -177,7 +177,7 @@ func decodeSentBy(raw json.RawMessage) (filterNode, error) {
 	}
 	id, err := strconv.ParseInt(t.ID, 10, 64)
 	if err != nil {
-		return nil, fmt.Errorf("sent-by id %q is no id", t.ID)
+		return nil, i18n.Error(i18n.ConditionsSentByNoId, map[string]any{"ID": t.ID})
 	}
 	return sentByLeaf{sender: t.Sender, id: id}, nil
 }
@@ -199,9 +199,13 @@ func checkSenders(action string, g filterGroup) error {
 	if slices.Contains(systemevent.MessageActions, action) {
 		return nil
 	}
-	for at, n := range g.leaves("") {
+	for at, n := range g.leaves(i18n.Raw("")) {
 		if l, ok := n.(sentByLeaf); ok {
-			return fmt.Errorf("%s%s is no message's Event, so no %s sent it", at, action, l.sender)
+			id := i18n.ConditionsNotSentByBroadcast
+			if l.sender == conditiontree.SenderAutomation {
+				id = i18n.ConditionsNotSentByAutomation
+			}
+			return i18n.Error(id, map[string]any{"At": at, "Action": action})
 		}
 	}
 	return nil
@@ -209,11 +213,11 @@ func checkSenders(action string, g filterGroup) error {
 
 // checkLineKeys refuses a test of a key a line never keeps: it would save and match no Order.
 func checkLineKeys(g filterGroup) error {
-	for at, n := range g.leaves("") {
+	for at, n := range g.leaves(i18n.Raw("")) {
 		// decodeFilterOf admits no sent-by test in a line filter.
 		if l, ok := n.(filterLeaf); ok {
 			if _, known := closedset.Parse(l.key, conditiontree.LineKeys); !known {
-				return fmt.Errorf("%s%q is no key of a line", at, l.key)
+				return i18n.Error(i18n.ConditionsNoLineKey, map[string]any{"At": at, i18n.ArgName: l.key})
 			}
 		}
 	}
@@ -277,11 +281,11 @@ func checkSystemFilter(g filterGroup, capability systemevent.Capability, selecte
 			kind := capability.FilterKind(n.key, selected)
 			if kind == "" {
 				return eventFieldError(validation.Nested(at, fieldname.Key),
-					fmt.Sprintf("property %q is unavailable on the selected Channels", n.key))
+					i18n.Msg(i18n.ConditionsPropertyUnavailable, map[string]any{i18n.ArgName: n.key}))
 			}
 			if !testFitsProperty(n.test, kind) {
 				return eventFieldError(validation.Nested(at, fieldname.Test),
-					fmt.Sprintf("property %q does not accept this test", n.key))
+					i18n.Msg(i18n.ConditionsPropertyWrongTest, map[string]any{i18n.ArgName: n.key}))
 			}
 		case sentByLeaf:
 			// checkSenders validates this typed reference for the action.
@@ -560,7 +564,7 @@ func definitionsOf(action string, tree filterGroup) Definitions {
 // once, in the order they first appear.
 func namesOf(tree filterGroup, key string) []string {
 	var names []string
-	for _, n := range tree.leaves("") {
+	for _, n := range tree.leaves(i18n.Raw("")) {
 		l, ok := n.(filterLeaf)
 		if !ok || l.key != key {
 			continue
@@ -579,7 +583,7 @@ func namesOf(tree filterGroup, key string) []string {
 type NamedSender struct {
 	Sender conditiontree.Sender
 	ID     int64
-	Path   string
+	Path   i18n.Text
 }
 
 // Missing is the refusal's message of a filter naming n when the Workspace does not have it: the
@@ -600,7 +604,7 @@ func NamedSenders(g conditiontree.Group) []NamedSender {
 	if err != nil {
 		return nil
 	}
-	return namedSendersOf(tree, "")
+	return namedSendersOf(tree, i18n.Raw(""))
 }
 
 // FilterSenders is every Broadcast and Automation the sent-by tests of an Event matcher's filter
@@ -610,26 +614,26 @@ func FilterSenders(f conditiontree.EventFilter) []NamedSender {
 	if err != nil {
 		return nil
 	}
-	return filterSendersOf(tree, "")
+	return filterSendersOf(tree, i18n.Raw(""))
 }
 
-func namedSendersOf(g group, path string) []NamedSender {
+func namedSendersOf(g group, path i18n.Text) []NamedSender {
 	var named []NamedSender
 	for i, n := range g.entries {
-		at := fmt.Sprintf("%sentry %d: ", path, i)
+		at := i18n.Concat(path, i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}), i18n.Raw(": "))
 		switch n := n.(type) {
 		case group:
 			named = append(named, namedSendersOf(n, at)...)
 		case eventCountLeaf:
 			if n.path != nil {
-				named = append(named, filterSendersOf(n.path.tree, at+"filter: ")...)
+				named = append(named, filterSendersOf(n.path.tree, i18n.Concat(at, i18n.Msg(i18n.ConditionsFilter, nil), i18n.Raw(": ")))...)
 			}
 		}
 	}
 	return named
 }
 
-func filterSendersOf(g filterGroup, path string) []NamedSender {
+func filterSendersOf(g filterGroup, path i18n.Text) []NamedSender {
 	var named []NamedSender
 	for at, n := range g.leaves(path) {
 		if l, ok := n.(sentByLeaf); ok {

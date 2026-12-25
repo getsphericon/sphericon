@@ -39,3 +39,11 @@ func FuzzPreferred(f *testing.F) {
 		assert.Contains(t, []i18n.Language{i18n.English, i18n.Russian, i18n.Spanish}, got)
 	})
 }
+
+func TestASpanishListSaysEBeforeTheSoundI(t *testing.T) {
+	cases := map[string]string{"Importar": "a e Importar", "«Hijos»": "a e «Hijos»", "hielo": "a y hielo", "Nombre": "a y Nombre"}
+
+	for last, want := range cases {
+		assert.Equal(t, want, i18n.List(i18n.Raw("a"), i18n.Raw(last)).In(i18n.Spanish), last)
+	}
+}

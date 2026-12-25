@@ -4,7 +4,6 @@ package response
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -156,7 +155,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	// A write that requires If-Match and has none: the contract declares the header, so ogen refuses
 	// the request before a handler runs (ADR 0222).
 	if missingIfMatch(err) {
-		p := Body(http.StatusPreconditionRequired, "this write is conditional: send the ETag of the resource as you read it in If-Match")
+		p := Body(http.StatusPreconditionRequired, i18n.TIn(i18n.Of(ctx), i18n.ProblemIfMatchRequired, nil))
 		p.Code = validation.CodePreconditionRequired
 		return p
 	}
@@ -184,7 +183,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	// that ogen's own status would answer as a 401 with the fault's text.
 	if _, ok := errors.AsType[*ogenerrors.SecurityError](err); ok {
 		if errors.Is(err, ogenerrors.ErrSecurityRequirementIsNotSatisfied) {
-			return Body(http.StatusUnauthorized, "authentication is required")
+			return Body(http.StatusUnauthorized, i18n.TIn(i18n.Of(ctx), i18n.ProblemAuthenticationRequired, nil))
 		}
 		return fault(ctx, ex, http.StatusInternalServerError, err)
 	}
@@ -215,13 +214,22 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	p := Failure{Status: code, Code: StatusCode(code)}
 	// The client gets this text as the problem's detail; the log keeps it beside the access line.
 	p.Detail = new(err.Error())
+	// The words of a library or of a move the lifecycle refuses are English alone: another
+	// language's reader is told in the catalog's words what failed.
+	if i18n.Of(ctx) != i18n.English {
+		if errors.Is(err, lifecycle.ErrInvalidTransition) {
+			p.Detail = new(i18n.TIn(i18n.Of(ctx), i18n.ProblemTransition, nil))
+		} else if fromOgen {
+			p.Detail = new(i18n.TIn(i18n.Of(ctx), i18n.ProblemUnreadable, nil))
+		}
+	}
 	if outsideWorkspace {
-		p.Detail = new("A referenced resource is unavailable in this Workspace.")
+		p.Detail = new(i18n.TIn(i18n.Of(ctx), i18n.ProblemResourceUnavailable, nil))
 	}
 	if tooBig {
 		// A body over its cap says the cap, so the client knows how much to send at most (a
 		// CSV import's file, which it may split).
-		p.Detail = new(fmt.Sprintf("the request body is larger than the limit of %d bytes", mbe.Limit))
+		p.Detail = new(i18n.TIn(i18n.Of(ctx), i18n.ProblemBodyTooLarge, map[string]any{"Limit": mbe.Limit}))
 	}
 	// A body that does not decode names the property it fails at (ADR 0148).
 	if bad := undecodedProperty(ctx, err); bad != nil && code == http.StatusBadRequest {
