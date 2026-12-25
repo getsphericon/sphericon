@@ -1,7 +1,6 @@
 # Production image: builds the frontend, then a self-contained Go binary with
 # the SPA and tracker embedded, then a minimal runtime. Used for `docker build`.
-# Releases (GoReleaser) use Dockerfile.release instead,
-# which just wraps the prebuilt binary.
+# Releases use Dockerfile.release instead, which just wraps the prebuilt binary.
 
 # --- Stage 1: frontend (SPA + tracker bundle) ---
 FROM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS frontend

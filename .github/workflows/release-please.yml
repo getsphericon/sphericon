@@ -42,7 +42,107 @@ jobs:
 
   # Build + publish artifacts only when release-please actually cut a release.
   # A tag pushed by release-please via GITHUB_TOKEN would not trigger a separate
-  # `on: push: tags` workflow, so GoReleaser must be chained here.
+  # `on: push: tags` workflow, so the builds must be chained here.
+  #
+  # The app's image is built apart from the archives, a job for each platform: GoReleaser builds its
+  # targets one at a time (the goreleaser job), so an image it makes waits for every one of them. The
+  # flags are still .goreleaser.yaml's, by `goreleaser build`.
+  image-binary:
+    name: image-binary (${{ matrix.goarch }})
+    needs: release-please
+    if: >-
+      !cancelled() && (needs.release-please.outputs.release_created == 'true' ||
+      github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        goarch: [amd64, arm64]
+    env:
+      # `mise run` in GoReleaser's hooks would install the rest.
+      MISE_AUTO_INSTALL: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+          # GoReleaser reads the tags; the old files themselves are not needed.
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
+          cache: false
+          # What the build runs, not the whole toolchain: a download that failed for an unrelated tool
+          # would fail the release. hk is the postinstall hook of .mise.toml.
+          install_args: go node pnpm hk
+      - run: pnpm install --frozen-lockfile
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: '~> v2'
+          args: build --clean --single-target --output sphericon
+        env:
+          GOOS: linux
+          GOARCH: ${{ matrix.goarch }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-binary-${{ matrix.goarch }}
+          path: sphericon
+          retention-days: 1
+          if-no-files-found: error
+
+  # One multi-arch image of the binaries above, signed by its digest.
+  image:
+    needs: [release-please, image-binary]
+    if: "!cancelled() && needs.image-binary.result == 'success'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless cosign signing (GitHub OIDC)
+    env:
+      SPHERICON_TAG_NAME: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+      IMAGE: ghcr.io/getsphericon/sphericon
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SPHERICON_TAG_NAME }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-binary-*
+          path: ${{ runner.temp }}/binaries
+      # The context holds what Dockerfile.release copies: the licenses, and each binary under its
+      # platform's name.
+      - name: Lay out the build context
+        run: |
+          mkdir "$RUNNER_TEMP/context"
+          cp --parents LICENSE LICENSING.md ee/LICENSE packages/analytics/LICENSE "$RUNNER_TEMP/context"
+          for arch in amd64 arm64; do
+            install -D "$RUNNER_TEMP/binaries/image-binary-$arch/sphericon" "$RUNNER_TEMP/context/linux/$arch/sphericon"
+          done
+      # `latest` is not pushed here: the `latest` job points it at the newest release, whichever tag
+      # this build is for.
+      - name: Build, push and sign the image
+        run: |
+          docker buildx build --file Dockerfile.release --platform linux/amd64,linux/arm64 \
+            --tag "$IMAGE:${SPHERICON_TAG_NAME#v}" --sbom=true --provenance=mode=max \
+            --metadata-file "$RUNNER_TEMP/build.json" --push "$RUNNER_TEMP/context"
+          cosign sign --yes "$IMAGE@$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/build.json")"
+
+  # The archives, the .deb and .rpm packages, their SBOMs and the checksums. Nothing waits for them: the
+  # images and the chart are what an Instance is upgraded with, and they are ready long before.
   goreleaser:
     needs: release-please
     if: >-
@@ -52,7 +152,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write
-      packages: write
       id-token: write # keyless cosign signing (GitHub OIDC)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,13 +167,6 @@ jobs:
           min_version: 2026.12.11
           cache: false
       - run: pnpm install --frozen-lockfile
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
@@ -86,7 +178,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # The Analytics store's image (ADR 0347) is built apart from GoReleaser: DuckDB needs cgo, so it is
+  # The Analytics store's image (ADR 0347) is built apart from the app's: DuckDB needs cgo, so it is
   # built from its own Dockerfile on glibc, never from the static binaries. The chart and compose.yaml
   # name ghcr.io/getsphericon/sphericon-analytics-store at the app's version, so the chart waits for it.
   analytics-store:
@@ -108,7 +200,6 @@ jobs:
         with:
           ref: ${{ env.SPHERICON_TAG_NAME }}
           persist-credentials: false
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -124,15 +215,14 @@ jobs:
             --metadata-file "$RUNNER_TEMP/build.json" --push .
           cosign sign --yes "$IMAGE@$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/build.json")"
 
-  # `latest` names the newest release's image. GoReleaser reads .goreleaser.yaml from the tag it builds,
-  # and every tag's config pushes `latest`, so a dispatch that rebuilds an older tag moved it back to
-  # that tag (v0.11.0). This job points it at the newest release again after every build: the same
-  # manifest under a second tag, so its digest, signature and SBOM attestation are the newest's. It runs
+  # `latest` names the newest release's image, and no build pushes it: a dispatch that rebuilt an older
+  # tag moved it back to that tag (v0.11.0). This job points it at the newest release after every
+  # build: the same manifest under a second tag, so its digest, signature and SBOM attestation are the newest's. It runs
   # on every push too, which builds nothing (a few seconds): what moved `latest` is undone by the next
   # push. Not after a failed build, whose release has no image to point at.
   latest:
-    needs: [goreleaser, analytics-store]
-    if: "!cancelled() && (needs.goreleaser.result == 'success' || needs.goreleaser.result == 'skipped') && (needs.analytics-store.result == 'success' || needs.analytics-store.result == 'skipped')"
+    needs: [image, analytics-store]
+    if: "!cancelled() && (needs.image.result == 'success' || needs.image.result == 'skipped') && (needs.analytics-store.result == 'success' || needs.analytics-store.result == 'skipped')"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -161,12 +251,12 @@ jobs:
 
   # The chart is published as an OCI artifact with its version equal to the app version, so
   # `helm upgrade sphericon oci://ghcr.io/getsphericon/charts/sphericon --version X --reuse-values`
-  # is the whole Upgrade on Kubernetes (ADR 0034). It waits for GoReleaser: a chart is published only
+  # is the whole Upgrade on Kubernetes (ADR 0034). It waits for the images: a chart is published only
   # for a release whose images are, so a failed build (v0.11.0, Rekor down) leaves no chart pointing at it,
   # and the dispatch that rebuilds the release publishes its chart too.
   chart:
-    needs: [release-please, goreleaser, analytics-store]
-    if: "!cancelled() && needs.goreleaser.result == 'success' && needs.analytics-store.result == 'success'"
+    needs: [release-please, image, analytics-store]
+    if: "!cancelled() && needs.image.result == 'success' && needs.analytics-store.result == 'success'"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -196,7 +286,7 @@ jobs:
   # red run comments on it, and a run that built and published a release closes it. An ordinary push,
   # which builds nothing, closes nothing.
   report:
-    needs: [release-please, goreleaser, analytics-store, latest, chart]
+    needs: [release-please, image-binary, image, goreleaser, analytics-store, latest, chart]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -211,7 +301,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
-          PUBLISHED: ${{ needs.goreleaser.result == 'success' && needs.analytics-store.result == 'success' && needs.latest.result == 'success' && needs.chart.result == 'success' }}
+          PUBLISHED: ${{ needs.goreleaser.result == 'success' && needs.image.result == 'success' && needs.analytics-store.result == 'success' && needs.latest.result == 'success' && needs.chart.result == 'success' }}
           TITLE: release is red
         run: |
           failed=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
