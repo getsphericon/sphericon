@@ -6181,6 +6181,7 @@ func (c *ConverterImpl) RecentActivityToResource(source *analyticsreport.RecentA
 func (c *ConverterImpl) ReceptionToResource(source connections.Reception) site.SiteReception {
 	var siteapiSiteReception site.SiteReception
 	siteapiSiteReception.Address = site.NewNilStringFromPtr(source.Address)
+	siteapiSiteReception.Configured = source.Configured
 	siteapiSiteReception.Settings = c.mapStringStringToSiteapiConnectionSettings(source.Settings)
 	siteapiSiteReception.ConsentQuestions = c.mapStringStringToSiteapiConnectionSettings(source.ConsentQuestions)
 	return siteapiSiteReception

@@ -296,7 +296,8 @@ func createOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt
 		row, err = s.Connection().Create().
 			SetProviderID(attempt.ProviderID).SetName(attempt.Name).
 			SetSettingsVersion(narrow.Int32(int64(attempt.Version))).SetExternalAccount(attempt.Account).SetAuthorizationEncrypted(sealed).
-			SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).Save(ctx)
+			SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).
+			SetReceptionKey(credentials.GenerateIngestKey()).Save(ctx)
 		if err != nil {
 			return err
 		}

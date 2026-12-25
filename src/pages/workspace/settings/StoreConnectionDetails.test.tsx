@@ -118,6 +118,7 @@ beforeEach(() => {
   worker.use(
     getSiteConnectionsGetReceptionMockHandler({
       address: null,
+      configured: false,
       settings: {},
       consentQuestions: {},
     }),
@@ -611,7 +612,8 @@ test('configures and copies the receiving address for a manual callback source',
   }
   const address = 'https://app.example.com/hooks/connections/manual-callback-address'
   let reception: SiteReception = {
-    address: null,
+    address,
+    configured: false,
     settings: {},
     consentQuestions: {},
   }
@@ -626,7 +628,12 @@ test('configures and copies the receiving address for a manual callback source',
         settings: { token: 'verification-test-value' },
         consentQuestions: { 'ticket-form': 'required' },
       })
-      reception = { address, settings: {}, consentQuestions: { 'ticket-form': 'required' } }
+      reception = {
+        address,
+        configured: true,
+        settings: {},
+        consentQuestions: { 'ticket-form': 'required' },
+      }
       return reception
     }),
     getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
@@ -636,6 +643,11 @@ test('configures and copies the receiving address for a manual callback source',
   await expect
     .element(screen.getByRole('heading', { name: 'Authentication' }))
     .not.toBeInTheDocument()
+  const hint =
+    'Create a webhook at the service with this address, then enter its signing secret in the callback verification settings'
+  await expect.element(screen.getByLabelText('Receiving address')).toHaveValue(address)
+  await expect.element(screen.getByRole('button', { name: 'Copy Receiving address' })).toBeVisible()
+  await expect.element(screen.getByText(hint)).toBeVisible()
   await screen.getByRole('button', { name: 'Edit callback verification settings' }).click()
   await screen.getByLabelText(/Verification token/).fill('verification-test-value')
   await screen.getByRole('combobox', { name: 'Marketing consent question for Ticket form' }).click()
@@ -648,6 +660,7 @@ test('configures and copies the receiving address for a manual callback source',
     .getByRole('dialog', { name: 'Direct callbacks' })
     .getByRole('button', { name: 'Save', exact: true })
     .click()
+  await expect.element(screen.getByText(hint)).not.toBeInTheDocument()
   await expect.element(screen.getByLabelText('Receiving address')).toHaveValue(address)
   await screen.getByRole('button', { name: 'Copy Receiving address' }).click()
   await expect.element(screen.getByText('No verified deliveries yet.')).toBeVisible()
@@ -699,6 +712,7 @@ async function openLeadForms(reception: Partial<SiteReception> = {}) {
     getSiteConnectionsGetMockHandler(connection),
     getSiteConnectionsGetReceptionMockHandler({
       address: 'https://app.example.com/hooks/connections/lead-forms',
+      configured: true,
       settings: { appId: '42' },
       consentQuestions: {},
       ...reception,
@@ -725,7 +739,7 @@ test('picks the consent question of an account form without typing the secret ag
     }),
     getSiteConnectionsPutReceptionMockHandler(async ({ request }) => {
       saved = await request.json()
-      return { address: null, settings: {}, consentQuestions: { spring: 'news' } }
+      return { address: null, configured: true, settings: {}, consentQuestions: { spring: 'news' } }
     }),
   )
 
@@ -753,7 +767,7 @@ test('shows a saved question that is no longer listed and takes it back', async 
     getSiteConnectionsListConsentFormsMockHandler({ forms: [], incomplete: false }),
     getSiteConnectionsPutReceptionMockHandler(async ({ request }) => {
       saved = await request.json()
-      return { address: null, settings: {}, consentQuestions: {} }
+      return { address: null, configured: true, settings: {}, consentQuestions: {} }
     }),
   )
 

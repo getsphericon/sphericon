@@ -6,6 +6,7 @@ package businesseventintake
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -81,6 +82,9 @@ func (m *Module) ReceiveDirect(ctx context.Context, in inboundfacts.Callback) (i
 		}
 	}
 	verification, err := m.connections.ReceptionVerification(ctx, m.client.Scoped(row.WorkspaceID), row, in.Key)
+	if errors.Is(err, connections.ErrReceptionNotSaved) {
+		return inboundfacts.Answer{}, inboundfacts.ErrUnauthentic
+	}
 	if err != nil || m.callbacks == nil {
 		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
 	}

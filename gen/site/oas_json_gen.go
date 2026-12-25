@@ -147078,6 +147078,10 @@ func (s *SiteReception) encodeFields(e *jx.Encoder) {
 		s.Address.Encode(e)
 	}
 	{
+		e.FieldStart("configured")
+		e.Bool(s.Configured)
+	}
+	{
 		e.FieldStart("settings")
 		s.Settings.Encode(e)
 	}
@@ -147087,10 +147091,11 @@ func (s *SiteReception) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteReception = [3]string{
+var jsonFieldsNameOfSiteReception = [4]string{
 	0: "address",
-	1: "settings",
-	2: "consentQuestions",
+	1: "configured",
+	2: "settings",
+	3: "consentQuestions",
 }
 
 // Decode decodes SiteReception from json.
@@ -147112,8 +147117,20 @@ func (s *SiteReception) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"address\"")
 			}
-		case "settings":
+		case "configured":
 			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.Configured = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configured\"")
+			}
+		case "settings":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.Settings.Decode(d); err != nil {
 					return err
@@ -147123,7 +147140,7 @@ func (s *SiteReception) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"settings\"")
 			}
 		case "consentQuestions":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.ConsentQuestions.Decode(d); err != nil {
 					return err
@@ -147142,7 +147159,7 @@ func (s *SiteReception) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

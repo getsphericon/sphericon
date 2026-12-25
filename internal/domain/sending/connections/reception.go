@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"errors"
 	"maps"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -20,6 +21,9 @@ import (
 // Reception is safe setup metadata. The verification material is write-only.
 type Reception struct {
 	Address *string
+	// Configured says that the verification settings were saved. Until then a callback that needs them is
+	// refused.
+	Configured bool
 	// Settings are the saved verification settings without the secrets.
 	Settings         map[string]string
 	ConsentQuestions map[string]string
@@ -48,11 +52,16 @@ func (m *Module) Reception(ctx context.Context, s *ent.Scoped, id int64, ingest 
 		return Reception{}, err
 	}
 	settings, err := m.savedReception(row)
-	if err != nil || len(settings.Verification) == 0 {
-		return receptionOf(row.ReceptionKey, ingest, nil, settings), err
+	if err != nil {
+		return Reception{}, err
 	}
-	definition, err := m.catalog.DirectReception(ctx, row.ProviderID)
-	return receptionOf(row.ReceptionKey, ingest, definition, settings), err
+	var definition *v1.EventReception
+	if len(settings.Verification) != 0 {
+		definition, err = m.catalog.DirectReception(ctx, row.ProviderID)
+	}
+	result := receptionOf(row.ReceptionKey, ingest, definition, settings)
+	result.Configured = row.ReceptionVerificationEncrypted != ""
+	return result, err
 }
 
 type ConfigureReceptionInput struct {
@@ -94,6 +103,8 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 			return errManagedAction
 		}
 		key = current.ReceptionKey
+		// A Connection has its key from its creation. One made by an earlier release has none, and gets
+		// it here, so no migration writes keys.
 		if key == "" {
 			key = credentials.GenerateIngestKey()
 		}
@@ -117,8 +128,13 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 		}
 		return ts.Connection().UpdateOneID(id).SetReceptionKey(key).SetReceptionVerificationEncrypted(sealed).Exec(ctx)
 	})
-	if err != nil || len(renewed) == 0 {
-		return receptionOf(key, in.Origin, definition, accepted), err
+	if err != nil {
+		return Reception{}, err
+	}
+	result := receptionOf(key, in.Origin, definition, accepted)
+	result.Configured = true
+	if len(renewed) == 0 {
+		return result, nil
 	}
 	account, err := m.GetAccountBinding(ctx, s, id, false)
 	if err != nil {
@@ -129,7 +145,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 			return Reception{}, err
 		}
 	}
-	return receptionOf(key, in.Origin, definition, accepted), nil
+	return result, nil
 }
 
 // checkConsentQuestions accepts the picked questions the service's forms have. Forms of the account are read from
@@ -170,6 +186,16 @@ func (m *Module) ConsentForms(ctx context.Context, s *ent.Scoped, id int64) (pro
 	})
 }
 
+// ErrReceptionNotSaved refuses a callback that nothing can verify yet: the Provider's reception requires
+// settings and the Member has saved none.
+var ErrReceptionNotSaved = errors.New("connections: event reception is not configured")
+
+// awaitsReceptionSettings says that row cannot receive until its settings are saved. A Provider that asks
+// the person for no setting makes what verifies its callbacks itself.
+func awaitsReceptionSettings(reception *v1.EventReception, row *ent.Connection) bool {
+	return row.ReceptionVerificationEncrypted == "" && providercatalog.ValidateReceptionSettings(reception, nil) != nil
+}
+
 type Verification struct {
 	Settings map[string]string
 	Headers  []string
@@ -178,12 +204,15 @@ type Verification struct {
 // ReceptionVerification opens only the material that the signature of a callback needs, at the
 // address key names.
 func (m *Module) ReceptionVerification(ctx context.Context, s *ent.Scoped, row *ent.Connection, key string) (Verification, error) {
-	if _, err := m.catalog.DirectReception(ctx, row.ProviderID); err != nil {
+	reception, err := m.catalog.DirectReception(ctx, row.ProviderID)
+	if err != nil {
 		return Verification{}, err
+	}
+	if awaitsReceptionSettings(reception, row) {
+		return Verification{}, ErrReceptionNotSaved
 	}
 	var subscription *ent.ConnectionTopicSubscription
 	if key != row.ReceptionKey {
-		var err error
 		subscription, err = s.ConnectionTopicSubscription().Query().
 			Where(connectiontopicsubscription.ConnectionID(row.ID), connectiontopicsubscription.CallbackKey(key)).Only(ctx)
 		if err != nil {

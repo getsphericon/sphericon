@@ -54264,7 +54264,7 @@
       },
       "SiteReception": {
         "type": "object",
-        "required": ["address", "settings", "consentQuestions"],
+        "required": ["address", "configured", "settings", "consentQuestions"],
         "properties": {
           "address": {
             "anyOf": [
@@ -54274,7 +54274,12 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The receiving address. A Connection has it from its creation; one made by an earlier release has\nnone until its verification settings are saved."
+          },
+          "configured": {
+            "type": "boolean",
+            "description": "Whether the verification settings were saved."
           },
           "settings": {
             "$ref": "#/components/schemas/ConnectionSettings",
@@ -54285,7 +54290,7 @@
             "description": "Selected consent question IDs keyed by form ID."
           }
         },
-        "description": "The receiving address for this Connection, or null until verification material is saved."
+        "description": "The event reception of this Connection."
       },
       "SiteReceptionInput": {
         "type": "object",

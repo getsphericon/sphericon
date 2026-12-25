@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -95,7 +96,8 @@ func (m *Module) insertAccount(ctx context.Context, scope *ent.Scoped, p *Prepar
 		SetName(p.name).SetProviderID(p.provider).
 		SetProviderAccountID(p.providerAccount).SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).
 		SetManaged(p.managed).SetCanChangeAuthorization(p.controls.ChangeAuthorization).
-		SetCanSetPause(p.controls.SetPause).SetCanDelete(p.controls.Delete).Save(ctx)
+		SetCanSetPause(p.controls.SetPause).SetCanDelete(p.controls.Delete).
+		SetReceptionKey(credentials.GenerateIngestKey()).Save(ctx)
 	if err != nil {
 		return nil, err
 	}

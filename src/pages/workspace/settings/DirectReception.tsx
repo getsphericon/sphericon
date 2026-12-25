@@ -8,7 +8,7 @@ import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy, refusalsAt, refusalsUnder } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
+import { parseSchema, schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { SiteReceptionInput as zSiteReceptionInput } from '../../../generated/site-orval/forms.ts'
 import type {
@@ -42,6 +42,11 @@ export function DirectReception(props: DirectReceptionProps) {
   const { data: reception } = useSuspenseQuery(
     getSiteConnectionsGetReceptionSuspenseQueryOptions(workspaceId, connectionId),
   )
+  // A Provider with topics registers an address for each of them, so the Connection's own address is
+  // nothing to copy while the reception is not saved.
+  const address = reception.configured || !showHistory ? reception.address : null
+  const hinted =
+    !reception.configured && !showHistory && canConfigure && asksForSecret(props.settingsSchema)
   return (
     <Stack>
       <Title order={2}>{t(($) => $.settings.reception.title)}</Title>
@@ -52,18 +57,25 @@ export function DirectReception(props: DirectReceptionProps) {
           title={t(($) => $.settings.reception.title)}
           errorTitle={t(($) => $.settings.reception.saveError)}
           value={
-            reception.address && (
-              <CopyField
-                label={t(($) => $.settings.reception.address)}
-                value={reception.address}
-                rightSectionPointerEvents="all"
-              />
+            address && (
+              <Stack gap="xs">
+                <CopyField
+                  label={t(($) => $.settings.reception.address)}
+                  value={address}
+                  rightSectionPointerEvents="all"
+                />
+                {hinted && (
+                  <Text variant="description" size="sm" c="dimmed">
+                    {t(($) => $.settings.reception.addressHint)}
+                  </Text>
+                )}
+              </Stack>
             )
           }
           renderForm={(close) => <ReceptionForm {...props} reception={reception} close={close} />}
         />
       </DataList>
-      {(showHistory || reception.address) && (
+      {(showHistory || reception.configured) && (
         <BusinessEventDeliveries
           workspaceId={workspaceId}
           connectionId={connectionId}
@@ -71,6 +83,12 @@ export function DirectReception(props: DirectReceptionProps) {
         />
       )}
     </Stack>
+  )
+}
+
+function asksForSecret(settingsSchema: string) {
+  return Object.values(parseSchema(settingsSchema).properties ?? {}).some(
+    (property) => typeof property === 'object' && property.writeOnly === true,
   )
 }
 
@@ -93,7 +111,7 @@ function ReceptionForm({
   const feedback = useMutationFeedback()
   const setup = useSchemaParts()
   // Once saved, a secret left blank keeps its stored value, so nothing has to be typed again.
-  const saved = reception.address !== null
+  const saved = reception.configured
   const form = useAppForm({
     defaultValues: {
       settings: saved ? reception.settings : schemaDefaults(settingsSchema),

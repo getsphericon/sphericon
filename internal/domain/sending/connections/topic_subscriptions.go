@@ -508,8 +508,7 @@ func (m *Module) topicReceptionReady(ctx context.Context, row *ent.Connection) e
 	if err != nil {
 		return err
 	}
-	// A Provider that asks the person for no setting makes what verifies its callbacks itself.
-	if row.ReceptionVerificationEncrypted == "" && providercatalog.ValidateReceptionSettings(reception, nil) != nil {
+	if awaitsReceptionSettings(reception, row) {
 		return validation.Refuse("connections: configure event reception", i18n.ErrorsConnectionCapabilitySetup)
 	}
 	return nil

@@ -4704,6 +4704,7 @@
     },
     "reception": {
       "address": "Dirección de recepción",
+      "addressHint": "Crea un webhook en el servicio con esta dirección y luego introduce su secreto de firma en los ajustes de verificación de callbacks",
       "consentFormsError": "No se pudieron cargar los formularios",
       "consentFormsIncomplete": "La cuenta tiene más formularios que los que aparecen aquí.",
       "consentQuestion": "Pregunta de consentimiento de marketing para {{form}}",

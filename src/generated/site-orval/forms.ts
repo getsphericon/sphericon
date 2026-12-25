@@ -10866,10 +10866,11 @@ export type SiteRecentActivity = zod.input<typeof SiteRecentActivity>;
 export type SiteRecentActivityOutput = zod.output<typeof SiteRecentActivity>;
 
 export const SiteReception = zod.object({
-  "address": zod.union([zod.string(),zod.null()]),
+  "address": zod.union([zod.string(),zod.null()]).describe('The receiving address. A Connection has it from its creation; one made by an earlier release has\nnone until its verification settings are saved.'),
+  "configured": zod.boolean().describe('Whether the verification settings were saved.'),
   "settings": ConnectionSettings.describe('The saved verification settings without the secrets, which are never shown.'),
   "consentQuestions": ConnectionSettings.describe('Selected consent question IDs keyed by form ID.')
-}).describe('The receiving address for this Connection, or null until verification material is saved.');
+}).describe('The event reception of this Connection.');
 
 export type SiteReception = zod.input<typeof SiteReception>;
 export type SiteReceptionOutput = zod.output<typeof SiteReception>;

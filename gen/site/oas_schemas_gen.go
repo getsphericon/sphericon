@@ -88207,10 +88207,14 @@ func (s *SiteRecentActivityItem) SetOccurredAt(val Timestamp) {
 	s.OccurredAt = val
 }
 
-// The receiving address for this Connection, or null until verification material is saved.
+// The event reception of this Connection.
 // Ref: #/components/schemas/SiteReception
 type SiteReception struct {
+	// The receiving address. A Connection has it from its creation; one made by an earlier release has
+	// none until its verification settings are saved.
 	Address NilString `json:"address"`
+	// Whether the verification settings were saved.
+	Configured bool `json:"configured"`
 	// The saved verification settings without the secrets, which are never shown.
 	Settings ConnectionSettings `json:"settings"`
 	// Selected consent question IDs keyed by form ID.
@@ -88220,6 +88224,11 @@ type SiteReception struct {
 // GetAddress returns the value of Address.
 func (s *SiteReception) GetAddress() NilString {
 	return s.Address
+}
+
+// GetConfigured returns the value of Configured.
+func (s *SiteReception) GetConfigured() bool {
+	return s.Configured
 }
 
 // GetSettings returns the value of Settings.
@@ -88235,6 +88244,11 @@ func (s *SiteReception) GetConsentQuestions() ConnectionSettings {
 // SetAddress sets the value of Address.
 func (s *SiteReception) SetAddress(val NilString) {
 	s.Address = val
+}
+
+// SetConfigured sets the value of Configured.
+func (s *SiteReception) SetConfigured(val bool) {
+	s.Configured = val
 }
 
 // SetSettings sets the value of Settings.

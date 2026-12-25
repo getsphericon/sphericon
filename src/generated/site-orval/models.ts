@@ -17628,10 +17628,16 @@ export interface SiteRecentActivity {
 }
 
 /**
- * The receiving address for this Connection, or null until verification material is saved.
+ * The event reception of this Connection.
  */
 export interface SiteReception {
+  /**
+     * The receiving address. A Connection has it from its creation; one made by an earlier release has
+     * none until its verification settings are saved.
+     */
   address: string | null;
+  /** Whether the verification settings were saved. */
+  configured: boolean;
   /** The saved verification settings without the secrets, which are never shown. */
   settings: ConnectionSettings;
   /** Selected consent question IDs keyed by form ID. */
