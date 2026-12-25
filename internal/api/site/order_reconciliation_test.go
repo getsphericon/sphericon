@@ -68,7 +68,7 @@ func (s reconciliationStore) ReadImportPage(_ context.Context, req *v1.ReadImpor
 	}
 	fact := &v1.Order{
 		ExternalId: req.GetStreamId() + suffix, Email: fixtures.ContactCappedDanEmail,
-		OccurredAt: s.occurredAt.UTC().Format(time.RFC3339), Currency: "USD", Total: "9.00",
+		OccurredAt: s.occurredAt.UTC().Format(time.RFC3339), UpdatedAt: s.occurredAt.UTC().Format(time.RFC3339), Currency: "USD", Total: "9.00",
 	}
 	// The app refuses an order without a currency and takes the one after it.
 	refused := proto.CloneOf(fact)

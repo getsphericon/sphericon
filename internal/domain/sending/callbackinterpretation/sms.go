@@ -23,7 +23,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// sms reads the texts people send an SMS Integration's sender (ADR 0076, ADR 0077). The sender's
+// sms reads the texts people send an SMS Integration's sender (ADR 0076, ADR 0077). A text the
+// provider itself took as an opt-out is one, whatever it says. The sender's
 // number is read in E.164 (ADR 0075), with the country the provider says it is in. A text that is
 // exactly a STOP keyword is the number's Channel-wide opt-out, from any number, a Contact's or not;
 // one that is exactly START or UNSTOP lifts it and records the number's consent. Any other text from
@@ -141,7 +142,7 @@ func (sms) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMess
 		return nil
 	}
 	switch {
-	case channelstop.IsStopKeyword(m.Text):
+	case m.OptedOut || channelstop.IsStopKeyword(m.Text):
 		return tx.Pub.Publish(ctx, &sendingevents.SmsStopObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, Via: events.UnsubscribedByKeyword,
 			DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),

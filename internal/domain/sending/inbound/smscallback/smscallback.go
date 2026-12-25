@@ -64,10 +64,8 @@ func Read(reply *v1.VerifyCallbackResponse) (inboundfacts.Result, error) {
 			return inboundfacts.Result{}, err
 		}
 		return inboundfacts.Result{Answer: &answer}, nil
-	case *v1.VerifyCallbackResponse_Notices:
-		result, err = notices(r.Notices.GetNotices())
-	case *v1.VerifyCallbackResponse_SmsUpdates:
-		result, err = messages(r.SmsUpdates.GetUpdates())
+	case *v1.VerifyCallbackResponse_Sms:
+		result, err = events(r.Sms)
 	default:
 		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 	}
@@ -99,10 +97,21 @@ func boundedAnswer(body []byte, contentType string, allowedTypes ...string) (inb
 	return inboundfacts.Answer{Body: body, ContentType: contentType}, nil
 }
 
-func notices(in []*v1.DeliveryNotice) (inboundfacts.Result, error) {
-	if len(in) > inboundfacts.MaxFacts {
+// events reads the delivery notices and the replies one callback carries together.
+func events(in *v1.SMSEvents) (inboundfacts.Result, error) {
+	if len(in.GetNotices())+len(in.GetUpdates()) > inboundfacts.MaxFacts {
 		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 	}
+	result, err := notices(in.GetNotices())
+	if err != nil {
+		return inboundfacts.Result{}, err
+	}
+	replies, err := messages(in.GetUpdates())
+	result.InboundMessages = replies.InboundMessages
+	return result, err
+}
+
+func notices(in []*v1.DeliveryNotice) (inboundfacts.Result, error) {
 	result := inboundfacts.Result{}
 	for _, notice := range in {
 		id, messageID := notice.GetEventId(), notice.GetMessageId()
@@ -129,9 +138,6 @@ func notices(in []*v1.DeliveryNotice) (inboundfacts.Result, error) {
 }
 
 func messages(in []*v1.SMSUpdate) (inboundfacts.Result, error) {
-	if len(in) > inboundfacts.MaxFacts {
-		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
-	}
 	result := inboundfacts.Result{}
 	for _, message := range in {
 		if !validID(message.GetEventId()) || !validID(message.GetMessageId()) || len(message.GetDestination()) > 64 {
@@ -140,7 +146,7 @@ func messages(in []*v1.SMSUpdate) (inboundfacts.Result, error) {
 		var builder inboundfacts.Builder
 		if err := builder.Message(inboundfacts.InboundMessage{
 			ID: message.GetEventId(), MessageID: message.GetMessageId(), Channel: inboundfacts.SMSChannel,
-			Destination: message.GetDestination(), Country: message.GetCountry(), Text: message.GetText(),
+			Destination: message.GetDestination(), Country: message.GetCountry(), Text: message.GetText(), OptedOut: message.GetOptedOut(),
 		}); err != nil {
 			return inboundfacts.Result{}, err
 		}

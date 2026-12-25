@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -163,6 +164,24 @@ func (_u *ConsentStampUpdate) ClearEngagementTrackingOccurredAt() *ConsentStampU
 	return _u
 }
 
+// SetRefusingStores sets the "refusing_stores" field.
+func (_u *ConsentStampUpdate) SetRefusingStores(v []string) *ConsentStampUpdate {
+	_u.mutation.SetRefusingStores(v)
+	return _u
+}
+
+// AppendRefusingStores appends value to the "refusing_stores" field.
+func (_u *ConsentStampUpdate) AppendRefusingStores(v []string) *ConsentStampUpdate {
+	_u.mutation.AppendRefusingStores(v)
+	return _u
+}
+
+// ClearRefusingStores clears the value of the "refusing_stores" field.
+func (_u *ConsentStampUpdate) ClearRefusingStores() *ConsentStampUpdate {
+	_u.mutation.ClearRefusingStores()
+	return _u
+}
+
 // Mutation returns the ConsentStampMutation object of the builder.
 func (_u *ConsentStampUpdate) Mutation() *ConsentStampMutation {
 	return _u.mutation
@@ -276,6 +295,17 @@ func (_u *ConsentStampUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.EngagementTrackingOccurredAtCleared() {
 		_spec.ClearField(consentstamp.FieldEngagementTrackingOccurredAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.RefusingStores(); ok {
+		_spec.SetField(consentstamp.FieldRefusingStores, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedRefusingStores(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, consentstamp.FieldRefusingStores, value)
+		})
+	}
+	if _u.mutation.RefusingStoresCleared() {
+		_spec.ClearField(consentstamp.FieldRefusingStores, field.TypeJSON)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -433,6 +463,24 @@ func (_u *ConsentStampUpdateOne) ClearEngagementTrackingOccurredAt() *ConsentSta
 	return _u
 }
 
+// SetRefusingStores sets the "refusing_stores" field.
+func (_u *ConsentStampUpdateOne) SetRefusingStores(v []string) *ConsentStampUpdateOne {
+	_u.mutation.SetRefusingStores(v)
+	return _u
+}
+
+// AppendRefusingStores appends value to the "refusing_stores" field.
+func (_u *ConsentStampUpdateOne) AppendRefusingStores(v []string) *ConsentStampUpdateOne {
+	_u.mutation.AppendRefusingStores(v)
+	return _u
+}
+
+// ClearRefusingStores clears the value of the "refusing_stores" field.
+func (_u *ConsentStampUpdateOne) ClearRefusingStores() *ConsentStampUpdateOne {
+	_u.mutation.ClearRefusingStores()
+	return _u
+}
+
 // Mutation returns the ConsentStampMutation object of the builder.
 func (_u *ConsentStampUpdateOne) Mutation() *ConsentStampMutation {
 	return _u.mutation
@@ -576,6 +624,17 @@ func (_u *ConsentStampUpdateOne) sqlSave(ctx context.Context) (_node *ConsentSta
 	}
 	if _u.mutation.EngagementTrackingOccurredAtCleared() {
 		_spec.ClearField(consentstamp.FieldEngagementTrackingOccurredAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.RefusingStores(); ok {
+		_spec.SetField(consentstamp.FieldRefusingStores, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedRefusingStores(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, consentstamp.FieldRefusingStores, value)
+		})
+	}
+	if _u.mutation.RefusingStoresCleared() {
+		_spec.ClearField(consentstamp.FieldRefusingStores, field.TypeJSON)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ConsentStamp{config: _u.config}

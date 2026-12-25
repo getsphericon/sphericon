@@ -54,7 +54,7 @@ function sourceEntry(
     displayName,
     documentationUrl,
     description: '',
-    categories: ['eventSources'],
+    categories: [],
     dataSource: FORWARDED_DATA_SOURCE,
     accountSchema: '',
     maturity: 'stable',

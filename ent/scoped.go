@@ -34870,6 +34870,14 @@ func (x *ConsentStampScopedCreate) SetNillableEngagementTrackingOccurredAt(v *ti
 
 const RoleOf_ConsentStampScopedCreate_SetNillableEngagementTrackingOccurredAt = RoleStep
 
+// SetRefusingStores sets the "refusing_stores" field.
+func (x *ConsentStampScopedCreate) SetRefusingStores(v []string) *ConsentStampScopedCreate {
+	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetRefusingStores(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetRefusingStores = RoleStep
+
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (x *ConsentStampScopedCreate) SetAutomation(v *Automation) *ConsentStampScopedCreate {
 	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetAutomation(v) })
@@ -35158,6 +35166,30 @@ func (u *ConsentStampScopedUpsert) ClearEngagementTrackingOccurredAt() *ConsentS
 }
 
 const RoleOf_ConsentStampScopedUpsert_ClearEngagementTrackingOccurredAt = RoleStep
+
+// SetRefusingStores sets the "refusing_stores" field.
+func (u *ConsentStampScopedUpsert) SetRefusingStores(v []string) *ConsentStampScopedUpsert {
+	u.u.Set(consentstamp.FieldRefusingStores, v)
+	return u
+}
+
+const RoleOf_ConsentStampScopedUpsert_SetRefusingStores = RoleStep
+
+// UpdateRefusingStores sets the "refusing_stores" field to the value that was provided on create.
+func (u *ConsentStampScopedUpsert) UpdateRefusingStores() *ConsentStampScopedUpsert {
+	u.u.SetExcluded(consentstamp.FieldRefusingStores)
+	return u
+}
+
+const RoleOf_ConsentStampScopedUpsert_UpdateRefusingStores = RoleStep
+
+// ClearRefusingStores clears the value of the "refusing_stores" field.
+func (u *ConsentStampScopedUpsert) ClearRefusingStores() *ConsentStampScopedUpsert {
+	u.u.SetNull(consentstamp.FieldRefusingStores)
+	return u
+}
+
+const RoleOf_ConsentStampScopedUpsert_ClearRefusingStores = RoleStep
 
 // ConsentStampScopedUpsertOne is the "upsert" of one ConsentStamp: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -35506,6 +35538,30 @@ func (x *ConsentStampScopedUpdateOne) ClearEngagementTrackingOccurredAt() *Conse
 
 const RoleOf_ConsentStampScopedUpdateOne_ClearEngagementTrackingOccurredAt = RoleStep
 
+// SetRefusingStores sets the "refusing_stores" field.
+func (x *ConsentStampScopedUpdateOne) SetRefusingStores(v []string) *ConsentStampScopedUpdateOne {
+	x.set = append(x.set, func(b *ConsentStampUpdateOne) { b.SetRefusingStores(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdateOne_SetRefusingStores = RoleStep
+
+// AppendRefusingStores appends value to the "refusing_stores" field.
+func (x *ConsentStampScopedUpdateOne) AppendRefusingStores(v []string) *ConsentStampScopedUpdateOne {
+	x.set = append(x.set, func(b *ConsentStampUpdateOne) { b.AppendRefusingStores(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdateOne_AppendRefusingStores = RoleStep
+
+// ClearRefusingStores clears the value of the "refusing_stores" field.
+func (x *ConsentStampScopedUpdateOne) ClearRefusingStores() *ConsentStampScopedUpdateOne {
+	x.set = append(x.set, func(b *ConsentStampUpdateOne) { b.ClearRefusingStores() })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdateOne_ClearRefusingStores = RoleStep
+
 // Save updates the ConsentStamp.
 func (x *ConsentStampScopedUpdateOne) Save(ctx context.Context) (*ConsentStamp, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -35759,6 +35815,30 @@ func (x *ConsentStampScopedUpdate) ClearEngagementTrackingOccurredAt() *ConsentS
 }
 
 const RoleOf_ConsentStampScopedUpdate_ClearEngagementTrackingOccurredAt = RoleStep
+
+// SetRefusingStores sets the "refusing_stores" field.
+func (x *ConsentStampScopedUpdate) SetRefusingStores(v []string) *ConsentStampScopedUpdate {
+	x.set = append(x.set, func(b *ConsentStampUpdate) { b.SetRefusingStores(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdate_SetRefusingStores = RoleStep
+
+// AppendRefusingStores appends value to the "refusing_stores" field.
+func (x *ConsentStampScopedUpdate) AppendRefusingStores(v []string) *ConsentStampScopedUpdate {
+	x.set = append(x.set, func(b *ConsentStampUpdate) { b.AppendRefusingStores(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdate_AppendRefusingStores = RoleStep
+
+// ClearRefusingStores clears the value of the "refusing_stores" field.
+func (x *ConsentStampScopedUpdate) ClearRefusingStores() *ConsentStampScopedUpdate {
+	x.set = append(x.set, func(b *ConsentStampUpdate) { b.ClearRefusingStores() })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdate_ClearRefusingStores = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *ConsentStampScopedUpdate) build(s *Scoped) *ConsentStampUpdate {

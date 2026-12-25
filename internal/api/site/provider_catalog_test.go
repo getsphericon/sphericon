@@ -78,7 +78,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 			SetupInstructions: "Use <strong>your own API key</strong>.",
 			AccountNoun:       "workspace", AccountNounPlural: "workspaces",
 			Maturity:     integrationv1.Maturity_MATURITY_BETA,
-			Categories:   []integrationv1.Category{integrationv1.Category_CATEGORY_MESSAGING, integrationv1.Category_CATEGORY_SMS},
+			Categories:   []*integrationv1.Category{{Id: "messaging", Title: "Messaging"}, {Id: "telephony", Title: "Telephony"}},
 			Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
 		},
 		{
@@ -99,7 +99,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
 		ProviderID: "fixture-sms", DisplayName: "Fixture SMS", DocumentationURL: "https://getsphericon.com/docs/guide/webhooks",
 		SetupInstructions: siteapi.NewOptString("Use <strong>your own API key</strong>."),
-		Maturity:          siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{siteapi.ProviderCategoryMessaging, siteapi.ProviderCategorySMS}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend},
+		Maturity:          siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{{ID: "messaging", Title: "Messaging"}, {ID: "telephony", Title: "Telephony"}}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend},
 		Setup:      siteapi.ProviderSetupUnsupportedProvider,
 		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany, SendingChannels: []siteapi.IntegrationChannel{},
 		AccountNoun: "workspace", AccountNounPlural: "workspaces", InboundAdapters: []siteapi.SiteProviderInboundAdapter{},

@@ -59,7 +59,7 @@ const vonage: SiteProviderCatalogEntry = siteProvider({
   description: '',
   documentationUrl: '',
   maturity: 'stable',
-  categories: ['sms'],
+  categories: [{ id: 'sms', title: 'SMS' }],
   capabilities: ['smsSend'],
   setup: 'accountSchema',
   accountSchema: '',

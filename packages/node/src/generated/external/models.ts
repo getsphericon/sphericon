@@ -13988,21 +13988,14 @@ export const ProviderMaturity = {
 } as const;
 
 /**
- * What a Provider serves, as the catalog groups it.
+ * What a Provider is for, as its manifest names it.
  */
-export type ProviderCategory = typeof ProviderCategory[keyof typeof ProviderCategory];
-
-
-export const ProviderCategory = {
-  messaging: 'messaging',
-  sms: 'sms',
-  email: 'email',
-  chat: 'chat',
-  commerce: 'commerce',
-  crm: 'crm',
-  advertising: 'advertising',
-  eventSources: 'eventSources',
-} as const;
+export interface ProviderCategory {
+  /** Stable lowercase identifier, for example `crm`. */
+  id: string;
+  /** English name, for example `CRM`, shown when the identifier is not known. */
+  title: string;
+}
 
 /**
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.

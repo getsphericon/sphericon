@@ -2549,6 +2549,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.EngagementTrackingOccurredAt != nil {
 					b.SetEngagementTrackingOccurredAt(*src.EngagementTrackingOccurredAt)
 				}
+				if !reflect.ValueOf(src.RefusingStores).IsZero() {
+					b.SetRefusingStores(src.RefusingStores)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.ConsentStamp().CreateBulk(b).Save(ctx)

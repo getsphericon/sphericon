@@ -49,7 +49,7 @@ const madeUp = siteProvider({
   displayName: 'Fixture Sender',
   description: 'A made-up Provider.',
   documentationUrl: '',
-  categories: ['email'],
+  categories: [{ id: 'email', title: 'Email' }],
   capabilities: zProviderCapability.options.filter((capability) => capability in useSchemas),
   setup: 'accountSchema',
   accountSchema: object(['apiKey'], { apiKey: { type: 'string', title: 'API key' } }),

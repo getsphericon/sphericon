@@ -42,7 +42,7 @@ func TestAReplyFromAKnownNumberInALocalFormatIsRecordedOnItsContact(t *testing.T
 	env := testhelper.Setup(t)
 	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	callback := testhelper.InboundText("SM0004", "(415) 555-0810", "See you at 5")
-	callback.Reply.GetSmsUpdates().GetUpdates()[0].Country = "US"
+	callback.Reply.GetSms().GetUpdates()[0].Country = "US"
 
 	posted := env.PostSMSCallback(t, sms.HookURL, callback)
 

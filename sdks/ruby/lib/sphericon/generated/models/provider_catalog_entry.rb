@@ -153,7 +153,7 @@ module Sphericon
           {
             "accountSchema" => ->(n) { @backing_store.set("accountSchema", n.get_string_value) },
             "capabilities" => ->(n) { @backing_store.set("capabilities", n.get_collection_of_enum_values(Sphericon::Generated::Models::ProviderCapability)) },
-            "categories" => ->(n) { @backing_store.set("categories", n.get_collection_of_enum_values(Sphericon::Generated::Models::ProviderCategory)) },
+            "categories" => ->(n) { @backing_store.set("categories", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ProviderCategory.create_from_discriminator_value(pn) })) },
             "description" => ->(n) { @backing_store.set("description", n.get_string_value) },
             "displayName" => ->(n) { @backing_store.set("displayName", n.get_string_value) },
             "documentationUrl" => ->(n) { @backing_store.set("documentationUrl", n.get_string_value) },
@@ -174,7 +174,7 @@ module Sphericon
 
           writer.write_string_value("accountSchema", @backing_store.get("accountSchema"))
           writer.write_collection_of_enum_values("capabilities", @backing_store.get("capabilities"))
-          writer.write_collection_of_enum_values("categories", @backing_store.get("categories"))
+          writer.write_collection_of_object_values("categories", @backing_store.get("categories"))
           writer.write_string_value("description", @backing_store.get("description"))
           writer.write_string_value("displayName", @backing_store.get("displayName"))
           writer.write_string_value("documentationUrl", @backing_store.get("documentationUrl"))

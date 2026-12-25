@@ -196,7 +196,9 @@ func (f *FakeSMS) verifyCallback(req *integrationv1.VerifyCallbackRequest) *inte
 	if !signed || callback.URL != req.GetUrl() {
 		return &integrationv1.VerifyCallbackResponse{Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC}
 	}
-	reply.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED
+	if reply.GetOutcome() == integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNSPECIFIED {
+		reply.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED
+	}
 	return reply
 }
 
@@ -236,9 +238,12 @@ func (env *TestEnv) PostSMSCallback(t *testing.T, hookURL string, callback SMSCa
 
 // InboundText is the callback of a text body from the number, which the Provider gave the id.
 func InboundText(id, number, body string) SMSCallback {
-	return SMSCallback{Reply: &integrationv1.VerifyCallbackResponse{Result: &integrationv1.VerifyCallbackResponse_SmsUpdates{
-		SmsUpdates: &integrationv1.SMSUpdates{Updates: []*integrationv1.SMSUpdate{{EventId: id, MessageId: id, Destination: number, Text: body}}},
-	}}}
+	return SMSReply(&integrationv1.SMSEvents{Updates: []*integrationv1.SMSUpdate{{EventId: id, MessageId: id, Destination: number, Text: body}}})
+}
+
+// SMSReply is the callback that carries events.
+func SMSReply(events *integrationv1.SMSEvents) SMSCallback {
+	return SMSCallback{Reply: &integrationv1.VerifyCallbackResponse{Result: &integrationv1.VerifyCallbackResponse_Sms{Sms: events}}}
 }
 
 // PostText posts to the hook URL the text body from the number and returns the response.
@@ -271,7 +276,7 @@ func (env *TestEnv) ReportText(t *testing.T, text Text, report TextReport) *http
 	require.NotEmpty(t, text.HookURL, "the text was sent without asking for its delivery reports")
 	reply := &integrationv1.VerifyCallbackResponse{}
 	if report.Status != integrationv1.DeliveryStatus_DELIVERY_STATUS_UNSPECIFIED {
-		reply.Result = &integrationv1.VerifyCallbackResponse_Notices{Notices: &integrationv1.DeliveryNotices{Notices: []*integrationv1.DeliveryNotice{{
+		reply.Result = &integrationv1.VerifyCallbackResponse_Sms{Sms: &integrationv1.SMSEvents{Notices: []*integrationv1.DeliveryNotice{{
 			EventId: text.ID + "/" + report.Status.String(), MessageId: text.ID, Status: report.Status, Destination: text.To,
 			FailureKind: report.Kind, Code: report.Code,
 		}}}}

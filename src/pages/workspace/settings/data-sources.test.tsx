@@ -72,7 +72,7 @@ const DATA_SOURCES = {
 const segment: SiteProviderCatalogEntry = siteProvider({
   providerId: 'segment',
   displayName: 'Segment',
-  categories: ['eventSources'],
+  categories: [],
   dataSource: FORWARDED_DATA_SOURCE,
   logoHash: '',
   description: '',
@@ -91,7 +91,7 @@ const segment: SiteProviderCatalogEntry = siteProvider({
 const workflow: SiteProviderCatalogEntry = siteProvider({
   providerId: 'workflow-guide',
   displayName: 'Workflow guide',
-  categories: ['eventSources'],
+  categories: [],
   dataSource: { subscriptionTopics: [], importStreams: [] },
   accountSchema: '',
   logoHash: '',

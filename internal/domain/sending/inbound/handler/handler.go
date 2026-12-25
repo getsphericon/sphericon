@@ -38,7 +38,9 @@ func New(executor providerexec.CallbackExecutor) *Handler { return &Handler{exec
 type Source struct {
 	ProviderID string
 	// Version is the settings version the Provider's manifest writes.
-	Version  uint32
+	Version uint32
+	// Headers are the request headers the Provider's manifest declares.
+	Headers  []string
 	Channel  channels.Channel
 	Settings inbound.Settings
 }
@@ -78,7 +80,7 @@ func read(reply *v1.VerifyCallbackResponse, channel channels.Channel) (inboundfa
 
 // request is the call to the adapter: the settings the adapter's fields name, its secrets as
 // credentials, with the other fields beside them (a retiring value under its name with "previous" before it, capitalized), the full
-// URL the callback was posted to and the headers the adapter can read.
+// URL the callback was posted to and the headers the adapter declares.
 func request(in inbound.Request, from Source) *v1.VerifyCallbackRequest {
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: from.ProviderID, SettingsVersion: from.Version, Method: in.Method, Url: in.URL, Body: in.Body,
@@ -98,6 +100,6 @@ func request(in inbound.Request, from Source) *v1.VerifyCallbackRequest {
 			req.Credentials["previous"+strings.ToUpper(name[:1])+name[1:]] = secret.Retiring
 		}
 	}
-	req.Headers = inbound.SignedHeaders(in.Header)
+	req.Headers = inbound.Headers(in.Header, from.Headers)
 	return req
 }

@@ -176,15 +176,18 @@ type Verification struct {
 
 // ReceptionVerification opens only the material that the callback signature needs.
 func (m *Module) ReceptionVerification(ctx context.Context, row *ent.Connection) (Verification, error) {
-	definition, err := m.catalog.DirectReception(ctx, row.ProviderID)
-	if err != nil {
+	if _, err := m.catalog.DirectReception(ctx, row.ProviderID); err != nil {
 		return Verification{}, err
 	}
 	settings, err := m.savedReception(row)
 	if err != nil {
 		return Verification{}, err
 	}
-	return Verification{Settings: settings.Verification, Headers: definition.GetRequestHeaders()}, nil
+	manifest, err := m.manifestOf(ctx, row.ProviderID)
+	if err != nil {
+		return Verification{}, err
+	}
+	return Verification{Settings: settings.Verification, Headers: manifest.GetRequestHeaders()}, nil
 }
 
 type ConsentSelection struct {

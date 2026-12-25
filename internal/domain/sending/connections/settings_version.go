@@ -134,10 +134,10 @@ func (m *Module) RequireSettingsVersion(ctx context.Context, s *ent.Scoped, id i
 	return errSettingsChanged
 }
 
-// WrittenSettingsVersion is the settings version the Provider's manifest writes, 0 when the selected
-// executor offers none: what a call with settings no Connection stores, those of an Inbound adapter,
-// names.
-func (m *Module) WrittenSettingsVersion(ctx context.Context, provider providers.ID) (uint32, error) {
+// CallbackContract is what the Provider's manifest says of a callback read with settings no Connection stores,
+// those of an Inbound adapter: the settings version it writes, 0 when the selected executor offers none, and the
+// request headers it declares.
+func (m *Module) CallbackContract(ctx context.Context, provider providers.ID) (version uint32, headers []string, err error) {
 	manifest, err := m.manifestOf(ctx, provider)
-	return manifest.GetSettingsVersion(), err
+	return manifest.GetSettingsVersion(), manifest.GetRequestHeaders(), err
 }

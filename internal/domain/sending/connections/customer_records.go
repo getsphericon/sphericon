@@ -148,7 +148,7 @@ func (m *Module) prepareCustomers(ctx context.Context, source recordsSource, pag
 			default:
 				return item.Err
 			}
-			if err := m.unsubscribeCustomer(ctx, ts, rows[i].Email, customers[i].GetEmailSubscription()); err != nil {
+			if err := m.recordStoreSubscription(ctx, ts, store, rows[i].Email, customers[i].GetEmailSubscription()); err != nil {
 				return err
 			}
 		}
@@ -156,20 +156,27 @@ func (m *Module) prepareCustomers(ctx context.Context, source recordsSource, pag
 	}, nil
 }
 
-// unsubscribeCustomer opts the address out of marketing when the store says the customer
+// recordStoreSubscription opts the address out of marketing when the store says the customer
 // unsubscribed there, whatever became of the customer's row, as the CSV import does (ADR 0138). A
-// return to marketing later than the store's record stands (ADR 0154).
-func (m *Module) unsubscribeCustomer(ctx context.Context, ts *ent.Scoped, email *string, subscription *v1.EmailSubscription) error {
-	if email == nil || subscription.GetState() != v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED {
+// return to marketing later than the store's record stands (ADR 0154), and a refusal the store
+// repeats without its time is not a new one (ADR 0384).
+func (m *Module) recordStoreSubscription(ctx context.Context, ts *ent.Scoped, store storeIdentity, email *string, subscription *v1.EmailSubscription) error {
+	if email == nil {
 		return nil
 	}
-	at := recordedAt(subscription)
-	if at.After(m.now()) {
-		at = time.Time{}
+	var err error
+	switch subscription.GetState() {
+	case v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED:
+		at := recordedAt(subscription)
+		if at.After(m.now()) {
+			at = time.Time{}
+		}
+		err = m.stops.UnsubscribedInStoreIn(events.WithCause(ctx, events.Backfill()), ts, channelstop.HandStop{
+			Destination: *email, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: at,
+		}, store.stamp())
+	case v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED:
+		err = m.stops.SubscribedInStoreIn(ctx, ts, *email, store.stamp())
 	}
-	err := m.stops.EmailUnsubscribeIn(events.WithCause(ctx, events.Backfill()), ts, channelstop.HandStop{
-		Destination: *email, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: at,
-	})
 	// An address the app cannot read has nothing to opt out; its row was refused for it.
 	if validation.IsRefusal(err) {
 		return nil
@@ -199,10 +206,15 @@ func storeOf(binding AccountBinding, page *v1.ReadImportPageResponse) storeIdent
 	return storeIdentity{provider: string(binding.ProviderID), account: account}
 }
 
+// stamp names the store on the consent stamp of an address.
+func (s storeIdentity) stamp() string {
+	return url.QueryEscape(s.provider) + ":" + url.QueryEscape(s.account)
+}
+
 func (s storeIdentity) prefix() string { return s.provider + "." }
 
 func (s storeIdentity) subject(id string) string {
-	return url.QueryEscape(s.provider) + ":" + url.QueryEscape(s.account) + ":" + url.QueryEscape(id)
+	return s.stamp() + ":" + url.QueryEscape(id)
 }
 
 // values are the customer's fields by the key an import selects them by.

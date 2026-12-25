@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -48,6 +49,8 @@ type ConsentStamp struct {
 	ConfirmationOccurredAt *time.Time `json:"confirmation_occurred_at,omitempty"`
 	// EngagementTrackingOccurredAt holds the value of the "engagement_tracking_occurred_at" field.
 	EngagementTrackingOccurredAt *time.Time `json:"engagement_tracking_occurred_at,omitempty"`
+	// RefusingStores holds the value of the "refusing_stores" field.
+	RefusingStores []string `json:"refusing_stores,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConsentStampQuery when eager-loading is set.
 	Edges        ConsentStampEdges `json:"edges"`
@@ -105,6 +108,8 @@ func (*ConsentStamp) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case consentstamp.FieldRefusingStores:
+			values[i] = new([]byte)
 		case consentstamp.FieldID, consentstamp.FieldWorkspaceID, consentstamp.FieldAutomationID, consentstamp.FieldTopicID, consentstamp.FieldOptOutIntegrationID, consentstamp.FieldOptOutSequence:
 			values[i] = new(sql.NullInt64)
 		case consentstamp.FieldChannel, consentstamp.FieldDestination, consentstamp.FieldSendingSource:
@@ -217,6 +222,14 @@ func (_m *ConsentStamp) assignValues(columns []string, values []any) error {
 				_m.EngagementTrackingOccurredAt = new(time.Time)
 				*_m.EngagementTrackingOccurredAt = value.Time
 			}
+		case consentstamp.FieldRefusingStores:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field refusing_stores", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.RefusingStores); err != nil {
+					return fmt.Errorf("unmarshal field refusing_stores: %w", err)
+				}
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -320,6 +333,9 @@ func (_m *ConsentStamp) String() string {
 		builder.WriteString("engagement_tracking_occurred_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("refusing_stores=")
+	builder.WriteString(fmt.Sprintf("%v", _m.RefusingStores))
 	builder.WriteByte(')')
 	return builder.String()
 }

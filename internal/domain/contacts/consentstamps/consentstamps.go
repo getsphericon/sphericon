@@ -11,9 +11,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
@@ -113,6 +115,41 @@ func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*Held, error) 
 		return nil, fmt.Errorf("lock the consent stamp: %w", err)
 	}
 	return &Held{row: row}, nil
+}
+
+// StoreRefused keeps that store says the Destination of k refuses, on the stamp Hold locks, and
+// reports whether it was kept already: the store repeating what it last said (ADR 0384).
+func (m *Module) StoreRefused(ctx context.Context, s *ent.Scoped, k Key, store string) (bool, error) {
+	held, err := m.Hold(ctx, s, k)
+	if err != nil {
+		return false, err
+	}
+	if slices.Contains(held.row.RefusingStores, store) {
+		return true, nil
+	}
+	return false, setRefusingStores(ctx, s, held, append(held.row.RefusingStores, store))
+}
+
+// StoreSubscribed drops what StoreRefused kept of store: its next refusal is a new one. It makes no
+// stamp where there is none.
+func (m *Module) StoreSubscribed(ctx context.Context, s *ent.Scoped, k Key, store string) error {
+	row, err := m.Stamp(ctx, s, k)
+	if err != nil || row == nil || !slices.Contains(row.RefusingStores, store) {
+		return err
+	}
+	held, err := m.Hold(ctx, s, k)
+	if err != nil {
+		return err
+	}
+	return setRefusingStores(ctx, s, held, lo.Without(held.row.RefusingStores, store))
+}
+
+func setRefusingStores(ctx context.Context, s *ent.Scoped, h *Held, stores []string) error {
+	if err := s.ConsentStamp().UpdateOneID(h.row.ID).SetRefusingStores(stores).Exec(ctx); err != nil {
+		return fmt.Errorf("keep the stores that refuse: %w", err)
+	}
+	h.row.RefusingStores = stores
+	return nil
 }
 
 // Stamp is the stamp of the key k, nil when it has none: OccurredAt reads it.

@@ -42520,18 +42520,19 @@
         "description": "Installed Provider metadata independent of any connected account."
       },
       "ProviderCategory": {
-        "type": "string",
-        "enum": [
-          "messaging",
-          "sms",
-          "email",
-          "chat",
-          "commerce",
-          "crm",
-          "advertising",
-          "eventSources"
-        ],
-        "description": "What a Provider serves, as the catalog groups it."
+        "type": "object",
+        "required": ["id", "title"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable lowercase identifier, for example `crm`."
+          },
+          "title": {
+            "type": "string",
+            "description": "English name, for example `CRM`, shown when the identifier is not known."
+          }
+        },
+        "description": "What a Provider is for, as its manifest names it."
       },
       "ProviderEnforcement": {
         "type": "string",

@@ -719,7 +719,7 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
       ].map((entry) =>
         siteProvider({
           ...entry,
-          categories: ['eventSources'],
+          categories: [],
           dataSource: FORWARDED_DATA_SOURCE,
           maturity: 'stable',
           setup: 'eventSource',

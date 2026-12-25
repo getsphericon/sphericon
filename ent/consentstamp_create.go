@@ -177,6 +177,12 @@ func (_c *ConsentStampCreate) SetNillableEngagementTrackingOccurredAt(v *time.Ti
 	return _c
 }
 
+// SetRefusingStores sets the "refusing_stores" field.
+func (_c *ConsentStampCreate) SetRefusingStores(v []string) *ConsentStampCreate {
+	_c.mutation.SetRefusingStores(v)
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *ConsentStampCreate) SetID(v int64) *ConsentStampCreate {
 	_c.mutation.SetID(v)
@@ -353,6 +359,10 @@ func (_c *ConsentStampCreate) createSpec() (*ConsentStamp, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.EngagementTrackingOccurredAt(); ok {
 		_spec.SetField(consentstamp.FieldEngagementTrackingOccurredAt, field.TypeTime, value)
 		_node.EngagementTrackingOccurredAt = &value
+	}
+	if value, ok := _c.mutation.RefusingStores(); ok {
+		_spec.SetField(consentstamp.FieldRefusingStores, field.TypeJSON, value)
+		_node.RefusingStores = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -583,6 +593,24 @@ func (u *ConsentStampUpsert) ClearEngagementTrackingOccurredAt() *ConsentStampUp
 	return u
 }
 
+// SetRefusingStores sets the "refusing_stores" field.
+func (u *ConsentStampUpsert) SetRefusingStores(v []string) *ConsentStampUpsert {
+	u.Set(consentstamp.FieldRefusingStores, v)
+	return u
+}
+
+// UpdateRefusingStores sets the "refusing_stores" field to the value that was provided on create.
+func (u *ConsentStampUpsert) UpdateRefusingStores() *ConsentStampUpsert {
+	u.SetExcluded(consentstamp.FieldRefusingStores)
+	return u
+}
+
+// ClearRefusingStores clears the value of the "refusing_stores" field.
+func (u *ConsentStampUpsert) ClearRefusingStores() *ConsentStampUpsert {
+	u.SetNull(consentstamp.FieldRefusingStores)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -793,6 +821,27 @@ func (u *ConsentStampUpsertOne) UpdateEngagementTrackingOccurredAt() *ConsentSta
 func (u *ConsentStampUpsertOne) ClearEngagementTrackingOccurredAt() *ConsentStampUpsertOne {
 	return u.Update(func(s *ConsentStampUpsert) {
 		s.ClearEngagementTrackingOccurredAt()
+	})
+}
+
+// SetRefusingStores sets the "refusing_stores" field.
+func (u *ConsentStampUpsertOne) SetRefusingStores(v []string) *ConsentStampUpsertOne {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.SetRefusingStores(v)
+	})
+}
+
+// UpdateRefusingStores sets the "refusing_stores" field to the value that was provided on create.
+func (u *ConsentStampUpsertOne) UpdateRefusingStores() *ConsentStampUpsertOne {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.UpdateRefusingStores()
+	})
+}
+
+// ClearRefusingStores clears the value of the "refusing_stores" field.
+func (u *ConsentStampUpsertOne) ClearRefusingStores() *ConsentStampUpsertOne {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.ClearRefusingStores()
 	})
 }
 
@@ -1172,6 +1221,27 @@ func (u *ConsentStampUpsertBulk) UpdateEngagementTrackingOccurredAt() *ConsentSt
 func (u *ConsentStampUpsertBulk) ClearEngagementTrackingOccurredAt() *ConsentStampUpsertBulk {
 	return u.Update(func(s *ConsentStampUpsert) {
 		s.ClearEngagementTrackingOccurredAt()
+	})
+}
+
+// SetRefusingStores sets the "refusing_stores" field.
+func (u *ConsentStampUpsertBulk) SetRefusingStores(v []string) *ConsentStampUpsertBulk {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.SetRefusingStores(v)
+	})
+}
+
+// UpdateRefusingStores sets the "refusing_stores" field to the value that was provided on create.
+func (u *ConsentStampUpsertBulk) UpdateRefusingStores() *ConsentStampUpsertBulk {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.UpdateRefusingStores()
+	})
+}
+
+// ClearRefusingStores clears the value of the "refusing_stores" field.
+func (u *ConsentStampUpsertBulk) ClearRefusingStores() *ConsentStampUpsertBulk {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.ClearRefusingStores()
 	})
 }
 

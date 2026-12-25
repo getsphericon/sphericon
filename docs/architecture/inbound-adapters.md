@@ -30,10 +30,10 @@ are the words to use.
   carry no secret over.
 - **Sphericon resolves the Workspace and Sending integration** from the secret hook key before
   selecting the executor. An SMS Integration on a Connection has no adapter: the Connection's
-  Provider verifies its callbacks (`callbackinterpretation/executor.go` forwards the original URL,
-  method, body and selected headers; browser cookies and unrelated credentials stay local). An
-  email or Telegram Integration forwards the headers that carry a signature, a secret token or the
-  sender's authorization. The Provider's adapter verifies the signature and returns facts. Sphericon
+  Provider verifies its callbacks. A callback of every Channel, and of a Data source, forwards the
+  headers the Provider's manifest declares in `request_headers` and `Content-Type`
+  (`inbound.Headers`); no other header leaves the app, and registration in `integrations` refuses a
+  manifest that declares a browser's or a proxy's credentials. The Provider's adapter verifies the signature and returns facts. Sphericon
   validates the facts and decides how they affect messages, recipients and Automations. Tests
   exercise the HTTP boundary through `internal/api/hooks`, and the generic path with the made-up
   Provider of `internal/testhelper/fixtureprovider.go`.

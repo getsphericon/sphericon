@@ -1,8 +1,6 @@
 package resources
 
 import (
-	"slices"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -13,7 +11,7 @@ import (
 //
 // goverter:context ingest
 func eventSourceURLs(entry providercatalog.Entry, ingest origin.Origin) siteapi.OptSiteEventSourceUrls {
-	if !slices.Contains(entry.Categories, "eventSources") {
+	if entry.EventSourceSetup == nil {
 		return siteapi.OptSiteEventSourceUrls{}
 	}
 	platform := string(entry.ProviderID)

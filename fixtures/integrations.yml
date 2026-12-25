@@ -3656,3 +3656,46 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+
+# Umbrella: Providers that sign their callbacks over headers of their own, read at the Ingest hook
+# (hooks_signed_headers_test.go).
+- id: 990100 # fixture: IntegrationUmbrellaSendGrid
+  revision: 1
+  ingest_key: omik_test_integrationumbrellasendgrid
+  name: SendGrid relay
+  channel: email
+  connection_id: 990100
+  config_encrypted: '{{ encrypt "{\"providerId\":\"sendgrid\",\"channel\":\"email\",\"values\":{\"from\":\"hello@umbrella.test\"},\"address\":\"hello@umbrella.test\"}" }}'
+  inbound_adapter: sendgrid
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"verificationKey\":{\"current\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+vLMAkCbYddnGwGi9FiD944FAh5PlIkI3u5JndIC6EbUsjlYftBUFjT1B53a2iadZ9wVIQhW6UNRH8kM0W8XAg==\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 990101 # fixture: IntegrationUmbrellaResend
+  revision: 1
+  ingest_key: omik_test_integrationumbrellaresend
+  name: Resend relay
+  channel: email
+  connection_id: 990101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"resend\",\"channel\":\"email\",\"values\":{\"from\":\"hello@umbrella.test\"},\"address\":\"hello@umbrella.test\"}" }}'
+  inbound_adapter: resend
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"signingSecret\":{\"current\":\"whsec_cmVzZW5kLWZpeHR1cmUtc2lnbmluZy1zZWNyZXQ=\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 990102 # fixture: IntegrationUmbrellaTelnyx
+  revision: 1
+  ingest_key: omik_test_integrationumbrellatelnyx
+  name: Umbrella Telnyx
+  channel: sms
+  connection_id: 990102
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telnyx\",\"channel\":\"sms\",\"values\":{\"senderKind\":\"number\",\"from\":\"+15017250605\"},\"address\":\"+15017250605\",\"callbackSetup\":\"manual\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

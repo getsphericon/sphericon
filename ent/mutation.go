@@ -11937,6 +11937,23 @@ func (m *ConsentStampMutation) OldEngagementTrackingOccurredAt(ctx context.Conte
 	return oldValue.EngagementTrackingOccurredAt, nil
 }
 
+// OldRefusingStores returns the old "refusing_stores" field's value of the ConsentStamp entity.
+// If the ConsentStamp object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConsentStampMutation) OldRefusingStores(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRefusingStores is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRefusingStores requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefusingStores: %w", err)
+	}
+	return oldValue.RefusingStores, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -11968,6 +11985,8 @@ func (m *ConsentStampMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldConfirmationOccurredAt(ctx)
 	case consentstamp.FieldEngagementTrackingOccurredAt:
 		return m.OldEngagementTrackingOccurredAt(ctx)
+	case consentstamp.FieldRefusingStores:
+		return m.OldRefusingStores(ctx)
 	}
 	return nil, fmt.Errorf("unknown ConsentStamp field %s", name)
 }

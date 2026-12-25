@@ -17,10 +17,13 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	entcontact "github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // changingFeed is the adapter whose streams read changes, meeting a test after a page of an import
@@ -249,6 +252,46 @@ func TestACustomerUnsubscribedInTheStoreIsOptedOut(t *testing.T) {
 		f.later(t, time.Hour)
 		still := f.email(t, customer)
 		assert.Equal(t, siteapi.ChannelStateOptedOut, still)
+	})
+}
+
+func TestAStoreRefusalWithoutItsTimeCountsOnceUntilTheStoreSaysOtherwise(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		store := func(name string, state v1.EmailSubscriptionState) {
+			f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: name,
+				EmailSubscription: &v1.EmailSubscription{State: state}}, 0)
+		}
+		store("First", v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED)
+		f.importAll(t, integrationstest.ChangingFeedPeople)
+		customer := f.contact(t, feedCustomer)
+		reported := f.email(t, customer)
+		require.Equal(t, siteapi.ChannelStateOptedOut, reported)
+
+		// The person subscribes here afterwards, by their own act.
+		link, err := f.env.Tracker.ConfirmURL(linktarget.Confirmation{
+			Destination: feedCustomer, WorkspaceID: fixtures.AcmeID, ContactID: f.env.Unscoped.Contact.Query().Where(entcontact.EmailEQ(emailaddress.Address(feedCustomer))).OnlyIDX(t.Context()),
+		})
+		require.NoError(t, err)
+		f.clock.Advance(time.Second)
+		confirmed := f.env.SiteAnonymous(t).SitePublicConfirmationsPerform(t.Context(),
+			siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, link, "/e/confirm/")})
+		require.NoError(t, confirmed)
+
+		store("Renamed", v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED)
+		f.later(t, time.Hour)
+		read := f.contact(t, feedCustomer)
+		require.Equal(t, "Renamed", read.FirstName)
+		repeated := f.email(t, read)
+		assert.Equal(t, siteapi.ChannelStateMayReceive, repeated, "the store repeats what it said before the return")
+
+		store("Back", v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED)
+		f.later(t, time.Hour)
+		store("Gone", v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED)
+		f.later(t, time.Hour)
+		anew := f.email(t, customer)
+		assert.Equal(t, siteapi.ChannelStateOptedOut, anew, "a refusal after a subscription is a new one")
 	})
 }
 

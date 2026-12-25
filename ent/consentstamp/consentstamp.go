@@ -43,6 +43,8 @@ const (
 	FieldConfirmationOccurredAt = "confirmation_occurred_at"
 	// FieldEngagementTrackingOccurredAt holds the string denoting the engagement_tracking_occurred_at field in the database.
 	FieldEngagementTrackingOccurredAt = "engagement_tracking_occurred_at"
+	// FieldRefusingStores holds the string denoting the refusing_stores field in the database.
+	FieldRefusingStores = "refusing_stores"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeAutomation holds the string denoting the automation edge name in mutations.
@@ -90,6 +92,7 @@ var Columns = []string{
 	FieldOptOutSequence,
 	FieldConfirmationOccurredAt,
 	FieldEngagementTrackingOccurredAt,
+	FieldRefusingStores,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).

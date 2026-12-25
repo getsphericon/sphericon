@@ -23171,29 +23171,6 @@ func (s ProviderCapability) Validate() error {
 	}
 }
 
-func (s ProviderCategory) Validate() error {
-	switch s {
-	case "messaging":
-		return nil
-	case "sms":
-		return nil
-	case "email":
-		return nil
-	case "chat":
-		return nil
-	case "commerce":
-		return nil
-	case "crm":
-		return nil
-	case "advertising":
-		return nil
-	case "eventSources":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s ProviderEnforcement) Validate() error {
 	switch s {
 	case "probation":
@@ -39151,23 +39128,6 @@ func (s *SiteProviderCatalogEntry) Validate() error {
 	if err := func() error {
 		if s.Categories == nil {
 			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.Categories {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {

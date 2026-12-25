@@ -21,7 +21,7 @@ const ConsentStampSourceIndex = "consent_stamps_ws_channel_dest_source"
 // or the opt-out that withdrew it) and the Engagement tracking consent (ADR 0120), which has no
 // Sending source. It outlives the Unsubscribe row a return deletes, so a late,
 // older stop is compared with the return. A new observation changes a state only when it occurred
-// later. The row is also what serializes the observations of its key: each takes it FOR UPDATE
+// later. It also keeps the stores that last said the address refuses marketing (ADR 0384). The row is also what serializes the observations of its key: each takes it FOR UPDATE
 // first. Only internal/domain/contacts/consentstamps writes it. Keyed by the Destination like the
 // Unsubscribe, but an sms stamp by the number's hash (lowercase hex SHA-256), never the number, so
 // it holds nothing an Erasure must find (ADR 0021).
@@ -89,6 +89,11 @@ func (ConsentStamp) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Annotations(Attribute("the occurrence an observation is compared with; no move of a lifecycle reads it")),
+		// The stores (a Provider and its account) that last said this address refuses marketing
+		// email, so a refusal said again without its time is not a new one (ADR 0384). Only on the
+		// email `everything` source.
+		field.Strings("refusing_stores").
+			Optional(),
 	}
 }
 
