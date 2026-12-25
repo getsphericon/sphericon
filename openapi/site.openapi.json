@@ -76,6 +76,9 @@
       "name": "Site Passkeys"
     },
     {
+      "name": "Site User Credentials"
+    },
+    {
       "name": "Site Events"
     },
     {
@@ -1153,6 +1156,50 @@
           }
         },
         "tags": ["Site User"]
+      }
+    },
+    "/me/credentials": {
+      "delete": {
+        "operationId": "SiteUserCredentials_delete",
+        "description": "Revoke every Personal token and Agent connection of the authenticated User, in every Workspace,\nwith the authorization codes not yet exchanged. Each is recorded as a single revocation is. It\nasks for no proof of identity: it only takes access away.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site User Credentials"]
       }
     },
     "/me/deletion-link-proofs": {
@@ -2716,7 +2763,7 @@
       },
       "post": {
         "operationId": "SiteOAuth_consent",
-        "description": "Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required).",
+        "description": "Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required). It asks for the proof of identity, as adding a Passkey does: 403 on a wrong password (429 while the Login throttle's delay runs) or without a fresh proof for a User with no password. The owner is mailed once the client exchanges the code. A denial asks for none.",
         "parameters": [],
         "responses": {
           "200": {
@@ -18496,7 +18543,7 @@
       },
       "post": {
         "operationId": "SitePersonalTokens_create",
-        "description": "Mint a Personal token of the caller's own; the full secret is returned once. Any member may\nmint one, with the scopes their Role may grant: another is refused (403 permission_required).\nA scope that is no `PersonalScope` (a token-only scope such as `tokens:write`) is not a request\nthis operation decodes (400).",
+        "description": "Mint a Personal token of the caller's own; the full secret is returned once. Any member may\nmint one, with the scopes their Role may grant: another is refused (403 permission_required).\nA scope that is no `PersonalScope` (a token-only scope such as `tokens:write`) is not a request\nthis operation decodes (400). It asks for the proof of identity, as adding a Passkey does: 403\non a wrong password (it feeds the Login throttle: 429 while its delay runs) or without a fresh\nproof for a User with no password. The owner is mailed.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SitePersonalTokenResourceParentKey"
@@ -49427,6 +49474,10 @@
               }
             ],
             "description": "How many days the token lasts from now, its expiry the server sets; null or absent, it never\nexpires"
+          },
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "Mint a Personal token of the caller's own",
@@ -52220,6 +52271,10 @@
           "allowSetup": {
             "type": "boolean",
             "description": "Opt in to the requested setup scopes (default: not granted); independent of `allowSend`"
+          },
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "The user's consent to an authorization request",

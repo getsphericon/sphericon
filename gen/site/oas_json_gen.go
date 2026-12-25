@@ -121251,12 +121251,19 @@ func (s *SiteCreatePersonalTokenInput) encodeFields(e *jx.Encoder) {
 			s.LifetimeDays.Encode(e)
 		}
 	}
+	{
+		if s.CurrentPassword.Set {
+			e.FieldStart("currentPassword")
+			s.CurrentPassword.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteCreatePersonalTokenInput = [3]string{
+var jsonFieldsNameOfSiteCreatePersonalTokenInput = [4]string{
 	0: "name",
 	1: "scopes",
 	2: "lifetimeDays",
+	3: "currentPassword",
 }
 
 // Decode decodes SiteCreatePersonalTokenInput from json.
@@ -121305,6 +121312,16 @@ func (s *SiteCreatePersonalTokenInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lifetimeDays\"")
+			}
+		case "currentPassword":
+			if err := func() error {
+				s.CurrentPassword.Reset()
+				if err := s.CurrentPassword.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"currentPassword\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -135271,9 +135288,15 @@ func (s *SiteOAuthConsentInput) encodeFields(e *jx.Encoder) {
 			s.AllowSetup.Encode(e)
 		}
 	}
+	{
+		if s.CurrentPassword.Set {
+			e.FieldStart("currentPassword")
+			s.CurrentPassword.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteOAuthConsentInput = [9]string{
+var jsonFieldsNameOfSiteOAuthConsentInput = [10]string{
 	0: "clientId",
 	1: "redirectUri",
 	2: "state",
@@ -135283,6 +135306,7 @@ var jsonFieldsNameOfSiteOAuthConsentInput = [9]string{
 	6: "allowSend",
 	7: "allowPersistentApproval",
 	8: "allowSetup",
+	9: "currentPassword",
 }
 
 // Decode decodes SiteOAuthConsentInput from json.
@@ -135389,6 +135413,16 @@ func (s *SiteOAuthConsentInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"allowSetup\"")
+			}
+		case "currentPassword":
+			if err := func() error {
+				s.CurrentPassword.Reset()
+				if err := s.CurrentPassword.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"currentPassword\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

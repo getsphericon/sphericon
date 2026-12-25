@@ -6767,6 +6767,12 @@ func encodeSiteTransactionalEmailsListResponse(response *SiteTransactionalEmails
 	return nil
 }
 
+func encodeSiteUserCredentialsDeleteResponse(response *SiteUserCredentialsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeSiteUserDeleteMeResponse(response *SiteUserDeleteMeNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.

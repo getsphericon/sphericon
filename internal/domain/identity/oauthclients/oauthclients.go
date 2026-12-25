@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -101,6 +102,8 @@ type Module struct {
 	bus *events.Bus
 	// admit admits the User deciding to the Workspace their decision names.
 	admit *admission.Module
+	// profile proves the identity of a User who approves.
+	profile *users.Profile
 	// issuer is this authorization server's issuer, the app's public origin.
 	issuer origin.Origin
 	// now is the Instance clock a code and a cached metadata document expire by.
@@ -109,10 +112,11 @@ type Module struct {
 
 // New builds the module over the ent client; bus opens the transaction of a code; fetcher downloads
 // Client ID Metadata Documents and must come from webhook.NewClient (NewFetcher); admit is the
-// admission module, which admits the User whose decision Decide records; issuer is the app's public
+// admission module, which admits the User whose decision Decide records; profile proves the identity
+// of a User who approves; issuer is the app's public
 // origin, which the authorization responses name; now is the Instance clock.
-func New(client *ent.Client, bus *events.Bus, fetcher webhook.Doer, admit *admission.Module, issuer origin.Origin, now func() time.Time) *Module {
-	return &Module{ent: client, bus: bus, fetcher: fetcher, admit: admit, issuer: issuer, now: now}
+func New(client *ent.Client, bus *events.Bus, fetcher webhook.Doer, admit *admission.Module, profile *users.Profile, issuer origin.Origin, now func() time.Time) *Module {
+	return &Module{ent: client, bus: bus, fetcher: fetcher, admit: admit, profile: profile, issuer: issuer, now: now}
 }
 
 // Request is a validated authorization request, ready for the consent screen.
@@ -144,7 +148,10 @@ type Decision struct {
 	Scope         string
 	Admission     admission.Request
 	Consent       bool
-	AllowSend     bool
+	// Proof is the proof of identity the User offers to approve (users.Profile.ProveIdentity). A
+	// denial takes none.
+	Proof     users.IdentityProof
+	AllowSend bool
 	// AllowPersistentApproval gives the Agent connection a Persistent approval (ADR 0365); it counts
 	// only with AllowSend.
 	AllowPersistentApproval bool
@@ -182,7 +189,8 @@ func (s *Module) Describe(ctx context.Context, a Authorization) (*Request, error
 // Workspace the decision names, as Access admits the Membership of any
 // operation of a Workspace: workspaces.ErrNotFound for a Workspace the User is no member of (or
 // none named), then the refusals of the admission. Any member may consent, but only the scopes
-// their Role may grant (memberships.MayGrant).
+// their Role may grant (memberships.MayGrant). An approval takes the User's proof of identity
+// (users.Profile.ProveIdentity, ADR 0382); a denial takes none.
 //
 // The client is loaded first, since a metadata client is fetched from a server of its own, so
 // nothing is checked about the User before a wait of its choosing. The code is stored in a
@@ -218,6 +226,9 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if d.AllowSetup {
 		granted = append(granted, setup...)
 	}
+	if err := s.profile.ProveIdentity(ctx, d.Admission.User, d.Proof); err != nil {
+		return "", err
+	}
 	code := credentials.GenerateTokenSecret()
 	err = s.storeCode(ctx, admitted, d.Admission.User, func(ts *ent.Scoped, member *ent.Membership) error {
 		// Any member may consent, but only the scopes their Role may grant (ADR 0061): the consent
@@ -243,7 +254,8 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 
 // storeCode runs write, the insert of a code approved by the User u, in one transaction with the
 // check of who approved it. It reads the User's row and then the Membership, both locked for share,
-// and refuses a session that has ended since u was loaded (ErrSessionEnded) and a Membership that no
+// and refuses a session that has ended since u was loaded (ErrSessionEnded), a proof of identity that
+// no longer holds against the row (users.RequireStillProven) and a Membership that no
 // longer has access (workspaces.ErrNotFound). A first proof of the address (ADR 0170) or a
 // Deactivation either commits first, and no code is stored, or waits and then deletes it.
 func (s *Module) storeCode(ctx context.Context, admitted admission.Admitted, u *ent.User, write func(ts *ent.Scoped, member *ent.Membership) error) error {
@@ -258,6 +270,9 @@ func (s *Module) storeCode(ctx context.Context, admitted admission.Admitted, u *
 		}
 		if !sessions.Current(held, u.SessionEpoch) {
 			return ErrSessionEnded
+		}
+		if err := users.RequireStillProven(held, u); err != nil {
+			return err
 		}
 		member, err := ts.Membership().Query().
 			Where(membership.ID(admitted.Caller.Membership.ID), access.Active()).

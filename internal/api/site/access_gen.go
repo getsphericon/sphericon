@@ -340,6 +340,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteTrackingDomainsRemoveOperation:                            {workspace: true, permissions: []memberships.Permission{memberships.PermTrackingDomainsManage}},
 	siteapi.SiteTrackingDomainsVerifyOperation:                            {workspace: true, permissions: []memberships.Permission{memberships.PermTrackingDomainsManage}},
 	siteapi.SiteTransactionalEmailsListOperation:                          {workspace: true},
+	siteapi.SiteUserCredentialsDeleteOperation:                            {},
 	siteapi.SiteUserDeleteMeOperation:                                     {},
 	siteapi.SiteUserDeletionLinkProofsCreateOperation:                     {},
 	siteapi.SiteUserDeletionLinksCreateOperation:                          {},

@@ -9,6 +9,10 @@ import "time"
 const (
 	NameUserEmailChanged    = "user.email_changed"
 	NameUserPasswordChanged = "user.password_changed"
+	// NameUserPersonalTokenCreated and NameUserAgentConnectionCreated: a credential that acts as the
+	// User is made (CredentialCreated).
+	NameUserPersonalTokenCreated   = "user.personal_token_created"
+	NameUserAgentConnectionCreated = "user.agent_connection_created"
 	// NameUserVerificationRequested: the verification link of an Unverified User is asked for, by
 	// a Sign-up or by a request to send it again (ADR 0030).
 	NameUserVerificationRequested = "user.verification_requested"
@@ -141,6 +145,20 @@ type PasskeyChange struct {
 func (e *PasskeyChange) EventName() string { return e.Action }
 func (*PasskeyChange) EventVersion() int   { return 1 }
 
+// CredentialCreated is a Personal token or an Agent connection named Name made at CreatedAt, by
+// Action, in the Workspace for the User at Email.
+type CredentialCreated struct {
+	Action      string    `json:"action"`
+	UserID      int64     `json:"userId"`
+	Email       string    `json:"email"`
+	Name        string    `json:"name"`
+	WorkspaceID int64     `json:"workspaceId"`
+	CreatedAt   time.Time `json:"createdAt"`
+}
+
+func (e *CredentialCreated) EventName() string { return e.Action }
+func (*CredentialCreated) EventVersion() int   { return 1 }
+
 // SecondFactorReset is a Second factor reset of the User at Email: their Second factor, Recovery
 // codes and Passkeys are gone and every session of theirs ended (ADR 0177).
 type SecondFactorReset struct {
@@ -151,7 +169,7 @@ type SecondFactorReset struct {
 func (*SecondFactorReset) EventName() string { return NameUserSecondFactorReset }
 func (*SecondFactorReset) EventVersion() int { return 1 }
 
-// PasswordChanged records a password change through the profile.
+// PasswordChanged records a password change through the profile or by a reset link.
 type PasswordChanged struct {
 	UserID int64  `json:"userId"`
 	Email  string `json:"email"`

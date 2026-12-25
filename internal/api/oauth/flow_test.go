@@ -54,6 +54,8 @@ func consentInput(scope string, allowSend bool) siteapi.SiteOAuthConsentInput {
 		Scope:         siteapi.NewOptString(scope),
 		WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		AllowSend:     siteapi.NewOptBool(allowSend),
+		// Every fixture User who consents has this password: approving takes it (ADR 0382).
+		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
 	}
 }
 
@@ -427,6 +429,8 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 				CodeChallenge: q.Get("code_challenge"),
 				Scope:         siteapi.NewOptString(q.Get("scope")),
 				WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+
+				CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
 			})
 			if err != nil {
 				return nil, err

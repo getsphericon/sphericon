@@ -7,6 +7,7 @@ import type {
   SiteWorkspaceResource,
   SiteCreatePersonalTokenInput,
 } from '../../generated/site-orval/models.ts'
+import { getSitePasskeysListMockHandler } from '../../generated/site-orval/site-passkeys/site-passkeys.msw.ts'
 import {
   getSitePersonalTokensListMockHandler,
   getSitePersonalTokensGrantableScopesMockHandler,
@@ -17,6 +18,7 @@ import {
   getSitePersonalTokensDeleteUrl,
 } from '../../generated/site-orval/site-personal-tokens/site-personal-tokens.ts'
 import { getSiteTokensListMockHandler } from '../../generated/site-orval/site-tokens/site-tokens.msw.ts'
+import { getSiteUserCredentialsDeleteUrl } from '../../generated/site-orval/site-user-credentials/site-user-credentials.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as apiKeysRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as newTokenRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
@@ -41,7 +43,16 @@ const LIST = '/workspaces/101/settings/api-keys'
 const NEW = `${LIST}/personal-tokens/new`
 
 async function renderTokens(initialPath = LIST) {
-  worker.use(getSiteWorkspacesListMockHandler([workspace]), getSiteTokensListMockHandler([]))
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteTokensListMockHandler([]),
+    getSitePasskeysListMockHandler({
+      items: [],
+      available: true,
+      passwordSet: true,
+      identityProofFresh: false,
+    }),
+  )
   return renderWithRouter(<ApiKeysPage />, {
     ...routeMount(apiKeysRoute, { workspaceId: '101' }),
     initialPath,
@@ -94,6 +105,7 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
   await dialog.getByRole('checkbox', { name: 'read' }).click()
   await expect.element(dialog.getByRole('checkbox', { name: 'webhooks' })).not.toBeInTheDocument()
   await expectAccessible()
+  await dialog.getByLabelText(/^Current password/).fill('secret-password')
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
 
   await expect
@@ -104,7 +116,7 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
   await expect.element(screen.getByText('1 scope')).toBeInTheDocument()
 })
 
-test('mints a token that lasts the days chosen', async () => {
+test('mints a token that lasts a year unless other days are chosen', async () => {
   const bodies: unknown[] = []
   worker.use(
     getSitePersonalTokensListMockHandler([]),
@@ -121,12 +133,17 @@ test('mints a token that lasts the days chosen', async () => {
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
   const expires = dialog.getByRole('radiogroup', { name: 'Expires' })
-  await expect.element(expires.getByRole('radio', { name: 'Never' })).toBeChecked()
+  await expect.element(expires.getByRole('radio', { name: 'In 365 days' })).toBeChecked()
   await expectAccessible()
   await expires.getByRole('radio', { name: 'In 90 days' }).click()
+  await dialog.getByLabelText(/^Current password/).fill('secret-password')
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ name: 'Nightly sync', scopes: [], lifetimeDays: 90 }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      { name: 'Nightly sync', scopes: [], lifetimeDays: 90, currentPassword: 'secret-password' },
+    ])
 })
 
 // A refusal of the scopes shows under the scope list, not as a toast: the form keeps it.
@@ -145,6 +162,7 @@ test('a refused scope shows its message under the scopes', async () => {
   await screen.getByRole('link', { name: 'Add personal token' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
+  await dialog.getByLabelText(/^Current password/).fill('secret-password')
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
 
   await expect.element(dialog.getByText('unknown scope contacts:launch')).toBeVisible()
@@ -197,6 +215,7 @@ test('the dialog stays open while the write is pending, so the secret is not los
   const { screen, router } = await renderTokens(NEW)
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
+  await dialog.getByLabelText(/^Current password/).fill('secret-password')
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
   await gate.received
 
@@ -208,4 +227,24 @@ test('the dialog stays open while the write is pending, so the secret is not los
   await expect
     .element(dialog.getByRole('textbox', { name: /^Copy this token now/ }))
     .toHaveValue('omtk_secret_value')
+})
+
+test('revokes all tokens and connections after confirmation', async () => {
+  let listed = [token]
+  worker.use(
+    http.get<{ workspaceId: string }>(getSitePersonalTokensListUrl(':workspaceId'), () =>
+      HttpResponse.json(listed),
+    ),
+    http.delete(getSiteUserCredentialsDeleteUrl(), () => {
+      listed = []
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const { screen } = await renderTokens()
+
+  await expect.element(screen.getByRole('cell', { name: 'Import script' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Revoke all' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Revoke all' }).click()
+
+  await expect.element(screen.getByText('No personal tokens')).toBeInTheDocument()
 })

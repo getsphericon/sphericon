@@ -349,3 +349,62 @@ func TestTheTwoFactorRequirementWithholdsAnAgentConnection(t *testing.T) {
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &problem))
 	assert.Equal(t, string(externalapi.ProblemCodeSecondFactorRequired), problem.Code)
 }
+
+// Approving takes the proof of identity; refusing takes none (ADR 0382).
+func TestApprovingAnAgentConnectionTakesTheProofOfIdentity(t *testing.T) {
+	for name, password := range map[string]siteapi.OptString{
+		"none":             {},
+		"a wrong password": siteapi.NewOptString("not-the-password"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			in := consentInput("contacts:read", false)
+			in.CurrentPassword = password
+			codes := func() int {
+				n, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.MembershipID(fixtures.AcmeOwnerMembershipID)).Count(t.Context())
+				require.NoError(t, err)
+				return n
+			}
+			before := codes()
+
+			// test writes: the consent decision is the operation under test: its refusal is asserted
+			_, err := john.SiteOAuthConsent(t.Context(), &in)
+
+			testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			assert.Equal(t, before, codes(), "no code without the proof")
+
+			// test writes: the denial is the operation under test: it takes no proof
+			_, err = john.SiteOAuthDenialsCreate(t.Context(), &siteapi.SiteOAuthDenialInput{
+				ClientID: in.ClientID, RedirectURI: in.RedirectURI, State: in.State, WorkspaceID: in.WorkspaceID,
+			})
+			require.NoError(t, err)
+		})
+	}
+}
+
+func TestTheOwnerIsMailedAboutANewAgentConnection(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	tok := connectAs(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "contacts:read")
+
+	mails := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(mails)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
+	assert.Equal(t, "An agent was connected to your Sphericon account", mails[0].Subject)
+	assert.Contains(t, mails[0].Text, "Fixture Connector")
+	assert.Contains(t, mails[0].Text, "/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/settings/ai-agents")
+	assert.NotContains(t, mails[0].Text, tok.AccessToken)
+}
+
+// Revoking all ends an Agent connection with the rest (ADR 0382).
+func TestRevokingAllEndsAnAgentConnection(t *testing.T) {
+	env := testhelper.Setup(t)
+	tok := connectAs(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "contacts:read")
+
+	err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserCredentialsDelete(t.Context())
+	require.NoError(t, err)
+
+	status := mcpStatus(t, env, tok.AccessToken)
+	assert.Equal(t, http.StatusUnauthorized, status)
+}

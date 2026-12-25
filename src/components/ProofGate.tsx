@@ -4,17 +4,17 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { SigninProviders } from '../../components/SigninProviders.tsx'
-import { ErrorText, PasswordField } from '../../forms/fields.tsx'
-import type { SiteSecondFactorStatus } from '../../generated/site-orval/models.ts'
+import { ErrorText, PasswordField } from '../forms/fields.tsx'
 import {
   sitePasskeysCheckChallengeCreate,
   sitePasskeysChecksCreate,
   getSitePasskeysListQueryOptions,
-} from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
-import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as securityRoute } from '../../routes/account/security.tsx'
-import { isDeclined } from '../../utils/webauthn.ts'
+} from '../generated/site-orval/site-passkeys/site-passkeys.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
+import { proofDue } from '../utils/proofDue.ts'
+import type { ProofStanding } from '../utils/proofDue.ts'
+import { isDeclined } from '../utils/webauthn.ts'
+import { SigninProviders } from './SigninProviders.tsx'
 
 // The browser's side of a fresh Passkey check (ADR 0052): the server's request options, naming
 // the User's own Passkeys, go to the authenticator and its answer goes back. The server then
@@ -27,8 +27,9 @@ async function checkPasskey() {
 
 // The proof a User with no password gives where others type the password: a fresh Passkey check
 // when they hold a Passkey, or a fresh sign-in with a provider (ADR 0048, ADR 0052). `hint` says
-// which step needs it. Either proof lands back on the security page with the proof fresh.
-function IdentityProof({ hint }: { hint: string }) {
+// which step needs it. A Passkey check keeps the User on the page, and a provider sign-in lands
+// back on `returnTo`, either with the proof fresh.
+export function IdentityProof({ hint, returnTo }: { hint: string; returnTo: string }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -57,32 +58,31 @@ function IdentityProof({ hint }: { hint: string }) {
           {t(($) => $.security.passkeyCheck.button)}
         </Button>
       ) : null}
-      <SigninProviders returnTo={securityRoute.to} separator={false} />
+      <SigninProviders returnTo={returnTo} separator={false} />
     </Stack>
   )
 }
 
-// Where the User stands for a proof, as every list of the security page reports it.
-type ProofStanding = Pick<SiteSecondFactorStatus, 'passwordSet' | 'identityProofFresh'>
-
-// ProofGate is the one rule of what a step that adds or removes a way to sign in asks for (ADR
-// 0052, ADR 0176): a User with a password types it in the step's form, a User with none whose
+// ProofGate is the one rule of what a step that adds or removes a way to sign in, or makes a
+// credential that acts as the User, asks for (ADR 0052, ADR 0176, ADR 0382): a User with a
+// password types it in the step's form, a User with none whose
 // session holds a fresh proof gives nothing more, and one whose proof is stale gives a fresh one
 // first. The step's form gets whether the User is passwordless; `hint` says why the proof is due.
 export function ProofGate({
   standing,
   hint,
+  returnTo,
   children,
 }: {
   standing: ProofStanding
   hint: string
+  returnTo: string
   children: (passwordless: boolean) => ReactElement
 }) {
-  const passwordless = !standing.passwordSet
-  if (passwordless && !standing.identityProofFresh) {
-    return <IdentityProof hint={hint} />
+  if (proofDue(standing)) {
+    return <IdentityProof hint={hint} returnTo={returnTo} />
   }
-  return children(passwordless)
+  return children(!standing.passwordSet)
 }
 
 // The current password of a step's form, shown only to a User who has one: it is rendered in the

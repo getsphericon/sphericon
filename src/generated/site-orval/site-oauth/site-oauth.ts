@@ -265,7 +265,7 @@ export const getSiteOAuthConsentUrl = () => {
 }
 
 /**
- * Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required).
+ * Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required). It asks for the proof of identity, as adding a Passkey does: 403 on a wrong password (429 while the Login throttle's delay runs) or without a fresh proof for a User with no password. The owner is mailed once the client exchanges the code. A denial asks for none.
  */
 export const siteOAuthConsent = async (siteOAuthConsentInput: SiteOAuthConsentInput, options?: RequestInit): Promise<SiteOAuthDecisionResult> => {
 
@@ -333,7 +333,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOAuthConsentMutationError = globalThis.Error & { info?: SiteError; status?: number }
     export type SiteOAuthConsentMutationVariables = {data: SiteOAuthConsentInput}
 
-    /** Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
+    /** Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required). It asks for the proof of identity, as adding a Passkey does: 403 on a wrong password (429 while the Login throttle's delay runs) or without a fresh proof for a User with no password. The owner is mailed once the client exchanges the code. A denial asks for none. */
 export const useSiteOAuthConsent = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthConsent>>, TError,SiteOAuthConsentMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<

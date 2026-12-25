@@ -334,6 +334,7 @@ const (
 	SiteTrackingDomainsRemoveOperation                            OperationName = "SiteTrackingDomainsRemove"
 	SiteTrackingDomainsVerifyOperation                            OperationName = "SiteTrackingDomainsVerify"
 	SiteTransactionalEmailsListOperation                          OperationName = "SiteTransactionalEmailsList"
+	SiteUserCredentialsDeleteOperation                            OperationName = "SiteUserCredentialsDelete"
 	SiteUserDeleteMeOperation                                     OperationName = "SiteUserDeleteMe"
 	SiteUserDeletionLinkProofsCreateOperation                     OperationName = "SiteUserDeletionLinkProofsCreate"
 	SiteUserDeletionLinksCreateOperation                          OperationName = "SiteUserDeletionLinksCreate"

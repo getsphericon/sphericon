@@ -10,10 +10,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -42,21 +46,26 @@ var (
 // issues the tokens whose request names no Workspace scope yet: it exchanges an authorization code
 // or a refresh token for an Agent connection (ADR 0016, ADR 0061), the token endpoint's operations. A code or a refresh
 // token is a secret that names its grant before any Workspace scope exists, so the module holds an
-// *ent.Unscoped (docs/architecture/workspace-scoping.md, Workspace scoping): it opens the
-// exchange's transaction and scopes the Agent connection's writes to the Workspace the claimed
+// *ent.Unscoped (docs/architecture/workspace-scoping.md, Workspace scoping): it opens a
+// refresh's transaction and scopes the Agent connection's writes to the Workspace the claimed
 // grant names.
 type Module struct {
 	ent     *ent.Unscoped
 	clients *oauthclients.Module
 	admit   *admission.Module
-	now     func() time.Time
+	// profile proves the identity of a User who mints a Personal token.
+	profile *users.Profile
+	// bus opens the transaction that makes a credential and tells its owner of it.
+	bus *events.Bus
+	now func() time.Time
 }
 
-// New builds the module over the ent client, which opens the transaction of an exchange, the OAuth clients whose codes an exchange claims, the
-// Instance clock, which a token is revoked and expires and an exchange expires by, and the
-// admission of a User's own token (Authenticate).
-func New(client *ent.Unscoped, clients *oauthclients.Module, admit *admission.Module, now func() time.Time) *Module {
-	return &Module{ent: client, clients: clients, admit: admit, now: now}
+// New builds the module over the ent client, which opens the transaction of a refresh, the OAuth
+// clients whose codes an exchange claims, the admission of a User's own token (Authenticate), the
+// proof of identity minting a Personal token takes, the bus and the Instance clock, which a token is
+// revoked and expires and an exchange expires by.
+func New(client *ent.Unscoped, clients *oauthclients.Module, admit *admission.Module, profile *users.Profile, bus *events.Bus, now func() time.Time) *Module {
+	return &Module{ent: client, clients: clients, admit: admit, profile: profile, bus: bus, now: now}
 }
 
 // Issued is what an exchange issues: the access token, the refresh token that replaces it and
@@ -78,9 +87,14 @@ type RefreshInput struct {
 // ExchangeCode trades an authorization code (with its PKCE verifier) for an Agent connection, an API
 // token of the approving User's Membership that expires, plus the first refresh token of the
 // grant. The code is claimed through oauthclients.Module.ClaimCodeIn, which checks the request first.
+// The owner is told by mail of the Agent connection made (ADR 0382).
 func (m *Module) ExchangeCode(ctx context.Context, in oauthclients.CodeClaim) (*Issued, error) {
 	var out *Issued
-	err := m.inTx(ctx, func(tx *ent.Unscoped) error {
+	err := m.bus.WithinTx(ctx, func(client *ent.Client, pub events.Publisher) error {
+		tx, err := m.bus.UnscopedIn(client)
+		if err != nil {
+			return err
+		}
 		now := m.now()
 		grant, err := m.clients.ClaimCodeIn(ctx, tx, in)
 		if err != nil {
@@ -96,7 +110,11 @@ func (m *Module) ExchangeCode(ctx context.Context, in oauthclients.CodeClaim) (*
 			return err
 		}
 		out = &Issued{AccessToken: minted.Value, RefreshToken: refresh, Scopes: grant.Scopes}
-		return nil
+		owner, err := tx.Membership.Query().Where(membership.ID(grant.MembershipID)).QueryUser().Only(ctx)
+		if err != nil {
+			return err
+		}
+		return pub.Publish(ctx, created(identityevents.NameUserAgentConnectionCreated, owner, minted.Token))
 	})
 	if err != nil {
 		return nil, err

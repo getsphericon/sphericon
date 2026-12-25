@@ -80,6 +80,16 @@ func (b *Bus) UnscopedIn(in InTx) (*ent.Unscoped, error) {
 	return ent.NewUnscoped(pub.client), nil
 }
 
+// JoinIn is the scope s bound to the bus transaction tx, for an operation that writes in several
+// Workspaces in one transaction: an audited write through it publishes its entry there.
+func (b *Bus) JoinIn(tx InTx, s *ent.Scoped) (*ent.Scoped, error) {
+	pub, err := b.publisherOf(tx)
+	if err != nil {
+		return nil, err
+	}
+	return s.InTx(pub.client, pub), nil
+}
+
 // publisherOf recovers the publisher Bus.within bound to the transaction in runs in, under the bus
 // itself: a client on the pool, in a plain ent.Tx or in another bus's transaction finds none.
 func (b *Bus) publisherOf(in InTx) (*txPublisher, error) {

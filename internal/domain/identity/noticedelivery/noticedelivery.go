@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -101,6 +102,7 @@ type Module struct {
 	client     *ent.Client
 	accounts   *AccountNotices
 	factors    *secondfactors.Module
+	tokens     *apitokens.Module
 	workspaces *workspaces.Module
 	owners     *memberships.Module
 	cfg        Config
@@ -108,8 +110,8 @@ type Module struct {
 
 // New builds Notice delivery over the account Notice issuer and the modules whose Workspace
 // changes it reports.
-func New(client *ent.Client, accounts *AccountNotices, factors *secondfactors.Module, ws *workspaces.Module, owners *memberships.Module, cfg Config) *Module {
-	return &Module{client: client, accounts: accounts, factors: factors, workspaces: ws, owners: owners, cfg: cfg}
+func New(client *ent.Client, accounts *AccountNotices, factors *secondfactors.Module, tokens *apitokens.Module, ws *workspaces.Module, owners *memberships.Module, cfg Config) *Module {
+	return &Module{client: client, accounts: accounts, factors: factors, tokens: tokens, workspaces: ws, owners: owners, cfg: cfg}
 }
 
 // Issue answers the Notices ev calls for (CallsForNotices), none when it calls for none: an event
@@ -149,7 +151,9 @@ func issuerOf(ev events.DomainEvent) issuer {
 	case *identityevents.EmailChanged:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.accounts.emailChanged(ctx, e) }
 	case *identityevents.PasswordChanged:
-		return func(context.Context, *Module) ([]Notice, error) { return []Notice{passwordChanged(e)}, nil }
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.passwordChanged(ctx, e) }
+	case *identityevents.CredentialCreated:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.credentialCreated(ctx, e) }
 	case *identityevents.SigninConfirmationRequested:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.accounts.signinConfirmation(ctx, e) }
 	case *identityevents.IdentityLinked:
@@ -302,9 +306,73 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 	}}, nil
 }
 
-// passwordChanged tells a User their password was changed.
-func passwordChanged(e *identityevents.PasswordChanged) Notice {
-	return Notice{To: e.Email, Subject: i18n.T(i18n.EmailPasswordChangedSubject, nil), Text: i18n.T(i18n.EmailPasswordChangedBody, nil)}
+// passwordChanged tells a User their password was changed. A User who holds Personal tokens or Agent
+// connections, read now, is told they stay, with a link to each page that lists them (ADR 0382).
+func (u *Module) passwordChanged(ctx context.Context, e *identityevents.PasswordChanged) ([]Notice, error) {
+	held, err := u.tokens.HeldByUser(ctx, e.UserID)
+	if err != nil {
+		return nil, fmt.Errorf("notice: read the credentials of user %d: %w", e.UserID, err)
+	}
+	body := i18n.T(i18n.EmailPasswordChangedBody, nil)
+	if len(held) > 0 {
+		var text strings.Builder
+		text.WriteString(body + "\n\n" + i18n.T(i18n.EmailPasswordChangedCredentialsStay, nil) + "\n")
+		for _, h := range held {
+			id := strconv.FormatInt(h.WorkspaceID, 10)
+			text.WriteString("\n" + h.Workspace + "\n")
+			if h.PersonalTokens {
+				text.WriteString(pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(id).On(u.cfg.AppURL) + "\n")
+			}
+			if h.AgentConnections {
+				text.WriteString(pagelinks.WorkspacesWorkspaceIdSettingsAiAgents(id).On(u.cfg.AppURL) + "\n")
+			}
+		}
+		body = text.String()
+	}
+	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailPasswordChangedSubject, nil), Text: body}}, nil
+}
+
+// credentialCopy is what the Notice of a new credential says by the change it reports, and the
+// Workspace's page that lists it.
+var credentialCopy = map[string]struct {
+	subject, intro i18n.ID
+	page           func(workspaceID string) applink.Link
+}{
+	identityevents.NameUserPersonalTokenCreated: {
+		subject: i18n.EmailPersonalTokenCreatedSubject, intro: i18n.EmailPersonalTokenCreatedIntro,
+		page: pagelinks.WorkspacesWorkspaceIdSettingsApiKeys,
+	},
+	identityevents.NameUserAgentConnectionCreated: {
+		subject: i18n.EmailAgentConnectionCreatedSubject, intro: i18n.EmailAgentConnectionCreatedIntro,
+		page: pagelinks.WorkspacesWorkspaceIdSettingsAiAgents,
+	},
+}
+
+// credentialCreated tells the owner of the account that a Personal token or an Agent connection was
+// made: its name, when (in the User's time zone) and where to revoke it. Never the secret.
+func (u *Module) credentialCreated(ctx context.Context, e *identityevents.CredentialCreated) ([]Notice, error) {
+	c, ok := credentialCopy[e.Action]
+	if !ok {
+		return nil, fmt.Errorf("notice: unknown credential change %q", e.Action)
+	}
+	usr, found, err := noticeUser(ctx, u.client, e.UserID)
+	if err != nil || !found {
+		return nil, err
+	}
+	ws, err := u.workspace(ctx, e.WorkspaceID)
+	if err != nil {
+		return nil, err
+	}
+	data := map[string]any{
+		// An Agent connection is named by its client: kept to one line, so it writes none of the mail.
+		"Name":       strings.Join(strings.Fields(e.Name), " "),
+		workspaceKey: ws.Name,
+		"At":         mailTime(e.CreatedAt, usr.Timezone),
+		"Link":       c.page(strconv.FormatInt(ws.ID, 10)).On(u.cfg.AppURL),
+	}
+	body := fmt.Sprintf("%s\n\n%s\n%s\n\n%s\n", i18n.T(c.intro, data), i18n.T(i18n.EmailCredentialCreatedRevoke, data),
+		data["Link"], i18n.T(i18n.EmailCredentialCreatedNotMe, data))
+	return []Notice{{To: e.Email, Subject: i18n.T(c.subject, data), Text: body}}, nil
 }
 
 // accountFooter ends every account mail with a link.

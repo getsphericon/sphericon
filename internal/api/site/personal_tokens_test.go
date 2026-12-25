@@ -27,7 +27,7 @@ func mintPersonal(t *testing.T, env *testhelper.TestEnv, email string, workspace
 	t.Helper()
 	// test writes: minting the personal token is the operation under test: both callers assert the scopes it carries and the role it is limited to
 	return env.SiteActor(t, email).SitePersonalTokensCreate(t.Context(),
-		&siteapi.SiteCreatePersonalTokenInput{Name: siteapi.Name(name), Scopes: scopes},
+		&siteapi.SiteCreatePersonalTokenInput{Name: siteapi.Name(name), Scopes: scopes, CurrentPassword: siteapi.NewOptString(fixturePassword)},
 		siteapi.SitePersonalTokensCreateParams{WorkspaceID: workspaceID})
 }
 
@@ -46,6 +46,10 @@ func personalTokensOf(t *testing.T, env *testhelper.TestEnv, email string, works
 	require.NoError(t, err)
 	return listed
 }
+
+// fixturePassword is the password of every fixture User these tests mint as: minting takes it
+// (ADR 0382).
+const fixturePassword = fixtures.OwnerJohnPassword
 
 // The fixture Personal tokens (fixtures/api_tokens.yml), as their Users were shown them at minting.
 var (
@@ -99,11 +103,11 @@ func TestAPersonalTokenLastsTheDaysItIsMintedFor(t *testing.T) {
 	scopes := []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}
 
 	monthly, err := mary.SitePersonalTokensCreate(t.Context(), &siteapi.SiteCreatePersonalTokenInput{
-		Name: "monthly", Scopes: scopes, LifetimeDays: siteapi.NewOptNilPersonalTokenLifetimeDays(30),
+		Name: "monthly", Scopes: scopes, CurrentPassword: siteapi.NewOptString(fixturePassword), LifetimeDays: siteapi.NewOptNilPersonalTokenLifetimeDays(30),
 	}, params)
 	require.NoError(t, err)
 	lasting, err := mary.SitePersonalTokensCreate(t.Context(), &siteapi.SiteCreatePersonalTokenInput{
-		Name: "lasting", Scopes: scopes, LifetimeDays: siteapi.OptNilPersonalTokenLifetimeDays{Set: true, Null: true},
+		Name: "lasting", Scopes: scopes, CurrentPassword: siteapi.NewOptString(fixturePassword), LifetimeDays: siteapi.OptNilPersonalTokenLifetimeDays{Set: true, Null: true},
 	}, params)
 	require.NoError(t, err)
 
@@ -165,9 +169,11 @@ func TestAPersonalTokenNeverCarriesATokenOnlyScope(t *testing.T) {
 	for _, scope := range []externalapi.APITokenScope{externalapi.APITokenScopeTokensWrite, externalapi.APITokenScopeContactsErase, externalapi.APITokenScopeAuditRead} {
 		t.Run(string(scope), func(t *testing.T) {
 			env := testhelper.Setup(t)
-			body := `{"name":"script","scopes":["contacts:read","` + string(scope) + `"]}`
+			body := `{"name":"script","currentPassword":"password","scopes":["contacts:read","` + string(scope) + `"]}`
 			owner := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.RawBody(body)))
-			valid := &siteapi.SiteCreatePersonalTokenInput{Name: "script", Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}}
+			valid := &siteapi.SiteCreatePersonalTokenInput{
+				Name: "script", Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}, CurrentPassword: siteapi.NewOptString(fixturePassword),
+			}
 
 			_, mintErr := owner.SitePersonalTokensCreate(t.Context(), valid, siteapi.SitePersonalTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 			stored, err := env.Unscoped.APIToken.Query().Where(apitoken.MembershipID(fixtures.AcmeOwnerMembershipID), apitoken.Name("script")).Exist(t.Context())

@@ -1,10 +1,12 @@
 import { Box, Button, EmptyState, Modal, Radio, Stack, Text } from '@mantine/core'
 import { useIsMutating, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useLocation } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
+import { ProofGate, ProofPasswordField } from '../../components/ProofGate.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
@@ -18,6 +20,7 @@ import type {
   SiteCreatePersonalTokenInput,
   SiteWorkspaceResource,
 } from '../../generated/site-orval/models.ts'
+import { getSitePasskeysListSuspenseQueryOptions } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
 import {
   getSitePersonalTokensListSuspenseQueryOptions,
   getSitePersonalTokensGrantableScopesQueryOptions,
@@ -31,6 +34,7 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
+import { RevokeAllCredentials } from './RevokeAllCredentials.tsx'
 import { ScopePickerField } from './ScopePicker.tsx'
 
 // The lifetimes the mint form offers, in days; null mints a token that never expires.
@@ -122,16 +126,20 @@ function PersonalTokensTable({
 const blankPersonalToken: SiteCreatePersonalTokenInput = {
   name: '',
   scopes: [],
-  lifetimeDays: null,
+  // A year, unless the User chooses otherwise; "never" stays a choice (ADR 0382).
+  lifetimeDays: 365,
+  currentPassword: '',
 }
 
 // PersonalTokenCreate mints a token of the caller's own with the values as chosen: the server
 // trims the name and sets the expiry the lifetime gives (ADR 0206). It offers only the scopes the
 // server says the caller's Role may grant.
 function PersonalTokenCreate({
+  passwordless,
   workspaceId,
   onCreated,
 }: {
+  passwordless: boolean
   workspaceId: string
   onCreated: (secret: string) => void
 }) {
@@ -210,6 +218,9 @@ function PersonalTokenCreate({
             />
           )}
         </form.AppField>
+        <form.AppField name="currentPassword">
+          {() => <ProofPasswordField passwordless={passwordless} />}
+        </form.AppField>
         <Modal.Footer px={0} py="xs">
           <Button type="submit" loading={mutation.isPending} fullWidth>
             {t(($) => $.settings.personalTokens.create)}
@@ -251,6 +262,7 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
   return (
     <Box>
       <PageHeader order={2} title={t(($) => $.settings.personalTokens.title)}>
+        <RevokeAllCredentials />
         <AddButtonLink
           variant="default"
           label={t(($) => $.settings.personalTokens.add)}
@@ -275,6 +287,27 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
   )
 }
 
+// ProvenPersonalTokenCreate is the form behind the proof of identity minting a token takes (ADR
+// 0382), as adding a Passkey does: a provider sign-in lands back on this dialog.
+function ProvenPersonalTokenCreate(props: {
+  workspaceId: string
+  onCreated: (secret: string) => void
+}) {
+  const { t } = useTranslation()
+  const href = useLocation({ select: (location) => location.href })
+  const standing = useSuspenseQuery(getSitePasskeysListSuspenseQueryOptions()).data
+
+  return (
+    <ProofGate
+      standing={standing}
+      hint={t(($) => $.settings.personalTokens.providerLoginHint)}
+      returnTo={href}
+    >
+      {(passwordless) => <PersonalTokenCreate passwordless={passwordless} {...props} />}
+    </ProofGate>
+  )
+}
+
 // NewPersonalTokenModal is the form of a new Personal token over the page, at an address of its own
 // (ADR 0348). Any member may mint one of their own, as its Add is offered to all, so it asks no
 // Permission. The secret is its own state, never the address or the history.
@@ -295,7 +328,12 @@ export function NewPersonalTokenModal() {
         secret ? (
           <OneTimeSecret title={t(($) => $.settings.personalTokens.secretNotice)} value={secret} />
         ) : (
-          <PersonalTokenCreate workspaceId={workspaceId} onCreated={setSecret} />
+          <QueryBoundary
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.settings.personalTokens.createError)}
+          >
+            <ProvenPersonalTokenCreate workspaceId={workspaceId} onCreated={setSecret} />
+          </QueryBoundary>
         )
       }
     </RoutedDialog>

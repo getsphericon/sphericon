@@ -151,7 +151,8 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	in := func() *siteapi.SiteOAuthConsentInput {
 		return &siteapi.SiteOAuthConsentInput{
 			ClientID: clientID, RedirectURI: redirect, WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-			CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
+			CodeChallenge:   oauth2.S256ChallengeFromVerifier(verifier),
+			CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
 		}
 	}
 

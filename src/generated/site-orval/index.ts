@@ -57,5 +57,6 @@ export * from './site-topics/site-topics.ts';
 export * from './site-tracking-domains/site-tracking-domains.ts';
 export * from './site-transactional-emails/site-transactional-emails.ts';
 export * from './site-user/site-user.ts';
+export * from './site-user-credentials/site-user-credentials.ts';
 export * from './site-webhooks/site-webhooks.ts';
 export * from './site-workspaces/site-workspaces.ts';

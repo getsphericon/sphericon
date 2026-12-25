@@ -23,6 +23,7 @@ import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as aiAgentsRoute } from '../../../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
+import { RevokeAllCredentials } from '../RevokeAllCredentials.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // The guide with the Bearer token setup the app does not repeat.
@@ -58,7 +59,9 @@ function AgentConnectionsSection({ workspace }: { workspace: SiteWorkspaceResour
 
   return (
     <Box>
-      <PageHeader order={2} title={t(($) => $.settings.agentConnections.title)} />
+      <PageHeader order={2} title={t(($) => $.settings.agentConnections.title)}>
+        <RevokeAllCredentials />
+      </PageHeader>
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {can(workspace, 'members:manage')
           ? t(($) => $.settings.agentConnections.descriptionManager)

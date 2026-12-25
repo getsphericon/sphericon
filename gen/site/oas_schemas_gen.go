@@ -76776,6 +76776,9 @@ type SiteCreatePersonalTokenInput struct {
 	Scopes []PersonalScope `json:"scopes"`
 	// How many days the token lasts from now, its expiry the server sets; null or absent, it never expires.
 	LifetimeDays OptNilPersonalTokenLifetimeDays `json:"lifetimeDays"`
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
+	CurrentPassword OptString `json:"currentPassword"`
 }
 
 // GetName returns the value of Name.
@@ -76793,6 +76796,11 @@ func (s *SiteCreatePersonalTokenInput) GetLifetimeDays() OptNilPersonalTokenLife
 	return s.LifetimeDays
 }
 
+// GetCurrentPassword returns the value of CurrentPassword.
+func (s *SiteCreatePersonalTokenInput) GetCurrentPassword() OptString {
+	return s.CurrentPassword
+}
+
 // SetName sets the value of Name.
 func (s *SiteCreatePersonalTokenInput) SetName(val Name) {
 	s.Name = val
@@ -76806,6 +76814,11 @@ func (s *SiteCreatePersonalTokenInput) SetScopes(val []PersonalScope) {
 // SetLifetimeDays sets the value of LifetimeDays.
 func (s *SiteCreatePersonalTokenInput) SetLifetimeDays(val OptNilPersonalTokenLifetimeDays) {
 	s.LifetimeDays = val
+}
+
+// SetCurrentPassword sets the value of CurrentPassword.
+func (s *SiteCreatePersonalTokenInput) SetCurrentPassword(val OptString) {
+	s.CurrentPassword = val
 }
 
 // Personal token creation result: `token` is the full secret, shown only once.
@@ -82985,6 +82998,9 @@ type SiteOAuthConsentInput struct {
 	AllowPersistentApproval OptBool `json:"allowPersistentApproval"`
 	// Opt in to the requested setup scopes (default: not granted); independent of `allowSend`.
 	AllowSetup OptBool `json:"allowSetup"`
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
+	CurrentPassword OptString `json:"currentPassword"`
 }
 
 // GetClientID returns the value of ClientID.
@@ -83032,6 +83048,11 @@ func (s *SiteOAuthConsentInput) GetAllowSetup() OptBool {
 	return s.AllowSetup
 }
 
+// GetCurrentPassword returns the value of CurrentPassword.
+func (s *SiteOAuthConsentInput) GetCurrentPassword() OptString {
+	return s.CurrentPassword
+}
+
 // SetClientID sets the value of ClientID.
 func (s *SiteOAuthConsentInput) SetClientID(val string) {
 	s.ClientID = val
@@ -83075,6 +83096,11 @@ func (s *SiteOAuthConsentInput) SetAllowPersistentApproval(val OptBool) {
 // SetAllowSetup sets the value of AllowSetup.
 func (s *SiteOAuthConsentInput) SetAllowSetup(val OptBool) {
 	s.AllowSetup = val
+}
+
+// SetCurrentPassword sets the value of CurrentPassword.
+func (s *SiteOAuthConsentInput) SetCurrentPassword(val OptString) {
+	s.CurrentPassword = val
 }
 
 // Where to send the user's browser next (back to the client, with a code or an error).
@@ -99176,6 +99202,9 @@ func (s *SiteUpdateWorkspaceInput) SetCreatedAt(val jx.Raw) {
 func (s *SiteUpdateWorkspaceInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
+
+// SiteUserCredentialsDeleteNoContent is response for SiteUserCredentialsDelete operation.
+type SiteUserCredentialsDeleteNoContent struct{}
 
 // SiteUserDeleteMeNoContent is response for SiteUserDeleteMe operation.
 type SiteUserDeleteMeNoContent struct {

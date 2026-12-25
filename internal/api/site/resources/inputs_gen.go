@@ -1639,6 +1639,8 @@ func (c *InputsImpl) PersonalTokenCreate(source *site.SiteCreatePersonalTokenInp
 			}
 		}
 		apitokensPersonalInput.LifetimeDays = personalTokenLifetimeDaysPtrIn((*source).LifetimeDays)
+		// apitokensPersonalInput.User: ignore
+		// apitokensPersonalInput.Proof: ignore
 	}
 	return apitokensPersonalInput
 }

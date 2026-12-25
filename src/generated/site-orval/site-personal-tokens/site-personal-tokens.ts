@@ -519,7 +519,9 @@ export const getSitePersonalTokensCreateUrl = (workspaceId: string,) => {
  * Mint a Personal token of the caller's own; the full secret is returned once. Any member may
  * mint one, with the scopes their Role may grant: another is refused (403 permission_required).
  * A scope that is no `PersonalScope` (a token-only scope such as `tokens:write`) is not a request
- * this operation decodes (400).
+ * this operation decodes (400). It asks for the proof of identity, as adding a Passkey does: 403
+ * on a wrong password (it feeds the Login throttle: 429 while its delay runs) or without a fresh
+ * proof for a User with no password. The owner is mailed.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -599,7 +601,9 @@ workspaceId: string;data: SiteCreatePersonalTokenInput}
  * Mint a Personal token of the caller's own; the full secret is returned once. Any member may
  * mint one, with the scopes their Role may grant: another is refused (403 permission_required).
  * A scope that is no `PersonalScope` (a token-only scope such as `tokens:write`) is not a request
- * this operation decodes (400).
+ * this operation decodes (400). It asks for the proof of identity, as adding a Passkey does: 403
+ * on a wrong password (it feeds the Login throttle: 429 while its delay runs) or without a fresh
+ * proof for a User with no password. The owner is mailed.
  */
 export const useSitePersonalTokensCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePersonalTokensCreate>>, TError,SitePersonalTokensCreateMutationVariables, TContext>, fetch?: RequestInit}

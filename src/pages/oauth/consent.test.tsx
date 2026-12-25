@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import type { PathParams } from 'msw'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 
 import { SetupScope } from '../../generated/site-orval/models.ts'
 import type {
@@ -15,6 +15,7 @@ import {
   getSiteOAuthConsentUrl,
   getSiteOAuthDenialsCreateUrl,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
+import { getSitePasskeysListMockHandler } from '../../generated/site-orval/site-passkeys/site-passkeys.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
@@ -35,6 +36,14 @@ const request = {
 const workspace = workspacePayload({
   id: '1',
   postalAddress: null,
+})
+
+// Where the User stands for the proof approving takes: with a password, unless a test says otherwise.
+const standing = (passwordSet: boolean, identityProofFresh = false) =>
+  getSitePasskeysListMockHandler({ items: [], available: true, passwordSet, identityProofFresh })
+
+beforeEach(() => {
+  worker.use(standing(true))
 })
 
 const describeHandler = (
@@ -137,6 +146,7 @@ test('consenting without the send opt-in does not allow sending', async () => {
   })
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect
@@ -168,6 +178,7 @@ test('a persistent approval is offered under sending and ends with it', async ()
   await expect.element(persistent).not.toBeChecked()
   await sending.click()
   await persistent.click()
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect
@@ -183,6 +194,7 @@ test('ticking the send opt-in is carried to the decision', async () => {
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
   await screen.getByLabelText(/^Allow sending/).click()
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect
@@ -222,6 +234,7 @@ test('a refused grant explains the role, not a generic error', async () => {
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect
@@ -255,6 +268,7 @@ test('offers and sends only the scopes the role in the chosen workspace may gran
     .getByLabelText(/Also allow changing sending setup/)
     .elements()
   expect(alsoAllowChangingSendingSetupControl).toEqual([])
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect.poll(() => decisions).toMatchObject([{ scope: 'contacts:read' }])
@@ -302,6 +316,7 @@ test('the setup opt-in is carried to the decision apart from the send opt-in', a
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
   await screen.getByLabelText(/Also allow changing sending setup/).click()
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect.poll(() => decisions).toMatchObject([{ allowSetup: true, allowSend: false }])
@@ -340,6 +355,7 @@ test('the decision targets the workspace the user picked', async () => {
 
   await screen.getByRole('combobox', { name: 'Workspace' }).click()
   await screen.getByRole('option', { name: 'Beta' }).click()
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect.poll(() => decisions).toMatchObject([{ workspaceId: '102' }])
@@ -430,8 +446,59 @@ test('a refusal of the workspace shows under it, and one with no field is a toas
     .element(screen.getByRole('combobox', { name: 'Workspace' }))
     .toHaveAccessibleDescription('you are no longer a member of it')
   answer = siteRefusal(409, { fields: {}, form: 'the authorization request has expired' })
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect.element(screen.getByText('Authorization failed')).toBeVisible()
   await expect.element(screen.getByText('the authorization request has expired')).toBeVisible()
+})
+
+test('allowing sends the password, denying sends none', async () => {
+  const decisions: unknown[] = []
+  mockConsentApi((body) => {
+    decisions.push(body)
+  })
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
+  await screen.getByRole('button', { name: 'Allow access' }).click()
+  await expect.poll(() => decisions).toMatchObject([{ currentPassword: 'secret-password' }])
+  await screen.getByRole('button', { name: 'Deny' }).click()
+
+  await expect.poll(() => decisions).toMatchObject([{}, { denied: true }])
+  expect(decisions[1]).not.toHaveProperty('currentPassword')
+})
+
+test('a wrong password shows under its field, not as a refusal of the role', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    describeHandler([]),
+    http.post<PathParams, SiteOAuthConsentInput>(getSiteOAuthConsentUrl(), () =>
+      siteRefusal(403, { fields: { currentPassword: 'the password is wrong' } }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await screen.getByLabelText(/^Current password/).fill('wrong-password')
+  await screen.getByRole('button', { name: 'Allow access' }).click()
+
+  await expect.element(screen.getByText('the password is wrong')).toBeVisible()
+  await expect
+    .element(screen.getByText(/Your role in this workspace does not allow granting some/))
+    .not.toBeInTheDocument()
+})
+
+test('a User with no password whose proof is stale proves first and can still deny', async () => {
+  const decisions: unknown[] = []
+  mockConsentApi((body) => {
+    decisions.push(body)
+  })
+  worker.use(standing(false))
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await expect.element(screen.getByText(/To allow access, first prove it is you/)).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Allow access' })).toBeDisabled()
+  await screen.getByRole('button', { name: 'Deny' }).click()
+
+  await expect.poll(() => decisions).toMatchObject([{ denied: true }])
 })
