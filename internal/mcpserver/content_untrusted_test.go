@@ -251,8 +251,9 @@ func TestMCPWrapsTheEventTypeOfAWebhookAttempt(t *testing.T) {
 	res := call(t, s, "webhook_attempts_list", map[string]any{"webhookId": testhelper.ID(fixtures.WebhookCodebasicsDisabledID)})
 
 	require.False(t, res.IsError, res.Text)
-	var types []any
-	for _, attempt := range decode(t, res.Text)["items"].([]any) {
+	attempts := decode(t, res.Text)["items"].([]any)
+	types := make([]any, 0, len(attempts))
+	for _, attempt := range attempts {
 		types = append(types, attempt.(map[string]any)["eventType"])
 	}
 	assert.Equal(t, []any{wrapped("email.opened")}, types)
