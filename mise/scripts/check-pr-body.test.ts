@@ -67,6 +67,7 @@ describe('checkRepositories', () => {
     ['this repository', 'Follows getsphericon/sphericon#12.'],
     ['another public repository', 'Needs https://github.com/getsphericon/integrations/pull/3'],
     ['the site at the end of a sentence', 'Documented in getsphericon/getsphericon.github.io.'],
+    ['a server SDK', 'Installed from github:getsphericon/sphericon-sdk-node.'],
     ['a clone address', 'git clone https://github.com/getsphericon/ent.git'],
     ['another case', 'See GetSphericon/Sphericon#12'],
     ['a container image', 'Pull ghcr.io/getsphericon/example-image:latest'],

@@ -63,7 +63,6 @@ await Promise.all(
 const sdkOutputs = [
   ['forms', 'packages/analytics/src/generated/forms'],
   ['collect', 'packages/analytics/src/generated/collect'],
-  ['external', 'packages/node/src/generated/external'],
 ] as const
 
 await Promise.all(

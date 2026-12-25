@@ -18,8 +18,8 @@ Earlier versions retain the licenses under which they were distributed.
 
 ## SDKs
 
-The [browser SDK](packages/analytics/LICENSE), [Node.js client](packages/node/LICENSE)
-and [server SDKs](sdks/README.md), which live in repositories of their own, each carry the MIT license. You can include them
+The [browser SDK](packages/analytics/LICENSE) and the [server SDKs](sdks/README.md), which live in
+repositories of their own, each carry the MIT license. You can include them
 in commercial applications. Keep the MIT notice with copies or substantial portions.
 
 ## Enterprise Edition

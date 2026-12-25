@@ -5,7 +5,6 @@ const config: KnipConfig = {
     'libs/email-editor/editor/src/generated/**',
     'src/generated/**',
     'packages/analytics/src/generated/**',
-    'packages/node/src/generated/**',
     'internal/server/assets/**',
     // The types of a component's CSS module: TypeScript pairs `X.module.d.css.ts` with the import of
     // `X.module.css` (allowArbitraryExtensions), which knip does not follow (CODING_STANDARDS.md).
@@ -25,7 +24,7 @@ const config: KnipConfig = {
     'npm-check-updates',
     // Run by `mise run generate:routes` (tsr generate), which knip cannot see.
     '@tanstack/router-cli',
-    // Run by `mise run generate:sdkdoc` in packages/analytics and packages/node, which knip cannot see.
+    // Run by `mise run generate:sdkdoc` in packages/analytics, which knip cannot see.
     'typedoc',
   ],
   workspaces: {

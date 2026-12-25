@@ -21,7 +21,6 @@ export default defineConfig({
     'packages/*/dist',
     // Written by TypeDoc (mise run generate:sdkdoc).
     'packages/analytics/api.typedoc.json',
-    'packages/node/api.typedoc.json',
     'internal/server/assets',
     // Written by the golden test of the render (go test -update), byte for byte.
     'libs/email-editor/emailblocksrender/testdata/golden.html',

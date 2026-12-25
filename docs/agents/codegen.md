@@ -8,8 +8,8 @@ typespec/{site,external,collect,forms,staff,staffee,service,telemetry}   ──t
   openapi/site      ──ogen──▶ gen/site       (Go server)
   openapi/site      ──Orval──▶ src/generated/site-orval (Fetch, React Query, Zod and MSW)
   openapi/site      ──Orval──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
-  openapi/external  ──ogen──▶ gen/external    (Go server, `ogen.external.yml`; its document embedded as `externalapi.SpecJSON`, which MCP projects)  ──Orval──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
-  openapi/external  ──ogen, Kiota──▶ the server SDKs, each in its own repository, from the contract of a release (ADR 0385); `check:sdks` runs the generators here
+  openapi/external  ──ogen──▶ gen/external    (Go server, `ogen.external.yml`; its document embedded as `externalapi.SpecJSON`, which MCP projects)
+  openapi/external  ──ogen, Kiota, Orval──▶ the server SDKs, each in its own repository, from the contract of a release (ADR 0385); `check:sdks` runs the generators here
   openapi/collect   ──ogen──▶ gen/collect     (Go server)  ──Orval──▶ packages/analytics/src/generated/collect (Fetch client and models)
   openapi/forms     ──ogen──▶ gen/forms      (Go server)   ──Orval──▶ packages/analytics/src/generated/forms (Fetch client and models)
   openapi/staff  ──ogen──▶ gen/staff    (Go server, core)  ──Orval──▶ src/generated/staff-orval (TS client + react-query + zod)

@@ -9,8 +9,10 @@ own, and the MIT license. Its README says how to install the client and make the
 - [Python](https://github.com/getsphericon/sphericon-sdk-python)
 - [PHP](https://github.com/getsphericon/sphericon-sdk-php)
 - [Ruby](https://github.com/getsphericon/sphericon-sdk-ruby)
-- [Node](../packages/node/README.md) (`@sphericon/node`), and for the browser,
-  [`@sphericon/analytics`](../packages/analytics/README.md)
+- [Node](https://github.com/getsphericon/sphericon-sdk-node) (`@sphericon/node`)
+
+The browser SDK, [`@sphericon/analytics`](../packages/analytics/README.md), is a part of this
+repository.
 
 Every client needs a workspace API token from **Settings → Developers** and calls
 `https://api.sphericon.app`. The address of an instance you host yourself is an option of each. The
@@ -27,7 +29,7 @@ body uses.
 
 Once a day each repository looks for a new Sphericon release
 ([`sdk-update.yml`](../.github/workflows/sdk-update.yml)) and generates its client again from the
-release's `openapi/external.openapi.json` (ADR 0385). Go uses ogen in client-only mode. Kiota
+release's `openapi/external.openapi.json` (ADR 0385). Go uses ogen in client-only mode, Node uses Orval. Kiota
 generates Java, C#, Python, PHP and Ruby through [`kiota.jq`](kiota.jq), read from the release too.
 Its backing store preserves the distinction between an omitted property and one explicitly set to
 null. `mise run check:sdks` runs the generators over the contract as it is here.

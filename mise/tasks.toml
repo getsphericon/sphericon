@@ -814,14 +814,15 @@ jq -f sdks/kiota.jq openapi/external.openapi.json > tmp/sdks/contract.json
 for language in CSharp Java PHP Python Ruby; do
   kiota generate -d tmp/sdks/contract.json -l "$language" -n Sphericon -c ApiClient -o "tmp/sdks/$language" --backing-store --log-level Error
 done
+pnpm exec orval --input openapi/external.openapi.json --output tmp/sdks/Node/client.ts --client fetch
 # The Go SDK's own options, as they are on its main.
 curl --fail --silent --show-error --location --retry 3 --output tmp/sdks/ogen.yml https://raw.githubusercontent.com/getsphericon/sphericon-sdk-go/main/ogen.yml
 heavy -- go tool ogen --config tmp/sdks/ogen.yml --target tmp/sdks/go --package generated --clean openapi/external.openapi.json
 '''
 
 ["generate:sdkdoc"]
-description = "packages/{analytics,node}/src/index.ts (their doc comments) -> packages/{analytics,node}/api.typedoc.json, the TypeDoc references of the browser and Node SDKs that the documentation site renders"
-run = ["cd packages/analytics && pnpm exec typedoc", "cd packages/node && pnpm exec typedoc"]
+description = "packages/analytics/src/index.ts (its doc comments) -> packages/analytics/api.typedoc.json, the TypeDoc reference of the browser SDK that the documentation site renders"
+run = "cd packages/analytics && pnpm exec typedoc"
 
 ["generate:addresslists"]
 description = "github.com/AfterShip/email-verifier at the version go.mod pins (its disposable domains and role accounts) -> Go (internal/kernel/addresscheck/lists_gen.go, so the binary does not link the library's init)"
