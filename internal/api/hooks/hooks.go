@@ -55,9 +55,6 @@ func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventi
 			if len(answer.Body) != 0 {
 				_, _ = w.Write(answer.Body)
 			}
-		case errors.Is(err, callbackinterpretation.ErrMethod):
-			w.Header().Set("Allow", http.MethodPost)
-			problem.WriteDetail(r.Context(), w, http.StatusMethodNotAllowed, "the hook accepts POST")
 		case errors.Is(err, inboundfacts.ErrNoHook):
 			problem.WriteDetail(r.Context(), w, http.StatusNotFound, "no such hook")
 		case errors.Is(err, inboundfacts.ErrUnauthentic):

@@ -26,9 +26,6 @@ import (
 // The provider asks again.
 var ErrUnconfirmed = errors.New("callbackinterpretation: subscription confirmation failed")
 
-// ErrMethod means a legacy hook received a request other than POST.
-var ErrMethod = errors.New("callbackinterpretation: the hook requires POST")
-
 // Answer carries an optional HTTP challenge response.
 type Answer = inboundfacts.Answer
 
@@ -70,9 +67,6 @@ func (m *Receiver) Receive(ctx context.Context, in inboundfacts.Callback) (Answe
 	}
 	if row.Channel.SetsUpSMSAccount() {
 		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
-	}
-	if in.Method != http.MethodPost {
-		return Answer{}, ErrMethod
 	}
 	if row.InboundAdapter == nil {
 		return Answer{}, inboundfacts.ErrNoHook

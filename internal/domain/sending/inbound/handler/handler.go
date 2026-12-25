@@ -69,6 +69,14 @@ func read(reply *v1.VerifyCallbackResponse, channel channels.Channel) (inboundfa
 		if confirm, ok := reply.GetResult().(*v1.VerifyCallbackResponse_ConfirmationUrl); ok && reply.GetAcknowledgement() == nil {
 			return inboundfacts.Result{Action: &inboundfacts.Action{Kind: inboundfacts.ActionConfirm, URL: confirm.ConfirmationUrl}}, nil
 		}
+		// A Provider may check the address with a request that reports nothing, before it saves the webhook.
+		if challenge := reply.GetChallenge(); challenge != nil && reply.GetAcknowledgement() == nil {
+			answer, err := inbound.AnswerOf(challenge)
+			if err != nil {
+				return inboundfacts.Result{}, err
+			}
+			return inboundfacts.Result{Answer: &answer}, nil
+		}
 		return emailcallback.Notices(reply)
 	case channels.Telegram:
 		return telegramUpdates(reply)
