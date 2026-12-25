@@ -99,7 +99,7 @@ type boundedRender struct {
 func newEngine(escaper render.Replacer) *boundedEngine {
 	cfg := render.NewConfig()
 	cfg.TemplateStore = noFiles{}
-	addTags(&cfg)
+	addTags(&cfg, escaper)
 	return &boundedEngine{cfg: cfg, renders: sync.Pool{New: func() any {
 		r := &boundedRender{cfg: cfg}
 		// The copy of cfg shares its map of filters, so the render starts one of its own.

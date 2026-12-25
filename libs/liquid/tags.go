@@ -5,7 +5,8 @@ package liquid
 // spends a step of the render's budget (ADR 0174): the library's loop has no hook, a loop whose body
 // writes nothing would run unseen, and a block the library defines cannot be defined again, so every
 // tag is registered here. Only the charges, the measuring of assign and capture (budget.go) and the
-// refused include and render differ from the library.
+// refused include and render differ from the library, and cycle, which writes its value as {{ }}
+// does, escaped.
 //
 // Copyright (c) 2017 Oliver Steele. Used under the MIT License:
 //
@@ -44,13 +45,13 @@ var (
 
 // addTags registers the standard tags. include and render read no file: template authors are
 // Workspace members and API clients, never trusted with the server's files.
-func addTags(cfg *render.Config) {
+func addTags(cfg *render.Config, escaper render.Replacer) {
 	cfg.AddTag("assign", assignTag)
 	cfg.AddTag("include", failingTag(errFileTags))
 	cfg.AddTag("render", failingTag(errFileTags))
 	cfg.AddTag("break", failingTag(errLoopBreak))
 	cfg.AddTag("continue", failingTag(errLoopContinue))
-	cfg.AddTag("cycle", cycleTag)
+	cfg.AddTag("cycle", cycleTag(escaper))
 	cfg.AddBlock("capture").Compiler(captureTag)
 	cfg.AddBlock("case").Clause("when").Clause("else").Compiler(caseTag)
 	cfg.AddBlock("comment")
@@ -68,7 +69,15 @@ func failingTag(err error) func(string) (func(io.Writer, render.Context) error, 
 	}
 }
 
-func cycleTag(args string) (func(io.Writer, render.Context) error, error) {
+// cycleTag is Liquid's cycle, its value escaped by escaper as an output's is, or written as it is
+// when escaper is nil.
+func cycleTag(escaper render.Replacer) func(string) (func(io.Writer, render.Context) error, error) {
+	return func(args string) (func(io.Writer, render.Context) error, error) {
+		return compileCycle(args, escaper)
+	}
+}
+
+func compileCycle(args string, escaper render.Replacer) (func(io.Writer, render.Context) error, error) {
 	stmt, err := expressions.ParseStatement(expressions.CycleStatementSelector, args)
 	if err != nil {
 		return nil, err
@@ -85,7 +94,12 @@ func cycleTag(args string) (func(io.Writer, render.Context) error, error) {
 		}
 		n := cycles[cycle.Group]
 		cycles[cycle.Group] = n + 1
-		_, err := io.WriteString(w, cycle.Values[n%len(cycle.Values)])
+		value := cycle.Values[n%len(cycle.Values)]
+		if escaper != nil {
+			_, err := escaper.WriteString(w, value)
+			return err
+		}
+		_, err := io.WriteString(w, value)
 		return err
 	}, nil
 }

@@ -55,11 +55,11 @@ function captureUpdates(saved: object) {
 }
 
 // The editor of the open Template, once it has drawn its document.
-async function openEditor(template = WITH_DOC) {
+async function openEditor(template = WITH_DOC, shows = 'Hello there') {
   worker.use(getSiteTemplatesGetMockHandler(template))
   const bodies = captureUpdates(template)
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByText('Hello there')).toBeVisible()
+  await expect.element(screen.getByText(shows)).toBeVisible()
   return { screen, bodies }
 }
 
@@ -92,6 +92,30 @@ test('saving a message written in the editor sends the Template as read, its doc
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toEqual([WITH_DOC])
+})
+
+// Liquid is text in the editor: a tag typed there is saved as typed, and the message
+// opened again shows and saves it unchanged.
+const TYPED_TAG = '{% if a > 1 %}{{ first_name | default: "you" }}{% endif %}'
+
+test('a Liquid tag typed as text is saved and opened again unchanged', async () => {
+  const typed = await openEditor()
+  await newLine(typed.screen)
+  // `{` opens a key name for userEvent, so a literal one is doubled.
+  await userEvent.keyboard(TYPED_TAG.replaceAll('{', '{{'))
+  await typed.screen.getByRole('button', { name: 'Save' }).click()
+  // The tag as it stands inside a JSON string.
+  const inJson = JSON.stringify(TYPED_TAG).slice(1, -1)
+  await expect.poll(() => JSON.stringify(savedBlocks(typed.bodies))).toContain(inJson)
+  const saved = zSiteEmailTemplateResource.parse(typed.bodies.at(0))
+  await typed.screen.unmount()
+
+  const reopened = await openEditor(saved, 'Hello')
+  const message = reopened.screen.getByRole('textbox', { name: 'Message' })
+  expect(message.element().textContent).toContain(TYPED_TAG)
+  await reopened.screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => reopened.bodies).toEqual([saved])
 })
 
 const EMAIL_BLOCKS = [

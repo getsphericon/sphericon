@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"html"
 	"strings"
 
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -52,15 +51,14 @@ type inline struct {
 // Render checks a document and a style (Check) and renders them to the body of an email: an HTML
 // document, light only, with the preview text as its first, hidden element, a 600 px centred
 // table with a fixed-width table for Outlook, and one row per top-level block, every style inline.
-// Text is HTML-escaped; the address of a link or a button is written as it is (its Liquid runs
-// at send), with the characters around its Liquid tags escaped. A document Check refuses is its
+// Text and the address of a link, a button or an image keep their Liquid tags, which run at send,
+// with the characters around them escaped (liquid.HTMLWriter). A document Check refuses is its
 // *ValidationError, and nothing is rendered.
 //
-// The markup is written with fmt and html.EscapeString, not html/template: the address of a link,
-// a button or an image keeps its Liquid tags for the send (attrURL), and html/template's escaping of
-// a URL attribute would percent-encode them ({{ cta_url }} becomes %7b%7b%20cta_url%20%7d%7d) and
-// replace a tel: address with #ZgotmplZ. Every value written is either checked by Check against the
-// schema (colors, fonts, numbers, names) or escaped here.
+// The markup is written with fmt, not html/template: a text keeps its Liquid tags for the send, and
+// html/template's escaping of a URL attribute would percent-encode them ({{ cta_url }} becomes
+// %7b%7b%20cta_url%20%7d%7d) and replace a tel: address with #ZgotmplZ. Every value written is
+// either checked by Check against the schema (colors, fonts, numbers, names) or escaped here.
 func Render(doc []byte, style emailblocks.Style, previewText string) (string, error) {
 	if err := Check(doc, style); err != nil {
 		return "", err
@@ -71,13 +69,16 @@ func Render(doc []byte, style emailblocks.Style, previewText string) (string, er
 	if err := decoder.Decode(&blocks); err != nil {
 		return "", fmt.Errorf("decode a checked document: %w", err)
 	}
-	r := renderer{style: style}
+	r := renderer{style: style, text: &liquid.HTMLWriter{}}
+	// The texts are written in the order the body holds them (liquid.HTMLWriter), the preview text
+	// first.
+	head := preheader(r.text.Text(previewText, "\n"))
 	var rows strings.Builder
 	for _, group := range groupLists(blocks) {
 		fmt.Fprintf(&rows, `<tr><td style="%s">%s</td></tr>`+"\n",
 			rowStyle(style), r.group(group, width-2*sidePadding))
 	}
-	return fmt.Sprintf(page, style.BackgroundColor, preheader(previewText), width, rows.String()), nil
+	return fmt.Sprintf(page, style.BackgroundColor, head, width, rows.String()), nil
 }
 
 // rowStyle is the style of a row's cell: the message's body style, the one every ordinary block
@@ -144,17 +145,20 @@ const page = `<!DOCTYPE html>
 `
 
 // preheader is the preview text as the first hidden element of the body, padded with invisible
-// characters so that a mail client shows no text of the body after it; nothing without one.
+// characters so that a mail client shows no text of the body after it; nothing without one. The
+// text is already written for the template.
 func preheader(text string) string {
 	if text == "" {
 		return ""
 	}
 	return `<div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0;mso-hide:all">` +
-		html.EscapeString(text) + strings.Repeat("\u00a0\u200c", 90) + "</div>\n"
+		text + strings.Repeat("\u00a0\u200c", 90) + "</div>\n"
 }
 
 type renderer struct {
 	style emailblocks.Style
+	// text writes every text and address of the document.
+	text *liquid.HTMLWriter
 }
 
 func isList(t string) bool { return t == blockBullet || t == blockNumbered }
@@ -278,9 +282,9 @@ func (r renderer) image(b block, room int) string {
 	background := colorStyle("", str(b.Props, "backgroundColor", ""))
 	out := fmt.Sprintf(`<table role="presentation" width="100%%" border="0" cellpadding="0" cellspacing="0" style="margin:0 0 12px"><tr><td align="%s" style="text-align:%[1]s%s">`+
 		`<img src="%[3]s" alt="%[4]s" width="%[5]d" style="display:block;width:%[6]s;height:auto;margin:%[7]s;border:0;outline:none;text-decoration:none">`,
-		align, background, attrURL(src), html.EscapeString(str(b.Props, "name", "")), w, width, margin)
+		align, background, r.text.Text(src, "\n"), r.text.Text(str(b.Props, "name", ""), "\n"), w, width, margin)
 	if caption := str(b.Props, "caption", ""); caption != "" {
-		out += fmt.Sprintf(`<p style="margin:6px 0 0;font-size:13px;color:%s">%s</p>`, captionColor, html.EscapeString(caption))
+		out += fmt.Sprintf(`<p style="margin:6px 0 0;font-size:13px;color:%s">%s</p>`, captionColor, r.text.Text(caption, "\n"))
 	}
 	return out + `</td></tr></table>`
 }
@@ -293,8 +297,8 @@ func (r renderer) button(b block) string {
 		`<table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="%s" style="border-radius:%dpx;background-color:%[2]s;padding:12px 24px">`+
 		`<a href="%[4]s" target="_blank" style="display:inline-block;font-family:%[5]s;font-size:16px;font-weight:600;line-height:1.2;color:%[6]s;text-decoration:none">%[7]s</a>`+
 		`</td></tr></table></td></tr></table>`,
-		str(b.Props, "alignment", "center"), s.AccentColor, s.ButtonRadius, attrURL(str(b.Props, "url", "")), s.BodyFont, s.ButtonTextColor,
-		html.EscapeString(str(b.Props, "text", "")))
+		str(b.Props, "alignment", "center"), s.AccentColor, s.ButtonRadius, r.text.Text(str(b.Props, "url", ""), "\n"), s.BodyFont, s.ButtonTextColor,
+		r.text.Text(str(b.Props, "text", ""), "\n"))
 }
 
 func (r renderer) inline(content []inline) string {
@@ -302,21 +306,21 @@ func (r renderer) inline(content []inline) string {
 	for _, in := range content {
 		switch in.Type {
 		case inlineText:
-			sb.WriteString(styled(in.Text, in.Styles))
+			sb.WriteString(r.styled(in.Text, in.Styles))
 		case inlineLink:
 			fmt.Fprintf(&sb, `<a href="%s" target="_blank" style="color:%s;text-decoration:underline">%s</a>`,
-				attrURL(in.Href), r.style.AccentColor, r.inline(in.Content))
+				r.text.Text(in.Href, "\n"), r.style.AccentColor, r.inline(in.Content))
 		case inlineVariable:
-			sb.WriteString(liquid.MergeTag(str(in.Props, "name", "")))
+			sb.WriteString(r.text.Text(liquid.MergeTag(str(in.Props, "name", "")), "\n"))
 		}
 	}
 	return sb.String()
 }
 
-// styled escapes text and wraps it in the tags of its styles; a hard line break (Shift+Enter) is a
+// styled writes text and wraps it in the tags of its styles; a hard line break (Shift+Enter) is a
 // "\n" in the text.
-func styled(text string, styles map[string]any) string {
-	out := strings.ReplaceAll(html.EscapeString(text), "\n", "<br>")
+func (r renderer) styled(text string, styles map[string]any) string {
+	out := r.text.Text(text, "<br>")
 	for _, s := range []struct{ name, tag string }{
 		{styleBold, "strong"}, {styleItalic, "em"}, {styleUnderline, "u"}, {styleStrike, "s"},
 	} {
@@ -352,17 +356,6 @@ func colorStyle(text, background string) string {
 		out += ";background-color:" + c.Background
 	}
 	return out
-}
-
-// attrURL writes a URL into a double-quoted attribute: escaped, but for its Liquid tags, which are
-// kept as they are so that Liquid reads them at send (Check refused a quote or an angle bracket
-// inside one).
-func attrURL(u string) string {
-	parts := liquid.Split(u)
-	for i := 0; i < len(parts); i += 2 {
-		parts[i] = html.EscapeString(parts[i])
-	}
-	return strings.Join(parts, "")
 }
 
 func str(m map[string]any, key, fallback string) string {

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -76,4 +77,26 @@ func TestAKitWithNoFooterReportsTheDefaultFooter(t *testing.T) {
 	assert.Contains(t, footer, "unsubscribe or change your preferences")
 	assert.Contains(t, footer, `"href":"{{ unsubscribe_url }}"`)
 	assert.Contains(t, footer, `"name":"postal_address"`)
+}
+
+// Liquid typed in the footer is kept as written: the kit is saved, and each Contact reads what the
+// tags give them.
+func TestAFootersTextKeepsItsLiquid(t *testing.T) {
+	in := kitInput()
+	in.Footer = []byte(`[{"type":"paragraph","content":[{"type":"text","styles":{},` +
+		`"text":"Bye {{ first_name | default: \"you\" }}{% if orders > 1 %}, again{% endif %}"}]}]`)
+
+	prepared, err := brandkits.PrepareSave(in)
+	require.NoError(t, err)
+	kit := prepared.Kit()
+	body, err := emailrender.Build(emailrender.Written{Style: kit.Style(), Doc: kit.FooterOrDefault()})
+	require.NoError(t, err)
+
+	named, err := emailrender.RenderEmail("News", body, map[string]any{"first_name": "Ann", "orders": 2})
+	require.NoError(t, err)
+	unnamed, err := emailrender.RenderEmail("News", body, map[string]any{})
+	require.NoError(t, err)
+
+	assert.Contains(t, named.HTML, ">Bye Ann, again</p>")
+	assert.Contains(t, unnamed.HTML, ">Bye you</p>")
 }

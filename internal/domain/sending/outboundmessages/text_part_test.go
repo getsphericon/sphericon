@@ -1,15 +1,18 @@
 package outboundmessages_test
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -31,8 +34,14 @@ const textPartBody = `<style>p{color:#123456}</style>` +
 // returns the message that reached the provider.
 func sendUmbrella(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Request) messaging.EmailMessage {
 	t.Helper()
+	return sendUmbrellaBody(t, env, req, textPartBody)
+}
+
+// sendUmbrellaBody is sendUmbrella with a body of the test's own.
+func sendUmbrellaBody(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Request, body string) messaging.EmailMessage {
+	t.Helper()
 	req.Destination = "reader@example.com"
-	req.Content = outboundmessages.EmailContent{Subject: "News", Body: textPartBody, FromEmail: "news@" + fixtures.SendingDomainUmbrellaDomain}
+	req.Content = outboundmessages.EmailContent{Subject: "News", Body: body, FromEmail: "news@" + fixtures.SendingDomainUmbrellaDomain}
 	req.Variables = map[string]any{"name": "Grace"}
 	// test writes: Send is the operation under test: every caller asserts the message it sends
 	res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), req)
@@ -112,4 +121,29 @@ func TestUntrackedTransactionalTextPartIsUnchangedButForThePreheader(t *testing.
 	msg := sendUmbrella(t, env, transactionalRequest("tp:tx-untracked", false))
 
 	assert.Equal(t, "Hi Grace\r\n\r\nhttps://example.com/offer", msg.Text)
+}
+
+// A body built from a document whose texts and image description hold Liquid with quotes, `<` and
+// `>` is sent with its links tracked and its text part reading what each tag gave.
+func TestABodyWithQuotedAndComparingTagsKeepsItsTrackedLinksAndTextPart(t *testing.T) {
+	const tag = `{{ name | default: "<nobody>" }}{% if name != "x > y" %} <3{% endif %}`
+	doc, err := json.Marshal([]map[string]any{
+		{"type": "paragraph", "content": []map[string]any{{"type": "link", "href": "https://example.com/offer", "content": []map[string]any{
+			{"type": "text", "text": "Offer for " + tag, "styles": map[string]any{}},
+		}}}},
+		{"type": "image", "props": map[string]any{"url": "https://media.example.com/a.png", "name": "Photo of " + tag}},
+		{"type": "button", "props": map[string]any{"text": "Buy, " + tag, "url": "https://example.com/buy"}},
+	})
+	require.NoError(t, err)
+	body, err := emailrender.Build(emailrender.Written{Style: brandkits.Defaults().Style(), Doc: doc})
+	require.NoError(t, err)
+	env := testhelper.Setup(t)
+	req := marketingRequest(t, "tp:liquid", true)
+
+	msg := sendUmbrellaBody(t, env, req, body)
+
+	assert.Contains(t, msg.HTML, `alt="Photo of Grace &lt;3"`)
+	assert.Contains(t, msg.Text, "Offer for Grace <3 <"+umbrellaLinks+"/e/c/")
+	assert.Contains(t, msg.Text, "Buy, Grace <3 <"+umbrellaLinks+"/e/c/")
+	assert.NotContains(t, msg.HTML, `href="https://example.com/`)
 }

@@ -15,7 +15,7 @@ import (
 	"github.com/osteele/liquid/values"
 )
 
-// The three engines, one per escape. All are safe for concurrent renders.
+// The three engines, one per escape, of what {{ }} and {% cycle %} write. All are safe for concurrent renders.
 var (
 	// plainEngine writes every value as it is: a subject, an SMS text.
 	plainEngine = newEngine(nil)
@@ -34,13 +34,13 @@ func Render(source string, bindings map[string]any) (string, error) {
 	return plainEngine.render(source, bindings)
 }
 
-// RenderHTML renders a template as markup: the value of every {{ }} is HTML-escaped as it is
-// written, so a value never adds markup.
+// RenderHTML renders a template as markup: the value of every {{ }} and {% cycle %} is
+// HTML-escaped as it is written, so a value never adds markup.
 func RenderHTML(source string, bindings map[string]any) (string, error) {
 	return htmlEngine.render(source, bindings)
 }
 
-// RenderJSON renders a template as JSON text: the value of every {{ }} is written as the inside of
+// RenderJSON renders a template as JSON text: the value of every {{ }} and {% cycle %} is written as the inside of
 // a JSON string, so the template places it between quotes (or bare, for a number).
 func RenderJSON(source string, bindings map[string]any) (string, error) {
 	return jsonEngine.render(source, bindings)
