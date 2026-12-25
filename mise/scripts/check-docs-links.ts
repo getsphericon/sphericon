@@ -5,11 +5,13 @@
 //   registered path, or one with a fragment;
 // - the console's code or its translations hold a literal address of another host than the site
 //   or a reserved example one (RFC 2606, RFC 6761): a vendor's page is reached through a Docs link.
+//   The contract's production server is an address the console's samples call, not a page.
 // With --remote it also asks the live site for every registered path, the release's gate: a release
 // never carries a link to a page not yet written.
 import { spawnSync } from 'node:child_process'
 
 import registry from '../../internal/kernel/docslinks/links.json' with { type: 'json' }
+import external from '../../openapi/external.openapi.json' with { type: 'json' }
 
 const registryPath = 'internal/kernel/docslinks/links.json'
 const site = 'https://getsphericon.com'
@@ -102,12 +104,13 @@ const consoleSources = [
   ':(exclude)src/test',
   ':(exclude)src/utils/docs.ts',
 ]
+const apiHosts = new Set(external.servers.map((server) => new URL(server.url).hostname))
 for (const { where, url } of matches(
   String.raw`https?://[a-z0-9-]+(\.[a-z0-9-]+)+`,
   consoleSources,
 )) {
   const host = new URL(url).hostname
-  if (host !== 'getsphericon.com' && !reserved.test(host)) {
+  if (host !== 'getsphericon.com' && !apiHosts.has(host) && !reserved.test(host)) {
     errors.push(`${where}: ${url} is another site; link its page on ours through a Docs link`)
   }
 }
