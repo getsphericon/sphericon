@@ -496,9 +496,9 @@ func (UnimplementedHandler) ContactLookupsCreate(ctx context.Context, req *Looku
 // does not exist, has no mail exchanger or publishes a null MX. A domain DNS does not answer for is
 // accepted. With `backfill: true` the contacts are brought as history and start nothing.
 //
-// The Contacts are written as the HTTP API Data source. A Contact this creates is a claim without
-// consent: it is not a confirmation of a subscription. The consent a customer collected is recorded
-// only through `POST /confirmations`.
+// The Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation of a
+// subscription. Send the consent you collected with the item, in `emailConsent` and `smsConsent`, or
+// record it through `POST /confirmations`.
 //
 // POST /contacts/batch
 func (UnimplementedHandler) ContactsBatchUpsert(ctx context.Context, req *UpsertContactsInput, params ContactsBatchUpsertParams) (r *UpsertContactsResult, _ error) {
@@ -922,9 +922,17 @@ func (UnimplementedHandler) EventPropertiesList(ctx context.Context, params Even
 // a problem. A request that is refused as a whole (a body that is not valid, more than 1000 Events) is
 // a `400` problem. With `backfill: true` the Events are history.
 //
+// An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that holds
+// one of them and changes nothing on it. A live Event of a person the Workspace does not know creates
+// the Contact with the keys the Event carries; an Event whose only key is an email address at a domain
+// that cannot receive mail fails. Events with `backfill: true` create no Contact: those of an unknown
+// person are recorded without one and are not linked later, so load the Contacts first, through
+// `POST /contacts/batch`.
+//
 // The Events are written as the HTTP API Data source. A Contact an Event creates is a claim without
-// consent: it is not a confirmation of a subscription. The consent a customer collected is recorded
-// only through `POST /confirmations`.
+// consent: it is not a confirmation of a subscription, and it gets no marketing email until a consent
+// is recorded. Record the consent you collected through `POST /confirmations`, or with the Contact in
+// `POST /contacts/batch`.
 //
 // POST /events
 func (UnimplementedHandler) EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (r *RecordEventsResult, _ error) {

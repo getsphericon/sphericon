@@ -8140,7 +8140,7 @@
       "post": {
         "operationId": "ContactsBatch_upsert",
         "summary": "Create or update many Contacts",
-        "description": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted. With `backfill: true` the contacts are brought as history and\nstart nothing.\n\nThe Contacts are written as the HTTP API Data source. A Contact this creates is a claim\nwithout consent: it is not a confirmation of a subscription. The consent a customer collected\nis recorded only through `POST /confirmations`.",
+        "description": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted. With `backfill: true` the contacts are brought as history and\nstart nothing.\n\nThe Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation\nof a subscription. Send the consent you collected with the item, in `emailConsent` and\n`smsConsent`, or record it through `POST /confirmations`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -14823,7 +14823,7 @@
       "post": {
         "operationId": "Events_create",
         "summary": "Record Events",
-        "description": "Record one Event or many, at most 1000. The answer is `200` with a result per Event, in\nrequest order: a failing Event does not affect the others, and each failed one carries its\nerror shaped like a problem. A request that is refused as a whole (a body that is not valid,\nmore than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.\n\nThe Events are written as the HTTP API Data source. A Contact an Event creates is a claim\nwithout consent: it is not a confirmation of a subscription. The consent a customer collected\nis recorded only through `POST /confirmations`.",
+        "description": "Record one Event or many, at most 1000. The answer is `200` with a result per Event, in\nrequest order: a failing Event does not affect the others, and each failed one carries its\nerror shaped like a problem. A request that is refused as a whole (a body that is not valid,\nmore than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.\n\nAn Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that\nholds one of them and changes nothing on it. A live Event of a person the Workspace does not\nknow creates the Contact with the keys the Event carries; an Event whose only key is an email\naddress at a domain that cannot receive mail fails. Events with `backfill: true` create no\nContact: those of an unknown person are recorded without one and are not linked later, so load\nthe Contacts first, through `POST /contacts/batch`.\n\nThe Events are written as the HTTP API Data source. A Contact an Event creates is a claim\nwithout consent: it is not a confirmation of a subscription, and it gets no marketing email\nuntil a consent is recorded. Record the consent you collected through `POST /confirmations`, or\nwith the Contact in `POST /contacts/batch`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -52464,11 +52464,18 @@
       },
       "EventInput": {
         "type": "object",
-        "required": ["subjectId", "action"],
+        "required": ["action"],
         "properties": {
           "subjectId": {
-            "type": "string",
-            "description": "Canonical subject identifier"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your own id of the person. An Event names its Contact by `subjectId`, `email` or `phone`, at\nleast one of them; with several, the first that names a Contact wins, in that order"
           },
           "action": {
             "type": "string",
@@ -52484,7 +52491,7 @@
                 "type": "null"
               }
             ],
-            "description": "Email address associated with the event"
+            "description": "Email address of the person"
           },
           "phone": {
             "anyOf": [
@@ -52495,7 +52502,7 @@
                 "type": "null"
               }
             ],
-            "description": "Phone number associated with the event"
+            "description": "Phone number of the person, in the international form: `+14155550100`"
           },
           "properties": {
             "anyOf": [
@@ -68142,7 +68149,7 @@
           },
           "engagementTracking": {
             "$ref": "#/components/schemas/ContactEngagementTrackingInput",
-            "description": "The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as\n`imported`, as `POST /engagement-tracking-consents` does. An item with consent for its email\nand no email fails, and so does one with consent for its phone and no phone"
+            "description": "The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as\n`imported`, as `POST /engagement-tracking-grants` does. An item with consent for its email\nand no email fails, and so does one with consent for its phone and no phone"
           }
         },
         "description": "One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fills\nonly a contact that has none. `email` and `phone` fill a contact that has none, and replace those\nof a contact found by its `subjectId`: a new address or phone another contact holds is left out,\nthe rest of the item is written and the item carries the `keys_name_two_contacts` warning. A null\n`email` or `phone` clears nothing. Every other attribute given replaces the contact's, and null\nclears it.",

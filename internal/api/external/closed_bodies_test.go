@@ -102,7 +102,7 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 	// test writes: the Event with an open key is accepted
 	eventErr := testhelper.RecordEvents(ctx, events, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{
-			SubjectID:  "s-1",
+			SubjectID:  externalapi.NewOptNilString("s-1"),
 			Action:     "order_paid",
 			Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"any_key_at_all": []byte(`1`)}),
 		}},

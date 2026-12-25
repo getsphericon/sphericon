@@ -35,11 +35,10 @@ type collectedRow struct {
 // CollectedEvent: what external ingest published.
 func queuedCollected(t *testing.T, env *testhelper.TestEnv) []collectedRow {
 	t.Helper()
-	envelopes := env.QueuedEnvelopes(t)
+	envelopes := env.QueuedEnvelopes(t, events.NameCollected)
 	out := make([]collectedRow, 0, len(envelopes))
 	for i := range envelopes {
 		envlp := &envelopes[i]
-		require.Equal(t, events.NameCollected, envlp.Name)
 		decoded, err := env.Bus.Registry().Decode(*envlp)
 		require.NoError(t, err)
 		ce, ok := decoded.(*events.CollectedEvent)
@@ -126,7 +125,7 @@ func TestExternalEventsCreate(t *testing.T) {
 	err := testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
 			{
-				SubjectID:  "user:dave@example.com",
+				SubjectID:  externalapi.NewOptNilString("user:dave@example.com"),
 				Action:     "signup",
 				Email:      externalapi.NewOptNilEmailAddress("dave@example.com"),
 				OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(occurred)),
@@ -135,7 +134,7 @@ func TestExternalEventsCreate(t *testing.T) {
 					"amount": jx.Raw(`42`),
 				}),
 			},
-			{SubjectID: "user:erin@example.com", Action: "login"},
+			{SubjectID: externalapi.NewOptNilString("user:erin@example.com"), Action: "login"},
 		},
 	})
 	require.NoError(t, err)
@@ -182,7 +181,6 @@ func TestExternalEventsMakeExample(t *testing.T) {
 	statuses := lo.Map(result.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
 	require.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses, res.Body.String())
 
-	env.PerformEnqueuedJobs(t)
 	activity, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Action:      siteapi.NewOptString("spreadsheet.row_added"),
@@ -236,7 +234,7 @@ func TestExternalEventsWorkspaceIsolation(t *testing.T) {
 	// Writes land in workspace 1, not the token-agnostic global pool.
 	// test writes: recording the Events is the operation under test: what is persisted is asserted
 	err = testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectID: "user:fred@example.com", Action: "ws1_write"}},
+		Events: []externalapi.EventInput{{SubjectID: externalapi.NewOptNilString("user:fred@example.com"), Action: "ws1_write"}},
 	})
 	require.NoError(t, err)
 	rows := queuedCollected(t, env)

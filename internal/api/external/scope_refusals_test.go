@@ -49,7 +49,7 @@ func audienceScopeRefusals(t *testing.T) []scopeRefusal {
 		}},
 		{"EventsCreate", []apitokens.Scope{apitokens.ScopeEventsRead}, func(ctx context.Context, c *externalapi.Client) error {
 			// test writes: a token without the scope is refused before anything is written
-			return testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{SubjectID: "s", Action: "a"}}})
+			return testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{SubjectID: externalapi.NewOptNilString("s"), Action: "a"}}})
 		}},
 		{"EventActionsList", []apitokens.Scope{apitokens.ScopeEventsWrite}, func(ctx context.Context, c *externalapi.Client) error {
 			_, err := c.EventActionsList(ctx)

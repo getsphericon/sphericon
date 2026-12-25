@@ -439,9 +439,9 @@ type Invoker interface {
 	// does not exist, has no mail exchanger or publishes a null MX. A domain DNS does not answer for is
 	// accepted. With `backfill: true` the contacts are brought as history and start nothing.
 	//
-	// The Contacts are written as the HTTP API Data source. A Contact this creates is a claim without
-	// consent: it is not a confirmation of a subscription. The consent a customer collected is recorded
-	// only through `POST /confirmations`.
+	// The Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation of a
+	// subscription. Send the consent you collected with the item, in `emailConsent` and `smsConsent`, or
+	// record it through `POST /confirmations`.
 	//
 	// POST /contacts/batch
 	ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams, options ...RequestOption) (*UpsertContactsResult, error)
@@ -754,9 +754,17 @@ type Invoker interface {
 	// a problem. A request that is refused as a whole (a body that is not valid, more than 1000 Events) is
 	// a `400` problem. With `backfill: true` the Events are history.
 	//
+	// An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that holds
+	// one of them and changes nothing on it. A live Event of a person the Workspace does not know creates
+	// the Contact with the keys the Event carries; an Event whose only key is an email address at a domain
+	// that cannot receive mail fails. Events with `backfill: true` create no Contact: those of an unknown
+	// person are recorded without one and are not linked later, so load the Contacts first, through
+	// `POST /contacts/batch`.
+	//
 	// The Events are written as the HTTP API Data source. A Contact an Event creates is a claim without
-	// consent: it is not a confirmation of a subscription. The consent a customer collected is recorded
-	// only through `POST /confirmations`.
+	// consent: it is not a confirmation of a subscription, and it gets no marketing email until a consent
+	// is recorded. Record the consent you collected through `POST /confirmations`, or with the Contact in
+	// `POST /contacts/batch`.
 	//
 	// POST /events
 	EventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams, options ...RequestOption) (*RecordEventsResult, error)
@@ -9514,9 +9522,9 @@ func (c *Client) sendContactLookupsCreate(ctx context.Context, request *LookupCo
 // does not exist, has no mail exchanger or publishes a null MX. A domain DNS does not answer for is
 // accepted. With `backfill: true` the contacts are brought as history and start nothing.
 //
-// The Contacts are written as the HTTP API Data source. A Contact this creates is a claim without
-// consent: it is not a confirmation of a subscription. The consent a customer collected is recorded
-// only through `POST /confirmations`.
+// The Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation of a
+// subscription. Send the consent you collected with the item, in `emailConsent` and `smsConsent`, or
+// record it through `POST /confirmations`.
 //
 // POST /contacts/batch
 func (c *Client) ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams, options ...RequestOption) (*UpsertContactsResult, error) {
@@ -15779,9 +15787,17 @@ func (c *Client) sendEventPropertiesList(ctx context.Context, params EventProper
 // a problem. A request that is refused as a whole (a body that is not valid, more than 1000 Events) is
 // a `400` problem. With `backfill: true` the Events are history.
 //
+// An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that holds
+// one of them and changes nothing on it. A live Event of a person the Workspace does not know creates
+// the Contact with the keys the Event carries; an Event whose only key is an email address at a domain
+// that cannot receive mail fails. Events with `backfill: true` create no Contact: those of an unknown
+// person are recorded without one and are not linked later, so load the Contacts first, through
+// `POST /contacts/batch`.
+//
 // The Events are written as the HTTP API Data source. A Contact an Event creates is a claim without
-// consent: it is not a confirmation of a subscription. The consent a customer collected is recorded
-// only through `POST /confirmations`.
+// consent: it is not a confirmation of a subscription, and it gets no marketing email until a consent
+// is recorded. Record the consent you collected through `POST /confirmations`, or with the Contact in
+// `POST /contacts/batch`.
 //
 // POST /events
 func (c *Client) EventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams, options ...RequestOption) (*RecordEventsResult, error) {

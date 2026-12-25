@@ -105,7 +105,7 @@ func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
 		require.NoError(t, json.Unmarshal([]byte(body), &props))
 		// test writes: each recorded purchase is evaluated for a Firing by the published Rule.
 		recorded, err := intake.EventsCreate(ctx, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-			SubjectID: "user:" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action,
+			SubjectID: externalapi.NewOptNilString("user:" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action,
 			Properties: externalapi.NewOptNilJSONObject(props),
 		}}}, externalapi.EventsCreateParams{})
 		require.NoError(t, err)

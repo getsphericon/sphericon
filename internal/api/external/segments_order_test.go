@@ -28,7 +28,7 @@ func TestASegmentOnTheNumberOfOrdersListsTheRepeatBuyers(t *testing.T) {
 
 	// test writes: the Order is what the repeat-buyer Segment is listed over: the before and after of the second Order
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-		SubjectID: "alice",
+		SubjectID: externalapi.NewOptNilString("alice"),
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 		Action:    "Order Completed",
 		Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
@@ -48,7 +48,7 @@ func bobOrders(t *testing.T, c *externalapi.Client, id string) {
 	t.Helper()
 	// test writes: callers assert the Firings of the Rule and the Tag it applies after the Order that fired it
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-		SubjectID: "bob",
+		SubjectID: externalapi.NewOptNilString("bob"),
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),
 		Action:    "Order Completed",
 		Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{

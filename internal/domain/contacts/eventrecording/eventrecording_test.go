@@ -22,7 +22,7 @@ import (
 
 func queuedCollected(t *testing.T, env *testhelper.TestEnv) []*events.CollectedEvent {
 	t.Helper()
-	return testhelper.Queued[*events.CollectedEvent](t, env)
+	return testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
 }
 
 // collectedSubjects are the subject ids of the collected Events, in the order they were published.
@@ -36,15 +36,16 @@ func TestRecordAttachesEventToExistingContactByAlias(t *testing.T) {
 
 	err := m.Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
 		{SubjectID: "s-1", Action: "page_view", Email: new("ALICE@example.com")},
-		{SubjectID: "nobody", Action: "signup", Email: new("nobody@example.com")},
+		{SubjectID: "nobody", Action: "signup", Email: new("nobody@example.com"), Backfill: true, OccurredAt: testNow.Add(-time.Hour)},
+		{Action: "page_view", Email: new("alice@example.com")},
 	})
 	require.NoError(t, err)
 
 	got := queuedCollected(t, env)
 	subjects := collectedSubjects(got)
-	require.Equal(t, []string{"s-1", "nobody"}, subjects)
+	require.Equal(t, []string{"s-1", ""}, subjects, "history is handed to no consumer")
 	assert.Equal(t, int64(fixtures.ContactAliceID), got[0].ContactID, "email alias resolves to the existing contact")
-	assert.Equal(t, int64(0), got[1].ContactID, "unknown identity stays anonymous")
+	assert.Equal(t, int64(fixtures.ContactAliceID), got[1].ContactID, "the email is enough")
 	assert.Equal(t, int64(fixtures.AcmeID), got[0].WorkspaceID)
 	assert.Equal(t, "page_view", got[0].Action)
 }

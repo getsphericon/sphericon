@@ -58,7 +58,7 @@ func TestTheServersOrderIsAcceptedAfterTheTrackersEventOfTheSameOrder(t *testing
 
 	// test writes: the server's report of the order is the operation asserted to be accepted
 	err = testhelper.RecordEvents(t.Context(), env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-		SubjectID: "buyer", Action: "Order Completed",
+		SubjectID: externalapi.NewOptNilString("buyer"), Action: "Order Completed",
 		Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
 			"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("25"), "currency": jx.Raw(`"USD"`),
 		}),
