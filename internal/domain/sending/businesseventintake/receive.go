@@ -80,7 +80,7 @@ func (m *Module) ReceiveDirect(ctx context.Context, in inboundfacts.Callback) (i
 			requested += "?" + query
 		}
 	}
-	verification, err := m.connections.ReceptionVerification(ctx, row)
+	verification, err := m.connections.ReceptionVerification(ctx, m.client.Scoped(row.WorkspaceID), row, in.Key)
 	if err != nil || m.callbacks == nil {
 		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
 	}

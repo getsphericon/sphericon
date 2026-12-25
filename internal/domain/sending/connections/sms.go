@@ -21,7 +21,10 @@ type SMSAccount struct {
 	Version       uint32
 	Setup         providercatalog.Setup
 	Authorization map[string]string
-	sealed        string
+	// AccountID is the account the Connection is bound to, which every check of it names; empty
+	// before the first and for a Provider that names none.
+	AccountID string
+	sealed    string
 }
 
 func (m *Module) AuthorizeSMS(ctx context.Context, s *ent.Scoped, id int64, forSend bool) (SMSAccount, error) {
@@ -57,7 +60,9 @@ func (m *Module) openAccount(ctx context.Context, row *ent.Connection, setupOf f
 	if row.SettingsVersion <= 0 || !setup.Reads(version) {
 		return SMSAccount{}, fmt.Errorf("%w: %w %d of connection %d is not read", ErrNotFound, ErrSettingsUnopened, version, row.ID)
 	}
-	account := SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, sealed: row.AuthorizationEncrypted}
+	account := SMSAccount{
+		ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, AccountID: row.ProviderAccountID, sealed: row.AuthorizationEncrypted,
+	}
 	if setup.AccountFree {
 		return account, nil
 	}

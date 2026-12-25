@@ -44,7 +44,7 @@ func (p *PreparedAccount) RequireCapability(capability providercatalog.Capabilit
 
 // SMSAccount is the account as a sender of it is validated against, before it is saved.
 func (p *PreparedAccount) SMSAccount() SMSAccount {
-	return SMSAccount{Provider: p.provider, Version: narrow.Uint32(int64(p.settingsVersion)), Setup: p.setup, Authorization: p.authorization}
+	return SMSAccount{Provider: p.provider, Version: narrow.Uint32(int64(p.settingsVersion)), Setup: p.setup, Authorization: p.authorization, AccountID: p.providerAccount}
 }
 
 // PrepareAccount checks a Workspace's own account with its Provider and seals it, before any

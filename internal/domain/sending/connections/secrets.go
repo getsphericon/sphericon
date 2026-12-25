@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -19,6 +20,22 @@ import (
 // SecretSweeps rewraps account authorizations and callback verification material across Workspaces during key rotation.
 func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
+		Column: connectiontopicsubscription.Table + "." + connectiontopicsubscription.FieldVerificationSettingsEncrypted,
+		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {
+			rows, err := c.ConnectionTopicSubscription.Query().
+				Where(connectiontopicsubscription.IDGT(after), connectiontopicsubscription.VerificationSettingsEncryptedNotNil()).
+				Order(ent.Asc(connectiontopicsubscription.FieldID)).Limit(n).All(ctx)
+			return lo.Map(rows, func(row *ent.ConnectionTopicSubscription, _ int) secrets.Stored {
+				return secrets.Stored{ID: row.ID, Value: row.VerificationSettingsEncrypted}
+			}), err
+		},
+		Swap: func(ctx context.Context, id int64, previous, next string) (bool, error) {
+			n, err := c.ConnectionTopicSubscription.Update().
+				Where(connectiontopicsubscription.ID(id), connectiontopicsubscription.VerificationSettingsEncryptedEQ(previous)).
+				SetVerificationSettingsEncrypted(next).Save(ctx)
+			return n > 0, err
+		},
+	}, {
 		Column: connection.Table + "." + connection.FieldAuthorizationEncrypted,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {
 			rows, err := c.Connection.Query().Where(connection.IDGT(after)).

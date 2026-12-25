@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -194,12 +195,13 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 			return TopicSubscription{}, err
 		}
 	}
-	state, err := m.prepareTopicSubscription(ctx, s, id, account, change, definition)
+	call, err := m.prepareTopicSubscription(ctx, s, id, account, change, definition)
 	if err != nil {
 		return TopicSubscription{}, err
 	}
-	if state != nil && state.Operation != "" {
-		state, err = m.applyTopicSubscription(ctx, s, account, state)
+	state := call.row
+	if call.changed {
+		state, err = m.applyTopicSubscription(ctx, s, account, call)
 		if err != nil {
 			return TopicSubscription{}, err
 		}
@@ -218,9 +220,11 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 // operation of its own, with a lease until the Provider answers it. A change that asks for what
 // already holds gets none, and one asked while another is in flight is refused. account is what the
 // Provider was checked with before: a change of it since then asks for a new check.
-func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, account AccountBinding, change TopicSubscriptionChange, definition *v1.SubscriptionTopic) (*ent.ConnectionTopicSubscription, error) {
+func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, account AccountBinding, change TopicSubscriptionChange, definition *v1.SubscriptionTopic) (topicCall, error) {
 	topic := change.TopicID
 	var state *ent.ConnectionTopicSubscription
+	var previous []map[string]string
+	var changed bool
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		row, err := lockConnection(ctx, ts, id)
@@ -254,17 +258,23 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 			state.SubscriptionState == topicstate.Active && maps.Equal(state.Parameters, parameters)) {
 			return nil
 		}
+		changed = true
 		operation, leaseEnd := credentials.GenerateIngestKey(), m.now().Add(topicLease)
 		if state == nil {
 			key := credentials.GenerateIngestKey()
 			state, err = ts.ConnectionTopicSubscription().Create().SetConnectionID(id).SetTopicID(topic).SetDisplayName(definition.GetDisplayName()).
-				SetParameters(change.Parameters).SetDesiredActive(true).SetActive(false).SetSubscriptionState(topicstate.Pending).
+				SetParameters(change.Parameters).SetAskedParameters(askedWith(nil, change.Parameters)).SetDesiredActive(true).SetActive(false).SetSubscriptionState(topicstate.Pending).
 				SetOperation(operation).SetLeaseEndsAt(leaseEnd).SetRegisteredAt(m.now().UTC().Truncate(time.Second)).
 				SetCallbackKey(key).SetCallbackURL(hookAddress(key, change.Origin)).Save(ctx)
 			return err
 		}
+		previous = state.AskedParameters
+		if !change.Active {
+			parameters = state.Parameters
+		}
 		err = moveSubscription(ctx, ts, state, triggerAsk, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
-			update.SetDisplayName(definition.GetDisplayName()).SetDesiredActive(change.Active).SetOperation(operation).SetLeaseEndsAt(leaseEnd).ClearIssue()
+			update.SetDisplayName(definition.GetDisplayName()).SetDesiredActive(change.Active).SetOperation(operation).SetLeaseEndsAt(leaseEnd).ClearIssue().
+				SetAskedParameters(askedWith(previous, parameters))
 			if change.Active {
 				update.SetParameters(parameters)
 			}
@@ -275,18 +285,19 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 		state, err = topicRow(ctx, ts, id, topic)
 		return err
 	})
-	return state, err
+	return topicCall{row: state, previous: previous, changed: changed}, err
 }
 
 // renewSubscriptions gives each subscription in effect a new change to the same, for the Provider to
 // learn the verification settings that are about to be saved: with the old ones its deliveries would be
-// refused. A change in flight may carry the old ones, so it is waited out.
-func (m *Module) renewSubscriptions(ctx context.Context, s *ent.Scoped, id int64, offered []*v1.SubscriptionTopic) ([]*ent.ConnectionTopicSubscription, error) {
+// refused. A change in flight may carry the old ones, so it is waited out. A setting the Member
+// changed replaces the one the service had made for an address.
+func (m *Module) renewSubscriptions(ctx context.Context, s *ent.Scoped, id int64, offered []*v1.SubscriptionTopic, changed []string) ([]topicCall, error) {
 	rows, err := topicRows(ctx, s, id)
 	if err != nil {
 		return nil, err
 	}
-	var renewed []*ent.ConnectionTopicSubscription
+	var renewed []topicCall
 	for _, definition := range offered {
 		row := rows[definition.GetId()]
 		if row == nil {
@@ -295,11 +306,17 @@ func (m *Module) renewSubscriptions(ctx context.Context, s *ent.Scoped, id int64
 		if m.topicChangeInFlight(row) {
 			return nil, errTopicChangeInProgress
 		}
-		if row.SubscriptionState != topicstate.Active {
+		if err := m.forgetMadeSettings(ctx, s, row, changed); err != nil {
+			return nil, err
+		}
+		// One whose last change failed is still in effect at the service, which delivers to it.
+		if !row.Active {
 			continue
 		}
+		previous := row.AskedParameters
 		if err := moveSubscription(ctx, s, row, triggerAsk, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
-			update.SetOperation(credentials.GenerateIngestKey()).SetLeaseEndsAt(m.now().Add(topicLease)).ClearIssue()
+			update.SetOperation(credentials.GenerateIngestKey()).SetLeaseEndsAt(m.now().Add(topicLease)).ClearIssue().
+				SetAskedParameters(askedWith(previous, row.Parameters))
 		}); err != nil {
 			return nil, err
 		}
@@ -307,7 +324,7 @@ func (m *Module) renewSubscriptions(ctx context.Context, s *ent.Scoped, id int64
 		if err != nil {
 			return nil, err
 		}
-		renewed = append(renewed, row)
+		renewed = append(renewed, topicCall{row: row, previous: previous})
 	}
 	return renewed, nil
 }
@@ -317,16 +334,34 @@ func (m *Module) topicChangeInFlight(row *ent.ConnectionTopicSubscription) bool 
 	return row.LeaseEndsAt != nil && m.now().Before(*row.LeaseEndsAt)
 }
 
-// applyTopicSubscription asks the Provider for the change sent carries and records its answer. The
+// topicCall is a change of a subscription to ask the Provider for: the row as it then is, and the sets
+// of parameters asked for before it since the last one the Provider confirmed.
+type topicCall struct {
+	row      *ent.ConnectionTopicSubscription
+	previous []map[string]string
+	// changed says a Member's ask moved the subscription, so the Provider is to be asked.
+	changed bool
+}
+
+// topicAnswer is what came of asking the Provider for a change. held is why the call was put off,
+// which background work waits out (providerexecutor.Postponed).
+type topicAnswer struct {
+	issue CheckIssue
+	made  map[string]string
+	held  error
+}
+
+// applyTopicSubscription asks the Provider for the change call carries and records its answer. The
 // lease of the change keeps others of the subscription away meanwhile, with no transaction open. The
 // answer is recorded also when the request has ended, since the Provider may have done the change.
-func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, account AccountBinding, sent *ent.ConnectionTopicSubscription) (*ent.ConnectionTopicSubscription, error) {
+func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, account AccountBinding, call topicCall) (*ent.ConnectionTopicSubscription, error) {
+	sent := call.row
 	id := sent.ConnectionID
 	row, err := readConnection(ctx, s, id, nil)
 	if err != nil {
 		return nil, err
 	}
-	issue, err := m.reconcileTopic(ctx, row, account, sent)
+	answer, err := m.reconcileTopic(ctx, row, account, call)
 	if err != nil {
 		return nil, err
 	}
@@ -335,7 +370,7 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, acco
 	var state *ent.ConnectionTopicSubscription
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
-		state, err = recordTopicAnswer(ctx, ts, sent, issue, providerfeatures.ReconciledStreams(account.definition), m.now())
+		state, err = m.recordTopicAnswer(ctx, ts, sent, answer, providerfeatures.ReconciledStreams(account.definition))
 		if err != nil {
 			return err
 		}
@@ -347,11 +382,15 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, acco
 // recordTopicAnswer records the Provider's answer to the change sent carries, and returns what is
 // then kept of the subscription. What the Provider confirmed holds even when a later change took
 // over after the lease of this one.
-func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, issue CheckIssue, streams []*v1.ImportStream, now time.Time) (*ent.ConnectionTopicSubscription, error) {
+func (m *Module) recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, answer topicAnswer, streams []*v1.ImportStream) (*ent.ConnectionTopicSubscription, error) {
 	current, err := topicRow(ctx, s, sent.ConnectionID, sent.TopicID)
 	if err != nil || current == nil {
 		return nil, err
 	}
+	if err := m.keepMadeSettings(ctx, s, current, sent, answer.made); err != nil {
+		return nil, err
+	}
+	issue, now := answer.issue, m.now()
 	if issue == "" {
 		if current.Active != sent.DesiredActive {
 			if err := updateTopicReconciliation(ctx, s, sent, streams, now); err != nil {
@@ -372,9 +411,14 @@ func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionT
 			trigger = triggerFail
 		}
 		err := moveSubscription(ctx, s, current, trigger, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
-			update.ClearOperation().ClearLeaseEndsAt()
+			wait := topicReapplyInterval
+			// The service may or may not have done a change it did not answer.
+			if issue == IssueTemporarilyUnavailable {
+				wait = topicReapplyRetry
+			}
+			update.ClearOperation().ClearLeaseEndsAt().SetReapplyAt(now.Add(wait))
 			if issue == "" {
-				update.ClearIssue()
+				update.ClearIssue().SetAskedParameters(askedWith(nil, sent.Parameters))
 			} else {
 				update.SetIssue(string(issue))
 			}
@@ -423,28 +467,40 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 	return nil
 }
 
-// reconcileTopic asks the Provider for what sent wants. A failure of the Provider is an issue the
+// reconcileTopic asks the Provider for what call wants. A failure of the Provider is an issue the
 // subscription keeps, so the Member can retry, and so is a request that ended before the answer.
-func (m *Module) reconcileTopic(ctx context.Context, row *ent.Connection, account AccountBinding, sent *ent.ConnectionTopicSubscription) (CheckIssue, error) {
-	reception, err := m.savedReception(row)
+func (m *Module) reconcileTopic(ctx context.Context, row *ent.Connection, account AccountBinding, call topicCall) (topicAnswer, error) {
+	sent := call.row
+	verification, err := m.topicVerification(row, sent)
 	if err != nil {
-		return "", err
+		return topicAnswer{}, err
+	}
+	previous := make([]*v1.TopicParameters, len(call.previous))
+	for i, values := range call.previous {
+		previous[i] = &v1.TopicParameters{Values: values}
 	}
 	result, err := m.catalog.SetTopicSubscription(ctx, &v1.TopicSubscriptionRequest{
 		ProviderId: string(account.ProviderID), SettingsVersion: account.Version,
 		AccountId: account.AccountID, TopicId: sent.TopicID, Url: sent.CallbackURL, Active: sent.DesiredActive,
 		Parameters: sent.Parameters, Credentials: account.Credentials, Oauth: account.OAuth,
-		VerificationSettings: reception.Verification,
+		VerificationSettings: verification, PreviousParameters: previous,
 	})
 	if err != nil {
 		slog.WarnContext(ctx, "a topic subscription got no answer from its service", "connection", row.ID, "topic", sent.TopicID, "err", err)
-		return IssueTemporarilyUnavailable, nil
+		answer := topicAnswer{issue: IssueTemporarilyUnavailable}
+		if _, held := providerexecutor.Postponed(err); held {
+			answer.held = err
+		}
+		return answer, nil
 	}
-	issue := checkIssue(result.GetIssue())
-	if issue == "" && result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
-		return IssueTemporarilyUnavailable, nil
+	answer := topicAnswer{
+		issue: checkIssue(result.GetIssue()), made: result.GetVerificationSettings(),
+		held: providerexecutor.Throttle(result.GetIssue(), nil),
 	}
-	return issue, nil
+	if answer.issue == "" && result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+		answer.issue = IssueTemporarilyUnavailable
+	}
+	return answer, nil
 }
 
 func (m *Module) topicReceptionReady(ctx context.Context, row *ent.Connection) error {
@@ -452,7 +508,8 @@ func (m *Module) topicReceptionReady(ctx context.Context, row *ent.Connection) e
 	if err != nil {
 		return err
 	}
-	if row.ReceptionVerificationEncrypted == "" && reception.GetSettingsSchemaJson() != "" {
+	// A Provider that asks the person for no setting makes what verifies its callbacks itself.
+	if row.ReceptionVerificationEncrypted == "" && providercatalog.ValidateReceptionSettings(reception, nil) != nil {
 		return validation.Refuse("connections: configure event reception", i18n.ErrorsConnectionCapabilitySetup)
 	}
 	return nil

@@ -15,28 +15,32 @@ import (
 
 // Mutation represents an operation that mutates the ConnectionTopicSubscription nodes in the graph.
 type Mutation struct {
-	op                 ent.Op
-	typ                string
-	created_at         *time.Time
-	updated_at         *time.Time
-	topic_id           *string
-	display_name       *string
-	parameters         *map[string]string
-	desired_active     *bool
-	active             *bool
-	subscription_state *topicstate.State
-	operation          *string
-	lease_ends_at      *time.Time
-	issue              *string
-	registered_at      *time.Time
-	callback_key       *string
-	callback_url       *string
-	clearedFields      map[string]struct{}
-	workspace          *int64
-	clearedworkspace   bool
-	connection         *int64
-	clearedconnection  bool
-	predicates         []predicate.ConnectionTopicSubscription
+	op                              ent.Op
+	typ                             string
+	created_at                      *time.Time
+	updated_at                      *time.Time
+	topic_id                        *string
+	display_name                    *string
+	parameters                      *map[string]string
+	asked_parameters                *[]map[string]string
+	appendasked_parameters          []map[string]string
+	verification_settings_encrypted *string
+	desired_active                  *bool
+	active                          *bool
+	subscription_state              *topicstate.State
+	operation                       *string
+	lease_ends_at                   *time.Time
+	issue                           *string
+	reapply_at                      *time.Time
+	registered_at                   *time.Time
+	callback_key                    *string
+	callback_url                    *string
+	clearedFields                   map[string]struct{}
+	workspace                       *int64
+	clearedworkspace                bool
+	connection                      *int64
+	clearedconnection               bool
+	predicates                      []predicate.ConnectionTopicSubscription
 }
 
 // NewMutation creates a new Mutation for the ConnectionTopicSubscription entity.
@@ -199,6 +203,86 @@ func (m *Mutation) ResetParameters() {
 	delete(m.clearedFields, FieldParameters)
 }
 
+// SetAskedParameters sets the "asked_parameters" field.
+func (m *Mutation) SetAskedParameters(value []map[string]string) {
+	m.asked_parameters = &value
+	m.appendasked_parameters = nil
+}
+
+// AskedParameters returns the value of the "asked_parameters" field in the mutation.
+func (m *Mutation) AskedParameters() (r []map[string]string, exists bool) {
+	v := m.asked_parameters
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendAskedParameters adds value to the "asked_parameters" field.
+func (m *Mutation) AppendAskedParameters(value []map[string]string) {
+	m.appendasked_parameters = append(m.appendasked_parameters, value...)
+}
+
+// AppendedAskedParameters returns the list of values that were appended to the "asked_parameters" field in this mutation.
+func (m *Mutation) AppendedAskedParameters() ([]map[string]string, bool) {
+	if len(m.appendasked_parameters) == 0 {
+		return nil, false
+	}
+	return m.appendasked_parameters, true
+}
+
+// ClearAskedParameters clears the value of the "asked_parameters" field.
+func (m *Mutation) ClearAskedParameters() {
+	m.asked_parameters = nil
+	m.appendasked_parameters = nil
+	m.clearedFields[FieldAskedParameters] = struct{}{}
+}
+
+// AskedParametersCleared returns if the "asked_parameters" field was cleared in this mutation.
+func (m *Mutation) AskedParametersCleared() bool {
+	_, ok := m.clearedFields[FieldAskedParameters]
+	return ok
+}
+
+// ResetAskedParameters resets all changes to the "asked_parameters" field.
+func (m *Mutation) ResetAskedParameters() {
+	m.asked_parameters = nil
+	m.appendasked_parameters = nil
+	delete(m.clearedFields, FieldAskedParameters)
+}
+
+// SetVerificationSettingsEncrypted sets the "verification_settings_encrypted" field.
+func (m *Mutation) SetVerificationSettingsEncrypted(s string) {
+	m.verification_settings_encrypted = &s
+}
+
+// VerificationSettingsEncrypted returns the value of the "verification_settings_encrypted" field in the mutation.
+func (m *Mutation) VerificationSettingsEncrypted() (r string, exists bool) {
+	v := m.verification_settings_encrypted
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearVerificationSettingsEncrypted clears the value of the "verification_settings_encrypted" field.
+func (m *Mutation) ClearVerificationSettingsEncrypted() {
+	m.verification_settings_encrypted = nil
+	m.clearedFields[FieldVerificationSettingsEncrypted] = struct{}{}
+}
+
+// VerificationSettingsEncryptedCleared returns if the "verification_settings_encrypted" field was cleared in this mutation.
+func (m *Mutation) VerificationSettingsEncryptedCleared() bool {
+	_, ok := m.clearedFields[FieldVerificationSettingsEncrypted]
+	return ok
+}
+
+// ResetVerificationSettingsEncrypted resets all changes to the "verification_settings_encrypted" field.
+func (m *Mutation) ResetVerificationSettingsEncrypted() {
+	m.verification_settings_encrypted = nil
+	delete(m.clearedFields, FieldVerificationSettingsEncrypted)
+}
+
 // SetDesiredActive sets the "desired_active" field.
 func (m *Mutation) SetDesiredActive(b bool) {
 	m.desired_active = &b
@@ -352,6 +436,38 @@ func (m *Mutation) ResetIssue() {
 	delete(m.clearedFields, FieldIssue)
 }
 
+// SetReapplyAt sets the "reapply_at" field.
+func (m *Mutation) SetReapplyAt(t time.Time) {
+	m.reapply_at = &t
+}
+
+// ReapplyAt returns the value of the "reapply_at" field in the mutation.
+func (m *Mutation) ReapplyAt() (r time.Time, exists bool) {
+	v := m.reapply_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearReapplyAt clears the value of the "reapply_at" field.
+func (m *Mutation) ClearReapplyAt() {
+	m.reapply_at = nil
+	m.clearedFields[FieldReapplyAt] = struct{}{}
+}
+
+// ReapplyAtCleared returns if the "reapply_at" field was cleared in this mutation.
+func (m *Mutation) ReapplyAtCleared() bool {
+	_, ok := m.clearedFields[FieldReapplyAt]
+	return ok
+}
+
+// ResetReapplyAt resets all changes to the "reapply_at" field.
+func (m *Mutation) ResetReapplyAt() {
+	m.reapply_at = nil
+	delete(m.clearedFields, FieldReapplyAt)
+}
+
 // SetRegisteredAt sets the "registered_at" field.
 func (m *Mutation) SetRegisteredAt(t time.Time) {
 	m.registered_at = &t
@@ -497,7 +613,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -519,6 +635,12 @@ func (m *Mutation) Fields() []string {
 	if m.parameters != nil {
 		fields = append(fields, FieldParameters)
 	}
+	if m.asked_parameters != nil {
+		fields = append(fields, FieldAskedParameters)
+	}
+	if m.verification_settings_encrypted != nil {
+		fields = append(fields, FieldVerificationSettingsEncrypted)
+	}
 	if m.desired_active != nil {
 		fields = append(fields, FieldDesiredActive)
 	}
@@ -536,6 +658,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.issue != nil {
 		fields = append(fields, FieldIssue)
+	}
+	if m.reapply_at != nil {
+		fields = append(fields, FieldReapplyAt)
 	}
 	if m.registered_at != nil {
 		fields = append(fields, FieldRegisteredAt)
@@ -568,6 +693,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayName()
 	case FieldParameters:
 		return m.Parameters()
+	case FieldAskedParameters:
+		return m.AskedParameters()
+	case FieldVerificationSettingsEncrypted:
+		return m.VerificationSettingsEncrypted()
 	case FieldDesiredActive:
 		return m.DesiredActive()
 	case FieldActive:
@@ -580,6 +709,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LeaseEndsAt()
 	case FieldIssue:
 		return m.Issue()
+	case FieldReapplyAt:
+		return m.ReapplyAt()
 	case FieldRegisteredAt:
 		return m.RegisteredAt()
 	case FieldCallbackKey:
@@ -651,6 +782,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetParameters(v)
 		return nil
+	case FieldAskedParameters:
+		v, ok := value.([]map[string]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAskedParameters(v)
+		return nil
+	case FieldVerificationSettingsEncrypted:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVerificationSettingsEncrypted(v)
+		return nil
 	case FieldDesiredActive:
 		v, ok := value.(bool)
 		if !ok {
@@ -692,6 +837,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIssue(v)
+		return nil
+	case FieldReapplyAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReapplyAt(v)
 		return nil
 	case FieldRegisteredAt:
 		v, ok := value.(time.Time)
@@ -750,6 +902,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldParameters) {
 		fields = append(fields, FieldParameters)
 	}
+	if m.FieldCleared(FieldAskedParameters) {
+		fields = append(fields, FieldAskedParameters)
+	}
+	if m.FieldCleared(FieldVerificationSettingsEncrypted) {
+		fields = append(fields, FieldVerificationSettingsEncrypted)
+	}
 	if m.FieldCleared(FieldOperation) {
 		fields = append(fields, FieldOperation)
 	}
@@ -758,6 +916,9 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldIssue) {
 		fields = append(fields, FieldIssue)
+	}
+	if m.FieldCleared(FieldReapplyAt) {
+		fields = append(fields, FieldReapplyAt)
 	}
 	return fields
 }
@@ -776,6 +937,12 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldParameters:
 		m.ClearParameters()
 		return nil
+	case FieldAskedParameters:
+		m.ClearAskedParameters()
+		return nil
+	case FieldVerificationSettingsEncrypted:
+		m.ClearVerificationSettingsEncrypted()
+		return nil
 	case FieldOperation:
 		m.ClearOperation()
 		return nil
@@ -784,6 +951,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldIssue:
 		m.ClearIssue()
+		return nil
+	case FieldReapplyAt:
+		m.ClearReapplyAt()
 		return nil
 	}
 	return fmt.Errorf("unknown ConnectionTopicSubscription nullable field %s", name)
@@ -814,6 +984,12 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldParameters:
 		m.ResetParameters()
 		return nil
+	case FieldAskedParameters:
+		m.ResetAskedParameters()
+		return nil
+	case FieldVerificationSettingsEncrypted:
+		m.ResetVerificationSettingsEncrypted()
+		return nil
 	case FieldDesiredActive:
 		m.ResetDesiredActive()
 		return nil
@@ -831,6 +1007,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldIssue:
 		m.ResetIssue()
+		return nil
+	case FieldReapplyAt:
+		m.ResetReapplyAt()
 		return nil
 	case FieldRegisteredAt:
 		m.ResetRegisteredAt()

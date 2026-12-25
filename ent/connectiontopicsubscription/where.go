@@ -86,6 +86,11 @@ func DisplayName(v string) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldDisplayName, v))
 }
 
+// VerificationSettingsEncrypted applies equality check predicate on the "verification_settings_encrypted" field. It's identical to VerificationSettingsEncryptedEQ.
+func VerificationSettingsEncrypted(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldVerificationSettingsEncrypted, v))
+}
+
 // DesiredActive applies equality check predicate on the "desired_active" field. It's identical to DesiredActiveEQ.
 func DesiredActive(v bool) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldDesiredActive, v))
@@ -109,6 +114,11 @@ func LeaseEndsAt(v time.Time) predicate.ConnectionTopicSubscription {
 // Issue applies equality check predicate on the "issue" field. It's identical to IssueEQ.
 func Issue(v string) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldIssue, v))
+}
+
+// ReapplyAt applies equality check predicate on the "reapply_at" field. It's identical to ReapplyAtEQ.
+func ReapplyAt(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldReapplyAt, v))
 }
 
 // RegisteredAt applies equality check predicate on the "registered_at" field. It's identical to RegisteredAtEQ.
@@ -386,6 +396,91 @@ func ParametersNotNil() predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldNotNull(FieldParameters))
 }
 
+// AskedParametersIsNil applies the IsNil predicate on the "asked_parameters" field.
+func AskedParametersIsNil() predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldIsNull(FieldAskedParameters))
+}
+
+// AskedParametersNotNil applies the NotNil predicate on the "asked_parameters" field.
+func AskedParametersNotNil() predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNotNull(FieldAskedParameters))
+}
+
+// VerificationSettingsEncryptedEQ applies the EQ predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedEQ(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedNEQ applies the NEQ predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedNEQ(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNEQ(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedIn applies the In predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedIn(vs ...string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldIn(FieldVerificationSettingsEncrypted, vs...))
+}
+
+// VerificationSettingsEncryptedNotIn applies the NotIn predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedNotIn(vs ...string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNotIn(FieldVerificationSettingsEncrypted, vs...))
+}
+
+// VerificationSettingsEncryptedGT applies the GT predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedGT(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGT(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedGTE applies the GTE predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedGTE(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGTE(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedLT applies the LT predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedLT(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLT(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedLTE applies the LTE predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedLTE(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLTE(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedContains applies the Contains predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedContains(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldContains(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedHasPrefix applies the HasPrefix predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedHasPrefix(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldHasPrefix(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedHasSuffix applies the HasSuffix predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedHasSuffix(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldHasSuffix(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedIsNil applies the IsNil predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedIsNil() predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldIsNull(FieldVerificationSettingsEncrypted))
+}
+
+// VerificationSettingsEncryptedNotNil applies the NotNil predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedNotNil() predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNotNull(FieldVerificationSettingsEncrypted))
+}
+
+// VerificationSettingsEncryptedEqualFold applies the EqualFold predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedEqualFold(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEqualFold(FieldVerificationSettingsEncrypted, v))
+}
+
+// VerificationSettingsEncryptedContainsFold applies the ContainsFold predicate on the "verification_settings_encrypted" field.
+func VerificationSettingsEncryptedContainsFold(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldContainsFold(FieldVerificationSettingsEncrypted, v))
+}
+
 // DesiredActiveEQ applies the EQ predicate on the "desired_active" field.
 func DesiredActiveEQ(v bool) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldDesiredActive, v))
@@ -634,6 +729,56 @@ func IssueEqualFold(v string) predicate.ConnectionTopicSubscription {
 // IssueContainsFold applies the ContainsFold predicate on the "issue" field.
 func IssueContainsFold(v string) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldContainsFold(FieldIssue, v))
+}
+
+// ReapplyAtEQ applies the EQ predicate on the "reapply_at" field.
+func ReapplyAtEQ(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldReapplyAt, v))
+}
+
+// ReapplyAtNEQ applies the NEQ predicate on the "reapply_at" field.
+func ReapplyAtNEQ(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNEQ(FieldReapplyAt, v))
+}
+
+// ReapplyAtIn applies the In predicate on the "reapply_at" field.
+func ReapplyAtIn(vs ...time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldIn(FieldReapplyAt, vs...))
+}
+
+// ReapplyAtNotIn applies the NotIn predicate on the "reapply_at" field.
+func ReapplyAtNotIn(vs ...time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNotIn(FieldReapplyAt, vs...))
+}
+
+// ReapplyAtGT applies the GT predicate on the "reapply_at" field.
+func ReapplyAtGT(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGT(FieldReapplyAt, v))
+}
+
+// ReapplyAtGTE applies the GTE predicate on the "reapply_at" field.
+func ReapplyAtGTE(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGTE(FieldReapplyAt, v))
+}
+
+// ReapplyAtLT applies the LT predicate on the "reapply_at" field.
+func ReapplyAtLT(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLT(FieldReapplyAt, v))
+}
+
+// ReapplyAtLTE applies the LTE predicate on the "reapply_at" field.
+func ReapplyAtLTE(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLTE(FieldReapplyAt, v))
+}
+
+// ReapplyAtIsNil applies the IsNil predicate on the "reapply_at" field.
+func ReapplyAtIsNil() predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldIsNull(FieldReapplyAt))
+}
+
+// ReapplyAtNotNil applies the NotNil predicate on the "reapply_at" field.
+func ReapplyAtNotNil() predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNotNull(FieldReapplyAt))
 }
 
 // RegisteredAtEQ applies the EQ predicate on the "registered_at" field.

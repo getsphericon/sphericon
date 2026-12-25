@@ -799,6 +799,8 @@ type CheckAccountInput struct {
 	// Version is the settings version the Credentials are in.
 	Version     uint32
 	Credentials map[string]string
+	// AccountID is the account the Connection is bound to, empty before its first check.
+	AccountID string
 	// ExpectedHookURL is where the account's callbacks should reach the app, blank when none is meant.
 	ExpectedHookURL string
 	// UseSettings are the values of the sender use the account is checked for, blank for the account alone.
@@ -812,7 +814,7 @@ func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccou
 	}
 	return m.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(setup.ProviderID), SettingsVersion: input.Version, Credentials: input.Credentials,
-		ExpectedHookUrl: input.ExpectedHookURL, UseSettings: input.UseSettings,
+		AccountId: input.AccountID, ExpectedHookUrl: input.ExpectedHookURL, UseSettings: input.UseSettings,
 	}).Report
 }
 

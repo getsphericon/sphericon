@@ -42,7 +42,14 @@ func moveSubscription(ctx context.Context, s *ent.Scoped, row *ent.ConnectionTop
 		InternalTransition(triggerAsk, rewrite).
 		Permit(triggerConfirm, topicstate.Active).
 		Permit(triggerFail, topicstate.Failed)
-	m.Configure(topicstate.Active).Permit(triggerAsk, topicstate.Pending)
-	m.Configure(topicstate.Failed).Permit(triggerAsk, topicstate.Pending)
+	// An answer to a re-apply finds no ask before it: the subscription kept its state meanwhile.
+	m.Configure(topicstate.Active).
+		Permit(triggerAsk, topicstate.Pending).
+		InternalTransition(triggerConfirm, rewrite).
+		Permit(triggerFail, topicstate.Failed)
+	m.Configure(topicstate.Failed).
+		Permit(triggerAsk, topicstate.Pending).
+		Permit(triggerConfirm, topicstate.Active).
+		InternalTransition(triggerFail, rewrite)
 	return m.FireCtx(ctx, trigger)
 }

@@ -168,7 +168,7 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 		return preparedCreate{}, err
 	}
 	// Outside any transaction: the Provider is asked before the account is written.
-	report, err := m.checkNewAuthorization(ctx, prepared.setup, input.Authorization)
+	report, err := m.checkNewAuthorization(ctx, prepared.setup, input.Authorization, "")
 	if err != nil {
 		return preparedCreate{}, err
 	}
@@ -380,7 +380,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, err
 	}
-	report, err := m.checkNewAuthorization(ctx, setup, authorization)
+	report, err := m.checkNewAuthorization(ctx, setup, authorization, current.ProviderAccountID)
 	if err != nil {
 		if errors.Is(err, errAuthorizationRejected) {
 			if failure := m.recordConnectionSetupIssue(ctx, s, id, "rotateAuthorization", IssueInvalidCredentials); failure != nil {

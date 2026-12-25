@@ -26,7 +26,7 @@ func (m *Ingest) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (
 // credentials and whether the account's Provider reports deliveries back.
 func AuthorizationOf(account connections.SMSAccount) messaging.AccountAuthorization {
 	return messaging.AccountAuthorization{
-		Provider: account.Provider, SettingsVersion: account.Version, Credentials: account.SendCredentials(),
+		Provider: account.Provider, SettingsVersion: account.Version, Credentials: account.SendCredentials(), AccountID: account.AccountID,
 		DeliveryReports: len(account.CallbackCredentials()) != 0,
 	}
 }
