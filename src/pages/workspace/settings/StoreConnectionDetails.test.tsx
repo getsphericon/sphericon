@@ -644,7 +644,7 @@ test('configures and copies the receiving address for a manual callback source',
     .element(screen.getByRole('heading', { name: 'Authentication' }))
     .not.toBeInTheDocument()
   const hint =
-    'Create a webhook at the service with this address, then enter its signing secret in the callback verification settings.'
+    'Create a webhook at the service with this address, then enter its signing secret in the callback verification settings'
   await expect.element(screen.getByLabelText('Receiving address')).toHaveValue(address)
   await expect.element(screen.getByRole('button', { name: 'Copy Receiving address' })).toBeVisible()
   await expect.element(screen.getByText(hint)).toBeVisible()

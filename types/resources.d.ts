@@ -4522,7 +4522,7 @@ export default interface Resources {
       },
       "reception": {
         "address": "Receiving address",
-        "addressHint": "Create a webhook at the service with this address, then enter its signing secret in the callback verification settings.",
+        "addressHint": "Create a webhook at the service with this address, then enter its signing secret in the callback verification settings",
         "consentFormsError": "Could not load the forms",
         "consentFormsIncomplete": "The account has more forms than are listed here.",
         "consentQuestion": "Marketing consent question for {{form}}",
