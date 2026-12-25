@@ -18,11 +18,17 @@ func TestLintWarnsOfAFooterTagTheSendWillSupply(t *testing.T) {
 		body                  string
 		wantLink, wantAddress []string
 	}{
-		"neither tag":         {`<p>Hi</p>`, body, body},
-		"only the link":       {`<p><a href="{{ unsubscribe_url }}">Leave</a></p>`, none, body},
-		"only the address":    {`<p>{{ postal_address }}</p>`, body, none},
-		"both tags":           {`<p><a href="{{ unsubscribe_url }}">Leave</a></p><p>{{ postal_address }}</p>`, none, none},
-		"tags in a condition": {`{% if first_name %}<a href="{{ unsubscribe_url }}">x</a>{{ postal_address }}{% endif %}<p>Hi</p>`, none, none},
+		"neither tag":             {`<p>Hi</p>`, body, body},
+		"only the link":           {`<p><a href="{{ unsubscribe_url }}">Leave</a></p>`, none, body},
+		"only the address":        {`<p>{{ postal_address }}</p>`, body, none},
+		"both tags":               {`<p><a href="{{ unsubscribe_url }}">Leave</a></p><p>{{ postal_address }}</p>`, none, none},
+		"tags in a condition":     {`{% if first_name %}<a href="{{ unsubscribe_url }}">x</a>{{ postal_address }}{% endif %}<p>Hi</p>`, none, none},
+		"the tags as a condition": {`{% if postal_address %}x{% endif %}{% if unsubscribe_url %}y{% endif %}`, none, none},
+		"a filtered output":       {`{{ unsubscribe_url | escape }}{{ postal_address | default: "" }}`, none, none},
+		"the names as text":       {`<p>Write unsubscribe_url and postal_address here</p>`, body, body},
+		"the tags in a comment":   {`{% comment %}{{ unsubscribe_url }}{{ postal_address }}{% endcomment %}`, body, body},
+		"the tags in a raw block": {`{% raw %}{{ unsubscribe_url }}{{ postal_address }}{% endraw %}`, body, body},
+		"another's property":      {`{{ event.properties.unsubscribe_url }}{{ event.properties.postal_address }}`, body, body},
 	} {
 		t.Run(name, func(t *testing.T) {
 			report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: tc.body})

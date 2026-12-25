@@ -163,6 +163,27 @@ func TestSiteTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testing.T
 	}
 }
 
+// A tag written as the editor's variable is a tag, and its name as text is none (ADR 0255).
+func TestSiteTransactionalTemplateRefusesAFooterTagWrittenAsAVariable(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	params := siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+
+	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+		Purpose: siteapi.TemplatePurposeTransactional, Name: siteapi.Name("Receipt variable"),
+		Doc: testhelper.SiteBlocks(t, `[{"type":"paragraph","content":[{"type":"variable","props":{"name":"postal_address"}}]}]`),
+	}, params)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, map[string]string(refused.Fields), "doc")
+
+	_, err = c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+		Purpose: siteapi.TemplatePurposeTransactional, Name: siteapi.Name("Receipt naming the tags"),
+		Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("The postal_address and unsubscribe_url tags")),
+	}, params)
+	require.NoError(t, err)
+}
+
 // The same refusal holds on a save of a Template that exists.
 func TestSiteTransactionalTemplateUpdateRefusesTheFootersTags(t *testing.T) {
 	env := testhelper.Setup(t)

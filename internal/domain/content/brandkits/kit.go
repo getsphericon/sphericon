@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
 )
 
 // Kit is a Workspace's Brand kit. A Workspace that has not saved one has the defaults and Saved
@@ -77,9 +78,17 @@ func (k Kit) FooterOrDefault() json.RawMessage {
 
 // FooterWarnings are the lint's findings of the footer's tags: the tag it lacks (ADR 0255). They are
 // what the lint says of the two tags of the footer a message would start with
-// (emailrender.FooterFindings), none of its other checks, which are about a whole message.
+// (emailrender.FooterFindings), none of its other checks, which are about a whole message. The
+// check reads the footer's render, as a send does a message's: in the document a tag may be a
+// variable, which is no Liquid yet.
 func (k Kit) FooterWarnings() []emailrender.Finding {
-	return emailrender.FooterFindings(string(k.FooterOrDefault()))
+	// A save checks the footer and the style, so a kit renders; a footer that did not would have no
+	// tag to send, hence both warnings.
+	body, err := emailblocksrender.Render(k.FooterOrDefault(), k.Style(), "")
+	if err != nil {
+		body = ""
+	}
+	return emailrender.FooterFindings(body)
 }
 
 // Brand is the kit as the lint reads it: the colors of text that names none (ADR 0218). Nil for a Workspace that has not saved a kit: the lint reads text as black on white then.

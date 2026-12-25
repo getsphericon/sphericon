@@ -67,6 +67,12 @@ func TestMergeTagDirectlyOutputsOnlyItsOwnName(t *testing.T) {
 		exact := liquid.HasOutput(tag, name)
 		other := liquid.HasOutput(tag, name+"_other")
 		literal := liquid.HasOutput("{% raw %}"+tag+"{% endraw %}", name)
+		read := liquid.Reads(tag, name)
+		readAsProperty := liquid.Reads("{{ event."+name+" }}", name)
+		readInAComment := liquid.Reads("{% comment %}"+tag+"{% endcomment %}", name)
+		assert.True(t, read)
+		assert.False(t, readAsProperty)
+		assert.False(t, readInAComment)
 		assert.True(t, exact)
 		assert.False(t, other)
 		assert.False(t, literal)
@@ -101,4 +107,23 @@ func TestHasOutputFindsAnOutputAfterAnUnfinishedExampleInAComment(t *testing.T) 
 	assert.Equal(t, "https://example.com", rendered)
 	found := liquid.HasOutput(text, "url")
 	assert.True(t, found)
+}
+
+func TestReadsAgreesWithTheSharedTable(t *testing.T) {
+	raw, err := os.ReadFile("testdata/reads.json")
+	require.NoError(t, err)
+	var table struct {
+		Cases []struct {
+			Name  string `json:"name"`
+			Text  string `json:"text"`
+			Reads bool   `json:"reads"`
+		} `json:"cases"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &table))
+	for _, c := range table.Cases {
+		t.Run(c.Name, func(t *testing.T) {
+			read := liquid.Reads(c.Text, "url")
+			assert.Equal(t, c.Reads, read, "%s", c.Text)
+		})
+	}
 }

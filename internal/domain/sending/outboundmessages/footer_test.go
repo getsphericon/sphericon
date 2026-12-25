@@ -125,6 +125,30 @@ func TestATagInsideAConditionCountsAsUsed(t *testing.T) {
 	})
 }
 
+// A tag's name a render reads no variable from is text (ADR 0255): the send supplies the line and
+// the address. Which places count is liquid.Reads'.
+func TestATagsNameNoRenderReadsGetsTheLineAndTheAddress(t *testing.T) {
+	body := `<p>Write unsubscribe_url and postal_address here</p>` +
+		`{% comment %}{{ unsubscribe_url }} {{ postal_address }}{% endcomment %}` +
+		`<p>{{ event.properties.unsubscribe_url }} {{ event.properties.postal_address }}</p>`
+
+	msg := sendFooter(t, sendingsource.Broadcasts(), false, body)
+
+	requireOnce(t, msg, "/e/u/", 1)
+	requireOnce(t, msg, footerAddress, 1)
+	requireOnce(t, msg, footerSentence, 1)
+}
+
+func TestAFilteredTagAndAConditionOnATagCountAsUsed(t *testing.T) {
+	body := `<p><a href="{{ unsubscribe_url | escape }}">Leave</a></p>{% if postal_address %}<p>{{ postal_address }}</p>{% endif %}`
+
+	msg := sendFooter(t, sendingsource.Broadcasts(), false, body)
+
+	requireOnce(t, msg, "/e/u/", 1)
+	requireOnce(t, msg, footerAddress, 1)
+	assert.NotContains(t, msg.HTML, footerSentence)
+}
+
 // The author's footer link is not wrapped by click tracking and opts out of the message's source.
 func TestTheFootersLinkIsNotClickWrapped(t *testing.T) {
 	msg := sendFooter(t, sendingsource.Broadcasts(), true, `<p><a href="https://example.com/x">Offer</a> <a href="{{ unsubscribe_url }}">Leave</a></p>{{ postal_address }}`)

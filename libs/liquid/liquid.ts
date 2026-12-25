@@ -61,3 +61,75 @@ export function splitLiquid(text: string): string[] {
 export function mergeTag(name: string): string {
   return `{{ ${name} }}`
 }
+
+const STRING_LITERAL = /"(?:[^"\\]|\\.)*"|'[^']*'/g
+
+// An identifier of a Liquid expression, with what makes it no variable: a `.` before it (a
+// property), a `|` before it (a filter's name) or a `:` after it (a keyword argument's).
+const WORD = /(\.|\|\s*)?([\p{L}_][\p{L}\p{M}\p{N}_-]*\??)(:?)/gu
+
+interface Mark {
+  // The tag's name, or "" for an output.
+  tag: string
+  args: string
+}
+
+function markOf(source: string): Mark | null {
+  const output = /^\{\{-?([\s\S]*?)-?\}\}$/.exec(source)
+  if (output) {
+    return { tag: '', args: output[1] ?? '' }
+  }
+  // An inline comment, `{% # ... %}`, has no name: it is text to the server's engine.
+  const tag = /^\{%-?\s*(\w+)\b([\s\S]*?)-?%\}$/.exec(source)
+  return tag ? { tag: tag[1] ?? '', args: tag[2] ?? '' } : null
+}
+
+// The part of a tag or output a render reads variables from: without the name an assign, a capture
+// or a loop writes to.
+function readExpression({ tag, args }: Mark): string {
+  if (tag === 'else' || tag === 'break' || tag === 'continue' || tag === 'capture') {
+    return ''
+  }
+  if (tag.startsWith('end')) {
+    return ''
+  }
+  if (tag === 'assign') {
+    return args.slice(args.indexOf('=') + 1)
+  }
+  return tag === 'for' || tag === 'tablerow' ? args.replace(/^\s*\S+\s+in\b/, '') : args
+}
+
+function writtenName({ tag, args }: Mark): string {
+  const writes = tag === 'assign' || tag === 'capture' || tag === 'for' || tag === 'tablerow'
+  return writes ? (args.match(WORD)?.[0] ?? '') : ''
+}
+
+// Whether a render of text would read the variable name: libs/liquid's Reads, the same rule, and
+// both agree on testdata/reads.json.
+export function readsVariable(text: string, name: string): boolean {
+  let closing = ''
+  // The tags and outputs stand at the odd places.
+  for (const source of splitLiquid(text).filter((_, at) => at % 2 === 1)) {
+    const mark = markOf(source)
+    if (mark === null) {
+      continue
+    }
+    if (closing !== '') {
+      closing = mark.tag === closing ? '' : closing
+    } else if (mark.tag === 'raw' || mark.tag === 'comment') {
+      closing = `end${mark.tag}`
+    } else {
+      const code = readExpression(mark).replaceAll(STRING_LITERAL, '""')
+      const read = [...code.matchAll(WORD)].some(
+        ([, before, word, after]) => before === undefined && after === '' && word === name,
+      )
+      if (read) {
+        return true
+      }
+      if (writtenName(mark) === name) {
+        return false
+      }
+    }
+  }
+  return false
+}

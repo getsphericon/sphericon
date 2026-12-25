@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
 // Code is what a lint finding is about.
@@ -51,7 +52,7 @@ const (
 	CodeMissingPostalAddress Code = "missing_postal_address"
 )
 
-// The footer's two merge tags (ADR 0255). A body uses a tag wherever its source has the name.
+// The footer's two merge tags (ADR 0255).
 const (
 	UnsubscribeURLTag = "unsubscribe_url"
 	PostalAddressTag  = "postal_address"
@@ -60,14 +61,14 @@ const (
 // FooterTags is which of the footer's two merge tags a source uses.
 type FooterTags struct{ Unsubscribe, Address bool }
 
-// UsedFooterTags is which of the footer's tags a source uses. A tag counts as used wherever the
-// text of the source has its name, in a link, a formatted run or a Liquid condition, before it is
-// rendered: the one rule of the lint, the send, the SMS and Telegram bindings and the save of a
-// Template (ADR 0255).
+// UsedFooterTags is which of the footer's tags a render of the Liquid source reads (liquid.Reads),
+// so a tag's name in a comment, a raw block, plain text or as another object's property is none. It
+// is the one rule of the lint, the send, the SMS and Telegram bindings and the save of a Template
+// (ADR 0255). A document of Email blocks is no Liquid source: its render is.
 func UsedFooterTags(source string) FooterTags {
 	return FooterTags{
-		Unsubscribe: strings.Contains(source, UnsubscribeURLTag),
-		Address:     strings.Contains(source, PostalAddressTag),
+		Unsubscribe: liquid.Reads(source, UnsubscribeURLTag),
+		Address:     liquid.Reads(source, PostalAddressTag),
 	}
 }
 
@@ -230,7 +231,7 @@ func (l *linter) sender() {
 
 // footerTags warns of each of the footer's two merge tags the body does not use: a marketing send
 // appends the line or the address the body lacks (ADR 0255), so neither blocks. A tag counts as used
-// wherever the body's source has it, as the send decides it.
+// as the send decides it (UsedFooterTags).
 func (l *linter) footerTags() {
 	for _, f := range FooterFindings(l.msg.Body) {
 		l.add(f)

@@ -66,7 +66,9 @@ func refuseFooterTags(purpose templatepurpose.Purpose, w emailrender.Written) er
 	if uses(w.PreviewText) {
 		refusals = append(refusals, footerTagRefused(fieldname.PreviewText))
 	}
-	if uses(string(w.Doc)) {
+	// The document is read as its render, where a variable is Liquid. One that does not render holds
+	// no tag to refuse: the save refuses it next (emailrender.Build).
+	if body, err := emailrender.Build(emailrender.Written{Style: w.Style, Doc: w.Doc}); err == nil && uses(body) {
 		refusals = append(refusals, footerTagRefused(fieldname.Doc))
 	}
 	return validation.Fields(refusals...)

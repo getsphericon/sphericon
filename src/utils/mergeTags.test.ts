@@ -9,6 +9,7 @@ import {
   channelTags,
   httpResponse,
   propertyTag,
+  usesFooterTag,
   withoutSchemeBeforeVariable,
 } from './mergeTags.ts'
 
@@ -75,4 +76,26 @@ test('a link whose whole address is a variable loses the scheme the link toolbar
   expect(withoutSchemeBeforeVariable('https://{{ shop_host }}')).toBe('https://{{ shop_host }}')
   expect(withoutSchemeBeforeVariable('http://{{ first_name }}')).toBe('http://{{ first_name }}')
   expect(withoutSchemeBeforeVariable('https://acme.co')).toBe('https://acme.co')
+})
+
+const run = (text: string) => ({ type: 'text', text })
+const variable = (name: string) => ({ type: 'variable', props: { name } })
+
+test.each([
+  { what: 'a variable', content: [variable('postal_address')], uses: true },
+  { what: 'a link', content: [{ type: 'link', href: '{{ unsubscribe_url }}' }], uses: true },
+  { what: 'a condition', content: [run('{% if unsubscribe_url %}x{% endif %}')], uses: true },
+  { what: 'its name as text', content: [run('Write postal_address here')], uses: false },
+  {
+    what: "another object's property",
+    content: [variable('event.properties.postal_address')],
+    uses: false,
+  },
+  {
+    what: 'a variable in a comment',
+    content: [run('{% comment %}'), variable('postal_address'), run('{% endcomment %}')],
+    uses: false,
+  },
+])('a block with $what uses a footer tag: $uses', ({ content, uses }) => {
+  expect(usesFooterTag({ type: 'paragraph', content })).toBe(uses)
 })
