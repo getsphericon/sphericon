@@ -85,6 +85,33 @@ func TestRetiredKeysetReadsRewrappedValuesAndRefusesTheRest(t *testing.T) {
 	assert.ErrorIs(t, err, secrets.ErrCiphertext)
 }
 
+// A value sealed at a place opens there alone, through a rotation, a re-seal and the retirement of the
+// old key.
+func TestAValueSealedAtAPlaceOpensThereAlone(t *testing.T) {
+	oldKS, err := secrets.GenerateKeysetBase64()
+	require.NoError(t, err)
+	old := cipherOf(t, oldKS)
+	sealed, err := old.EncryptAt([]byte("payload"), "row:1")
+	require.NoError(t, err)
+	_, elsewhere := old.DecryptAt(sealed, "row:2")
+	require.ErrorIs(t, elsewhere, secrets.ErrCiphertext)
+
+	newKS, err := secrets.Rotate(oldKS)
+	require.NoError(t, err)
+	rewrapped, changed, err := cipherOf(t, newKS).RewrapAt(sealed, "row:1")
+	require.NoError(t, err)
+	require.True(t, changed)
+	retiredKS, err := secrets.Retire(newKS)
+	require.NoError(t, err)
+	retired := cipherOf(t, retiredKS)
+
+	got, err := retired.DecryptAt(rewrapped, "row:1")
+	require.NoError(t, err)
+	assert.Equal(t, "payload", string(got))
+	_, elsewhere = retired.DecryptAt(rewrapped, "row:2")
+	assert.ErrorIs(t, elsewhere, secrets.ErrCiphertext)
+}
+
 func TestCurrentRejectsAValueWithNoKeyId(t *testing.T) {
 	_, err := testCipher(t).Current("AAAA")
 	assert.ErrorIs(t, err, secrets.ErrCiphertext)

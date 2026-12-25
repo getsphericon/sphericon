@@ -42,6 +42,6 @@ seconds and no access token to read with.
   to the delivery, apart from the rest of the reference, and opens them only to give the adapter the reference
   as it sent it. They go once the reference is resolved, or with the delivery when it settles. Of the person it
   keeps the digests an Erasure finds the delivery by
-  ([[0337-an-erasure-removes-the-customer-from-an-unsettled-store-order-delivery]]), never the address or the
+  ([[0337-erasure-removes-the-customer-from-an-unsettled-store-order-delivery]]), never the address or the
   number. Keeping them in clear beside the other unsettled facts was rejected: they are whatever a service's
   callback says, which the app cannot search or redact.

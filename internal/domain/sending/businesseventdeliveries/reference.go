@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 // factsPlace is what the sealed part of a Notification reference is bound to: the unique key of its
@@ -41,13 +40,13 @@ func (m *Module) OpenReference(delivery *ent.BusinessEventDelivery, reference *v
 	return proto.UnmarshalOptions{Merge: true}.Unmarshal(raw, reference)
 }
 
-// SettleErasedIn ends a delivery that waits or has failed as ignored, with the operations an Erasure left
-// of it (ForgetPerson).
+// SettleErasedIn ends a delivery that waits or has failed, with the operations and in the state an
+// Erasure left it (ForgetPerson).
 func (m *Module) SettleErasedIn(ctx context.Context, ts *ent.Scoped, delivery *ent.BusinessEventDelivery, left Remainder) error {
 	if err := ts.BusinessEventDelivery().UpdateOneID(delivery.ID).SetOperations(left.Operations).Exec(ctx); err != nil {
 		return err
 	}
-	return m.move(ctx, ts, delivery, businesseventprocessing.Ignored)
+	return m.move(ctx, ts, delivery, left.Settled)
 }
 
 // SecretSweeps are the sealed Notification references of every Workspace, as the Secret re-encryption

@@ -97,21 +97,25 @@ type Erased struct {
 // Remainder is what an Erasure leaves of an unsettled delivery: its body, the digests of whom it still
 // names, and where each operation stands.
 type Remainder struct {
-	// Settled says nothing of the delivery is left to process: it was of a Notification reference about
-	// the person, and only Operations remain.
-	Settled    bool
+	// Settled is the state the Erasure ends the delivery in, when it leaves nothing of a Notification
+	// reference about the person to process: only Operations remain. Empty while the delivery stays as it is.
+	Settled    businesseventprocessing.State
 	Body       []byte
 	Digests    []string
 	Operations []businesseventprocessing.Operation
 }
 
-// ForgetPerson takes the erased person from an unsettled delivery (ADR 0337). A name the delivery keeps
-// a digest of and no operation carries is of the person its Notification reference was about, resolved
-// or not: the whole delivery is theirs, and is settled as ignored. Otherwise an Order stays without its
+// ForgetPerson takes the erased person from an unsettled delivery (ADR 0337). An Order stays without its
 // customer. An Identify or a Track of the person goes, one that relies on the person's Identify before
 // it included, and is ignored when the delivery is processed. What names a Contact that stays loses only
-// the erased names and what repeats them, as an Event does (ADR 0021). ok is false for a body that cannot
-// be read or written back, of which nothing can be kept.
+// the erased names and what repeats them, as an Event does (ADR 0021).
+//
+// A name the delivery keeps a digest of and no operation carries is of the person its Notification
+// reference was about. When that is the erased person, a reference not resolved yet is settled as
+// ignored; of a resolved one every operation that names no Contact that stays is theirs, and the delivery
+// is settled when none of them is left to process.
+//
+// ok is false for a body that cannot be read or written back, of which nothing can be kept.
 func ForgetPerson(delivery *ent.BusinessEventDelivery, erased Erased) (left Remainder, ok bool) {
 	kept, err := readKept(delivery.NormalizedDelivery)
 	if err != nil {
@@ -120,11 +124,20 @@ func ForgetPerson(delivery *ent.BusinessEventDelivery, erased Erased) (left Rema
 	operations := kept.GetOperations()
 	left.Operations = slices.Clone(delivery.Operations)
 	referenced, _ := lo.Difference(delivery.PersonDigests, personDigests(delivery.WorkspaceID, operations))
-	if lo.Some(referenced, erased.Person.Digests(delivery.WorkspaceID)) {
-		left.Settled, left.Operations = true, ignoredAll(left.Operations)
+	ofReference := lo.Some(referenced, erased.Person.Digests(delivery.WorkspaceID))
+	if ofReference && len(left.Operations) == 0 {
+		// The history shows the reference as one ignored operation.
+		left.Settled = businesseventprocessing.Ignored
+		left.Operations = []businesseventprocessing.Operation{{
+			Kind: businesseventprocessing.Other, Outcome: businesseventprocessing.OperationIgnored, Reason: new(erasedReason),
+		}}
 		return left, true
 	}
-	fates := deliveryperson.Erased{Person: erased.Person, Staying: erased.Staying}.Fates(whose(delivery, operations, erased.ContactID))
+	named := whose(delivery, operations, erased.ContactID)
+	fates := deliveryperson.Erased{Person: erased.Person, Staying: erased.Staying}.Fates(named)
+	if ofReference {
+		fates = referenceFates(fates, named, erased.Staying)
+	}
 	for position, fate := range fates {
 		operation := operations[position]
 		switch fate {
@@ -139,24 +152,36 @@ func ForgetPerson(delivery *ent.BusinessEventDelivery, erased Erased) (left Rema
 			}
 		}
 	}
-	left.Digests = lo.Union(personDigests(delivery.WorkspaceID, operations), referenced)
+	left.Digests = personDigests(delivery.WorkspaceID, operations)
+	// The reference's names go with the person they are of, and when nobody else is left to be found by.
+	if !ofReference && len(left.Digests) != 0 {
+		left.Digests = lo.Union(left.Digests, referenced)
+	}
+	if ofReference && businesseventprocessing.Next(left.Operations) < 0 {
+		left.Settled = businesseventprocessing.Outcome(left.Operations)
+	}
 	left.Body, err = proto.MarshalOptions{Deterministic: true}.Marshal(kept)
 	return left, err == nil
 }
 
-// ignoredAll is what the history shows of a delivery an Erasure settled: every operation not finished is
-// ignored, and a reference not resolved yet stands for one.
-func ignoredAll(operations []businesseventprocessing.Operation) []businesseventprocessing.Operation {
-	if len(operations) == 0 {
-		operations = []businesseventprocessing.Operation{{Kind: businesseventprocessing.Other, Outcome: businesseventprocessing.OperationPending}}
-	}
-	for position, operation := range operations {
-		if operation.Unfinished() {
-			operations[position].Outcome = businesseventprocessing.OperationIgnored
-			operations[position].Reason = new(erasedReason)
+// referenceFates are the fates of a resolved Notification reference about the erased person: what names
+// no Contact that stays is theirs too, and what does loses whatever repeats the erased names.
+func referenceFates(fates []deliveryperson.Fate, named []deliveryperson.Operation, staying []deliveryperson.Person) []deliveryperson.Fate {
+	for position, operation := range named {
+		switch {
+		case fates[position] != deliveryperson.Untouched:
+		case operation.After >= 0:
+			// It stays with the Identify it relies on, or goes with it.
+			if fates[operation.After] == deliveryperson.Dropped {
+				fates[position] = deliveryperson.Dropped
+			}
+		case lo.SomeBy(operation.Names, func(name deliveryperson.Person) bool { return lo.SomeBy(staying, name.Shares) }):
+			fates[position] = deliveryperson.Stripped
+		default:
+			fates[position] = deliveryperson.Dropped
 		}
 	}
-	return operations
+	return fates
 }
 
 // whose reads of each operation what says whom it is about, as the recording reads it: an operation that

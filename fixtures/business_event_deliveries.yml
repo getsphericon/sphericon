@@ -87,7 +87,7 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
 # A failed Notification reference with its sealed facts, which the Secret re-encryption sweeps.
-- id: 985030
+- id: 985030 # fixture: BusinessEventDeliveryReferenceFailed
   workspace_id: 3
   connection_id: 985009
   delivery_key: fixture-delivery-reference

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -180,6 +182,13 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 		return row.Version, row.AutomationID == fixtures.AutomationResealID
 	})
 	assert.ElementsMatch(t, []int{1, 2}, readResealVersions, "an older version is read along with the latest")
+
+	referenced, err := env.Unscoped.BusinessEventDelivery.Get(ctx, fixtures.BusinessEventDeliveryReferenceFailedID)
+	require.NoError(t, err)
+	var reference integrationv1.NotificationReference
+	deliveries := businesseventdeliveries.New(env.Unscoped, env.Bus, time.Now, retired)
+	require.NoError(t, deliveries.OpenReference(referenced, &reference))
+	assert.Equal(t, "facts", string(reference.GetFacts()))
 
 	// The old keyset alone no longer reads the rewritten rows: the rotation took effect.
 	_, err = keysetCipher(t, cfg.EncryptionKey).Decrypt(integrationRows[0].ConfigEncrypted)

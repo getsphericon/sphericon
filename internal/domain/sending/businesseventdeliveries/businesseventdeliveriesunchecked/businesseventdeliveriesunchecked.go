@@ -58,7 +58,8 @@ func held(ctx context.Context, s *ent.Scoped, subject Subject) ([]*ent.BusinessE
 // ErasePerson is the Business event delivery part of a Contact's Erasure (ADR 0337): every delivery of the
 // Workspace that waits or has failed and names the person loses them (businesseventdeliveries.ForgetPerson)
 // and keeps its state. It settles as any other, an Order in it then one of no known Contact (ADR 0064). The
-// delivery of a Notification reference about the person is settled here as ignored, its facts dropped. The
+// delivery of a Notification reference about the person that is left with nothing to process is settled here,
+// its facts dropped. The
 // digests of the person's names go too, so the names find it no more. A settled delivery keeps neither
 // its body nor a digest, so it is never found. Run it inside the Erasure's transaction, after Hold.
 func (m *Module) ErasePerson(ctx context.Context, s *ent.Scoped, subject Subject) error {
@@ -77,7 +78,7 @@ func (m *Module) ErasePerson(ctx context.Context, s *ent.Scoped, subject Subject
 	for _, delivery := range deliveries {
 		update := s.BusinessEventDelivery().UpdateOneID(delivery.ID)
 		left, ok := businesseventdeliveries.ForgetPerson(delivery, erased)
-		if left.Settled {
+		if left.Settled != "" {
 			if err := m.deliveries.SettleErasedIn(ctx, s, delivery, left); err != nil {
 				return err
 			}
