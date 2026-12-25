@@ -43666,6 +43666,40 @@ func (m *WorkspaceMutation) OldConfirmationIntro(ctx context.Context) (v *string
 	return oldValue.ConfirmationIntro, nil
 }
 
+// OldConfirmationButtonLabel returns the old "confirmation_button_label" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldConfirmationButtonLabel(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConfirmationButtonLabel is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConfirmationButtonLabel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfirmationButtonLabel: %w", err)
+	}
+	return oldValue.ConfirmationButtonLabel, nil
+}
+
+// OldConfirmationClosing returns the old "confirmation_closing" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldConfirmationClosing(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConfirmationClosing is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConfirmationClosing requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfirmationClosing: %w", err)
+	}
+	return oldValue.ConfirmationClosing, nil
+}
+
 // OldPostalCountry returns the old "postal_country" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -44207,6 +44241,10 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldConfirmationSubject(ctx)
 	case workspace.FieldConfirmationIntro:
 		return m.OldConfirmationIntro(ctx)
+	case workspace.FieldConfirmationButtonLabel:
+		return m.OldConfirmationButtonLabel(ctx)
+	case workspace.FieldConfirmationClosing:
+		return m.OldConfirmationClosing(ctx)
 	case workspace.FieldPostalCountry:
 		return m.OldPostalCountry(ctx)
 	case workspace.FieldPostalLine1:

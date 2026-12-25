@@ -12,33 +12,39 @@ import (
 
 // ConfirmationEmail is the Workspace's confirmation email as it goes out (ADR 0013): the settings
 // it stores, each unset one read as the Instance's default naming the Workspace. The frame around
-// them (the Confirm button, the line that nothing happens if the person did not ask, the postal
-// address) is fixed by sphericon.
+// them (the Confirm button with its link, the postal address) is fixed by sphericon.
 type ConfirmationEmail struct {
 	// FromEmail is "" while the email is not set up.
 	FromEmail emailaddress.Address
 	FromName  string
 	Subject   string
 	Intro     string
+	// ButtonLabel and Closing are the Confirm button's label and the line under it.
+	ButtonLabel string
+	Closing     string
 }
 
 // ConfirmationEmailDefaults are the texts the confirmation email goes out with where the
 // Workspace sets none: the Instance's, naming the Workspace.
 type ConfirmationEmailDefaults struct {
-	FromName string
-	Subject  string
-	Intro    string
+	FromName    string
+	Subject     string
+	Intro       string
+	ButtonLabel string
+	Closing     string
 }
 
 // ConfirmationEmailSettings is the confirmation email as a person edits it: what the Workspace
 // stores, nil where it keeps the default, beside the defaults and the Workspace's revision.
 type ConfirmationEmailSettings struct {
-	FromEmail *emailaddress.Address
-	FromName  *string
-	Subject   *string
-	Intro     *string
-	Defaults  ConfirmationEmailDefaults
-	Revision  int64
+	FromEmail   *emailaddress.Address
+	FromName    *string
+	Subject     *string
+	Intro       *string
+	ButtonLabel *string
+	Closing     *string
+	Defaults    ConfirmationEmailDefaults
+	Revision    int64
 }
 
 // ConfirmationEmailSettingsOf is the confirmation email's settings of ws, its defaults in English,
@@ -47,14 +53,18 @@ type ConfirmationEmailSettings struct {
 func ConfirmationEmailSettingsOf(ws *ent.Workspace) ConfirmationEmailSettings {
 	named := map[string]any{"Workspace": ws.Name}
 	return ConfirmationEmailSettings{
-		FromEmail: ws.ConfirmationFromEmail,
-		FromName:  ws.ConfirmationFromName,
-		Subject:   ws.ConfirmationSubject,
-		Intro:     ws.ConfirmationIntro,
+		FromEmail:   ws.ConfirmationFromEmail,
+		FromName:    ws.ConfirmationFromName,
+		Subject:     ws.ConfirmationSubject,
+		Intro:       ws.ConfirmationIntro,
+		ButtonLabel: ws.ConfirmationButtonLabel,
+		Closing:     ws.ConfirmationClosing,
 		Defaults: ConfirmationEmailDefaults{
-			FromName: ws.Name,
-			Subject:  i18n.TIn(i18n.English, i18n.EmailConfirmationRequestSubject, named),
-			Intro:    i18n.TIn(i18n.English, i18n.EmailConfirmationRequestIntro, named),
+			FromName:    ws.Name,
+			Subject:     i18n.TIn(i18n.English, i18n.EmailConfirmationRequestSubject, named),
+			Intro:       i18n.TIn(i18n.English, i18n.EmailConfirmationRequestIntro, named),
+			ButtonLabel: i18n.TIn(i18n.English, i18n.EmailConfirmationRequestConfirm, nil),
+			Closing:     i18n.TIn(i18n.English, i18n.EmailConfirmationRequestNotAsked, named),
 		},
 		Revision: ws.Revision,
 	}
@@ -65,15 +75,18 @@ func ConfirmationEmailSettingsOf(ws *ent.Workspace) ConfirmationEmailSettings {
 func ConfirmationEmailOf(ws *ent.Workspace) ConfirmationEmail {
 	set := ConfirmationEmailSettingsOf(ws)
 	return ConfirmationEmail{
-		FromEmail: lo.FromPtr(set.FromEmail),
-		FromName:  lo.FromPtrOr(set.FromName, set.Defaults.FromName),
-		Subject:   lo.FromPtrOr(set.Subject, set.Defaults.Subject),
-		Intro:     lo.FromPtrOr(set.Intro, set.Defaults.Intro),
+		FromEmail:   lo.FromPtr(set.FromEmail),
+		FromName:    lo.FromPtrOr(set.FromName, set.Defaults.FromName),
+		Subject:     lo.FromPtrOr(set.Subject, set.Defaults.Subject),
+		Intro:       lo.FromPtrOr(set.Intro, set.Defaults.Intro),
+		ButtonLabel: lo.FromPtrOr(set.ButtonLabel, set.Defaults.ButtonLabel),
+		Closing:     lo.FromPtrOr(set.Closing, set.Defaults.Closing),
 	}
 }
 
-// PreferenceEmailOf uses the configured From and words of the Workspace's confirmation email.
-// Where it sets no words, the fresh link has its own default subject, in the language of the page it
+// PreferenceEmailOf uses the configured From, subject and introduction of the Workspace's
+// confirmation email; the button and the closing line of the fresh link are the app's, not the
+// confirmation's. Where it sets no words, the fresh link has its own default subject, in the language of the page it
 // was asked for on, and needs no introduction.
 func PreferenceEmailOf(ws *ent.Workspace, page i18n.Language) ConfirmationEmail {
 	set := ConfirmationEmailSettingsOf(ws)
@@ -118,14 +131,15 @@ func UnverifiedConfirmationFrom(domain string) error {
 }
 
 // SetConfirmationEmailInput is the confirmation email's settings, saved on Revision (ADR 0119).
-// FromEmail is required; a FromName, Subject or Intro that is nil or blank goes back to the
-// default.
+// FromEmail is required; any other text that is nil or blank goes back to the default.
 type SetConfirmationEmailInput struct {
-	Revision  *int64
-	FromEmail string
-	FromName  *string
-	Subject   *string
-	Intro     *string
+	Revision    *int64
+	FromEmail   string
+	FromName    *string
+	Subject     *string
+	Intro       *string
+	ButtonLabel *string
+	Closing     *string
 }
 
 // ConfirmedOptInSwitch decides a switch of ws's confirmed opt-in to on, made on revision (ADR

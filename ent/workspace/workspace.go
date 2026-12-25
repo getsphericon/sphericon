@@ -43,6 +43,10 @@ const (
 	FieldConfirmationSubject = "confirmation_subject"
 	// FieldConfirmationIntro holds the string denoting the confirmation_intro field in the database.
 	FieldConfirmationIntro = "confirmation_intro"
+	// FieldConfirmationButtonLabel holds the string denoting the confirmation_button_label field in the database.
+	FieldConfirmationButtonLabel = "confirmation_button_label"
+	// FieldConfirmationClosing holds the string denoting the confirmation_closing field in the database.
+	FieldConfirmationClosing = "confirmation_closing"
 	// FieldPostalCountry holds the string denoting the postal_country field in the database.
 	FieldPostalCountry = "postal_country"
 	// FieldPostalLine1 holds the string denoting the postal_line1 field in the database.
@@ -1095,6 +1099,8 @@ var Columns = []string{
 	FieldConfirmationFromName,
 	FieldConfirmationSubject,
 	FieldConfirmationIntro,
+	FieldConfirmationButtonLabel,
+	FieldConfirmationClosing,
 	FieldPostalCountry,
 	FieldPostalLine1,
 	FieldPostalLine2,
@@ -1160,6 +1166,10 @@ var (
 	ConfirmationSubjectValidator func(string) error
 	// ConfirmationIntroValidator is a validator for the "confirmation_intro" field. It is called by the builders before save.
 	ConfirmationIntroValidator func(string) error
+	// ConfirmationButtonLabelValidator is a validator for the "confirmation_button_label" field. It is called by the builders before save.
+	ConfirmationButtonLabelValidator func(string) error
+	// ConfirmationClosingValidator is a validator for the "confirmation_closing" field. It is called by the builders before save.
+	ConfirmationClosingValidator func(string) error
 	// PostalCountryValidator is a validator for the "postal_country" field. It is called by the builders before save.
 	PostalCountryValidator func(string) error
 	// PostalLine1Validator is a validator for the "postal_line1" field. It is called by the builders before save.
@@ -1291,6 +1301,16 @@ func ByConfirmationSubject(opts ...sql.OrderTermOption) OrderOption {
 // ByConfirmationIntro orders the results by the confirmation_intro field.
 func ByConfirmationIntro(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConfirmationIntro, opts...).ToFunc()
+}
+
+// ByConfirmationButtonLabel orders the results by the confirmation_button_label field.
+func ByConfirmationButtonLabel(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConfirmationButtonLabel, opts...).ToFunc()
+}
+
+// ByConfirmationClosing orders the results by the confirmation_closing field.
+func ByConfirmationClosing(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConfirmationClosing, opts...).ToFunc()
 }
 
 // ByPostalCountry orders the results by the postal_country field.

@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
@@ -38,6 +37,8 @@ type ConfirmationRef struct {
 	AskedBy                 ConfirmationAsker
 	FormEngagementConsentAt int64
 	Form                    *linktarget.ConfirmationForm
+	// buttonLabel and closing are the frame's words of the Workspace's confirmation email.
+	buttonLabel, closing string
 }
 
 func (ConfirmationRef) Kind() messagekind.Kind { return messagekind.Confirmation }
@@ -61,8 +62,8 @@ func (r ConfirmationRef) mode() eligibility.Mode {
 }
 
 // ConfirmationMessage is what a confirmation email is made of: the Contact whose address it
-// confirms, who asked, and the Workspace's confirmation email as it goes out (its From, subject and
-// intro), read when the email is sent. Request is the Confirmation request's own id, which keys its
+// confirms, who asked, and the Workspace's confirmation email as it goes out, read when the email is
+// sent. Request is the Confirmation request's own id, which keys its
 // message.
 type ConfirmationMessage struct {
 	Request                 string
@@ -78,7 +79,8 @@ func ConfirmationKey(request string) string { return "confirmation:" + request }
 
 // Confirmation is the Request for a confirmation email to the Contact's address. Its content's
 // Subject and Body are the Workspace's subject and intro as plain text: the frame around them, the
-// Confirm button with its link included, is rendered at send time (renderConfirmation).
+// Confirm button with its link included, is rendered at send time (renderConfirmation), with the
+// button label and closing line the Request carries.
 func Confirmation(m ConfirmationMessage) Request {
 	return Request{
 		Key:         ConfirmationKey(m.Request),
@@ -88,20 +90,22 @@ func Confirmation(m ConfirmationMessage) Request {
 			Subject: m.Email.Subject, Body: m.Email.Intro,
 			FromEmail: m.Email.FromEmail, FromName: m.Email.FromName,
 		},
-		Ref: ConfirmationRef{AskedBy: m.AskedBy, FormEngagementConsentAt: m.FormEngagementConsentAt, Form: m.Form},
+		Ref: ConfirmationRef{
+			AskedBy: m.AskedBy, FormEngagementConsentAt: m.FormEngagementConsentAt, Form: m.Form,
+			buttonLabel: m.Email.ButtonLabel, closing: m.Email.Closing,
+		},
 	}
 }
 
 // confirmationFrame is the fixed frame of the confirmation email, in the Workspace's Brand kit: the
-// logo, the intro, the Confirm button carrying the link, the line that nothing happens if the person
-// did not ask, and the postal address. Every text and attribute is escaped; the kit's values are
+// logo, the intro, the button carrying the link, the closing line under it and the postal address. Every text and attribute is escaped; the kit's values are
 // checked strictly when it is saved (they are inlined into CSS there too).
 type confirmationFrame struct {
-	kit               brandkits.Kit
-	intro             []string
-	url               string
-	confirm, notAsked string
-	address           *postaladdress.Address
+	kit                  brandkits.Kit
+	intro                []string
+	url                  string
+	buttonLabel, closing string
+	address              *postaladdress.Address
 }
 
 // html is the frame filled in.
@@ -120,8 +124,8 @@ func (f confirmationFrame) html() string {
 	}
 	b.WriteString(`</td></tr>`)
 	fmt.Fprintf(&b, `<tr><td style="padding:8px 0 24px"><a href="%s" style="display:inline-block;padding:12px 24px;background-color:%s;color:%s;border-radius:%dpx;text-decoration:none;font-weight:bold">%s</a></td></tr>`,
-		e(f.url), e(f.kit.AccentColor), e(f.kit.ButtonTextColor), f.kit.ButtonRadius, e(f.confirm))
-	fmt.Fprintf(&b, `<tr><td style="font-size:13px;line-height:20px;opacity:0.8">%s</td></tr>`, e(f.notAsked))
+		e(f.url), e(f.kit.AccentColor), e(f.kit.ButtonTextColor), f.kit.ButtonRadius, e(f.buttonLabel))
+	fmt.Fprintf(&b, `<tr><td style="font-size:13px;line-height:20px;opacity:0.8">%s</td></tr>`, e(f.closing))
 	if address := f.address.FooterHTML(); address != "" {
 		fmt.Fprintf(&b, `<tr><td style="padding-top:24px;font-size:12px;line-height:18px;opacity:0.7">%s</td></tr>`, address)
 	}
@@ -129,11 +133,10 @@ func (f confirmationFrame) html() string {
 	return b.String()
 }
 
-// renderConfirmation renders a confirmation email to in's Destination (ADR 0013): the Workspace's subject and
-// intro as text, never Liquid, in the fixed frame, with the Confirm button carrying a link minted now
-// (its 7 days run from the send, not from the request, which a Hold may delay), the line that nothing
-// happens if the person did not ask, and the postal address when the Workspace has one; in the Brand
-// kit as it stands. It carries no unsubscribe link or header, no pixel and no rewritten link.
+// renderConfirmation renders a confirmation email to in's Destination (ADR 0013): the Workspace's subject,
+// intro, button label and closing line as text, never Liquid, in the fixed frame, with the Confirm
+// button carrying a link minted now (its 7 days run from the send, not from the request, which a
+// Hold may delay), and the postal address when the Workspace has one; in the Brand kit as it stands. It carries no unsubscribe link or header, no pixel and no rewritten link.
 func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, in rendering) (messaging.EmailMessage, error) {
 	req, dest, ws := in.req, in.dest, in.ws
 	content, err := emailContentOf(req.Content)
@@ -149,13 +152,12 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, in rende
 	if err != nil {
 		return messaging.EmailMessage{}, fmt.Errorf("outbound: confirmation link: %w", err)
 	}
-	named := map[string]any{"Workspace": ws.Name}
 	return renderLinkEmail(ctx, s, content.Subject, confirmationFrame{
-		intro:    paragraphs(content.Body),
-		url:      url,
-		confirm:  i18n.TIn(i18n.English, i18n.EmailConfirmationRequestConfirm, nil),
-		notAsked: i18n.TIn(i18n.English, i18n.EmailConfirmationRequestNotAsked, named),
-		address:  workspaces.PostalAddress(ws),
+		intro:       paragraphs(content.Body),
+		url:         url,
+		buttonLabel: ref.buttonLabel,
+		closing:     ref.closing,
+		address:     workspaces.PostalAddress(ws),
 	})
 }
 

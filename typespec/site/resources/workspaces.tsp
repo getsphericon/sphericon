@@ -390,12 +390,18 @@ model SiteConfirmationEmailDefaults {
 
   /** The introductory paragraph */
   intro: string;
+
+  /** The label of the Confirm button */
+  buttonLabel: string;
+
+  /** The line under the button, for a person who did not ask */
+  closing: string;
 }
 
 /** The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,
  * whose link records a Confirmation when the person presses Confirm. The Workspace sets its From,
- * subject and introductory paragraph; the Confirm button, the line that nothing happens if the
- * person did not ask, and the postal address when there is one are fixed. */
+ * subject, introductory paragraph, the label of the Confirm button and the closing line; the button
+ * itself, the link it carries and the postal address when there is one are fixed. */
 model SiteConfirmationEmail {
   /** The From address, on a verified Sending domain when it was saved; `''` until the email is
    * set up, and confirmed opt-in cannot be turned on before */
@@ -410,7 +416,13 @@ model SiteConfirmationEmail {
   /** The introductory paragraph; `''` while it is the default */
   intro: string;
 
-  /** What a blank name, subject or intro goes out as */
+  /** The label of the Confirm button; `''` while it is the default */
+  buttonLabel: string;
+
+  /** The line under the button, for a person who did not ask; `''` while it is the default */
+  closing: string;
+
+  /** What a blank name, subject, intro, button label or closing line goes out as */
   defaults: SiteConfirmationEmailDefaults;
 }
 
@@ -428,6 +440,12 @@ model SiteUpdateConfirmationEmailInput {
 
   /** The introductory paragraph, trimmed; omitted or blank, the default */
   intro?: string;
+
+  /** The label of the Confirm button, trimmed; omitted or blank, the default */
+  buttonLabel?: string;
+
+  /** The line under the button, trimmed; omitted or blank, the default */
+  closing?: string;
 }
 
 /** Create a Workspace (ADR 0043) */
@@ -752,7 +770,8 @@ namespace SiteWorkspaces {
 
   /** Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
    * the confirmation email, its From an address on a verified Sending domain of the Workspace
-   * (400 otherwise), its name, the subject and the introductory paragraph. Only a person turns it
+   * (400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label
+   * and the closing line. Only a person turns it
    * on or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for
    * every email address of a Contact that is mailable now (no Suppression, no opt-out of
    * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as

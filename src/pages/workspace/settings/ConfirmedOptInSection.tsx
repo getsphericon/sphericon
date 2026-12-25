@@ -28,7 +28,7 @@ import { can } from '../../../utils/permissions.ts'
 import { Setting } from './Setting.tsx'
 
 // The confirmation email as the form holds it: its update's input, which the read is (ADR 0206).
-// A blank name, subject or intro shows, and goes out as, its default.
+// A blank name, subject or other text shows, and goes out as, its default.
 type ConfirmationEmailValues = z.input<typeof zSiteUpdateConfirmationEmailInput>
 
 // The confirmation email's form (ADR 0013), set up by an Owner or Admin. Its fields are one setting:
@@ -123,6 +123,24 @@ function ConfirmationEmailForm({
               />
             )}
           </form.AppField>
+          <form.AppField name="buttonLabel">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.settings.confirmedOptIn.buttonLabelLabel)}
+                placeholder={email.defaults.buttonLabel}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="closing">
+            {(field) => (
+              <field.TextareaField
+                label={t(($) => $.settings.confirmedOptIn.closingLabel)}
+                placeholder={email.defaults.closing}
+                autosize
+                minRows={2}
+              />
+            )}
+          </form.AppField>
           <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>
@@ -133,14 +151,16 @@ function ConfirmationEmailForm({
   )
 }
 
-// What the confirmation email sends: its sender, its subject and its introduction, a blank one as
-// its default, which is what goes out.
+// What the confirmation email sends: its sender, subject, introduction, button label and closing
+// line, a blank one as its default, which is what goes out.
 function ConfirmationEmailLines({ email }: { email: SiteConfirmationEmail }) {
   return (
     <Stack gap={0}>
       <Text size="sm">{`${email.fromName || email.defaults.fromName} <${email.fromEmail}>`}</Text>
       <Text size="sm">{email.subject || email.defaults.subject}</Text>
       <Text size="sm">{email.intro || email.defaults.intro}</Text>
+      <Text size="sm">{email.buttonLabel || email.defaults.buttonLabel}</Text>
+      <Text size="sm">{email.closing || email.defaults.closing}</Text>
     </Stack>
   )
 }

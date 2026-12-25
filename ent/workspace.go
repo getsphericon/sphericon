@@ -51,6 +51,10 @@ type Workspace struct {
 	ConfirmationSubject *string `json:"confirmation_subject,omitempty"`
 	// ConfirmationIntro holds the value of the "confirmation_intro" field.
 	ConfirmationIntro *string `json:"confirmation_intro,omitempty"`
+	// ConfirmationButtonLabel holds the value of the "confirmation_button_label" field.
+	ConfirmationButtonLabel *string `json:"confirmation_button_label,omitempty"`
+	// ConfirmationClosing holds the value of the "confirmation_closing" field.
+	ConfirmationClosing *string `json:"confirmation_closing,omitempty"`
 	// PostalCountry holds the value of the "postal_country" field.
 	PostalCountry *string `json:"postal_country,omitempty"`
 	// PostalLine1 holds the value of the "postal_line1" field.
@@ -1329,7 +1333,7 @@ func (*Workspace) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case workspace.FieldID, workspace.FieldRevision, workspace.FieldConsentStatedBy, workspace.FieldRetentionDays, workspace.FieldAttributionWindowDays, workspace.FieldSendCap, workspace.FieldDomainJoinOpenerID:
 			values[i] = new(sql.NullInt64)
-		case workspace.FieldName, workspace.FieldCollectKey, workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject, workspace.FieldConfirmationIntro, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2, workspace.FieldPostalLine3, workspace.FieldPostalSublocality, workspace.FieldPostalLocality, workspace.FieldPostalRegion, workspace.FieldPostalPostalCode, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault, workspace.FieldReportingCurrency, workspace.FieldSuspendedByKind, workspace.FieldSuspendedByID, workspace.FieldSuspensionReason:
+		case workspace.FieldName, workspace.FieldCollectKey, workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject, workspace.FieldConfirmationIntro, workspace.FieldConfirmationButtonLabel, workspace.FieldConfirmationClosing, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2, workspace.FieldPostalLine3, workspace.FieldPostalSublocality, workspace.FieldPostalLocality, workspace.FieldPostalRegion, workspace.FieldPostalPostalCode, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault, workspace.FieldReportingCurrency, workspace.FieldSuspendedByKind, workspace.FieldSuspendedByID, workspace.FieldSuspensionReason:
 			values[i] = new(sql.NullString)
 		case workspace.FieldCreatedAt, workspace.FieldUpdatedAt, workspace.FieldDiscardedAt, workspace.FieldConsentStatedAt, workspace.FieldSecondFactorRequiredAt, workspace.FieldMarketingEmailArmedAt, workspace.FieldErasedAt, workspace.FieldSuspendedAt, workspace.FieldClearedAt:
 			values[i] = new(sql.NullTime)
@@ -1438,6 +1442,20 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ConfirmationIntro = new(string)
 				*_m.ConfirmationIntro = value.String
+			}
+		case workspace.FieldConfirmationButtonLabel:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field confirmation_button_label", values[i])
+			} else if value.Valid {
+				_m.ConfirmationButtonLabel = new(string)
+				*_m.ConfirmationButtonLabel = value.String
+			}
+		case workspace.FieldConfirmationClosing:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field confirmation_closing", values[i])
+			} else if value.Valid {
+				_m.ConfirmationClosing = new(string)
+				*_m.ConfirmationClosing = value.String
 			}
 		case workspace.FieldPostalCountry:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -2269,6 +2287,16 @@ func (_m *Workspace) String() string {
 	builder.WriteString(", ")
 	if v := _m.ConfirmationIntro; v != nil {
 		builder.WriteString("confirmation_intro=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ConfirmationButtonLabel; v != nil {
+		builder.WriteString("confirmation_button_label=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ConfirmationClosing; v != nil {
+		builder.WriteString("confirmation_closing=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

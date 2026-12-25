@@ -1244,6 +1244,8 @@
   confirmation_from_email: news@razedsecond.test
   confirmation_from_name: RazedSecond News
   confirmation_subject: Confirm your RazedSecond subscription
+  confirmation_button_label: Confirm for RazedSecond
+  confirmation_closing: Not you? Ignore this RazedSecond email.
   confirmation_intro: RazedSecond sends news.
   consent_stated_at: '2026-01-01 00:00:00'
   consent_stated_by: 1

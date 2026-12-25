@@ -48,6 +48,37 @@ func TestAMemberSendsAConfirmationRequestFromTheConsole(t *testing.T) {
 	mail := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(mail)
 	assert.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, recipients)
+	// SqConfirmer writes no button label or closing line: the English defaults go out (ADR 0381).
+	const closing = "If you did not ask for this, ignore this email: nothing happens, and you will not receive email from " + fixtures.SqConfirmerName + "."
+	assert.Contains(t, mail[0].HTML, ">Confirm my address</a>")
+	assert.Contains(t, mail[0].HTML, closing)
+	assert.Contains(t, mail[0].Text, "Confirm my address")
+	assert.Contains(t, mail[0].Text, closing)
+}
+
+// The button label and closing line a Workspace saves are the ones its confirmation email carries.
+func TestAConfirmationEmailCarriesTheSavedButtonLabelAndClosingLine(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	// test writes: saving the two texts is under test with the email that goes out with them.
+	_, err := setUpConfirmationEmailIn(t, owner, fixtures.SqConfirmerID, siteapi.SiteUpdateConfirmationEmailInput{
+		FromEmail: "hello@codebasics.dev", ButtonLabel: siteapi.NewOptString("Да, подписаться"), Closing: siteapi.NewOptString("Не вы? Ничего не делайте."),
+	})
+	require.NoError(t, err)
+
+	_, err = owner.SiteConfirmationRequestsCreate(t.Context(),
+		siteapi.SiteConfirmationRequestsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactSqConfirmerAliceID)})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+
+	mail := env.CustomerMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, recipients)
+	require.Regexp(t, confirmLinkToken, mail[0].HTML)
+	assert.Contains(t, mail[0].HTML, ">Да, подписаться</a>")
+	assert.Contains(t, mail[0].HTML, "Не вы? Ничего не делайте.")
+	assert.Contains(t, mail[0].Text, "Да, подписаться")
+	assert.Contains(t, mail[0].Text, "Не вы? Ничего не делайте.")
 }
 
 func TestAQueuedConfirmationRenewalDoesNotFollowTheContactToANewAddress(t *testing.T) {

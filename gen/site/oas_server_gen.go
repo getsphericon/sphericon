@@ -2690,14 +2690,14 @@ type Handler interface {
 	//
 	// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
 	// confirmation email, its From an address on a verified Sending domain of the Workspace (400
-	// otherwise), its name, the subject and the introductory paragraph. Only a person turns it on or off,
-	// here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for every
-	// email address of a Contact that is mailable now (no Suppression, no opt-out of everything, no
-	// Confirmation yet), each with its `email.confirmed` Event recorded as history that starts no
-	// Automation and reaches no webhook, before the policy turns on. It is refused with 409
-	// `confirmation_email_required` while the confirmation email is not set up. Turning it on while it is
-	// on, or off while it is off, changes nothing. A change is one Audit entry carrying the number of
-	// Confirmations it recorded.
+	// otherwise), its name, the subject, the introductory paragraph, the Confirm button's label and the
+	// closing line. Only a person turns it on or off, here: neither `/api` nor MCP does. Turning it on
+	// records a `grandfathered` Confirmation for every email address of a Contact that is mailable now (no
+	// Suppression, no opt-out of everything, no Confirmation yet), each with its `email.confirmed` Event
+	// recorded as history that starts no Automation and reaches no webhook, before the policy turns on. It
+	// is refused with 409 `confirmation_email_required` while the confirmation email is not set up.
+	// Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit entry
+	// carrying the number of Confirmations it recorded.
 	//
 	// PUT /workspaces/{workspaceId}/confirmed-opt-in
 	SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteConfirmedOptInResource, error)

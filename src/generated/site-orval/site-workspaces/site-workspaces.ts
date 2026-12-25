@@ -1412,7 +1412,8 @@ export const getSiteWorkspacesSetConfirmedOptInUrl = (workspaceId: string,) => {
 /**
  * Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
  * the confirmation email, its From an address on a verified Sending domain of the Workspace
- * (400 otherwise), its name, the subject and the introductory paragraph. Only a person turns it
+ * (400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label
+ * and the closing line. Only a person turns it
  * on or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for
  * every email address of a Contact that is mailable now (no Suppression, no opt-out of
  * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as
@@ -1498,7 +1499,8 @@ workspaceId: string;data: SiteSetConfirmedOptInInput}
     /**
  * Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
  * the confirmation email, its From an address on a verified Sending domain of the Workspace
- * (400 otherwise), its name, the subject and the introductory paragraph. Only a person turns it
+ * (400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label
+ * and the closing line. Only a person turns it
  * on or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for
  * every email address of a Contact that is mailable now (no Suppression, no opt-out of
  * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as

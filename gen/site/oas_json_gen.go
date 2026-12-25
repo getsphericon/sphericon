@@ -116123,17 +116123,27 @@ func (s *SiteConfirmationEmail) encodeFields(e *jx.Encoder) {
 		e.Str(s.Intro)
 	}
 	{
+		e.FieldStart("buttonLabel")
+		e.Str(s.ButtonLabel)
+	}
+	{
+		e.FieldStart("closing")
+		e.Str(s.Closing)
+	}
+	{
 		e.FieldStart("defaults")
 		s.Defaults.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSiteConfirmationEmail = [5]string{
+var jsonFieldsNameOfSiteConfirmationEmail = [7]string{
 	0: "fromEmail",
 	1: "fromName",
 	2: "subject",
 	3: "intro",
-	4: "defaults",
+	4: "buttonLabel",
+	5: "closing",
+	6: "defaults",
 }
 
 // Decode decodes SiteConfirmationEmail from json.
@@ -116193,8 +116203,32 @@ func (s *SiteConfirmationEmail) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"intro\"")
 			}
-		case "defaults":
+		case "buttonLabel":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.ButtonLabel = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"buttonLabel\"")
+			}
+		case "closing":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Str()
+				s.Closing = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"closing\"")
+			}
+		case "defaults":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Defaults.Decode(d); err != nil {
 					return err
@@ -116213,7 +116247,7 @@ func (s *SiteConfirmationEmail) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -116280,12 +116314,22 @@ func (s *SiteConfirmationEmailDefaults) encodeFields(e *jx.Encoder) {
 		e.FieldStart("intro")
 		e.Str(s.Intro)
 	}
+	{
+		e.FieldStart("buttonLabel")
+		e.Str(s.ButtonLabel)
+	}
+	{
+		e.FieldStart("closing")
+		e.Str(s.Closing)
+	}
 }
 
-var jsonFieldsNameOfSiteConfirmationEmailDefaults = [3]string{
+var jsonFieldsNameOfSiteConfirmationEmailDefaults = [5]string{
 	0: "fromName",
 	1: "subject",
 	2: "intro",
+	3: "buttonLabel",
+	4: "closing",
 }
 
 // Decode decodes SiteConfirmationEmailDefaults from json.
@@ -116333,6 +116377,30 @@ func (s *SiteConfirmationEmailDefaults) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"intro\"")
 			}
+		case "buttonLabel":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.ButtonLabel = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"buttonLabel\"")
+			}
+		case "closing":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.Closing = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"closing\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -116343,7 +116411,7 @@ func (s *SiteConfirmationEmailDefaults) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -165001,6 +165069,18 @@ func (s *SiteUpdateConfirmationEmailInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.ButtonLabel.Set {
+			e.FieldStart("buttonLabel")
+			s.ButtonLabel.Encode(e)
+		}
+	}
+	{
+		if s.Closing.Set {
+			e.FieldStart("closing")
+			s.Closing.Encode(e)
+		}
+	}
+	{
 		if len(s.Defaults) != 0 {
 			e.FieldStart("defaults")
 			e.Raw(s.Defaults)
@@ -165008,12 +165088,14 @@ func (s *SiteUpdateConfirmationEmailInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateConfirmationEmailInput = [5]string{
+var jsonFieldsNameOfSiteUpdateConfirmationEmailInput = [7]string{
 	0: "fromEmail",
 	1: "fromName",
 	2: "subject",
 	3: "intro",
-	4: "defaults",
+	4: "buttonLabel",
+	5: "closing",
+	6: "defaults",
 }
 
 // Decode decodes SiteUpdateConfirmationEmailInput from json.
@@ -165064,6 +165146,26 @@ func (s *SiteUpdateConfirmationEmailInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"intro\"")
+			}
+		case "buttonLabel":
+			if err := func() error {
+				s.ButtonLabel.Reset()
+				if err := s.ButtonLabel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"buttonLabel\"")
+			}
+		case "closing":
+			if err := func() error {
+				s.Closing.Reset()
+				if err := s.Closing.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"closing\"")
 			}
 		case "defaults":
 			if err := func() error {

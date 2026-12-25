@@ -33,6 +33,8 @@ type Mutation struct {
 	confirmation_from_name                   *string
 	confirmation_subject                     *string
 	confirmation_intro                       *string
+	confirmation_button_label                *string
+	confirmation_closing                     *string
 	postal_country                           *string
 	postal_line1                             *string
 	postal_line2                             *string
@@ -759,6 +761,70 @@ func (m *Mutation) ConfirmationIntroCleared() bool {
 func (m *Mutation) ResetConfirmationIntro() {
 	m.confirmation_intro = nil
 	delete(m.clearedFields, FieldConfirmationIntro)
+}
+
+// SetConfirmationButtonLabel sets the "confirmation_button_label" field.
+func (m *Mutation) SetConfirmationButtonLabel(s string) {
+	m.confirmation_button_label = &s
+}
+
+// ConfirmationButtonLabel returns the value of the "confirmation_button_label" field in the mutation.
+func (m *Mutation) ConfirmationButtonLabel() (r string, exists bool) {
+	v := m.confirmation_button_label
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConfirmationButtonLabel clears the value of the "confirmation_button_label" field.
+func (m *Mutation) ClearConfirmationButtonLabel() {
+	m.confirmation_button_label = nil
+	m.clearedFields[FieldConfirmationButtonLabel] = struct{}{}
+}
+
+// ConfirmationButtonLabelCleared returns if the "confirmation_button_label" field was cleared in this mutation.
+func (m *Mutation) ConfirmationButtonLabelCleared() bool {
+	_, ok := m.clearedFields[FieldConfirmationButtonLabel]
+	return ok
+}
+
+// ResetConfirmationButtonLabel resets all changes to the "confirmation_button_label" field.
+func (m *Mutation) ResetConfirmationButtonLabel() {
+	m.confirmation_button_label = nil
+	delete(m.clearedFields, FieldConfirmationButtonLabel)
+}
+
+// SetConfirmationClosing sets the "confirmation_closing" field.
+func (m *Mutation) SetConfirmationClosing(s string) {
+	m.confirmation_closing = &s
+}
+
+// ConfirmationClosing returns the value of the "confirmation_closing" field in the mutation.
+func (m *Mutation) ConfirmationClosing() (r string, exists bool) {
+	v := m.confirmation_closing
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConfirmationClosing clears the value of the "confirmation_closing" field.
+func (m *Mutation) ClearConfirmationClosing() {
+	m.confirmation_closing = nil
+	m.clearedFields[FieldConfirmationClosing] = struct{}{}
+}
+
+// ConfirmationClosingCleared returns if the "confirmation_closing" field was cleared in this mutation.
+func (m *Mutation) ConfirmationClosingCleared() bool {
+	_, ok := m.clearedFields[FieldConfirmationClosing]
+	return ok
+}
+
+// ResetConfirmationClosing resets all changes to the "confirmation_closing" field.
+func (m *Mutation) ResetConfirmationClosing() {
+	m.confirmation_closing = nil
+	delete(m.clearedFields, FieldConfirmationClosing)
 }
 
 // SetPostalCountry sets the "postal_country" field.
@@ -7466,7 +7532,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 43)
+	fields := make([]string, 0, 45)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -7505,6 +7571,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.confirmation_intro != nil {
 		fields = append(fields, FieldConfirmationIntro)
+	}
+	if m.confirmation_button_label != nil {
+		fields = append(fields, FieldConfirmationButtonLabel)
+	}
+	if m.confirmation_closing != nil {
+		fields = append(fields, FieldConfirmationClosing)
 	}
 	if m.postal_country != nil {
 		fields = append(fields, FieldPostalCountry)
@@ -7630,6 +7702,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ConfirmationSubject()
 	case FieldConfirmationIntro:
 		return m.ConfirmationIntro()
+	case FieldConfirmationButtonLabel:
+		return m.ConfirmationButtonLabel()
+	case FieldConfirmationClosing:
+		return m.ConfirmationClosing()
 	case FieldPostalCountry:
 		return m.PostalCountry()
 	case FieldPostalLine1:
@@ -7796,6 +7872,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetConfirmationIntro(v)
+		return nil
+	case FieldConfirmationButtonLabel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfirmationButtonLabel(v)
+		return nil
+	case FieldConfirmationClosing:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfirmationClosing(v)
 		return nil
 	case FieldPostalCountry:
 		v, ok := value.(string)
@@ -8109,6 +8199,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldConfirmationIntro) {
 		fields = append(fields, FieldConfirmationIntro)
 	}
+	if m.FieldCleared(FieldConfirmationButtonLabel) {
+		fields = append(fields, FieldConfirmationButtonLabel)
+	}
+	if m.FieldCleared(FieldConfirmationClosing) {
+		fields = append(fields, FieldConfirmationClosing)
+	}
 	if m.FieldCleared(FieldPostalCountry) {
 		fields = append(fields, FieldPostalCountry)
 	}
@@ -8209,6 +8305,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldConfirmationIntro:
 		m.ClearConfirmationIntro()
+		return nil
+	case FieldConfirmationButtonLabel:
+		m.ClearConfirmationButtonLabel()
+		return nil
+	case FieldConfirmationClosing:
+		m.ClearConfirmationClosing()
 		return nil
 	case FieldPostalCountry:
 		m.ClearPostalCountry()
@@ -8322,6 +8424,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldConfirmationIntro:
 		m.ResetConfirmationIntro()
+		return nil
+	case FieldConfirmationButtonLabel:
+		m.ResetConfirmationButtonLabel()
+		return nil
+	case FieldConfirmationClosing:
+		m.ResetConfirmationClosing()
 		return nil
 	case FieldPostalCountry:
 		m.ResetPostalCountry()

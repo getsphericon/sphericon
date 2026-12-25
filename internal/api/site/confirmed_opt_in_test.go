@@ -88,6 +88,10 @@ func TestTheConfirmationEmailReadsAsTheDefaultsNamingTheWorkspaceUntilSetUp(t *t
 	assert.Equal(t, fixtures.AcmeName, got.Defaults.FromName)
 	assert.Contains(t, got.Defaults.Subject, fixtures.AcmeName)
 	assert.Contains(t, got.Defaults.Intro, fixtures.AcmeName)
+	assert.Empty(t, got.ButtonLabel)
+	assert.Empty(t, got.Closing)
+	assert.Equal(t, "Confirm my address", got.Defaults.ButtonLabel)
+	assert.Contains(t, got.Defaults.Closing, fixtures.AcmeName)
 }
 
 func TestAnAdminSetsUpTheConfirmationEmailAndABlankTextGoesBackToItsDefault(t *testing.T) {
@@ -107,6 +111,25 @@ func TestAnAdminSetsUpTheConfirmationEmailAndABlankTextGoesBackToItsDefault(t *t
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	entryActions := auditActions(entries)
 	assert.Equal(t, []string{events.ActionWorkspaceUpdate}, entryActions)
+}
+
+func TestClearingTheButtonLabelAndClosingLineBringsTheirDefaultsBack(t *testing.T) {
+	env := testhelper.Setup(t)
+	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
+
+	set, err := setUpConfirmationEmail(t, admin, siteapi.SiteUpdateConfirmationEmailInput{
+		FromEmail: verifiedFrom, ButtonLabel: siteapi.NewOptString("  Да, подписаться "), Closing: siteapi.NewOptString("Не вы? "),
+	})
+	require.NoError(t, err)
+	cleared, err := setUpConfirmationEmail(t, admin, siteapi.SiteUpdateConfirmationEmailInput{
+		FromEmail: verifiedFrom, ButtonLabel: siteapi.NewOptString(" "),
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, "Да, подписаться", set.ButtonLabel)
+	assert.Equal(t, "Не вы?", set.Closing)
+	assert.Empty(t, cleared.ButtonLabel)
+	assert.Empty(t, cleared.Closing)
 }
 
 func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testing.T) {

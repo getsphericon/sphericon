@@ -74460,9 +74460,9 @@ func (s *SiteConfirmEmailChangeInput) SetToken(val string) {
 }
 
 // The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends, whose
-// link records a Confirmation when the person presses Confirm. The Workspace sets its From, subject
-// and introductory paragraph; the Confirm button, the line that nothing happens if the person did not
-// ask, and the postal address when there is one are fixed.
+// link records a Confirmation when the person presses Confirm. The Workspace sets its From, subject,
+// introductory paragraph, the label of the Confirm button and the closing line; the button itself, the
+// link it carries and the postal address when there is one are fixed.
 // Ref: #/components/schemas/SiteConfirmationEmail
 type SiteConfirmationEmail struct {
 	// The From address, on a verified Sending domain when it was saved; `''` until the email is set up,
@@ -74474,7 +74474,11 @@ type SiteConfirmationEmail struct {
 	Subject string `json:"subject"`
 	// The introductory paragraph; `''` while it is the default.
 	Intro string `json:"intro"`
-	// What a blank name, subject or intro goes out as.
+	// The label of the Confirm button; `''` while it is the default.
+	ButtonLabel string `json:"buttonLabel"`
+	// The line under the button, for a person who did not ask; `''` while it is the default.
+	Closing string `json:"closing"`
+	// What a blank name, subject, intro, button label or closing line goes out as.
 	Defaults SiteConfirmationEmailDefaults `json:"defaults"`
 }
 
@@ -74496,6 +74500,16 @@ func (s *SiteConfirmationEmail) GetSubject() string {
 // GetIntro returns the value of Intro.
 func (s *SiteConfirmationEmail) GetIntro() string {
 	return s.Intro
+}
+
+// GetButtonLabel returns the value of ButtonLabel.
+func (s *SiteConfirmationEmail) GetButtonLabel() string {
+	return s.ButtonLabel
+}
+
+// GetClosing returns the value of Closing.
+func (s *SiteConfirmationEmail) GetClosing() string {
+	return s.Closing
 }
 
 // GetDefaults returns the value of Defaults.
@@ -74523,6 +74537,16 @@ func (s *SiteConfirmationEmail) SetIntro(val string) {
 	s.Intro = val
 }
 
+// SetButtonLabel sets the value of ButtonLabel.
+func (s *SiteConfirmationEmail) SetButtonLabel(val string) {
+	s.ButtonLabel = val
+}
+
+// SetClosing sets the value of Closing.
+func (s *SiteConfirmationEmail) SetClosing(val string) {
+	s.Closing = val
+}
+
 // SetDefaults sets the value of Defaults.
 func (s *SiteConfirmationEmail) SetDefaults(val SiteConfirmationEmailDefaults) {
 	s.Defaults = val
@@ -74538,6 +74562,10 @@ type SiteConfirmationEmailDefaults struct {
 	Subject string `json:"subject"`
 	// The introductory paragraph.
 	Intro string `json:"intro"`
+	// The label of the Confirm button.
+	ButtonLabel string `json:"buttonLabel"`
+	// The line under the button, for a person who did not ask.
+	Closing string `json:"closing"`
 }
 
 // GetFromName returns the value of FromName.
@@ -74555,6 +74583,16 @@ func (s *SiteConfirmationEmailDefaults) GetIntro() string {
 	return s.Intro
 }
 
+// GetButtonLabel returns the value of ButtonLabel.
+func (s *SiteConfirmationEmailDefaults) GetButtonLabel() string {
+	return s.ButtonLabel
+}
+
+// GetClosing returns the value of Closing.
+func (s *SiteConfirmationEmailDefaults) GetClosing() string {
+	return s.Closing
+}
+
 // SetFromName sets the value of FromName.
 func (s *SiteConfirmationEmailDefaults) SetFromName(val string) {
 	s.FromName = val
@@ -74568,6 +74606,16 @@ func (s *SiteConfirmationEmailDefaults) SetSubject(val string) {
 // SetIntro sets the value of Intro.
 func (s *SiteConfirmationEmailDefaults) SetIntro(val string) {
 	s.Intro = val
+}
+
+// SetButtonLabel sets the value of ButtonLabel.
+func (s *SiteConfirmationEmailDefaults) SetButtonLabel(val string) {
+	s.ButtonLabel = val
+}
+
+// SetClosing sets the value of Closing.
+func (s *SiteConfirmationEmailDefaults) SetClosing(val string) {
+	s.Closing = val
 }
 
 // What the confirmation page of a link shows.
@@ -96121,6 +96169,10 @@ type SiteUpdateConfirmationEmailInput struct {
 	Subject OptString `json:"subject"`
 	// The introductory paragraph, trimmed; omitted or blank, the default.
 	Intro OptString `json:"intro"`
+	// The label of the Confirm button, trimmed; omitted or blank, the default.
+	ButtonLabel OptString `json:"buttonLabel"`
+	// The line under the button, trimmed; omitted or blank, the default.
+	Closing OptString `json:"closing"`
 	// The resource's `defaults` as read: taken and ignored.
 	Defaults jx.Raw `json:"defaults"`
 }
@@ -96143,6 +96195,16 @@ func (s *SiteUpdateConfirmationEmailInput) GetSubject() OptString {
 // GetIntro returns the value of Intro.
 func (s *SiteUpdateConfirmationEmailInput) GetIntro() OptString {
 	return s.Intro
+}
+
+// GetButtonLabel returns the value of ButtonLabel.
+func (s *SiteUpdateConfirmationEmailInput) GetButtonLabel() OptString {
+	return s.ButtonLabel
+}
+
+// GetClosing returns the value of Closing.
+func (s *SiteUpdateConfirmationEmailInput) GetClosing() OptString {
+	return s.Closing
 }
 
 // GetDefaults returns the value of Defaults.
@@ -96168,6 +96230,16 @@ func (s *SiteUpdateConfirmationEmailInput) SetSubject(val OptString) {
 // SetIntro sets the value of Intro.
 func (s *SiteUpdateConfirmationEmailInput) SetIntro(val OptString) {
 	s.Intro = val
+}
+
+// SetButtonLabel sets the value of ButtonLabel.
+func (s *SiteUpdateConfirmationEmailInput) SetButtonLabel(val OptString) {
+	s.ButtonLabel = val
+}
+
+// SetClosing sets the value of Closing.
+func (s *SiteUpdateConfirmationEmailInput) SetClosing(val OptString) {
+	s.Closing = val
 }
 
 // SetDefaults sets the value of Defaults.

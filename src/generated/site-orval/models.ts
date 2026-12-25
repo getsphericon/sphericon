@@ -13849,13 +13849,17 @@ export interface SiteConfirmationEmailDefaults {
   subject: string;
   /** The introductory paragraph */
   intro: string;
+  /** The label of the Confirm button */
+  buttonLabel: string;
+  /** The line under the button, for a person who did not ask */
+  closing: string;
 }
 
 /**
  * The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,
  * whose link records a Confirmation when the person presses Confirm. The Workspace sets its From,
- * subject and introductory paragraph; the Confirm button, the line that nothing happens if the
- * person did not ask, and the postal address when there is one are fixed.
+ * subject, introductory paragraph, the label of the Confirm button and the closing line; the button
+ * itself, the link it carries and the postal address when there is one are fixed.
  */
 export interface SiteConfirmationEmail {
   /**
@@ -13869,7 +13873,11 @@ export interface SiteConfirmationEmail {
   subject: string;
   /** The introductory paragraph; `''` while it is the default */
   intro: string;
-  /** What a blank name, subject or intro goes out as */
+  /** The label of the Confirm button; `''` while it is the default */
+  buttonLabel: string;
+  /** The line under the button, for a person who did not ask; `''` while it is the default */
+  closing: string;
+  /** What a blank name, subject, intro, button label or closing line goes out as */
   defaults: SiteConfirmationEmailDefaults;
 }
 
@@ -18410,6 +18418,10 @@ export interface SiteUpdateConfirmationEmailInput {
   subject?: string;
   /** The introductory paragraph, trimmed; omitted or blank, the default */
   intro?: string;
+  /** The label of the Confirm button, trimmed; omitted or blank, the default */
+  buttonLabel?: string;
+  /** The line under the button, trimmed; omitted or blank, the default */
+  closing?: string;
   /** The resource's `defaults` as read: taken and ignored */
   defaults?: unknown;
 }

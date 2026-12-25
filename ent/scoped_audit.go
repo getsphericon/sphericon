@@ -1247,6 +1247,8 @@ func (e *Workspace) auditFields() map[string]any {
 		"confirmation_from_name":      derefAudit(e.ConfirmationFromName),
 		"confirmation_subject":        derefAudit(e.ConfirmationSubject),
 		"confirmation_intro":          derefAudit(e.ConfirmationIntro),
+		"confirmation_button_label":   derefAudit(e.ConfirmationButtonLabel),
+		"confirmation_closing":        derefAudit(e.ConfirmationClosing),
 		"postal_country":              derefAudit(e.PostalCountry),
 		"postal_line1":                derefAudit(e.PostalLine1),
 		"postal_line2":                derefAudit(e.PostalLine2),

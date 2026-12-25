@@ -6686,6 +6686,8 @@ var (
 		{Name: "confirmation_from_name", Type: field.TypeString, Nullable: true},
 		{Name: "confirmation_subject", Type: field.TypeString, Nullable: true},
 		{Name: "confirmation_intro", Type: field.TypeString, Nullable: true},
+		{Name: "confirmation_button_label", Type: field.TypeString, Nullable: true},
+		{Name: "confirmation_closing", Type: field.TypeString, Nullable: true},
 		{Name: "postal_country", Type: field.TypeString, Nullable: true},
 		{Name: "postal_line1", Type: field.TypeString, Nullable: true},
 		{Name: "postal_line2", Type: field.TypeString, Nullable: true},
@@ -6726,13 +6728,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workspaces_memberships_domain_join_opener",
-				Columns:    []*schema.Column{WorkspacesColumns[42]},
+				Columns:    []*schema.Column{WorkspacesColumns[44]},
 				RefColumns: []*schema.Column{MembershipsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workspaces_users_consent_stater",
-				Columns:    []*schema.Column{WorkspacesColumns[43]},
+				Columns:    []*schema.Column{WorkspacesColumns[45]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6741,12 +6743,12 @@ var (
 			{
 				Name:    "workspace_consent_stated_by",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[43]},
+				Columns: []*schema.Column{WorkspacesColumns[45]},
 			},
 			{
 				Name:    "workspace_domain_join_opener_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[42]},
+				Columns: []*schema.Column{WorkspacesColumns[44]},
 			},
 		},
 	}

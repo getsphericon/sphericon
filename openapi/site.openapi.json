@@ -9296,7 +9296,7 @@
       },
       "put": {
         "operationId": "SiteWorkspaces_setConfirmedOptIn",
-        "description": "Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up\nthe confirmation email, its From an address on a verified Sending domain of the Workspace\n(400 otherwise), its name, the subject and the introductory paragraph. Only a person turns it\non or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for\nevery email address of a Contact that is mailable now (no Suppression, no opt-out of\neverything, no Confirmation yet), each with its `email.confirmed` Event recorded as\nhistory that starts no Automation and reaches no webhook, before the policy turns on. It is\nrefused with 409 `confirmation_email_required` while the confirmation email is not set up.\nTurning it on while it is on, or off while it is off, changes nothing. A change is one Audit\nentry carrying the number of Confirmations it recorded.",
+        "description": "Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up\nthe confirmation email, its From an address on a verified Sending domain of the Workspace\n(400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label\nand the closing line. Only a person turns it\non or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for\nevery email address of a Contact that is mailable now (no Suppression, no opt-out of\neverything, no Confirmation yet), each with its `email.confirmed` Event recorded as\nhistory that starts no Automation and reaches no webhook, before the policy turns on. It is\nrefused with 409 `confirmation_email_required` while the confirmation email is not set up.\nTurning it on while it is on, or off while it is off, changes nothing. A change is one Audit\nentry carrying the number of Confirmations it recorded.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -48105,7 +48105,15 @@
       },
       "SiteConfirmationEmail": {
         "type": "object",
-        "required": ["fromEmail", "fromName", "subject", "intro", "defaults"],
+        "required": [
+          "fromEmail",
+          "fromName",
+          "subject",
+          "intro",
+          "buttonLabel",
+          "closing",
+          "defaults"
+        ],
         "properties": {
           "fromEmail": {
             "type": "string",
@@ -48123,16 +48131,24 @@
             "type": "string",
             "description": "The introductory paragraph; `''` while it is the default"
           },
+          "buttonLabel": {
+            "type": "string",
+            "description": "The label of the Confirm button; `''` while it is the default"
+          },
+          "closing": {
+            "type": "string",
+            "description": "The line under the button, for a person who did not ask; `''` while it is the default"
+          },
           "defaults": {
             "$ref": "#/components/schemas/SiteConfirmationEmailDefaults",
-            "description": "What a blank name, subject or intro goes out as"
+            "description": "What a blank name, subject, intro, button label or closing line goes out as"
           }
         },
-        "description": "The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation when the person presses Confirm. The Workspace sets its From,\nsubject and introductory paragraph; the Confirm button, the line that nothing happens if the\nperson did not ask, and the postal address when there is one are fixed."
+        "description": "The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation when the person presses Confirm. The Workspace sets its From,\nsubject, introductory paragraph, the label of the Confirm button and the closing line; the button\nitself, the link it carries and the postal address when there is one are fixed."
       },
       "SiteConfirmationEmailDefaults": {
         "type": "object",
-        "required": ["fromName", "subject", "intro"],
+        "required": ["fromName", "subject", "intro", "buttonLabel", "closing"],
         "properties": {
           "fromName": {
             "type": "string",
@@ -48145,6 +48161,14 @@
           "intro": {
             "type": "string",
             "description": "The introductory paragraph"
+          },
+          "buttonLabel": {
+            "type": "string",
+            "description": "The label of the Confirm button"
+          },
+          "closing": {
+            "type": "string",
+            "description": "The line under the button, for a person who did not ask"
           }
         },
         "description": "The texts the confirmation email goes out with while the Workspace sets none of its own: the\nInstance's defaults naming the Workspace"
@@ -57969,6 +57993,14 @@
           "intro": {
             "type": "string",
             "description": "The introductory paragraph, trimmed; omitted or blank, the default"
+          },
+          "buttonLabel": {
+            "type": "string",
+            "description": "The label of the Confirm button, trimmed; omitted or blank, the default"
+          },
+          "closing": {
+            "type": "string",
+            "description": "The line under the button, trimmed; omitted or blank, the default"
           },
           "defaults": {
             "description": "The resource's `defaults` as read: taken and ignored"

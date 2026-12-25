@@ -296,6 +296,34 @@ func (_c *WorkspaceCreate) SetNillableConfirmationIntro(v *string) *WorkspaceCre
 	return _c
 }
 
+// SetConfirmationButtonLabel sets the "confirmation_button_label" field.
+func (_c *WorkspaceCreate) SetConfirmationButtonLabel(v string) *WorkspaceCreate {
+	_c.mutation.SetConfirmationButtonLabel(v)
+	return _c
+}
+
+// SetNillableConfirmationButtonLabel sets the "confirmation_button_label" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableConfirmationButtonLabel(v *string) *WorkspaceCreate {
+	if v != nil {
+		_c.SetConfirmationButtonLabel(*v)
+	}
+	return _c
+}
+
+// SetConfirmationClosing sets the "confirmation_closing" field.
+func (_c *WorkspaceCreate) SetConfirmationClosing(v string) *WorkspaceCreate {
+	_c.mutation.SetConfirmationClosing(v)
+	return _c
+}
+
+// SetNillableConfirmationClosing sets the "confirmation_closing" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableConfirmationClosing(v *string) *WorkspaceCreate {
+	if v != nil {
+		_c.SetConfirmationClosing(*v)
+	}
+	return _c
+}
+
 // SetPostalCountry sets the "postal_country" field.
 func (_c *WorkspaceCreate) SetPostalCountry(v string) *WorkspaceCreate {
 	_c.mutation.SetPostalCountry(v)
@@ -2420,6 +2448,16 @@ func (_c *WorkspaceCreate) check() error {
 			return &ValidationError{Name: "confirmation_intro", err: fmt.Errorf(`ent: validator failed for field "Workspace.confirmation_intro": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.ConfirmationButtonLabel(); ok {
+		if err := workspace.ConfirmationButtonLabelValidator(v); err != nil {
+			return &ValidationError{Name: "confirmation_button_label", err: fmt.Errorf(`ent: validator failed for field "Workspace.confirmation_button_label": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ConfirmationClosing(); ok {
+		if err := workspace.ConfirmationClosingValidator(v); err != nil {
+			return &ValidationError{Name: "confirmation_closing", err: fmt.Errorf(`ent: validator failed for field "Workspace.confirmation_closing": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.PostalCountry(); ok {
 		if err := workspace.PostalCountryValidator(v); err != nil {
 			return &ValidationError{Name: "postal_country", err: fmt.Errorf(`ent: validator failed for field "Workspace.postal_country": %w`, err)}
@@ -2598,6 +2636,14 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ConfirmationIntro(); ok {
 		_spec.SetField(workspace.FieldConfirmationIntro, field.TypeString, value)
 		_node.ConfirmationIntro = &value
+	}
+	if value, ok := _c.mutation.ConfirmationButtonLabel(); ok {
+		_spec.SetField(workspace.FieldConfirmationButtonLabel, field.TypeString, value)
+		_node.ConfirmationButtonLabel = &value
+	}
+	if value, ok := _c.mutation.ConfirmationClosing(); ok {
+		_spec.SetField(workspace.FieldConfirmationClosing, field.TypeString, value)
+		_node.ConfirmationClosing = &value
 	}
 	if value, ok := _c.mutation.PostalCountry(); ok {
 		_spec.SetField(workspace.FieldPostalCountry, field.TypeString, value)

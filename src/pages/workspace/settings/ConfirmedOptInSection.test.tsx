@@ -42,10 +42,14 @@ const email = (over: Partial<SiteConfirmationEmail> = {}): SiteConfirmationEmail
   fromName: '',
   subject: '',
   intro: '',
+  buttonLabel: '',
+  closing: '',
   defaults: {
     fromName: 'Acme',
     subject: 'Confirm your subscription to Acme',
     intro: 'You asked to receive email from Acme.',
+    buttonLabel: 'Confirm my address',
+    closing: 'If you did not ask for this, ignore this email.',
   },
   ...over,
 })
@@ -79,7 +83,7 @@ test('confirmed opt-in cannot be turned on before the confirmation email is set 
   await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
 })
 
-// The form edits the email as read (ADR 0206): a blank name, subject or intro is sent blank and
+// The form edits the email as read (ADR 0206): a blank name, subject or other text is sent blank and
 // goes out as its default, which its placeholder and the page show.
 test('an admin sets up the confirmation email in its modal', async () => {
   const stored = revisioned(optIn())
@@ -114,7 +118,11 @@ test('an admin sets up the confirmation email in its modal', async () => {
     .element(dialog.getByPlaceholder('Confirm your subscription to Acme'))
     .toBeInTheDocument()
   await expectAccessible()
+  await expect
+    .element(dialog.getByLabelText('Closing line'))
+    .toHaveAttribute('placeholder', 'If you did not ask for this, ignore this email.')
   await dialog.getByLabelText(/^From address/).fill('hello@mail.acme.com')
+  await dialog.getByLabelText('Button label').fill('Yes, subscribe me')
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(dialog).not.toBeInTheDocument()
@@ -125,12 +133,18 @@ test('an admin sets up the confirmation email in its modal', async () => {
   await expect
     .element(emailSetting(screen).getByText('Confirm your subscription to Acme'))
     .toBeInTheDocument()
+  await expect.element(emailSetting(screen).getByText('Yes, subscribe me')).toBeInTheDocument()
+  await expect
+    .element(emailSetting(screen).getByText('If you did not ask for this, ignore this email.'))
+    .toBeInTheDocument()
   expect(sent).toEqual([
     {
       enabled: false,
       confirmationEmail: expect.objectContaining({
         fromEmail: 'hello@mail.acme.com',
         fromName: '',
+        buttonLabel: 'Yes, subscribe me',
+        closing: '',
       }),
     },
   ])

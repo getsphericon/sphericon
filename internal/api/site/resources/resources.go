@@ -481,6 +481,8 @@ type Converter interface {
 	// goverter:map FromName | textOf
 	// goverter:map Subject | textOf
 	// goverter:map Intro | textOf
+	// goverter:map ButtonLabel | textOf
+	// goverter:map Closing | textOf
 	ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) siteapi.SiteConfirmationEmail
 	// The confirmed opt-in singleton (ADR 0013): the policy, what turning it off asks and the
 	// confirmation email, with the Workspace's revision.
