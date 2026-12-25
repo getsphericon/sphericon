@@ -23,7 +23,8 @@ func checkedAddress(t *testing.T, challenge *integrationv1.CallbackChallenge) (*
 		Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,
 		Result:  &integrationv1.VerifyCallbackResponse_Challenge{Challenge: challenge},
 	}}))
-	return env, env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/hooks/"+fixtures.IntegrationAcmePostmarkIngestKey, nil))
+	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/hooks/"+fixtures.IntegrationAcmePostmarkIngestKey, nil))
+	return env, rec
 }
 
 // A Provider may check an email Integration's address with a GET before it saves the webhook: the
