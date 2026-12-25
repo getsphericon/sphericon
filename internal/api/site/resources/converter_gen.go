@@ -1982,6 +1982,8 @@ func (c *ConverterImpl) ConfirmationEmailToResource(source workspaces.Confirmati
 	siteapiSiteConfirmationEmail.FromName = textOf(source.FromName)
 	siteapiSiteConfirmationEmail.Subject = textOf(source.Subject)
 	siteapiSiteConfirmationEmail.Intro = textOf(source.Intro)
+	siteapiSiteConfirmationEmail.ButtonLabel = textOf(source.ButtonLabel)
+	siteapiSiteConfirmationEmail.Closing = textOf(source.Closing)
 	siteapiSiteConfirmationEmail.Defaults = c.workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source.Defaults)
 	return siteapiSiteConfirmationEmail
 }
@@ -9562,5 +9564,7 @@ func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirma
 	siteapiSiteConfirmationEmailDefaults.FromName = source.FromName
 	siteapiSiteConfirmationEmailDefaults.Subject = source.Subject
 	siteapiSiteConfirmationEmailDefaults.Intro = source.Intro
+	siteapiSiteConfirmationEmailDefaults.ButtonLabel = source.ButtonLabel
+	siteapiSiteConfirmationEmailDefaults.Closing = source.Closing
 	return siteapiSiteConfirmationEmailDefaults
 }

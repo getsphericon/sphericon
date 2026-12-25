@@ -76,6 +76,34 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 	assert.Nil(t, row.SendingSource)
 }
 
+// The button's label and the closing line are the Workspace's words too (ADR 0381), as text: the
+// button stays, and still carries the link.
+func TestConfirmationEmailCarriesTheWorkspacesButtonLabelAndClosingLineAsText(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	email := acmeConfirmation
+	email.ButtonLabel, email.Closing = "Да <i>подтверждаю</i>", `Не вы? "Ничего" не <script>случится</script>.`
+	c := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+
+	res, err := newModule(env).Send(t.Context(), s, outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{
+		Request: "confirmation:words", Contact: c, AskedBy: outboundmessages.AskedByWorkspace, Email: email,
+	}))
+	require.NoError(t, err)
+	require.Equal(t, outboundmessages.Sent, res.Outcome)
+	mail := env.CustomerMail.To(fixtures.ContactAliceEmail)
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.ContactAliceEmail}, recipients)
+	msg := mail[0]
+
+	require.Regexp(t, confirmLink, msg.HTML)
+	link := confirmLink.FindString(msg.HTML)
+	assert.Regexp(t, regexp.QuoteMeta(link)+`"[^>]*>Да &lt;i&gt;подтверждаю&lt;/i&gt;</a>`, msg.HTML)
+	assert.Contains(t, msg.HTML, "Не вы? &#34;Ничего&#34; не &lt;script&gt;случится&lt;/script&gt;.")
+	assert.Contains(t, msg.Text, "Да <i>подтверждаю</i>")
+	assert.Contains(t, msg.Text, link)
+	assert.Contains(t, msg.Text, `Не вы? "Ничего" не <script>случится</script>.`)
+}
+
 // Who asked decides what an opt-out of everything does: the Workspace's request is Skipped for it,
 // the person's goes out.
 func TestConfirmationEmailIsCheckedInTheModeOfWhoAsked(t *testing.T) {

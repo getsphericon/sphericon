@@ -1868,6 +1868,58 @@ func (x *WorkspaceScopedUpdateOne) ClearConfirmationIntro() *WorkspaceScopedUpda
 
 const RoleOf_WorkspaceScopedUpdateOne_ClearConfirmationIntro = RoleStep
 
+// SetConfirmationButtonLabel sets the "confirmation_button_label" field.
+func (x *WorkspaceScopedUpdateOne) SetConfirmationButtonLabel(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetConfirmationButtonLabel(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetConfirmationButtonLabel = RoleStep
+
+// SetNillableConfirmationButtonLabel sets the "confirmation_button_label" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationButtonLabel(v *string) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetConfirmationButtonLabel(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableConfirmationButtonLabel = RoleStep
+
+// ClearConfirmationButtonLabel clears the value of the "confirmation_button_label" field.
+func (x *WorkspaceScopedUpdateOne) ClearConfirmationButtonLabel() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConfirmationButtonLabel() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearConfirmationButtonLabel = RoleStep
+
+// SetConfirmationClosing sets the "confirmation_closing" field.
+func (x *WorkspaceScopedUpdateOne) SetConfirmationClosing(v string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetConfirmationClosing(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetConfirmationClosing = RoleStep
+
+// SetNillableConfirmationClosing sets the "confirmation_closing" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationClosing(v *string) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetConfirmationClosing(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableConfirmationClosing = RoleStep
+
+// ClearConfirmationClosing clears the value of the "confirmation_closing" field.
+func (x *WorkspaceScopedUpdateOne) ClearConfirmationClosing() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConfirmationClosing() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearConfirmationClosing = RoleStep
+
 // SetPostalCountry sets the "postal_country" field.
 func (x *WorkspaceScopedUpdateOne) SetPostalCountry(v string) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetPostalCountry(v) })

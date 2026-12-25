@@ -188,7 +188,7 @@ func TestTheTombstoneClassifiesEveryColumn(t *testing.T) {
 	cleared := []string{
 		workspace.FieldName, workspace.FieldCollectKey, workspace.FieldRequireConfirmedOptIn, workspace.FieldConsentStatedBy,
 		workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject,
-		workspace.FieldConfirmationIntro, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2,
+		workspace.FieldConfirmationIntro, workspace.FieldConfirmationButtonLabel, workspace.FieldConfirmationClosing, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2,
 		workspace.FieldPostalLine3, workspace.FieldPostalSublocality, workspace.FieldPostalLocality, workspace.FieldPostalRegion,
 		workspace.FieldPostalPostalCode, workspace.FieldRetentionDays, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault,
 		workspace.FieldAuthoritativeOrderFeeds, workspace.FieldReportingCurrency, workspace.FieldAttributionWindowDays,
@@ -214,6 +214,8 @@ func TestTheTombstoneKeepsNoTextOrSettingOfTheCustomer(t *testing.T) {
 	assert.Nil(t, ws.ConfirmationFromName)
 	assert.Nil(t, ws.ConfirmationSubject)
 	assert.Nil(t, ws.ConfirmationIntro)
+	assert.Nil(t, ws.ConfirmationButtonLabel)
+	assert.Nil(t, ws.ConfirmationClosing)
 	assert.Nil(t, ws.Timezone)
 	assert.Nil(t, ws.ReportingCurrency)
 	assert.False(t, ws.DomainJoinEnabled)

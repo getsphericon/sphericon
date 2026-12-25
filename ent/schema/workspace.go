@@ -64,10 +64,10 @@ func (Workspace) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// The confirmation email's settings (ADR 0013): the From, an address on a verified Sending
-		// domain (checked when it is saved), which marks the email set up, its name, the subject
-		// and the introductory paragraph. The rest of the email is fixed by sphericon. A NULL name,
-		// subject or intro reads as the Instance's default naming the Workspace, so a rename
-		// carries into it.
+		// domain (checked when it is saved), which marks the email set up, its name, the subject,
+		// the introductory paragraph, the Confirm button's label and the closing line. The rest of the
+		// email is fixed by sphericon. Each NULL text reads as the Instance's default, the name, subject,
+		// intro and closing line naming the Workspace, so a rename carries into them.
 		field.String("confirmation_from_email").
 			GoType(emailaddress.Address("")).
 			Optional().
@@ -82,6 +82,14 @@ func (Workspace) Fields() []ent.Field {
 			Nillable().
 			NotEmpty(),
 		field.String("confirmation_intro").
+			Optional().
+			Nillable().
+			NotEmpty(),
+		field.String("confirmation_button_label").
+			Optional().
+			Nillable().
+			NotEmpty(),
+		field.String("confirmation_closing").
 			Optional().
 			Nillable().
 			NotEmpty(),

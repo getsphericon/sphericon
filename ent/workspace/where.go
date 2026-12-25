@@ -124,6 +124,16 @@ func ConfirmationIntro(v string) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldConfirmationIntro, v))
 }
 
+// ConfirmationButtonLabel applies equality check predicate on the "confirmation_button_label" field. It's identical to ConfirmationButtonLabelEQ.
+func ConfirmationButtonLabel(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationClosing applies equality check predicate on the "confirmation_closing" field. It's identical to ConfirmationClosingEQ.
+func ConfirmationClosing(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldConfirmationClosing, v))
+}
+
 // PostalCountry applies equality check predicate on the "postal_country" field. It's identical to PostalCountryEQ.
 func PostalCountry(v string) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldPostalCountry, v))
@@ -961,6 +971,156 @@ func ConfirmationIntroEqualFold(v string) predicate.Workspace {
 // ConfirmationIntroContainsFold applies the ContainsFold predicate on the "confirmation_intro" field.
 func ConfirmationIntroContainsFold(v string) predicate.Workspace {
 	return predicate.Workspace(sql.FieldContainsFold(FieldConfirmationIntro, v))
+}
+
+// ConfirmationButtonLabelEQ applies the EQ predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelNEQ applies the NEQ predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelNEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelIn applies the In predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldConfirmationButtonLabel, vs...))
+}
+
+// ConfirmationButtonLabelNotIn applies the NotIn predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelNotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldConfirmationButtonLabel, vs...))
+}
+
+// ConfirmationButtonLabelGT applies the GT predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelGT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelGTE applies the GTE predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelGTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelLT applies the LT predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelLT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelLTE applies the LTE predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelLTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelContains applies the Contains predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelContains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelHasPrefix applies the HasPrefix predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelHasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelHasSuffix applies the HasSuffix predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelHasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelIsNil applies the IsNil predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldConfirmationButtonLabel))
+}
+
+// ConfirmationButtonLabelNotNil applies the NotNil predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldConfirmationButtonLabel))
+}
+
+// ConfirmationButtonLabelEqualFold applies the EqualFold predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelEqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationButtonLabelContainsFold applies the ContainsFold predicate on the "confirmation_button_label" field.
+func ConfirmationButtonLabelContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldConfirmationButtonLabel, v))
+}
+
+// ConfirmationClosingEQ applies the EQ predicate on the "confirmation_closing" field.
+func ConfirmationClosingEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingNEQ applies the NEQ predicate on the "confirmation_closing" field.
+func ConfirmationClosingNEQ(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingIn applies the In predicate on the "confirmation_closing" field.
+func ConfirmationClosingIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldConfirmationClosing, vs...))
+}
+
+// ConfirmationClosingNotIn applies the NotIn predicate on the "confirmation_closing" field.
+func ConfirmationClosingNotIn(vs ...string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldConfirmationClosing, vs...))
+}
+
+// ConfirmationClosingGT applies the GT predicate on the "confirmation_closing" field.
+func ConfirmationClosingGT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingGTE applies the GTE predicate on the "confirmation_closing" field.
+func ConfirmationClosingGTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingLT applies the LT predicate on the "confirmation_closing" field.
+func ConfirmationClosingLT(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingLTE applies the LTE predicate on the "confirmation_closing" field.
+func ConfirmationClosingLTE(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingContains applies the Contains predicate on the "confirmation_closing" field.
+func ConfirmationClosingContains(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContains(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingHasPrefix applies the HasPrefix predicate on the "confirmation_closing" field.
+func ConfirmationClosingHasPrefix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasPrefix(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingHasSuffix applies the HasSuffix predicate on the "confirmation_closing" field.
+func ConfirmationClosingHasSuffix(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldHasSuffix(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingIsNil applies the IsNil predicate on the "confirmation_closing" field.
+func ConfirmationClosingIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldConfirmationClosing))
+}
+
+// ConfirmationClosingNotNil applies the NotNil predicate on the "confirmation_closing" field.
+func ConfirmationClosingNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldConfirmationClosing))
+}
+
+// ConfirmationClosingEqualFold applies the EqualFold predicate on the "confirmation_closing" field.
+func ConfirmationClosingEqualFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEqualFold(FieldConfirmationClosing, v))
+}
+
+// ConfirmationClosingContainsFold applies the ContainsFold predicate on the "confirmation_closing" field.
+func ConfirmationClosingContainsFold(v string) predicate.Workspace {
+	return predicate.Workspace(sql.FieldContainsFold(FieldConfirmationClosing, v))
 }
 
 // PostalCountryEQ applies the EQ predicate on the "postal_country" field.

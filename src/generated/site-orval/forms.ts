@@ -8334,7 +8334,9 @@ export type SiteConfirmEmailChangeInputOutput = zod.output<typeof SiteConfirmEma
 export const SiteConfirmationEmailDefaults = zod.object({
   "fromName": zod.string().describe('The From name: the Workspace\'s name'),
   "subject": zod.string().describe('The subject'),
-  "intro": zod.string().describe('The introductory paragraph')
+  "intro": zod.string().describe('The introductory paragraph'),
+  "buttonLabel": zod.string().describe('The label of the Confirm button'),
+  "closing": zod.string().describe('The line under the button, for a person who did not ask')
 }).describe('The texts the confirmation email goes out with while the Workspace sets none of its own: the\nInstance\'s defaults naming the Workspace');
 
 export type SiteConfirmationEmailDefaults = zod.input<typeof SiteConfirmationEmailDefaults>;
@@ -8345,8 +8347,10 @@ export const SiteConfirmationEmail = zod.object({
   "fromName": zod.string().describe('The From name; `\'\'` while it is the default'),
   "subject": zod.string().describe('The subject; `\'\'` while it is the default'),
   "intro": zod.string().describe('The introductory paragraph; `\'\'` while it is the default'),
-  "defaults": SiteConfirmationEmailDefaults.describe('What a blank name, subject or intro goes out as')
-}).describe('The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation when the person presses Confirm. The Workspace sets its From,\nsubject and introductory paragraph; the Confirm button, the line that nothing happens if the\nperson did not ask, and the postal address when there is one are fixed.');
+  "buttonLabel": zod.string().describe('The label of the Confirm button; `\'\'` while it is the default'),
+  "closing": zod.string().describe('The line under the button, for a person who did not ask; `\'\'` while it is the default'),
+  "defaults": SiteConfirmationEmailDefaults.describe('What a blank name, subject, intro, button label or closing line goes out as')
+}).describe('The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation when the person presses Confirm. The Workspace sets its From,\nsubject, introductory paragraph, the label of the Confirm button and the closing line; the button\nitself, the link it carries and the postal address when there is one are fixed.');
 
 export type SiteConfirmationEmail = zod.input<typeof SiteConfirmationEmail>;
 export type SiteConfirmationEmailOutput = zod.output<typeof SiteConfirmationEmail>;
@@ -11395,6 +11399,8 @@ export const SiteUpdateConfirmationEmailInput = zod.object({
   "fromName": zod.string().exactOptional().describe('The From name, trimmed; omitted or blank, the default'),
   "subject": zod.string().exactOptional().describe('The subject, trimmed; omitted or blank, the default'),
   "intro": zod.string().exactOptional().describe('The introductory paragraph, trimmed; omitted or blank, the default'),
+  "buttonLabel": zod.string().exactOptional().describe('The label of the Confirm button, trimmed; omitted or blank, the default'),
+  "closing": zod.string().exactOptional().describe('The line under the button, trimmed; omitted or blank, the default'),
   "defaults": zod.unknown().exactOptional().describe('The resource\'s `defaults` as read: taken and ignored')
 }).describe('Set up the confirmation email');
 
@@ -14776,7 +14782,8 @@ export const SiteWorkspacesGetConfirmedOptInResponse = SiteConfirmedOptInResourc
 /**
  * Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
  * the confirmation email, its From an address on a verified Sending domain of the Workspace
- * (400 otherwise), its name, the subject and the introductory paragraph. Only a person turns it
+ * (400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label
+ * and the closing line. Only a person turns it
  * on or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for
  * every email address of a Contact that is mailable now (no Suppression, no opt-out of
  * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as

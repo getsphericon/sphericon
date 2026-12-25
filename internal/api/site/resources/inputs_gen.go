@@ -416,6 +416,8 @@ func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEma
 		workspacesSetConfirmationEmailInput.FromName = stringPtrIn((*source).FromName)
 		workspacesSetConfirmationEmailInput.Subject = stringPtrIn((*source).Subject)
 		workspacesSetConfirmationEmailInput.Intro = stringPtrIn((*source).Intro)
+		workspacesSetConfirmationEmailInput.ButtonLabel = stringPtrIn((*source).ButtonLabel)
+		workspacesSetConfirmationEmailInput.Closing = stringPtrIn((*source).Closing)
 	}
 	return workspacesSetConfirmationEmailInput
 }

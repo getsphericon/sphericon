@@ -109,8 +109,8 @@ func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, in re
 	language := preferenceLanguage(in.req)
 	frame := confirmationFrame{
 		intro: paragraphs(content.Body),
-		url:   url, confirm: i18n.TIn(language, i18n.EmailPreferenceLinkButton, nil),
-		notAsked: i18n.TIn(language, i18n.EmailPreferenceLinkUnchanged, nil),
+		url:   url, buttonLabel: i18n.TIn(language, i18n.EmailPreferenceLinkButton, nil),
+		closing: i18n.TIn(language, i18n.EmailPreferenceLinkUnchanged, nil),
 	}
 	return renderLinkEmail(ctx, s, content.Subject, frame)
 }

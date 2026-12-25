@@ -272,6 +272,7 @@ func forgetCustomer(u *ent.WorkspaceUpdate) {
 		SetRequireConfirmedOptIn(false).
 		ClearConsentStatedBy().
 		ClearConfirmationFromEmail().ClearConfirmationFromName().ClearConfirmationSubject().ClearConfirmationIntro().
+		ClearConfirmationButtonLabel().ClearConfirmationClosing().
 		ClearPostalCountry().ClearPostalLine1().ClearPostalLine2().ClearPostalLine3().
 		ClearPostalSublocality().ClearPostalLocality().ClearPostalRegion().ClearPostalPostalCode().
 		ClearRetentionDays().
@@ -361,14 +362,16 @@ func OpenConfirmationEmail(in workspaces.SetConfirmationEmailInput) (*Confirmati
 // From is the From address the save writes, as the address rule reads it.
 func (e *ConfirmationEmail) From() emailaddress.Address { return e.from }
 
-// SetConfirmationEmail writes the save e once the use case has verified its From: a FromName,
-// Subject or Intro that is nil or blank goes back to the default.
+// SetConfirmationEmail writes the save e once the use case has verified its From: any other text
+// that is nil or blank goes back to the default.
 func (m *Module) SetConfirmationEmail(ctx context.Context, s *ent.Scoped, e *ConfirmationEmail) (*ent.Workspace, error) {
 	in := e.in
 	upd := s.EditWorkspaceAt(in.Revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetConfirmationFromEmail(e.from)
 	setOrClear(in.FromName, upd.SetConfirmationFromName, upd.ClearConfirmationFromName)
 	setOrClear(in.Subject, upd.SetConfirmationSubject, upd.ClearConfirmationSubject)
 	setOrClear(in.Intro, upd.SetConfirmationIntro, upd.ClearConfirmationIntro)
+	setOrClear(in.ButtonLabel, upd.SetConfirmationButtonLabel, upd.ClearConfirmationButtonLabel)
+	setOrClear(in.Closing, upd.SetConfirmationClosing, upd.ClearConfirmationClosing)
 	return upd.Save(ctx)
 }
 
