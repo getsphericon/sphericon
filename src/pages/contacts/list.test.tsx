@@ -420,7 +420,7 @@ test('a Tag is added to the Contacts ticked on the page, and the selection is cl
   expect(router.state.location.pathname).toBe(LIST_ROUTE.initialPath)
 
   await bar.getByRole('button', { name: 'Add tag' }).click()
-  await screen.getByRole('textbox', { name: 'Tag' }).fill('win-back')
+  await screen.getByRole('combobox', { name: 'Tag' }).fill('win-back')
   await screen.getByRole('button', { name: 'Add', exact: true }).click()
 
   await expect.element(screen.getByText('Tag added')).toBeVisible()
