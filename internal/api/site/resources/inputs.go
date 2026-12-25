@@ -575,6 +575,7 @@ type Inputs interface {
 	// goverter:map Channel | anyChannelIn
 	// goverter:map ChannelState States
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
+	// goverter:ignore CreatedAfter UpdatedAfter
 	ContactsErasureFilter(source siteapi.SiteContactErasuresCreateParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind

@@ -771,6 +771,8 @@ func (c *InputsImpl) ContactsErasureFilter(source site.SiteContactErasuresCreate
 		}
 	}
 	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
+	// contactsFilter.CreatedAfter: ignore
+	// contactsFilter.UpdatedAfter: ignore
 	return contactsFilter
 }
 func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreateParams) contacts.Filter {
