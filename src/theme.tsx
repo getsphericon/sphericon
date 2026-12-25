@@ -46,9 +46,9 @@ export const trailTheme = createTheme({
 
 // The app's Mantine theme. It starts as Mantine's defaults and grows one decision at a time:
 // a color, a component default, a size. A look is set here and nowhere else: a screen passes a
-// component's own props, and `styles` on one is a lint error (oxlint.config.ts). Both main.tsx and the test providers mount it, so a
+// component's own props, and `styles` on one is a lint error (oxlint.config.ts). The app and the test providers mount it through useAppTheme, so a
 // component renders the same in the app and in a test.
-export const theme = createTheme({
+const theme = createTheme({
   // Mantine animates its transitions even when the person asked the system to reduce motion; with
   // this it turns them off for them (WCAG 2.3.3, Animation from Interactions).
   respectReducedMotion: true,
