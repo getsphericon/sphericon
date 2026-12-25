@@ -31,6 +31,7 @@ var blockMessages = map[emailblocksrender.Kind]i18n.ID{
 }
 
 // jsonTypes are the catalog's names of the JSON types a Violation of KindType names.
+// contractcopy-ignore-next-line -- these are JSON Schema's type names, which the validator answers, not the contract's enum.
 var jsonTypes = map[string]i18n.ID{
 	"integer": i18n.BlocksTypeWholeNumber,
 	"boolean": i18n.BlocksTypeBoolean,
@@ -51,8 +52,8 @@ func violationWords(v emailblocksrender.Violation) i18n.Text {
 	if v.Kind != emailblocksrender.KindType {
 		return i18n.Msg(id, v.Args)
 	}
-	want, _ := v.Args["Want"].([]string)
-	got, _ := v.Args["Got"].(string)
+	want, _ := v.Args[emailblocksrender.ArgWant].([]string)
+	got, _ := v.Args[emailblocksrender.ArgGot].(string)
 	var wanted i18n.Text
 	for _, t := range want {
 		if wanted == nil {
@@ -61,7 +62,7 @@ func violationWords(v emailblocksrender.Violation) i18n.Text {
 		}
 		wanted = i18n.Msg(i18n.BlocksTypeOr, map[string]any{"First": wanted, "Second": typeWords(t)})
 	}
-	return i18n.Msg(id, map[string]any{"Want": wanted, "Got": typeWords(got)})
+	return i18n.Msg(id, map[string]any{emailblocksrender.ArgWant: wanted, emailblocksrender.ArgGot: typeWords(got)})
 }
 
 func typeWords(t string) i18n.Text {

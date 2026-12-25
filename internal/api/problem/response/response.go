@@ -188,7 +188,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		return fault(ctx, ex, http.StatusInternalServerError, err)
 	}
 	code := http.StatusInternalServerError
-	mbe, tooBig := errors.AsType[*http.MaxBytesError](err)
+	_, tooBig := errors.AsType[*http.MaxBytesError](err)
 	_, fromOgen := errors.AsType[ogenerrors.Error](err)
 	outsideWorkspace := errors.Is(err, ent.ErrNotInWorkspace)
 	switch {
@@ -213,24 +213,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	}
 	p := Failure{Status: code, Code: StatusCode(code)}
 	// The client gets this text as the problem's detail; the log keeps it beside the access line.
-	p.Detail = new(err.Error())
-	// The words of a library or of a move the lifecycle refuses are English alone: another
-	// language's reader is told in the catalog's words what failed.
-	if i18n.Of(ctx) != i18n.English {
-		if errors.Is(err, lifecycle.ErrInvalidTransition) {
-			p.Detail = new(i18n.TIn(i18n.Of(ctx), i18n.ProblemTransition, nil))
-		} else if fromOgen {
-			p.Detail = new(i18n.TIn(i18n.Of(ctx), i18n.ProblemUnreadable, nil))
-		}
-	}
-	if outsideWorkspace {
-		p.Detail = new(i18n.TIn(i18n.Of(ctx), i18n.ProblemResourceUnavailable, nil))
-	}
-	if tooBig {
-		// A body over its cap says the cap, so the client knows how much to send at most (a
-		// CSV import's file, which it may split).
-		p.Detail = new(i18n.TIn(i18n.Of(ctx), i18n.ProblemBodyTooLarge, map[string]any{"Limit": mbe.Limit}))
-	}
+	p.Detail = new(unnamedDetail(i18n.Of(ctx), err))
 	// A body that does not decode names the property it fails at (ADR 0148).
 	if bad := undecodedProperty(ctx, err); bad != nil && code == http.StatusBadRequest {
 		p.Fields = []FieldFailure{*bad}
@@ -240,6 +223,30 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		p.Fields = invalid
 	}
 	return p
+}
+
+// unnamedDetail is the detail of a refusal no module words, in l.
+func unnamedDetail(l i18n.Language, err error) string {
+	// A body over its cap says the cap, so the client knows how much to send at most (a CSV
+	// import's file, which it may split).
+	if tooBig, ok := errors.AsType[*http.MaxBytesError](err); ok {
+		return i18n.TIn(l, i18n.ProblemBodyTooLarge, map[string]any{"Limit": tooBig.Limit})
+	}
+	if errors.Is(err, ent.ErrNotInWorkspace) {
+		return i18n.TIn(l, i18n.ProblemResourceUnavailable, nil)
+	}
+	// The words of a library or of a move the lifecycle refuses are English alone: another
+	// language's reader is told in the catalog's words what failed.
+	if l == i18n.English {
+		return err.Error()
+	}
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return i18n.TIn(l, i18n.ProblemTransition, nil)
+	}
+	if _, decoding := errors.AsType[ogenerrors.Error](err); decoding {
+		return i18n.TIn(l, i18n.ProblemUnreadable, nil)
+	}
+	return err.Error()
 }
 
 // withoutDetail leaves a recipient who reads another language the sentinel's message alone: what a

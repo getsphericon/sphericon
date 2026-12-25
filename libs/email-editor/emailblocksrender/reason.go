@@ -37,6 +37,14 @@ const (
 	KindImageAddressNotAbsolute Kind = "ImageAddressNotAbsolute"
 )
 
+// The names of the Args: Got is the value refused, Want what the schema asks for, Limit the bound
+// it passes.
+const (
+	ArgGot   = "Got"
+	ArgWant  = "Want"
+	ArgLimit = "Limit"
+)
+
 // reasons is the English wording of each Kind, its Args named in braces.
 var reasons = map[Kind]string{
 	KindDocumentTooLarge:        "The document is {Bytes} bytes and the limit is {Limit}.",
@@ -73,12 +81,12 @@ func refuse(kind Kind, args map[string]any) refusal { return refusal{kind: kind,
 
 // Error is the refusal in English.
 func (r refusal) Error() string {
-	switch r.kind {
-	case "":
+	if r.kind == "" {
 		return r.text
-	case KindType:
-		want, _ := r.args["Want"].([]string)
-		got, _ := r.args["Got"].(string)
+	}
+	if r.kind == KindType {
+		want, _ := r.args[ArgWant].([]string)
+		got, _ := r.args[ArgGot].(string)
 		return fmt.Sprintf("Must be %s, got %s.", strings.Join(lo.Map(want, func(t string, _ int) string { return typeName(t) }), " or "), typeName(got))
 	}
 	pairs := make([]string, 0, 2*len(r.args))

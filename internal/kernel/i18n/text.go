@@ -4,6 +4,7 @@ import (
 	"errors"
 	"maps"
 	"strings"
+	"unicode/utf8"
 )
 
 // Text is a message that is worded when it is shown, in the language of whoever reads it: a refusal
@@ -85,8 +86,10 @@ func startsWithSoundI(word string) bool {
 	w := strings.ToLower(strings.TrimLeft(word, `"'«“¿¡(`))
 	if rest, ok := strings.CutPrefix(w, "h"); ok {
 		w = rest
-		if after, ok := strings.CutPrefix(w, "i"); ok && after != "" && strings.ContainsRune("aeouáéóú", []rune(after)[0]) {
-			return false
+		if after, ok := strings.CutPrefix(w, "i"); ok {
+			if next, _ := utf8.DecodeRuneInString(after); strings.ContainsRune("aeouáéóú", next) {
+				return false
+			}
 		}
 	}
 	return strings.HasPrefix(w, "i") || strings.HasPrefix(w, "í")

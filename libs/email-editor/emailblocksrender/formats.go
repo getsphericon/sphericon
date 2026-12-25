@@ -40,7 +40,7 @@ func checkVariableName(name string) error {
 	if variableNamePattern.MatchString(name) {
 		return nil
 	}
-	return refuse(KindVariableName, map[string]any{"Got": show(name)})
+	return refuse(KindVariableName, map[string]any{ArgGot: show(name)})
 }
 
 var (
@@ -70,10 +70,10 @@ func checkURL(value, format string) error {
 	}
 	plain, inside := splitTags(value)
 	if unsafeInURL.MatchString(plain) || unsafeInLiquid.MatchString(inside) {
-		return refuse(unsafe, map[string]any{"Got": show(value)})
+		return refuse(unsafe, map[string]any{ArgGot: show(value)})
 	}
 	if !allowedAddress(value, plain, schemes) {
-		return refuse(relative, map[string]any{"Got": show(value), "Schemes": quoted(prefixed(schemes))})
+		return refuse(relative, map[string]any{ArgGot: show(value), "Schemes": quoted(prefixed(schemes))})
 	}
 	return nil
 }

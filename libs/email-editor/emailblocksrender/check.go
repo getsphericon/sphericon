@@ -90,7 +90,7 @@ func checkStyle(style emailblocks.Style, root string, refused *ValidationError) 
 func checkDocument(doc []byte, root string, refused *ValidationError) {
 	// The size is counted on the bytes, before they are decoded: a JSON Schema has no word for it.
 	if len(doc) > maxBytes {
-		refused.add(root, refuse(KindDocumentTooLarge, map[string]any{"Bytes": len(doc), "Limit": maxBytes}))
+		refused.add(root, refuse(KindDocumentTooLarge, map[string]any{"Bytes": len(doc), ArgLimit: maxBytes}))
 		return
 	}
 	// JSON leaves a key given twice in an object to the reader: the schema holds the last value,
@@ -128,11 +128,11 @@ func overLimit(doc any, root string) (path string, reason refusal, over bool) {
 		for i, item := range list {
 			at := path + "[" + strconv.Itoa(i) + "]"
 			if depth > maxDepth {
-				return at, refuse(KindTooDeep, map[string]any{"Limit": maxDepth}), true
+				return at, refuse(KindTooDeep, map[string]any{ArgLimit: maxDepth}), true
 			}
 			nodes++
 			if nodes > maxNodes {
-				return root, refuse(KindTooManyNodes, map[string]any{"Limit": maxNodes}), true
+				return root, refuse(KindTooManyNodes, map[string]any{ArgLimit: maxNodes}), true
 			}
 			node, ok := item.(map[string]any)
 			if !ok {
@@ -262,24 +262,24 @@ var english = message.NewPrinter(language.English)
 func reasonOf(failure jsonschema.ErrorKind, got any) refusal {
 	switch k := failure.(type) {
 	case *kind.Type:
-		return refuse(KindType, map[string]any{"Want": k.Want, "Got": k.Got})
+		return refuse(KindType, map[string]any{ArgWant: k.Want, ArgGot: k.Got})
 	case *kind.Enum:
 		if len(k.Want) == 1 {
-			return refuse(KindValue, map[string]any{"Want": show(k.Want[0]), "Got": show(got)})
+			return refuse(KindValue, map[string]any{ArgWant: show(k.Want[0]), ArgGot: show(got)})
 		}
 		want := strings.Join(lo.Map(k.Want, func(v any, _ int) string { return show(v) }), ", ")
-		return refuse(KindOneOf, map[string]any{"Want": want, "Got": show(got)})
+		return refuse(KindOneOf, map[string]any{ArgWant: want, ArgGot: show(got)})
 	case *kind.Const:
-		return refuse(KindValue, map[string]any{"Want": show(k.Want), "Got": show(got)})
+		return refuse(KindValue, map[string]any{ArgWant: show(k.Want), ArgGot: show(got)})
 	case *kind.Minimum:
-		return refuse(KindMinimum, map[string]any{"Limit": k.Want.RatString(), "Got": show(got)})
+		return refuse(KindMinimum, map[string]any{ArgLimit: k.Want.RatString(), ArgGot: show(got)})
 	case *kind.Maximum:
-		return refuse(KindMaximum, map[string]any{"Limit": k.Want.RatString(), "Got": show(got)})
+		return refuse(KindMaximum, map[string]any{ArgLimit: k.Want.RatString(), ArgGot: show(got)})
 	case *kind.MaxLength:
-		return refuse(KindMaxLength, map[string]any{"Limit": k.Want, "Got": k.Got})
+		return refuse(KindMaxLength, map[string]any{ArgLimit: k.Want, ArgGot: k.Got})
 	case *kind.Pattern:
 		if words, ok := patternKinds[k.Want]; ok {
-			return refuse(words, map[string]any{"Got": show(k.Got)})
+			return refuse(words, map[string]any{ArgGot: show(k.Got)})
 		}
 	case *kind.Format:
 		// The formats of formats.go word their own refusals.
