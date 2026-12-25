@@ -333,8 +333,8 @@ export function ContactsListPage() {
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         selection={{
           rowId: (record) => record.id,
-          bar: (records, clear) => (
-            <ContactSelectionBar workspaceId={workspaceId} contacts={records} onClear={clear} />
+          bar: (records, untick) => (
+            <ContactSelectionBar workspaceId={workspaceId} contacts={records} untick={untick} />
           ),
         }}
         columns={[

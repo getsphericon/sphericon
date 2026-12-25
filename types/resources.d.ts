@@ -2408,7 +2408,7 @@ export default interface Resources {
         "count": "{{n, number}} selected",
         "having": "{{having, number}} of {{total, number}}",
         "label": "Actions on the selected contacts",
-        "noTags": "None of the selected contacts has a tag",
+        "noTags": "Available when a selected contact has a tag",
         "removeTag": "Remove tag",
         "removeTagError": "Failed to remove the tag",
         "tag": "Tag",

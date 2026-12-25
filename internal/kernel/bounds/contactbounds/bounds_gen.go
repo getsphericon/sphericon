@@ -54,6 +54,13 @@ const (
 	BatchMaxItems = 1000
 )
 
+// Selection are the Contacts selected in the list that one request gives a Tag or takes it off, a page at most.
+// From site SiteContactsTagInput.contactIds.
+const (
+	SelectionMinItems = 1
+	SelectionMaxItems = 100
+)
+
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
@@ -68,4 +75,6 @@ var Owners = map[string][]string{
 	"AvatarMaxLength":    {"Contact"},
 	"BatchMinItems":      {"Contact"},
 	"BatchMaxItems":      {"Contact"},
+	"SelectionMinItems":  {"Contact"},
+	"SelectionMaxItems":  {"Contact"},
 }

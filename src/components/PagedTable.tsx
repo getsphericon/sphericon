@@ -12,7 +12,7 @@ import type {
   RowSelectionState,
   SortingState,
 } from '@tanstack/react-table'
-import { pick } from 'es-toolkit'
+import { omit, pick } from 'es-toolkit'
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -88,7 +88,9 @@ interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
 
 interface Selection<T> {
   rowId: (record: T) => string
-  bar: (records: T[], clear: () => void) => ReactNode
+  // `untick` takes the rows of the ids out of the selection: an action that succeeded unticks the
+  // rows it was sent for, not the ones ticked while it ran.
+  bar: (records: T[], untick: (ids: string[]) => void) => ReactNode
 }
 
 // The column a list is sorted by (its accessor) and the direction, with the change of either.
@@ -289,7 +291,7 @@ function useRowSelection<T extends RowData>(
     },
     bar: selection.bar(
       records.filter((record) => ticked.rows[selection.rowId(record)]),
-      () => setTicked({ listKey, rows: {} }),
+      (ids) => setTicked((now) => ({ ...now, rows: omit(now.rows, ids) })),
     ),
   }
 }

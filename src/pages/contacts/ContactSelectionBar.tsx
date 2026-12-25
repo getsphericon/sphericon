@@ -1,4 +1,14 @@
-import { ActionBar, Box, Button, Group, Menu, Popover, ScrollArea, Text } from '@mantine/core'
+import {
+  ActionBar,
+  Box,
+  Button,
+  Group,
+  Menu,
+  Popover,
+  ScrollArea,
+  Text,
+  Tooltip,
+} from '@mantine/core'
 import { IconTag, IconTagOff } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { countBy } from 'es-toolkit'
@@ -24,26 +34,26 @@ import { tagSuggestionsParams } from '../../utils/listParams.ts'
 interface SelectionProps {
   workspaceId: string
   contacts: SiteContactListItem[]
-  onClear: () => void
+  untick: (ids: string[]) => void
 }
 
 // ContactSelectionBar is the actions on the Contacts ticked in the list. An action that succeeded
-// clears the selection; a refused one keeps it.
-export function ContactSelectionBar({ workspaceId, contacts, onClear }: SelectionProps) {
+// unticks the Contacts it was sent for; a refused one keeps them.
+export function ContactSelectionBar({ workspaceId, contacts, untick }: SelectionProps) {
   const { t } = useTranslation()
   const count = t(($) => $.contacts.selection.count, { n: contacts.length })
   return (
     <ActionBar
       opened={contacts.length > 0}
-      onClose={onClear}
+      onClose={() => untick(contacts.map(({ id }) => id))}
       shadow="md"
       aria-label={t(($) => $.contacts.selection.label)}
       announcement={count}
     >
       <Text size="sm">{count}</Text>
       <ActionBar.Divider />
-      <AddTag workspaceId={workspaceId} contacts={contacts} onClear={onClear} />
-      <RemoveTag workspaceId={workspaceId} contacts={contacts} onClear={onClear} />
+      <AddTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
+      <RemoveTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
       <ActionBar.CloseButton />
     </ActionBar>
   )
@@ -72,7 +82,7 @@ function AddTag(props: SelectionProps) {
 }
 
 // The name of the Tag to add: one of the Workspace's, or a new one, created on first use.
-function AddTagForm({ workspaceId, contacts, onClear }: SelectionProps) {
+function AddTagForm({ workspaceId, contacts, untick }: SelectionProps) {
   const { t } = useTranslation()
   const actionFeedback = useMutationFeedback()
   const tags = useQuery(getSiteTagsListQueryOptions(workspaceId, tagSuggestionsParams()))
@@ -87,9 +97,9 @@ function AddTagForm({ workspaceId, contacts, onClear }: SelectionProps) {
   })
   const addMutation = useSiteTagApplicationsCreate({
     mutation: {
-      onSuccess: () => {
+      onSuccess: (_, { data }) => {
         actionFeedback.success(t(($) => $.contacts.selection.tagAdded))
-        onClear()
+        untick(data.contactIds)
       },
       onError: (error) =>
         actionFeedback.error(
@@ -130,14 +140,14 @@ function AddTagForm({ workspaceId, contacts, onClear }: SelectionProps) {
 }
 
 // The Tags the selected Contacts carry, each with how many of them have it.
-function RemoveTag({ workspaceId, contacts, onClear }: SelectionProps) {
+function RemoveTag({ workspaceId, contacts, untick }: SelectionProps) {
   const { t } = useTranslation()
   const actionFeedback = useMutationFeedback()
   const removeMutation = useSiteTagRemovalsCreate({
     mutation: {
-      onSuccess: () => {
+      onSuccess: (_, { data }) => {
         actionFeedback.success(t(($) => $.contacts.selection.tagRemoved))
-        onClear()
+        untick(data.contactIds)
       },
       onError: (error) =>
         actionFeedback.error(
@@ -151,6 +161,27 @@ function RemoveTag({ workspaceId, contacts, onClear }: SelectionProps) {
     (tag) => tag,
   )
   const carried = Object.entries(having).toSorted(([a], [b]) => a.localeCompare(b))
+  // Nothing to remove: the button looks disabled and says when it is available, on hover and focus
+  // (docs/standards/ui.md, "Disabled actions").
+  if (carried.length === 0) {
+    return (
+      <Tooltip
+        label={t(($) => $.contacts.selection.noTags)}
+        events={{ hover: true, focus: true, touch: true }}
+      >
+        <Button
+          variant="default"
+          size="compact-sm"
+          leftSection={<Icon icon={IconTagOff} />}
+          data-disabled
+          aria-disabled
+          onClick={(event) => event.preventDefault()}
+        >
+          {t(($) => $.contacts.selection.removeTag)}
+        </Button>
+      </Tooltip>
+    )
+  }
   return (
     <Menu position="top">
       <Menu.Target>
@@ -165,9 +196,6 @@ function RemoveTag({ workspaceId, contacts, onClear }: SelectionProps) {
       </Menu.Target>
       <Menu.Dropdown>
         <ScrollArea.Autosize mah={320}>
-          {carried.length === 0 ? (
-            <Menu.Label>{t(($) => $.contacts.selection.noTags)}</Menu.Label>
-          ) : null}
           {carried.map(([name, count]) => (
             <Menu.Item
               key={name}

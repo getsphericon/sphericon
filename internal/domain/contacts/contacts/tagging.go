@@ -11,10 +11,14 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -23,8 +27,9 @@ import (
 // that owns them (ADR 0102); the catalogue of Tags is internal/domain/contacts/tags. The bus opens
 // the transaction a change of a Contact's Tags commits in with the System event that records it
 // (contact.tagged, contact.untagged). A caller that already holds a transaction of the module's bus
-// uses ApplyTagIn and RemoveTagIn instead. A Contact not in the Workspace is ErrNotFound; the Tag name is
-// the catalogue's to check (tags.Module.EnsureIn).
+// uses ApplyTagIn and RemoveTagIn instead. A Contact not in the Workspace is ErrNotFound, but a write of
+// several Contacts passes it over (withSelected); the Tag name is the catalogue's to check
+// (tags.Module.EnsureIn).
 
 // ApplyTag gives the Contact the named Tag in a transaction of its own (ApplyTagIn).
 func (m *Module) ApplyTag(ctx context.Context, s *ent.Scoped, contactID int64, name string) (*ent.Tag, error) {
@@ -61,16 +66,10 @@ func (m *Module) RemoveTagByID(ctx context.Context, s *ent.Scoped, contactID, ta
 	})
 }
 
-// ApplyTagToAll gives the named Tag to every Contact of contactIDs in one transaction, creating the Tag
-// on first use, and publishes contact.tagged for each that lacked it. A Contact no longer in the
-// Workspace is passed over: it may have been erased since the caller listed it. When none is left, no
-// Tag is created. The statements do not grow with the Contacts.
+// ApplyTagToAll gives the named Tag to every Contact of contactIDs (withSelected), creating the Tag on
+// first use, and publishes contact.tagged for each that lacked it.
 func (m *Module) ApplyTagToAll(ctx context.Context, s *ent.Scoped, contactIDs []int64, name string) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		cs, err := m.locks.LockAll(ctx, ts, contactIDs)
-		if err != nil || len(cs) == 0 {
-			return err
-		}
+	return m.withSelected(ctx, s, contactIDs, func(ts *ent.Scoped, cs []*ent.Contact) error {
 		t, err := m.tags.EnsureIn(ctx, ts, name)
 		if err != nil {
 			return err
@@ -89,15 +88,10 @@ func (m *Module) ApplyTagToAll(ctx context.Context, s *ent.Scoped, contactIDs []
 	})
 }
 
-// RemoveTagFromAll takes the named Tag off every Contact of contactIDs in one transaction and
-// publishes contact.untagged for each that had it, passing over the Contacts ApplyTagToAll does. A Tag
-// that does not exist changes and records nothing.
+// RemoveTagFromAll takes the named Tag off every Contact of contactIDs (withSelected) and publishes
+// contact.untagged for each that had it. A Tag that does not exist changes and records nothing.
 func (m *Module) RemoveTagFromAll(ctx context.Context, s *ent.Scoped, contactIDs []int64, name string) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		cs, err := m.locks.LockAll(ctx, ts, contactIDs)
-		if err != nil || len(cs) == 0 {
-			return err
-		}
+	return m.withSelected(ctx, s, contactIDs, func(ts *ent.Scoped, cs []*ent.Contact) error {
 		t, err := ts.Tag().Query().Where(tags.Named(name)).Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil
@@ -113,6 +107,22 @@ func (m *Module) RemoveTagFromAll(ctx context.Context, s *ent.Scoped, contactIDs
 			return err
 		}
 		return m.recordTagChanges(ctx, ts, systemevent.ContactUntagged, having, t)
+	})
+}
+
+// withSelected runs write over the Contacts of contactIDs in one transaction, their rows locked. A
+// Contact no longer in the Workspace is passed over: it may have been erased since the caller listed
+// it. When none is left, write is not run, so no Tag is created for nobody.
+func (m *Module) withSelected(ctx context.Context, s *ent.Scoped, contactIDs []int64, write func(ts *ent.Scoped, cs []*ent.Contact) error) error {
+	if err := validation.Items(fieldname.ContactIDs, len(contactIDs), contactbounds.SelectionMinItems, contactbounds.SelectionMaxItems); err != nil {
+		return err
+	}
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		locked, err := m.locks.LockAll(ctx, ts, contactIDs)
+		if err != nil || len(locked) == 0 {
+			return err
+		}
+		return write(ts, lo.Map(locked, func(l contactlock.Locked, _ int) *ent.Contact { return l.Contact() }))
 	})
 }
 

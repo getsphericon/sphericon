@@ -330,6 +330,10 @@ var Bounds = []Bound{
 		Spec: external, Schema: "UpsertContactsInput", Property: "contacts", Owners: []string{contactOwner},
 	},
 	{
+		Name: "ContactSelection", Doc: "are the Contacts selected in the list that one request gives a Tag or takes it off, a page at most.",
+		Spec: site, Schema: "SiteContactsTagInput", Property: "contactIds", Owners: []string{contactOwner},
+	},
+	{
 		Name: "ContactImportColumns", Doc: "are the columns a CSV import of Contacts maps: a file of more is refused at upload.",
 		Spec: site, Schema: "ContactImportMappingInput", Property: "columns", Owners: []string{contactImportOwner},
 	},
@@ -531,7 +535,6 @@ var transportReads = []TransportBound{
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "pageToken", Doc: "limits the opaque cursor sent on a read-only sender options lookup."},
 	{Spec: site, Schema: "AccountOptionsLookup", Property: "search", Doc: "limits the search text sent on a read-only account options lookup."},
 	{Spec: site, Schema: "AccountOptionsLookup", Property: "pageToken", Doc: "limits the opaque cursor sent on a read-only account options lookup."},
-	{Spec: site, Schema: "SiteContactsTagInput", Property: "contactIds", Doc: "limits the Contacts one call tags, a page of the list, which no write stores."},
 	{Spec: site, Schema: "EntityId", Doc: "is the form of an entity's id in a path, which ogen parses before a module sees the number."},
 	{Spec: site, Schema: "SiteExcludedTopicId", Doc: "is the decimal Topic id used only to filter a selector read."},
 	{Spec: site, Schema: "Revision", Doc: "is the revision a write expects, a number the module compares and never stores as sent."},

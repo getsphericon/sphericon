@@ -2522,7 +2522,7 @@
       "count": "Seleccionados: {{n, number}}",
       "having": "{{having, number}} de {{total, number}}",
       "label": "Acciones de los contactos seleccionados",
-      "noTags": "Ningún contacto seleccionado tiene etiquetas",
+      "noTags": "Disponible cuando un contacto seleccionado tiene una etiqueta",
       "removeTag": "Quitar etiqueta",
       "removeTagError": "No se pudo quitar la etiqueta",
       "tag": "Etiqueta",

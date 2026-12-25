@@ -13,12 +13,11 @@ import {
   getSiteContactsListUrl,
   getSiteContactCsvExportsCreateUrl,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import {
-  getSiteTagApplicationsCreateMockHandler,
-  getSiteTagRemovalsCreateMockHandler,
-  getSiteTagsListMockHandler,
-} from '../../generated/site-orval/site-tags/site-tags.msw.ts'
-import { getSiteTagApplicationsCreateUrl } from '../../generated/site-orval/site-tags/site-tags.ts'
+  getSiteTagApplicationsCreateUrl,
+  getSiteTagRemovalsCreateUrl,
+} from '../../generated/site-orval/site-tags/site-tags.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as newImportRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
@@ -33,6 +32,7 @@ import {
   NO_CHANNEL_STATES,
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -408,9 +408,7 @@ test('a Tag is added to the Contacts ticked on the page, and the selection is cl
     getSiteTagsListMockHandler(
       page([{ id: testId(1), name: 'vip', createdAt: TIMESTAMPS.createdAt }]),
     ),
-    getSiteTagApplicationsCreateMockHandler(async ({ request }) => {
-      sent.push(await request.clone().json())
-    }),
+    http.post(getSiteTagApplicationsCreateUrl(':workspaceId'), recording(sent)),
   )
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   const bar = screen.getByRole('group', { name: 'Actions on the selected contacts' })
@@ -439,9 +437,7 @@ test('Remove tag lists the Tags of the selected Contacts with how many have each
         { ...BOB, tags: ['vip'] },
       ]),
     ),
-    getSiteTagRemovalsCreateMockHandler(async ({ request }) => {
-      sent.push(await request.clone().json())
-    }),
+    http.post(getSiteTagRemovalsCreateUrl(':workspaceId'), recording(sent)),
   )
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
@@ -464,7 +460,10 @@ test('a refused Tag keeps the selection and shows under the field', async () => 
   )
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('checkbox', { name: 'Select row' }).first().click()
+  await screen
+    .getByRole('row', { name: /bob@example\.com/ })
+    .getByRole('checkbox', { name: 'Select row' })
+    .click()
   await screen.getByRole('button', { name: 'Add tag' }).click()
   await screen.getByRole('button', { name: 'Add', exact: true }).click()
 
@@ -478,14 +477,35 @@ test('a refused Tag keeps the selection and shows under the field', async () => 
     .toBeVisible()
 })
 
-test('a filter clears the selection', async () => {
+test.each([
+  { change: 'another page', search: { page: 2 } },
+  { change: 'a filter', search: { country: ['FR'] } },
+  { change: 'the text search', search: { search: 'bob' } },
+])('$change clears the selection', async ({ search }) => {
   worker.use(getSiteContactsListMockHandler(page([ALICE, BOB])))
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   const bar = screen.getByRole('group', { name: 'Actions on the selected contacts' })
 
-  await screen.getByRole('checkbox', { name: 'Select row' }).first().click()
+  await screen
+    .getByRole('row', { name: /bob@example\.com/ })
+    .getByRole('checkbox', { name: 'Select row' })
+    .click()
   await expect.element(bar.getByText('1 selected')).toBeVisible()
-  await router.navigate({ to: '.', search: { country: ['FR'] } })
+  await router.navigate({ to: '.', search })
 
   await expect.element(bar).not.toBeInTheDocument()
+})
+
+test('Remove tag says when it is available while no selected Contact has a Tag', async () => {
+  worker.use(getSiteContactsListMockHandler(page([ALICE, BOB])))
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  const remove = screen.getByRole('button', { name: 'Remove tag' })
+  await expect.element(remove).toHaveAttribute('data-disabled')
+  await remove.hover()
+
+  await expect
+    .element(screen.getByText('Available when a selected contact has a tag'))
+    .toBeVisible()
 })
