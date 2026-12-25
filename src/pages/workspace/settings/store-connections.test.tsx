@@ -333,6 +333,7 @@ test('a saved connection is selected on the platform page, which Back does not l
     getSiteConnectionsGetMockHandler(saved),
     getSiteConnectionsGetReceptionMockHandler({
       address: null,
+      configured: false,
       settings: {},
       consentQuestions: {},
     }),

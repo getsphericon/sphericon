@@ -52,7 +52,7 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(slices.Sorted(maps.Keys(sources))...)).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldProviderID, connection.FieldPaused, connection.FieldAuthorizationEncrypted,
-			connection.FieldReceptionKey).WithSystemState().All(ctx)
+			connection.FieldReceptionVerificationEncrypted).WithSystemState().All(ctx)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
@@ -83,7 +83,7 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 		source := sources[row.ProviderID]
 		ready := source.authorizationAvailable && (source.accountFree || row.AuthorizationEncrypted != "")
 		if source.manualReception {
-			ready = source.authorizationAvailable && row.ReceptionKey != ""
+			ready = source.authorizationAvailable && row.ReceptionVerificationEncrypted != ""
 		}
 		result = append(result, ConnectionActivity{
 			ConnectionID: row.ID,
