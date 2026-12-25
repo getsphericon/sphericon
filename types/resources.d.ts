@@ -1976,7 +1976,7 @@ export default interface Resources {
         "actorStaff": "Staff member {{id}}",
         "actors": {
           "cli": "Command line",
-          "staff": "console.workspace.actors.staff",
+          "staff": "Staff member",
           "system": "Automated detector"
         },
         "auditLog": {

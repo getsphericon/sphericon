@@ -19,7 +19,7 @@ const devtoolsAssets = realpathSync(
   `${realpathSync(require.resolve('@tanstack/react-devtools/package.json').replace(/\/package\.json$/, ''))}/../devtools/dist/assets`,
 )
 
-const SUPPORTED_LOCALES = new Set(['en'])
+const SUPPORTED_LOCALES = new Set(['en', 'ru', 'es'])
 
 // Dev-only: substitute the {{APP_LOCALE}} sentinels in index.html the same way
 // the Go backend does at serve time in prod (internal/server/spa/spa.go). Applied

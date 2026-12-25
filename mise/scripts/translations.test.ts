@@ -1,28 +1,29 @@
 import { expect, test } from 'vitest'
 
-import { problems } from './translations.ts'
+import { flatten, problems } from './translations.ts'
 
 const complete = {
-  en: { 'page.title': 'Hello {{name}}', 'console.title': 'Settings' },
+  en: { 'page.title': 'Hello {{name}}' },
   ru: { 'page.title': 'Привет, {{name}}' },
   es: { 'page.title': 'Hola, {{name}}' },
 }
 
-test('a text of the console alone needs no translation', () => {
-  expect(problems(complete, ['page.'])).toEqual([])
+test('complete catalogs have no problem', () => {
+  expect(problems(complete)).toEqual([])
 })
 
-test('a recipients’ text that lacks a language fails', () => {
-  expect(problems({ ...complete, es: {} }, ['page.'])).toEqual(['es lacks page.title'])
+test('a catalog that lacks a key fails', () => {
+  expect(problems({ ...complete, es: {} })).toEqual(['es lacks page.title'])
 })
 
-test('a text one language has is wanted in every other', () => {
-  expect(problems({ ...complete, es: {} }, [])).toEqual(['es lacks page.title'])
+test('a catalog with a key English does not have fails', () => {
+  const extra = { ...complete, ru: { ...complete.ru, 'page.gone': 'Старое' } }
+  expect(problems(extra)).toEqual(['ru has page.gone, which English does not'])
 })
 
 test('a translation that loses an interpolation fails', () => {
   const lost = { ...complete, ru: { 'page.title': 'Привет' } }
-  expect(problems(lost, ['page.'])).toEqual(['ru fills page.title with [], English with [name]'])
+  expect(problems(lost)).toEqual(['ru fills page.title with [], English with [name]'])
 })
 
 test('a plural text is wanted in every form of each language', () => {
@@ -31,5 +32,17 @@ test('a plural text is wanted in every form of each language', () => {
     ru: { n_one: '{{count}} день', n_few: '{{count}} дня', n_other: '{{count}} дня' },
     es: { n_one: '{{count}} día', n_many: '{{count}} días', n_other: '{{count}} días' },
   }
-  expect(problems(catalogs, [])).toEqual(['ru lacks n_many'])
+  expect(problems(catalogs)).toEqual(['ru lacks n_many'])
+})
+
+test('the plural objects of the server’s catalog read as plural keys', () => {
+  expect(flatten({ 'errors.n': { one: '{{.Count}} day', other: '{{.Count}} days' } })).toEqual({
+    'errors.n_one': '{{.Count}} day',
+    'errors.n_other': '{{.Count}} days',
+  })
+})
+
+test('a key that only ends like a plural form is a text of its own', () => {
+  const catalogs = { en: { too_many: 'Too many' }, ru: { too_many: 'Слишком много' }, es: {} }
+  expect(problems(catalogs)).toEqual(['es lacks too_many'])
 })

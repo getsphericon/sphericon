@@ -37,15 +37,16 @@ finding.secret contains "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" ||
 // Field names, translation keys and audit labels.
 (password && matchesAny(path, [
   `^internal/((kernel/)?validation/fields|api/site/fields|accounts/accounts|(domain/identity/)?users/users)\.go$`,
-  `^internal/(kernel/)?i18n/locales/en\.json$`,
+  `^internal/(kernel/)?i18n/locales/(en|ru|es)\.json$`,
   `^locales/(en|ru|es)/translation\.json$`,
   `^types/resources\.d\.ts$`,
-]) && finding.secret matches `(?i)^(password|newPassword|new password|current password|confirm password|confirm with your password instead of a link|changed|errors\.[a-z_]+|fields\.[a-z_]+|contraseña|пароль)$`) ||
+]) && finding.secret matches `(?i)^(password|newPassword|new password|current password|confirm password|confirm with your password instead of a link|changed|errors\.[a-z_]+|fields\.[a-z_]+|contraseña|la contraseña|la nueva contraseña|пароль|новый пароль|подтвердите паролем, а не по ссылке|confirma con tu contraseña en lugar de con un enlace)$`) ||
 
 // In older JSON, a password section or URL precedes the first label or operation ID.
 (password && path matches `^(locales/(en|ru|es)/translation\.json|types/resources\.d\.ts)$` && (
   (finding.line contains "backToLogin" && finding.secret in [
-    "Back to sign in", "Назад ко входу", "Volver a iniciar sesión",
+    "Back to sign in", "Назад ко входу", "Volver a iniciar sesión", "Вернуться ко входу",
+    "Volver al inicio de sesión",
   ]) ||
   (finding.line contains "confirmPasswordLabel" && finding.secret in [
     "Confirm new password", "Подтвердите новый пароль", "Confirmar nueva contraseña",

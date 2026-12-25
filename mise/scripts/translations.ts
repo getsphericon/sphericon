@@ -1,11 +1,20 @@
-// The pure part of check-translations.ts: what is wrong with a set of catalogs of the texts
-// recipients read (ADR 0381).
+// The pure part of check-translations.ts: what is wrong with a set of catalogs, each written in
+// every language (ADR 0381).
 
 export const LANGUAGES = ['en', 'ru', 'es'] as const
 export type Language = (typeof LANGUAGES)[number]
 
 // A catalog as a flat object of key to text.
 export type Catalog = Record<string, string>
+
+const PLURAL_CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other'])
+
+// The server's catalog writes a plural text as an object of its forms, the console's as keys that
+// end in the form's name: both flatten to the console's.
+function isPluralObject(value: object): boolean {
+  const forms = Object.keys(value)
+  return forms.includes('other') && forms.every((form) => PLURAL_CATEGORIES.has(form))
+}
 
 export function flatten(tree: unknown, prefix = ''): Catalog {
   if (typeof tree !== 'object' || tree === null) {
@@ -15,6 +24,8 @@ export function flatten(tree: unknown, prefix = ''): Catalog {
   for (const [key, value] of Object.entries(tree)) {
     if (typeof value === 'string') {
       flat[prefix + key] = value
+    } else if (typeof value === 'object' && value !== null && isPluralObject(value)) {
+      Object.assign(flat, flatten(value, `${prefix}${key}_`))
     } else {
       Object.assign(flat, flatten(value, `${prefix}${key}.`))
     }
@@ -39,27 +50,18 @@ function formsOf(text: string, plural: boolean, language: Language): string[] {
   return pluralCategories.map((category) => `${text}_${category}`)
 }
 
-// The problems of the catalogs. A text recipients read is one under a prefix of `required`, or one a
-// language other than English has: each is complete in every language, and filled with what the
-// English one is.
-export function problems(
-  catalogs: Record<Language, Catalog>,
-  required: readonly string[],
-): string[] {
+// The problems of the catalogs: every text English has is complete in every language and filled
+// with what the English one is, and no language has a key English does not.
+export function problems(catalogs: Record<Language, Catalog>): string[] {
   const texts = new Map<string, boolean>()
-  for (const language of LANGUAGES) {
-    for (const key of Object.keys(catalogs[language])) {
-      if (language !== 'en' || required.some((prefix) => key.startsWith(prefix))) {
-        const plural = PLURAL.test(key)
-        texts.set(plural ? key.replace(PLURAL, '') : key, plural)
-      }
-    }
+  for (const key of Object.keys(catalogs.en)) {
+    const stem = key.replace(PLURAL, '')
+    // A key that only ends like a form (`too_many`) is no plural: a plural has its `_other`.
+    const plural = stem !== key && catalogs.en[`${stem}_other`] !== undefined
+    texts.set(plural ? stem : key, plural)
   }
-  return [...texts].flatMap(([text, plural]) => {
-    const source = catalogs.en[plural ? `${text}_other` : text]
-    if (source === undefined) {
-      return [`en lacks ${text}`]
-    }
+  const missing = [...texts].flatMap(([text, plural]) => {
+    const source = catalogs.en[plural ? `${text}_other` : text] ?? ''
     return LANGUAGES.flatMap((language) =>
       formsOf(text, plural, language).flatMap((key) => {
         const translated = catalogs[language][key]
@@ -76,4 +78,11 @@ export function problems(
       }),
     )
   })
+  const extra = LANGUAGES.flatMap((language) => {
+    const known = new Set([...texts].flatMap(([text, plural]) => formsOf(text, plural, language)))
+    return Object.keys(catalogs[language])
+      .filter((key) => !known.has(key))
+      .map((key) => `${language} has ${key}, which English does not`)
+  })
+  return [...missing, ...extra]
 }
