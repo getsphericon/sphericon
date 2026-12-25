@@ -43,7 +43,7 @@ export const getSiteCustomFieldsUnreadCountResponseMock = (overrideResponse: Par
 
 
 export const getSiteCustomFieldsListMockHandler = (overrideResponse?: SiteCustomFieldsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteCustomFieldsList200> | SiteCustomFieldsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/custom-fields', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/custom-fields', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -55,7 +55,7 @@ export const getSiteCustomFieldsListMockHandler = (overrideResponse?: SiteCustom
 }
 
 export const getSiteCustomFieldsGetMockHandler = (overrideResponse?: SiteCustomFieldResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; customFieldId: string }>>[0]) => Promise<SiteCustomFieldResource> | SiteCustomFieldResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; customFieldId: string }>('*/site/workspaces/:workspaceId/custom-fields/:customFieldId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; customFieldId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; customFieldId: string }>('*/ui/workspaces/:workspaceId/custom-fields/:customFieldId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; customFieldId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -67,7 +67,7 @@ export const getSiteCustomFieldsGetMockHandler = (overrideResponse?: SiteCustomF
 }
 
 export const getSiteCustomFieldsUpdateMockHandler = (overrideResponse?: SiteCustomFieldResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; customFieldId: string }, SiteUpdateCustomFieldInput>>[0]) => Promise<SiteCustomFieldResource> | SiteCustomFieldResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; customFieldId: string }, SiteUpdateCustomFieldInput>('*/site/workspaces/:workspaceId/custom-fields/:customFieldId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; customFieldId: string }, SiteUpdateCustomFieldInput>>[0]) => {
+  return http.put<{ workspaceId: string; customFieldId: string }, SiteUpdateCustomFieldInput>('*/ui/workspaces/:workspaceId/custom-fields/:customFieldId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; customFieldId: string }, SiteUpdateCustomFieldInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -79,7 +79,7 @@ export const getSiteCustomFieldsUpdateMockHandler = (overrideResponse?: SiteCust
 }
 
 export const getSiteCustomFieldsUnreadCountMockHandler = (overrideResponse?: CustomFieldUnreadCount | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; customFieldId: string }>>[0]) => Promise<CustomFieldUnreadCount> | CustomFieldUnreadCount), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; customFieldId: string }>('*/site/workspaces/:workspaceId/custom-fields/:customFieldId/unread-count', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; customFieldId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; customFieldId: string }>('*/ui/workspaces/:workspaceId/custom-fields/:customFieldId/unread-count', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; customFieldId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

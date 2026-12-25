@@ -1,4 +1,4 @@
-// The Tracking domain models /site and /api show and take the same way (ADR 0071).
+// The Tracking domain models /ui and /api show and take the same way (ADR 0071).
 
 namespace Sphericon;
 

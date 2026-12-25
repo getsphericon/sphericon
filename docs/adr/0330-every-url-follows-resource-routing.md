@@ -2,6 +2,10 @@
 status: accepted
 # prettier-ignore
 build: [3376, 3377, 3378, 3379, 3380, 3381, 3382, 3383, 3384, 3385, 3386, 3387, 3388, 3389, 3390, 3391]
+
+> **Amended by [[0390-the-consoles-own-apis-are-under-ui-and-ui-staff]]:** the prefix `/site` is now `/ui`
+> and `/staff` is now `/ui-staff`; the paths under them are unchanged.
+
 ---
 
 # Every URL follows resource routing

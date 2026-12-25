@@ -32,7 +32,7 @@ import (
 // checked, instead of an SPF record of its own (ADR 0184). The SES envelope is what the domain's
 // check read of its identity at SES.
 
-// verifyNews runs the check of news.acme.com through /site and returns the domain as it left it.
+// verifyNews runs the check of news.acme.com through /ui and returns the domain as it left it.
 func verifyNews(t *testing.T, env *testhelper.TestEnv) *siteapi.SendingDomainResource {
 	t.Helper()
 	// test writes: the Sending domain verification is the operation under test: every caller asserts the records and envelope it shows

@@ -81,7 +81,7 @@ export const getSiteIdentitiesListUrl = () => {
 
 
 
-  return `/site/me/identities`
+  return `/ui/me/identities`
 }
 
 /**
@@ -121,7 +121,7 @@ export const siteIdentitiesList = async ( options?: RequestInit): Promise<SiteLi
 
 export const getSiteIdentitiesListQueryKey = () => {
     const queryKey = [
-    `/site/me/identities`
+    `/ui/me/identities`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteIdentitiesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -254,7 +254,7 @@ export const getSiteIdentitiesUnlinkUrl = (identityId: EntityId,) => {
 
 
 
-  return `/site/me/identities/${identityId}`
+  return `/ui/me/identities/${identityId}`
 }
 
 /**
@@ -353,7 +353,7 @@ export const useSiteIdentitiesUnlink = <TError = globalThis.Error & { info?: Sit
 
 
 
-  return `/site/me/identity-links`
+  return `/ui/me/identity-links`
 }
 
 /**

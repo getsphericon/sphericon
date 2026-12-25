@@ -13,7 +13,7 @@ import (
 )
 
 // SessionCookie is the name of the cookie that carries the session token; the
-// /site contract's cookie security scheme reads it.
+// /ui contract's cookie security scheme reads it.
 const SessionCookie = "JWT"
 
 // sessionIssuer is the token issuer and audience of every session.

@@ -1,4 +1,4 @@
-// A Contact's consent on every Channel (ADR 0141, ADR 0213): one read that /site and /api answer
+// A Contact's consent on every Channel (ADR 0141, ADR 0213): one read that /ui and /api answer
 // alike, from the consent rows, Send eligibility's Channel state and the consent Events.
 
 namespace Sphericon;

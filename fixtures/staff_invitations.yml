@@ -17,7 +17,7 @@
   email: rotation-queued@example.com
   permissions: []
   token_hash: '{{secretHash "queued-rotation-token"}}'
-  activation_url_encrypted: '{{encrypt "https://app.example.test/staff/activate#queued-rotation-token"}}'
+  activation_url_encrypted: '{{encrypt "https://app.example.test/console/activate#queued-rotation-token"}}'
   delivery_state: queued
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'

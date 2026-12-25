@@ -33,7 +33,7 @@ export const getSiteIdentitiesLinksCreateResponseMock = (overrideResponse: Parti
 
 
 export const getSiteIdentitiesListMockHandler = (overrideResponse?: SiteLinkedIdentities | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteLinkedIdentities> | SiteLinkedIdentities), options?: RequestHandlerOptions) => {
-  return http.get('*/site/me/identities', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/me/identities', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -45,7 +45,7 @@ export const getSiteIdentitiesListMockHandler = (overrideResponse?: SiteLinkedId
 }
 
 export const getSiteIdentitiesUnlinkMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ identityId: string }, SiteIdentityUnlinkInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ identityId: string }, SiteIdentityUnlinkInput>('*/site/me/identities/:identityId', async (info: Parameters<HttpResponseResolver<{ identityId: string }, SiteIdentityUnlinkInput>>[0]) => {
+  return http.delete<{ identityId: string }, SiteIdentityUnlinkInput>('*/ui/me/identities/:identityId', async (info: Parameters<HttpResponseResolver<{ identityId: string }, SiteIdentityUnlinkInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -55,7 +55,7 @@ export const getSiteIdentitiesUnlinkMockHandler = (overrideResponse?: void | ((i
 }
 
 export const getSiteIdentitiesLinksCreateMockHandler = (overrideResponse?: SiteIdentityLinkStarted | ((info: Parameters<HttpResponseResolver<PathParams, SiteIdentityLinkInput>>[0]) => Promise<SiteIdentityLinkStarted> | SiteIdentityLinkStarted), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteIdentityLinkInput>('*/site/me/identity-links', async (info: Parameters<HttpResponseResolver<PathParams, SiteIdentityLinkInput>>[0]) => {
+  return http.post<PathParams, SiteIdentityLinkInput>('*/ui/me/identity-links', async (info: Parameters<HttpResponseResolver<PathParams, SiteIdentityLinkInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

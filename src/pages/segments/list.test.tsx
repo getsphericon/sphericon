@@ -19,7 +19,7 @@ import { SegmentsListPage } from './list.tsx'
 
 const WORKSPACE_ID = { workspaceId: '101' }
 const LIST_ROUTE = routeMount(segmentsRoute, WORKSPACE_ID)
-const LIST_REQUEST = 'GET /site/workspaces/101/segments?page=1&pageSize=10'
+const LIST_REQUEST = 'GET /ui/workspaces/101/segments?page=1&pageSize=10'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const VIPS = {

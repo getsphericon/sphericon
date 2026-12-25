@@ -68,7 +68,7 @@ export const getSiteContactTimelinesGetUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/contacts/${contactId}/timeline?${stringifiedParams}` : `/site/workspaces/${workspaceId}/contacts/${contactId}/timeline`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/contacts/${contactId}/timeline?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/contacts/${contactId}/timeline`
 }
 
 /**
@@ -115,7 +115,7 @@ export const getSiteContactTimelinesGetQueryKey = (workspaceId: string,
     contactId: string,
     params?: SiteContactTimelinesGetParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/contacts/${contactId}/timeline`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/contacts/${contactId}/timeline`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -316,7 +316,7 @@ export const getSiteEventsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/events?${stringifiedParams}` : `/site/workspaces/${workspaceId}/events`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/events?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/events`
 }
 
 /**
@@ -360,7 +360,7 @@ export const siteEventsList = async (workspaceId: string,
 export const getSiteEventsListQueryKey = (workspaceId: string,
     params?: SiteEventsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/events`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/events`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteEventsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -535,7 +535,7 @@ export const getSiteEventsActionsUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/events/actions`
+  return `/ui/workspaces/${workspaceId}/events/actions`
 }
 
 /**
@@ -577,7 +577,7 @@ export const siteEventsActions = async (workspaceId: string, options?: RequestIn
 
 export const getSiteEventsActionsQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/events/actions`
+    `/ui/workspaces/${workspaceId}/events/actions`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteEventsActions>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -750,7 +750,7 @@ export const getSiteEventsPropertyKeysUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/events/property-keys?${stringifiedParams}` : `/site/workspaces/${workspaceId}/events/property-keys`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/events/property-keys?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/events/property-keys`
 }
 
 /**
@@ -795,7 +795,7 @@ export const siteEventsPropertyKeys = async (workspaceId: string,
 export const getSiteEventsPropertyKeysQueryKey = (workspaceId: string,
     params?: SiteEventsPropertyKeysParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/events/property-keys`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/events/property-keys`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteEventsPropertyKeys>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

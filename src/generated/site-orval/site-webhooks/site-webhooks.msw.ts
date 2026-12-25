@@ -104,7 +104,7 @@ export const getSiteWebhooksTestResponseMock = (overrideResponse: Partial<Extrac
 
 
 export const getSiteWebhooksListMockHandler = (overrideResponse?: SiteWebhooksList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteWebhooksList200> | SiteWebhooksList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/webhooks', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/webhooks', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -116,7 +116,7 @@ export const getSiteWebhooksListMockHandler = (overrideResponse?: SiteWebhooksLi
 }
 
 export const getSiteWebhooksCreateMockHandler = (overrideResponse?: SiteWebhookEndpointResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateWebhookInput>>[0]) => Promise<SiteWebhookEndpointResource> | SiteWebhookEndpointResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, CreateWebhookInput>('*/site/workspaces/:workspaceId/webhooks', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateWebhookInput>>[0]) => {
+  return http.post<{ workspaceId: string }, CreateWebhookInput>('*/ui/workspaces/:workspaceId/webhooks', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateWebhookInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -128,7 +128,7 @@ export const getSiteWebhooksCreateMockHandler = (overrideResponse?: SiteWebhookE
 }
 
 export const getSiteWebhooksGetMockHandler = (overrideResponse?: SiteWebhookEndpointResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => Promise<SiteWebhookEndpointResource> | SiteWebhookEndpointResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; webhookId: string }>('*/site/workspaces/:workspaceId/webhooks/:webhookId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; webhookId: string }>('*/ui/workspaces/:workspaceId/webhooks/:webhookId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -140,7 +140,7 @@ export const getSiteWebhooksGetMockHandler = (overrideResponse?: SiteWebhookEndp
 }
 
 export const getSiteWebhooksUpdateMockHandler = (overrideResponse?: SiteWebhookEndpointResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }, SiteUpdateWebhookInput>>[0]) => Promise<SiteWebhookEndpointResource> | SiteWebhookEndpointResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; webhookId: string }, SiteUpdateWebhookInput>('*/site/workspaces/:workspaceId/webhooks/:webhookId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }, SiteUpdateWebhookInput>>[0]) => {
+  return http.put<{ workspaceId: string; webhookId: string }, SiteUpdateWebhookInput>('*/ui/workspaces/:workspaceId/webhooks/:webhookId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }, SiteUpdateWebhookInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -152,7 +152,7 @@ export const getSiteWebhooksUpdateMockHandler = (overrideResponse?: SiteWebhookE
 }
 
 export const getSiteWebhooksDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; webhookId: string }>('*/site/workspaces/:workspaceId/webhooks/:webhookId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; webhookId: string }>('*/ui/workspaces/:workspaceId/webhooks/:webhookId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -162,7 +162,7 @@ export const getSiteWebhooksDeleteMockHandler = (overrideResponse?: void | ((inf
 }
 
 export const getSiteWebhookAttemptsListMockHandler = (overrideResponse?: SiteWebhookAttemptsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => Promise<SiteWebhookAttemptsList200> | SiteWebhookAttemptsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; webhookId: string }>('*/site/workspaces/:workspaceId/webhooks/:webhookId/attempts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; webhookId: string }>('*/ui/workspaces/:workspaceId/webhooks/:webhookId/attempts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -174,7 +174,7 @@ export const getSiteWebhookAttemptsListMockHandler = (overrideResponse?: SiteWeb
 }
 
 export const getSiteWebhookRedeliveriesCreateMockHandler = (overrideResponse?: SiteWebhookRedeliveryResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }, SiteRedeliverWebhookInput>>[0]) => Promise<SiteWebhookRedeliveryResponse> | SiteWebhookRedeliveryResponse), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; webhookId: string }, SiteRedeliverWebhookInput>('*/site/workspaces/:workspaceId/webhooks/:webhookId/redeliveries', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }, SiteRedeliverWebhookInput>>[0]) => {
+  return http.post<{ workspaceId: string; webhookId: string }, SiteRedeliverWebhookInput>('*/ui/workspaces/:workspaceId/webhooks/:webhookId/redeliveries', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }, SiteRedeliverWebhookInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -186,7 +186,7 @@ export const getSiteWebhookRedeliveriesCreateMockHandler = (overrideResponse?: S
 }
 
 export const getSiteWebhookSecretRotationsCreateMockHandler = (overrideResponse?: SiteWebhookSecretRotationResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => Promise<SiteWebhookSecretRotationResponse> | SiteWebhookSecretRotationResponse), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; webhookId: string }>('*/site/workspaces/:workspaceId/webhooks/:webhookId/secret-rotations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; webhookId: string }>('*/ui/workspaces/:workspaceId/webhooks/:webhookId/secret-rotations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -198,7 +198,7 @@ export const getSiteWebhookSecretRotationsCreateMockHandler = (overrideResponse?
 }
 
 export const getSiteWebhooksTestMockHandler = (overrideResponse?: WebhookTestResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }, TestWebhookInput>>[0]) => Promise<WebhookTestResult> | WebhookTestResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; webhookId: string }, TestWebhookInput>('*/site/workspaces/:workspaceId/webhooks/:webhookId/test', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }, TestWebhookInput>>[0]) => {
+  return http.post<{ workspaceId: string; webhookId: string }, TestWebhookInput>('*/ui/workspaces/:workspaceId/webhooks/:webhookId/test', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; webhookId: string }, TestWebhookInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

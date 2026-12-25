@@ -1,4 +1,4 @@
-// The Tag write bodies: /site and /api take the same input.
+// The Tag write bodies: /ui and /api take the same input.
 
 namespace Sphericon;
 

@@ -49,7 +49,7 @@ test('opens a saved filtered page with one request using the server page size', 
     .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(6)}/report`)
   await expectAccessible()
   await idle()
-  expect(requests).toEqual(['GET /site/workspaces/101/topics?page=2&archived=true&search=promo'])
+  expect(requests).toEqual(['GET /ui/workspaces/101/topics?page=2&archived=true&search=promo'])
 })
 
 test('searching and switching to archived topics start on the first page', async () => {
@@ -102,10 +102,10 @@ test('searching and switching to archived topics start on the first page', async
   await expect.poll(() => router.state.location.search).toEqual({ archived: true, search: 'prod' })
   await idle()
   expect(requests).toEqual([
-    'GET /site/workspaces/101/topics?page=2',
-    'GET /site/workspaces/101/topics?search=prod',
-    'GET /site/workspaces/101/topics?page=2&search=prod',
-    'GET /site/workspaces/101/topics?archived=true&search=prod',
+    'GET /ui/workspaces/101/topics?page=2',
+    'GET /ui/workspaces/101/topics?search=prod',
+    'GET /ui/workspaces/101/topics?page=2&search=prod',
+    'GET /ui/workspaces/101/topics?archived=true&search=prod',
   ])
 })
 

@@ -218,7 +218,7 @@ func TestAClosedSignUpFromTheLinkStillPassesTheBotCheck(t *testing.T) {
 		}
 		raw, err := json.Marshal(body)
 		require.NoError(t, err)
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(string(raw)))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(string(raw)))
 		req.Header.Set("Content-Type", "application/json")
 		return env.Serve(req)
 	}

@@ -59,4 +59,4 @@ the shared recovery path.
 
 Orval's Fetch settings return the successful body and expose the parsed error and HTTP status
 through `info` and `status`. Generated MSW handlers accept deterministic per-test responses
-and match requests under `/site`. For refusals and special headers use MSW with the generated URL.
+and match requests under `/ui`. For refusals and special headers use MSW with the generated URL.

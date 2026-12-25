@@ -385,7 +385,7 @@ test('a source with forwarded events and account operations shows both setup sec
   expect(router.state.location.pathname).toBe(destination)
   expect(router.state.location.search).toEqual({})
   const writes = requests.filter(
-    ({ method, url }) => method !== 'GET' && new URL(url).pathname.startsWith('/site/'),
+    ({ method, url }) => method !== 'GET' && new URL(url).pathname.startsWith('/ui/'),
   )
   expect(writes).toEqual([])
   await expectAccessible()

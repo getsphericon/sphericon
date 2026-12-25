@@ -33,7 +33,7 @@ export const getSiteLiveEventsListResponseMock = (overrideResponse: Partial<Extr
 
 
 export const getSiteLiveEventsListMockHandler = (overrideResponse?: SiteLiveEventsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteLiveEventsList200> | SiteLiveEventsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/live-events', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/live-events', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

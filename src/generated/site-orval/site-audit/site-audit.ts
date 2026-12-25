@@ -91,7 +91,7 @@ export const getSiteAuditListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/audit-entries?${stringifiedParams}` : `/site/workspaces/${workspaceId}/audit-entries`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/audit-entries?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/audit-entries`
 }
 
 /**
@@ -135,7 +135,7 @@ export const siteAuditList = async (workspaceId: string,
 export const getSiteAuditListQueryKey = (workspaceId: string,
     params?: SiteAuditListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/audit-entries`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/audit-entries`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAuditList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -318,7 +318,7 @@ export const getSiteAuditExportUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/audit-entries/export?${stringifiedParams}` : `/site/workspaces/${workspaceId}/audit-entries/export`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/audit-entries/export?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/audit-entries/export`
 }
 
 /**
@@ -360,7 +360,7 @@ export const siteAuditExport = async (workspaceId: EntityId,
 export const getSiteAuditExportQueryKey = (workspaceId: EntityId,
     params?: SiteAuditExportParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/audit-entries/export`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/audit-entries/export`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAuditExport>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -503,7 +503,7 @@ export const getSiteAuditFacetsUrl = (workspaceId: EntityId,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/audit-entries/facets`
+  return `/ui/workspaces/${workspaceId}/audit-entries/facets`
 }
 
 /**
@@ -543,7 +543,7 @@ export const siteAuditFacets = async (workspaceId: EntityId, options?: RequestIn
 
 export const getSiteAuditFacetsQueryKey = (workspaceId: EntityId,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/audit-entries/facets`
+    `/ui/workspaces/${workspaceId}/audit-entries/facets`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAuditFacets>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -676,7 +676,7 @@ export const getSiteAuditGetRetentionUrl = (workspaceId: EntityId,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/audit-entries/retention`
+  return `/ui/workspaces/${workspaceId}/audit-entries/retention`
 }
 
 /**
@@ -716,7 +716,7 @@ export const siteAuditGetRetention = async (workspaceId: EntityId, options?: Req
 
 export const getSiteAuditGetRetentionQueryKey = (workspaceId: EntityId,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/audit-entries/retention`
+    `/ui/workspaces/${workspaceId}/audit-entries/retention`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAuditGetRetention>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -849,7 +849,7 @@ export const getSiteAuditSetRetentionUrl = (workspaceId: EntityId,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/audit-entries/retention`
+  return `/ui/workspaces/${workspaceId}/audit-entries/retention`
 }
 
 /**

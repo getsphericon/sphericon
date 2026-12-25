@@ -20,7 +20,7 @@ import (
 // The Sign-up items and their Legal documents (ADR 0062) are a core section of the console: every
 // test here runs on an Instance without a License key.
 
-// console is the core /staff client of the enrolled fixture Staff member, signed in.
+// console is the core /ui-staff client of the enrolled fixture Staff member, signed in.
 func (h *harness) console(t *testing.T) *staffapi.Client {
 	t.Helper()
 	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
@@ -244,7 +244,7 @@ func TestThereIsNoOperationThatChangesOrRemovesAPublishedVersion(t *testing.T) {
 	before := h.readDocument(t, fixtures.ServiceTermsKey)
 
 	for _, method := range []string{http.MethodPut, http.MethodPatch, http.MethodDelete} {
-		rec := request(t, h.env.Server, method, "/staff/sign-up-items/"+strconv.FormatInt(fixtures.ServiceTermsID, 10)+"/versions", cookie)
+		rec := request(t, h.env.Server, method, "/ui-staff/sign-up-items/"+strconv.FormatInt(fixtures.ServiceTermsID, 10)+"/versions", cookie)
 		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code, method)
 	}
 	after := h.readDocument(t, fixtures.ServiceTermsKey)

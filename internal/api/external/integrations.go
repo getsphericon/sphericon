@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// The Integration operations map internal/domain/sending/integrations, the module /site shares:
+// The Integration operations map internal/domain/sending/integrations, the module /ui shares:
 // validation, credential sealing, the default-per-channel rule and the View every response is
 // built from live there. Credentials are write-only; every response carries the config with
 // secrets redacted.

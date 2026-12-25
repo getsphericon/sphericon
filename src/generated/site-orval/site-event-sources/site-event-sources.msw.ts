@@ -42,7 +42,7 @@ export const getSiteEventSourcesAddInputResponseMock = (overrideResponse: Partia
 
 
 export const getSiteEventSourcesUpdateMockHandler = (overrideResponse?: SiteEventSourceTrustResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>>[0]) => Promise<SiteEventSourceTrustResponse> | SiteEventSourceTrustResponse), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>>[0]) => {
+  return http.put<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -54,7 +54,7 @@ export const getSiteEventSourcesUpdateMockHandler = (overrideResponse?: SiteEven
 }
 
 export const getSiteEventSourcesArchiveMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; inputId: string }>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; inputId: string }>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -64,7 +64,7 @@ export const getSiteEventSourcesArchiveMockHandler = (overrideResponse?: void | 
 }
 
 export const getSiteEventSourcesDisableMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; inputId: string }>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId/disable', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; inputId: string }>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId/disable', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -74,7 +74,7 @@ export const getSiteEventSourcesDisableMockHandler = (overrideResponse?: void | 
 }
 
 export const getSiteEventSourcesEnableMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; inputId: string }>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId/enable', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; inputId: string }>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId/enable', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -84,7 +84,7 @@ export const getSiteEventSourcesEnableMockHandler = (overrideResponse?: void | (
 }
 
 export const getSiteEventSourcesCreateKeyRotationMockHandler = (overrideResponse?: SiteEventSourceKeyResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => Promise<SiteEventSourceKeyResponse> | SiteEventSourceKeyResponse), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; inputId: string }>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId/key-rotations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; inputId: string }>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId/key-rotations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -96,7 +96,7 @@ export const getSiteEventSourcesCreateKeyRotationMockHandler = (overrideResponse
 }
 
 export const getSiteEventSourcesListKeysMockHandler = (overrideResponse?: SiteEventSourceKeyResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => Promise<SiteEventSourceKeyResource[]> | SiteEventSourceKeyResource[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; inputId: string }>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId/keys', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; inputId: string }>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId/keys', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -108,7 +108,7 @@ export const getSiteEventSourcesListKeysMockHandler = (overrideResponse?: SiteEv
 }
 
 export const getSiteEventSourcesCreateKeyMockHandler = (overrideResponse?: SiteEventSourceKeyResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => Promise<SiteEventSourceKeyResponse> | SiteEventSourceKeyResponse), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; inputId: string }>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId/keys', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; inputId: string }>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId/keys', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -120,7 +120,7 @@ export const getSiteEventSourcesCreateKeyMockHandler = (overrideResponse?: SiteE
 }
 
 export const getSiteEventSourcesRevokeKeysMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; inputId: string }>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId/keys', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; inputId: string }>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId/keys', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -130,7 +130,7 @@ export const getSiteEventSourcesRevokeKeysMockHandler = (overrideResponse?: void
 }
 
 export const getSiteEventSourcesRetireKeyMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string; keyId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; inputId: string; keyId: string }>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId/keys/:keyId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string; keyId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; inputId: string; keyId: string }>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId/keys/:keyId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string; keyId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -140,7 +140,7 @@ export const getSiteEventSourcesRetireKeyMockHandler = (overrideResponse?: void 
 }
 
 export const getSiteEventSourcesUnarchiveMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; inputId: string }>('*/site/workspaces/:workspaceId/event-source-inputs/:inputId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; inputId: string }>('*/ui/workspaces/:workspaceId/event-source-inputs/:inputId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -150,7 +150,7 @@ export const getSiteEventSourcesUnarchiveMockHandler = (overrideResponse?: void 
 }
 
 export const getSiteEventSourcesListMockHandler = (overrideResponse?: SiteEventSourceResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteEventSourceResource[]> | SiteEventSourceResource[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/event-sources', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/event-sources', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -162,7 +162,7 @@ export const getSiteEventSourcesListMockHandler = (overrideResponse?: SiteEventS
 }
 
 export const getSiteEventSourcesAddInputMockHandler = (overrideResponse?: SiteEventSourceKeyResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>>[0]) => Promise<SiteEventSourceKeyResponse> | SiteEventSourceKeyResponse), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>('*/site/workspaces/:workspaceId/event-sources/:platform/inputs', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>>[0]) => {
+  return http.post<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>('*/ui/workspaces/:workspaceId/event-sources/:platform/inputs', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

@@ -204,7 +204,7 @@ func (m *Module) warning(ctx context.Context, w *ent.Workspace) (*reputation.War
 // computation (ADR 0011, no new one), and its send volume. The Bounce rate stays undefined
 // while its Sending domain sent fewer than the volume floor in the window; the Complaint rate is
 // the reputation module's as it is, under that module's own floor (ADR 0185), so the console
-// shows the rate /api and /site show. The
+// shows the rate /api and /ui show. The
 // reputation module reads through a Workspace scope, so one is built here over the
 // Workspace being looked at, for this read and the Audit read (AuditEntries) only.
 //

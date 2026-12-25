@@ -18,7 +18,7 @@ import (
 // descope/virtualwebauthn's attestation and assertion builders, so no CBOR or COSE is built by
 // hand. It holds the credentials it created, each with the user handle the server gave it.
 //
-// A test drives a ceremony through the /site client: it posts `begin`, hands the options JSON
+// A test drives a ceremony through the /ui client: it posts `begin`, hands the options JSON
 // from the response to Attest (registration) or Assert (login), and posts the returned JSON to
 // `finish`. The same options and response bytes can be posted twice to test a replay.
 type Authenticator struct {

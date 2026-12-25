@@ -49,7 +49,7 @@ type EntriesInput struct {
 	Limit  int
 }
 
-// Log serves a Workspace's Audit log to the surfaces that show it (/site, /api), refused as
+// Log serves a Workspace's Audit log to the surfaces that show it (/ui, /api), refused as
 // ErrUnlicensed (its retention window as ErrRetentionUnlicensed) when the License lacks it. The
 // reader's Role is checked by the surface's access before; a nil Log, or one over no Reader, is
 // unlicensed.

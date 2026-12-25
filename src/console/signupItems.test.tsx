@@ -409,7 +409,7 @@ test('deleting asks for the key first, then goes back to the list', async () => 
   await dialog.getByLabelText('Type terms to confirm').fill('terms')
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
-  await expect.poll(() => deleteRequests).toEqual([`DELETE /staff/sign-up-items/${testId(7)}`])
+  await expect.poll(() => deleteRequests).toEqual([`DELETE /ui-staff/sign-up-items/${testId(7)}`])
   await expect.poll(() => router.state.location.pathname).toBe(LIST.initialPath)
 })
 

@@ -41,7 +41,7 @@ func TestAProviderOnlyUserDeletesThemselfThroughTheMailedLink(t *testing.T) {
 
 	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
 	assert.False(t, exists)
-	rec := sendWithSession(t, env, http.MethodGet, "/site/me", session, "")
+	rec := sendWithSession(t, env, http.MethodGet, "/ui/me", session, "")
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 	assert.Contains(t, env.SystemMail.Messages()[1].Subject, "deleted", "the notice follows the link mail")
 }

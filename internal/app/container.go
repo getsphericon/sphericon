@@ -910,7 +910,7 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*secondfactors.WorkspaceFactors, error) {
 		return secondfactors.NewWorkspaceFactors(do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*memberships.Module](i)), nil
 	}),
-	// The admission of a request made on a User's session (ADR 0061): /site's Access and the OAuth
+	// The admission of a request made on a User's session (ADR 0061): /ui's Access and the OAuth
 	// consent's decision.
 	do.Lazy(func(i do.Injector) (*admission.Module, error) {
 		return admission.New(do.MustInvoke[*memberships.Module](i), do.MustInvoke[*secondfactors.Module](i)), nil
@@ -1859,7 +1859,7 @@ func mcpSurface(i do.Injector) (http.Handler, error) {
 		mcpserver.Approvals{Sealer: do.MustInvoke[*secrets.Cipher](i), Hosts: do.MustInvoke[*knownhosts.Module](i), AppURL: cfg.AppURL, Now: do.MustInvoke[Clock](i)})
 }
 
-// staffSurface is the /staff surface (ADR 0026, ADR 0063); nil while the Staff sign-in is off,
+// staffSurface is the /ui-staff surface (ADR 0026, ADR 0063); nil while the Staff sign-in is off,
 // which server.New mounts as a 404. The job queue's UI is built only where a Staff member can sign
 // in to reach it.
 func staffSurface(i do.Injector) (http.Handler, error) {
@@ -1887,7 +1887,7 @@ func eventSourcesSurface(i do.Injector) http.Handler {
 	return apisources.New(keys, do.MustInvoke[*eventsourceintake.Module](i))
 }
 
-// sharedDeps is what the /api and the /site handlers are both built from.
+// sharedDeps is what the /api and the /ui handlers are both built from.
 func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 	return apisurface.Shared{
 		EventDeliveries:      do.MustInvoke[*businesseventdeliveries.Module](i),
@@ -1957,7 +1957,7 @@ func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 	}, nil
 }
 
-// siteDeps is what the /site handlers are built from.
+// siteDeps is what the /ui handlers are built from.
 func siteDeps(i do.Injector) (*apisite.Deps, error) {
 	cfg := do.MustInvoke[*config.Config](i)
 	bus := do.MustInvoke[*events.Bus](i)

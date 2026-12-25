@@ -36,7 +36,7 @@ export const getStaffJobsListQueuesResponseMock = (overrideResponse: Partial<Ext
 
 
 export const getStaffJobsListMockHandler = (overrideResponse?: StaffJobList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffJobList> | StaffJobList), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/job-queue/jobs', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/job-queue/jobs', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -48,7 +48,7 @@ export const getStaffJobsListMockHandler = (overrideResponse?: StaffJobList | ((
 }
 
 export const getStaffJobsGetMockHandler = (overrideResponse?: StaffJob | ((info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => Promise<StaffJob> | StaffJob), options?: RequestHandlerOptions) => {
-  return http.get<{ jobId: string }>('*/staff/job-queue/jobs/:jobId', async (info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => {
+  return http.get<{ jobId: string }>('*/ui-staff/job-queue/jobs/:jobId', async (info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -60,7 +60,7 @@ export const getStaffJobsGetMockHandler = (overrideResponse?: StaffJob | ((info:
 }
 
 export const getStaffJobsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ jobId: string }>('*/staff/job-queue/jobs/:jobId', async (info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => {
+  return http.delete<{ jobId: string }>('*/ui-staff/job-queue/jobs/:jobId', async (info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -70,7 +70,7 @@ export const getStaffJobsDeleteMockHandler = (overrideResponse?: void | ((info: 
 }
 
 export const getStaffJobsCancelMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ jobId: string }>('*/staff/job-queue/jobs/:jobId/cancel', async (info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => {
+  return http.post<{ jobId: string }>('*/ui-staff/job-queue/jobs/:jobId/cancel', async (info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -80,7 +80,7 @@ export const getStaffJobsCancelMockHandler = (overrideResponse?: void | ((info: 
 }
 
 export const getStaffJobsRetryMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ jobId: string }>('*/staff/job-queue/jobs/:jobId/retry', async (info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => {
+  return http.post<{ jobId: string }>('*/ui-staff/job-queue/jobs/:jobId/retry', async (info: Parameters<HttpResponseResolver<{ jobId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -90,7 +90,7 @@ export const getStaffJobsRetryMockHandler = (overrideResponse?: void | ((info: P
 }
 
 export const getStaffJobsListQueuesMockHandler = (overrideResponse?: StaffJobQueueList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffJobQueueList> | StaffJobQueueList), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/job-queue/queues', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/job-queue/queues', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -102,7 +102,7 @@ export const getStaffJobsListQueuesMockHandler = (overrideResponse?: StaffJobQue
 }
 
 export const getStaffJobsPauseQueueMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ queueName: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ queueName: string }>('*/staff/job-queue/queues/:queueName/pause', async (info: Parameters<HttpResponseResolver<{ queueName: string }>>[0]) => {
+  return http.post<{ queueName: string }>('*/ui-staff/job-queue/queues/:queueName/pause', async (info: Parameters<HttpResponseResolver<{ queueName: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -112,7 +112,7 @@ export const getStaffJobsPauseQueueMockHandler = (overrideResponse?: void | ((in
 }
 
 export const getStaffJobsResumeQueueMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ queueName: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ queueName: string }>('*/staff/job-queue/queues/:queueName/resume', async (info: Parameters<HttpResponseResolver<{ queueName: string }>>[0]) => {
+  return http.post<{ queueName: string }>('*/ui-staff/job-queue/queues/:queueName/resume', async (info: Parameters<HttpResponseResolver<{ queueName: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

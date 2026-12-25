@@ -84,7 +84,7 @@ export const getSiteEventSourcesUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}`
 }
 
 /**
@@ -185,7 +185,7 @@ export const useSiteEventSourcesUpdate = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/archive`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/archive`
 }
 
 /**
@@ -285,7 +285,7 @@ export const useSiteEventSourcesArchive = <TError = globalThis.Error & { info?: 
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/disable`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/disable`
 }
 
 /**
@@ -385,7 +385,7 @@ export const useSiteEventSourcesDisable = <TError = globalThis.Error & { info?: 
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/enable`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/enable`
 }
 
 /**
@@ -485,7 +485,7 @@ export const useSiteEventSourcesEnable = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/key-rotations`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/key-rotations`
 }
 
 /**
@@ -585,7 +585,7 @@ export const useSiteEventSourcesCreateKeyRotation = <TError = globalThis.Error &
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys`
 }
 
 /**
@@ -630,7 +630,7 @@ export const siteEventSourcesListKeys = async (workspaceId: string,
 export const getSiteEventSourcesListKeysQueryKey = (workspaceId: string,
     inputId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys`
+    `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteEventSourcesListKeys>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -814,7 +814,7 @@ export const getSiteEventSourcesCreateKeyUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys`
 }
 
 /**
@@ -914,7 +914,7 @@ export const useSiteEventSourcesCreateKey = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys`
 }
 
 /**
@@ -1015,7 +1015,7 @@ export const useSiteEventSourcesRevokeKeys = <TError = globalThis.Error & { info
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys/${keyId}`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/keys/${keyId}`
 }
 
 /**
@@ -1119,7 +1119,7 @@ export const useSiteEventSourcesRetireKey = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/event-source-inputs/${inputId}/unarchive`
+  return `/ui/workspaces/${workspaceId}/event-source-inputs/${inputId}/unarchive`
 }
 
 /**
@@ -1218,7 +1218,7 @@ export const useSiteEventSourcesUnarchive = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/event-sources`
+  return `/ui/workspaces/${workspaceId}/event-sources`
 }
 
 /**
@@ -1260,7 +1260,7 @@ export const siteEventSourcesList = async (workspaceId: string, options?: Reques
 
 export const getSiteEventSourcesListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/event-sources`
+    `/ui/workspaces/${workspaceId}/event-sources`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1426,7 +1426,7 @@ export const getSiteEventSourcesAddInputUrl = (workspaceId: EntityId,
 
 
 
-  return `/site/workspaces/${workspaceId}/event-sources/${platform}/inputs`
+  return `/ui/workspaces/${workspaceId}/event-sources/${platform}/inputs`
 }
 
 /**

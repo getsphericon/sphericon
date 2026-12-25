@@ -48,7 +48,7 @@ export const getSiteBrandKitRecreateStarterTemplatesResponseMock = (overrideResp
 
 
 export const getSiteBrandKitGetMockHandler = (overrideResponse?: BrandKitResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<BrandKitResource> | BrandKitResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/brand-kit', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/brand-kit', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -60,7 +60,7 @@ export const getSiteBrandKitGetMockHandler = (overrideResponse?: BrandKitResourc
 }
 
 export const getSiteBrandKitSaveMockHandler = (overrideResponse?: BrandKitResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSaveBrandKitInput>>[0]) => Promise<BrandKitResource> | BrandKitResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteSaveBrandKitInput>('*/site/workspaces/:workspaceId/brand-kit', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSaveBrandKitInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteSaveBrandKitInput>('*/ui/workspaces/:workspaceId/brand-kit', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSaveBrandKitInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -72,7 +72,7 @@ export const getSiteBrandKitSaveMockHandler = (overrideResponse?: BrandKitResour
 }
 
 export const getSiteBrandKitRecreateStarterTemplatesMockHandler = (overrideResponse?: SiteEmailTemplateResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteEmailTemplateResource[]> | SiteEmailTemplateResource[]), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }>('*/site/workspaces/:workspaceId/brand-kit/starter-templates', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.post<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/brand-kit/starter-templates', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

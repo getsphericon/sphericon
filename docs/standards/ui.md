@@ -444,7 +444,7 @@ is ADR 0068: the User's, or the browser's while they chose none.
   total stays there, the grid's default, and not next to the title in parentheses, where
   Cloudscape puts it ([Table](https://cloudscape.design/components/table/?tabId=usage), item
   counter): `DataGrid.RowCount` renders only inside the grid (ADR 0252).
-- The one list the contract pages by cursor, the `/staff` job list (River returns jobs only by
+- The one list the contract pages by cursor, the `/ui-staff` job list (River returns jobs only by
   cursor), is a `CursorTable`, which has no pagination: Load more beneath
   the rows loads the next page below them, spins while it loads, and shows a failed page's alert
   above the button, which tries it again. The rows already shown stay.
@@ -702,7 +702,7 @@ Rule's with Publish and Revert, `src/pages/rules/resource.tsx`):
   disabled while the form is not at its defaults or a write of the page is pending: it acts on the
   stored content, so an edit is saved first. An operation that answers the resource (Revert) resets
   the form to it, as a Save does.
-- **The last write wins.** `/site` ignores the revision a Save carries (ADR 0205), so the form
+- **The last write wins.** `/ui` ignores the revision a Save carries (ADR 0205), so the form
   sends its values as they are, read revision included: an edit saved by someone else meanwhile is
   overwritten. A list action that writes one field of a row (turning a Webhook on or off) is an edit
   the same way. An operation over what the person was shown (Publish, Send now, Schedule) names the

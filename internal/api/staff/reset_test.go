@@ -63,7 +63,7 @@ func TestNoEndpointResetsATOTP(t *testing.T) {
 	h := newHarness(t)
 	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
-	for _, path := range []string{"/staff/auth/reset-totp", "/staff/auth/reset", "/staff/totp/reset", "/staff/me/totp"} {
+	for _, path := range []string{"/ui-staff/auth/reset-totp", "/ui-staff/auth/reset", "/ui-staff/totp/reset", "/ui-staff/me/totp"} {
 		rec := post(t, h.env.Server, path, `{"email":"`+fixtures.StaffEnrolledEmail+`"}`)
 		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code, path)
 		read := get(t, h.env.Server, path, cookie)

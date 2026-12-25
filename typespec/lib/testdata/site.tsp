@@ -1,4 +1,4 @@
-// `@everyOperationDeclares("workspacePermissions")`, as /site declares it.
+// `@everyOperationDeclares("workspacePermissions")`, as /ui declares it.
 import "@typespec/http";
 import "../../site/transport/permissions.tsp";
 

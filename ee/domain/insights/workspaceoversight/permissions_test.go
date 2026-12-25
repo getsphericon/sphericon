@@ -172,7 +172,7 @@ func TestStaffWorkspaceOversightDoesNotAuthorizeWorkspaceEvents(t *testing.T) {
 	_, err := h.getWorkspace(t, staff, fixtures.AcmeID)
 	require.NoError(t, err)
 
-	path := "/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/events"
+	path := "/ui/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/events"
 	staffOnly := get(t, h.env.Server, path, cookie)
 	require.Equal(t, http.StatusUnauthorized, staffOnly.Code)
 

@@ -1,4 +1,4 @@
-// The Topic write bodies: /site and /api take them the same way (ADR 0276).
+// The Topic write bodies: /ui and /api take them the same way (ADR 0276).
 
 namespace Sphericon;
 

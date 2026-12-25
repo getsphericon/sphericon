@@ -34,7 +34,7 @@ export const getSiteTagsListResponseMock = (overrideResponse: Partial<Extract<Si
 
 
 export const getSiteTagsListForContactMockHandler = (overrideResponse?: SiteTagsListForContact200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<SiteTagsListForContact200> | SiteTagsListForContact200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; contactId: string }>('*/site/workspaces/:workspaceId/contacts/:contactId/tags', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId/tags', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -46,7 +46,7 @@ export const getSiteTagsListForContactMockHandler = (overrideResponse?: SiteTags
 }
 
 export const getSiteTagsApplyMockHandler = (overrideResponse?: SiteTagResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ApplyTagInput>>[0]) => Promise<SiteTagResource> | SiteTagResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; contactId: string }, ApplyTagInput>('*/site/workspaces/:workspaceId/contacts/:contactId/tags', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ApplyTagInput>>[0]) => {
+  return http.post<{ workspaceId: string; contactId: string }, ApplyTagInput>('*/ui/workspaces/:workspaceId/contacts/:contactId/tags', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ApplyTagInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -58,7 +58,7 @@ export const getSiteTagsApplyMockHandler = (overrideResponse?: SiteTagResource |
 }
 
 export const getSiteTagsRemoveMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string; tagId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; contactId: string; tagId: string }>('*/site/workspaces/:workspaceId/contacts/:contactId/tags/:tagId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string; tagId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; contactId: string; tagId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId/tags/:tagId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string; tagId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -68,7 +68,7 @@ export const getSiteTagsRemoveMockHandler = (overrideResponse?: void | ((info: P
 }
 
 export const getSiteTagsListMockHandler = (overrideResponse?: SiteTagsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteTagsList200> | SiteTagsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/tags', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/tags', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -80,7 +80,7 @@ export const getSiteTagsListMockHandler = (overrideResponse?: SiteTagsList200 | 
 }
 
 export const getSiteTagsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; tagId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; tagId: string }>('*/site/workspaces/:workspaceId/tags/:tagId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; tagId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; tagId: string }>('*/ui/workspaces/:workspaceId/tags/:tagId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; tagId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

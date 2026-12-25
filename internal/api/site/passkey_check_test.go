@@ -17,9 +17,9 @@ import (
 )
 
 const (
-	passkeyCheckBeginPath  = "/site/me/passkey-check-challenge"
-	passkeyCheckFinishPath = "/site/me/passkey-checks"
-	startEnrollmentPath    = "/site/me/second-factor/enrollment"
+	passkeyCheckBeginPath  = "/ui/me/passkey-check-challenge"
+	passkeyCheckFinishPath = "/ui/me/passkey-checks"
+	startEnrollmentPath    = "/ui/me/second-factor/enrollment"
 )
 
 func pegSession(t *testing.T, env *testhelper.TestEnv) string {
@@ -101,7 +101,7 @@ func TestAFreshPasskeyCheckLetsAUserWithNoPasswordRegenerateRecoveryCodes(t *tes
 	env := testhelper.Setup(t)
 	session := checkWithPegPasskey(t, env, pegSession(t, env))
 
-	rec := passkeyCall(t, env, http.MethodPost, "/site/me/second-factor/recovery-codes", session, "", `{"code":"123456"}`)
+	rec := passkeyCall(t, env, http.MethodPost, "/ui/me/second-factor/recovery-codes", session, "", `{"code":"123456"}`)
 
 	assert.Equal(t, http.StatusConflict, rec.Code, "past the proof: there is no Second factor to regenerate codes for")
 }

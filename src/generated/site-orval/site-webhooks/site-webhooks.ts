@@ -96,7 +96,7 @@ export const getSiteWebhooksListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/webhooks?${stringifiedParams}` : `/site/workspaces/${workspaceId}/webhooks`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/webhooks?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/webhooks`
 }
 
 /**
@@ -140,7 +140,7 @@ export const siteWebhooksList = async (workspaceId: string,
 export const getSiteWebhooksListQueryKey = (workspaceId: string,
     params?: SiteWebhooksListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/webhooks`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/webhooks`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWebhooksList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -315,7 +315,7 @@ export const getSiteWebhooksCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/webhooks`
+  return `/ui/workspaces/${workspaceId}/webhooks`
 }
 
 /**
@@ -412,7 +412,7 @@ export const useSiteWebhooksCreate = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}`
+  return `/ui/workspaces/${workspaceId}/webhooks/${webhookId}`
 }
 
 /**
@@ -457,7 +457,7 @@ export const siteWebhooksGet = async (workspaceId: string,
 export const getSiteWebhooksGetQueryKey = (workspaceId: string,
     webhookId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/webhooks/${webhookId}`
+    `/ui/workspaces/${workspaceId}/webhooks/${webhookId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -641,7 +641,7 @@ export const getSiteWebhooksUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}`
+  return `/ui/workspaces/${workspaceId}/webhooks/${webhookId}`
 }
 
 /**
@@ -742,7 +742,7 @@ export const useSiteWebhooksUpdate = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}`
+  return `/ui/workspaces/${workspaceId}/webhooks/${webhookId}`
 }
 
 /**
@@ -850,7 +850,7 @@ export const useSiteWebhooksDelete = <TError = globalThis.Error & { info?: SiteE
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/webhooks/${webhookId}/attempts?${stringifiedParams}` : `/site/workspaces/${workspaceId}/webhooks/${webhookId}/attempts`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/webhooks/${webhookId}/attempts?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/webhooks/${webhookId}/attempts`
 }
 
 /**
@@ -897,7 +897,7 @@ export const getSiteWebhookAttemptsListQueryKey = (workspaceId: string,
     webhookId: string,
     params?: SiteWebhookAttemptsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/webhooks/${webhookId}/attempts`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/webhooks/${webhookId}/attempts`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1091,7 +1091,7 @@ export const getSiteWebhookRedeliveriesCreateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}/redeliveries`
+  return `/ui/workspaces/${workspaceId}/webhooks/${webhookId}/redeliveries`
 }
 
 /**
@@ -1192,7 +1192,7 @@ export const useSiteWebhookRedeliveriesCreate = <TError = globalThis.Error & { i
 
 
 
-  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}/secret-rotations`
+  return `/ui/workspaces/${workspaceId}/webhooks/${webhookId}/secret-rotations`
 }
 
 /**
@@ -1292,7 +1292,7 @@ export const useSiteWebhookSecretRotationsCreate = <TError = globalThis.Error & 
 
 
 
-  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}/test`
+  return `/ui/workspaces/${workspaceId}/webhooks/${webhookId}/test`
 }
 
 /**

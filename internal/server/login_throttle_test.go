@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	loginPath     = "/site/session"
+	loginPath     = "/ui/session"
 	loginFailures = 5
 	// An address no account has.
 	unknownLoginEmail = "nobody@nowhere.test"
@@ -156,7 +156,7 @@ func samChallenge(t *testing.T, env *testhelper.TestEnv) string {
 
 func secondStep(t *testing.T, env *testhelper.TestEnv, challenge, code string) *httptest.ResponseRecorder {
 	t.Helper()
-	return postJSON(t, env, "/site/session/second-factor", fmt.Sprintf(`{"challenge":%q,"code":%q}`, challenge, code), nil)
+	return postJSON(t, env, "/ui/session/second-factor", fmt.Sprintf(`{"challenge":%q,"code":%q}`, challenge, code), nil)
 }
 
 func TestWrongSecondStepCodesFeedTheLoginThrottle(t *testing.T) {
@@ -228,7 +228,7 @@ func TestSecondFactorPasswordChecksFeedTheLoginThrottle(t *testing.T) {
 	env, _ := loginEnv(t, 0)
 	cookie := map[string]string{"Cookie": "JWT=" + env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)}
 	regenerate := func(password string) int {
-		return postJSON(t, env, "/site/me/second-factor/recovery-codes",
+		return postJSON(t, env, "/ui/me/second-factor/recovery-codes",
 			fmt.Sprintf(`{"currentPassword":%q,"code":%q}`, password, fixtures.SecondFactorSamRecoveryCode), cookie).Code
 	}
 	for i := range loginFailures {
@@ -237,8 +237,8 @@ func TestSecondFactorPasswordChecksFeedTheLoginThrottle(t *testing.T) {
 
 	assert.Equal(t, http.StatusTooManyRequests, regenerate(fixtures.SecondFactorSamPassword))
 	for _, call := range []struct{ method, path, body string }{
-		{http.MethodDelete, "/site/me/second-factor", fmt.Sprintf(`{"currentPassword":%q,"code":%q}`, fixtures.SecondFactorSamPassword, fixtures.SecondFactorSamRecoveryCode)},
-		{http.MethodPost, "/site/me/second-factor/enrollment", fmt.Sprintf(`{"currentPassword":%q}`, fixtures.SecondFactorSamPassword)},
+		{http.MethodDelete, "/ui/me/second-factor", fmt.Sprintf(`{"currentPassword":%q,"code":%q}`, fixtures.SecondFactorSamPassword, fixtures.SecondFactorSamRecoveryCode)},
+		{http.MethodPost, "/ui/me/second-factor/enrollment", fmt.Sprintf(`{"currentPassword":%q}`, fixtures.SecondFactorSamPassword)},
 	} {
 		req := httptest.NewRequestWithContext(t.Context(), call.method, call.path, strings.NewReader(call.body))
 		req.Header.Set("Content-Type", "application/json")

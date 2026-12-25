@@ -398,7 +398,7 @@ test('a User with no password and an old provider login is sent to sign in with 
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
     .toHaveAttribute(
       'href',
-      '/site/sign-in-providers/google/authorization?return_to=%2Faccount%2Fsecurity',
+      '/ui/sign-in-providers/google/authorization?return_to=%2Faccount%2Fsecurity',
     )
   await expect.element(screen.getByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
 })

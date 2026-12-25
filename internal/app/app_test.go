@@ -21,7 +21,7 @@ func TestNewWiresConfigAndServer(t *testing.T) {
 	require.NotNil(t, a.Server.Handler())
 
 	// The wired handler is the real server: the SPA API refuses an anonymous caller.
-	rec := testhelper.ServeHandler(a.Server.Handler(), httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil))
+	rec := testhelper.ServeHandler(a.Server.Handler(), httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/workspaces", nil))
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }
 

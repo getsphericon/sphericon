@@ -97,7 +97,7 @@ value of one field of the form, `field.SchemaField` (ADR 0307). A form a person 
 **The console keeps as little state of its own as it can.** The server and the query cache hold the
 data; a value derived from them is computed where it is shown, not copied into component state and
 kept in sync. What the screen needs and the contract does not give is changed in the contract
-(`/site` is the console's own), not worked around in the page.
+(`/ui` is the console's own), not worked around in the page.
 
 Load states: a component reads its data with `useSuspenseQuery` under a `QueryBoundary`
 (`src/components/QueryBoundary.tsx`), which shows the skeleton, the error and a retry. A plain
@@ -116,10 +116,10 @@ before its confirmation) sets `meta: { invalidates: false }`.
 ## Lists
 
 A list pages by number (ADR 0342): every list of the console is a `PagedTable` preloaded by its
-route, with the total the contract answers. The one exception is the `/staff` job list, which River
+route, with the total the contract answers. The one exception is the `/ui-staff` job list, which River
 returns only by cursor and which is a `CursorTable`. The console has this one model and nothing
 else keeps previous data for a list. A screen that needs another way to page, filter or order
-changes the `/site` contract, not the console.
+changes the `/ui` contract, not the console.
 
 A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
 preloads the same generated query that the page hands to `PagedTable`. List parameter helpers in

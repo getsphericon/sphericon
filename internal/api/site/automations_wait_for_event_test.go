@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Wait for event round-trips through /site (ADR 0124): read, sent back as read and read again, it
+// A Wait for event round-trips through /ui (ADR 0124): read, sent back as read and read again, it
 // is the Step that was written, its name kept since it keeps its id.
 func TestSiteAutomationKeepsAWaitForEventThroughASaveOfWhatWasRead(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -49,7 +49,7 @@ func TestSiteAutomationKeepsAWaitForEventThroughASaveOfWhatWasRead(t *testing.T)
 }
 
 // A Wait for event's Condition holding the test of the Enrollment's own message, a Branch's alone
-// (ADR 0181), is refused by /site with a 400 naming its path.
+// (ADR 0181), is refused by /ui with a 400 naming its path.
 func TestSiteAutomationRefusesAWaitForEventConditionTestingTheEnrollmentsOwnMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
@@ -71,7 +71,7 @@ func TestSiteAutomationRefusesAWaitForEventConditionTestingTheEnrollmentsOwnMess
 
 // A property test of `awaited` (ADR 0136, ADR 0181) names the Wait for event and the key each in a
 // field of its own: a Branch path after the Wait for event and a later Wait for event's Condition
-// hold it, and both round-trip through /site as written.
+// hold it, and both round-trip through /ui as written.
 func TestSiteAutomationKeepsATestOfTheAwaitedEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

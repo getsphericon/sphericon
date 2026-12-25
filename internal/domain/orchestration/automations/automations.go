@@ -1,5 +1,5 @@
 // Package automations is the one place an Automation's definition is stored,
-// validated and its lifecycle changed (ADR 0016). /site and /api handlers stay thin
+// validated and its lifecycle changed (ADR 0016). /ui and /api handlers stay thin
 // adapters over it. internal/vocabulary/automationstep owns the stored Step format and its reader,
 // shared by authoring, live-use checks and execution. The definition (Trigger, exit and goal events and
 // steps, each send step with its own Integration, ADR 0081) lives in versions (ADR 0049): an edit

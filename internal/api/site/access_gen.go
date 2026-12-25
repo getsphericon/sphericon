@@ -7,7 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 )
 
-// operationAccess is what each operation of /site declares in the contract: whether it
+// operationAccess is what each operation of /ui declares in the contract: whether it
 // addresses a Workspace, the Permissions its caller's Role must hold there and whether the
 // Two-factor requirement lets a withheld caller through. An operation with no entry is
 // refused to everyone.

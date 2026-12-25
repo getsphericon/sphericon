@@ -94,7 +94,7 @@ export const getSiteOnsiteFormsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/onsite-forms?${stringifiedParams}` : `/site/workspaces/${workspaceId}/onsite-forms`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/onsite-forms?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/onsite-forms`
 }
 
 /**
@@ -138,7 +138,7 @@ export const siteOnsiteFormsList = async (workspaceId: string,
 export const getSiteOnsiteFormsListQueryKey = (workspaceId: string,
     params?: SiteOnsiteFormsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/onsite-forms`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/onsite-forms`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -313,7 +313,7 @@ export const getSiteOnsiteFormsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms`
+  return `/ui/workspaces/${workspaceId}/onsite-forms`
 }
 
 /**
@@ -410,7 +410,7 @@ export const useSiteOnsiteFormsCreate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}`
 }
 
 /**
@@ -454,7 +454,7 @@ export const siteOnsiteFormsGet = async (workspaceId: string,
 export const getSiteOnsiteFormsGetQueryKey = (workspaceId: string,
     onsiteFormId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}`
+    `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -630,7 +630,7 @@ export const getSiteOnsiteFormsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}`
 }
 
 /**
@@ -728,7 +728,7 @@ export const useSiteOnsiteFormsUpdate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/archive`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/archive`
 }
 
 /**
@@ -825,7 +825,7 @@ export const useSiteOnsiteFormsArchive = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/deactivate`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/deactivate`
 }
 
 /**
@@ -922,7 +922,7 @@ export const useSiteOnsiteFormsDeactivate = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/preview`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/preview`
 }
 
 /**
@@ -1020,7 +1020,7 @@ export const useSiteOnsiteFormsPreview = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/publish`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/publish`
 }
 
 /**
@@ -1118,7 +1118,7 @@ export const useSiteOnsiteFormsPublish = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/report`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/report`
 }
 
 /**
@@ -1161,7 +1161,7 @@ export const siteOnsiteFormReportsGet = async (workspaceId: string,
 export const getSiteOnsiteFormReportsGetQueryKey = (workspaceId: string,
     onsiteFormId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/report`
+    `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/report`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1329,7 +1329,7 @@ export const getSiteOnsiteFormsRevertUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/revert`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/revert`
 }
 
 /**
@@ -1427,7 +1427,7 @@ export const useSiteOnsiteFormsRevert = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/review`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/review`
 }
 
 /**
@@ -1471,7 +1471,7 @@ export const siteOnsiteFormsReview = async (workspaceId: string,
 export const getSiteOnsiteFormsReviewQueryKey = (workspaceId: string,
     onsiteFormId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/review`
+    `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/review`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1647,7 +1647,7 @@ export const getSiteOnsiteFormsUnarchiveUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/unarchive`
+  return `/ui/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/unarchive`
 }
 
 /**

@@ -22,7 +22,7 @@ model UpdateSendingDomainInput {
 @example(#{ items: #[ExampleSendingDomain], totalItems: 1, totalPages: 1 })
 model SendingDomainPage is NumberedPage<SendingDomainResource>;
 
-// The by-id operations are routed by hand: `SendingDomainResource` is shared with /site, whose key is
+// The by-id operations are routed by hand: `SendingDomainResource` is shared with /ui, whose key is
 // renamed by its own change, so `@key` cannot name `sendingDomainId` for /api alone.
 @tag("Sending domains")
 interface SendingDomains {

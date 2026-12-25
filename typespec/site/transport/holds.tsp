@@ -1,4 +1,4 @@
-// Why a send is held: /site and /api show the same reasons.
+// Why a send is held: /ui and /api show the same reasons.
 
 namespace Sphericon;
 

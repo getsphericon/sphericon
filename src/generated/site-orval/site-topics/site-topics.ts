@@ -100,7 +100,7 @@ export const getSiteTopicChoicesListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/topic-options?${stringifiedParams}` : `/site/workspaces/${workspaceId}/topic-options`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/topic-options?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/topic-options`
 }
 
 /**
@@ -144,7 +144,7 @@ export const siteTopicChoicesList = async (workspaceId: string,
 export const getSiteTopicChoicesListQueryKey = (workspaceId: string,
     params?: SiteTopicChoicesListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/topic-options`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/topic-options`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -327,7 +327,7 @@ export const getSiteTopicsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/topics?${stringifiedParams}` : `/site/workspaces/${workspaceId}/topics`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/topics?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/topics`
 }
 
 /**
@@ -371,7 +371,7 @@ export const siteTopicsList = async (workspaceId: string,
 export const getSiteTopicsListQueryKey = (workspaceId: string,
     params?: SiteTopicsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/topics`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/topics`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTopicsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -546,7 +546,7 @@ export const getSiteTopicsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/topics`
+  return `/ui/workspaces/${workspaceId}/topics`
 }
 
 /**
@@ -643,7 +643,7 @@ export const useSiteTopicsCreate = <TError = globalThis.Error & { info?: SiteErr
 
 
 
-  return `/site/workspaces/${workspaceId}/topics/${topicId}`
+  return `/ui/workspaces/${workspaceId}/topics/${topicId}`
 }
 
 /**
@@ -688,7 +688,7 @@ export const siteTopicsGet = async (workspaceId: string,
 export const getSiteTopicsGetQueryKey = (workspaceId: string,
     topicId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/topics/${topicId}`
+    `/ui/workspaces/${workspaceId}/topics/${topicId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTopicsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -872,7 +872,7 @@ export const getSiteTopicsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/topics/${topicId}`
+  return `/ui/workspaces/${workspaceId}/topics/${topicId}`
 }
 
 /**
@@ -973,7 +973,7 @@ export const useSiteTopicsUpdate = <TError = globalThis.Error & { info?: SiteErr
 
 
 
-  return `/site/workspaces/${workspaceId}/topics/${topicId}/archive`
+  return `/ui/workspaces/${workspaceId}/topics/${topicId}/archive`
 }
 
 /**
@@ -1073,7 +1073,7 @@ export const useSiteTopicsArchive = <TError = globalThis.Error & { info?: SiteEr
 
 
 
-  return `/site/workspaces/${workspaceId}/topics/${topicId}/unarchive`
+  return `/ui/workspaces/${workspaceId}/topics/${topicId}/unarchive`
 }
 
 /**

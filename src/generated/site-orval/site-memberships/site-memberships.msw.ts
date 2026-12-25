@@ -38,7 +38,7 @@ export const getSiteMembershipsReactivateResponseMock = (overrideResponse: Parti
 
 
 export const getSiteMembershipsListMockHandler = (overrideResponse?: SiteMembershipResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteMembershipResource[]> | SiteMembershipResource[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/memberships', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/memberships', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -50,7 +50,7 @@ export const getSiteMembershipsListMockHandler = (overrideResponse?: SiteMembers
 }
 
 export const getSiteMembershipsUpdateMockHandler = (overrideResponse?: SiteMembershipResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }, SiteUpdateMembershipInput>>[0]) => Promise<SiteMembershipResource> | SiteMembershipResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; membershipId: string }, SiteUpdateMembershipInput>('*/site/workspaces/:workspaceId/memberships/:membershipId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }, SiteUpdateMembershipInput>>[0]) => {
+  return http.put<{ workspaceId: string; membershipId: string }, SiteUpdateMembershipInput>('*/ui/workspaces/:workspaceId/memberships/:membershipId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }, SiteUpdateMembershipInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -62,7 +62,7 @@ export const getSiteMembershipsUpdateMockHandler = (overrideResponse?: SiteMembe
 }
 
 export const getSiteMembershipsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; membershipId: string }>('*/site/workspaces/:workspaceId/memberships/:membershipId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; membershipId: string }>('*/ui/workspaces/:workspaceId/memberships/:membershipId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -72,7 +72,7 @@ export const getSiteMembershipsDeleteMockHandler = (overrideResponse?: void | ((
 }
 
 export const getSiteMembershipsDeactivateMockHandler = (overrideResponse?: SiteMembershipResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => Promise<SiteMembershipResource> | SiteMembershipResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; membershipId: string }>('*/site/workspaces/:workspaceId/memberships/:membershipId/deactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; membershipId: string }>('*/ui/workspaces/:workspaceId/memberships/:membershipId/deactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -84,7 +84,7 @@ export const getSiteMembershipsDeactivateMockHandler = (overrideResponse?: SiteM
 }
 
 export const getSiteMembershipsReactivateMockHandler = (overrideResponse?: SiteMembershipResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => Promise<SiteMembershipResource> | SiteMembershipResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; membershipId: string }>('*/site/workspaces/:workspaceId/memberships/:membershipId/reactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; membershipId: string }>('*/ui/workspaces/:workspaceId/memberships/:membershipId/reactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -96,7 +96,7 @@ export const getSiteMembershipsReactivateMockHandler = (overrideResponse?: SiteM
 }
 
 export const getSiteMembershipsResetSecondFactorMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; membershipId: string }>('*/site/workspaces/:workspaceId/memberships/:membershipId/reset-second-factor', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; membershipId: string }>('*/ui/workspaces/:workspaceId/memberships/:membershipId/reset-second-factor', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; membershipId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

@@ -16,7 +16,7 @@ import (
 )
 
 // contactImportReportURL is the path the browser follows to download an import's refused rows'
-// report: the contract's SiteContactImports report under the /site prefix (ADR 0138).
+// report: the contract's SiteContactImports report under the /ui prefix (ADR 0138).
 func contactImportReportURL(l contactimports.ReportLink) string {
 	return sitelinks.ContactImportsReport(strconv.FormatInt(l.WorkspaceID, 10), strconv.FormatInt(l.ImportID, 10), l.Token).String()
 }

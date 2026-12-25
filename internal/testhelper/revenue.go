@@ -91,7 +91,7 @@ func (env *TestEnv) shopEventOf(t *testing.T, workspaceID int64, ev externalapi.
 }
 
 // TurnTrackingDefaultOff has the Owner at ownerEmail turn the Workspace's Engagement tracking default
-// to dont_track on /site, and works the withdrawal it queues: the messages already sent to a
+// to dont_track on /ui, and works the withdrawal it queues: the messages already sent to a
 // Destination without a granted lose their tracking (ADR 0120).
 func (env *TestEnv) TurnTrackingDefaultOff(t *testing.T, ownerEmail string, workspaceID int64) {
 	t.Helper()

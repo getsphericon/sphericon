@@ -10,12 +10,12 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
-// browserSiteBase is the /site of a SiteBrowser: the in-memory transport has no TLS, but the
+// browserSiteBase is the /ui of a SiteBrowser: the in-memory transport has no TLS, but the
 // instance sets Secure cookies as it does behind its HTTPS edge, and a jar withholds those from a
 // plain-http URL.
-const browserSiteBase = "https://local/site"
+const browserSiteBase = "https://local/ui"
 
-// SiteBrowser returns an anonymous /site client that keeps cookies between its requests
+// SiteBrowser returns an anonymous /ui client that keeps cookies between its requests
 // the way one browser does: a cookie a response sets goes back on the next request whose
 // URL its path and attributes match. Two SiteBrowser clients are two browsers, which is
 // what the Sign-up browser tests need (ADR 0030). Like the other actors it follows no

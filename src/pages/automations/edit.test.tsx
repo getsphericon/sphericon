@@ -267,7 +267,7 @@ test('the Trigger card suggests the property keys of recent events of its action
   const { screen, bodies } = await renderEditor(
     STORED,
     http.get<{ workspaceId: string }>(
-      '/site/workspaces/:workspaceId/events/property-keys',
+      '/ui/workspaces/:workspaceId/events/property-keys',
       ({ request }) => {
         asked.push(new URL(request.url).searchParams.get('action'))
         return HttpResponse.json({ keys: ['order_id', 'total'] })

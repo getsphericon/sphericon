@@ -210,7 +210,7 @@ var Bounds = []Bound{
 	},
 	// A message's style takes the Brand kit's rules (ADR 0218), and the Email blocks' style schema
 	// checks both (emailblocksrender.CheckStyle); /api's MessageStyleInput, HexColor and FontFamily are the
-	// same places as /site's.
+	// same places as /ui's.
 	{Name: "MessageStyleButtonRadius", Spec: site, Schema: "MessageStyleInput", Property: "buttonRadius"},
 	{
 		Name: "PreviewText", Doc: "is the line an inbox shows after a message's subject (ADR 0218).",

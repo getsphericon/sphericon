@@ -24,11 +24,11 @@ const humanLimit = 3
 // humanEndpoints are the public, human-driven site endpoints the "human" policy
 // covers (ADR 0025). Each one is its own bucket per IP.
 var humanEndpoints = map[string]string{
-	"reset password":  "PUT /site/password",
-	"resend":          "POST /site/verification-emails",
-	"verify email":    "POST /site/email-verifications",
-	"invitation":      "POST /site/invitations/some-token/accept",
-	"consent confirm": "POST /site/confirmations/some-token",
+	"reset password":  "PUT /ui/password",
+	"resend":          "POST /ui/verification-emails",
+	"verify email":    "POST /ui/email-verifications",
+	"invitation":      "POST /ui/invitations/some-token/accept",
+	"consent confirm": "POST /ui/confirmations/some-token",
 }
 
 // sendEndpoint sends one JSON request to an endpoint of humanEndpoints, written "METHOD /path".
@@ -53,10 +53,10 @@ func getHuman(t *testing.T, env *testhelper.TestEnv, path string) *httptest.Resp
 func TestTheInvitationLookupAnswers429OverTheHumanLimit(t *testing.T) {
 	env := testhelper.Setup(t, withHumanLimit(humanLimit))
 	for i := range humanLimit {
-		rec := getHuman(t, env, "/site/invitations/some-token")
+		rec := getHuman(t, env, "/ui/invitations/some-token")
 		require.NotEqual(t, http.StatusTooManyRequests, rec.Code, "request %d", i+1)
 	}
-	rec := getHuman(t, env, "/site/invitations/some-token")
+	rec := getHuman(t, env, "/ui/invitations/some-token")
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 	assert.Equal(t, "60", rec.Header().Get("Retry-After"))
 }

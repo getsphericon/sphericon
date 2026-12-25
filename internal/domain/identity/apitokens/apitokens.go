@@ -1,5 +1,5 @@
 // Package apitokens owns minting and revoking workspace API tokens. Every entry
-// point that creates one (the /api token endpoints, bootstrap, the /site settings
+// point that creates one (the /api token endpoints, bootstrap, the /ui settings
 // screen) calls it, so the rules are written once: a name is required, scopes come
 // from the contract's vocabulary, and a token minted by another token can never
 // carry a scope its minter lacks. Handlers stay thin adapters: authorization of
@@ -79,7 +79,7 @@ type Minted struct {
 }
 
 // Mint creates a token with any scope of the vocabulary. The caller has already
-// been authorized to hold that power: a Membership whose Role holds tokens:manage on /site.
+// been authorized to hold that power: a Membership whose Role holds tokens:manage on /ui.
 // A token minting another token goes through MintWithin.
 func (m *Module) Mint(ctx context.Context, s *ent.Scoped, in Input) (Minted, error) {
 	return mintInput(ctx, s, in)
@@ -162,7 +162,7 @@ func (m *Module) MintWithin(ctx context.Context, s *ent.Scoped, minter Minter, i
 }
 
 // List returns the Workspace's API tokens in display order, oldest first; Agent connections are
-// not among them. A revoked token stays listed, marked by its revoked_at. Both the /site
+// not among them. A revoked token stays listed, marked by its revoked_at. Both the /ui
 // settings screen and the /api token read call it, so the shape of the query is written once.
 func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.APIToken, error) {
 	return s.APIToken().Query().Where(isWorkspaceToken()).Order(ent.Asc(apitoken.FieldID)).All(ctx)

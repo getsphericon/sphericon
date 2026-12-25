@@ -400,7 +400,7 @@ type ListFilter struct {
 }
 
 // List returns one page of the Workspace's Segments with their authors, ascending by id: the kept
-// ones, or with archived the archived ones: the one list /site and /api both read (ADR 0342).
+// ones, or with archived the archived ones: the one list /ui and /api both read (ADR 0342).
 func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Segment], error) {
 	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(segment.FieldID)))
 }

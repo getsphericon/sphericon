@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The job queue's UI is served under /staff/jobs to a signed-in Staff member only: no session, a
+// The job queue's UI is served under /ui-staff/jobs to a signed-in Staff member only: no session, a
 // forged one or a customer's session cookie is refused before the UI sees the request.
 func TestTheJobQueueUIServesOnlyASignedInStaffMember(t *testing.T) {
 	h := newHarness(t)
@@ -33,18 +33,18 @@ func TestTheJobQueueUIServesOnlyASignedInStaffMember(t *testing.T) {
 		{"a customer's session", &http.Cookie{Name: "JWT", Value: session.Value, Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode}, http.StatusUnauthorized},
 		{"a Staff member's session", session, http.StatusOK},
 	} {
-		rec := jobsUI(t, h.env.Server, c.cookie, http.MethodGet, "/staff/jobs/api/jobs")
+		rec := jobsUI(t, h.env.Server, c.cookie, http.MethodGet, "/ui-staff/jobs/api/jobs")
 		assert.Equal(t, c.status, rec.Code, c.name)
 	}
-	api := jobsUI(t, h.env.Server, session, http.MethodGet, "/staff/jobs/api/jobs")
-	assert.Equal(t, "jobs ui /staff/jobs/api/jobs", api.Body.String(), "the UI's API is behind the guard too")
+	api := jobsUI(t, h.env.Server, session, http.MethodGet, "/ui-staff/jobs/api/jobs")
+	assert.Equal(t, "jobs ui /ui-staff/jobs/api/jobs", api.Body.String(), "the UI's API is behind the guard too")
 }
 
 func TestStaffWithoutJobsReadCannotOpenTheJobQueue(t *testing.T) {
 	h := newHarness(t)
 	session := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 
-	for _, path := range []string{"/staff/jobs", "/staff/jobs/", "/staff/jobs/api/jobs", "/staff/jobs/api/queues", "/staff/job-queue/jobs", "/staff/job-queue/queues"} {
+	for _, path := range []string{"/ui-staff/jobs", "/ui-staff/jobs/", "/ui-staff/jobs/api/jobs", "/ui-staff/jobs/api/queues", "/ui-staff/job-queue/jobs", "/ui-staff/job-queue/queues"} {
 		res := jobsUI(t, h.env.Server, session, http.MethodGet, path)
 		assert.Equal(t, http.StatusForbidden, res.Code, path)
 	}
@@ -81,15 +81,15 @@ func TestTheJobQueueAPIRequiresEachActionGrant(t *testing.T) {
 		method, path              string
 		reader, retrier, operator int
 	}{
-		{http.MethodGet, "/staff/jobs/api/jobs", http.StatusOK, http.StatusOK, http.StatusOK},
-		{http.MethodGet, "/staff/jobs/api/queues", http.StatusOK, http.StatusOK, http.StatusOK},
-		{http.MethodPost, "/staff/jobs/api/jobs/retry", http.StatusForbidden, http.StatusOK, http.StatusOK},
-		{http.MethodPost, "/staff/jobs/api/jobs/cancel", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
-		{http.MethodPost, "/staff/jobs/api/jobs/delete", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
-		{http.MethodPut, "/staff/jobs/api/queues/default/pause", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
-		{http.MethodPut, "/staff/jobs/api/queues/default/resume", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
-		{http.MethodPatch, "/staff/jobs/api/queues/default", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
-		{http.MethodPost, "/staff/jobs/api/jobs/another-action", http.StatusForbidden, http.StatusForbidden, http.StatusForbidden},
+		{http.MethodGet, "/ui-staff/jobs/api/jobs", http.StatusOK, http.StatusOK, http.StatusOK},
+		{http.MethodGet, "/ui-staff/jobs/api/queues", http.StatusOK, http.StatusOK, http.StatusOK},
+		{http.MethodPost, "/ui-staff/jobs/api/jobs/retry", http.StatusForbidden, http.StatusOK, http.StatusOK},
+		{http.MethodPost, "/ui-staff/jobs/api/jobs/cancel", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
+		{http.MethodPost, "/ui-staff/jobs/api/jobs/delete", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
+		{http.MethodPut, "/ui-staff/jobs/api/queues/default/pause", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
+		{http.MethodPut, "/ui-staff/jobs/api/queues/default/resume", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
+		{http.MethodPatch, "/ui-staff/jobs/api/queues/default", http.StatusForbidden, http.StatusForbidden, http.StatusOK},
+		{http.MethodPost, "/ui-staff/jobs/api/jobs/another-action", http.StatusForbidden, http.StatusForbidden, http.StatusForbidden},
 	} {
 		t.Run(test.method+" "+test.path, func(t *testing.T) {
 			readerResponse := jobsUI(t, h.env.Server, reader, test.method, test.path)
@@ -111,7 +111,7 @@ func TestTheStaffJobQueueExposesRetryOnlyToStaffWhoCanUseIt(t *testing.T) {
 	reader := h.env.StaffWithToken(t, readerSession.Value)
 	retrier := h.env.StaffWithToken(t, retrierSession.Value)
 
-	page := jobsUI(t, h.env.Server, readerSession, http.MethodGet, "/staff/jobs/")
+	page := jobsUI(t, h.env.Server, readerSession, http.MethodGet, "/ui-staff/jobs/")
 	require.Equal(t, http.StatusSeeOther, page.Code)
 	assert.Equal(t, "/console/jobs", page.Header().Get("Location"))
 
@@ -153,12 +153,12 @@ func TestTheStaffJobQueueDoesNotExposeWorkspacePayloads(t *testing.T) {
 	require.NotEmpty(t, rows)
 	id := testhelper.ID(rows[0].ID)
 
-	list := jobsUI(t, h.env.Server, reader, http.MethodGet, "/staff/job-queue/jobs")
+	list := jobsUI(t, h.env.Server, reader, http.MethodGet, "/ui-staff/job-queue/jobs")
 	require.Equal(t, http.StatusOK, list.Code, list.Body.String())
 	assert.Contains(t, list.Body.String(), job.Kind())
 	assert.NotContains(t, list.Body.String(), "private-delivery-id")
 
-	detail := jobsUI(t, h.env.Server, reader, http.MethodGet, "/staff/job-queue/jobs/"+id)
+	detail := jobsUI(t, h.env.Server, reader, http.MethodGet, "/ui-staff/job-queue/jobs/"+id)
 	require.Equal(t, http.StatusOK, detail.Code, detail.Body.String())
 	assert.Contains(t, detail.Body.String(), job.Kind())
 	assert.NotContains(t, detail.Body.String(), "private-delivery-id")

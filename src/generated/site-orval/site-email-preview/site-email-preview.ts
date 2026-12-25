@@ -50,7 +50,7 @@ export const getSiteEmailPreviewCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/email-previews`
+  return `/ui/workspaces/${workspaceId}/email-previews`
 }
 
 /**

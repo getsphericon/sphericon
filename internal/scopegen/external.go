@@ -48,7 +48,7 @@ func externalRows(doc Document) ([]string, error) {
 
 // ExternalPermissions is the map from an external operation to the Permissions an Agent connection's User
 // must hold in their current Role to call it (ADR 0061: an Agent connection can do what its scopes and
-// its User's Role allow). An operation that mirrors a /site action gated by a Permission its
+// its User's Role allow). An operation that mirrors a /ui action gated by a Permission its
 // scopes do not already need to be granted declares `x-required-permissions`; one that declares
 // none has no entry. Every Permission named must be in the contract's Permission enum.
 var ExternalPermissions = Table{

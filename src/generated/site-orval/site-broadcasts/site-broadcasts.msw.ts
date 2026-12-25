@@ -188,7 +188,7 @@ export const getSiteTelegramBroadcastsUpdateResponseMock = (overrideResponse: Pa
 
 
 export const getSiteBroadcastsListMockHandler = (overrideResponse?: SiteBroadcastsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteBroadcastsList200> | SiteBroadcastsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/broadcasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/broadcasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -200,7 +200,7 @@ export const getSiteBroadcastsListMockHandler = (overrideResponse?: SiteBroadcas
 }
 
 export const getSiteBroadcastsGetMockHandler = (overrideResponse?: SiteBroadcastSummary | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteBroadcastSummary> | SiteBroadcastSummary), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -212,7 +212,7 @@ export const getSiteBroadcastsGetMockHandler = (overrideResponse?: SiteBroadcast
 }
 
 export const getSiteBroadcastsArchiveMockHandler = (overrideResponse?: SiteBroadcastSummary | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteBroadcastSummary> | SiteBroadcastSummary), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -224,7 +224,7 @@ export const getSiteBroadcastsArchiveMockHandler = (overrideResponse?: SiteBroad
 }
 
 export const getSiteBroadcastsCancelMockHandler = (overrideResponse?: SiteBroadcastSummary | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteBroadcastSummary> | SiteBroadcastSummary), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId/cancel', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId/cancel', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -236,7 +236,7 @@ export const getSiteBroadcastsCancelMockHandler = (overrideResponse?: SiteBroadc
 }
 
 export const getSiteBroadcastsContinueMockHandler = (overrideResponse?: SiteBroadcastSummary | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, RevisionInput>>[0]) => Promise<SiteBroadcastSummary> | SiteBroadcastSummary), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId/continue', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, RevisionInput>>[0]) => {
+  return http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId/continue', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, RevisionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -248,7 +248,7 @@ export const getSiteBroadcastsContinueMockHandler = (overrideResponse?: SiteBroa
 }
 
 export const getSiteBroadcastLinksListMockHandler = (overrideResponse?: SiteBroadcastLinkClicksList | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteBroadcastLinkClicksList> | SiteBroadcastLinkClicksList), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId/links', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId/links', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -260,7 +260,7 @@ export const getSiteBroadcastLinksListMockHandler = (overrideResponse?: SiteBroa
 }
 
 export const getSiteBroadcastsReviewMockHandler = (overrideResponse?: SiteBroadcastReview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteBroadcastReview> | SiteBroadcastReview), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId/review', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId/review', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -272,7 +272,7 @@ export const getSiteBroadcastsReviewMockHandler = (overrideResponse?: SiteBroadc
 }
 
 export const getSiteBroadcastsScheduleMockHandler = (overrideResponse?: SiteBroadcastSummary | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>>[0]) => Promise<SiteBroadcastSummary> | SiteBroadcastSummary), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId/schedule', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>>[0]) => {
+  return http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId/schedule', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -284,7 +284,7 @@ export const getSiteBroadcastsScheduleMockHandler = (overrideResponse?: SiteBroa
 }
 
 export const getSiteBroadcastsSendMockHandler = (overrideResponse?: SiteBroadcastSummary | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, RevisionInput>>[0]) => Promise<SiteBroadcastSummary> | SiteBroadcastSummary), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId/send', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, RevisionInput>>[0]) => {
+  return http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId/send', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, RevisionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -296,7 +296,7 @@ export const getSiteBroadcastsSendMockHandler = (overrideResponse?: SiteBroadcas
 }
 
 export const getSiteBroadcastsUnarchiveMockHandler = (overrideResponse?: SiteBroadcastSummary | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteBroadcastSummary> | SiteBroadcastSummary), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -308,7 +308,7 @@ export const getSiteBroadcastsUnarchiveMockHandler = (overrideResponse?: SiteBro
 }
 
 export const getSiteBroadcastsUnscheduleMockHandler = (overrideResponse?: SiteBroadcastSummary | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteBroadcastSummary> | SiteBroadcastSummary), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/broadcasts/:broadcastId/unschedule', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/broadcasts/:broadcastId/unschedule', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -320,7 +320,7 @@ export const getSiteBroadcastsUnscheduleMockHandler = (overrideResponse?: SiteBr
 }
 
 export const getSiteEmailBroadcastsCreateMockHandler = (overrideResponse?: SiteEmailBroadcastResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateEmailBroadcastInput>>[0]) => Promise<SiteEmailBroadcastResource> | SiteEmailBroadcastResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateEmailBroadcastInput>('*/site/workspaces/:workspaceId/email-broadcasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateEmailBroadcastInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateEmailBroadcastInput>('*/ui/workspaces/:workspaceId/email-broadcasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateEmailBroadcastInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -332,7 +332,7 @@ export const getSiteEmailBroadcastsCreateMockHandler = (overrideResponse?: SiteE
 }
 
 export const getSiteEmailBroadcastsGetMockHandler = (overrideResponse?: SiteEmailBroadcastResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteEmailBroadcastResource> | SiteEmailBroadcastResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/email-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/email-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -344,7 +344,7 @@ export const getSiteEmailBroadcastsGetMockHandler = (overrideResponse?: SiteEmai
 }
 
 export const getSiteEmailBroadcastsUpdateMockHandler = (overrideResponse?: SiteEmailBroadcastResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>>[0]) => Promise<SiteEmailBroadcastResource> | SiteEmailBroadcastResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>('*/site/workspaces/:workspaceId/email-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>>[0]) => {
+  return http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>('*/ui/workspaces/:workspaceId/email-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -356,7 +356,7 @@ export const getSiteEmailBroadcastsUpdateMockHandler = (overrideResponse?: SiteE
 }
 
 export const getSiteEmailBroadcastsTestSendMockHandler = (overrideResponse?: TestSendEmailBroadcastResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>>[0]) => Promise<TestSendEmailBroadcastResult> | TestSendEmailBroadcastResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>('*/site/workspaces/:workspaceId/email-broadcasts/:broadcastId/test-send', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>>[0]) => {
+  return http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>('*/ui/workspaces/:workspaceId/email-broadcasts/:broadcastId/test-send', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -368,7 +368,7 @@ export const getSiteEmailBroadcastsTestSendMockHandler = (overrideResponse?: Tes
 }
 
 export const getSiteSendingWindowForecastsCreateMockHandler = (overrideResponse?: SiteSendingWindowForecast | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSendingWindowForecastInput>>[0]) => Promise<SiteSendingWindowForecast> | SiteSendingWindowForecast), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>('*/site/workspaces/:workspaceId/sending-window-forecasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSendingWindowForecastInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>('*/ui/workspaces/:workspaceId/sending-window-forecasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSendingWindowForecastInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -380,7 +380,7 @@ export const getSiteSendingWindowForecastsCreateMockHandler = (overrideResponse?
 }
 
 export const getSiteSmsBroadcastsCreateMockHandler = (overrideResponse?: SiteSmsBroadcastResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateSmsBroadcastInput>>[0]) => Promise<SiteSmsBroadcastResource> | SiteSmsBroadcastResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateSmsBroadcastInput>('*/site/workspaces/:workspaceId/sms-broadcasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateSmsBroadcastInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateSmsBroadcastInput>('*/ui/workspaces/:workspaceId/sms-broadcasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateSmsBroadcastInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -392,7 +392,7 @@ export const getSiteSmsBroadcastsCreateMockHandler = (overrideResponse?: SiteSms
 }
 
 export const getSiteSmsBroadcastsGetMockHandler = (overrideResponse?: SiteSmsBroadcastResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteSmsBroadcastResource> | SiteSmsBroadcastResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/sms-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/sms-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -404,7 +404,7 @@ export const getSiteSmsBroadcastsGetMockHandler = (overrideResponse?: SiteSmsBro
 }
 
 export const getSiteSmsBroadcastsUpdateMockHandler = (overrideResponse?: SiteSmsBroadcastResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteUpdateSmsBroadcastInput>>[0]) => Promise<SiteSmsBroadcastResource> | SiteSmsBroadcastResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateSmsBroadcastInput>('*/site/workspaces/:workspaceId/sms-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteUpdateSmsBroadcastInput>>[0]) => {
+  return http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateSmsBroadcastInput>('*/ui/workspaces/:workspaceId/sms-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteUpdateSmsBroadcastInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -416,7 +416,7 @@ export const getSiteSmsBroadcastsUpdateMockHandler = (overrideResponse?: SiteSms
 }
 
 export const getSiteSmsBroadcastsTestSendMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteTestSendSmsBroadcastInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendSmsBroadcastInput>('*/site/workspaces/:workspaceId/sms-broadcasts/:broadcastId/test-send', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteTestSendSmsBroadcastInput>>[0]) => {
+  return http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendSmsBroadcastInput>('*/ui/workspaces/:workspaceId/sms-broadcasts/:broadcastId/test-send', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteTestSendSmsBroadcastInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -426,7 +426,7 @@ export const getSiteSmsBroadcastsTestSendMockHandler = (overrideResponse?: void 
 }
 
 export const getSiteTelegramBroadcastsCreateMockHandler = (overrideResponse?: SiteTelegramBroadcastResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateTelegramBroadcastInput>>[0]) => Promise<SiteTelegramBroadcastResource> | SiteTelegramBroadcastResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateTelegramBroadcastInput>('*/site/workspaces/:workspaceId/telegram-broadcasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateTelegramBroadcastInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateTelegramBroadcastInput>('*/ui/workspaces/:workspaceId/telegram-broadcasts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateTelegramBroadcastInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -438,7 +438,7 @@ export const getSiteTelegramBroadcastsCreateMockHandler = (overrideResponse?: Si
 }
 
 export const getSiteTelegramBroadcastsGetMockHandler = (overrideResponse?: SiteTelegramBroadcastResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => Promise<SiteTelegramBroadcastResource> | SiteTelegramBroadcastResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; broadcastId: string }>('*/site/workspaces/:workspaceId/telegram-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; broadcastId: string }>('*/ui/workspaces/:workspaceId/telegram-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -450,7 +450,7 @@ export const getSiteTelegramBroadcastsGetMockHandler = (overrideResponse?: SiteT
 }
 
 export const getSiteTelegramBroadcastsUpdateMockHandler = (overrideResponse?: SiteTelegramBroadcastResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteUpdateTelegramBroadcastInput>>[0]) => Promise<SiteTelegramBroadcastResource> | SiteTelegramBroadcastResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateTelegramBroadcastInput>('*/site/workspaces/:workspaceId/telegram-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteUpdateTelegramBroadcastInput>>[0]) => {
+  return http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateTelegramBroadcastInput>('*/ui/workspaces/:workspaceId/telegram-broadcasts/:broadcastId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastId: string }, SiteUpdateTelegramBroadcastInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

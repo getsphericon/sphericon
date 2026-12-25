@@ -336,7 +336,7 @@ const decoratorOf = new Map<string, string>(
   ]),
 )
 
-/** The path parameter that addresses a Workspace on /site. */
+/** The path parameter that addresses a Workspace on /ui. */
 const workspaceParam = 'workspaceId'
 
 const snakeCase = /^[a-z][a-z0-9_]*$/
@@ -658,9 +658,9 @@ const rulesKey = Symbol('sphericon.everyOperationDeclares')
 
 /**
  * `@everyOperationDeclares`: what each operation of the surface declares. `scopes`: its scopes
- * (/api, /service). `workspacePermissions` (/site): an operation of a Workspace declares its
+ * (/api, /service). `workspacePermissions` (/ui): an operation of a Workspace declares its
  * Permissions, and only it declares Permissions or `@allowedWhileWithheld`. `staffPermissions`
- * (/staff, ADR 0230): an operation that takes a sign-in declares its Staff permissions. `problem`: it answers
+ * (/ui-staff, ADR 0230): an operation that takes a sign-in declares its Staff permissions. `problem`: it answers
  * its errors with the Problem as its `default` response (ADR 0103).
  */
 function $everyOperationDeclares(context: DecoratorContext, target: Namespace, ...rules: Rule[]) {
@@ -684,7 +684,7 @@ function $openMap(context: DecoratorContext, target: Model) {
 }
 
 /**
- * `@takesTheRead(Read)`: a /site update takes the resource as read (ADR 0206). Every member of
+ * `@takesTheRead(Read)`: a /ui update takes the resource as read (ADR 0206). Every member of
  * `Read` the update does not declare is added to it, optional and of any value, so a body that is
  * the read with its edits is taken and those members are ignored. A member the read lacks is still
  * refused, as the surface closes its bodies (ADR 0148). The members are added the way TypeSpec's
@@ -801,7 +801,7 @@ export const $decorators = {
     mcp: $mcp,
     // The Permissions an operation needs (ADR 0061).
     requiresPermissions: listOf('requiresPermissions'),
-    // The Staff permissions a /staff operation needs (ADR 0230).
+    // The Staff permissions a /ui-staff operation needs (ADR 0230).
     requiresStaffPermissions: listOf('requiresStaffPermissions'),
     // The API token scopes an /api operation needs (ADR 0061).
     requiresScopes: listOf('requiresScopes'),

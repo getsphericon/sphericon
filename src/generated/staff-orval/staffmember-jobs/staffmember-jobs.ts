@@ -72,7 +72,7 @@ export const getStaffJobsListUrl = (params?: StaffJobsListParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/staff/job-queue/jobs?${stringifiedParams}` : `/staff/job-queue/jobs`
+  return stringifiedParams.length > 0 ? `/ui-staff/job-queue/jobs?${stringifiedParams}` : `/ui-staff/job-queue/jobs`
 }
 
 /**
@@ -112,14 +112,14 @@ export const staffJobsList = async (params?: StaffJobsListParams, options?: Requ
 
 export const getStaffJobsListQueryKey = (params?: StaffJobsListParams,) => {
     const queryKey = [
-    `/staff/job-queue/jobs`, ...(params ? [params] : [])
+    `/ui-staff/job-queue/jobs`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffJobsList>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
 
 export const getStaffJobsListInfiniteQueryKey = (params?: StaffJobsListParams,) => {
     const queryKey = [
-    'infinite', `/staff/job-queue/jobs`, ...(params ? [params] : [])
+    'infinite', `/ui-staff/job-queue/jobs`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -307,7 +307,7 @@ export const getStaffJobsGetUrl = (jobId: EntityId,) => {
 
 
 
-  return `/staff/job-queue/jobs/${jobId}`
+  return `/ui-staff/job-queue/jobs/${jobId}`
 }
 
 export const staffJobsGet = async (jobId: EntityId, options?: RequestInit): Promise<StaffJob> => {
@@ -344,7 +344,7 @@ export const staffJobsGet = async (jobId: EntityId, options?: RequestInit): Prom
 
 export const getStaffJobsGetQueryKey = (jobId: EntityId,) => {
     const queryKey = [
-    `/staff/job-queue/jobs/${jobId}`
+    `/ui-staff/job-queue/jobs/${jobId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffJobsGet>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -469,7 +469,7 @@ export const getStaffJobsDeleteUrl = (jobId: EntityId,) => {
 
 
 
-  return `/staff/job-queue/jobs/${jobId}`
+  return `/ui-staff/job-queue/jobs/${jobId}`
 }
 
 export const staffJobsDelete = async (jobId: EntityId, options?: RequestInit): Promise<void> => {
@@ -553,7 +553,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-  return `/staff/job-queue/jobs/${jobId}/cancel`
+  return `/ui-staff/job-queue/jobs/${jobId}/cancel`
 }
 
 export const staffJobsCancel = async (jobId: EntityId, options?: RequestInit): Promise<void> => {
@@ -637,7 +637,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-  return `/staff/job-queue/jobs/${jobId}/retry`
+  return `/ui-staff/job-queue/jobs/${jobId}/retry`
 }
 
 export const staffJobsRetry = async (jobId: EntityId, options?: RequestInit): Promise<void> => {
@@ -721,7 +721,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-  return `/staff/job-queue/queues`
+  return `/ui-staff/job-queue/queues`
 }
 
 export const staffJobsListQueues = async ( options?: RequestInit): Promise<StaffJobQueueList> => {
@@ -758,7 +758,7 @@ export const staffJobsListQueues = async ( options?: RequestInit): Promise<Staff
 
 export const getStaffJobsListQueuesQueryKey = () => {
     const queryKey = [
-    `/staff/job-queue/queues`
+    `/ui-staff/job-queue/queues`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffJobsListQueues>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -883,7 +883,7 @@ export const getStaffJobsPauseQueueUrl = (queueName: string,) => {
 
 
 
-  return `/staff/job-queue/queues/${queueName}/pause`
+  return `/ui-staff/job-queue/queues/${queueName}/pause`
 }
 
 export const staffJobsPauseQueue = async (queueName: string, options?: RequestInit): Promise<void> => {
@@ -967,7 +967,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-  return `/staff/job-queue/queues/${queueName}/resume`
+  return `/ui-staff/job-queue/queues/${queueName}/resume`
 }
 
 export const staffJobsResumeQueue = async (queueName: string, options?: RequestInit): Promise<void> => {

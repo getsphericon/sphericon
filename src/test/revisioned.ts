@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw'
 
-// revisioned is a record a fake server keeps as /site does (ADR 0205): a console write names no
+// revisioned is a record a fake server keeps as /ui does (ADR 0205): a console write names no
 // revision and is written as it comes, the last write winning, and each write moves the revision
 // (ADR 0119). A test's handlers answer from it, so the test itself never branches on a revision
 // (review rule 14).

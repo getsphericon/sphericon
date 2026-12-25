@@ -1,5 +1,5 @@
 // What a message's content on email is written as (ADR 0218): its document of Email blocks and its
-// preview text; its style is MessageStyle. /site and /api take the same.
+// preview text; its style is MessageStyle. /ui and /api take the same.
 
 namespace Sphericon;
 

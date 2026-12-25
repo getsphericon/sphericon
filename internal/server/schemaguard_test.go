@@ -34,7 +34,7 @@ func sendThroughSchemaGuard(t *testing.T, watch server.PendingMigrations, method
 }
 
 func TestSchemaGuardAnswersAProblemThatNamesMigrateWhileMigrationsArePending(t *testing.T) {
-	w := serveThroughSchemaGuard(t, pendingFake{pending: 3}, "/site/workspaces")
+	w := serveThroughSchemaGuard(t, pendingFake{pending: 3}, "/ui/workspaces")
 
 	assert.Equal(t, http.StatusServiceUnavailable, w.Code)
 	assert.Equal(t, "application/json", w.Header().Get("Content-Type"))
@@ -46,18 +46,18 @@ func TestSchemaGuardAnswersAProblemThatNamesMigrateWhileMigrationsArePending(t *
 
 // The error page's button is what runs the migrations, so it passes; nothing else on its path does.
 func TestSchemaGuardLetsTheButtonThatRunsTheMigrationsThrough(t *testing.T) {
-	button := sendThroughSchemaGuard(t, pendingFake{pending: 3}, http.MethodPost, "/site/schema/migrations")
+	button := sendThroughSchemaGuard(t, pendingFake{pending: 3}, http.MethodPost, "/ui/schema/migrations")
 	assert.Equal(t, http.StatusNoContent, button.Code)
 
-	read := sendThroughSchemaGuard(t, pendingFake{pending: 3}, http.MethodGet, "/site/schema/migrations")
+	read := sendThroughSchemaGuard(t, pendingFake{pending: 3}, http.MethodGet, "/ui/schema/migrations")
 	assert.Equal(t, http.StatusServiceUnavailable, read.Code)
 }
 
 func TestSchemaGuardPassesWhenTheSchemaIsCurrentOrTheLookupFails(t *testing.T) {
-	current := serveThroughSchemaGuard(t, pendingFake{}, "/site/workspaces")
+	current := serveThroughSchemaGuard(t, pendingFake{}, "/ui/workspaces")
 	assert.Equal(t, http.StatusNoContent, current.Code)
 
-	unknown := serveThroughSchemaGuard(t, pendingFake{pending: 3, err: errors.New("db down")}, "/site/workspaces")
+	unknown := serveThroughSchemaGuard(t, pendingFake{pending: 3, err: errors.New("db down")}, "/ui/workspaces")
 	assert.Equal(t, http.StatusNoContent, unknown.Code)
 }
 

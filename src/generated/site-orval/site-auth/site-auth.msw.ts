@@ -70,7 +70,7 @@ export const getSiteAuthVerificationEmailsCreateResponseMock = (overrideResponse
 
 
 export const getSiteAuthEmailChangeConfirmationsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteConfirmEmailChangeInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteConfirmEmailChangeInput>('*/site/email-change-confirmations', async (info: Parameters<HttpResponseResolver<PathParams, SiteConfirmEmailChangeInput>>[0]) => {
+  return http.post<PathParams, SiteConfirmEmailChangeInput>('*/ui/email-change-confirmations', async (info: Parameters<HttpResponseResolver<PathParams, SiteConfirmEmailChangeInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -80,7 +80,7 @@ export const getSiteAuthEmailChangeConfirmationsCreateMockHandler = (overrideRes
 }
 
 export const getSiteAuthEmailChangeReversalsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteUndoEmailChangeInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteUndoEmailChangeInput>('*/site/email-change-reversals', async (info: Parameters<HttpResponseResolver<PathParams, SiteUndoEmailChangeInput>>[0]) => {
+  return http.post<PathParams, SiteUndoEmailChangeInput>('*/ui/email-change-reversals', async (info: Parameters<HttpResponseResolver<PathParams, SiteUndoEmailChangeInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -90,7 +90,7 @@ export const getSiteAuthEmailChangeReversalsCreateMockHandler = (overrideRespons
 }
 
 export const getSiteAuthEmailVerificationsCreateMockHandler = (overrideResponse?: SiteVerifyEmailResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteVerifyEmailInput>>[0]) => Promise<SiteVerifyEmailResult> | SiteVerifyEmailResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteVerifyEmailInput>('*/site/email-verifications', async (info: Parameters<HttpResponseResolver<PathParams, SiteVerifyEmailInput>>[0]) => {
+  return http.post<PathParams, SiteVerifyEmailInput>('*/ui/email-verifications', async (info: Parameters<HttpResponseResolver<PathParams, SiteVerifyEmailInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -102,7 +102,7 @@ export const getSiteAuthEmailVerificationsCreateMockHandler = (overrideResponse?
 }
 
 export const getSiteAuthLinkedIdentityRevocationsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteSigninNotMeInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteSigninNotMeInput>('*/site/linked-identity-revocations', async (info: Parameters<HttpResponseResolver<PathParams, SiteSigninNotMeInput>>[0]) => {
+  return http.post<PathParams, SiteSigninNotMeInput>('*/ui/linked-identity-revocations', async (info: Parameters<HttpResponseResolver<PathParams, SiteSigninNotMeInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -112,7 +112,7 @@ export const getSiteAuthLinkedIdentityRevocationsCreateMockHandler = (overrideRe
 }
 
 export const getSiteAuthPasswordUpdateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteResetPasswordInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, SiteResetPasswordInput>('*/site/password', async (info: Parameters<HttpResponseResolver<PathParams, SiteResetPasswordInput>>[0]) => {
+  return http.put<PathParams, SiteResetPasswordInput>('*/ui/password', async (info: Parameters<HttpResponseResolver<PathParams, SiteResetPasswordInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -122,7 +122,7 @@ export const getSiteAuthPasswordUpdateMockHandler = (overrideResponse?: void | (
 }
 
 export const getSiteAuthPasswordResetsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteForgotPasswordInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteForgotPasswordInput>('*/site/password-resets', async (info: Parameters<HttpResponseResolver<PathParams, SiteForgotPasswordInput>>[0]) => {
+  return http.post<PathParams, SiteForgotPasswordInput>('*/ui/password-resets', async (info: Parameters<HttpResponseResolver<PathParams, SiteForgotPasswordInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -132,7 +132,7 @@ export const getSiteAuthPasswordResetsCreateMockHandler = (overrideResponse?: vo
 }
 
 export const getSiteAuthPendingSignUpGetMockHandler = (overrideResponse?: SitePendingSignup | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SitePendingSignup> | SitePendingSignup), options?: RequestHandlerOptions) => {
-  return http.get('*/site/pending-sign-up', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/pending-sign-up', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -144,7 +144,7 @@ export const getSiteAuthPendingSignUpGetMockHandler = (overrideResponse?: SitePe
 }
 
 export const getSiteAuthPendingSignUpAcceptMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteSigninPendingSubmitInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteSigninPendingSubmitInput>('*/site/pending-sign-up/accept', async (info: Parameters<HttpResponseResolver<PathParams, SiteSigninPendingSubmitInput>>[0]) => {
+  return http.post<PathParams, SiteSigninPendingSubmitInput>('*/ui/pending-sign-up/accept', async (info: Parameters<HttpResponseResolver<PathParams, SiteSigninPendingSubmitInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -154,7 +154,7 @@ export const getSiteAuthPendingSignUpAcceptMockHandler = (overrideResponse?: voi
 }
 
 export const getSiteAuthPendingSignUpDeclineMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteSigninPendingDeclineInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteSigninPendingDeclineInput>('*/site/pending-sign-up/decline', async (info: Parameters<HttpResponseResolver<PathParams, SiteSigninPendingDeclineInput>>[0]) => {
+  return http.post<PathParams, SiteSigninPendingDeclineInput>('*/ui/pending-sign-up/decline', async (info: Parameters<HttpResponseResolver<PathParams, SiteSigninPendingDeclineInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -164,7 +164,7 @@ export const getSiteAuthPendingSignUpDeclineMockHandler = (overrideResponse?: vo
 }
 
 export const getSiteAuthSessionCreateMockHandler = (overrideResponse?: SiteLoginResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteLoginInput>>[0]) => Promise<SiteLoginResult> | SiteLoginResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteLoginInput>('*/site/session', async (info: Parameters<HttpResponseResolver<PathParams, SiteLoginInput>>[0]) => {
+  return http.post<PathParams, SiteLoginInput>('*/ui/session', async (info: Parameters<HttpResponseResolver<PathParams, SiteLoginInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -176,7 +176,7 @@ export const getSiteAuthSessionCreateMockHandler = (overrideResponse?: SiteLogin
 }
 
 export const getSiteAuthSessionDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete('*/site/session', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.delete('*/ui/session', async (info: Parameters<HttpResponseResolver>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -186,7 +186,7 @@ export const getSiteAuthSessionDeleteMockHandler = (overrideResponse?: void | ((
 }
 
 export const getSiteAuthSessionPasskeyCreateMockHandler = (overrideResponse?: SiteLoginResult | ((info: Parameters<HttpResponseResolver<PathParams, SitePasskeyLoginInput>>[0]) => Promise<SiteLoginResult> | SiteLoginResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SitePasskeyLoginInput>('*/site/session/passkey', async (info: Parameters<HttpResponseResolver<PathParams, SitePasskeyLoginInput>>[0]) => {
+  return http.post<PathParams, SitePasskeyLoginInput>('*/ui/session/passkey', async (info: Parameters<HttpResponseResolver<PathParams, SitePasskeyLoginInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -198,7 +198,7 @@ export const getSiteAuthSessionPasskeyCreateMockHandler = (overrideResponse?: Si
 }
 
 export const getSiteAuthSessionPasskeyChallengeCreateMockHandler = (overrideResponse?: SitePasskeyLoginBegun | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SitePasskeyLoginBegun> | SitePasskeyLoginBegun), options?: RequestHandlerOptions) => {
-  return http.post('*/site/session/passkey-challenge', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.post('*/ui/session/passkey-challenge', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -210,7 +210,7 @@ export const getSiteAuthSessionPasskeyChallengeCreateMockHandler = (overrideResp
 }
 
 export const getSiteAuthSessionSecondFactorCreateMockHandler = (overrideResponse?: SiteLoginResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteLoginSecondFactorInput>>[0]) => Promise<SiteLoginResult> | SiteLoginResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteLoginSecondFactorInput>('*/site/session/second-factor', async (info: Parameters<HttpResponseResolver<PathParams, SiteLoginSecondFactorInput>>[0]) => {
+  return http.post<PathParams, SiteLoginSecondFactorInput>('*/ui/session/second-factor', async (info: Parameters<HttpResponseResolver<PathParams, SiteLoginSecondFactorInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -222,7 +222,7 @@ export const getSiteAuthSessionSecondFactorCreateMockHandler = (overrideResponse
 }
 
 export const getSiteAuthSignInConfirmationsCreateMockHandler = (overrideResponse?: SiteSigninConfirmationResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteSigninConfirmationInput>>[0]) => Promise<SiteSigninConfirmationResult> | SiteSigninConfirmationResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteSigninConfirmationInput>('*/site/sign-in-confirmations', async (info: Parameters<HttpResponseResolver<PathParams, SiteSigninConfirmationInput>>[0]) => {
+  return http.post<PathParams, SiteSigninConfirmationInput>('*/ui/sign-in-confirmations', async (info: Parameters<HttpResponseResolver<PathParams, SiteSigninConfirmationInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -234,7 +234,7 @@ export const getSiteAuthSignInConfirmationsCreateMockHandler = (overrideResponse
 }
 
 export const getSiteAuthSignInProvidersListMockHandler = (overrideResponse?: SiteSigninProviders | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteSigninProviders> | SiteSigninProviders), options?: RequestHandlerOptions) => {
-  return http.get('*/site/sign-in-providers', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/sign-in-providers', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -246,7 +246,7 @@ export const getSiteAuthSignInProvidersListMockHandler = (overrideResponse?: Sit
 }
 
 export const getSiteAuthSignInProviderAuthorizationGetMockHandler = (overrideResponse?: SiteError | ((info: Parameters<HttpResponseResolver<{ provider: string }>>[0]) => Promise<SiteError> | SiteError), options?: RequestHandlerOptions) => {
-  return http.get<{ provider: string }>('*/site/sign-in-providers/:provider/authorization', async (info: Parameters<HttpResponseResolver<{ provider: string }>>[0]) => {
+  return http.get<{ provider: string }>('*/ui/sign-in-providers/:provider/authorization', async (info: Parameters<HttpResponseResolver<{ provider: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -256,7 +256,7 @@ export const getSiteAuthSignInProviderAuthorizationGetMockHandler = (overrideRes
 }
 
 export const getSiteAuthSignInProviderCallbackMockHandler = (overrideResponse?: SiteError | ((info: Parameters<HttpResponseResolver<{ provider: string }>>[0]) => Promise<SiteError> | SiteError), options?: RequestHandlerOptions) => {
-  return http.get<{ provider: string }>('*/site/sign-in-providers/:provider/callback', async (info: Parameters<HttpResponseResolver<{ provider: string }>>[0]) => {
+  return http.get<{ provider: string }>('*/ui/sign-in-providers/:provider/callback', async (info: Parameters<HttpResponseResolver<{ provider: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -266,7 +266,7 @@ export const getSiteAuthSignInProviderCallbackMockHandler = (overrideResponse?: 
 }
 
 export const getSiteAuthSignUpsCreateMockHandler = (overrideResponse?: SiteVerificationRequestAccepted | ((info: Parameters<HttpResponseResolver<PathParams, SiteSignUpInput>>[0]) => Promise<SiteVerificationRequestAccepted> | SiteVerificationRequestAccepted), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteSignUpInput>('*/site/sign-ups', async (info: Parameters<HttpResponseResolver<PathParams, SiteSignUpInput>>[0]) => {
+  return http.post<PathParams, SiteSignUpInput>('*/ui/sign-ups', async (info: Parameters<HttpResponseResolver<PathParams, SiteSignUpInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -278,7 +278,7 @@ export const getSiteAuthSignUpsCreateMockHandler = (overrideResponse?: SiteVerif
 }
 
 export const getSiteAuthVerificationEmailsCreateMockHandler = (overrideResponse?: SiteVerificationRequestAccepted | ((info: Parameters<HttpResponseResolver<PathParams, SiteResendVerificationInput>>[0]) => Promise<SiteVerificationRequestAccepted> | SiteVerificationRequestAccepted), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteResendVerificationInput>('*/site/verification-emails', async (info: Parameters<HttpResponseResolver<PathParams, SiteResendVerificationInput>>[0]) => {
+  return http.post<PathParams, SiteResendVerificationInput>('*/ui/verification-emails', async (info: Parameters<HttpResponseResolver<PathParams, SiteResendVerificationInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

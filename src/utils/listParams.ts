@@ -270,7 +270,7 @@ export const onsiteFormsListParams = (
   ...searched(search),
 })
 
-// The size of a page of an Audit log, of a Workspace's (/site) or in the Staff console.
+// The size of a page of an Audit log, of a Workspace's (/ui) or in the Staff console.
 const AUDIT_PAGE_SIZE = 25
 
 // The query of one page of a Workspace's Audit log: the filter's, and the page by number.

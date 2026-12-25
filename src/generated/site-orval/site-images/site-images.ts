@@ -79,7 +79,7 @@ export const getSiteImagesCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/images`
+  return `/ui/workspaces/${workspaceId}/images`
 }
 
 /**
@@ -195,7 +195,7 @@ export const useSiteImagesCreate = <TError = globalThis.Error & { info?: SiteErr
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/images?${stringifiedParams}` : `/site/workspaces/${workspaceId}/images`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/images?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/images`
 }
 
 /**
@@ -240,7 +240,7 @@ export const siteImagesList = async (workspaceId: string,
 export const getSiteImagesListQueryKey = (workspaceId: string,
     params?: SiteImagesListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/images`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/images`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteImagesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

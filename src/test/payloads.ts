@@ -167,7 +167,7 @@ export const ACME_BOT_BINDING: SiteBindingResource = {
   boundAt: TIMESTAMPS.createdAt,
 }
 
-// The properties of a Contact that may have no value, as /site returns them (ADR 0203): a text is
+// The properties of a Contact that may have no value, as /ui returns them (ADR 0203): a text is
 // '', the rest null. A contact payload spreads it first and states the ones the test is about.
 export const NO_CONTACT_FIELDS = {
   subjectId: null,
@@ -210,7 +210,7 @@ type RuleVersions = Omit<
 > &
   Partial<Pick<SiteRuleResource, 'lastFiredAt' | 'publicationDecision'>>
 
-// A Rule as /site reads it (ADR 0206): its Trigger events, Condition and Actions are those an edit
+// A Rule as /ui reads it (ADR 0206): its Trigger events, Condition and Actions are those an edit
 // starts from, its draft's, else its live version's. A payload gives the versions; this fills them.
 // When it last fired is read on the list only: null unless the payload gives it.
 export function ruleRead(rule: RuleVersions): SiteRuleResource {
@@ -238,7 +238,7 @@ function ruleDecision(rule: RuleVersions): SiteRuleResource['publicationDecision
   return 'nothingToPublish'
 }
 
-// A Rule's Action as /site reads it (ADR 0206): the fields of every kind, blank but for the ones
+// A Rule's Action as /ui reads it (ADR 0206): the fields of every kind, blank but for the ones
 // given. Its URL, header values and secret always read blank.
 export function ruleAction(
   action: Pick<SiteRuleAction, 'type'> & Partial<SiteRuleAction>,
@@ -533,7 +533,7 @@ export function siteEvent(over: Partial<SiteEventResource> = {}): SiteEventResou
   }
 }
 
-// A Template as /site reads it (ADR 0218): its preview text, style and document, and the body the
+// A Template as /ui reads it (ADR 0218): its preview text, style and document, and the body the
 // server rendered from them.
 export function emailTemplate(
   fields: Partial<SiteEmailTemplateResource> = {},
@@ -872,7 +872,7 @@ export function attentionItem(
   }
 }
 
-// The signed-in Staff member `/staff/me` answers: every permission unless some are given.
+// The signed-in Staff member `/ui-staff/me` answers: every permission unless some are given.
 export function staffMe(
   permissions: StaffPermission[] = Object.values(StaffPermission),
   over: Partial<StaffMeResource> = {},
@@ -890,7 +890,7 @@ export function eventTrigger(action: string): Extract<AutomationTrigger, { kind:
   }
 }
 
-// A live Automation as /site reads it: "Welcome series", Active, its one version live over no steps
+// A live Automation as /ui reads it: "Welcome series", Active, its one version live over no steps
 // and triggered by the creation of a Contact; `fields` overrides the Automation's own.
 export function liveAutomation(
   fields: Partial<SiteAutomationResource> = {},

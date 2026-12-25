@@ -108,7 +108,7 @@ func (b *RedirectBrowser) AnswerPending(t *testing.T, callback Reply) Reply {
 		"signupItems": RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
-	done := b.PostJSON(t, "/site/pending-sign-up/accept", string(body))
+	done := b.PostJSON(t, "/ui/pending-sign-up/accept", string(body))
 	require.Equal(t, http.StatusNoContent, done.StatusCode, done.Body)
 	location := next.Query().Get("redirect")
 	if location == "" {

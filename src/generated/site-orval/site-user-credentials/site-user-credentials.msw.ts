@@ -17,7 +17,7 @@ import type {
 
 
 export const getSiteUserCredentialsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete('*/site/me/credentials', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.delete('*/ui/me/credentials', async (info: Parameters<HttpResponseResolver>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

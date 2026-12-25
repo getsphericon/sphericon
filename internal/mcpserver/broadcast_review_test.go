@@ -14,7 +14,7 @@ import (
 )
 
 // The review of a Broadcast is an authoring read (ADR 0132): an Agent connection without mcp:send reads it
-// over MCP, and it reads as it does through /site and /api, its client's self-declared name and
+// over MCP, and it reads as it does through /ui and /api, its client's self-declared name and
 // host wrapped as data. Fixture: Acme's draft Broadcast, which an Agent connection of the client with a
 // host renames.
 func TestAnAgentConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *testing.T) {

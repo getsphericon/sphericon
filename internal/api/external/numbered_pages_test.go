@@ -424,7 +424,7 @@ func TestExternalSetupListsRefuseAPageOutOfBounds(t *testing.T) {
 	}
 }
 
-// /api and /site answer the same Automations, Rules, Broadcasts, Enrollments and Skipped entries in
+// /api and /ui answer the same Automations, Rules, Broadcasts, Enrollments and Skipped entries in
 // the same order for the same page, with the same totals (ADR 0342): both read the module's one list.
 func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)

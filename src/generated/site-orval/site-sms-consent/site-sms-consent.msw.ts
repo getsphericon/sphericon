@@ -32,7 +32,7 @@ export const getSiteSmsConsentsCreateConfirmationResponseMock = (overrideRespons
 
 
 export const getSiteSmsConsentsCreateConfirmationMockHandler = (overrideResponse?: SmsConsent | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ConsentEvidence>>[0]) => Promise<SmsConsent> | SmsConsent), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; contactId: string }, ConsentEvidence>('*/site/workspaces/:workspaceId/contacts/:contactId/sms-confirmations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ConsentEvidence>>[0]) => {
+  return http.post<{ workspaceId: string; contactId: string }, ConsentEvidence>('*/ui/workspaces/:workspaceId/contacts/:contactId/sms-confirmations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ConsentEvidence>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

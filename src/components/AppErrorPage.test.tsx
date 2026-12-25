@@ -41,7 +41,7 @@ test('shows a Staff diagnostic in a development instance', async () => {
         stack: 'goroutine 7 [running]:\nmain.handler()',
         requestId: '01ABC',
         method: 'GET',
-        path: '/staff/jobs',
+        path: '/ui-staff/jobs',
       },
     },
   })
@@ -49,7 +49,7 @@ test('shows a Staff diagnostic in a development instance', async () => {
 
   await expect.element(screen.getByText('nil pointer dereference')).toBeInTheDocument()
   await expect.element(screen.getByText(/goroutine 7/)).toBeInTheDocument()
-  await expect.element(screen.getByText(/GET \/staff\/jobs/)).toBeInTheDocument()
+  await expect.element(screen.getByText(/GET \/ui-staff\/jobs/)).toBeInTheDocument()
 })
 
 const migrationsPending = {

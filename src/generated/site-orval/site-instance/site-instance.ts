@@ -53,7 +53,7 @@ export const getSiteInstanceGetReleaseUrl = () => {
 
 
 
-  return `/site/instance/release`
+  return `/ui/instance/release`
 }
 
 /**
@@ -94,7 +94,7 @@ export const siteInstanceGetRelease = async ( options?: RequestInit): Promise<Si
 
 export const getSiteInstanceGetReleaseQueryKey = () => {
     const queryKey = [
-    `/site/instance/release`
+    `/ui/instance/release`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

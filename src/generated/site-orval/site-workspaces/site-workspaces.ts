@@ -101,7 +101,7 @@ export const getSiteWorkspaceDeletionsListUrl = () => {
 
 
 
-  return `/site/workspace-deletions`
+  return `/ui/workspace-deletions`
 }
 
 /**
@@ -142,7 +142,7 @@ export const siteWorkspaceDeletionsList = async ( options?: RequestInit): Promis
 
 export const getSiteWorkspaceDeletionsListQueryKey = () => {
     const queryKey = [
-    `/site/workspace-deletions`
+    `/ui/workspace-deletions`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -299,7 +299,7 @@ export const getSiteWorkspaceDeletionsRestoreUrl = (workspaceId: EntityId,) => {
 
 
 
-  return `/site/workspace-deletions/${workspaceId}`
+  return `/ui/workspace-deletions/${workspaceId}`
 }
 
 /**
@@ -401,7 +401,7 @@ export const useSiteWorkspaceDeletionsRestore = <TError = globalThis.Error & { i
 
 
 
-  return `/site/workspaces`
+  return `/ui/workspaces`
 }
 
 /**
@@ -441,7 +441,7 @@ export const siteWorkspacesList = async ( options?: RequestInit): Promise<SiteWo
 
 export const getSiteWorkspacesListQueryKey = () => {
     const queryKey = [
-    `/site/workspaces`
+    `/ui/workspaces`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -574,7 +574,7 @@ export const getSiteWorkspacesCreateUrl = () => {
 
 
 
-  return `/site/workspaces`
+  return `/ui/workspaces`
 }
 
 /**
@@ -668,7 +668,7 @@ export const useSiteWorkspacesCreate = <TError = globalThis.Error & { info?: Sit
 
 
 
-  return `/site/workspaces/${workspaceId}`
+  return `/ui/workspaces/${workspaceId}`
 }
 
 /**
@@ -769,7 +769,7 @@ export const useSiteWorkspacesDelete = <TError = globalThis.Error & { info?: Sit
 
 
 
-  return `/site/workspaces/${workspaceId}`
+  return `/ui/workspaces/${workspaceId}`
 }
 
 /**
@@ -812,7 +812,7 @@ export const siteWorkspacesGet = async (workspaceId: string, options?: RequestIn
 
 export const getSiteWorkspacesGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}`
+    `/ui/workspaces/${workspaceId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -985,7 +985,7 @@ export const getSiteWorkspacesUpdateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}`
+  return `/ui/workspaces/${workspaceId}`
 }
 
 /**
@@ -1091,7 +1091,7 @@ export const useSiteWorkspacesUpdate = <TError = globalThis.Error & { info?: Sit
 
 
 
-  return `/site/workspaces/${workspaceId}/account-link-tokens`
+  return `/ui/workspaces/${workspaceId}/account-link-tokens`
 }
 
 /**
@@ -1190,7 +1190,7 @@ export const useSiteWorkspacesCreateAccountLinkToken = <TError = globalThis.Erro
 
 
 
-  return `/site/workspaces/${workspaceId}/confirmed-opt-in`
+  return `/ui/workspaces/${workspaceId}/confirmed-opt-in`
 }
 
 /**
@@ -1233,7 +1233,7 @@ export const siteWorkspacesGetConfirmedOptIn = async (workspaceId: string, optio
 
 export const getSiteWorkspacesGetConfirmedOptInQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/confirmed-opt-in`
+    `/ui/workspaces/${workspaceId}/confirmed-opt-in`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1406,7 +1406,7 @@ export const getSiteWorkspacesSetConfirmedOptInUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/confirmed-opt-in`
+  return `/ui/workspaces/${workspaceId}/confirmed-opt-in`
 }
 
 /**
@@ -1524,7 +1524,7 @@ export const useSiteWorkspacesSetConfirmedOptIn = <TError = globalThis.Error & {
 
 
 
-  return `/site/workspaces/${workspaceId}/consent-statements`
+  return `/ui/workspaces/${workspaceId}/consent-statements`
 }
 
 /**
@@ -1633,7 +1633,7 @@ export const useSiteWorkspacesCreateConsentStatement = <TError = globalThis.Erro
 
 
 
-  return `/site/workspaces/${workspaceId}/control-group`
+  return `/ui/workspaces/${workspaceId}/control-group`
 }
 
 /**
@@ -1676,7 +1676,7 @@ export const siteWorkspacesGetControlGroup = async (workspaceId: string, options
 
 export const getSiteWorkspacesGetControlGroupQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/control-group`
+    `/ui/workspaces/${workspaceId}/control-group`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1849,7 +1849,7 @@ export const getSiteWorkspacesUpdateControlGroupUrl = (workspaceId: string,) => 
 
 
 
-  return `/site/workspaces/${workspaceId}/control-group`
+  return `/ui/workspaces/${workspaceId}/control-group`
 }
 
 /**
@@ -1957,7 +1957,7 @@ export const useSiteWorkspacesUpdateControlGroup = <TError = globalThis.Error & 
 
 
 
-  return `/site/workspaces/${workspaceId}/control-group/report`
+  return `/ui/workspaces/${workspaceId}/control-group/report`
 }
 
 /**
@@ -1999,7 +1999,7 @@ export const siteWorkspacesGetControlGroupReport = async (workspaceId: EntityId,
 
 export const getSiteWorkspacesGetControlGroupReportQueryKey = (workspaceId: EntityId,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/control-group/report`
+    `/ui/workspaces/${workspaceId}/control-group/report`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2164,7 +2164,7 @@ export const getSiteWorkspacesGetEngagementTrackingDefaultUrl = (workspaceId: st
 
 
 
-  return `/site/workspaces/${workspaceId}/engagement-tracking-default`
+  return `/ui/workspaces/${workspaceId}/engagement-tracking-default`
 }
 
 /**
@@ -2207,7 +2207,7 @@ export const siteWorkspacesGetEngagementTrackingDefault = async (workspaceId: st
 
 export const getSiteWorkspacesGetEngagementTrackingDefaultQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/engagement-tracking-default`
+    `/ui/workspaces/${workspaceId}/engagement-tracking-default`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2380,7 +2380,7 @@ export const getSiteWorkspacesSetEngagementTrackingDefaultUrl = (workspaceId: st
 
 
 
-  return `/site/workspaces/${workspaceId}/engagement-tracking-default`
+  return `/ui/workspaces/${workspaceId}/engagement-tracking-default`
 }
 
 /**
@@ -2484,7 +2484,7 @@ export const useSiteWorkspacesSetEngagementTrackingDefault = <TError = globalThi
 
 
 
-  return `/site/workspaces/${workspaceId}/link-identity`
+  return `/ui/workspaces/${workspaceId}/link-identity`
 }
 
 /**
@@ -2526,7 +2526,7 @@ export const siteWorkspacesGetLinkIdentity = async (workspaceId: string, options
 
 export const getSiteWorkspacesGetLinkIdentityQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/link-identity`
+    `/ui/workspaces/${workspaceId}/link-identity`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2691,7 +2691,7 @@ export const getSiteWorkspacesSetLinkIdentityUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/link-identity`
+  return `/ui/workspaces/${workspaceId}/link-identity`
 }
 
 /**
@@ -2793,7 +2793,7 @@ export const useSiteWorkspacesSetLinkIdentity = <TError = globalThis.Error & { i
 
 
 
-  return `/site/workspaces/${workspaceId}/membership`
+  return `/ui/workspaces/${workspaceId}/membership`
 }
 
 /**
@@ -2896,7 +2896,7 @@ export const useSiteWorkspacesDeleteMembership = <TError = globalThis.Error & { 
 
 
 
-  return `/site/workspaces/${workspaceId}/revenue-settings`
+  return `/ui/workspaces/${workspaceId}/revenue-settings`
 }
 
 /**
@@ -2939,7 +2939,7 @@ export const siteWorkspacesGetRevenueSettings = async (workspaceId: string, opti
 
 export const getSiteWorkspacesGetRevenueSettingsQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/revenue-settings`
+    `/ui/workspaces/${workspaceId}/revenue-settings`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -3112,7 +3112,7 @@ export const getSiteWorkspacesUpdateRevenueSettingsUrl = (workspaceId: string,) 
 
 
 
-  return `/site/workspaces/${workspaceId}/revenue-settings`
+  return `/ui/workspaces/${workspaceId}/revenue-settings`
 }
 
 /**
@@ -3214,7 +3214,7 @@ export const useSiteWorkspacesUpdateRevenueSettings = <TError = globalThis.Error
 
 
 
-  return `/site/workspaces/${workspaceId}/second-factor-requirement`
+  return `/ui/workspaces/${workspaceId}/second-factor-requirement`
 }
 
 /**
@@ -3257,7 +3257,7 @@ export const siteWorkspacesGetSecondFactorRequirement = async (workspaceId: stri
 
 export const getSiteWorkspacesGetSecondFactorRequirementQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/second-factor-requirement`
+    `/ui/workspaces/${workspaceId}/second-factor-requirement`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -3430,7 +3430,7 @@ export const getSiteWorkspacesRequireSecondFactorUrl = (workspaceId: string,) =>
 
 
 
-  return `/site/workspaces/${workspaceId}/second-factor-requirement`
+  return `/ui/workspaces/${workspaceId}/second-factor-requirement`
 }
 
 /**
@@ -3532,7 +3532,7 @@ export const useSiteWorkspacesRequireSecondFactor = <TError = globalThis.Error &
 
 
 
-  return `/site/workspaces/${workspaceId}/second-factor-requirement`
+  return `/ui/workspaces/${workspaceId}/second-factor-requirement`
 }
 
 /**
@@ -3635,7 +3635,7 @@ export const useSiteWorkspacesLiftSecondFactorRequirement = <TError = globalThis
 
 
 
-  return `/site/workspaces/${workspaceId}/sending-rules`
+  return `/ui/workspaces/${workspaceId}/sending-rules`
 }
 
 /**
@@ -3678,7 +3678,7 @@ export const siteWorkspacesGetSendingRules = async (workspaceId: string, options
 
 export const getSiteWorkspacesGetSendingRulesQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/sending-rules`
+    `/ui/workspaces/${workspaceId}/sending-rules`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -3851,7 +3851,7 @@ export const getSiteWorkspacesReplaceSendingRulesUrl = (workspaceId: string,) =>
 
 
 
-  return `/site/workspaces/${workspaceId}/sending-rules`
+  return `/ui/workspaces/${workspaceId}/sending-rules`
 }
 
 /**
@@ -3959,7 +3959,7 @@ export const useSiteWorkspacesReplaceSendingRules = <TError = globalThis.Error &
 
 
 
-  return `/site/workspaces/${workspaceId}/tracker-consent`
+  return `/ui/workspaces/${workspaceId}/tracker-consent`
 }
 
 /**
@@ -4001,7 +4001,7 @@ export const siteWorkspacesGetTrackerConsent = async (workspaceId: string, optio
 
 export const getSiteWorkspacesGetTrackerConsentQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/tracker-consent`
+    `/ui/workspaces/${workspaceId}/tracker-consent`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -4166,7 +4166,7 @@ export const getSiteWorkspacesSetTrackerConsentUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/tracker-consent`
+  return `/ui/workspaces/${workspaceId}/tracker-consent`
 }
 
 /**

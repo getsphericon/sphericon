@@ -58,7 +58,7 @@ export const getSiteIdentitySecretGetUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/identity-secret`
+  return `/ui/workspaces/${workspaceId}/identity-secret`
 }
 
 /**
@@ -100,7 +100,7 @@ export const siteIdentitySecretGet = async (workspaceId: string, options?: Reque
 
 export const getSiteIdentitySecretGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/identity-secret`
+    `/ui/workspaces/${workspaceId}/identity-secret`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -265,7 +265,7 @@ export const getSiteIdentitySecretRegenerateUrl = (workspaceId: EntityId,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/identity-secret/regenerate`
+  return `/ui/workspaces/${workspaceId}/identity-secret/regenerate`
 }
 
 /**

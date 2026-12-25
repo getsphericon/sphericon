@@ -1,7 +1,7 @@
 // Package broadcasts owns the Broadcast send/schedule state machine (ADR 0016):
 // draft -> scheduled -> sending and clearing a schedule; the claim and the send job it
 // needs are one transaction. Every surface that sends or schedules a Broadcast
-// (the /site SPA today, /api and MCP next) calls it; none re-implements a
+// (the /ui SPA today, /api and MCP next) calls it; none re-implements a
 // transition. Handlers stay thin adapters: scope check, call, map errors.
 //
 // Every Broadcast status write goes through the transition table in status.go (ADR 0046):

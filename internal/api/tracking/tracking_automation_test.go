@@ -150,7 +150,7 @@ func TestAutomationReportShowsOpensClicksAndTheLinkTable(t *testing.T) {
 }
 
 // Every Event is kept (ADR 0215): an open 500 days old still counts in its Automation's report on
-// /site and /api, and neither says how long Events are kept.
+// /ui and /api, and neither says how long Events are kept.
 func TestAnOpen500DaysOldCountsInItsAutomationsReport(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))

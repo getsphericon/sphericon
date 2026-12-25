@@ -21,7 +21,7 @@ import (
 // session cookie.
 func workspacesStatus(t *testing.T, env *testhelper.TestEnv, session string) int {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/workspaces", nil)
 	req.AddCookie(testhelper.RequestCookie("JWT", session))
 	rec := env.Serve(req)
 	return rec.Code

@@ -42,7 +42,7 @@ export const getSiteInvitationsResendResponseMock = (overrideResponse: Partial<E
 
 
 export const getSitePublicInvitationsLookupMockHandler = (overrideResponse?: SiteInvitationLookupResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SiteInvitationLookupResult> | SiteInvitationLookupResult), options?: RequestHandlerOptions) => {
-  return http.get<{ token: string }>('*/site/invitations/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.get<{ token: string }>('*/ui/invitations/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -54,7 +54,7 @@ export const getSitePublicInvitationsLookupMockHandler = (overrideResponse?: Sit
 }
 
 export const getSitePublicInvitationsAcceptMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ token: string }, SiteAcceptInvitationInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }, SiteAcceptInvitationInput>('*/site/invitations/:token/accept', async (info: Parameters<HttpResponseResolver<{ token: string }, SiteAcceptInvitationInput>>[0]) => {
+  return http.post<{ token: string }, SiteAcceptInvitationInput>('*/ui/invitations/:token/accept', async (info: Parameters<HttpResponseResolver<{ token: string }, SiteAcceptInvitationInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -64,7 +64,7 @@ export const getSitePublicInvitationsAcceptMockHandler = (overrideResponse?: voi
 }
 
 export const getSiteInvitationsListMockHandler = (overrideResponse?: SiteInvitationResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteInvitationResource[]> | SiteInvitationResource[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/invitations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/invitations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -76,7 +76,7 @@ export const getSiteInvitationsListMockHandler = (overrideResponse?: SiteInvitat
 }
 
 export const getSiteInvitationsCreateMockHandler = (overrideResponse?: SiteCreateInvitationsResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateInvitationInput>>[0]) => Promise<SiteCreateInvitationsResponse> | SiteCreateInvitationsResponse), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateInvitationInput>('*/site/workspaces/:workspaceId/invitations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateInvitationInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateInvitationInput>('*/ui/workspaces/:workspaceId/invitations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateInvitationInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -88,7 +88,7 @@ export const getSiteInvitationsCreateMockHandler = (overrideResponse?: SiteCreat
 }
 
 export const getSiteInvitationsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; invitationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; invitationId: string }>('*/site/workspaces/:workspaceId/invitations/:invitationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; invitationId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; invitationId: string }>('*/ui/workspaces/:workspaceId/invitations/:invitationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; invitationId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -98,7 +98,7 @@ export const getSiteInvitationsDeleteMockHandler = (overrideResponse?: void | ((
 }
 
 export const getSiteInvitationsResendMockHandler = (overrideResponse?: SiteIssuedInvitation | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; invitationId: string }>>[0]) => Promise<SiteIssuedInvitation> | SiteIssuedInvitation), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; invitationId: string }>('*/site/workspaces/:workspaceId/invitations/:invitationId/resend', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; invitationId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; invitationId: string }>('*/ui/workspaces/:workspaceId/invitations/:invitationId/resend', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; invitationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

@@ -10,6 +10,9 @@ status: accepted
 > that a self-hosted Instance does not face the internet, does not hold: its Tracking domain and
 > Form host must. The Staff console and the rest of this ADR stand.
 
+> **Amended by [[0390-the-consoles-own-apis-are-under-ui-and-ui-staff]]:** the Staff surface is under
+> `/ui-staff`, not `/staff`.
+
 What belongs to an Instance rather than to a Workspace had no owner of its own: sign-up followed the
 Mode ([[0060-an-instance-runs-in-one-mode]]), and the Telemetry report was set by the Owners of the
 oldest Workspace ([[0032-instance-telemetry-report-and-release-check]]), a rule that depends on who

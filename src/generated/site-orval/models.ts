@@ -637,7 +637,7 @@ export const AuditAction = {
 } as const;
 
 /**
- * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
  * spreads them and names one more
  */
 export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
@@ -5895,7 +5895,7 @@ export interface BroadcastDue {
 
 /**
  * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
- * messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+ * messages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them beside
  * the figures of its own (ADR 0210).
  */
 export interface BroadcastFigures {
@@ -11070,7 +11070,7 @@ export const Permission = {
  * The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal
  * token by minting it (ADR 0061). The authorization server advertises these and no other, and the
  * Personal token form offers them. Each still needs the Permission its enum declares in
- * `x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it,
+ * `x-grant-permissions`; the token-only scopes are never a User's to give. Only /ui names it,
  * so it is declared here and not with the external vocabulary.
  */
 export type PersonalScope = typeof PersonalScope[keyof typeof PersonalScope];
@@ -18368,7 +18368,7 @@ export interface SiteSendingWindow {
 }
 
 /**
- * The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's
+ * The Workspace's sending rules as /ui shows them (ADR 0134, ADR 0137), with the Workspace's
  * revision. Every member reads them.
  */
 export interface SiteSendingRulesResource {
@@ -21460,7 +21460,7 @@ export type SiteAuditListParams = {
   /** Only entries strictly before this time */
   to?: AuditFilterToParameter;
   /**
-   * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+   * Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
    * spreads them and names one more
    */
   actorKind?: AuditFilterActorKindParameter;
@@ -21514,7 +21514,7 @@ export type SiteAuditExportParams = {
   /** Only entries strictly before this time */
   to?: AuditFilterToParameter;
   /**
-   * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+   * Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
    * spreads them and names one more
    */
   actorKind?: AuditFilterActorKindParameter;

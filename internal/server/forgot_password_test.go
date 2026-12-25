@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	forgotPath    = "/site/password-resets"
+	forgotPath    = "/ui/password-resets"
 	forgotAddress = 3
 	unknownEmail  = "nobody@example.com"
 )

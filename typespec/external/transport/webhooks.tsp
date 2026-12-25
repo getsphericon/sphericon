@@ -1,4 +1,4 @@
-// The Webhook endpoint models /site and /api show and take the same way.
+// The Webhook endpoint models /ui and /api show and take the same way.
 
 namespace Sphericon;
 

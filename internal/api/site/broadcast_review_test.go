@@ -21,7 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// reviewOf reads the review of the Acme Broadcast id through /site, as its Owner.
+// reviewOf reads the review of the Acme Broadcast id through /ui, as its Owner.
 func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteBroadcastReview {
 	t.Helper()
 	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsReview(t.Context(),

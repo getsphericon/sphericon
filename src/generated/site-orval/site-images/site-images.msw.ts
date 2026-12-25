@@ -33,7 +33,7 @@ export const getSiteImagesListResponseMock = (overrideResponse: Partial<Extract<
 
 
 export const getSiteImagesCreateMockHandler = (overrideResponse?: SiteImage | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => Promise<SiteImage> | SiteImage), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, Blob>('*/site/workspaces/:workspaceId/images', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => {
+  return http.post<{ workspaceId: string }, Blob>('*/ui/workspaces/:workspaceId/images', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -45,7 +45,7 @@ export const getSiteImagesCreateMockHandler = (overrideResponse?: SiteImage | ((
 }
 
 export const getSiteImagesListMockHandler = (overrideResponse?: SiteImagesList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteImagesList200> | SiteImagesList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/images', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/images', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

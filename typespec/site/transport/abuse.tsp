@@ -1,4 +1,4 @@
-// The deliverability warning (ADR 0273): /site and the Staff console show the same.
+// The deliverability warning (ADR 0273): /ui and the Staff console show the same.
 
 namespace Sphericon;
 

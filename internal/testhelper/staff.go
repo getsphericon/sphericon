@@ -17,15 +17,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-const staffBase = "http://local/staff"
+const staffBase = "http://local/ui-staff"
 
-// StaffAnonymous returns a core /staff client carrying no session.
+// StaffAnonymous returns a core /ui-staff client carrying no session.
 func (env *TestEnv) StaffAnonymous(t *testing.T) *staffapi.Client {
 	t.Helper()
 	return env.StaffWithToken(t, "")
 }
 
-// StaffWithToken returns a core /staff client carrying the given raw session token
+// StaffWithToken returns a core /ui-staff client carrying the given raw session token
 // in the Staff member cookie (obtained from a real two-step login, or minted for a test of
 // a token in a state a login never issues).
 func (env *TestEnv) StaffWithToken(t *testing.T, token string) *staffapi.Client {

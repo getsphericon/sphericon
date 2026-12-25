@@ -3,7 +3,7 @@ import "../../lib/main.tsp";
 namespace Sphericon;
 
 /**
- * The Permissions the operation needs (ADR 0061), as `x-required-permissions`: on /site its
+ * The Permissions the operation needs (ADR 0061), as `x-required-permissions`: on /ui its
  * caller's Role must hold them in the Workspace, `#[]` for any member; on /api an Agent connection's User
  * must, beyond the token's scopes.
  */

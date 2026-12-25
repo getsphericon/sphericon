@@ -3215,7 +3215,7 @@ func ownershipRecordType(trackingdomains.OwnershipRecord) siteapi.DNSRecordType 
 }
 
 // contactCsvExportURL is the path the browser follows to download a CSV export of Contacts: the
-// contract's SiteContactCsvExports download under the /site prefix (ADR 0138).
+// contract's SiteContactCsvExports download under the /ui prefix (ADR 0138).
 func contactCsvExportURL(l contactsexport.Link) string {
 	return sitelinks.ContactCsvExportsDownload(strconv.FormatInt(l.WorkspaceID, 10), l.Token).String()
 }

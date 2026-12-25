@@ -411,7 +411,7 @@ namespace PrivacyDataExports {
   @summary("Export personal data by email address")
   // The contacts:export scope needs the contacts:export Permission to be granted, and an
   // Agent connection's User holds it on every request (ADR 0061); as `email` finds a Contact by
-  // address, the User also needs contacts:erase, as on /site.
+  // address, the User also needs contacts:erase, as on /ui.
   @post
   @requiresScopes(#[ApiTokenScope.contactsExport])
   @requiresPermissions(#[Permission.contactsErase])

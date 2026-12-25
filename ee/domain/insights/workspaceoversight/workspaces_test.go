@@ -178,7 +178,7 @@ func TestAMalformedWorkspaceIDIsABadRequest(t *testing.T) {
 	_, cookie := h.staffSession(t)
 
 	for _, bad := range []string{"abc", "has%20space", "waytoolongid"} {
-		rec := get(t, h.env.Server, "/staff/workspaces/"+bad, cookie)
+		rec := get(t, h.env.Server, "/ui-staff/workspaces/"+bad, cookie)
 		assert.Equal(t, http.StatusBadRequest, rec.Code, bad)
 		assert.Contains(t, rec.Header().Get("Content-Type"), "application/problem+json", bad)
 	}
@@ -188,13 +188,13 @@ func TestWorkspaceResponsesCarryMetadataOnly(t *testing.T) {
 	h := newHarness(t)
 	_, cookie := h.staffSession(t)
 
-	rec := get(t, h.env.Server, "/staff/workspaces/"+testhelper.ID(fixtures.AcmeID), cookie)
+	rec := get(t, h.env.Server, "/ui-staff/workspaces/"+testhelper.ID(fixtures.AcmeID), cookie)
 	require.Equal(t, http.StatusOK, rec.Code)
 	var detail map[string]any
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &detail))
 	requireMetadataOnly(t, detail)
 
-	rec = get(t, h.env.Server, "/staff/workspaces", cookie)
+	rec = get(t, h.env.Server, "/ui-staff/workspaces", cookie)
 	require.Equal(t, http.StatusOK, rec.Code)
 	var list struct {
 		Items []map[string]any `json:"items"`
@@ -212,7 +212,7 @@ func TestTheWorkspaceEndpointsRequireAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 	userToken := h.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID)} {
+	for _, path := range []string{"/ui-staff/workspaces", "/ui-staff/workspaces/" + testhelper.ID(fixtures.AcmeID)} {
 		anonymous := get(t, h.env.Server, path)
 		assert.Equal(t, http.StatusUnauthorized, anonymous.Code, path)
 		asUser := get(t, h.env.Server, path, testhelper.RequestCookie("JWT", userToken))
@@ -223,7 +223,7 @@ func TestTheWorkspaceEndpointsRequireAnStaffSession(t *testing.T) {
 func TestTheWorkspaceEndpointsAnswer404WithoutTheLicense(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
 
-	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID)} {
+	for _, path := range []string{"/ui-staff/workspaces", "/ui-staff/workspaces/" + testhelper.ID(fixtures.AcmeID)} {
 		rec := get(t, h.env.Server, path)
 		assert.Equal(t, http.StatusNotFound, rec.Code, path)
 	}
@@ -304,8 +304,8 @@ func TestTheComplaintRateIsJudgedAgainstItsOwnFloor(t *testing.T) {
 	assert.True(t, mail.BounceRate.Rate.Null)
 }
 
-// The Staff console shows the Complaint rate and its share as /api and /site do: launch.acme.com's
-// last 24 hours (fixtures/events.yml), its only traffic, read the same on all three, /site over
+// The Staff console shows the Complaint rate and its share as /api and /ui do: launch.acme.com's
+// last 24 hours (fixtures/events.yml), its only traffic, read the same on all three, /ui over
 // the email report's default week.
 func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) {
 	h := newHarness(t, testhelper.WithComplaintRateFloor(1))
@@ -337,7 +337,7 @@ func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) 
 	assert.Equal(t, want, complaintFigures{
 		Complaints: siteLaunch.ComplaintRate.Numerator, Counted: siteLaunch.ComplaintRate.Denominator, Rate: siteLaunch.ComplaintRate.Rate.Value,
 		Delivered: siteLaunch.ComplaintCoverage.Denominator, Share: siteLaunch.ComplaintCoverage.Rate.Value,
-	}, "/site")
+	}, "/ui")
 }
 
 // complaintFigures are a Complaint rate and its share as every surface shows them.

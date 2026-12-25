@@ -28,7 +28,7 @@ export const getSiteSchemaApplyMigrationsUrl = () => {
 
 
 
-  return `/site/schema/migrations`
+  return `/ui/schema/migrations`
 }
 
 /**

@@ -3,7 +3,7 @@ import type * as z from 'zod'
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import { SiteUpdateSegmentInput as zSiteUpdateSegmentInput } from '../../generated/site-orval/forms.ts'
 
-// The Segment the form edits is the /site Segment as it is (ADR 0203, ADR 0206): an edit starts
+// The Segment the form edits is the /ui Segment as it is (ADR 0203, ADR 0206): an edit starts
 // from the read Segment and a create from a blank one, and Save sends the values as they are. The
 // update's schema checks them: it takes the read's members the form does not edit (the id, the
 // authors, the revision, the timestamps) and the server ignores them. A Segment always has a name

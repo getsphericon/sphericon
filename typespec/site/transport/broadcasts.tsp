@@ -1,4 +1,4 @@
-// The Broadcast write bodies, its content and send state: /site and /api take and show the same.
+// The Broadcast write bodies, its content and send state: /ui and /api take and show the same.
 
 namespace Sphericon;
 
@@ -227,7 +227,7 @@ model ScheduleBroadcastInput {
 
 /**
  * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
- * messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+ * messages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them beside
  * the figures of its own (ADR 0210).
  */
 model BroadcastFigures {

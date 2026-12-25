@@ -79,7 +79,7 @@ func TestSigninAProvenUserIsLinkedSilentlyAndKeepsThePassword(t *testing.T) {
 	assert.Equal(t, http.StatusOK, login, "the password still works")
 	after := userByEmail(t, env, patEmail)
 	assert.Equal(t, pat.SessionEpoch+1, after.SessionEpoch, "a link ends the other sessions")
-	rec := sendWithSession(t, env, http.MethodGet, "/site/me", patSession.Value, "")
+	rec := sendWithSession(t, env, http.MethodGet, "/ui/me", patSession.Value, "")
 	assert.Equal(t, http.StatusUnauthorized, rec.Code, "Pat's earlier session ended")
 	assert.Equal(t, "Pat", after.Name, "the account keeps its own name")
 }

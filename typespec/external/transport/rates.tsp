@@ -1,4 +1,4 @@
-// A rate of the Sending domains' reputation: /site and /api show the same.
+// A rate of the Sending domains' reputation: /ui and /api show the same.
 
 namespace Sphericon;
 

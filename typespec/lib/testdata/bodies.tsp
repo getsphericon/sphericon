@@ -1,4 +1,4 @@
-// `@closedRequestBodies`, as /api, /site and /staff declare it, and `@openMap` (ADR 0148). The
+// `@closedRequestBodies`, as /api, /ui and /ui-staff declare it, and `@openMap` (ADR 0148). The
 // surface is versioned like /api, whose document is emitted from a copy of every type.
 import "@typespec/http";
 import "@typespec/versioning";

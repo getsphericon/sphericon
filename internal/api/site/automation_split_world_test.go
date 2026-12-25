@@ -24,7 +24,7 @@ import (
 // The Automation under the Split report tests (ADR 0192) is Acme's: a cart left enrolls a shopper,
 // who is sent down a path of a Split by the hash of their Contact and the Split (automationstep.Draw).
 // A test lets the Owner author it as a Workspace does, has the shop report shoppers and Events, moves
-// the module clock, and reads the report on /site. The path of a shopper is the hash's: a test picks
+// the module clock, and reads the report on /ui. The path of a shopper is the hash's: a test picks
 // the shoppers whose draw is the path it wants and sets no path.
 
 const (
@@ -257,7 +257,7 @@ func (w *acmeSplit) orderNamed(t *testing.T, name, total string, emails []string
 	}
 }
 
-// reportOf reads the Automation's report on /site, the live version's Split when version is nil.
+// reportOf reads the Automation's report on /ui, the live version's Split when version is nil.
 func (w *acmeSplit) reportOf(t *testing.T, version *int32) siteapi.AutomationReport {
 	t.Helper()
 	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: w.id}

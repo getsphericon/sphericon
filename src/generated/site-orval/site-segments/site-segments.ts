@@ -100,7 +100,7 @@ export const getSiteSegmentErasureJobsGetUrl = (workspaceId: EntityId,
 
 
 
-  return `/site/workspaces/${workspaceId}/segment-erasures/${erasureId}`
+  return `/ui/workspaces/${workspaceId}/segment-erasures/${erasureId}`
 }
 
 /**
@@ -142,7 +142,7 @@ export const siteSegmentErasureJobsGet = async (workspaceId: EntityId,
 export const getSiteSegmentErasureJobsGetQueryKey = (workspaceId: EntityId,
     erasureId: EntityId,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/segment-erasures/${erasureId}`
+    `/ui/workspaces/${workspaceId}/segment-erasures/${erasureId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -286,7 +286,7 @@ export const getSiteSegmentErasureJobsStopUrl = (workspaceId: EntityId,
 
 
 
-  return `/site/workspaces/${workspaceId}/segment-erasures/${erasureId}/stop`
+  return `/ui/workspaces/${workspaceId}/segment-erasures/${erasureId}/stop`
 }
 
 /**
@@ -383,7 +383,7 @@ export const useSiteSegmentErasureJobsStop = <TError = globalThis.Error & { info
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/segments?${stringifiedParams}` : `/site/workspaces/${workspaceId}/segments`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/segments?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/segments`
 }
 
 /**
@@ -427,7 +427,7 @@ export const siteSegmentsList = async (workspaceId: string,
 export const getSiteSegmentsListInfiniteQueryKey = (workspaceId: string,
     params?: SiteSegmentsListParams,) => {
     const queryKey = [
-    'infinite', `/site/workspaces/${workspaceId}/segments`, ...(params ? [params] : [])
+    'infinite', `/ui/workspaces/${workspaceId}/segments`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentsList>>, SiteSegmentsListParams['page']>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -435,7 +435,7 @@ export const getSiteSegmentsListInfiniteQueryKey = (workspaceId: string,
 export const getSiteSegmentsListQueryKey = (workspaceId: string,
     params?: SiteSegmentsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/segments`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/segments`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -698,7 +698,7 @@ export const getSiteSegmentsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/segments`
+  return `/ui/workspaces/${workspaceId}/segments`
 }
 
 /**
@@ -794,7 +794,7 @@ export const useSiteSegmentsCreate = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/workspaces/${workspaceId}/segments/preview`
+  return `/ui/workspaces/${workspaceId}/segments/preview`
 }
 
 /**
@@ -891,7 +891,7 @@ export const useSiteSegmentsPreview = <TError = globalThis.Error & { info?: Site
 
 
 
-  return `/site/workspaces/${workspaceId}/segments/${segmentId}`
+  return `/ui/workspaces/${workspaceId}/segments/${segmentId}`
 }
 
 /**
@@ -936,7 +936,7 @@ export const siteSegmentsGet = async (workspaceId: string,
 export const getSiteSegmentsGetQueryKey = (workspaceId: string,
     segmentId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/segments/${segmentId}`
+    `/ui/workspaces/${workspaceId}/segments/${segmentId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1120,7 +1120,7 @@ export const getSiteSegmentsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/segments/${segmentId}`
+  return `/ui/workspaces/${workspaceId}/segments/${segmentId}`
 }
 
 /**
@@ -1221,7 +1221,7 @@ export const useSiteSegmentsUpdate = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/workspaces/${workspaceId}/segments/${segmentId}/archive`
+  return `/ui/workspaces/${workspaceId}/segments/${segmentId}/archive`
 }
 
 /**
@@ -1329,7 +1329,7 @@ export const useSiteSegmentsArchive = <TError = globalThis.Error & { info?: Site
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/segments/${segmentId}/contacts?${stringifiedParams}` : `/site/workspaces/${workspaceId}/segments/${segmentId}/contacts`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/segments/${segmentId}/contacts?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/segments/${segmentId}/contacts`
 }
 
 /**
@@ -1379,7 +1379,7 @@ export const getSiteSegmentContactsListQueryKey = (workspaceId: string,
     segmentId: string,
     params?: SiteSegmentContactsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/segments/${segmentId}/contacts`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/segments/${segmentId}/contacts`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1597,7 +1597,7 @@ export const getSiteSegmentErasurePreviewsGetUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/segments/${segmentId}/erasure-preview`
+  return `/ui/workspaces/${workspaceId}/segments/${segmentId}/erasure-preview`
 }
 
 /**
@@ -1642,7 +1642,7 @@ export const siteSegmentErasurePreviewsGet = async (workspaceId: string,
 export const getSiteSegmentErasurePreviewsGetQueryKey = (workspaceId: string,
     segmentId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/segments/${segmentId}/erasure-preview`
+    `/ui/workspaces/${workspaceId}/segments/${segmentId}/erasure-preview`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1826,7 +1826,7 @@ export const getSiteSegmentErasuresCreateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/segments/${segmentId}/erasures`
+  return `/ui/workspaces/${workspaceId}/segments/${segmentId}/erasures`
 }
 
 /**
@@ -1931,7 +1931,7 @@ export const useSiteSegmentErasuresCreate = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/segments/${segmentId}/unarchive`
+  return `/ui/workspaces/${workspaceId}/segments/${segmentId}/unarchive`
 }
 
 /**
@@ -2031,7 +2031,7 @@ export const useSiteSegmentsUnarchive = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/segments/${segmentId}/uses`
+  return `/ui/workspaces/${workspaceId}/segments/${segmentId}/uses`
 }
 
 /**
@@ -2076,7 +2076,7 @@ export const siteSegmentUsesList = async (workspaceId: string,
 export const getSiteSegmentUsesListQueryKey = (workspaceId: string,
     segmentId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/segments/${segmentId}/uses`
+    `/ui/workspaces/${workspaceId}/segments/${segmentId}/uses`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2268,7 +2268,7 @@ export const getSiteSegmentVersionsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/segments/${segmentId}/versions?${stringifiedParams}` : `/site/workspaces/${workspaceId}/segments/${segmentId}/versions`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/segments/${segmentId}/versions?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/segments/${segmentId}/versions`
 }
 
 /**
@@ -2315,7 +2315,7 @@ export const getSiteSegmentVersionsListQueryKey = (workspaceId: string,
     segmentId: string,
     params?: SiteSegmentVersionsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/segments/${segmentId}/versions`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/segments/${segmentId}/versions`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2510,7 +2510,7 @@ export const getSiteSegmentVersionsGetUrl = (workspaceId: EntityId,
 
 
 
-  return `/site/workspaces/${workspaceId}/segments/${segmentId}/versions/${number}`
+  return `/ui/workspaces/${workspaceId}/segments/${segmentId}/versions/${number}`
 }
 
 /**
@@ -2555,7 +2555,7 @@ export const getSiteSegmentVersionsGetQueryKey = (workspaceId: EntityId,
     segmentId: EntityId,
     number: VersionNumber,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/segments/${segmentId}/versions/${number}`
+    `/ui/workspaces/${workspaceId}/segments/${segmentId}/versions/${number}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

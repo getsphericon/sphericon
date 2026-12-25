@@ -39,7 +39,7 @@ func TestExternalTagsListAndPerContact(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
-// /api and /site answer the same Tags in the same order for the same page (ADR 0342): both read the
+// /api and /ui answer the same Tags in the same order for the same page (ADR 0342): both read the
 // module's one list.
 func TestExternalTagsListIsInTheOrderOfTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)

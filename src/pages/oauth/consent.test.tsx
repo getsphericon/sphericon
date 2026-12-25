@@ -217,7 +217,7 @@ test('denying creates a denial', async () => {
 test('an invalid request shows an error instead of the form', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
-    http.get('/site/oauth/authorization', () => siteRefusal(400, { fields: {}, form: 'bad' })),
+    http.get('/ui/oauth/authorization', () => siteRefusal(400, { fields: {}, form: 'bad' })),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 

@@ -39,7 +39,7 @@ export const getStaffInvitationsReissueResponseMock = (overrideResponse: Partial
 
 
 export const getStaffInvitationsListMockHandler = (overrideResponse?: StaffInvitationList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInvitationList> | StaffInvitationList), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/invitations', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/invitations', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -51,7 +51,7 @@ export const getStaffInvitationsListMockHandler = (overrideResponse?: StaffInvit
 }
 
 export const getStaffInvitationsCreateMockHandler = (overrideResponse?: StaffInvitationIssued | ((info: Parameters<HttpResponseResolver<PathParams, StaffInvitationInput>>[0]) => Promise<StaffInvitationIssued> | StaffInvitationIssued), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StaffInvitationInput>('*/staff/invitations', async (info: Parameters<HttpResponseResolver<PathParams, StaffInvitationInput>>[0]) => {
+  return http.post<PathParams, StaffInvitationInput>('*/ui-staff/invitations', async (info: Parameters<HttpResponseResolver<PathParams, StaffInvitationInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -63,7 +63,7 @@ export const getStaffInvitationsCreateMockHandler = (overrideResponse?: StaffInv
 }
 
 export const getStaffInvitationsCancelMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ invitationId: string }>('*/staff/invitations/:invitationId', async (info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0]) => {
+  return http.delete<{ invitationId: string }>('*/ui-staff/invitations/:invitationId', async (info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -73,7 +73,7 @@ export const getStaffInvitationsCancelMockHandler = (overrideResponse?: void | (
 }
 
 export const getStaffInvitationsReissueMockHandler = (overrideResponse?: StaffInvitationIssued | ((info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0]) => Promise<StaffInvitationIssued> | StaffInvitationIssued), options?: RequestHandlerOptions) => {
-  return http.post<{ invitationId: string }>('*/staff/invitations/:invitationId/reissue', async (info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0]) => {
+  return http.post<{ invitationId: string }>('*/ui-staff/invitations/:invitationId/reissue', async (info: Parameters<HttpResponseResolver<{ invitationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

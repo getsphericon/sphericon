@@ -101,8 +101,8 @@ func TestAUserWhoHasNotAnsweredTheSignupSurveyHasNoAnswers(t *testing.T) {
 func TestTheSignupSurveyReadsNeedAStaffSession(t *testing.T) {
 	h := newHarness(t)
 
-	list := get(t, h.env.Server, "/staff/sign-up-survey")
+	list := get(t, h.env.Server, "/ui-staff/sign-up-survey")
 	assert.Equal(t, http.StatusUnauthorized, list.Code)
-	one := get(t, h.env.Server, "/staff/sign-up-survey/users/5600")
+	one := get(t, h.env.Server, "/ui-staff/sign-up-survey/users/5600")
 	assert.Equal(t, http.StatusUnauthorized, one.Code)
 }

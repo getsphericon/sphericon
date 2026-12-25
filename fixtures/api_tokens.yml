@@ -129,7 +129,7 @@
   updated_at: '{{hoursAgo 24}}'
   api_version: "RAW='2026-12-10'"
 
-# Personal tokens (ADR 0061): an API token of a Membership, minted on /site, with no client. Mel's
+# Personal tokens (ADR 0061): an API token of a Membership, minted on /ui, with no client. Mel's
 # and Ada's in Vehement (workspace 91), Rita's in Umbrella (workspace 4, the Two-factor
 # requirement). The token is credentials.APIToken.Value(<Name>Prefix, <Name>Secret).
 - id: 7600 # fixture: VehementMemberPersonalToken

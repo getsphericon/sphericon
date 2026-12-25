@@ -1,4 +1,4 @@
-// Package staff is the handlers of the Staff console's Enterprise sections under /staff (ADR 0026, ADR 0063),
+// Package staff is the handlers of the Staff console's Enterprise sections under /ui-staff (ADR 0026, ADR 0063),
 // with the core Staff member's session check (internal/domain/identity/staffmembers).
 // A handler receives the request, calls the module ee/domain/insights/workspaceoversight and maps what it returns; the
 // Edition (ee) builds the surfaces and the composition root mounts them.
@@ -21,8 +21,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// Surface is the Enterprise part of the /staff API: the handlers and the security handler
-// over one Module, for the composition root to mount behind the core /staff surface. The
+// Surface is the Enterprise part of the /ui-staff API: the handlers and the security handler
+// over one Module, for the composition root to mount behind the core /ui-staff surface. The
 // session is the core Staff member's (internal/domain/identity/staffmembers).
 type Surface struct {
 	handlers *Handlers
@@ -34,7 +34,7 @@ func NewSurface(m *workspaceoversight.Module, s *staffmembers.Sessions) *Surface
 	return &Surface{handlers: &Handlers{module: m}, security: &SecurityHandler{sessions: s}}
 }
 
-// Server builds the ogen server under the /staff prefix.
+// Server builds the ogen server under the /ui-staff prefix.
 func (s *Surface) Server(opts ...staffeeapi.ServerOption) (http.Handler, error) {
 	return staffeeapi.NewServer(s.handlers, s.security,
 		append([]staffeeapi.ServerOption{staffeeapi.WithPathPrefix(paths.Staff), staffeeapi.WithErrorHandler(staffeeerror.ErrorHandler)}, opts...)...)

@@ -5093,7 +5093,7 @@ func (s *AuditActor) SetName(val NilString) {
 	s.Name = val
 }
 
-// Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+// Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
 // spreads them and names one more.
 // Ref: #/components/schemas/AuditActorKind
 type AuditActorKind string
@@ -15049,7 +15049,7 @@ func (s *BroadcastChannel) UnmarshalText(data []byte) error {
 }
 
 // The delivery figures every Channel reports of a broadcast, derived from its recipients and their
-// messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+// messages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them beside
 // the figures of its own (ADR 0210).
 // Ref: #/components/schemas/BroadcastFigures
 type BroadcastFigures struct {

@@ -120,7 +120,7 @@ func TestASignUpWithoutTheAnswersListIsRefused(t *testing.T) {
 	}
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(body))
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
 
 			rec := env.Serve(req)
@@ -169,7 +169,7 @@ func TestARecordKeepsTheClientAddressAndUserAgent(t *testing.T) {
 	// The contract's own encoder leaves an unset optional field out, as a client does.
 	body, err := input.MarshalJSON()
 	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(string(body)))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Forwarded-For", "198.51.100.1, 203.0.113.7")
 	req.Header.Set("User-Agent", "Grace's browser")

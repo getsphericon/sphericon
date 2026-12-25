@@ -85,7 +85,7 @@ export const getStaffSignUpItemOrderReplaceUrl = () => {
 
 
 
-  return `/staff/sign-up-item-order`
+  return `/ui-staff/sign-up-item-order`
 }
 
 /**
@@ -177,7 +177,7 @@ export const useStaffSignUpItemOrderReplace = <TError = globalThis.Error & { inf
 
 
 
-  return `/staff/sign-up-items`
+  return `/ui-staff/sign-up-items`
 }
 
 /**
@@ -217,7 +217,7 @@ export const staffSignUpItemsList = async ( options?: RequestInit): Promise<Staf
 
 export const getStaffSignUpItemsListQueryKey = () => {
     const queryKey = [
-    `/staff/sign-up-items`
+    `/ui-staff/sign-up-items`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -350,7 +350,7 @@ export const getStaffSignUpItemsCreateUrl = () => {
 
 
 
-  return `/staff/sign-up-items`
+  return `/ui-staff/sign-up-items`
 }
 
 /**
@@ -442,7 +442,7 @@ export const useStaffSignUpItemsCreate = <TError = globalThis.Error & { info?: P
 
 
 
-  return `/staff/sign-up-items/${signUpItemId}`
+  return `/ui-staff/sign-up-items/${signUpItemId}`
 }
 
 /**
@@ -482,7 +482,7 @@ export const staffSignUpItemsGet = async (signUpItemId: EntityId, options?: Requ
 
 export const getStaffSignUpItemsGetQueryKey = (signUpItemId: EntityId,) => {
     const queryKey = [
-    `/staff/sign-up-items/${signUpItemId}`
+    `/ui-staff/sign-up-items/${signUpItemId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -615,7 +615,7 @@ export const getStaffSignUpItemsUpdateUrl = (signUpItemId: EntityId,) => {
 
 
 
-  return `/staff/sign-up-items/${signUpItemId}`
+  return `/ui-staff/sign-up-items/${signUpItemId}`
 }
 
 /**
@@ -710,7 +710,7 @@ export const useStaffSignUpItemsUpdate = <TError = globalThis.Error & { info?: P
 
 
 
-  return `/staff/sign-up-items/${signUpItemId}`
+  return `/ui-staff/sign-up-items/${signUpItemId}`
 }
 
 /**
@@ -806,7 +806,7 @@ export const useStaffSignUpItemsDelete = <TError = globalThis.Error & { info?: P
 
 
 
-  return `/staff/sign-up-items/${signUpItemId}/draft`
+  return `/ui-staff/sign-up-items/${signUpItemId}/draft`
 }
 
 /**
@@ -899,7 +899,7 @@ export const useStaffSignUpItemsSaveDraft = <TError = globalThis.Error & { info?
 
 
 
-  return `/staff/sign-up-items/${signUpItemId}/versions`
+  return `/ui-staff/sign-up-items/${signUpItemId}/versions`
 }
 
 /**
@@ -940,7 +940,7 @@ export const staffSignUpItemsListVersions = async (signUpItemId: EntityId, optio
 
 export const getStaffSignUpItemsListVersionsQueryKey = (signUpItemId: EntityId,) => {
     const queryKey = [
-    `/staff/sign-up-items/${signUpItemId}/versions`
+    `/ui-staff/sign-up-items/${signUpItemId}/versions`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -1097,7 +1097,7 @@ export const getStaffSignUpItemsCreateVersionUrl = (signUpItemId: EntityId,) => 
 
 
 
-  return `/staff/sign-up-items/${signUpItemId}/versions`
+  return `/ui-staff/sign-up-items/${signUpItemId}/versions`
 }
 
 /**

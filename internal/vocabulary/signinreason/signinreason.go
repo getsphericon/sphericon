@@ -1,11 +1,11 @@
 // Package signinreason names why a provider sign-in did not start a session. Its values are the
-// SiteSigninError enum of the /site contract. It is in the vocabulary so that the stateless sign-in
+// SiteSigninError enum of the /ui contract. It is in the vocabulary so that the stateless sign-in
 // decision (identity/stateless/signinjoin) and the provider catalogue that trusts an email
 // (identity/signinprovider) state one set.
 package signinreason
 
 // Reason is why a provider sign-in did not start a session. Its values are the
-// SiteSigninError enum of the /site contract: the callback redirects to the login page
+// SiteSigninError enum of the /ui contract: the callback redirects to the login page
 // with one as the `error` query parameter.
 type Reason string
 

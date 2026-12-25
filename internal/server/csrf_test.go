@@ -19,7 +19,7 @@ import (
 func loginWithFetchSite(t *testing.T, env *testhelper.TestEnv, fetchSite string) *httptest.ResponseRecorder {
 	t.Helper()
 	body := `{"email":"` + fixtures.OwnerJohnEmail + `","password":"` + fixtures.OwnerJohnPassword + `"}`
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/session", strings.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/session", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	if fetchSite != "" {
 		req.Header.Set("Sec-Fetch-Site", fetchSite)
@@ -50,7 +50,7 @@ func TestCrossSiteLoginIsRejected(t *testing.T) {
 // A page of another site cannot start a provider sign-in that joins a Workspace: the sign-in may end in
 // a Membership with no click of the person's. A plain sign-in and a start from the console are let through.
 func TestACrossSiteStartOfASignInThatJoinsAWorkspaceIsRefused(t *testing.T) {
-	const start = "/site/sign-in-providers/google/authorization"
+	const start = "/ui/sign-in-providers/google/authorization"
 	for name, tc := range map[string]struct {
 		target, fetchSite string
 		refused           bool

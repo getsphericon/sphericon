@@ -73,7 +73,7 @@ type Surfaces struct {
 	External http.Handler
 	// MCP is the MCP surface (`/mcp`).
 	MCP http.Handler
-	// Staff is the Staff member API (`/staff`, NewStaffAPI); nil without the Staff sign-in.
+	// Staff is the Staff member API (`/ui-staff`, NewStaffAPI); nil without the Staff sign-in.
 	Staff http.Handler
 }
 
@@ -90,13 +90,13 @@ type PublicRoutes struct {
 func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect *apicollect.Handlers, surfaces Surfaces, oauthServer *oauth.Server) (*PublicRoutes, error) {
 	mux := http.NewServeMux()
 
-	// Login and logout are /site operations (ADR 0020), and the login operation is
+	// Login and logout are /ui operations (ADR 0020), and the login operation is
 	// the one route that mints a session, through site.Sessions. The library's
 	// /auth/ and /avatar/ routes are gone and must not fall through to the SPA shell.
 	mux.Handle("/auth/", http.NotFoundHandler())
 	mux.Handle("/avatar/", http.NotFoundHandler())
 
-	// Site API — /site (JWT cookie via generated SecurityHandler; sign up, login
+	// Site API — /ui (JWT cookie via generated SecurityHandler; sign up, login
 	// and logout are public per the spec).
 	// Access (ADR 0061) resolves the Workspace of every operation that names one and checks the
 	// Permissions the contract declares for it before the handler runs.
@@ -125,7 +125,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 		mux.Handle("GET "+accountlink.JWKSPath, jwksHandler(site.AccountLink.JWKS()))
 	}
 
-	// Staff member API — /staff (ADR 0026, ADR 0063): the platform staff surface, its own
+	// Staff member API — /ui-staff (ADR 0026, ADR 0063): the platform staff surface, its own
 	// cookie and secret, on every Instance. Without the Staff member secret there is no
 	// handler and the whole prefix answers 404, so it never falls through to the SPA shell
 	// below.
@@ -280,7 +280,7 @@ type StaffSections interface {
 	Server(opts ...staffeeapi.ServerOption) (http.Handler, error)
 }
 
-// NewStaffAPI builds the /staff handler with RFC 7807 errors: the core ogen server
+// NewStaffAPI builds the /ui-staff handler with RFC 7807 errors: the core ogen server
 // (internal/api/staff) over the Staff member module, the Sign-up items and the Instance state with
 // its Telemetry report, whose not-found handler is the Enterprise ogen server, so each contract routes
 // its own paths and none is restated here. While the Staff sign-in is off (no Staff member secret) there is
@@ -461,7 +461,7 @@ func bodyLimit(limits config.BodyLimits, files Uploads) func(http.Handler) http.
 	}
 }
 
-// siteRoutes finds the /site operation a request is for: the site ogen server's router, built from
+// siteRoutes finds the /ui operation a request is for: the site ogen server's router, built from
 // the contract.
 type siteRoutes interface {
 	FindPath(method string, u *url.URL) (siteapi.Route, bool)
@@ -473,7 +473,7 @@ type fileBody struct {
 	limit func(config.BodyLimits) int64
 }
 
-// fileBodies are the /site operations whose body is a file, by the contract's operation name: the
+// fileBodies are the /ui operations whose body is a file, by the contract's operation name: the
 // upload of a CSV import's file (ADR 0138) and of a picture to a Workspace's image library (ADR
 // 0078). Each has its own cap and a timeout that fits it (Timeouts).
 var fileBodies = map[siteapi.OperationName]fileBody{
@@ -483,7 +483,7 @@ var fileBodies = map[siteapi.OperationName]fileBody{
 
 // Uploads tells which operation of fileBodies a request is, through the site router, and what its
 // cap and timeout are under the Instance's limits. The zero value knows none: a listener that
-// serves no /site (the internal one) has no upload.
+// serves no /ui (the internal one) has no upload.
 type Uploads struct {
 	routes siteRoutes
 	limits config.BodyLimits
@@ -539,7 +539,7 @@ func cookiePath(path string) bool {
 // corsMiddleware applies three rs/cors policies by path:
 //   - /collect/: echoes any origin without credentials (the collect key is
 //     public, cookies are first-party on the customer's own domain);
-//   - /site/ and /staff/ (cookie auth): credentials only for the configured
+//   - /ui/ and /ui-staff/ (cookie auth): credentials only for the configured
 //     allowlist. The SPA is served same-origin, so with no allowlist there are no
 //     CORS headers at all;
 //   - everything else (external API, MCP, OAuth: bearer tokens): echoes any origin
@@ -663,7 +663,7 @@ func uploadTimeout(limit int64) time.Duration {
 	return requestTimeout + time.Duration(limit/slowestUpload)*time.Second
 }
 
-// Timeouts answers 504 to a request that runs longer than it may: an upload (Uploads, /site
+// Timeouts answers 504 to a request that runs longer than it may: an upload (Uploads, /ui
 // operations all) the time its own cap takes, every other request the request timeout. The server's
 // ReadTimeout bounds the reading of the body too, so an upload also moves its read deadline, from
 // now, the Instance clock; a writer that cannot (a test's recorder) leaves it.

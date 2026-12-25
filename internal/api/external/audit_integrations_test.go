@@ -98,7 +98,7 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 }
 
 // Sending domain writes through /api, are audited under the
-// token, the DKIM key never reaches the entry, and the owner reads the entries on /site.
+// token, the DKIM key never reaches the entry, and the owner reads the entries on /ui.
 func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

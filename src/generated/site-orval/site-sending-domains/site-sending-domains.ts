@@ -95,7 +95,7 @@ export const getSiteSendingDomainsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/sending-domains?${stringifiedParams}` : `/site/workspaces/${workspaceId}/sending-domains`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/sending-domains?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/sending-domains`
 }
 
 /**
@@ -139,7 +139,7 @@ export const siteSendingDomainsList = async (workspaceId: string,
 export const getSiteSendingDomainsListInfiniteQueryKey = (workspaceId: string,
     params?: SiteSendingDomainsListParams,) => {
     const queryKey = [
-    'infinite', `/site/workspaces/${workspaceId}/sending-domains`, ...(params ? [params] : [])
+    'infinite', `/ui/workspaces/${workspaceId}/sending-domains`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteSendingDomainsList>>, SiteSendingDomainsListParams['page']>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -147,7 +147,7 @@ export const getSiteSendingDomainsListInfiniteQueryKey = (workspaceId: string,
 export const getSiteSendingDomainsListQueryKey = (workspaceId: string,
     params?: SiteSendingDomainsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/sending-domains`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/sending-domains`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -410,7 +410,7 @@ export const getSiteSendingDomainsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/sending-domains`
+  return `/ui/workspaces/${workspaceId}/sending-domains`
 }
 
 /**
@@ -507,7 +507,7 @@ export const useSiteSendingDomainsCreate = <TError = globalThis.Error & { info?:
 
 
 
-  return `/site/workspaces/${workspaceId}/sending-domains/${sendingDomainId}`
+  return `/ui/workspaces/${workspaceId}/sending-domains/${sendingDomainId}`
 }
 
 /**
@@ -552,7 +552,7 @@ export const siteSendingDomainsGet = async (workspaceId: string,
 export const getSiteSendingDomainsGetQueryKey = (workspaceId: string,
     sendingDomainId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/sending-domains/${sendingDomainId}`
+    `/ui/workspaces/${workspaceId}/sending-domains/${sendingDomainId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -736,7 +736,7 @@ export const getSiteSendingDomainsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/sending-domains/${sendingDomainId}`
+  return `/ui/workspaces/${workspaceId}/sending-domains/${sendingDomainId}`
 }
 
 /**
@@ -837,7 +837,7 @@ export const useSiteSendingDomainsUpdate = <TError = globalThis.Error & { info?:
 
 
 
-  return `/site/workspaces/${workspaceId}/sending-domains/${sendingDomainId}`
+  return `/ui/workspaces/${workspaceId}/sending-domains/${sendingDomainId}`
 }
 
 /**
@@ -941,7 +941,7 @@ export const useSiteSendingDomainsDelete = <TError = globalThis.Error & { info?:
 
 
 
-  return `/site/workspaces/${workspaceId}/sending-domains/${sendingDomainId}/verify`
+  return `/ui/workspaces/${workspaceId}/sending-domains/${sendingDomainId}/verify`
 }
 
 /**

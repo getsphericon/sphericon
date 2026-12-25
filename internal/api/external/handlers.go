@@ -37,7 +37,7 @@ type Handlers struct {
 	brandKit *brandkits.Module
 }
 
-// Deps is everything the /api handlers are built from: the modules /site is built from too
+// Deps is everything the /api handlers are built from: the modules /ui is built from too
 // (surface.Shared), which the composition root provides once so the surfaces cannot diverge on how a
 // module is constructed, and the ones only /api calls.
 type Deps struct {

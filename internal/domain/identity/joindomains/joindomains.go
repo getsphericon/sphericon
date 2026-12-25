@@ -1,6 +1,6 @@
 // Package joindomains is the module for a Workspace's Join domains: a domain an
 // Owner proves control of with a DNS TXT record so that, in a later step, Users with an
-// address on it can join the Workspace. /site is a thin adapter over it.
+// address on it can join the Workspace. /ui is a thin adapter over it.
 //
 // It is a holder of an *ent.Unscoped (docs/architecture/workspace-scoping.md): a domain is verified by
 // one Workspace across the Instance, so looking up who holds it, and moving it from the

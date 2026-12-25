@@ -68,7 +68,7 @@ export const getSiteCapturedMessagesListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/captured-messages?${stringifiedParams}` : `/site/workspaces/${workspaceId}/captured-messages`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/captured-messages?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/captured-messages`
 }
 
 /**
@@ -112,7 +112,7 @@ export const siteCapturedMessagesList = async (workspaceId: string,
 export const getSiteCapturedMessagesListQueryKey = (workspaceId: string,
     params?: SiteCapturedMessagesListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/captured-messages`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/captured-messages`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -287,7 +287,7 @@ export const getSiteCapturedMessagesDeleteAllUrl = (workspaceId: EntityId,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/captured-messages`
+  return `/ui/workspaces/${workspaceId}/captured-messages`
 }
 
 /**
@@ -376,7 +376,7 @@ export const useSiteCapturedMessagesDeleteAll = <TError = globalThis.Error & { i
 
 
 
-  return `/site/workspaces/${workspaceId}/captured-messages/${capturedMessageId}`
+  return `/ui/workspaces/${workspaceId}/captured-messages/${capturedMessageId}`
 }
 
 /**
@@ -421,7 +421,7 @@ export const siteCapturedMessagesGet = async (workspaceId: string,
 export const getSiteCapturedMessagesGetQueryKey = (workspaceId: string,
     capturedMessageId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/captured-messages/${capturedMessageId}`
+    `/ui/workspaces/${workspaceId}/captured-messages/${capturedMessageId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -605,7 +605,7 @@ export const getSiteCapturedMessagesDeleteUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/captured-messages/${capturedMessageId}`
+  return `/ui/workspaces/${workspaceId}/captured-messages/${capturedMessageId}`
 }
 
 /**

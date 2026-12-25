@@ -43,7 +43,7 @@ export const getSiteTopicsGetResponseMock = (overrideResponse: Partial<Extract<S
 
 
 export const getSiteTopicChoicesListMockHandler = (overrideResponse?: SiteTopicChoicesList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteTopicChoicesList200> | SiteTopicChoicesList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/topic-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/topic-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -55,7 +55,7 @@ export const getSiteTopicChoicesListMockHandler = (overrideResponse?: SiteTopicC
 }
 
 export const getSiteTopicsListMockHandler = (overrideResponse?: SiteTopicsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteTopicsList200> | SiteTopicsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/topics', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/topics', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -67,7 +67,7 @@ export const getSiteTopicsListMockHandler = (overrideResponse?: SiteTopicsList20
 }
 
 export const getSiteTopicsCreateMockHandler = (overrideResponse?: SiteCreatedTopic | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateTopicInput>>[0]) => Promise<SiteCreatedTopic> | SiteCreatedTopic), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateTopicInput>('*/site/workspaces/:workspaceId/topics', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateTopicInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateTopicInput>('*/ui/workspaces/:workspaceId/topics', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateTopicInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -79,7 +79,7 @@ export const getSiteTopicsCreateMockHandler = (overrideResponse?: SiteCreatedTop
 }
 
 export const getSiteTopicsGetMockHandler = (overrideResponse?: SiteTopicChoice | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => Promise<SiteTopicChoice> | SiteTopicChoice), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; topicId: string }>('*/site/workspaces/:workspaceId/topics/:topicId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; topicId: string }>('*/ui/workspaces/:workspaceId/topics/:topicId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -91,7 +91,7 @@ export const getSiteTopicsGetMockHandler = (overrideResponse?: SiteTopicChoice |
 }
 
 export const getSiteTopicsUpdateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }, SiteUpdateTopicInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; topicId: string }, SiteUpdateTopicInput>('*/site/workspaces/:workspaceId/topics/:topicId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }, SiteUpdateTopicInput>>[0]) => {
+  return http.put<{ workspaceId: string; topicId: string }, SiteUpdateTopicInput>('*/ui/workspaces/:workspaceId/topics/:topicId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }, SiteUpdateTopicInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -101,7 +101,7 @@ export const getSiteTopicsUpdateMockHandler = (overrideResponse?: void | ((info:
 }
 
 export const getSiteTopicsArchiveMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; topicId: string }>('*/site/workspaces/:workspaceId/topics/:topicId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; topicId: string }>('*/ui/workspaces/:workspaceId/topics/:topicId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -111,7 +111,7 @@ export const getSiteTopicsArchiveMockHandler = (overrideResponse?: void | ((info
 }
 
 export const getSiteTopicsUnarchiveMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; topicId: string }>('*/site/workspaces/:workspaceId/topics/:topicId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; topicId: string }>('*/ui/workspaces/:workspaceId/topics/:topicId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

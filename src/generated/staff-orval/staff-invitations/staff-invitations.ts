@@ -80,7 +80,7 @@ export const getStaffInvitationsListUrl = () => {
 
 
 
-  return `/staff/invitations`
+  return `/ui-staff/invitations`
 }
 
 /**
@@ -120,7 +120,7 @@ export const staffInvitationsList = async ( options?: RequestInit): Promise<Staf
 
 export const getStaffInvitationsListQueryKey = () => {
     const queryKey = [
-    `/staff/invitations`
+    `/ui-staff/invitations`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInvitationsList>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -253,7 +253,7 @@ export const getStaffInvitationsCreateUrl = () => {
 
 
 
-  return `/staff/invitations`
+  return `/ui-staff/invitations`
 }
 
 /**
@@ -341,7 +341,7 @@ export const useStaffInvitationsCreate = <TError = globalThis.Error & { info?: P
 
 
 
-  return `/staff/invitations/${invitationId}`
+  return `/ui-staff/invitations/${invitationId}`
 }
 
 /**
@@ -429,7 +429,7 @@ export const useStaffInvitationsCancel = <TError = globalThis.Error & { info?: P
 
 
 
-  return `/staff/invitations/${invitationId}/reissue`
+  return `/ui-staff/invitations/${invitationId}/reissue`
 }
 
 /**

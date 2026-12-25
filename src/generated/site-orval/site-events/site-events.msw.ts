@@ -192,7 +192,7 @@ export const getSiteEventsPropertyKeysResponseMock = (overrideResponse: Partial<
 
 
 export const getSiteContactTimelinesGetMockHandler = (overrideResponse?: SiteContactTimeline | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<SiteContactTimeline> | SiteContactTimeline), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; contactId: string }>('*/site/workspaces/:workspaceId/contacts/:contactId/timeline', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId/timeline', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -204,7 +204,7 @@ export const getSiteContactTimelinesGetMockHandler = (overrideResponse?: SiteCon
 }
 
 export const getSiteEventsListMockHandler = (overrideResponse?: SiteEventsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteEventsList200> | SiteEventsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/events', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/events', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -216,7 +216,7 @@ export const getSiteEventsListMockHandler = (overrideResponse?: SiteEventsList20
 }
 
 export const getSiteEventsActionsMockHandler = (overrideResponse?: SiteEventActionsResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteEventActionsResult> | SiteEventActionsResult), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/events/actions', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/events/actions', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -228,7 +228,7 @@ export const getSiteEventsActionsMockHandler = (overrideResponse?: SiteEventActi
 }
 
 export const getSiteEventsPropertyKeysMockHandler = (overrideResponse?: SiteEventPropertyKeysResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteEventPropertyKeysResult> | SiteEventPropertyKeysResult), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/events/property-keys', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/events/property-keys', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

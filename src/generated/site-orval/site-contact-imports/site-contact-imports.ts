@@ -81,7 +81,7 @@ export const getSiteContactImportsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/contact-imports`
+  return `/ui/workspaces/${workspaceId}/contact-imports`
 }
 
 /**
@@ -186,7 +186,7 @@ export const useSiteContactImportsCreate = <TError = globalThis.Error & { info?:
 
 
 
-  return `/site/workspaces/${workspaceId}/contact-imports/${importId}`
+  return `/ui/workspaces/${workspaceId}/contact-imports/${importId}`
 }
 
 /**
@@ -228,7 +228,7 @@ export const siteContactImportsGet = async (workspaceId: EntityId,
 export const getSiteContactImportsGetQueryKey = (workspaceId: EntityId,
     importId: EntityId,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/contact-imports/${importId}`
+    `/ui/workspaces/${workspaceId}/contact-imports/${importId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactImportsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -372,7 +372,7 @@ export const getSiteContactImportsCancelUrl = (workspaceId: EntityId,
 
 
 
-  return `/site/workspaces/${workspaceId}/contact-imports/${importId}/cancel`
+  return `/ui/workspaces/${workspaceId}/contact-imports/${importId}/cancel`
 }
 
 /**
@@ -468,7 +468,7 @@ export const useSiteContactImportsCancel = <TError = globalThis.Error & { info?:
 
 
 
-  return `/site/workspaces/${workspaceId}/contact-imports/${importId}/mapping`
+  return `/ui/workspaces/${workspaceId}/contact-imports/${importId}/mapping`
 }
 
 /**
@@ -567,7 +567,7 @@ export const useSiteContactImportsSaveMapping = <TError = globalThis.Error & { i
 
 
 
-  return `/site/workspaces/${workspaceId}/contact-imports/${importId}/preview`
+  return `/ui/workspaces/${workspaceId}/contact-imports/${importId}/preview`
 }
 
 /**
@@ -609,7 +609,7 @@ export const siteContactImportsPreview = async (workspaceId: EntityId,
 export const getSiteContactImportsPreviewQueryKey = (workspaceId: EntityId,
     importId: EntityId,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/contact-imports/${importId}/preview`
+    `/ui/workspaces/${workspaceId}/contact-imports/${importId}/preview`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactImportsPreview>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -753,7 +753,7 @@ export const getSiteContactImportsCreateReportLinkUrl = (workspaceId: EntityId,
 
 
 
-  return `/site/workspaces/${workspaceId}/contact-imports/${importId}/report-links`
+  return `/ui/workspaces/${workspaceId}/contact-imports/${importId}/report-links`
 }
 
 /**
@@ -844,7 +844,7 @@ export const useSiteContactImportsCreateReportLink = <TError = globalThis.Error 
 
 
 
-  return `/site/workspaces/${workspaceId}/contact-imports/${importId}/report/${token}`
+  return `/ui/workspaces/${workspaceId}/contact-imports/${importId}/report/${token}`
 }
 
 /**
@@ -890,7 +890,7 @@ export const getSiteContactImportsReportQueryKey = (workspaceId: EntityId,
     importId: EntityId,
     token: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/contact-imports/${importId}/report/${token}`
+    `/ui/workspaces/${workspaceId}/contact-imports/${importId}/report/${token}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactImportsReport>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1076,7 +1076,7 @@ export const getSiteContactImportsRunUrl = (workspaceId: EntityId,
 
 
 
-  return `/site/workspaces/${workspaceId}/contact-imports/${importId}/run`
+  return `/ui/workspaces/${workspaceId}/contact-imports/${importId}/run`
 }
 
 /**

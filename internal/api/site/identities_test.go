@@ -18,8 +18,8 @@ import (
 )
 
 const (
-	identitiesPath = "/site/me/identities"
-	linkPath       = "/site/me/identity-links"
+	identitiesPath = "/ui/me/identities"
+	linkPath       = "/ui/me/identity-links"
 	settingsPath   = "/account/security"
 )
 

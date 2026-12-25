@@ -11,7 +11,7 @@ import (
 
 // RequireSession serves next only to a request that carries a valid Staff member session
 // (the same cookie and check as the contract's security handler) and answers any other with
-// 401. It guards the /staff pages outside the contract, such as the job queue's UI, which the
+// 401. It guards the /ui-staff pages outside the contract, such as the job queue's UI, which the
 // ogen server's security handler never sees.
 func RequireSession(sessions *staffmembers.Sessions, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

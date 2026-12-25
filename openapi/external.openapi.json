@@ -36668,7 +36668,7 @@
       "AuditActorKind": {
         "type": "string",
         "enum": ["user", "api_token", "staff", "system"],
-        "description": "Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console\nspreads them and names one more"
+        "description": "Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console\nspreads them and names one more"
       },
       "AuditCredential": {
         "type": "object",
@@ -40834,7 +40834,7 @@
             "description": "Send failures ÷ recipients targeted (0–1)"
           }
         },
-        "description": "The delivery figures every Channel reports of a broadcast, derived from its recipients and their\nmessages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside\nthe figures of its own (ADR 0210)."
+        "description": "The delivery figures every Channel reports of a broadcast, derived from its recipients and their\nmessages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them beside\nthe figures of its own (ADR 0210)."
       },
       "BroadcastLifecycle": {
         "type": "object",

@@ -18,7 +18,7 @@ func emailStepVia(id externalapi.OptNilEntityID) externalapi.EmailStepInput {
 	return externalapi.EmailStepInput{Subject: "Hi", Doc: externalapi.NewOptNilEmailBlockArray(testhelper.ParagraphDocument[[]externalapi.EmailBlock]("Hi")), IntegrationID: id}
 }
 
-// /api names the Integration of each send step like /site does: saved with the step, read back on
+// /api names the Integration of each send step like /ui does: saved with the step, read back on
 // it, none for the default, refused with a 400 when it is not the Workspace's (ADR 0081).
 func TestExternalAutomationStepsNameTheirIntegration(t *testing.T) {
 	env := testhelper.Setup(t)

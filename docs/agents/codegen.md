@@ -123,7 +123,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   module's page (`ContactsListPage(source pagination.Page[*ent.Contact]) *…ContactsListOK`, also
   `useEmptyOnNil:slice`), named after the response, so the handler returns it and writes no
   envelope (ast-grep rule `no-hand-paged-response`). Every list pages by number (ADR 0342); a cursor
-  belongs to a `/service` feed and to the `/staff` job list. A feed read after a cursor is the same: the
+  belongs to a `/service` feed and to the `/ui-staff` job list. A feed read after a cursor is the same: the
   module builds a `pagination.CursorPage` with `pagination.Cursor(rows, limit, cursor, cursorOf)`
   from the limit+1 rows it read, and the page method (`UserFeedPage(source
   pagination.CursorPage[…]) *…UserFeedPage`) maps its items, `NextCursor` and `HasMore`; the rule
@@ -230,14 +230,14 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   all and checks, in `$onValidate`, what each surface's operations must declare. `tools/scopegen`
   writes a row per operation from the OpenAPI document and keeps, as the last guard, only the
   checks without which a row would open an operation: a missing scope or Permission, and
-  Permissions on a `/site` operation of no Workspace. A withheld mark outside a Workspace lets
+  Permissions on a `/ui` operation of no Workspace. A withheld mark outside a Workspace lets
   nothing through, so only `tsp compile` refuses it. The OpenAPI output is what a raw `@extension`
   wrote. A new extension a Go reader depends on gets a decorator here, a fixture under
   `typespec/lib/testdata/` (`// expect-next-line: <code>` marks a statement that must fail) and a
   case in `decorators.test.ts`; `mise run test:typespec` runs them.
 
 - **A request body is a closed object** (ADR 0148). `@closedRequestBodies` on a surface's
-  namespace (/site, /api, /staff and its Enterprise sections) makes `$onValidate` close every model
+  namespace (/ui, /api, /ui-staff and its Enterprise sections) makes `$onValidate` close every model
   reachable from its request bodies, through properties, arrays, unions and a spread body:
   `additionalProperties: false`, from which ogen generates a decoder that refuses an unexpected
   field. The closing is appended to each model's decorators, so
@@ -252,7 +252,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   under its plain name and the request's as `…Input` (`ConditionOf<Node>`), a model and its
   `…Input` declared each on its own when the two differ (`EmailStep`, `EmailStepInput`), or `model
   XInput is X` for a leaf; a test that edits what it read and sends it back goes through
-  the wire with `testhelper.Resend`. A `/site` update takes the resource as read (ADR 0206):
+  the wire with `testhelper.Resend`. A `/ui` update takes the resource as read (ADR 0206):
   `@takesTheRead(Read)` on its input adds every member of the read the input does not declare (the
   id, the timestamps, what the server derives), optional and of any value (`unknown`, so no
   response model enters the closed body), and the server ignores them; a member the read lacks is

@@ -105,7 +105,7 @@ func sentDays(series []siteapi.SiteAnalyticsChannelPoint) map[string]int32 {
 // rates, which are the email report's. The body is read as JSON, as a client gets it.
 func TestSiteAnalyticsOverviewAnswersNoEmailBlockAndNoDeliverability(t *testing.T) {
 	env := testhelper.Setup(t)
-	path := fmt.Sprintf("/site/workspaces/%d/analytics/overview", fixtures.AcmeID)
+	path := fmt.Sprintf("/ui/workspaces/%d/analytics/overview", fixtures.AcmeID)
 
 	status, response := siteGet(t, env, fixtures.OwnerJohnEmail, path)
 

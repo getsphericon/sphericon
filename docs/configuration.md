@@ -236,7 +236,7 @@ none, a picture one replica stored would be missing on the others.
 token of the oldest Workspace without a caller token. It works once: after it has minted, every
 call is refused. Empty refuses every bootstrap.
  - `SPHERICON_CORS_ORIGINS` - Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
-(`/site`, `/staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
+(`/ui`, `/ui-staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
 surfaces answer any origin without credentials either way.
  - `SPHERICON_JWT_SECRET` (**required**, non-empty) - Signs sessions and open and click tracking links. The start is refused without it, unless
 `SPHERICON_DATA_DIR` holds one. Generate one with `openssl rand -hex 32`.
@@ -356,11 +356,11 @@ the console overrides (ADR 0237). Any other value stops the start.
 served. Empty leaves the browser reporting off.
  - The Sign-in providers' OAuth clients (ADR 0048).
    - Google enables "Continue with Google". Register
-`<SPHERICON_APP_URL>/site/sign-in-providers/google/callback` as the redirect URI of the Instance's
+`<SPHERICON_APP_URL>/ui/sign-in-providers/google/callback` as the redirect URI of the Instance's
 Google Cloud app.
      - `SPHERICON_SIGNIN_GOOGLE_CLIENT_ID` - The OAuth client id of the provider's app; set, it enables the provider.
      - `SPHERICON_SIGNIN_GOOGLE_CLIENT_SECRET` - The OAuth client secret of the provider's app.
-   - GitHub enables "Continue with GitHub". Set `<SPHERICON_APP_URL>/site/sign-in-providers/github/callback`
+   - GitHub enables "Continue with GitHub". Set `<SPHERICON_APP_URL>/ui/sign-in-providers/github/callback`
 as the callback URL of the Instance's GitHub OAuth app.
      - `SPHERICON_SIGNIN_GITHUB_CLIENT_ID` - The OAuth client id of the provider's app; set, it enables the provider.
      - `SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET` - The OAuth client secret of the provider's app.

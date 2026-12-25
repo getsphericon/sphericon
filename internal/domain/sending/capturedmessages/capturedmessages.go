@@ -204,7 +204,7 @@ func (m *Module) DeleteAll(ctx context.Context, s *ent.Scoped) error {
 	return nil
 }
 
-// List returns one page of the Workspace's Captured messages, newest first: the one list /site and /api both read (ADR 0342).
+// List returns one page of the Workspace's Captured messages, newest first: the one list /ui and /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.CapturedMessage], error) {
 	return pagination.List(ctx, p, listQuery(s, search).
 		Order(ent.Desc(capturedmessage.FieldCreatedAt), ent.Desc(capturedmessage.FieldID)))

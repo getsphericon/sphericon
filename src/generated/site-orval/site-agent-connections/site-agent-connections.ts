@@ -57,7 +57,7 @@ export const getSiteAgentConnectionsListUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/agent-connections`
+  return `/ui/workspaces/${workspaceId}/agent-connections`
 }
 
 /**
@@ -99,7 +99,7 @@ export const siteAgentConnectionsList = async (workspaceId: string, options?: Re
 
 export const getSiteAgentConnectionsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/agent-connections`
+    `/ui/workspaces/${workspaceId}/agent-connections`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -265,7 +265,7 @@ export const getSiteAgentConnectionsDeleteUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/agent-connections/${agentConnectionId}`
+  return `/ui/workspaces/${workspaceId}/agent-connections/${agentConnectionId}`
 }
 
 /**

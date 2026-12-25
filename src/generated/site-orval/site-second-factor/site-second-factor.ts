@@ -83,7 +83,7 @@ export const getSiteSecondFactorGetStatusUrl = () => {
 
 
 
-  return `/site/me/second-factor`
+  return `/ui/me/second-factor`
 }
 
 /**
@@ -123,7 +123,7 @@ export const siteSecondFactorGetStatus = async ( options?: RequestInit): Promise
 
 export const getSiteSecondFactorGetStatusQueryKey = () => {
     const queryKey = [
-    `/site/me/second-factor`
+    `/ui/me/second-factor`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSecondFactorGetStatus>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -256,7 +256,7 @@ export const getSiteSecondFactorDisableUrl = () => {
 
 
 
-  return `/site/me/second-factor`
+  return `/ui/me/second-factor`
 }
 
 /**
@@ -352,7 +352,7 @@ export const useSiteSecondFactorDisable = <TError = globalThis.Error & { info?: 
 
 
 
-  return `/site/me/second-factor/enrollment`
+  return `/ui/me/second-factor/enrollment`
 }
 
 /**
@@ -450,7 +450,7 @@ export const useSiteSecondFactorStartEnrollment = <TError = globalThis.Error & {
 
 
 
-  return `/site/me/second-factor/enrollment/confirm`
+  return `/ui/me/second-factor/enrollment/confirm`
 }
 
 /**
@@ -548,7 +548,7 @@ export const useSiteSecondFactorConfirmEnrollment = <TError = globalThis.Error &
 
 
 
-  return `/site/me/second-factor/recovery-codes`
+  return `/ui/me/second-factor/recovery-codes`
 }
 
 /**

@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// contractSigninErrors reads the SiteSigninError enum from the generated /site contract:
+// contractSigninErrors reads the SiteSigninError enum from the generated /ui contract:
 // ogen emits no Go type for an enum no response references, so the Reason constants are
 // kept equal to it by test.
 func contractSigninErrors(t *testing.T) []string {

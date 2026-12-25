@@ -213,7 +213,7 @@ func TestExternalConsentRequiresWriteScope(t *testing.T) {
 	assert.True(t, broadcasts.Eligible)
 }
 
-// Adding a Suppression is a scope of its own, as on /site it is a Permission of its own (ADR
+// Adding a Suppression is a scope of its own, as on /ui it is a Permission of its own (ADR
 // 0061): a token that writes Contacts and records Unsubscribes suppresses nothing.
 func TestExternalSuppressionsCreateNeedsTheSuppressionsWriteScope(t *testing.T) {
 	env := testhelper.Setup(t)

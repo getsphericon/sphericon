@@ -28,7 +28,7 @@ export const getSiteUserCredentialsDeleteUrl = () => {
 
 
 
-  return `/site/me/credentials`
+  return `/ui/me/credentials`
 }
 
 /**

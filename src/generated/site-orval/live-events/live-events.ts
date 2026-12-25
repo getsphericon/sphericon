@@ -62,7 +62,7 @@ export const getSiteLiveEventsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/live-events?${stringifiedParams}` : `/site/workspaces/${workspaceId}/live-events`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/live-events?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/live-events`
 }
 
 /**
@@ -106,7 +106,7 @@ export const siteLiveEventsList = async (workspaceId: string,
 export const getSiteLiveEventsListQueryKey = (workspaceId: string,
     params?: SiteLiveEventsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/live-events`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/live-events`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

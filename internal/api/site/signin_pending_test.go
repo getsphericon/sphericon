@@ -26,7 +26,7 @@ import (
 
 const (
 	signinPendingPage = "/sign-up/pending"
-	signinPendingAPI  = "/site/pending-sign-up"
+	signinPendingAPI  = "/ui/pending-sign-up"
 )
 
 // pendingToken is the signed reference of the screen a callback held pending landed on.

@@ -31,7 +31,7 @@ export const getSiteTransactionalEmailsListResponseMock = (overrideResponse: Par
 
 
 export const getSiteTransactionalEmailsListMockHandler = (overrideResponse?: SiteTransactionalEmailsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteTransactionalEmailsList200> | SiteTransactionalEmailsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/transactional-emails', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/transactional-emails', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

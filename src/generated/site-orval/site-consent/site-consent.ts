@@ -84,7 +84,7 @@ export const getSitePublicConfirmationsPerformUrl = (token: string,) => {
 
 
 
-  return `/site/confirmations/${token}`
+  return `/ui/confirmations/${token}`
 }
 
 /**
@@ -178,7 +178,7 @@ export const useSitePublicConfirmationsPerform = <TError = globalThis.Error & { 
 
 
 
-  return `/site/confirmations/${token}`
+  return `/ui/confirmations/${token}`
 }
 
 /**
@@ -221,7 +221,7 @@ export const sitePublicConfirmationsRead = async (token: string, options?: Reque
 
 export const getSitePublicConfirmationsReadQueryKey = (token: string,) => {
     const queryKey = [
-    `/site/confirmations/${token}`
+    `/ui/confirmations/${token}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePublicConfirmationsRead>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -394,7 +394,7 @@ export const getSitePublicConfirmationsCreateRenewalUrl = (token: string,) => {
 
 
 
-  return `/site/confirmations/${token}/renewals`
+  return `/ui/confirmations/${token}/renewals`
 }
 
 /**
@@ -492,7 +492,7 @@ export const useSitePublicConfirmationsCreateRenewal = <TError = globalThis.Erro
 
 
 
-  return `/site/preferences/${token}`
+  return `/ui/preferences/${token}`
 }
 
 /**
@@ -532,7 +532,7 @@ export const sitePublicPreferencesRead = async (token: string, options?: Request
 
 export const getSitePublicPreferencesReadQueryKey = (token: string,) => {
     const queryKey = [
-    `/site/preferences/${token}`
+    `/ui/preferences/${token}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePublicPreferencesRead>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -665,7 +665,7 @@ export const getSitePublicPreferencesCreateConfirmationRequestUrl = (token: stri
 
 
 
-  return `/site/preferences/${token}/confirmation-requests`
+  return `/ui/preferences/${token}/confirmation-requests`
 }
 
 /**
@@ -753,7 +753,7 @@ export const useSitePublicPreferencesCreateConfirmationRequest = <TError = globa
 
 
 
-  return `/site/preferences/${token}/engagement-tracking-grants`
+  return `/ui/preferences/${token}/engagement-tracking-grants`
 }
 
 /**
@@ -841,7 +841,7 @@ export const useSitePublicPreferencesCreateEngagementTrackingGrant = <TError = g
 
 
 
-  return `/site/preferences/${token}/engagement-tracking-refusals`
+  return `/ui/preferences/${token}/engagement-tracking-refusals`
 }
 
 /**
@@ -929,7 +929,7 @@ export const useSitePublicPreferencesCreateEngagementTrackingRefusal = <TError =
 
 
 
-  return `/site/preferences/${token}/fresh-links`
+  return `/ui/preferences/${token}/fresh-links`
 }
 
 /**
@@ -1017,7 +1017,7 @@ export const useSitePublicPreferencesCreateFreshLink = <TError = globalThis.Erro
 
 
 
-  return `/site/preferences/${token}/opt-outs`
+  return `/ui/preferences/${token}/opt-outs`
 }
 
 /**
@@ -1106,7 +1106,7 @@ export const useSitePublicPreferencesCreateOptOut = <TError = globalThis.Error &
 
 
 
-  return `/site/preferences/${token}/returns`
+  return `/ui/preferences/${token}/returns`
 }
 
 /**
@@ -1196,7 +1196,7 @@ export const useSitePublicPreferencesCreateReturn = <TError = globalThis.Error &
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/confirmation-requests`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/confirmation-requests`
 }
 
 /**
@@ -1306,7 +1306,7 @@ export const useSiteConfirmationRequestsCreate = <TError = globalThis.Error & { 
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/consent`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/consent`
 }
 
 /**
@@ -1355,7 +1355,7 @@ export const siteContactConsentsGet = async (workspaceId: string,
 export const getSiteContactConsentsGetQueryKey = (workspaceId: string,
     contactId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/contacts/${contactId}/consent`
+    `/ui/workspaces/${workspaceId}/contacts/${contactId}/consent`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1571,7 +1571,7 @@ export const getSiteContactOptOutsCreateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/opt-outs`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/opt-outs`
 }
 
 /**

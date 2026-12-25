@@ -36,7 +36,7 @@ import { worker } from '../../test/worker.ts'
 import { RulesListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /site/workspaces/101/rules?page=1&pageSize=10&sort=updatedAt'
+const LIST_REQUEST = 'GET /ui/workspaces/101/rules?page=1&pageSize=10&sort=updatedAt'
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 
@@ -319,7 +319,7 @@ test('opening the list at a page asks for that page once', async () => {
 
   await expect.element(browserPage.getByRole('row', { name: /Tag signups/ })).toBeVisible()
   await idle()
-  expect(requests).toEqual(['GET /site/workspaces/101/rules?page=2&pageSize=10&sort=updatedAt'])
+  expect(requests).toEqual(['GET /ui/workspaces/101/rules?page=2&pageSize=10&sort=updatedAt'])
 })
 
 test('the next page keeps the rows on screen until its list is in', async () => {

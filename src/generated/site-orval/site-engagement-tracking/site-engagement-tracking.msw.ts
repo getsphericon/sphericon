@@ -37,7 +37,7 @@ export const getSiteEngagementTrackingRefusalsCreateResponseMock = (overrideResp
 
 
 export const getSiteEngagementTrackingGrantsCreateMockHandler = (overrideResponse?: EngagementTrackingObservationResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>>[0]) => Promise<EngagementTrackingObservationResult> | EngagementTrackingObservationResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>('*/site/workspaces/:workspaceId/contacts/:contactId/engagement-tracking-grants', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>>[0]) => {
+  return http.post<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>('*/ui/workspaces/:workspaceId/contacts/:contactId/engagement-tracking-grants', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -49,7 +49,7 @@ export const getSiteEngagementTrackingGrantsCreateMockHandler = (overrideRespons
 }
 
 export const getSiteEngagementTrackingRefusalsCreateMockHandler = (overrideResponse?: EngagementTrackingObservationResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>>[0]) => Promise<EngagementTrackingObservationResult> | EngagementTrackingObservationResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>('*/site/workspaces/:workspaceId/contacts/:contactId/engagement-tracking-refusals', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>>[0]) => {
+  return http.post<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>('*/ui/workspaces/:workspaceId/contacts/:contactId/engagement-tracking-refusals', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

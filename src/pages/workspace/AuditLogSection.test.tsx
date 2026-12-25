@@ -377,7 +377,7 @@ test('the retention control is not offered without its license', async () => {
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).toBeInTheDocument()
   await expect
     .poll(() => retentionRequests)
-    .toEqual([`GET /site/workspaces/${WORKSPACE_ID}/audit-entries/retention`])
+    .toEqual([`GET /ui/workspaces/${WORKSPACE_ID}/audit-entries/retention`])
   await expect
     .element(screen.getByRole('button', { name: 'Change retention' }))
     .not.toBeInTheDocument()

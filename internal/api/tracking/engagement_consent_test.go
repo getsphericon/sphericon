@@ -40,13 +40,13 @@ func recordTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ad
 	require.NoError(t, err)
 }
 
-// setGlobexDefault sets Globex's Engagement tracking default through /site, as its Owner does.
+// setGlobexDefault sets Globex's Engagement tracking default through /ui, as its Owner does.
 func setGlobexDefault(t *testing.T, env *testhelper.TestEnv, d siteapi.EngagementTrackingDecision) {
 	t.Helper()
 	setDefaultOf(t, env, globexShop, d)
 }
 
-// setDefaultOf sets the shop's Engagement tracking default through /site, as its Owner does.
+// setDefaultOf sets the shop's Engagement tracking default through /ui, as its Owner does.
 func setDefaultOf(t *testing.T, env *testhelper.TestEnv, shop consentShop, d siteapi.EngagementTrackingDecision) {
 	t.Helper()
 	owner := env.SiteActor(t, shop.owner)

@@ -48,7 +48,7 @@ export const getSiteOptionalConsentsWithdrawResponseMock = (overrideResponse: Pa
 
 
 export const getSiteUserGetMeMockHandler = (overrideResponse?: SiteUserResource | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteUserResource> | SiteUserResource), options?: RequestHandlerOptions) => {
-  return http.get('*/site/me', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/me', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -60,7 +60,7 @@ export const getSiteUserGetMeMockHandler = (overrideResponse?: SiteUserResource 
 }
 
 export const getSiteUserUpdateMeMockHandler = (overrideResponse?: SiteUserResource | ((info: Parameters<HttpResponseResolver<PathParams, SiteUpdateMeInput>>[0]) => Promise<SiteUserResource> | SiteUserResource), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, SiteUpdateMeInput>('*/site/me', async (info: Parameters<HttpResponseResolver<PathParams, SiteUpdateMeInput>>[0]) => {
+  return http.put<PathParams, SiteUpdateMeInput>('*/ui/me', async (info: Parameters<HttpResponseResolver<PathParams, SiteUpdateMeInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -72,7 +72,7 @@ export const getSiteUserUpdateMeMockHandler = (overrideResponse?: SiteUserResour
 }
 
 export const getSiteUserDeleteMeMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete('*/site/me', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.delete('*/ui/me', async (info: Parameters<HttpResponseResolver>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -82,7 +82,7 @@ export const getSiteUserDeleteMeMockHandler = (overrideResponse?: void | ((info:
 }
 
 export const getSiteUserDeletionLinkProofsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteDeletionLinkProofInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteDeletionLinkProofInput>('*/site/me/deletion-link-proofs', async (info: Parameters<HttpResponseResolver<PathParams, SiteDeletionLinkProofInput>>[0]) => {
+  return http.post<PathParams, SiteDeletionLinkProofInput>('*/ui/me/deletion-link-proofs', async (info: Parameters<HttpResponseResolver<PathParams, SiteDeletionLinkProofInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -92,7 +92,7 @@ export const getSiteUserDeletionLinkProofsCreateMockHandler = (overrideResponse?
 }
 
 export const getSiteUserDeletionLinksCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post('*/site/me/deletion-links', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.post('*/ui/me/deletion-links', async (info: Parameters<HttpResponseResolver>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -102,7 +102,7 @@ export const getSiteUserDeletionLinksCreateMockHandler = (overrideResponse?: voi
 }
 
 export const getSiteUserEmailChangesCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteEmailChangeInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteEmailChangeInput>('*/site/me/email-changes', async (info: Parameters<HttpResponseResolver<PathParams, SiteEmailChangeInput>>[0]) => {
+  return http.post<PathParams, SiteEmailChangeInput>('*/ui/me/email-changes', async (info: Parameters<HttpResponseResolver<PathParams, SiteEmailChangeInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -112,7 +112,7 @@ export const getSiteUserEmailChangesCreateMockHandler = (overrideResponse?: void
 }
 
 export const getSiteOptionalConsentsListMockHandler = (overrideResponse?: SiteOptionalConsentList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteOptionalConsentList> | SiteOptionalConsentList), options?: RequestHandlerOptions) => {
-  return http.get('*/site/me/optional-consents', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/me/optional-consents', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -124,7 +124,7 @@ export const getSiteOptionalConsentsListMockHandler = (overrideResponse?: SiteOp
 }
 
 export const getSiteOptionalConsentsAcceptMockHandler = (overrideResponse?: SiteOptionalConsent | ((info: Parameters<HttpResponseResolver<{ key: string }, SiteOptionalConsentAcceptance>>[0]) => Promise<SiteOptionalConsent> | SiteOptionalConsent), options?: RequestHandlerOptions) => {
-  return http.put<{ key: string }, SiteOptionalConsentAcceptance>('*/site/me/optional-consents/:key', async (info: Parameters<HttpResponseResolver<{ key: string }, SiteOptionalConsentAcceptance>>[0]) => {
+  return http.put<{ key: string }, SiteOptionalConsentAcceptance>('*/ui/me/optional-consents/:key', async (info: Parameters<HttpResponseResolver<{ key: string }, SiteOptionalConsentAcceptance>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -136,7 +136,7 @@ export const getSiteOptionalConsentsAcceptMockHandler = (overrideResponse?: Site
 }
 
 export const getSiteOptionalConsentsWithdrawMockHandler = (overrideResponse?: SiteOptionalConsent | ((info: Parameters<HttpResponseResolver<{ key: string }, SiteOptionalConsentWithdrawal>>[0]) => Promise<SiteOptionalConsent> | SiteOptionalConsent), options?: RequestHandlerOptions) => {
-  return http.delete<{ key: string }, SiteOptionalConsentWithdrawal>('*/site/me/optional-consents/:key', async (info: Parameters<HttpResponseResolver<{ key: string }, SiteOptionalConsentWithdrawal>>[0]) => {
+  return http.delete<{ key: string }, SiteOptionalConsentWithdrawal>('*/ui/me/optional-consents/:key', async (info: Parameters<HttpResponseResolver<{ key: string }, SiteOptionalConsentWithdrawal>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -148,7 +148,7 @@ export const getSiteOptionalConsentsWithdrawMockHandler = (overrideResponse?: Si
 }
 
 export const getSiteUserPasswordProofsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SitePasswordProofInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SitePasswordProofInput>('*/site/me/password-proofs', async (info: Parameters<HttpResponseResolver<PathParams, SitePasswordProofInput>>[0]) => {
+  return http.post<PathParams, SitePasswordProofInput>('*/ui/me/password-proofs', async (info: Parameters<HttpResponseResolver<PathParams, SitePasswordProofInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -158,7 +158,7 @@ export const getSiteUserPasswordProofsCreateMockHandler = (overrideResponse?: vo
 }
 
 export const getSiteUserSessionsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete('*/site/me/sessions', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.delete('*/ui/me/sessions', async (info: Parameters<HttpResponseResolver>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -168,7 +168,7 @@ export const getSiteUserSessionsDeleteMockHandler = (overrideResponse?: void | (
 }
 
 export const getSiteSignUpSurveyAnswersCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteSignupSurveyInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteSignupSurveyInput>('*/site/me/sign-up-survey-answers', async (info: Parameters<HttpResponseResolver<PathParams, SiteSignupSurveyInput>>[0]) => {
+  return http.post<PathParams, SiteSignupSurveyInput>('*/ui/me/sign-up-survey-answers', async (info: Parameters<HttpResponseResolver<PathParams, SiteSignupSurveyInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

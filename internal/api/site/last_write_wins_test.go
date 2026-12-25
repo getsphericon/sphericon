@@ -235,7 +235,7 @@ func TestSiteBrandKitSaveOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	assert.Equal(t, "#222222", kit.AccentColor)
 }
 
-// Publish names the revision its review approved (ADR 0132), on /site too: one that names none is
+// Publish names the revision its review approved (ADR 0132), on /ui too: one that names none is
 // refused by the contract, and nothing goes live.
 func TestSiteRulePublishWithoutARevisionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)

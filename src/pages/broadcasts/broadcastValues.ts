@@ -8,7 +8,7 @@ import type {
 } from '../../generated/site-orval/forms.ts'
 import type { SiteBroadcastScheduleInput } from '../../generated/site-orval/models.ts'
 
-// The edit form of every Channel holds its Broadcast as `/site` reads it (ADR 0203, ADR 0206, ADR
+// The edit form of every Channel holds its Broadcast as `/ui` reads it (ADR 0203, ADR 0206, ADR
 // 0210): its name, its content in the shape of its Channel, its Segment (null while its audience is
 // not chosen, ADR 0202) and its Integration (null for the Channel's default). What the Channels'
 // updates share are the fields besides the content.

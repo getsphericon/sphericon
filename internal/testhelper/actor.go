@@ -43,7 +43,7 @@ import (
 // transport are internal to this file; tests only pick the identity.
 
 const (
-	siteBase     = "http://local/site"
+	siteBase     = "http://local/ui"
 	externalBase = "http://local/api"
 	collectBase  = "http://local/collect"
 )
@@ -56,7 +56,7 @@ func (env *TestEnv) User(t *testing.T, id int64) *ent.User {
 	return u
 }
 
-// SiteActor returns a /site client authenticated as the fixture user with the
+// SiteActor returns a /ui client authenticated as the fixture user with the
 // given login email (use the fixtures.*Email constants). Each request carries a
 // session token minted for it (see SiteToken); hold a SiteToken for a session
 // that must outlive an epoch bump.
@@ -75,7 +75,7 @@ func (env *TestEnv) SiteActorProven(t *testing.T, email string) *siteapi.Client 
 	return env.SiteWithToken(t, token)
 }
 
-// SiteWithToken returns a /site client carrying the given raw session token (for
+// SiteWithToken returns a /ui client carrying the given raw session token (for
 // tests of tokens in states a login never issues, minted with SiteToken).
 func (env *TestEnv) SiteWithToken(t *testing.T, token string) *siteapi.Client {
 	t.Helper()
@@ -93,13 +93,13 @@ func (env *TestEnv) SiteActorVia(t *testing.T, email string, options ...siteapi.
 	return c
 }
 
-// SiteAnonymous returns a /site client carrying no credential.
+// SiteAnonymous returns a /ui client carrying no credential.
 func (env *TestEnv) SiteAnonymous(t *testing.T) *siteapi.Client {
 	t.Helper()
 	return env.SiteWithToken(t, "")
 }
 
-// SiteRecipient returns a /site client carrying no credential, from a browser that prefers the
+// SiteRecipient returns a /ui client carrying no credential, from a browser that prefers the
 // languages of acceptLanguage (the Accept-Language header).
 func (env *TestEnv) SiteRecipient(t *testing.T, acceptLanguage string) *siteapi.Client {
 	t.Helper()

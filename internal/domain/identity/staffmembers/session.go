@@ -83,7 +83,7 @@ func (c sessionClaims) Validate() error {
 // Sessions issues, clears and verifies Staff member sessions: a JWT signed with the
 // Staff member secret in an HttpOnly cookie that lives SessionTTL, with no refresh and no
 // "remember me". It is the one place a session is minted, and the one check of a session
-// that the security handler of every /staff surface (core and Enterprise) calls.
+// that the security handler of every /ui-staff surface (core and Enterprise) calls.
 type Sessions struct {
 	key []byte
 	// parser accepts HS256 only, this issuer and audience, and an expiry that is required and

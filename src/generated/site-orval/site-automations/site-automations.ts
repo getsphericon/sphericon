@@ -122,7 +122,7 @@ export const getSiteAutomationsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/automations?${stringifiedParams}` : `/site/workspaces/${workspaceId}/automations`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/automations?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/automations`
 }
 
 /**
@@ -166,7 +166,7 @@ export const siteAutomationsList = async (workspaceId: string,
 export const getSiteAutomationsListQueryKey = (workspaceId: string,
     params?: SiteAutomationsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/automations`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/automations`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAutomationsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -341,7 +341,7 @@ export const getSiteAutomationsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/automations`
+  return `/ui/workspaces/${workspaceId}/automations`
 }
 
 /**
@@ -445,7 +445,7 @@ export const useSiteAutomationsCreate = <TError = globalThis.Error & { info?: Si
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/automations/enrollment-targets?${stringifiedParams}` : `/site/workspaces/${workspaceId}/automations/enrollment-targets`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/automations/enrollment-targets?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/automations/enrollment-targets`
 }
 
 /**
@@ -487,7 +487,7 @@ export const siteAutomationEnrollmentTargetsList = async (workspaceId: EntityId,
 export const getSiteAutomationEnrollmentTargetsListInfiniteQueryKey = (workspaceId: EntityId,
     params?: SiteAutomationEnrollmentTargetsListParams,) => {
     const queryKey = [
-    'infinite', `/site/workspaces/${workspaceId}/automations/enrollment-targets`, ...(params ? [params] : [])
+    'infinite', `/ui/workspaces/${workspaceId}/automations/enrollment-targets`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteAutomationEnrollmentTargetsList>>, SiteAutomationEnrollmentTargetsListParams['page']>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -495,7 +495,7 @@ export const getSiteAutomationEnrollmentTargetsListInfiniteQueryKey = (workspace
 export const getSiteAutomationEnrollmentTargetsListQueryKey = (workspaceId: EntityId,
     params?: SiteAutomationEnrollmentTargetsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/automations/enrollment-targets`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/automations/enrollment-targets`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAutomationEnrollmentTargetsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -719,7 +719,7 @@ export const getSiteAutomationEnrollmentTargetsGetUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/automations/enrollment-targets/${targetId}?${stringifiedParams}` : `/site/workspaces/${workspaceId}/automations/enrollment-targets/${targetId}`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/automations/enrollment-targets/${targetId}?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/automations/enrollment-targets/${targetId}`
 }
 
 /**
@@ -763,7 +763,7 @@ export const getSiteAutomationEnrollmentTargetsGetQueryKey = (workspaceId: Entit
     targetId: EntityId,
     params?: SiteAutomationEnrollmentTargetsGetParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/automations/enrollment-targets/${targetId}`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/automations/enrollment-targets/${targetId}`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAutomationEnrollmentTargetsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -917,7 +917,7 @@ export const getSiteAutomationsGetUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/automations/${automationId}`
+  return `/ui/workspaces/${workspaceId}/automations/${automationId}`
 }
 
 /**
@@ -962,7 +962,7 @@ export const siteAutomationsGet = async (workspaceId: string,
 export const getSiteAutomationsGetQueryKey = (workspaceId: string,
     automationId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/automations/${automationId}`
+    `/ui/workspaces/${workspaceId}/automations/${automationId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAutomationsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1146,7 +1146,7 @@ export const getSiteAutomationsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/automations/${automationId}`
+  return `/ui/workspaces/${workspaceId}/automations/${automationId}`
 }
 
 /**
@@ -1247,7 +1247,7 @@ export const useSiteAutomationsUpdate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/automations/${automationId}/archive`
+  return `/ui/workspaces/${workspaceId}/automations/${automationId}/archive`
 }
 
 /**
@@ -1353,7 +1353,7 @@ export const useSiteAutomationsArchive = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/automations/${automationId}/deactivate`
+  return `/ui/workspaces/${workspaceId}/automations/${automationId}/deactivate`
 }
 
 /**
@@ -1461,7 +1461,7 @@ export const useSiteAutomationsDeactivate = <TError = globalThis.Error & { info?
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/automations/${automationId}/enrollments?${stringifiedParams}` : `/site/workspaces/${workspaceId}/automations/${automationId}/enrollments`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/automations/${automationId}/enrollments?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/automations/${automationId}/enrollments`
 }
 
 /**
@@ -1508,7 +1508,7 @@ export const getSiteEnrollmentsListQueryKey = (workspaceId: string,
     automationId: string,
     params?: SiteEnrollmentsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/automations/${automationId}/enrollments`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/automations/${automationId}/enrollments`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1702,7 +1702,7 @@ export const getSiteAutomationPathPreviewsPreviewUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/automations/${automationId}/path-preview`
+  return `/ui/workspaces/${workspaceId}/automations/${automationId}/path-preview`
 }
 
 /**
@@ -1803,7 +1803,7 @@ export const useSiteAutomationPathPreviewsPreview = <TError = globalThis.Error &
 
 
 
-  return `/site/workspaces/${workspaceId}/automations/${automationId}/publish`
+  return `/ui/workspaces/${workspaceId}/automations/${automationId}/publish`
 }
 
 /**
@@ -1936,7 +1936,7 @@ export const useSiteAutomationsPublish = <TError = globalThis.Error & { info?: S
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/automations/${automationId}/report?${stringifiedParams}` : `/site/workspaces/${workspaceId}/automations/${automationId}/report`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/automations/${automationId}/report?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/automations/${automationId}/report`
 }
 
 /**
@@ -1987,7 +1987,7 @@ export const getSiteAutomationReportsGetQueryKey = (workspaceId: string,
     automationId: string,
     params?: SiteAutomationReportsGetParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/automations/${automationId}/report`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/automations/${automationId}/report`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAutomationReportsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2213,7 +2213,7 @@ export const getSiteAutomationsRevertUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/automations/${automationId}/revert`
+  return `/ui/workspaces/${workspaceId}/automations/${automationId}/revert`
 }
 
 /**
@@ -2313,7 +2313,7 @@ export const useSiteAutomationsRevert = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/automations/${automationId}/review`
+  return `/ui/workspaces/${workspaceId}/automations/${automationId}/review`
 }
 
 /**
@@ -2361,7 +2361,7 @@ export const siteAutomationsReview = async (workspaceId: string,
 export const getSiteAutomationsReviewQueryKey = (workspaceId: string,
     automationId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/automations/${automationId}/review`
+    `/ui/workspaces/${workspaceId}/automations/${automationId}/review`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAutomationsReview>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2577,7 +2577,7 @@ export const getSiteSkippedEntriesListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/automations/${automationId}/skipped-entries?${stringifiedParams}` : `/site/workspaces/${workspaceId}/automations/${automationId}/skipped-entries`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/automations/${automationId}/skipped-entries?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/automations/${automationId}/skipped-entries`
 }
 
 /**
@@ -2625,7 +2625,7 @@ export const getSiteSkippedEntriesListQueryKey = (workspaceId: string,
     automationId: string,
     params?: SiteSkippedEntriesListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/automations/${automationId}/skipped-entries`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/automations/${automationId}/skipped-entries`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSkippedEntriesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2827,7 +2827,7 @@ export const getSiteAutomationsUnarchiveUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/automations/${automationId}/unarchive`
+  return `/ui/workspaces/${workspaceId}/automations/${automationId}/unarchive`
 }
 
 /**
@@ -2927,7 +2927,7 @@ export const useSiteAutomationsUnarchive = <TError = globalThis.Error & { info?:
 
 
 
-  return `/site/workspaces/${workspaceId}/enrollments/${enrollmentId}`
+  return `/ui/workspaces/${workspaceId}/enrollments/${enrollmentId}`
 }
 
 /**
@@ -2969,7 +2969,7 @@ export const siteEnrollmentsGet = async (workspaceId: EntityId,
 export const getSiteEnrollmentsGetQueryKey = (workspaceId: EntityId,
     enrollmentId: EntityId,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/enrollments/${enrollmentId}`
+    `/ui/workspaces/${workspaceId}/enrollments/${enrollmentId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteEnrollmentsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -3112,7 +3112,7 @@ export const getSiteAutomationsCreateHttpStepPreviewUrl = (workspaceId: string,)
 
 
 
-  return `/site/workspaces/${workspaceId}/http-step-previews`
+  return `/ui/workspaces/${workspaceId}/http-step-previews`
 }
 
 /**
@@ -3208,7 +3208,7 @@ export const useSiteAutomationsCreateHttpStepPreview = <TError = globalThis.Erro
 
 
 
-  return `/site/workspaces/${workspaceId}/unknown-path-checks`
+  return `/ui/workspaces/${workspaceId}/unknown-path-checks`
 }
 
 /**
@@ -3253,7 +3253,7 @@ export const siteAutomationsCreateUnknownPathCheck = async (workspaceId: string,
 export const getSiteAutomationsCreateUnknownPathCheckQueryKey = (workspaceId: string,
     branchUnknownPathInput?: BranchUnknownPathInput,) => {
     const queryKey = [
-    'POST', `/site/workspaces/${workspaceId}/unknown-path-checks`, branchUnknownPathInput
+    'POST', `/ui/workspaces/${workspaceId}/unknown-path-checks`, branchUnknownPathInput
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

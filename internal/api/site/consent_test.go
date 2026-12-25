@@ -226,7 +226,7 @@ func TestSitePublicConfirmationsPerformRecordsClientIP(t *testing.T) {
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/confirm/")
 
-	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/site/confirmations/"+token, nil)
+	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/ui/confirmations/"+token, nil)
 	req.Header.Set("X-Forwarded-For", "6.6.6.6, 203.0.113.7")
 	w := env.Serve(req)
 	require.Equal(t, http.StatusNoContent, w.Code)

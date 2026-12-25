@@ -94,7 +94,7 @@ export const getStaffInstanceGetStateUrl = () => {
 
 
 
-  return `/staff/instance`
+  return `/ui-staff/instance`
 }
 
 /**
@@ -134,7 +134,7 @@ export const staffInstanceGetState = async ( options?: RequestInit): Promise<Sta
 
 export const getStaffInstanceGetStateQueryKey = () => {
     const queryKey = [
-    `/staff/instance`
+    `/ui-staff/instance`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceGetState>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -267,7 +267,7 @@ export const getStaffInstanceGetActivityDestinationUrl = () => {
 
 
 
-  return `/staff/instance/activity-destination`
+  return `/ui-staff/instance/activity-destination`
 }
 
 /**
@@ -307,7 +307,7 @@ export const staffInstanceGetActivityDestination = async ( options?: RequestInit
 
 export const getStaffInstanceGetActivityDestinationQueryKey = () => {
     const queryKey = [
-    `/staff/instance/activity-destination`
+    `/ui-staff/instance/activity-destination`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceGetActivityDestination>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -440,7 +440,7 @@ export const getStaffInstanceSetActivityDestinationUrl = () => {
 
 
 
-  return `/staff/instance/activity-destination`
+  return `/ui-staff/instance/activity-destination`
 }
 
 /**
@@ -532,7 +532,7 @@ export const useStaffInstanceSetActivityDestination = <TError = globalThis.Error
 
 
 
-  return `/staff/instance/activity-destination`
+  return `/ui-staff/instance/activity-destination`
 }
 
 /**
@@ -631,7 +631,7 @@ export const useStaffInstanceClearActivityDestination = <TError = globalThis.Err
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/staff/instance/activity-workspaces?${stringifiedParams}` : `/staff/instance/activity-workspaces`
+  return stringifiedParams.length > 0 ? `/ui-staff/instance/activity-workspaces?${stringifiedParams}` : `/ui-staff/instance/activity-workspaces`
 }
 
 /**
@@ -671,7 +671,7 @@ export const staffInstanceListActivityWorkspaces = async (params?: StaffInstance
 
 export const getStaffInstanceListActivityWorkspacesQueryKey = (params?: StaffInstanceListActivityWorkspacesParams,) => {
     const queryKey = [
-    `/staff/instance/activity-workspaces`, ...(params ? [params] : [])
+    `/ui-staff/instance/activity-workspaces`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceListActivityWorkspaces>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -811,7 +811,7 @@ export const getStaffInstanceListAuditEntriesUrl = (params?: StaffInstanceListAu
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/staff/instance/audit-entries?${stringifiedParams}` : `/staff/instance/audit-entries`
+  return stringifiedParams.length > 0 ? `/ui-staff/instance/audit-entries?${stringifiedParams}` : `/ui-staff/instance/audit-entries`
 }
 
 /**
@@ -852,7 +852,7 @@ export const staffInstanceListAuditEntries = async (params?: StaffInstanceListAu
 
 export const getStaffInstanceListAuditEntriesQueryKey = (params?: StaffInstanceListAuditEntriesParams,) => {
     const queryKey = [
-    `/staff/instance/audit-entries`, ...(params ? [params] : [])
+    `/ui-staff/instance/audit-entries`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -1009,7 +1009,7 @@ export const getStaffInstanceGetDefaultSendCapUrl = () => {
 
 
 
-  return `/staff/instance/default-send-cap`
+  return `/ui-staff/instance/default-send-cap`
 }
 
 /**
@@ -1050,7 +1050,7 @@ export const staffInstanceGetDefaultSendCap = async ( options?: RequestInit): Pr
 
 export const getStaffInstanceGetDefaultSendCapQueryKey = () => {
     const queryKey = [
-    `/staff/instance/default-send-cap`
+    `/ui-staff/instance/default-send-cap`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -1207,7 +1207,7 @@ export const getStaffInstanceSetDefaultSendCapUrl = () => {
 
 
 
-  return `/staff/instance/default-send-cap`
+  return `/ui-staff/instance/default-send-cap`
 }
 
 /**
@@ -1301,7 +1301,7 @@ export const useStaffInstanceSetDefaultSendCap = <TError = globalThis.Error & { 
 
 
 
-  return `/staff/instance/default-send-cap`
+  return `/ui-staff/instance/default-send-cap`
 }
 
 /**
@@ -1395,7 +1395,7 @@ export const useStaffInstanceClearDefaultSendCap = <TError = globalThis.Error & 
 
 
 
-  return `/staff/instance/email-figures`
+  return `/ui-staff/instance/email-figures`
 }
 
 /**
@@ -1436,7 +1436,7 @@ export const staffInstanceGetEmailFigures = async ( options?: RequestInit): Prom
 
 export const getStaffInstanceGetEmailFiguresQueryKey = () => {
     const queryKey = [
-    `/staff/instance/email-figures`
+    `/ui-staff/instance/email-figures`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceGetEmailFigures>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -1593,7 +1593,7 @@ export const getStaffInstanceGetLicenseUrl = () => {
 
 
 
-  return `/staff/instance/license`
+  return `/ui-staff/instance/license`
 }
 
 /**
@@ -1634,7 +1634,7 @@ export const staffInstanceGetLicense = async ( options?: RequestInit): Promise<S
 
 export const getStaffInstanceGetLicenseQueryKey = () => {
     const queryKey = [
-    `/staff/instance/license`
+    `/ui-staff/instance/license`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceGetLicense>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -1791,7 +1791,7 @@ export const getStaffInstanceAcknowledgeNoticeUrl = () => {
 
 
 
-  return `/staff/instance/notice/acknowledge`
+  return `/ui-staff/instance/notice/acknowledge`
 }
 
 /**
@@ -1883,7 +1883,7 @@ export const useStaffInstanceAcknowledgeNotice = <TError = globalThis.Error & { 
 
 
 
-  return `/staff/instance/sign-up`
+  return `/ui-staff/instance/sign-up`
 }
 
 /**
@@ -1923,7 +1923,7 @@ export const staffInstanceGetSignUp = async ( options?: RequestInit): Promise<St
 
 export const getStaffInstanceGetSignUpQueryKey = () => {
     const queryKey = [
-    `/staff/instance/sign-up`
+    `/ui-staff/instance/sign-up`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceGetSignUp>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -2056,7 +2056,7 @@ export const getStaffInstanceSetSignUpUrl = () => {
 
 
 
-  return `/staff/instance/sign-up`
+  return `/ui-staff/instance/sign-up`
 }
 
 /**
@@ -2150,7 +2150,7 @@ export const useStaffInstanceSetSignUp = <TError = globalThis.Error & { info?: P
 
 
 
-  return `/staff/instance/telemetry`
+  return `/ui-staff/instance/telemetry`
 }
 
 /**
@@ -2190,7 +2190,7 @@ export const staffInstanceGetTelemetry = async ( options?: RequestInit): Promise
 
 export const getStaffInstanceGetTelemetryQueryKey = () => {
     const queryKey = [
-    `/staff/instance/telemetry`
+    `/ui-staff/instance/telemetry`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceGetTelemetry>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -2323,7 +2323,7 @@ export const getStaffInstanceSetTelemetryUrl = () => {
 
 
 
-  return `/staff/instance/telemetry`
+  return `/ui-staff/instance/telemetry`
 }
 
 /**
@@ -2411,7 +2411,7 @@ export const useStaffInstanceSetTelemetry = <TError = globalThis.Error & { info?
 
 
 
-  return `/staff/instance/telemetry/preview`
+  return `/ui-staff/instance/telemetry/preview`
 }
 
 /**
@@ -2453,7 +2453,7 @@ export const staffInstancePreviewTelemetryReport = async ( options?: RequestInit
 
 export const getStaffInstancePreviewTelemetryReportQueryKey = () => {
     const queryKey = [
-    `/staff/instance/telemetry/preview`
+    `/ui-staff/instance/telemetry/preview`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstancePreviewTelemetryReport>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -2618,7 +2618,7 @@ export const getStaffInstanceGetWriteOptionsUrl = () => {
 
 
 
-  return `/staff/instance/write-options`
+  return `/ui-staff/instance/write-options`
 }
 
 /**
@@ -2658,7 +2658,7 @@ export const staffInstanceGetWriteOptions = async ( options?: RequestInit): Prom
 
 export const getStaffInstanceGetWriteOptionsQueryKey = () => {
     const queryKey = [
-    `/staff/instance/write-options`
+    `/ui-staff/instance/write-options`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceGetWriteOptions>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }

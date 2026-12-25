@@ -33,7 +33,7 @@ export const getSitePostalAddressFormatsGetResponseMock = (overrideResponse: Par
 
 
 export const getSitePostalAddressFormatsListCountriesMockHandler = (overrideResponse?: PostalAddressCountries | ((info: Parameters<HttpResponseResolver>[0]) => Promise<PostalAddressCountries> | PostalAddressCountries), options?: RequestHandlerOptions) => {
-  return http.get('*/site/postal-address-formats', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/postal-address-formats', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -45,7 +45,7 @@ export const getSitePostalAddressFormatsListCountriesMockHandler = (overrideResp
 }
 
 export const getSitePostalAddressFormatsGetMockHandler = (overrideResponse?: PostalAddressFormat | ((info: Parameters<HttpResponseResolver<{ country: string }>>[0]) => Promise<PostalAddressFormat> | PostalAddressFormat), options?: RequestHandlerOptions) => {
-  return http.get<{ country: string }>('*/site/postal-address-formats/:country', async (info: Parameters<HttpResponseResolver<{ country: string }>>[0]) => {
+  return http.get<{ country: string }>('*/ui/postal-address-formats/:country', async (info: Parameters<HttpResponseResolver<{ country: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

@@ -11,7 +11,7 @@ import (
 )
 
 func (h *Handlers) TagsList(ctx context.Context, params externalapi.TagsListParams) (*externalapi.TagPage, error) {
-	// The module's one list of the catalogue, the one /site's Tags list reads, with no search.
+	// The module's one list of the catalogue, the one /ui's Tags list reads, with no search.
 	page, err := h.Tags.List(ctx, auth.TokenScoped(ctx), "", pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
@@ -20,7 +20,7 @@ func (h *Handlers) TagsList(ctx context.Context, params externalapi.TagsListPara
 }
 
 func (h *Handlers) TagsListForContact(ctx context.Context, params externalapi.TagsListForContactParams) (*externalapi.ContactTagPage, error) {
-	// The module's one list of a Contact's Tags, the one /site reads.
+	// The module's one list of a Contact's Tags, the one /ui reads.
 	page, err := h.Tags.ForContact(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactID), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err

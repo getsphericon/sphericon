@@ -97,7 +97,7 @@ func TestResetClearsTheFactorAndEndsEverySession(t *testing.T) {
 	require.ErrorIs(t, err, secondfactors.ErrNotActive)
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/site/workspaces", nil)
+	req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/ui/workspaces", nil)
 	req.AddCookie(testhelper.RequestCookie("JWT", session))
 	env.Server.ServeHTTP(rec, req)
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)

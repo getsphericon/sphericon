@@ -36,7 +36,7 @@ export const getSiteJoinLinkCreateResponseMock = (overrideResponse: Partial<Extr
 
 
 export const getSitePublicJoinLinksLookupMockHandler = (overrideResponse?: SiteJoinLinkLookupResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SiteJoinLinkLookupResult> | SiteJoinLinkLookupResult), options?: RequestHandlerOptions) => {
-  return http.get<{ token: string }>('*/site/join-links/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.get<{ token: string }>('*/ui/join-links/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -48,7 +48,7 @@ export const getSitePublicJoinLinksLookupMockHandler = (overrideResponse?: SiteJ
 }
 
 export const getSitePublicJoinLinksAcceptMockHandler = (overrideResponse?: SiteJoinedWorkspace | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SiteJoinedWorkspace> | SiteJoinedWorkspace), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }>('*/site/join-links/:token/accept', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.post<{ token: string }>('*/ui/join-links/:token/accept', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -60,7 +60,7 @@ export const getSitePublicJoinLinksAcceptMockHandler = (overrideResponse?: SiteJ
 }
 
 export const getSiteJoinLinkGetMockHandler = (overrideResponse?: SiteJoinLinkResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteJoinLinkResource> | SiteJoinLinkResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/join-link', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/join-link', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -72,7 +72,7 @@ export const getSiteJoinLinkGetMockHandler = (overrideResponse?: SiteJoinLinkRes
 }
 
 export const getSiteJoinLinkCreateMockHandler = (overrideResponse?: SiteJoinLinkResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateJoinLinkInput>>[0]) => Promise<SiteJoinLinkResource> | SiteJoinLinkResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>('*/site/workspaces/:workspaceId/join-link', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateJoinLinkInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>('*/ui/workspaces/:workspaceId/join-link', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateJoinLinkInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -84,7 +84,7 @@ export const getSiteJoinLinkCreateMockHandler = (overrideResponse?: SiteJoinLink
 }
 
 export const getSiteJoinLinkRevokeMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string }>('*/site/workspaces/:workspaceId/join-link', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/join-link', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

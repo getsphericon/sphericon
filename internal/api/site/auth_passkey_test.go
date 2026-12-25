@@ -19,8 +19,8 @@ import (
 )
 
 const (
-	passkeyLoginBeginPath  = "/site/session/passkey-challenge"
-	passkeyLoginFinishPath = "/site/session/passkey"
+	passkeyLoginBeginPath  = "/ui/session/passkey-challenge"
+	passkeyLoginFinishPath = "/ui/session/passkey"
 )
 
 // passkeyLoginCall is one request of a Passkey login: anonymous, with the ceremony cookie when set.
@@ -85,7 +85,7 @@ func TestAUserLogsInWithAPasskeyWithoutAnEmailOrAPasswordOrASecondStep(t *testin
 	cookie := sessionCookie(rec.Result())
 	require.NotNil(t, cookie, "the login sets the session cookie")
 	status := workspacesStatus(t, env, cookie.Value)
-	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /site")
+	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /ui")
 }
 
 func TestAPasskeyLoginStartsASessionWhoseMethodIsPasskey(t *testing.T) {

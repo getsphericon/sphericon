@@ -239,5 +239,5 @@ func TestExternalAuthTokensDeleteTwiceIsNotFound(t *testing.T) {
 	require.NoError(t, err)
 
 	err = c.TokensDelete(ctx, externalapi.TokensDeleteParams{TokenID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound, "an already-revoked token is not found, as on /site")
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound, "an already-revoked token is not found, as on /ui")
 }

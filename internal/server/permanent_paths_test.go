@@ -39,7 +39,7 @@ func TestEveryPermanentPathIsServed(t *testing.T) {
 		{http.MethodPost, "/hooks/connections/key"},
 		{http.MethodPost, "/sources/segment"},
 		{http.MethodPost, "/sources/rudderstack"},
-		{http.MethodGet, "/site/sign-in-providers/google/callback"},
+		{http.MethodGet, "/ui/sign-in-providers/google/callback"},
 		{http.MethodPost, "/mcp"},
 		{http.MethodGet, "/api/contacts"},
 		{http.MethodPost, "/oauth/register"},

@@ -4273,7 +4273,7 @@
     "/sign-in-providers/{provider}/authorization": {
       "get": {
         "operationId": "SiteAuth_signInProviderAuthorizationGet",
-        "description": "Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and\n`nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie\n(httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to\nthe provider. `return_to` is honoured only as a relative in-app path; anything else\nis dropped. 404 for a provider that is not configured.",
+        "description": "Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and\n`nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie\n(httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to\nthe provider. `return_to` is honoured only as a relative in-app path; anything else\nis dropped. 404 for a provider that is not configured.",
         "parameters": [
           {
             "name": "provider",
@@ -4545,7 +4545,7 @@
     "/sign-ups": {
       "post": {
         "operationId": "SiteAuth_signUpsCreate",
-        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). An address wait refuses the request with 429, Retry-After, and the\nproblem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to `/site`, which holds verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. While the Instance has no User sign-up is open; after that a\nStaff member's switch decides, by default open in the saas Mode and closed in the selfhosted\nMode (ADR 0237). A closed sign-up answers 403 `signup_closed` for every address alike,\nbefore the address is read. With the operator's Turnstile keys set the bot check runs next,\nbefore the address check, the budgets and any write (ADR 0237): 400 `bot_check_failed` for a\nmissing or refused token, 503 `bot_check_unavailable` with `Retry-After` when Cloudflare does\nnot answer.",
+        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). An address wait refuses the request with 429, Retry-After, and the\nproblem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to `/ui`, which holds verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. While the Instance has no User sign-up is open; after that a\nStaff member's switch decides, by default open in the saas Mode and closed in the selfhosted\nMode (ADR 0237). A closed sign-up answers 403 `signup_closed` for every address alike,\nbefore the address is read. With the operator's Turnstile keys set the bot check runs next,\nbefore the address check, the budgets and any write (ADR 0237): 400 `bot_check_failed` for a\nmissing or refused token, 503 `bot_check_unavailable` with `Retry-After` when Cloudflare does\nnot answer.",
         "parameters": [],
         "responses": {
           "202": {
@@ -26985,7 +26985,7 @@
       "AuditActorKind": {
         "type": "string",
         "enum": ["user", "api_token", "staff", "system"],
-        "description": "Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console\nspreads them and names one more"
+        "description": "Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console\nspreads them and names one more"
       },
       "AuditCredential": {
         "type": "object",
@@ -30493,7 +30493,7 @@
             "description": "Send failures ÷ recipients targeted (0–1)"
           }
         },
-        "description": "The delivery figures every Channel reports of a broadcast, derived from its recipients and their\nmessages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside\nthe figures of its own (ADR 0210)."
+        "description": "The delivery figures every Channel reports of a broadcast, derived from its recipients and their\nmessages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them beside\nthe figures of its own (ADR 0210)."
       },
       "BroadcastSchedule": {
         "type": "object",
@@ -42135,7 +42135,7 @@
           "integrations:write",
           "webhooks:write"
         ],
-        "description": "The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it,\nso it is declared here and not with the external vocabulary."
+        "description": "The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User's to give. Only /ui names it,\nso it is declared here and not with the external vocabulary."
       },
       "PersonalTokenLifetimeDays": {
         "type": "integer",
@@ -55993,7 +55993,7 @@
             "description": "The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and it is ignored (ADR 0205)"
           }
         },
-        "description": "The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's\nrevision. Every member reads them."
+        "description": "The Workspace's sending rules as /ui shows them (ADR 0134, ADR 0137), with the Workspace's\nrevision. Every member reads them."
       },
       "SiteSendingWindow": {
         "type": "object",

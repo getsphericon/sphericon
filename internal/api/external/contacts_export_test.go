@@ -259,7 +259,7 @@ func TestExternalContactsExportStreamsLargeContacts(t *testing.T) {
 	assert.ElementsMatch(t, stored, exported)
 }
 
-// Exporting a Contact is a scope of its own, as on /site it is a Permission of its own (ADR
+// Exporting a Contact is a scope of its own, as on /ui it is a Permission of its own (ADR
 // 0061): reading and writing Contacts does not export one.
 func TestExternalContactsExportNeedsTheExportScope(t *testing.T) {
 	env := testhelper.Setup(t)

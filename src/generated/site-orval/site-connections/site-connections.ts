@@ -105,7 +105,7 @@ export const getSiteConnectionsAcknowledgeBusinessEventDeliveryUrl = (workspaceI
 
 
 
-  return `/site/workspaces/${workspaceId}/business-event-deliveries/${businessEventDeliveryId}/acknowledge`
+  return `/ui/workspaces/${workspaceId}/business-event-deliveries/${businessEventDeliveryId}/acknowledge`
 }
 
 /**
@@ -195,7 +195,7 @@ export const useSiteConnectionsAcknowledgeBusinessEventDelivery = <TError = glob
 
 
 
-  return `/site/workspaces/${workspaceId}/business-event-deliveries/${businessEventDeliveryId}/discard`
+  return `/ui/workspaces/${workspaceId}/business-event-deliveries/${businessEventDeliveryId}/discard`
 }
 
 /**
@@ -285,7 +285,7 @@ export const useSiteConnectionsDiscardBusinessEventDelivery = <TError = globalTh
 
 
 
-  return `/site/workspaces/${workspaceId}/business-event-deliveries/${businessEventDeliveryId}/retry`
+  return `/ui/workspaces/${workspaceId}/business-event-deliveries/${businessEventDeliveryId}/retry`
 }
 
 /**
@@ -374,7 +374,7 @@ export const useSiteConnectionsRetryBusinessEventDelivery = <TError = globalThis
 
 
 
-  return `/site/workspaces/${workspaceId}/connection-previews/account-options`
+  return `/ui/workspaces/${workspaceId}/connection-previews/account-options`
 }
 
 /**
@@ -463,7 +463,7 @@ export const useSiteConnectionsPreviewAccountOptions = <TError = globalThis.Erro
 
 
 
-  return `/site/workspaces/${workspaceId}/connection-previews/sender-options`
+  return `/ui/workspaces/${workspaceId}/connection-previews/sender-options`
 }
 
 /**
@@ -552,7 +552,7 @@ export const useSiteConnectionsPreviewSenderOptions = <TError = globalThis.Error
 
 
 
-  return `/site/workspaces/${workspaceId}/connections`
+  return `/ui/workspaces/${workspaceId}/connections`
 }
 
 /**
@@ -594,7 +594,7 @@ export const siteConnectionsList = async (workspaceId: string, options?: Request
 
 export const getSiteConnectionsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections`
+    `/ui/workspaces/${workspaceId}/connections`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -759,7 +759,7 @@ export const getSiteConnectionsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/connections`
+  return `/ui/workspaces/${workspaceId}/connections`
 }
 
 /**
@@ -856,7 +856,7 @@ export const useSiteConnectionsCreate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}`
 }
 
 /**
@@ -900,7 +900,7 @@ export const siteConnectionsGet = async (workspaceId: string,
 export const getSiteConnectionsGetQueryKey = (workspaceId: string,
     connectionId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}`
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1076,7 +1076,7 @@ export const getSiteConnectionsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}`
 }
 
 /**
@@ -1174,7 +1174,7 @@ export const useSiteConnectionsUpdate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}`
 }
 
 /**
@@ -1271,7 +1271,7 @@ export const useSiteConnectionsDelete = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/authorization`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/authorization`
 }
 
 /**
@@ -1376,7 +1376,7 @@ export const useSiteConnectionsDeleteAuthorization = <TError = globalThis.Error 
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/business-event-deliveries?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/business-event-deliveries`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/connections/${connectionId}/business-event-deliveries?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/connections/${connectionId}/business-event-deliveries`
 }
 
 /**
@@ -1422,7 +1422,7 @@ export const getSiteConnectionsListBusinessEventDeliveriesQueryKey = (workspaceI
     connectionId: string,
     params?: SiteConnectionsListBusinessEventDeliveriesParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/business-event-deliveries`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/business-event-deliveries`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsListBusinessEventDeliveries>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1608,7 +1608,7 @@ export const getSiteConnectionsCheckUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/check`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/check`
 }
 
 /**
@@ -1652,7 +1652,7 @@ export const siteConnectionsCheck = async (workspaceId: string,
 export const getSiteConnectionsCheckQueryKey = (workspaceId: string,
     connectionId: string,) => {
     const queryKey = [
-    'POST', `/site/workspaces/${workspaceId}/connections/${connectionId}/check`
+    'POST', `/ui/workspaces/${workspaceId}/connections/${connectionId}/check`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1828,7 +1828,7 @@ export const getSiteConnectionsListConsentFormsUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/consent-forms`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/consent-forms`
 }
 
 /**
@@ -1872,7 +1872,7 @@ export const siteConnectionsListConsentForms = async (workspaceId: string,
 export const getSiteConnectionsListConsentFormsQueryKey = (workspaceId: string,
     connectionId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/consent-forms`
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/consent-forms`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2048,7 +2048,7 @@ export const getSiteConnectionsDependenciesUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/dependencies`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/dependencies`
 }
 
 /**
@@ -2092,7 +2092,7 @@ export const siteConnectionsDependencies = async (workspaceId: string,
 export const getSiteConnectionsDependenciesQueryKey = (workspaceId: string,
     connectionId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/dependencies`
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/dependencies`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2269,7 +2269,7 @@ export const getSiteStreamImportsGetUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import`
 }
 
 /**
@@ -2316,7 +2316,7 @@ export const getSiteStreamImportsGetQueryKey = (workspaceId: string,
     connectionId: string,
     streamId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import`
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2511,7 +2511,7 @@ export const getSiteStreamImportsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import`
 }
 
 /**
@@ -2614,7 +2614,7 @@ export const useSiteStreamImportsUpdate = <TError = globalThis.Error & { info?: 
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/pause`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/pause`
 }
 
 /**
@@ -2716,7 +2716,7 @@ export const useSiteStreamImportsPause = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/previews`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/previews`
 }
 
 /**
@@ -2819,7 +2819,7 @@ export const useSiteStreamImportsCreatePreview = <TError = globalThis.Error & { 
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/resume`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/resume`
 }
 
 /**
@@ -2921,7 +2921,7 @@ export const useSiteStreamImportsResume = <TError = globalThis.Error & { info?: 
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/start`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/start`
 }
 
 /**
@@ -3031,7 +3031,7 @@ export const useSiteStreamImportsStart = <TError = globalThis.Error & { info?: S
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/sync-runs?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/sync-runs`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/sync-runs?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/sync-runs`
 }
 
 /**
@@ -3080,7 +3080,7 @@ export const getSiteStreamImportsListSyncRunsQueryKey = (workspaceId: string,
     streamId: string,
     params?: SiteStreamImportsListSyncRunsParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/sync-runs`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/sync-runs`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -3284,7 +3284,7 @@ export const getSiteConnectionsPauseUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/pause`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/pause`
 }
 
 /**
@@ -3381,7 +3381,7 @@ export const useSiteConnectionsPause = <TError = globalThis.Error & { info?: Sit
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/reception`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/reception`
 }
 
 /**
@@ -3424,7 +3424,7 @@ export const siteConnectionsGetReception = async (workspaceId: string,
 export const getSiteConnectionsGetReceptionQueryKey = (workspaceId: string,
     connectionId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/reception`
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/reception`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsGetReception>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -3592,7 +3592,7 @@ export const getSiteConnectionsPutReceptionUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/reception`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/reception`
 }
 
 /**
@@ -3690,7 +3690,7 @@ export const useSiteConnectionsPutReception = <TError = globalThis.Error & { inf
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/resume`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/resume`
 }
 
 /**
@@ -3787,7 +3787,7 @@ export const useSiteConnectionsResume = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/sender-options`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/sender-options`
 }
 
 /**
@@ -3885,7 +3885,7 @@ export const useSiteConnectionsSenderOptions = <TError = globalThis.Error & { in
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/topic-subscriptions`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/topic-subscriptions`
 }
 
 /**
@@ -3928,7 +3928,7 @@ export const siteConnectionsListTopicSubscriptions = async (workspaceId: string,
 export const getSiteConnectionsListTopicSubscriptionsQueryKey = (workspaceId: string,
     connectionId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/topic-subscriptions`
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/topic-subscriptions`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsListTopicSubscriptions>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -4097,7 +4097,7 @@ export const getSiteConnectionsPutTopicSubscriptionUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/connections/${connectionId}/topic-subscriptions/${topicId}`
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/topic-subscriptions/${topicId}`
 }
 
 /**
@@ -4193,7 +4193,7 @@ workspaceId: string;connectionId: string;topicId: string;data: SiteTopicSubscrip
 
 
 
-  return `/site/workspaces/${workspaceId}/oauth-attempt-completions`
+  return `/ui/workspaces/${workspaceId}/oauth-attempt-completions`
 }
 
 /**
@@ -4282,7 +4282,7 @@ export const useSiteConnectionsCreateOAuthAttemptCompletion = <TError = globalTh
 
 
 
-  return `/site/workspaces/${workspaceId}/oauth-attempts`
+  return `/ui/workspaces/${workspaceId}/oauth-attempts`
 }
 
 /**
@@ -4371,7 +4371,7 @@ export const useSiteConnectionsCreateOAuthAttempt = <TError = globalThis.Error &
 
 
 
-  return `/site/workspaces/${workspaceId}/provider-catalog`
+  return `/ui/workspaces/${workspaceId}/provider-catalog`
 }
 
 /**
@@ -4411,7 +4411,7 @@ export const siteConnectionsCatalog = async (workspaceId: EntityId, options?: Re
 
 export const getSiteConnectionsCatalogQueryKey = (workspaceId: EntityId,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/provider-catalog`
+    `/ui/workspaces/${workspaceId}/provider-catalog`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsCatalog>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -4545,7 +4545,7 @@ export const getSiteConnectionsLogoUrl = (workspaceId: EntityId,
 
 
 
-  return `/site/workspaces/${workspaceId}/provider-catalog/logos/${hash}`
+  return `/ui/workspaces/${workspaceId}/provider-catalog/logos/${hash}`
 }
 
 /**
@@ -4587,7 +4587,7 @@ export const siteConnectionsLogo = async (workspaceId: EntityId,
 export const getSiteConnectionsLogoQueryKey = (workspaceId: EntityId,
     hash: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/provider-catalog/logos/${hash}`
+    `/ui/workspaces/${workspaceId}/provider-catalog/logos/${hash}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, globalThis.Error & { info?: void | SiteError; status?: number }>;
     }

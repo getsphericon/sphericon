@@ -193,7 +193,7 @@ func TestCollectAndBearerSurfacesEchoAnyOriginWithoutCredentials(t *testing.T) {
 func TestCookiePathsSendNoCORSHeadersWithoutAnAllowlist(t *testing.T) {
 	env := testhelper.Setup(t, withCORSOrigins())
 
-	for _, path := range []string{"/site/workspaces", "/site/session"} {
+	for _, path := range []string{"/ui/workspaces", "/ui/session"} {
 		got := preflight(t, env.Server, path, "https://customer.example")
 
 		assert.Empty(t, got.Get("Access-Control-Allow-Origin"), path)
@@ -204,7 +204,7 @@ func TestCookiePathsSendNoCORSHeadersWithoutAnAllowlist(t *testing.T) {
 func TestCookiePathsAllowCredentialsOnlyForAnAllowlistedOrigin(t *testing.T) {
 	env := testhelper.Setup(t, withCORSOrigins("https://app.example"))
 
-	for _, path := range []string{"/site/workspaces", "/site/session"} {
+	for _, path := range []string{"/ui/workspaces", "/ui/session"} {
 		other := preflight(t, env.Server, path, "https://customer.example")
 		listed := preflight(t, env.Server, path, "https://app.example")
 
@@ -224,10 +224,10 @@ func TestTheCrossOriginGuardRefusesACrossSiteWriteToACookiePath(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	for _, c := range []crossOriginCase{
-		{"cross-site site write", http.MethodPost, "/site/workspaces", "cross-site"},
-		{"cross-site login", http.MethodPost, "/site/session", "cross-site"},
-		{"cross-site sign up", http.MethodPost, "/site/sign-ups", "cross-site"},
-		{"same-site subdomain write", http.MethodDelete, "/site/workspaces/AcmeWs01", "same-site"},
+		{"cross-site site write", http.MethodPost, "/ui/workspaces", "cross-site"},
+		{"cross-site login", http.MethodPost, "/ui/session", "cross-site"},
+		{"cross-site sign up", http.MethodPost, "/ui/sign-ups", "cross-site"},
+		{"same-site subdomain write", http.MethodDelete, "/ui/workspaces/AcmeWs01", "same-site"},
 	} {
 		rec := serveRequest(t, env.Server, c.method, c.path, map[string]string{"Sec-Fetch-Site": c.site})
 
@@ -241,10 +241,10 @@ func TestTheCrossOriginGuardPassesEverythingElse(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	for _, c := range []crossOriginCase{
-		{"same-origin sign up", http.MethodPost, "/site/sign-ups", "same-origin"},
-		{"same-origin site write", http.MethodPost, "/site/workspaces", "same-origin"},
-		{"cross-site read", http.MethodGet, "/site/workspaces", "cross-site"},
-		{"non-browser write", http.MethodPost, "/site/workspaces", ""},
+		{"same-origin sign up", http.MethodPost, "/ui/sign-ups", "same-origin"},
+		{"same-origin site write", http.MethodPost, "/ui/workspaces", "same-origin"},
+		{"cross-site read", http.MethodGet, "/ui/workspaces", "cross-site"},
+		{"non-browser write", http.MethodPost, "/ui/workspaces", ""},
 		{"collect", http.MethodPost, "/collect/events", "cross-site"},
 		{"one-click unsubscribe", http.MethodPost, "/e/u/token", "cross-site"},
 		{"external API", http.MethodPost, "/api/contacts", "cross-site"},
@@ -269,7 +269,7 @@ func TestTheCrossOriginGuardTrustsTheAppAndAllowlistedOrigins(t *testing.T) {
 		"https://app.example":       http.StatusUnauthorized,
 		"https://evil.example":      http.StatusForbidden,
 	} {
-		rec := serveRequest(t, env.Server, http.MethodPost, "/site/workspaces", map[string]string{
+		rec := serveRequest(t, env.Server, http.MethodPost, "/ui/workspaces", map[string]string{
 			"Sec-Fetch-Site": "cross-site", "Origin": origin,
 		})
 

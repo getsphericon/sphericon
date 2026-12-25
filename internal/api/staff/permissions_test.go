@@ -39,7 +39,7 @@ func TestStaffCanWriteInstanceSettingsWithoutTheReadGrant(t *testing.T) {
 	requireProblem(t, testhelper.ErrOf(writer.StaffInstanceGetState(t.Context())), http.StatusForbidden)
 	requireProblem(t, testhelper.ErrOf(writer.StaffInstancePreviewTelemetryReport(t.Context())), http.StatusForbidden)
 	requireProblem(t, testhelper.ErrOf(writer.StaffInstanceGetEmailFigures(t.Context())), http.StatusForbidden)
-	policy := get(t, h.env.Server, "/staff/instance/write-options", session)
+	policy := get(t, h.env.Server, "/ui-staff/instance/write-options", session)
 	require.Equal(t, http.StatusOK, policy.Code, policy.Body.String())
 	require.JSONEq(t, `{"telemetryEditable":true,"noticeAvailable":true,"defaultSendCapAvailable":false}`, policy.Body.String())
 	require.NoError(t, writer.StaffInstanceSetTelemetry(t.Context(), &staffapi.StaffInstanceTelemetryInput{Enabled: false}))
@@ -81,7 +81,7 @@ func TestStaffReconfirmationRefreshesOnlyTheCallingSessionAndRejectsReplay(t *te
 	}
 	confirm := func(cookie *http.Cookie, code string) *httptest.ResponseRecorder {
 		body := strings.NewReader(fmt.Sprintf(`{"code":%q}`, code))
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/staff/session/totp-confirmations", body)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui-staff/session/totp-confirmations", body)
 		req.Header.Set("Content-Type", "application/json")
 		req.AddCookie(cookie)
 		return h.env.Serve(req)

@@ -17,7 +17,7 @@ var ErrVersionNotFound = validation.NotFound("segments: segment version not foun
 
 // Versions returns one page of a Segment's versions, newest first (ADR 0316): archived Segment's
 // included, since an archive does not touch its versions. An unknown Segment is ErrNotFound. The one
-// list /site and /api both read (ADR 0342).
+// list /ui and /api both read (ADR 0342).
 func (s *Module) Versions(ctx context.Context, ws *ent.Scoped, segmentID int64, p pagination.Params) (pagination.Page[*ent.SegmentVersion], error) {
 	if err := exists(ctx, ws, segmentID); err != nil {
 		return pagination.Page[*ent.SegmentVersion]{}, err

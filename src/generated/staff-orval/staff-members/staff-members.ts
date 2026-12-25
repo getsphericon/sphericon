@@ -59,7 +59,7 @@ export const getStaffMembersListUrl = () => {
 
 
 
-  return `/staff/members`
+  return `/ui-staff/members`
 }
 
 /**
@@ -99,7 +99,7 @@ export const staffMembersList = async ( options?: RequestInit): Promise<StaffMem
 
 export const getStaffMembersListQueryKey = () => {
     const queryKey = [
-    `/staff/members`
+    `/ui-staff/members`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffMembersList>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -232,7 +232,7 @@ export const getStaffMembersDisableUrl = (memberId: EntityId,) => {
 
 
 
-  return `/staff/members/${memberId}/disable`
+  return `/ui-staff/members/${memberId}/disable`
 }
 
 /**
@@ -321,7 +321,7 @@ export const useStaffMembersDisable = <TError = globalThis.Error & { info?: Prob
 
 
 
-  return `/staff/members/${memberId}/grants/${permission}`
+  return `/ui-staff/members/${memberId}/grants/${permission}`
 }
 
 /**
@@ -411,7 +411,7 @@ export const useStaffMembersGrant = <TError = globalThis.Error & { info?: Proble
 
 
 
-  return `/staff/members/${memberId}/grants/${permission}`
+  return `/ui-staff/members/${memberId}/grants/${permission}`
 }
 
 /**

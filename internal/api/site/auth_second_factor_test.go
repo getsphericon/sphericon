@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const secondStepPath = "/site/session/second-factor"
+const secondStepPath = "/ui/session/second-factor"
 
 type loginRes struct {
 	Outcome   string `json:"outcome"`
@@ -75,7 +75,7 @@ func TestTheSecondStepWithATOTPCodeStartsASessionAndIsAudited(t *testing.T) {
 	cookie := sessionCookie(rec.Result())
 	require.NotNil(t, cookie)
 	status := workspacesStatus(t, s.env, cookie.Value)
-	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /site")
+	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /ui")
 
 	logins := entriesNamed(t, s.env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionUserLogin)
 	loginTargets := auditTargetIDs(logins)

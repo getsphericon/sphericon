@@ -78,7 +78,7 @@ export const getSiteMembershipsListUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/memberships`
+  return `/ui/workspaces/${workspaceId}/memberships`
 }
 
 /**
@@ -120,7 +120,7 @@ export const siteMembershipsList = async (workspaceId: string, options?: Request
 
 export const getSiteMembershipsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/memberships`
+    `/ui/workspaces/${workspaceId}/memberships`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteMembershipsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -286,7 +286,7 @@ export const getSiteMembershipsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/memberships/${membershipId}`
+  return `/ui/workspaces/${workspaceId}/memberships/${membershipId}`
 }
 
 /**
@@ -387,7 +387,7 @@ export const useSiteMembershipsUpdate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/memberships/${membershipId}`
+  return `/ui/workspaces/${workspaceId}/memberships/${membershipId}`
 }
 
 /**
@@ -491,7 +491,7 @@ export const useSiteMembershipsDelete = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/memberships/${membershipId}/deactivate`
+  return `/ui/workspaces/${workspaceId}/memberships/${membershipId}/deactivate`
 }
 
 /**
@@ -599,7 +599,7 @@ export const useSiteMembershipsDeactivate = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/memberships/${membershipId}/reactivate`
+  return `/ui/workspaces/${workspaceId}/memberships/${membershipId}/reactivate`
 }
 
 /**
@@ -705,7 +705,7 @@ export const useSiteMembershipsReactivate = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/memberships/${membershipId}/reset-second-factor`
+  return `/ui/workspaces/${workspaceId}/memberships/${membershipId}/reset-second-factor`
 }
 
 /**

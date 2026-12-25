@@ -1,4 +1,4 @@
-// The figures of email split by Mailbox provider (ADR 0185): a Broadcast's report on /site and /api
+// The figures of email split by Mailbox provider (ADR 0185): a Broadcast's report on /ui and /api
 // and the Workspace's deliverability analytics show the same rows.
 
 import "./rates.tsp";

@@ -357,7 +357,7 @@ test('Record opt-out offers each scope, asks first, and the new row appears in t
   ])
   // Only the unarchived Automations that send email are offered: the list keeps them.
   expect(new Set(targets)).toEqual(
-    new Set(['GET /site/workspaces/101/automations?sendsEmail=true&pageSize=100']),
+    new Set(['GET /ui/workspaces/101/automations?sendsEmail=true&pageSize=100']),
   )
 })
 

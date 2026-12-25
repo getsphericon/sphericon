@@ -14,7 +14,7 @@ import (
 
 type responseKey struct{}
 
-// Responses keeps the response of a /site request within reach of its handler: a download that is
+// Responses keeps the response of a /ui request within reach of its handler: a download that is
 // spent once delivered (delivered) flushes it to learn that the file reached the client.
 func Responses(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

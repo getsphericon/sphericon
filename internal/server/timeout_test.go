@@ -40,8 +40,8 @@ func deadlineOf(t *testing.T, limits config.BodyLimits, path string) time.Durati
 func TestTheUploadOfAnImportRunsUnderATimeoutFittingItsCap(t *testing.T) {
 	limits := config.BodyLimits{Default: 1 << 20, CSVImport: 50 << 20}
 
-	upload := deadlineOf(t, limits, "/site/workspaces/ws_1/contact-imports")
-	other := deadlineOf(t, limits, "/site/workspaces/ws_1/contacts")
+	upload := deadlineOf(t, limits, "/ui/workspaces/ws_1/contact-imports")
+	other := deadlineOf(t, limits, "/ui/workspaces/ws_1/contacts")
 
 	assert.Greater(t, upload, 7*time.Minute)
 	assert.Greater(t, upload-other, 6*time.Minute, "the cap's share beside the request timeout of the rest")
@@ -73,8 +73,8 @@ func TestTheUploadOfAnImportMovesItsReadDeadline(t *testing.T) {
 			return rec.readDeadline
 		}
 
-		upload := post("/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/contact-imports")
-		other := post("/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/contacts")
+		upload := post("/ui/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/contact-imports")
+		other := post("/ui/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/contacts")
 
 		assert.Greater(t, upload.Sub(at), 7*time.Minute)
 		assert.True(t, other.IsZero(), "another request keeps the server's ReadTimeout")

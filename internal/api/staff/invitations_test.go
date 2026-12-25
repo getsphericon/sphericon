@@ -149,7 +149,7 @@ func TestStaffActivationRefusesABlankCodeUnderItsField(t *testing.T) {
 	attempt, err := h.env.StaffAnonymous(t).StaffActivationCreate(t.Context(), start)
 	require.NoError(t, err)
 
-	rec := post(t, h.env.Server, "/staff/activation-confirmations", `{"challenge":"`+attempt.Challenge+`","code":""}`)
+	rec := post(t, h.env.Server, "/ui-staff/activation-confirmations", `{"challenge":"`+attempt.Challenge+`","code":""}`)
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	assert.Contains(t, rec.Body.String(), `"pointer":"/code"`)
@@ -352,7 +352,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 	operator := h.console(t)
 	delegatedSession := h.signedIn(t, fixtures.StaffInvitationManagerEmail)
 	inviter := h.env.StaffWithToken(t, delegatedSession.Value)
-	denied := jobsUI(t, h.env.Server, delegatedSession, http.MethodGet, "/staff/jobs/api/jobs")
+	denied := jobsUI(t, h.env.Server, delegatedSession, http.MethodGet, "/ui-staff/jobs/api/jobs")
 	assert.Equal(t, http.StatusForbidden, denied.Code)
 	const email = "invite-retry@example.com"
 	issued := invite(t, inviter, email)

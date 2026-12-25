@@ -161,7 +161,7 @@ export const getSiteConnectionsLogoResponseMock = (): Blob => ((() => new Blob()
 
 
 export const getSiteConnectionsAcknowledgeBusinessEventDeliveryMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; businessEventDeliveryId: string }>('*/site/workspaces/:workspaceId/business-event-deliveries/:businessEventDeliveryId/acknowledge', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; businessEventDeliveryId: string }>('*/ui/workspaces/:workspaceId/business-event-deliveries/:businessEventDeliveryId/acknowledge', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -171,7 +171,7 @@ export const getSiteConnectionsAcknowledgeBusinessEventDeliveryMockHandler = (ov
 }
 
 export const getSiteConnectionsDiscardBusinessEventDeliveryMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; businessEventDeliveryId: string }>('*/site/workspaces/:workspaceId/business-event-deliveries/:businessEventDeliveryId/discard', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; businessEventDeliveryId: string }>('*/ui/workspaces/:workspaceId/business-event-deliveries/:businessEventDeliveryId/discard', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -181,7 +181,7 @@ export const getSiteConnectionsDiscardBusinessEventDeliveryMockHandler = (overri
 }
 
 export const getSiteConnectionsRetryBusinessEventDeliveryMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; businessEventDeliveryId: string }>('*/site/workspaces/:workspaceId/business-event-deliveries/:businessEventDeliveryId/retry', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; businessEventDeliveryId: string }>('*/ui/workspaces/:workspaceId/business-event-deliveries/:businessEventDeliveryId/retry', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -191,7 +191,7 @@ export const getSiteConnectionsRetryBusinessEventDeliveryMockHandler = (override
 }
 
 export const getSiteConnectionsPreviewAccountOptionsMockHandler = (overrideResponse?: ConnectionOptionsPage | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, PreviewAccountOptionsInput>>[0]) => Promise<ConnectionOptionsPage> | ConnectionOptionsPage), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, PreviewAccountOptionsInput>('*/site/workspaces/:workspaceId/connection-previews/account-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, PreviewAccountOptionsInput>>[0]) => {
+  return http.post<{ workspaceId: string }, PreviewAccountOptionsInput>('*/ui/workspaces/:workspaceId/connection-previews/account-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, PreviewAccountOptionsInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -203,7 +203,7 @@ export const getSiteConnectionsPreviewAccountOptionsMockHandler = (overrideRespo
 }
 
 export const getSiteConnectionsPreviewSenderOptionsMockHandler = (overrideResponse?: ConnectionOptionsPage | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, PreviewSenderOptionsInput>>[0]) => Promise<ConnectionOptionsPage> | ConnectionOptionsPage), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, PreviewSenderOptionsInput>('*/site/workspaces/:workspaceId/connection-previews/sender-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, PreviewSenderOptionsInput>>[0]) => {
+  return http.post<{ workspaceId: string }, PreviewSenderOptionsInput>('*/ui/workspaces/:workspaceId/connection-previews/sender-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, PreviewSenderOptionsInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -215,7 +215,7 @@ export const getSiteConnectionsPreviewSenderOptionsMockHandler = (overrideRespon
 }
 
 export const getSiteConnectionsListMockHandler = (overrideResponse?: ConnectionResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<ConnectionResource[]> | ConnectionResource[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/connections', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/connections', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -227,7 +227,7 @@ export const getSiteConnectionsListMockHandler = (overrideResponse?: ConnectionR
 }
 
 export const getSiteConnectionsCreateMockHandler = (overrideResponse?: ConnectionResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateConnectionInput>>[0]) => Promise<ConnectionResource> | ConnectionResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateConnectionInput>('*/site/workspaces/:workspaceId/connections', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateConnectionInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateConnectionInput>('*/ui/workspaces/:workspaceId/connections', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateConnectionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -239,7 +239,7 @@ export const getSiteConnectionsCreateMockHandler = (overrideResponse?: Connectio
 }
 
 export const getSiteConnectionsGetMockHandler = (overrideResponse?: ConnectionDetails | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<ConnectionDetails> | ConnectionDetails), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -251,7 +251,7 @@ export const getSiteConnectionsGetMockHandler = (overrideResponse?: ConnectionDe
 }
 
 export const getSiteConnectionsUpdateMockHandler = (overrideResponse?: ConnectionResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SiteUpdateConnectionInput>>[0]) => Promise<ConnectionResource> | ConnectionResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; connectionId: string }, SiteUpdateConnectionInput>('*/site/workspaces/:workspaceId/connections/:connectionId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SiteUpdateConnectionInput>>[0]) => {
+  return http.put<{ workspaceId: string; connectionId: string }, SiteUpdateConnectionInput>('*/ui/workspaces/:workspaceId/connections/:connectionId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SiteUpdateConnectionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -263,7 +263,7 @@ export const getSiteConnectionsUpdateMockHandler = (overrideResponse?: Connectio
 }
 
 export const getSiteConnectionsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -273,7 +273,7 @@ export const getSiteConnectionsDeleteMockHandler = (overrideResponse?: void | ((
 }
 
 export const getSiteConnectionsDeleteAuthorizationMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/authorization', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/authorization', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -283,7 +283,7 @@ export const getSiteConnectionsDeleteAuthorizationMockHandler = (overrideRespons
 }
 
 export const getSiteConnectionsListBusinessEventDeliveriesMockHandler = (overrideResponse?: SiteConnectionsListBusinessEventDeliveries200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteConnectionsListBusinessEventDeliveries200> | SiteConnectionsListBusinessEventDeliveries200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/business-event-deliveries', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/business-event-deliveries', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -295,7 +295,7 @@ export const getSiteConnectionsListBusinessEventDeliveriesMockHandler = (overrid
 }
 
 export const getSiteConnectionsCheckMockHandler = (overrideResponse?: ConnectionCheck | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<ConnectionCheck> | ConnectionCheck), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/check', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/check', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -307,7 +307,7 @@ export const getSiteConnectionsCheckMockHandler = (overrideResponse?: Connection
 }
 
 export const getSiteConnectionsListConsentFormsMockHandler = (overrideResponse?: SiteConsentFormList | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteConsentFormList> | SiteConsentFormList), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/consent-forms', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/consent-forms', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -319,7 +319,7 @@ export const getSiteConnectionsListConsentFormsMockHandler = (overrideResponse?:
 }
 
 export const getSiteConnectionsDependenciesMockHandler = (overrideResponse?: SiteConnectionDependencies | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteConnectionDependencies> | SiteConnectionDependencies), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/dependencies', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/dependencies', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -331,7 +331,7 @@ export const getSiteConnectionsDependenciesMockHandler = (overrideResponse?: Sit
 }
 
 export const getSiteStreamImportsGetMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; connectionId: string; streamId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -343,7 +343,7 @@ export const getSiteStreamImportsGetMockHandler = (overrideResponse?: StreamImpo
 }
 
 export const getSiteStreamImportsUpdateMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, SetStreamImportInput>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; connectionId: string; streamId: string }, SetStreamImportInput>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, SetStreamImportInput>>[0]) => {
+  return http.put<{ workspaceId: string; connectionId: string; streamId: string }, SetStreamImportInput>('*/ui/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, SetStreamImportInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -355,7 +355,7 @@ export const getSiteStreamImportsUpdateMockHandler = (overrideResponse?: StreamI
 }
 
 export const getSiteStreamImportsPauseMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/pause', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; connectionId: string; streamId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/pause', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -367,7 +367,7 @@ export const getSiteStreamImportsPauseMockHandler = (overrideResponse?: StreamIm
 }
 
 export const getSiteStreamImportsCreatePreviewMockHandler = (overrideResponse?: CustomerImportPreview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, CustomerImportPageInput>>[0]) => Promise<CustomerImportPreview> | CustomerImportPreview), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string; streamId: string }, CustomerImportPageInput>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, CustomerImportPageInput>>[0]) => {
+  return http.post<{ workspaceId: string; connectionId: string; streamId: string }, CustomerImportPageInput>('*/ui/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, CustomerImportPageInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -379,7 +379,7 @@ export const getSiteStreamImportsCreatePreviewMockHandler = (overrideResponse?: 
 }
 
 export const getSiteStreamImportsResumeMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/resume', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; connectionId: string; streamId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/resume', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -391,7 +391,7 @@ export const getSiteStreamImportsResumeMockHandler = (overrideResponse?: StreamI
 }
 
 export const getSiteStreamImportsStartMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/start', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; connectionId: string; streamId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/start', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -403,7 +403,7 @@ export const getSiteStreamImportsStartMockHandler = (overrideResponse?: StreamIm
 }
 
 export const getSiteStreamImportsListSyncRunsMockHandler = (overrideResponse?: SiteStreamImportsListSyncRuns200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<SiteStreamImportsListSyncRuns200> | SiteStreamImportsListSyncRuns200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/sync-runs', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; connectionId: string; streamId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/sync-runs', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -415,7 +415,7 @@ export const getSiteStreamImportsListSyncRunsMockHandler = (overrideResponse?: S
 }
 
 export const getSiteConnectionsPauseMockHandler = (overrideResponse?: ConnectionResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<ConnectionResource> | ConnectionResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/pause', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/pause', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -427,7 +427,7 @@ export const getSiteConnectionsPauseMockHandler = (overrideResponse?: Connection
 }
 
 export const getSiteConnectionsGetReceptionMockHandler = (overrideResponse?: SiteReception | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteReception> | SiteReception), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/reception', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/reception', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -439,7 +439,7 @@ export const getSiteConnectionsGetReceptionMockHandler = (overrideResponse?: Sit
 }
 
 export const getSiteConnectionsPutReceptionMockHandler = (overrideResponse?: SiteReception | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SiteReceptionInput>>[0]) => Promise<SiteReception> | SiteReception), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; connectionId: string }, SiteReceptionInput>('*/site/workspaces/:workspaceId/connections/:connectionId/reception', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SiteReceptionInput>>[0]) => {
+  return http.put<{ workspaceId: string; connectionId: string }, SiteReceptionInput>('*/ui/workspaces/:workspaceId/connections/:connectionId/reception', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SiteReceptionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -451,7 +451,7 @@ export const getSiteConnectionsPutReceptionMockHandler = (overrideResponse?: Sit
 }
 
 export const getSiteConnectionsResumeMockHandler = (overrideResponse?: ConnectionResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<ConnectionResource> | ConnectionResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/resume', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/resume', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -463,7 +463,7 @@ export const getSiteConnectionsResumeMockHandler = (overrideResponse?: Connectio
 }
 
 export const getSiteConnectionsSenderOptionsMockHandler = (overrideResponse?: ConnectionOptionsPage | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, ConnectionOptionsInput>>[0]) => Promise<ConnectionOptionsPage> | ConnectionOptionsPage), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string }, ConnectionOptionsInput>('*/site/workspaces/:workspaceId/connections/:connectionId/sender-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, ConnectionOptionsInput>>[0]) => {
+  return http.post<{ workspaceId: string; connectionId: string }, ConnectionOptionsInput>('*/ui/workspaces/:workspaceId/connections/:connectionId/sender-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, ConnectionOptionsInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -475,7 +475,7 @@ export const getSiteConnectionsSenderOptionsMockHandler = (overrideResponse?: Co
 }
 
 export const getSiteConnectionsListTopicSubscriptionsMockHandler = (overrideResponse?: SiteTopicSubscription[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteTopicSubscription[]> | SiteTopicSubscription[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/topic-subscriptions', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/topic-subscriptions', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -487,7 +487,7 @@ export const getSiteConnectionsListTopicSubscriptionsMockHandler = (overrideResp
 }
 
 export const getSiteConnectionsPutTopicSubscriptionMockHandler = (overrideResponse?: SiteTopicSubscription | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; topicId: string }, SiteTopicSubscriptionChange>>[0]) => Promise<SiteTopicSubscription> | SiteTopicSubscription), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; connectionId: string; topicId: string }, SiteTopicSubscriptionChange>('*/site/workspaces/:workspaceId/connections/:connectionId/topic-subscriptions/:topicId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; topicId: string }, SiteTopicSubscriptionChange>>[0]) => {
+  return http.put<{ workspaceId: string; connectionId: string; topicId: string }, SiteTopicSubscriptionChange>('*/ui/workspaces/:workspaceId/connections/:connectionId/topic-subscriptions/:topicId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; topicId: string }, SiteTopicSubscriptionChange>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -499,7 +499,7 @@ export const getSiteConnectionsPutTopicSubscriptionMockHandler = (overrideRespon
 }
 
 export const getSiteConnectionsCreateOAuthAttemptCompletionMockHandler = (overrideResponse?: ConnectionResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>>[0]) => Promise<ConnectionResource> | ConnectionResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>('*/site/workspaces/:workspaceId/oauth-attempt-completions', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>('*/ui/workspaces/:workspaceId/oauth-attempt-completions', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -511,7 +511,7 @@ export const getSiteConnectionsCreateOAuthAttemptCompletionMockHandler = (overri
 }
 
 export const getSiteConnectionsCreateOAuthAttemptMockHandler = (overrideResponse?: SiteConnectionOAuthRedirect | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteStartConnectionOAuthInput>>[0]) => Promise<SiteConnectionOAuthRedirect> | SiteConnectionOAuthRedirect), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteStartConnectionOAuthInput>('*/site/workspaces/:workspaceId/oauth-attempts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteStartConnectionOAuthInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteStartConnectionOAuthInput>('*/ui/workspaces/:workspaceId/oauth-attempts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteStartConnectionOAuthInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -523,7 +523,7 @@ export const getSiteConnectionsCreateOAuthAttemptMockHandler = (overrideResponse
 }
 
 export const getSiteConnectionsCatalogMockHandler = (overrideResponse?: SiteProviderCatalogEntry[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteProviderCatalogEntry[]> | SiteProviderCatalogEntry[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/provider-catalog', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/provider-catalog', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -535,7 +535,7 @@ export const getSiteConnectionsCatalogMockHandler = (overrideResponse?: SiteProv
 }
 
 export const getSiteConnectionsLogoMockHandler = (overrideResponse?: Blob | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; hash: string }>>[0]) => Promise<Blob> | Blob), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; hash: string }>('*/site/workspaces/:workspaceId/provider-catalog/logos/:hash', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; hash: string }>>[0]) => {
+  return http.get<{ workspaceId: string; hash: string }>('*/ui/workspaces/:workspaceId/provider-catalog/logos/:hash', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; hash: string }>>[0]) => {
 
   const binaryBody = overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)

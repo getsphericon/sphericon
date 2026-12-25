@@ -1,4 +1,4 @@
-// The Captured message models /site and /api show the same way.
+// The Captured message models /ui and /api show the same way.
 
 namespace Sphericon;
 

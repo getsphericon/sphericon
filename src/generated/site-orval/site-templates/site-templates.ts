@@ -97,7 +97,7 @@ export const getSiteTemplatesListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/templates?${stringifiedParams}` : `/site/workspaces/${workspaceId}/templates`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/templates?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/templates`
 }
 
 /**
@@ -141,7 +141,7 @@ export const siteTemplatesList = async (workspaceId: string,
 export const getSiteTemplatesListQueryKey = (workspaceId: string,
     params?: SiteTemplatesListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/templates`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/templates`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTemplatesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -316,7 +316,7 @@ export const getSiteTemplatesCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/templates`
+  return `/ui/workspaces/${workspaceId}/templates`
 }
 
 /**
@@ -413,7 +413,7 @@ export const useSiteTemplatesCreate = <TError = globalThis.Error & { info?: Site
 
 
 
-  return `/site/workspaces/${workspaceId}/templates/${templateId}`
+  return `/ui/workspaces/${workspaceId}/templates/${templateId}`
 }
 
 /**
@@ -458,7 +458,7 @@ export const siteTemplatesGet = async (workspaceId: string,
 export const getSiteTemplatesGetQueryKey = (workspaceId: string,
     templateId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/templates/${templateId}`
+    `/ui/workspaces/${workspaceId}/templates/${templateId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTemplatesGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -642,7 +642,7 @@ export const getSiteTemplatesUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/templates/${templateId}`
+  return `/ui/workspaces/${workspaceId}/templates/${templateId}`
 }
 
 /**
@@ -743,7 +743,7 @@ export const useSiteTemplatesUpdate = <TError = globalThis.Error & { info?: Site
 
 
 
-  return `/site/workspaces/${workspaceId}/templates/${templateId}`
+  return `/ui/workspaces/${workspaceId}/templates/${templateId}`
 }
 
 /**

@@ -70,7 +70,7 @@ export const getSiteTransactionalEmailsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/transactional-emails?${stringifiedParams}` : `/site/workspaces/${workspaceId}/transactional-emails`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/transactional-emails?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/transactional-emails`
 }
 
 /**
@@ -114,7 +114,7 @@ export const siteTransactionalEmailsList = async (workspaceId: string,
 export const getSiteTransactionalEmailsListQueryKey = (workspaceId: string,
     params?: SiteTransactionalEmailsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/transactional-emails`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/transactional-emails`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

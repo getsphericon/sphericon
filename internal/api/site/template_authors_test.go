@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// templateOf reads the Template id of the Workspace through /site, as the User with email.
+// templateOf reads the Template id of the Workspace through /ui, as the User with email.
 func templateOf(t *testing.T, env *testhelper.TestEnv, email string, workspace siteapi.EntityID, id int64) *siteapi.SiteEmailTemplateResource {
 	t.Helper()
 	tpl, err := env.SiteActor(t, email).SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceID: workspace, TemplateID: testhelper.EID[siteapi.EntityID](id)})

@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A date Trigger (ADR 0126) round-trips through /site: written on create and read back on the
+// A date Trigger (ADR 0126) round-trips through /ui: written on create and read back on the
 // draft, by its kind.
 func TestSiteDateTriggerRoundTrips(t *testing.T) {
 	env := testhelper.Setup(t)

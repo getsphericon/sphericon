@@ -191,7 +191,7 @@ func TestMCPWrapsARuleFiringsEventCopyAndTheAnswerItsHTTPActionKept(t *testing.T
 	assert.Equal(t, map[string]any{"type": "http", "status": "failed", "detail": wrapped("http_status 500: " + injection)}, actionResult)
 }
 
-// A Template reads back as stored through /site and /api, which no mark changes; only an agent reads
+// A Template reads back as stored through /ui and /api, which no mark changes; only an agent reads
 // it wrapped.
 func TestATemplateReadsBackAsStoredOutsideMCP(t *testing.T) {
 	env := testhelper.Setup(t)

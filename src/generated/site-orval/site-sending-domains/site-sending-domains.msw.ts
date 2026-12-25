@@ -44,7 +44,7 @@ export const getSiteSendingDomainsVerifyResponseMock = (overrideResponse: Partia
 
 
 export const getSiteSendingDomainsListMockHandler = (overrideResponse?: SiteSendingDomainsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteSendingDomainsList200> | SiteSendingDomainsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/sending-domains', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/sending-domains', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -56,7 +56,7 @@ export const getSiteSendingDomainsListMockHandler = (overrideResponse?: SiteSend
 }
 
 export const getSiteSendingDomainsCreateMockHandler = (overrideResponse?: SendingDomainResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateSendingDomainInput>>[0]) => Promise<SendingDomainResource> | SendingDomainResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, CreateSendingDomainInput>('*/site/workspaces/:workspaceId/sending-domains', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateSendingDomainInput>>[0]) => {
+  return http.post<{ workspaceId: string }, CreateSendingDomainInput>('*/ui/workspaces/:workspaceId/sending-domains', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateSendingDomainInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -68,7 +68,7 @@ export const getSiteSendingDomainsCreateMockHandler = (overrideResponse?: Sendin
 }
 
 export const getSiteSendingDomainsGetMockHandler = (overrideResponse?: SiteSendingDomainDetail | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }>>[0]) => Promise<SiteSendingDomainDetail> | SiteSendingDomainDetail), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; sendingDomainId: string }>('*/site/workspaces/:workspaceId/sending-domains/:sendingDomainId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; sendingDomainId: string }>('*/ui/workspaces/:workspaceId/sending-domains/:sendingDomainId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -80,7 +80,7 @@ export const getSiteSendingDomainsGetMockHandler = (overrideResponse?: SiteSendi
 }
 
 export const getSiteSendingDomainsUpdateMockHandler = (overrideResponse?: SendingDomainResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }, UpdateSiteSendingDomainInput>>[0]) => Promise<SendingDomainResource> | SendingDomainResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; sendingDomainId: string }, UpdateSiteSendingDomainInput>('*/site/workspaces/:workspaceId/sending-domains/:sendingDomainId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }, UpdateSiteSendingDomainInput>>[0]) => {
+  return http.put<{ workspaceId: string; sendingDomainId: string }, UpdateSiteSendingDomainInput>('*/ui/workspaces/:workspaceId/sending-domains/:sendingDomainId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }, UpdateSiteSendingDomainInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -92,7 +92,7 @@ export const getSiteSendingDomainsUpdateMockHandler = (overrideResponse?: Sendin
 }
 
 export const getSiteSendingDomainsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; sendingDomainId: string }>('*/site/workspaces/:workspaceId/sending-domains/:sendingDomainId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; sendingDomainId: string }>('*/ui/workspaces/:workspaceId/sending-domains/:sendingDomainId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -102,7 +102,7 @@ export const getSiteSendingDomainsDeleteMockHandler = (overrideResponse?: void |
 }
 
 export const getSiteSendingDomainsVerifyMockHandler = (overrideResponse?: SendingDomainResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }>>[0]) => Promise<SendingDomainResource> | SendingDomainResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; sendingDomainId: string }>('*/site/workspaces/:workspaceId/sending-domains/:sendingDomainId/verify', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; sendingDomainId: string }>('*/ui/workspaces/:workspaceId/sending-domains/:sendingDomainId/verify', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; sendingDomainId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

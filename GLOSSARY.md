@@ -1909,7 +1909,7 @@ on the same core send chokepoint — the two are independent reasons, never merg
 _Avoid_: Ban, lockout, disable, quota (suspension is not an entitlement state — see Staff hold)
 
 **Staff console**:
-The Staff member's own web surface (a fourth API surface beside `/site`, `/api`, `/collect`). On
+The Staff member's own web surface (a fourth API surface beside `/ui`, `/api`, `/collect`). On
 every Instance it holds the Instance's own settings: its Sign-up items, the Telemetry report and its
 notice, the expiry of the License key, the default Send cap where the Instance has Send caps, and
 the Instance audit log.

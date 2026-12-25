@@ -53,7 +53,7 @@ export const getSiteAttentionGetUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/attention`
+  return `/ui/workspaces/${workspaceId}/attention`
 }
 
 /**
@@ -95,7 +95,7 @@ export const siteAttentionGet = async (workspaceId: string, options?: RequestIni
 
 export const getSiteAttentionGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/attention`
+    `/ui/workspaces/${workspaceId}/attention`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAttentionGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

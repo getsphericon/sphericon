@@ -412,7 +412,7 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
 })
 
 // The name and the time zone are two settings of one Workspace: saving one, then the other, says
-// nothing, since /site compares no revision a save carries (ADR 0205), and the last write wins over
+// nothing, since /ui compares no revision a save carries (ADR 0205), and the last write wins over
 // a change made in another window.
 test('two settings of one Workspace save in turn, and the last write wins', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })

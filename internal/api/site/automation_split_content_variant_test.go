@@ -13,7 +13,7 @@ import (
 
 // A content variant Split (ADR 0192) is compared on the click rate and the Revenue per recipient of
 // its paths' emails beside the goal rate: Acme's shoppers are enrolled by an Event, a link is
-// followed, an Order is reported, the module clock moves on and the report is read on /site.
+// followed, an Order is reported, the module clock moves on and the report is read on /ui.
 
 // Two paths with one email each are compared on the click rate and the Revenue per recipient beside
 // the goal rate, three figures over two paths each read at 5% over 3. The control's 110 emails drew 12

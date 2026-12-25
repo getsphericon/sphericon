@@ -113,7 +113,7 @@ export const getSiteBroadcastsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/broadcasts?${stringifiedParams}` : `/site/workspaces/${workspaceId}/broadcasts`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/broadcasts?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/broadcasts`
 }
 
 /**
@@ -157,7 +157,7 @@ export const siteBroadcastsList = async (workspaceId: string,
 export const getSiteBroadcastsListQueryKey = (workspaceId: string,
     params?: SiteBroadcastsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/broadcasts`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/broadcasts`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -333,7 +333,7 @@ export const getSiteBroadcastsGetUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}`
 }
 
 /**
@@ -378,7 +378,7 @@ export const siteBroadcastsGet = async (workspaceId: string,
 export const getSiteBroadcastsGetQueryKey = (workspaceId: string,
     broadcastId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}`
+    `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -562,7 +562,7 @@ export const getSiteBroadcastsArchiveUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/archive`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/archive`
 }
 
 /**
@@ -668,7 +668,7 @@ export const useSiteBroadcastsArchive = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/cancel`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/cancel`
 }
 
 /**
@@ -776,7 +776,7 @@ export const useSiteBroadcastsCancel = <TError = globalThis.Error & { info?: Sit
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/continue`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/continue`
 }
 
 /**
@@ -887,7 +887,7 @@ export const useSiteBroadcastsContinue = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/links`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/links`
 }
 
 /**
@@ -934,7 +934,7 @@ export const siteBroadcastLinksList = async (workspaceId: string,
 export const getSiteBroadcastLinksListQueryKey = (workspaceId: string,
     broadcastId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/links`
+    `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/links`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1134,7 +1134,7 @@ export const getSiteBroadcastsReviewUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/review`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/review`
 }
 
 /**
@@ -1184,7 +1184,7 @@ export const siteBroadcastsReview = async (workspaceId: string,
 export const getSiteBroadcastsReviewQueryKey = (workspaceId: string,
     broadcastId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/review`
+    `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/review`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1408,7 +1408,7 @@ export const getSiteBroadcastsScheduleUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/schedule`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/schedule`
 }
 
 /**
@@ -1509,7 +1509,7 @@ export const useSiteBroadcastsSchedule = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/send`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/send`
 }
 
 /**
@@ -1610,7 +1610,7 @@ export const useSiteBroadcastsSend = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/unarchive`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/unarchive`
 }
 
 /**
@@ -1710,7 +1710,7 @@ export const useSiteBroadcastsUnarchive = <TError = globalThis.Error & { info?: 
 
 
 
-  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/unschedule`
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/unschedule`
 }
 
 /**
@@ -1815,7 +1815,7 @@ export const useSiteBroadcastsUnschedule = <TError = globalThis.Error & { info?:
 
 
 
-  return `/site/workspaces/${workspaceId}/email-broadcasts`
+  return `/ui/workspaces/${workspaceId}/email-broadcasts`
 }
 
 /**
@@ -1912,7 +1912,7 @@ export const useSiteEmailBroadcastsCreate = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/email-broadcasts/${broadcastId}`
+  return `/ui/workspaces/${workspaceId}/email-broadcasts/${broadcastId}`
 }
 
 /**
@@ -1957,7 +1957,7 @@ export const siteEmailBroadcastsGet = async (workspaceId: string,
 export const getSiteEmailBroadcastsGetQueryKey = (workspaceId: string,
     broadcastId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/email-broadcasts/${broadcastId}`
+    `/ui/workspaces/${workspaceId}/email-broadcasts/${broadcastId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2141,7 +2141,7 @@ export const getSiteEmailBroadcastsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/email-broadcasts/${broadcastId}`
+  return `/ui/workspaces/${workspaceId}/email-broadcasts/${broadcastId}`
 }
 
 /**
@@ -2242,7 +2242,7 @@ export const useSiteEmailBroadcastsUpdate = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/email-broadcasts/${broadcastId}/test-send`
+  return `/ui/workspaces/${workspaceId}/email-broadcasts/${broadcastId}/test-send`
 }
 
 /**
@@ -2356,7 +2356,7 @@ export const useSiteEmailBroadcastsTestSend = <TError = globalThis.Error & { inf
 
 
 
-  return `/site/workspaces/${workspaceId}/sending-window-forecasts`
+  return `/ui/workspaces/${workspaceId}/sending-window-forecasts`
 }
 
 /**
@@ -2404,7 +2404,7 @@ export const siteSendingWindowForecastsCreate = async (workspaceId: string,
 export const getSiteSendingWindowForecastsCreateQueryKey = (workspaceId: string,
     siteSendingWindowForecastInput?: SiteSendingWindowForecastInput,) => {
     const queryKey = [
-    'POST', `/site/workspaces/${workspaceId}/sending-window-forecasts`, siteSendingWindowForecastInput
+    'POST', `/ui/workspaces/${workspaceId}/sending-window-forecasts`, siteSendingWindowForecastInput
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2611,7 +2611,7 @@ export const getSiteSmsBroadcastsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/sms-broadcasts`
+  return `/ui/workspaces/${workspaceId}/sms-broadcasts`
 }
 
 /**
@@ -2708,7 +2708,7 @@ export const useSiteSmsBroadcastsCreate = <TError = globalThis.Error & { info?: 
 
 
 
-  return `/site/workspaces/${workspaceId}/sms-broadcasts/${broadcastId}`
+  return `/ui/workspaces/${workspaceId}/sms-broadcasts/${broadcastId}`
 }
 
 /**
@@ -2753,7 +2753,7 @@ export const siteSmsBroadcastsGet = async (workspaceId: string,
 export const getSiteSmsBroadcastsGetQueryKey = (workspaceId: string,
     broadcastId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/sms-broadcasts/${broadcastId}`
+    `/ui/workspaces/${workspaceId}/sms-broadcasts/${broadcastId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2937,7 +2937,7 @@ export const getSiteSmsBroadcastsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/sms-broadcasts/${broadcastId}`
+  return `/ui/workspaces/${workspaceId}/sms-broadcasts/${broadcastId}`
 }
 
 /**
@@ -3038,7 +3038,7 @@ export const useSiteSmsBroadcastsUpdate = <TError = globalThis.Error & { info?: 
 
 
 
-  return `/site/workspaces/${workspaceId}/sms-broadcasts/${broadcastId}/test-send`
+  return `/ui/workspaces/${workspaceId}/sms-broadcasts/${broadcastId}/test-send`
 }
 
 /**
@@ -3144,7 +3144,7 @@ export const useSiteSmsBroadcastsTestSend = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/telegram-broadcasts`
+  return `/ui/workspaces/${workspaceId}/telegram-broadcasts`
 }
 
 /**
@@ -3241,7 +3241,7 @@ export const useSiteTelegramBroadcastsCreate = <TError = globalThis.Error & { in
 
 
 
-  return `/site/workspaces/${workspaceId}/telegram-broadcasts/${broadcastId}`
+  return `/ui/workspaces/${workspaceId}/telegram-broadcasts/${broadcastId}`
 }
 
 /**
@@ -3286,7 +3286,7 @@ export const siteTelegramBroadcastsGet = async (workspaceId: string,
 export const getSiteTelegramBroadcastsGetQueryKey = (workspaceId: string,
     broadcastId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/telegram-broadcasts/${broadcastId}`
+    `/ui/workspaces/${workspaceId}/telegram-broadcasts/${broadcastId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -3470,7 +3470,7 @@ export const getSiteTelegramBroadcastsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/telegram-broadcasts/${broadcastId}`
+  return `/ui/workspaces/${workspaceId}/telegram-broadcasts/${broadcastId}`
 }
 
 /**

@@ -96,7 +96,7 @@ test('the Sign-up items are read while the pending sign-up is', async () => {
   const reads: string[] = []
   const held = Promise.withResolvers<undefined>()
   worker.use(
-    http.get('/site/pending-sign-up', async () => {
+    http.get('/ui/pending-sign-up', async () => {
       reads.push('pending')
       await held.promise
       return HttpResponse.json({ provider: 'Google', email: 'nina@gmail.com', name: 'Nina' })
@@ -158,7 +158,7 @@ test('declining sends the reference and goes back to sign up', async () => {
 
 test('an expired sign-up says so and offers to start again', async () => {
   worker.use(
-    http.get('/site/pending-sign-up', () =>
+    http.get('/ui/pending-sign-up', () =>
       siteRefusal(400, { fields: {}, form: 'this sign-up has expired', code: 'invalid_reference' }),
     ),
     getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),

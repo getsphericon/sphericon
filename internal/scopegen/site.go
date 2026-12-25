@@ -6,9 +6,9 @@ import (
 )
 
 const (
-	// workspaceParam is the path parameter that addresses a Workspace on /site.
+	// workspaceParam is the path parameter that addresses a Workspace on /ui.
 	workspaceParam = "workspaceId"
-	// permissionsExtension is where an operation declares the Permissions it needs: on /site its
+	// permissionsExtension is where an operation declares the Permissions it needs: on /ui its
 	// caller's, on /api an Agent connection's User's.
 	permissionsExtension = "x-required-permissions"
 	// withheldExtension marks the operation a User withheld by the Two-factor requirement may
@@ -20,7 +20,7 @@ const (
 	deletedWorkspaceExtension = "x-of-deleted-workspace"
 )
 
-// SitePermissions is the /site operation-to-access map (ADR 0061). An operation whose path has a
+// SitePermissions is the /ui operation-to-access map (ADR 0061). An operation whose path has a
 // workspaceId declares the Permissions it needs (an empty list: any member); one without
 // declares none. An operation of a Workspace may be marked as allowed while withheld. An operation
 // marked `x-of-deleted-workspace` names a Workspace in its deletion window, which has no Membership: it
@@ -41,7 +41,7 @@ var SitePermissions = Table{
 		`"github.com/getsphericon/sphericon/internal/domain/identity/memberships"`,
 	},
 	Doc: []string{
-		"operationAccess is what each operation of /site declares in the contract: whether it",
+		"operationAccess is what each operation of /ui declares in the contract: whether it",
 		"addresses a Workspace, the Permissions its caller's Role must hold there and whether the",
 		"Two-factor requirement lets a withheld caller through. An operation with no entry is",
 		"refused to everyone.",
@@ -51,7 +51,7 @@ var SitePermissions = Table{
 	Rows: PerOperation(siteAccess),
 }
 
-// siteAccess is the row of one /site operation.
+// siteAccess is the row of one /ui operation.
 func siteAccess(op Operation) (string, error) {
 	perms, declared, err := op.Strings(permissionsExtension)
 	if err != nil {

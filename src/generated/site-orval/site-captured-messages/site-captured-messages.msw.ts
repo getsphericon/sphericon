@@ -34,7 +34,7 @@ export const getSiteCapturedMessagesGetResponseMock = (overrideResponse: Partial
 
 
 export const getSiteCapturedMessagesListMockHandler = (overrideResponse?: SiteCapturedMessagesList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteCapturedMessagesList200> | SiteCapturedMessagesList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/captured-messages', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/captured-messages', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -46,7 +46,7 @@ export const getSiteCapturedMessagesListMockHandler = (overrideResponse?: SiteCa
 }
 
 export const getSiteCapturedMessagesDeleteAllMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string }>('*/site/workspaces/:workspaceId/captured-messages', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/captured-messages', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -56,7 +56,7 @@ export const getSiteCapturedMessagesDeleteAllMockHandler = (overrideResponse?: v
 }
 
 export const getSiteCapturedMessagesGetMockHandler = (overrideResponse?: SiteCapturedMessageResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; capturedMessageId: string }>>[0]) => Promise<SiteCapturedMessageResource> | SiteCapturedMessageResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; capturedMessageId: string }>('*/site/workspaces/:workspaceId/captured-messages/:capturedMessageId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; capturedMessageId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; capturedMessageId: string }>('*/ui/workspaces/:workspaceId/captured-messages/:capturedMessageId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; capturedMessageId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -68,7 +68,7 @@ export const getSiteCapturedMessagesGetMockHandler = (overrideResponse?: SiteCap
 }
 
 export const getSiteCapturedMessagesDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; capturedMessageId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; capturedMessageId: string }>('*/site/workspaces/:workspaceId/captured-messages/:capturedMessageId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; capturedMessageId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; capturedMessageId: string }>('*/ui/workspaces/:workspaceId/captured-messages/:capturedMessageId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; capturedMessageId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

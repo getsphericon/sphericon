@@ -80,7 +80,7 @@ export const getSitePublicJoinLinksLookupUrl = (token: string,) => {
 
 
 
-  return `/site/join-links/${token}`
+  return `/ui/join-links/${token}`
 }
 
 /**
@@ -121,7 +121,7 @@ export const sitePublicJoinLinksLookup = async (token: string, options?: Request
 
 export const getSitePublicJoinLinksLookupQueryKey = (token: string,) => {
     const queryKey = [
-    `/site/join-links/${token}`
+    `/ui/join-links/${token}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePublicJoinLinksLookup>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -278,7 +278,7 @@ export const getSitePublicJoinLinksAcceptUrl = (token: string,) => {
 
 
 
-  return `/site/join-links/${token}/accept`
+  return `/ui/join-links/${token}/accept`
 }
 
 /**
@@ -374,7 +374,7 @@ export const useSitePublicJoinLinksAccept = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/join-link`
+  return `/ui/workspaces/${workspaceId}/join-link`
 }
 
 /**
@@ -416,7 +416,7 @@ export const siteJoinLinkGet = async (workspaceId: string, options?: RequestInit
 
 export const getSiteJoinLinkGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/join-link`
+    `/ui/workspaces/${workspaceId}/join-link`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -581,7 +581,7 @@ export const getSiteJoinLinkCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/join-link`
+  return `/ui/workspaces/${workspaceId}/join-link`
 }
 
 /**
@@ -681,7 +681,7 @@ export const useSiteJoinLinkCreate = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/workspaces/${workspaceId}/join-link`
+  return `/ui/workspaces/${workspaceId}/join-link`
 }
 
 /**

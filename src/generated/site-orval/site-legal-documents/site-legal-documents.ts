@@ -55,7 +55,7 @@ export const getSiteLegalDocumentsGetUrl = (key: SignupItemKey,) => {
 
 
 
-  return `/site/legal-documents/${key}`
+  return `/ui/legal-documents/${key}`
 }
 
 /**
@@ -96,7 +96,7 @@ export const siteLegalDocumentsGet = async (key: SignupItemKey, options?: Reques
 
 export const getSiteLegalDocumentsGetQueryKey = (key: SignupItemKey,) => {
     const queryKey = [
-    `/site/legal-documents/${key}`
+    `/ui/legal-documents/${key}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteLegalDocumentsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -253,7 +253,7 @@ export const getSiteLegalDocumentsSignUpItemsListUrl = () => {
 
 
 
-  return `/site/sign-up-items`
+  return `/ui/sign-up-items`
 }
 
 /**
@@ -294,7 +294,7 @@ export const siteLegalDocumentsSignUpItemsList = async ( options?: RequestInit):
 
 export const getSiteLegalDocumentsSignUpItemsListQueryKey = () => {
     const queryKey = [
-    `/site/sign-up-items`
+    `/ui/sign-up-items`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteLegalDocumentsSignUpItemsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

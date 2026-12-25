@@ -151,7 +151,7 @@ func Hooks(lic *licensekey.License, now func() time.Time) []entgo.Hook {
 	return []entgo.Hook{usages.Hook(lic, now)}
 }
 
-// StaffSections is the Enterprise part of the /staff API (ADR 0026, ADR 0063) for the
+// StaffSections is the Enterprise part of the /ui-staff API (ADR 0026, ADR 0063) for the
 // composition root to mount behind the core one, or nil without the `staff` license, in
 // which case its routes answer 404.
 func (e *Edition) StaffSections() interface {

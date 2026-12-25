@@ -184,7 +184,7 @@ func TestADoubleOptInAtTheNewAddressReplacesTheCarriedConfirmation(t *testing.T)
 	require.NoError(t, err)
 	_, token, ok := strings.Cut(link, "/e/confirm/")
 	require.True(t, ok)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/confirmations/"+token, nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/confirmations/"+token, nil)
 	req.RemoteAddr = "203.0.113.10:12345"
 
 	// test writes: the person following the confirmation link is the operation under test

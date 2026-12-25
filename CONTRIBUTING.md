@@ -210,7 +210,7 @@ Daemons:
 | -------- | ---------------------------- | ------------------------------------------------------------------------------- |
 | caddy    | `:443`                       | TLS + routing, see `Caddyfile`                                                  |
 | frontend | `:5173` (Vite)               | proxied by Caddy                                                                |
-| backend  | `:3300`                      | proxied by Caddy under `/site`, `/api`, `/collect`, `/auth`                     |
+| backend  | `:3300`                      | proxied by Caddy under `/ui`, `/api`, `/collect`, `/auth`                       |
 | demo     | `:5373` (Vite)               | Brightpath site on https://brightpath.localhost, sends events                   |
 | db       | `127.0.0.1:15432`            | one mise `postgres` preset server for all checkouts (`mise run db:up`)          |
 | mailpit  | https://mailpit.localhost    | captured outbound email (UI `:8025` behind Caddy, SMTP `:1025`)                 |

@@ -48,7 +48,7 @@ func signUpWithToken(t *testing.T, env *testhelper.TestEnv, email, token string)
 	}
 	raw, err := json.Marshal(body)
 	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(string(raw)))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(string(raw)))
 	req.Header.Set("Content-Type", "application/json")
 	return env.Serve(req)
 }
@@ -214,8 +214,8 @@ type guardedRequest struct {
 }
 
 var otherGuardedRequests = map[string]guardedRequest{
-	"verification resend": {path: "/site/verification-emails", email: fixtures.FreshUnverifiedUserEmail, action: "verification_resend"},
-	"password recovery":   {path: "/site/password-resets", email: fixtures.OwnerJohnEmail, action: "password_recovery"},
+	"verification resend": {path: "/ui/verification-emails", email: fixtures.FreshUnverifiedUserEmail, action: "verification_resend"},
+	"password recovery":   {path: "/ui/password-resets", email: fixtures.OwnerJohnEmail, action: "password_recovery"},
 }
 
 func (g guardedRequest) send(t *testing.T, env *testhelper.TestEnv, token string) *httptest.ResponseRecorder {

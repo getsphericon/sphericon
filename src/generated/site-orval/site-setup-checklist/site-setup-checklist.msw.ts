@@ -32,7 +32,7 @@ export const getSiteSetupChecklistGetResponseMock = (overrideResponse: Partial<E
 
 
 export const getSiteSetupChecklistGetMockHandler = (overrideResponse?: SiteSetupProgress | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteSetupProgress> | SiteSetupProgress), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/setup-checklist', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/setup-checklist', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -44,7 +44,7 @@ export const getSiteSetupChecklistGetMockHandler = (overrideResponse?: SiteSetup
 }
 
 export const getSiteSetupChecklistDismissMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }>('*/site/workspaces/:workspaceId/setup-checklist/dismiss', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.post<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/setup-checklist/dismiss', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

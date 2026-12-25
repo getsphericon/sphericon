@@ -5,7 +5,7 @@
 // catalogues (Templates, Segments, Tags, ...) list ascending by id.
 //
 // A list pages by number (ADR 0342): Page, List and Params. A cursor belongs to a feed (CursorPage,
-// Cursor) and to the /staff job list, which wraps River's cursor (IDCursor); IDPage is the keyset
+// Cursor) and to the /ui-staff job list, which wraps River's cursor (IDCursor); IDPage is the keyset
 // read of an internal iteration (an export, a send), never of a list.
 package pagination
 

@@ -85,7 +85,7 @@ export const getSitePasskeysChallengeCreateUrl = () => {
 
 
 
-  return `/site/me/passkey-challenge`
+  return `/ui/me/passkey-challenge`
 }
 
 /**
@@ -179,7 +179,7 @@ export const useSitePasskeysChallengeCreate = <TError = globalThis.Error & { inf
 
 
 
-  return `/site/me/passkey-check-challenge`
+  return `/ui/me/passkey-check-challenge`
 }
 
 /**
@@ -275,7 +275,7 @@ export const useSitePasskeysCheckChallengeCreate = <TError = globalThis.Error & 
 
 
 
-  return `/site/me/passkey-checks`
+  return `/ui/me/passkey-checks`
 }
 
 /**
@@ -371,7 +371,7 @@ export const useSitePasskeysChecksCreate = <TError = globalThis.Error & { info?:
 
 
 
-  return `/site/me/passkeys`
+  return `/ui/me/passkeys`
 }
 
 /**
@@ -411,7 +411,7 @@ export const sitePasskeysList = async ( options?: RequestInit): Promise<SitePass
 
 export const getSitePasskeysListQueryKey = () => {
     const queryKey = [
-    `/site/me/passkeys`
+    `/ui/me/passkeys`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePasskeysList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -544,7 +544,7 @@ export const getSitePasskeysCreateUrl = () => {
 
 
 
-  return `/site/me/passkeys`
+  return `/ui/me/passkeys`
 }
 
 /**
@@ -644,7 +644,7 @@ export const useSitePasskeysCreate = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/me/passkeys/${passkeyId}`
+  return `/ui/me/passkeys/${passkeyId}`
 }
 
 /**
@@ -737,7 +737,7 @@ export const useSitePasskeysRename = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/me/passkeys/${passkeyId}`
+  return `/ui/me/passkeys/${passkeyId}`
 }
 
 /**

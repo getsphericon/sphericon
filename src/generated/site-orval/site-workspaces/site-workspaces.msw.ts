@@ -113,7 +113,7 @@ export const getSiteWorkspacesSetTrackerConsentResponseMock = (overrideResponse:
 
 
 export const getSiteWorkspaceDeletionsListMockHandler = (overrideResponse?: SiteDeletedWorkspaceResource[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteDeletedWorkspaceResource[]> | SiteDeletedWorkspaceResource[]), options?: RequestHandlerOptions) => {
-  return http.get('*/site/workspace-deletions', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/workspace-deletions', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -125,7 +125,7 @@ export const getSiteWorkspaceDeletionsListMockHandler = (overrideResponse?: Site
 }
 
 export const getSiteWorkspaceDeletionsRestoreMockHandler = (overrideResponse?: SiteWorkspaceResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteWorkspaceResource> | SiteWorkspaceResource), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string }>('*/site/workspace-deletions/:workspaceId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string }>('*/ui/workspace-deletions/:workspaceId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -137,7 +137,7 @@ export const getSiteWorkspaceDeletionsRestoreMockHandler = (overrideResponse?: S
 }
 
 export const getSiteWorkspacesListMockHandler = (overrideResponse?: SiteWorkspaceResource[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteWorkspaceResource[]> | SiteWorkspaceResource[]), options?: RequestHandlerOptions) => {
-  return http.get('*/site/workspaces', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/workspaces', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -149,7 +149,7 @@ export const getSiteWorkspacesListMockHandler = (overrideResponse?: SiteWorkspac
 }
 
 export const getSiteWorkspacesCreateMockHandler = (overrideResponse?: SiteWorkspaceResource | ((info: Parameters<HttpResponseResolver<PathParams, SiteCreateWorkspaceInput>>[0]) => Promise<SiteWorkspaceResource> | SiteWorkspaceResource), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteCreateWorkspaceInput>('*/site/workspaces', async (info: Parameters<HttpResponseResolver<PathParams, SiteCreateWorkspaceInput>>[0]) => {
+  return http.post<PathParams, SiteCreateWorkspaceInput>('*/ui/workspaces', async (info: Parameters<HttpResponseResolver<PathParams, SiteCreateWorkspaceInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -161,7 +161,7 @@ export const getSiteWorkspacesCreateMockHandler = (overrideResponse?: SiteWorksp
 }
 
 export const getSiteWorkspacesDeleteMockHandler = (overrideResponse?: SiteDeletedWorkspaceResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteDeletedWorkspaceResource> | SiteDeletedWorkspaceResource), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string }>('*/site/workspaces/:workspaceId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string }>('*/ui/workspaces/:workspaceId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -173,7 +173,7 @@ export const getSiteWorkspacesDeleteMockHandler = (overrideResponse?: SiteDelete
 }
 
 export const getSiteWorkspacesGetMockHandler = (overrideResponse?: SiteWorkspaceResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteWorkspaceResource> | SiteWorkspaceResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -185,7 +185,7 @@ export const getSiteWorkspacesGetMockHandler = (overrideResponse?: SiteWorkspace
 }
 
 export const getSiteWorkspacesUpdateMockHandler = (overrideResponse?: SiteWorkspaceUpdateResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteUpdateWorkspaceInput>>[0]) => Promise<SiteWorkspaceUpdateResult> | SiteWorkspaceUpdateResult), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>('*/site/workspaces/:workspaceId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteUpdateWorkspaceInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>('*/ui/workspaces/:workspaceId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteUpdateWorkspaceInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -197,7 +197,7 @@ export const getSiteWorkspacesUpdateMockHandler = (overrideResponse?: SiteWorksp
 }
 
 export const getSiteWorkspacesCreateAccountLinkTokenMockHandler = (overrideResponse?: SiteAccountLinkResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAccountLinkResource> | SiteAccountLinkResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }>('*/site/workspaces/:workspaceId/account-link-tokens', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.post<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/account-link-tokens', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -209,7 +209,7 @@ export const getSiteWorkspacesCreateAccountLinkTokenMockHandler = (overrideRespo
 }
 
 export const getSiteWorkspacesGetConfirmedOptInMockHandler = (overrideResponse?: SiteConfirmedOptInResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteConfirmedOptInResource> | SiteConfirmedOptInResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/confirmed-opt-in', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/confirmed-opt-in', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -221,7 +221,7 @@ export const getSiteWorkspacesGetConfirmedOptInMockHandler = (overrideResponse?:
 }
 
 export const getSiteWorkspacesSetConfirmedOptInMockHandler = (overrideResponse?: SiteConfirmedOptInResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetConfirmedOptInInput>>[0]) => Promise<SiteConfirmedOptInResource> | SiteConfirmedOptInResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteSetConfirmedOptInInput>('*/site/workspaces/:workspaceId/confirmed-opt-in', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetConfirmedOptInInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteSetConfirmedOptInInput>('*/ui/workspaces/:workspaceId/confirmed-opt-in', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetConfirmedOptInInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -233,7 +233,7 @@ export const getSiteWorkspacesSetConfirmedOptInMockHandler = (overrideResponse?:
 }
 
 export const getSiteWorkspacesCreateConsentStatementMockHandler = (overrideResponse?: SiteConsentStatement | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteConsentStatement> | SiteConsentStatement), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }>('*/site/workspaces/:workspaceId/consent-statements', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.post<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/consent-statements', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -245,7 +245,7 @@ export const getSiteWorkspacesCreateConsentStatementMockHandler = (overrideRespo
 }
 
 export const getSiteWorkspacesGetControlGroupMockHandler = (overrideResponse?: SiteControlGroupResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteControlGroupResource> | SiteControlGroupResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/control-group', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/control-group', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -257,7 +257,7 @@ export const getSiteWorkspacesGetControlGroupMockHandler = (overrideResponse?: S
 }
 
 export const getSiteWorkspacesUpdateControlGroupMockHandler = (overrideResponse?: SiteControlGroupResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteUpdateControlGroupInput>>[0]) => Promise<SiteControlGroupResource> | SiteControlGroupResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteUpdateControlGroupInput>('*/site/workspaces/:workspaceId/control-group', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteUpdateControlGroupInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteUpdateControlGroupInput>('*/ui/workspaces/:workspaceId/control-group', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteUpdateControlGroupInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -269,7 +269,7 @@ export const getSiteWorkspacesUpdateControlGroupMockHandler = (overrideResponse?
 }
 
 export const getSiteWorkspacesGetControlGroupReportMockHandler = (overrideResponse?: ControlGroupReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<ControlGroupReport> | ControlGroupReport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/control-group/report', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/control-group/report', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -281,7 +281,7 @@ export const getSiteWorkspacesGetControlGroupReportMockHandler = (overrideRespon
 }
 
 export const getSiteWorkspacesGetEngagementTrackingDefaultMockHandler = (overrideResponse?: SiteEngagementTrackingDefaultResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteEngagementTrackingDefaultResource> | SiteEngagementTrackingDefaultResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/engagement-tracking-default', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/engagement-tracking-default', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -293,7 +293,7 @@ export const getSiteWorkspacesGetEngagementTrackingDefaultMockHandler = (overrid
 }
 
 export const getSiteWorkspacesSetEngagementTrackingDefaultMockHandler = (overrideResponse?: SiteEngagementTrackingDefaultResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetEngagementTrackingDefaultInput>>[0]) => Promise<SiteEngagementTrackingDefaultResource> | SiteEngagementTrackingDefaultResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteSetEngagementTrackingDefaultInput>('*/site/workspaces/:workspaceId/engagement-tracking-default', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetEngagementTrackingDefaultInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteSetEngagementTrackingDefaultInput>('*/ui/workspaces/:workspaceId/engagement-tracking-default', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetEngagementTrackingDefaultInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -305,7 +305,7 @@ export const getSiteWorkspacesSetEngagementTrackingDefaultMockHandler = (overrid
 }
 
 export const getSiteWorkspacesGetLinkIdentityMockHandler = (overrideResponse?: SiteLinkIdentityResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteLinkIdentityResource> | SiteLinkIdentityResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/link-identity', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/link-identity', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -317,7 +317,7 @@ export const getSiteWorkspacesGetLinkIdentityMockHandler = (overrideResponse?: S
 }
 
 export const getSiteWorkspacesSetLinkIdentityMockHandler = (overrideResponse?: SiteLinkIdentityResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetLinkIdentityInput>>[0]) => Promise<SiteLinkIdentityResource> | SiteLinkIdentityResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteSetLinkIdentityInput>('*/site/workspaces/:workspaceId/link-identity', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetLinkIdentityInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteSetLinkIdentityInput>('*/ui/workspaces/:workspaceId/link-identity', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetLinkIdentityInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -329,7 +329,7 @@ export const getSiteWorkspacesSetLinkIdentityMockHandler = (overrideResponse?: S
 }
 
 export const getSiteWorkspacesDeleteMembershipMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string }>('*/site/workspaces/:workspaceId/membership', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/membership', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -339,7 +339,7 @@ export const getSiteWorkspacesDeleteMembershipMockHandler = (overrideResponse?: 
 }
 
 export const getSiteWorkspacesGetRevenueSettingsMockHandler = (overrideResponse?: SiteRevenueSettingsResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteRevenueSettingsResource> | SiteRevenueSettingsResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/revenue-settings', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/revenue-settings', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -351,7 +351,7 @@ export const getSiteWorkspacesGetRevenueSettingsMockHandler = (overrideResponse?
 }
 
 export const getSiteWorkspacesUpdateRevenueSettingsMockHandler = (overrideResponse?: SiteRevenueSettingsResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>>[0]) => Promise<SiteRevenueSettingsResource> | SiteRevenueSettingsResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>('*/site/workspaces/:workspaceId/revenue-settings', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>('*/ui/workspaces/:workspaceId/revenue-settings', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -363,7 +363,7 @@ export const getSiteWorkspacesUpdateRevenueSettingsMockHandler = (overrideRespon
 }
 
 export const getSiteWorkspacesGetSecondFactorRequirementMockHandler = (overrideResponse?: SiteSecondFactorRequirementResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteSecondFactorRequirementResource> | SiteSecondFactorRequirementResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/second-factor-requirement', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/second-factor-requirement', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -375,7 +375,7 @@ export const getSiteWorkspacesGetSecondFactorRequirementMockHandler = (overrideR
 }
 
 export const getSiteWorkspacesRequireSecondFactorMockHandler = (overrideResponse?: SiteSecondFactorRequirementResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteRequireSecondFactorInput>>[0]) => Promise<SiteSecondFactorRequirementResource> | SiteSecondFactorRequirementResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteRequireSecondFactorInput>('*/site/workspaces/:workspaceId/second-factor-requirement', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteRequireSecondFactorInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteRequireSecondFactorInput>('*/ui/workspaces/:workspaceId/second-factor-requirement', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteRequireSecondFactorInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -387,7 +387,7 @@ export const getSiteWorkspacesRequireSecondFactorMockHandler = (overrideResponse
 }
 
 export const getSiteWorkspacesLiftSecondFactorRequirementMockHandler = (overrideResponse?: SiteSecondFactorRequirementResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteSecondFactorRequirementResource> | SiteSecondFactorRequirementResource), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string }>('*/site/workspaces/:workspaceId/second-factor-requirement', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/second-factor-requirement', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -399,7 +399,7 @@ export const getSiteWorkspacesLiftSecondFactorRequirementMockHandler = (override
 }
 
 export const getSiteWorkspacesGetSendingRulesMockHandler = (overrideResponse?: SiteSendingRulesResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteSendingRulesResource> | SiteSendingRulesResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/sending-rules', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/sending-rules', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -411,7 +411,7 @@ export const getSiteWorkspacesGetSendingRulesMockHandler = (overrideResponse?: S
 }
 
 export const getSiteWorkspacesReplaceSendingRulesMockHandler = (overrideResponse?: SiteSendingRulesResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteReplaceSendingRulesInput>>[0]) => Promise<SiteSendingRulesResource> | SiteSendingRulesResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteReplaceSendingRulesInput>('*/site/workspaces/:workspaceId/sending-rules', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteReplaceSendingRulesInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteReplaceSendingRulesInput>('*/ui/workspaces/:workspaceId/sending-rules', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteReplaceSendingRulesInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -423,7 +423,7 @@ export const getSiteWorkspacesReplaceSendingRulesMockHandler = (overrideResponse
 }
 
 export const getSiteWorkspacesGetTrackerConsentMockHandler = (overrideResponse?: SiteTrackerConsentResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteTrackerConsentResource> | SiteTrackerConsentResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/tracker-consent', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/tracker-consent', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -435,7 +435,7 @@ export const getSiteWorkspacesGetTrackerConsentMockHandler = (overrideResponse?:
 }
 
 export const getSiteWorkspacesSetTrackerConsentMockHandler = (overrideResponse?: SiteTrackerConsentResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetTrackerConsentInput>>[0]) => Promise<SiteTrackerConsentResource> | SiteTrackerConsentResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteSetTrackerConsentInput>('*/site/workspaces/:workspaceId/tracker-consent', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetTrackerConsentInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteSetTrackerConsentInput>('*/ui/workspaces/:workspaceId/tracker-consent', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetTrackerConsentInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

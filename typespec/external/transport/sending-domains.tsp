@@ -1,4 +1,4 @@
-// The Sending domain models /site and /api show and take the same way. /site nests the resource
+// The Sending domain models /ui and /api show and take the same way. /ui nests the resource
 // under its Workspace with `@@parentResource` in its own resource file.
 
 using TypeSpec.Rest;

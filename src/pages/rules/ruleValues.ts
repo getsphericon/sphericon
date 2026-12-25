@@ -8,7 +8,7 @@ import {
 } from '../../generated/site-orval/forms.ts'
 import { RuleActionType } from '../../generated/site-orval/models.ts'
 
-// The Rule the form edits is the /site Rule as it is (ADR 0203, ADR 0206): an edit starts from the
+// The Rule the form edits is the /ui Rule as it is (ADR 0203, ADR 0206): an edit starts from the
 // read Rule, whose Trigger events, Condition and Actions are the version an edit starts from, and a
 // create from the create model's defaults. Save sends the values as they are; the server ignores
 // the read's members the form does not edit and the fields of an Action's other kinds.

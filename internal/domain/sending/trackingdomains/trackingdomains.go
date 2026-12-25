@@ -1,6 +1,6 @@
 // Package trackingdomains is the module for a Workspace's Tracking domains (ADR 0038, ADR 0071):
 // a host of the Workspace's own, a CNAME to the Instance's edge, on which the links of its mail and
-// the first-party tracker are served. /site and /api are thin adapters over it.
+// the first-party tracker are served. /ui and /api are thin adapters over it.
 //
 // A Workspace uses one host at a time (the current one), may have a replacement that takes over once
 // it serves, and keeps retired hosts serving what was sent and installed on them until their CNAME

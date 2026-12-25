@@ -68,7 +68,7 @@ func TestExternalBroadcastsAreCreatedAsDraftsAndEditedWhileDraft(t *testing.T) {
 }
 
 // The one pagination smoke of the external surface: the envelope is copied from the module's page.
-// The /api body of an update is a merge patch with the fields /site has: a null clears the From
+// The /api body of an update is a merge patch with the fields /ui has: a null clears the From
 // name, an absent key keeps it and the Segment.
 func TestExternalBroadcastsUpdateClearsANullAndKeepsAnAbsentField(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -158,7 +158,7 @@ func TestExternalBroadcastTestSendGoesToOneAddressOnly(t *testing.T) {
 }
 
 // An email Test send through a Test inbox answers that the preview was captured there, not sent to
-// the address named (ADR 0058), as /site's does.
+// the address named (ADR 0058), as /ui's does.
 func TestExternalBroadcastTestSendThroughATestInboxIsCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

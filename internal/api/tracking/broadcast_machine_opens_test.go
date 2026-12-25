@@ -47,7 +47,7 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 }
 
 // Every Event is kept (ADR 0215): an email Broadcast 500 days old still has its machine opens
-// counted on /site and /api, and neither says how long Events are kept.
+// counted on /ui and /api, and neither says how long Events are kept.
 func TestAnEmailBroadcast500DaysOldKeepsItsMachineOpenCount(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
