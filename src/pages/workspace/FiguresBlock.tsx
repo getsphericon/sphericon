@@ -1,77 +1,88 @@
-import { Stack } from '@mantine/core'
+import { Group, Stack, Text } from '@mantine/core'
 import { usePrefetchQuery, useSuspenseQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   getSiteAnalyticsNewPeopleSuspenseQueryOptions,
   getSiteAnalyticsOverviewSuspenseQueryOptions,
+  getSiteAnalyticsRevenueSuspenseQueryOptions,
 } from '../../generated/site-orval/site-analytics/site-analytics.ts'
-import type { ReportPeriod } from '../../utils/reportPeriod.ts'
+import { Route as summaryRoute } from '../../routes/workspaces/$workspaceId/analytics/summary.tsx'
+import { OVERVIEW_PERIOD } from '../../utils/reportPeriod.ts'
 import { ChannelTable } from './ChannelTable.tsx'
 import { ContactsCard } from './ContactsCard.tsx'
+import { FigureCards } from './FigureCard.tsx'
+import { RevenueBlock } from './RevenueBlock.tsx'
 import { SECTION_GAP } from './sectionGap.ts'
 
-interface FiguresProps {
-  workspaceId: string
-  period: ReportPeriod
-  // periodControl picks the period; it is shown above the blocks, and not at all when there is no
-  // block, so a new Workspace sees no control over nothing.
-  periodControl: ReactNode
-}
-
-// Figures is the period's Channels and audience, each block only once it has something to show:
-// the Channels from the first row the overview answers (a Channel with a live Integration, or one
-// that sent in the period or the one before), the audience from the first Contact. A new Workspace
-// sees neither, rather than a wall of zeros. Every figure of the period has the previous period
-// under it, with the change since; the number of the Contacts is a snapshot and has none.
-function Figures({ workspaceId, period, periodControl }: FiguresProps) {
+// Figures is the Channels, audience and revenue of the overview's period, each block only once it
+// has something to show: the Channels from the first row the overview answers (a Channel with a live
+// Integration, or one that sent in the period or the one before), the audience from the first
+// Contact, the revenue from the first Order. A new Workspace sees none, rather than a wall of zeros.
+// Every figure of the period has the previous period under it, with the change since; the number of
+// the Contacts is a snapshot and has none.
+function Figures({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  // The Contacts card's new people start with the overview, not after it: nothing loaded before the
-  // overview says whether the Workspace has Contacts, so a Workspace with none costs one cheap read.
-  usePrefetchQuery(getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, period))
+  // The cards' new people and revenue start with the overview, not after it: nothing loaded before
+  // the overview says whether the Workspace has Contacts, so one with none costs two cheap reads.
+  usePrefetchQuery(getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, OVERVIEW_PERIOD))
+  usePrefetchQuery(getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId, OVERVIEW_PERIOD))
   const overview = useSuspenseQuery(
-    getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId, period),
+    getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId, OVERVIEW_PERIOD),
   ).data
   const { contacts, channels } = overview
-  const hasChannels = channels.length > 0
-  if (!hasChannels && contacts.total === 0) {
-    return null
-  }
-
-  return (
-    // The period control stays close to the sections it governs.
-    <Stack gap="md">
-      {periodControl}
-      <Stack gap={SECTION_GAP}>
-        {hasChannels && (
-          <Stack component="section" gap="sm">
-            <PageHeader order={2} title={t(($) => $.overview.channels.title)} />
-            <ChannelTable overview={overview} workspaceId={workspaceId} period={period} />
-          </Stack>
-        )}
-        <ContactsCard workspaceId={workspaceId} period={period} overview={overview} />
+  const periodName = (
+    <Text size="sm" c="dimmed">
+      {t(($) => $.analytics.range[OVERVIEW_PERIOD.range])}
+    </Text>
+  )
+  const cards = (
+    <FigureCards>
+      <ContactsCard workspaceId={workspaceId} period={OVERVIEW_PERIOD} overview={overview} />
+      <RevenueBlock workspaceId={workspaceId} period={OVERVIEW_PERIOD} />
+    </FigureCards>
+  )
+  if (channels.length === 0) {
+    return (
+      <Stack gap="md">
+        {contacts.total > 0 && <Group justify="flex-end">{periodName}</Group>}
+        {cards}
       </Stack>
+    )
+  }
+  return (
+    <Stack gap={SECTION_GAP}>
+      <Stack component="section" gap="sm">
+        <PageHeader order={2} title={t(($) => $.overview.channels.title)}>
+          <Group gap="md">
+            {periodName}
+            <AnchorLink
+              to={summaryRoute.to}
+              params={{ workspaceId }}
+              search={OVERVIEW_PERIOD}
+              size="sm"
+            >
+              {t(($) => $.overview.otherDates)}
+            </AnchorLink>
+          </Group>
+        </PageHeader>
+        <ChannelTable overview={overview} workspaceId={workspaceId} period={OVERVIEW_PERIOD} />
+      </Stack>
+      {cards}
     </Stack>
   )
 }
 
-// FiguresBlock is the overview's Channels and audience for the page's period. A new period keeps
-// the figures shown until its own are in (the page defers it), and clears a failed one, so its
-// alert does not stay on screen.
-export function FiguresBlock({ workspaceId, period, periodControl }: FiguresProps) {
+// FiguresBlock is the overview's Channels, audience and revenue over its one period.
+export function FiguresBlock({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
-    <QueryBoundary
-      resetKeys={[period]}
-      fallback={<BlockSkeleton />}
-      errorTitle={t(($) => $.overview.figuresLoadError)}
-      errorControl={periodControl}
-    >
-      <Figures workspaceId={workspaceId} period={period} periodControl={periodControl} />
+    <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.overview.figuresLoadError)}>
+      <Figures workspaceId={workspaceId} />
     </QueryBoundary>
   )
 }

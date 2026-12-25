@@ -4,7 +4,6 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { IntegrationChannel as zIntegrationChannel } from './generated/site-orval/forms.ts'
-import { getSiteIntegrationsListMockHandler } from './generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteUserGetMeMockHandler } from './generated/site-orval/site-user/site-user.msw.ts'
 import {
   getSiteUserGetMeQueryKey,
@@ -60,7 +59,6 @@ import { Route as newSuppressionRoute } from './routes/workspaces/$workspaceId/s
 import { Route as newTopicRoute } from './routes/workspaces/$workspaceId/topics/new.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
 import {
-  emailIntegration,
   page,
   staffLicense,
   staffMe,
@@ -446,38 +444,17 @@ test.each(['website', 'mobile', 'platforms/segment'])(
   },
 )
 
-// An Integration of the channel, enabled or not; the section reads only its channel and whether
-// it is enabled.
-const integrationIds = { email: 1, telegram: 2, sms: 3 } as const
-const integrationOf = (channel: keyof typeof integrationIds, enabled = true) =>
-  emailIntegration(testId(integrationIds[channel]), channel, { channel, enabled })
-
-test.each([
-  { workspace: 'only an SMS Integration', integrations: [integrationOf('sms')], lands: '/sms' },
-  {
-    workspace: 'Telegram and SMS Integrations',
-    integrations: [integrationOf('sms'), integrationOf('telegram')],
-    lands: '/telegram',
-  },
-  {
-    workspace: 'an email Integration beside the others',
-    integrations: [integrationOf('sms'), integrationOf('telegram'), integrationOf('email')],
-    lands: '/email',
-  },
-  {
-    workspace: 'a disabled Telegram Integration and an SMS one',
-    integrations: [integrationOf('telegram', false), integrationOf('sms')],
-    lands: '/sms',
-  },
-  { workspace: 'no Integration', integrations: [], lands: '/email' },
-])('a Workspace with $workspace opens the analytics on $lands', async ({ integrations, lands }) => {
+test('the analytics open on the Summary, in the period of the link', async () => {
   const router = newRouter()
   serveWorkspaces(['1'])
-  worker.use(getSiteIntegrationsListMockHandler(integrations))
 
-  await router.navigate({ to: analyticsRoute.to, params: { workspaceId: '1' } })
+  await router.navigate({
+    to: analyticsRoute.to,
+    params: { workspaceId: '1' },
+    search: { range: '90d' },
+  })
 
-  expect(router.state.location.pathname).toBe(`/workspaces/1/analytics${lands}`)
+  expect(router.state.location.href).toBe('/workspaces/1/analytics/summary?range=90d')
 })
 
 // The route tree is typed: a path no route has, or a route without its params, fails to compile.

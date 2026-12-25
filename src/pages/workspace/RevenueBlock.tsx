@@ -1,19 +1,20 @@
 import { BarChart } from '@mantine/charts'
-import { Alert, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Alert, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ChartFigure } from '../../components/ChartFigure.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import { StatCard } from '../../components/StatCard.tsx'
 import type { SiteAnalyticsRevenuePeriod } from '../../generated/site-orval/models.ts'
 import { getSiteAnalyticsRevenueSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
+import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useReportSteps } from '../../hooks/useReportSteps.ts'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 import { usePeriodComparison } from './analytics/periodChange.ts'
+import { Figure, FigureCard, ShareBars } from './FigureCard.tsx'
 
 // creditedShare is the part of a period's revenue credited to messages, or null when the period had
 // no revenue to share out.
@@ -23,11 +24,12 @@ const creditedShare = (period: SiteAnalyticsRevenuePeriod) =>
 // RevenueCard is the period's revenue once the Workspace has sent its first Order, and nothing
 // before: a Workspace that sends no Orders never sees the block. A Reporting currency chosen before
 // any Order does not make it appear. Orders in another currency are named, as they count in no sum.
-// Each figure has the previous period under it, with the change since. The credited part split by
-// Channel is a column of the Channels' table (ChannelTable).
+// Each figure has the previous period under it, with the change since. Under them the total is split
+// into what each Channel was credited and what no message was.
 function RevenueCard({ workspaceId, period }: { workspaceId: string; period: ReportPeriod }) {
   const { t } = useTranslation()
-  const { formatMoney, formatPercent } = useFormat()
+  const { formatMoney, formatNumber, formatPercent } = useFormat()
+  const channelNames = useAnalyticsChannelNames()
   const { axis } = useReportSteps()
   const { comparisonOf } = usePeriodComparison(period)
   // formatShare is a credited share as a percentage, or a dash for a period with no revenue.
@@ -60,39 +62,82 @@ function RevenueCard({ workspaceId, period }: { workspaceId: string; period: Rep
     value: formatShare(shareBefore),
   }
 
+  // What the total is made of: each Channel's credited revenue, the largest first, then what no
+  // message was credited with. A refund of an earlier period's Order can leave a Channel below zero:
+  // its amount says so, and its bar is empty. A period with no revenue has nothing to split.
+  const parts = [
+    ...current.creditedByChannel
+      .toSorted((a, b) => b.credited - a.credited)
+      .map(({ channel, credited }) => ({
+        key: channel,
+        label: channelNames[channel],
+        amount: credited,
+        color: 'teal.6',
+      })),
+    {
+      key: 'uncredited',
+      label: t(($) => $.overview.revenue.uncredited),
+      amount: current.total - current.credited,
+      color: 'gray.5',
+    },
+  ].filter(({ amount }) => current.total > 0 && amount !== 0)
+
   return (
-    <Stack component="section" gap="sm">
-      <Title order={2}>{t(($) => $.overview.revenue.title)}</Title>
-      <SimpleGrid cols={{ base: 1, sm: 3 }}>
-        <StatCard
-          label={t(($) => $.overview.revenue.total)}
-          value={formatMoney(current.total, currency)}
-          comparison={moneyComparison(current.total, previous.total)}
-        />
-        <StatCard
-          label={t(($) => $.overview.revenue.credited)}
-          value={formatShare(share)}
-          comparison={shareComparison}
-        />
-        <StatCard
-          label={t(($) => $.overview.revenue.orders)}
-          value={current.orders}
-          comparison={comparisonOf({ current: current.orders, previous: previous.orders })}
-        />
-      </SimpleGrid>
-      {current.orders > 0 && (
-        <ChartFigure label={t(($) => $.overview.revenue.daily)}>
-          <BarChart
-            h={160}
-            data={revenue.series}
-            {...axis}
-            valueFormatter={(amount) => formatMoney(amount, currency)}
-            series={[
-              { name: 'amount', label: t(($) => $.overview.revenue.total), color: 'teal.6' },
-            ]}
+    <FigureCard
+      title={t(($) => $.overview.revenue.title)}
+      figure={
+        <>
+          <Figure
+            size="md"
+            label={t(($) => $.overview.revenue.total)}
+            value={formatMoney(current.total, currency)}
+            comparison={moneyComparison(current.total, previous.total)}
           />
-        </ChartFigure>
-      )}
+          {current.orders > 0 && (
+            <ChartFigure label={t(($) => $.overview.revenue.daily)}>
+              <BarChart
+                h={120}
+                data={revenue.series}
+                {...axis}
+                withYAxis={false}
+                gridAxis="none"
+                valueFormatter={(amount) => formatMoney(amount, currency)}
+                series={[
+                  { name: 'amount', label: t(($) => $.overview.revenue.total), color: 'teal.6' },
+                ]}
+              />
+            </ChartFigure>
+          )}
+        </>
+      }
+      breakdown={
+        <Stack gap="md">
+          <Group grow align="flex-start" wrap="nowrap">
+            <Figure
+              label={t(($) => $.overview.revenue.credited)}
+              value={formatShare(share)}
+              comparison={shareComparison}
+            />
+            <Figure
+              label={t(($) => $.overview.revenue.orders)}
+              value={formatNumber(current.orders)}
+              comparison={{
+                ...comparisonOf({ current: current.orders, previous: previous.orders }),
+                value: formatNumber(previous.orders),
+              }}
+            />
+          </Group>
+          <ShareBars
+            shares={parts.map(({ amount, ...part }) => ({
+              ...part,
+              value: formatMoney(amount, currency),
+              share: Math.max(0, amount / current.total),
+              percent: formatPercent(amount / current.total),
+            }))}
+          />
+        </Stack>
+      }
+    >
       {current.otherCurrencyOrders.map((other) => (
         <Alert key={other.currency} color="yellow">
           <Text size="sm">
@@ -110,12 +155,12 @@ function RevenueCard({ workspaceId, period }: { workspaceId: string; period: Rep
       <Text size="xs" c="dimmed">
         {t(($) => $.overview.revenue.note)}
       </Text>
-    </Stack>
+    </FigureCard>
   )
 }
 
-// RevenueBlock is the overview's revenue of the orders sent to Sphericon for the page's period. It
-// shows no skeleton while it loads: most Workspaces send no Orders, and for them the block is not
+// RevenueBlock is the revenue of the orders sent to Sphericon over the page's period, on the overview
+// and in the Summary report. It shows no skeleton while it loads: most Workspaces send no Orders, and for them the block is not
 // there at all.
 export function RevenueBlock({
   workspaceId,
@@ -126,11 +171,7 @@ export function RevenueBlock({
 }) {
   const { t } = useTranslation()
   return (
-    <QueryBoundary
-      resetKeys={[period]}
-      fallback={null}
-      errorTitle={t(($) => $.overview.revenue.loadError)}
-    >
+    <QueryBoundary fallback={null} errorTitle={t(($) => $.overview.revenue.loadError)}>
       <RevenueCard workspaceId={workspaceId} period={period} />
     </QueryBoundary>
   )

@@ -3,13 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 
 import { BroadcastChannel, SiteAnalyticsRange } from '../../generated/site-orval/models.ts'
 import type {
-  SiteAnalyticsChannelFigures,
-  SiteAnalyticsChannelPoint,
   SiteAnalyticsOverview,
-  SiteAnalyticsOverviewChannel,
-  SiteAnalyticsPeriod,
-  SiteAnalyticsRevenue,
-  SiteAnalyticsRevenuePeriod,
   SiteBroadcastSummary,
 } from '../../generated/site-orval/models.ts'
 import {
@@ -35,6 +29,7 @@ import {
 } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
+import { overview, period, revenue, row, withRevenue } from '../../test/analyticsPayloads.ts'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -46,11 +41,9 @@ import {
   testId,
   workspace,
 } from '../../test/payloads.ts'
-import { pickRange } from '../../test/pickPeriod.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { formatDate, formatLocalTime } from '../../utils/datetime.ts'
@@ -62,82 +55,7 @@ const finished = {
   completedAt: '2026-10-01T10:00:00Z',
 }
 
-const revenuePeriod: SiteAnalyticsRevenuePeriod = {
-  from: '2026-10-02',
-  to: '2026-10-31',
-  total: 0,
-  credited: 0,
-  orders: 0,
-  creditedOrders: 0,
-  creditedByChannel: [
-    { channel: 'email', credited: 0, creditedOrders: 0 },
-    { channel: 'telegram', credited: 0, creditedOrders: 0 },
-    { channel: 'sms', credited: 0, creditedOrders: 0 },
-  ],
-  otherCurrencyOrders: [],
-}
-
-const revenue: SiteAnalyticsRevenue = {
-  reportingCurrency: 'USD',
-  firstOrderAt: '2026-10-01T10:00:00Z',
-  current: revenuePeriod,
-  previous: { ...revenuePeriod, from: '2026-09-02', to: '2026-10-01' },
-  series: [],
-}
-
-// withRevenue is the revenue with the given figures of the current and the previous period.
-const withRevenue = (
-  current: Partial<SiteAnalyticsRevenuePeriod>,
-  previous: Partial<SiteAnalyticsRevenuePeriod> = {},
-): SiteAnalyticsRevenue => ({
-  ...revenue,
-  current: { ...revenue.current, ...current },
-  previous: { ...revenue.previous, ...previous },
-})
-
-// The test router does not run the route's search validation, so the period is spelled out.
 const base = routeMount(overviewRoute, { workspaceId: '101' })
-const period: SiteAnalyticsPeriod = { from: '2026-10-02', to: '2026-10-31', newContacts: 0 }
-const nothing: SiteAnalyticsChannelFigures = {
-  sent: 0,
-  tracked: 0,
-  clicked: 0,
-  clickRate: 0,
-  unsubscribed: 0,
-  revenuePerRecipient: {
-    reportingCurrency: null,
-    amount: 0,
-    trackedMessages: 0,
-    value: null,
-    creditClosesAt: null,
-  },
-}
-const days: SiteAnalyticsChannelPoint[] = [
-  { from: '2026-10-30', to: '2026-10-30', sent: 0, clicked: 0 },
-  { from: '2026-10-31', to: '2026-10-31', sent: 0, clicked: 0 },
-]
-// row is a Channel's row with the given figures of the range and of the period before.
-const row = (
-  channel: SiteAnalyticsOverviewChannel['channel'],
-  current: Partial<SiteAnalyticsChannelFigures> = {},
-  previous: Partial<SiteAnalyticsChannelFigures> = {},
-): SiteAnalyticsOverviewChannel => ({
-  channel,
-  current: { ...nothing, ...current },
-  previous: { ...nothing, ...previous },
-  timeseries: days,
-})
-const overview: SiteAnalyticsOverview = {
-  contacts: { total: 0 },
-  automations: { total: 0, active: 0, runsActive: 0, runsCompleted: 0 },
-  current: period,
-  previous: { ...period, from: '2026-09-02', to: '2026-10-01' },
-  channels: [],
-  totals: {
-    current: { sent: 0, tracked: 0, clicked: 0, unsubscribed: 0 },
-    previous: { sent: 0, tracked: 0, clicked: 0, unsubscribed: 0 },
-  },
-}
 
 const broadcast = (
   b: Pick<SiteBroadcastSummary, 'sendState'> & Partial<SiteBroadcastSummary>,
@@ -604,7 +522,7 @@ test('the period shows a row per Channel, each figure with the previous period a
 
   // The Contacts card shows the number of Contacts and the new ones of the period.
   await expect
-    .element(screen.getByRole('link', { name: '120', exact: true }))
+    .element(screen.getByRole('link', { name: '120 in all' }))
     .toHaveAttribute('href', '/workspaces/101/contacts')
   const label = screen.getByText('New contacts', { exact: true })
   await expect.element(label).toBeVisible()
@@ -650,8 +568,9 @@ test('the Contacts card shows the new Contacts by source and links to the report
   const label = screen.getByText('New contacts', { exact: true })
   await expect.element(label).toBeVisible()
   const contacts = label.element().closest('section')
-  expect(contacts?.textContent).toMatch(/API\s*3/)
-  expect(contacts?.textContent).toMatch(/CSV import\s*2/)
+  // The largest source first, each with its share of the new Contacts.
+  expect(contacts?.textContent).toMatch(/API\s*3 · 60%.*CSV import\s*2 · 40%/)
+  await expect.element(screen.getByRole('figure', { name: 'New contacts over time' })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'New people' }))
     .toHaveAttribute('href', '/workspaces/101/analytics/new-people?range=30d')
@@ -677,6 +596,45 @@ test('revenue shows the total, the credited share and the orders against the pre
   await expect.element(screen.getByText('Previous 30 days: 50% (-25 pp)')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 0', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByRole('figure', { name: 'Revenue over time' })).toBeVisible()
+})
+
+test('the revenue is split into what each Channel was credited and what no message was', async () => {
+  worker.use(
+    getSiteAnalyticsRevenueMockHandler(
+      withRevenue({
+        total: 100000,
+        credited: 40000,
+        orders: 17,
+        creditedOrders: 5,
+        creditedByChannel: [
+          { channel: 'email', credited: 15000, creditedOrders: 2 },
+          { channel: 'telegram', credited: 0, creditedOrders: 0 },
+          { channel: 'sms', credited: 25000, creditedOrders: 3 },
+        ],
+      }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
+
+  const label = screen.getByText('Not credited to messages')
+  await expect.element(label).toBeVisible()
+  const card = label.element().closest('section')
+  // The largest first, and no part for a Channel nothing was credited through.
+  expect(card?.textContent).toMatch(
+    /SMS\s*\$250\.00 · 25%.*Email\s*\$150\.00 · 15%.*Not credited to messages\s*\$600\.00 · 60%/,
+  )
+  expect(card?.textContent).not.toMatch(/Telegram/)
+  await expectAccessible()
+})
+
+test('a period with no revenue has nothing to split', async () => {
+  worker.use(getSiteAnalyticsRevenueMockHandler(withRevenue({}, { total: 50000, orders: 4 })))
+
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
+
+  await expect.element(screen.getByText('Previous 30 days: $500.00 (-100%)')).toBeVisible()
+  await expect.element(screen.getByText('Not credited to messages')).not.toBeInTheDocument()
 })
 
 // earned is a Revenue per recipient in USD of the given revenue over the given tracked messages.
@@ -788,77 +746,6 @@ test('a Workspace that never sent an Order has no revenue column and no revenue 
   await expect.element(screen.getByText('Total revenue')).not.toBeInTheDocument()
 })
 
-test('a new period keeps the figures on screen until its own are in', async () => {
-  const held = requestGate()
-  worker.use(
-    // The overview of the default period answers at once, the one of 90 days once held is released.
-    http.get<{ workspaceId: string }>(
-      getSiteAnalyticsOverviewUrl(':workspaceId'),
-      async ({ request }) => {
-        const wait = answerOf(
-          new Map([
-            ['30d', async () => delay(0)],
-            ['90d', held.hold],
-          ]),
-          new URL(request.url).searchParams.get('range'),
-        )
-        await wait()
-        return HttpResponse.json(sentByEmailAndSMS)
-      },
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<OverviewPage />, base)
-  await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
-
-  await pickRange('Last 90 days')
-
-  // The page does not fall back to the skeleton, which would shrink it and lose the scroll.
-  await expect.poll(() => router.state.location.searchStr).toBe('?range=90d')
-  await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
-  held.release()
-  await expect
-    .element(screen.getByText('Under each figure: the previous 90 days and the change since'))
-    .toBeInTheDocument()
-})
-
-test('dates the server refuses keep the control, and another period brings every block back', async () => {
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAnalyticsOverviewUrl(':workspaceId'), ({ request }) =>
-      answerOf(
-        new Map([
-          ['2025-01-01', () => siteRefusal(400, { fields: {}, form: 'The period is too long' })],
-          [null, () => HttpResponse.json(sentByEmailAndSMS)],
-        ]),
-        new URL(request.url).searchParams.get('from'),
-      )(),
-    ),
-  )
-  const { screen } = await renderWithRouter(
-    <OverviewPage />,
-    withSearch(base, { from: '2025-01-01', to: '2026-03-01' }),
-  )
-  await expect.element(screen.getByText('The period is too long').first()).toBeVisible()
-
-  await pickRange('Last 90 days')
-
-  await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
-  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
-})
-
-test('the period of the URL is the one sent to the server', async () => {
-  const ranges: (string | null)[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAnalyticsRevenueUrl(':workspaceId'), ({ request }) => {
-      ranges.push(new URL(request.url).searchParams.get('range'))
-      return HttpResponse.json(revenue)
-    }),
-  )
-
-  await renderWithRouter(<OverviewPage />, withSearch(base, { range: '7d' }))
-
-  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['7d']])
-})
-
 test('the page reads one overview for its period, and the new people with it, not after it', async () => {
   const reads: string[] = []
   const held = requestGate()
@@ -877,34 +764,33 @@ test('the page reads one overview for its period, and the new people with it, no
     }),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, withSearch(base, { range: '7d' }))
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   // While the overview is still out, the independent read of the new people has started.
   await expect.poll(() => reads).toContain('new people')
   held.release()
   await expect.element(screen.getByText('New contacts', { exact: true })).toBeVisible()
-  expect(reads.filter((read) => read.startsWith('overview'))).toEqual(['overview 7d'])
+  expect(reads.filter((read) => read.startsWith('overview'))).toEqual(['overview 30d'])
 })
 
-test('the default period is the absent param: opened bare, the URL stays bare, and picking it back clears it', async () => {
+test('the page shows its last 30 days whatever the URL names, and sends the other dates to the Summary', async () => {
   const ranges: (string | null)[] = []
   worker.use(
-    getSiteAnalyticsOverviewMockHandler({ ...overview, contacts: { total: 3 } }),
+    getSiteAnalyticsOverviewMockHandler({ ...overview, channels: [row('email', { sent: 3 })] }),
     http.get<{ workspaceId: string }>(getSiteAnalyticsRevenueUrl(':workspaceId'), ({ request }) => {
       ranges.push(new URL(request.url).searchParams.get('range'))
       return HttpResponse.json(revenue)
     }),
   )
-  const { router } = await renderWithRouter(<OverviewPage />, base)
 
-  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['30d']])
-  expect(router.state.location.searchStr).toBe('')
+  const { screen } = await renderWithRouter(<OverviewPage />, withSearch(base, { range: '7d' }))
 
-  await pickRange('Last 90 days')
-  await expect.poll(() => router.state.location.searchStr).toBe('?range=90d')
-  await pickRange('Last 30 days')
-
-  await expect.poll(() => router.state.location.searchStr).toBe('')
+  await expect.element(screen.getByText('Last 30 days', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Other dates' }))
+    .toHaveAttribute('href', '/workspaces/101/analytics/summary?range=30d')
+  await expect.element(screen.getByRole('button', { name: 'Period' })).not.toBeInTheDocument()
+  expect(ranges).toEqual([SiteAnalyticsRange['30d']])
 })
 
 test('orders in another currency are named with the way to change the currency', async () => {

@@ -23,6 +23,7 @@ import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analy
 import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analytics/route.tsx'
 import { Route as subscribedPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
+import { Route as summaryRoute } from '../routes/workspaces/$workspaceId/analytics/summary.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { Route as broadcastsRoute } from '../routes/workspaces/$workspaceId/broadcasts.tsx'
@@ -59,8 +60,8 @@ export type WorkspaceNavEntry = { page: WorkspaceNavPage } | { group: WorkspaceN
 export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
   const { t } = useTranslation()
   const channelNames = useAnalyticsChannelNames()
-  // The analytics period rides along from one report to the next; outside analytics, the overview
-  // included, it is the default.
+  // The analytics period rides along from one report to the next; outside analytics it is the
+  // default.
   const search = useMatch({
     from: analyticsRoute.id,
     shouldThrow: false,
@@ -118,6 +119,7 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
   // The Channels' reports come from their table, in the contract's order, so a Channel the contract
   // gains has its entry once it has its report.
   const reports = [
+    { route: summaryRoute, label: t(($) => $.analytics.nav.summary) },
     { route: newPeopleRoute, label: t(($) => $.analytics.nav.newPeople) },
     { route: subscribedPeopleRoute, label: t(($) => $.analytics.nav.subscribedPeople) },
     ...analyticsChannels.map((channel) => ({

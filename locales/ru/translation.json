@@ -171,7 +171,8 @@
       "events": "События",
       "newPeople": "Новые люди",
       "opensByHour": "Открытия по часам",
-      "subscribedPeople": "Подписчики"
+      "subscribedPeople": "Подписчики",
+      "summary": "Сводка"
     },
     "newPeople": {
       "daily": "Новые люди по времени",
@@ -241,6 +242,9 @@
       "net": "Прирост",
       "subscribed": "Подписались",
       "unsubscribed": "Отписались"
+    },
+    "summary": {
+      "empty": "За этот период сообщений и заказов не было"
     },
     "telegram": {
       "empty": "За этот период сообщения в Telegram не отправлялись",
@@ -3409,13 +3413,14 @@
       "total": "Итого"
     },
     "contacts": {
+      "daily": "Динамика новых контактов",
       "new": "Новые контакты",
       "report": "Новые люди",
-      "share": "{{share}} новых",
       "title": "Контакты",
-      "total": "Всего"
+      "total": "Всего {{total, number}}"
     },
     "figuresLoadError": "Не удалось загрузить показатели за период",
+    "otherDates": "Другие даты",
     "pointChange": "{{change}} п. п.",
     "previous_one": "Предыдущий период ({{count, number}} день)",
     "previous_few": "Предыдущий период ({{count, number}} дня)",
@@ -3433,7 +3438,8 @@
       "otherCurrency_many": "{{count, number}} заказов в валюте {{currency}} не учтено: выручка суммируется в {{reportingCurrency}}.",
       "otherCurrency_other": "{{count, number}} заказа в валюте {{currency}} не учтены: выручка суммируется в {{reportingCurrency}}.",
       "title": "Выручка",
-      "total": "Общая выручка"
+      "total": "Общая выручка",
+      "uncredited": "Не атрибутировано сообщениям"
     },
     "sends": {
       "allAutomations": "Все автоматизации",
