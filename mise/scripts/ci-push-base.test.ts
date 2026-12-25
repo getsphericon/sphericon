@@ -9,15 +9,20 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const script = path.join(import.meta.dirname, 'ci-push-base.sh')
 
-// Refuses any request but the two the script makes, so that the asked-for runs are pinned here: the
-// successful push runs of ci.yml on main.
+// Refuses any request but those the script makes, so that the asked-for runs are pinned here: the
+// successful push runs of ci.yml on main, and the successful run of the release pull request's head.
 const fakeGh = `#!/usr/bin/env bash
 case "$2" in
   'repos/o/r/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1')
     [ -z "$FAKE_RUNS_FAIL" ] || exit 1
     echo "$FAKE_LAST_GREEN" ;;
+  repos/o/r/git/commits/*) echo "$FAKE_RELEASE_TREE" ;;
+  "repos/o/r/actions/workflows/ci.yml/runs?head_sha=$FAKE_RELEASE_HEAD&event=pull_request&status=success&per_page=1")
+    echo "$FAKE_RELEASE_RUN" ;;
+  "repos/o/r/actions/runs/$FAKE_RELEASE_RUN/jobs?per_page=100") echo "$FAKE_RELEASE_UNTESTED" ;;
   repos/o/r/commits/*/pulls)
     [ -z "$FAKE_PULLS_FAIL" ] || exit 1
+    case "$4" in *release-please--branches--main*) echo "$FAKE_RELEASE_HEAD"; exit 0 ;; esac
     sha=\${2#repos/o/r/commits/}
     case " $FAKE_DIRECT " in *" \${sha%/pulls} "*) echo 0 ;; *) echo 1 ;; esac ;;
   *) echo "unexpected request: $*" >&2; exit 2 ;;
@@ -79,6 +84,10 @@ function choose(head: string, env: Record<string, string>): Record<string, strin
       FAKE_DIRECT: '',
       FAKE_RUNS_FAIL: '',
       FAKE_PULLS_FAIL: '',
+      FAKE_RELEASE_HEAD: '',
+      FAKE_RELEASE_TREE: '',
+      FAKE_RELEASE_RUN: '',
+      FAKE_RELEASE_UNTESTED: '',
       ...env,
     },
   })
@@ -100,7 +109,7 @@ describe('ci-push-base.sh', () => {
     commit('b.go') // its run was cancelled or red
     const head = commit('c.md')
     const out = choose(head, { FAKE_LAST_GREEN: green })
-    expect(out).toEqual({ base: green, direct: 'false' })
+    expect(out).toEqual({ base: green, filter_base: green, direct: 'false' })
     // What the path filters then read: the Go change is still among the changed files.
     const changed = git('diff', '--name-only', `${out.base}..${head}`)
     expect(changed).toBe('b.go\nc.md')
@@ -145,6 +154,50 @@ describe('ci-push-base.sh', () => {
     const head = git('rev-parse', 'HEAD')
     const out = choose(head, { FAKE_LAST_GREEN: green })
     expect(out.direct).toBe('true')
+  })
+
+  describe("on a release's commit", () => {
+    const pullRequestHead = 'a'.repeat(40)
+
+    function release(env: Record<string, string>, subject = 'chore(main): release 1.2.3') {
+      const green = commit('a.go')
+      commit('b.go') // its run was cancelled: the release pull request tested it
+      writeFileSync(path.join(dir, 'CHANGELOG.md'), '1.2.3\n')
+      git('add', 'CHANGELOG.md')
+      git('commit', '--quiet', '-m', subject)
+      const head = git('rev-parse', 'HEAD')
+      const out = choose(head, {
+        FAKE_LAST_GREEN: green,
+        FAKE_RELEASE_HEAD: pullRequestHead,
+        FAKE_RELEASE_TREE: git('rev-parse', 'HEAD^{tree}'),
+        FAKE_RELEASE_RUN: '42',
+        FAKE_RELEASE_UNTESTED: '0',
+        ...env,
+      })
+      return { green, head, out }
+    }
+
+    it('runs no suite again when the pull request tested the same files', () => {
+      const { green, head, out } = release({})
+      // The secret scan still reads every commit since the last successful run.
+      expect(out).toEqual({ base: green, filter_base: head, direct: 'false' })
+    })
+
+    it.each([
+      ['the files differ from the tested ones', { FAKE_RELEASE_TREE: 'b'.repeat(40) }],
+      ['a job of the run was skipped, as in the run of the draft', { FAKE_RELEASE_UNTESTED: '7' }],
+      ['the pull request has no successful run', { FAKE_RELEASE_RUN: '' }],
+      ['the commit came through no release pull request', { FAKE_RELEASE_HEAD: '' }],
+      ['the jobs cannot be read', { FAKE_RELEASE_UNTESTED: '' }],
+    ])('compares with the last successful run when %s', (_, env) => {
+      const { green, out } = release(env)
+      expect(out.filter_base).toBe(green)
+    })
+
+    it('asks only about a commit named as a release', () => {
+      const { green, out } = release({}, 'fix: a bug')
+      expect(out.filter_base).toBe(green)
+    })
   })
 
   it('runs everything with no successful run', () => {
