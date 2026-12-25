@@ -22,7 +22,7 @@ const sentByEmail = { ...overview, channels: [row('email', { sent: 40 })] }
 beforeEach(() => {
   worker.use(
     getSiteAnalyticsOverviewMockHandler(sentByEmail),
-    getSiteAnalyticsRevenueMockHandler(withRevenue({ total: 250, credited: 100, orders: 5 })),
+    getSiteAnalyticsRevenueMockHandler(withRevenue({ total: 25_000, credited: 10_000, orders: 5 })),
   )
 })
 
