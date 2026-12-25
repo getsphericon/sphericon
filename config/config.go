@@ -37,6 +37,12 @@ import (
 // each one is written for the operator who sets the variable.
 type Config struct {
 	Environment
+	Fixed
+
+	// BodyLimits and RateLimits join the limits of the Environment (Uploads, Traffic) with those that
+	// have no variable (ADR 0392).
+	BodyLimits BodyLimits
+	RateLimits RateLimits
 
 	// IsDev is true in the development and test environments (SPHERICON_ENV): it relaxes
 	// production-only behaviour locally.
@@ -57,6 +63,53 @@ type Config struct {
 	// SignupSurvey asks a User who signed up the Sign-up survey once: on in saas, off in
 	// selfhosted (ADR 0055, 0060).
 	SignupSurvey bool
+}
+
+// Fixed are the bounds of the product that no variable sets (ADR 0392): Load gives every Instance the
+// same ones (fixed), and a test changes them to reach a bound with a handful of rows.
+type Fixed struct {
+	// AnalyticsStoreLag is how far behind the Events the Analytics store may be for the app to read
+	// from it; a store further behind is skipped and Postgres answers.
+	AnalyticsStoreLag time.Duration
+	// AnalyticsStoreTimeout is how long the app waits for the Analytics store before Postgres answers.
+	AnalyticsStoreTimeout time.Duration
+
+	// StaffSessionTTL is the lifetime of a Staff member session: no refresh and no "remember me".
+	StaffSessionTTL time.Duration
+
+	// ComplaintRateFloor is the fewest deliveries in a window, per Sending domain, to the mailbox
+	// providers that report complaints for the Complaint rate to be defined (ADR 0185); below it the
+	// rate is undefined everywhere, and the abuse detector (`staff` license) does not judge it.
+	ComplaintRateFloor int
+	// AbuseVolumeFloor is the fewest sends in the trailing 24 hours, per Sending domain, for the abuse
+	// detector (ADR 0026) to judge its Bounce rate.
+	AbuseVolumeFloor int
+
+	// UnverifiedUserRetention is the age past which an Unverified User with no Membership is deleted by
+	// a daily job, freeing the address (ADR 0030); 0 deletes none.
+	UnverifiedUserRetention time.Duration
+	// EventLiveWindow is the age past which the external API refuses a live Event as history that
+	// belongs in a Backfill. A Backfill and /collect are not limited.
+	EventLiveWindow time.Duration
+	// TestInboxRetention is how long a Test inbox keeps a Captured message, and TestInboxMaxMessages
+	// how many a Workspace's keeps, the newest ones (ADR 0058).
+	TestInboxRetention   time.Duration
+	TestInboxMaxMessages int
+}
+
+// fixed are the values of Fixed in every Instance.
+func fixed() Fixed {
+	return Fixed{
+		AnalyticsStoreLag:       15 * time.Minute,
+		AnalyticsStoreTimeout:   3 * time.Second,
+		StaffSessionTTL:         4 * time.Hour,
+		ComplaintRateFloor:      1000,
+		AbuseVolumeFloor:        1000,
+		UnverifiedUserRetention: 7 * 24 * time.Hour,
+		EventLiveWindow:         72 * time.Hour,
+		TestInboxRetention:      7 * 24 * time.Hour,
+		TestInboxMaxMessages:    200,
+	}
 }
 
 // Environment is every variable the Instance reads, with its default.
@@ -149,10 +202,6 @@ type Environment struct {
 	// token of the oldest Workspace without a caller token. It works once: after it has minted, every
 	// call is refused. Empty refuses every bootstrap.
 	BootstrapToken string `env:"SPHERICON_BOOTSTRAP_TOKEN"`
-	// Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
-	// (`/ui`, `/ui-staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
-	// surfaces answer any origin without credentials either way.
-	CORSOrigins []string `env:"SPHERICON_CORS_ORIGINS" envSeparator:","`
 	// Signs sessions and open and click tracking links. The start is refused without it, unless
 	// `SPHERICON_DATA_DIR` holds one. Generate one with `openssl rand -hex 32`.
 	JWTSecret string `env:"SPHERICON_JWT_SECRET,required,notEmpty"`
@@ -173,11 +222,6 @@ type Environment struct {
 	// The shared token the app sends the Analytics store, which must be the store's own
 	// `SPHERICON_ANALYTICS_STORE_TOKEN`.
 	AnalyticsStoreToken string `env:"SPHERICON_ANALYTICS_STORE_TOKEN"`
-	// How far behind the Events the Analytics store may be for the app to read from it, a Go duration;
-	// a store further behind is skipped and Postgres answers.
-	AnalyticsStoreLag time.Duration `env:"SPHERICON_ANALYTICS_STORE_LAG" envDefault:"15m"`
-	// How long the app waits for the Analytics store before it falls back to Postgres, a Go duration.
-	AnalyticsStoreTimeout time.Duration `env:"SPHERICON_ANALYTICS_STORE_TIMEOUT" envDefault:"3s"`
 
 	// The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
 	// Workspace Owner sees an Account link that opens it with a signed token. The app never calls
@@ -191,16 +235,7 @@ type Environment struct {
 	// sign-in off; set, it must differ from `SPHERICON_JWT_SECRET`. The `staff` license feature
 	// requires it. Generate one with `openssl rand -hex 32`.
 	StaffJWTSecret string `env:"SPHERICON_STAFF_JWT_SECRET"`
-	// The lifetime of a Staff member session, a Go duration: no refresh and no "remember me".
-	StaffSessionTTL time.Duration `env:"SPHERICON_STAFF_SESSION_TTL" envDefault:"4h"`
-	// How far ahead a service may set a Staff hold's expiry, a Go duration; a later expiry is
-	// refused.
-	StaffHoldMaxExpiry time.Duration `env:"SPHERICON_STAFF_HOLD_MAX_EXPIRY" envDefault:"720h"`
 
-	// The fewest deliveries in a window, per Sending domain, to the mailbox providers that report
-	// complaints for the Complaint rate to be defined (ADR 0185); below it the rate is shown as
-	// undefined everywhere, and the abuse detector (`staff` license) does not judge it.
-	ComplaintRateFloor int `env:"SPHERICON_COMPLAINT_RATE_FLOOR" envDefault:"1000"`
 	// How many Notifies (a Rule's or an Automation's mail to chosen Members about a Contact) a
 	// Workspace may queue in an hour; one over is skipped, and Needs attention shows it while it
 	// lasts. A safety valve: two Notifies at once may pass it by a few.
@@ -210,15 +245,6 @@ type Environment struct {
 	// (ADR 0317). Every Invitation mails a stranger from the Instance's System sender, so the limit is
 	// the Instance's and a Workspace cannot raise it.
 	InvitationsPerWorkspacePerDay int `env:"SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY" envDefault:"100"`
-	// The fewest sends in the trailing 24 hours, per Sending domain, for the abuse detector (`staff`
-	// license, ADR 0026) to judge its Bounce rate; below it nothing is frozen on bounces.
-	// The Complaint rate has its own floor, SPHERICON_COMPLAINT_RATE_FLOOR.
-	AbuseVolumeFloor int `env:"SPHERICON_ABUSE_VOLUME_FLOOR" envDefault:"1000"`
-	// The complaint rate, in percent, at which the abuse detector suspends the whole Workspace and
-	// tells its Owners.
-	AbuseFreezeComplaintPercent float64 `env:"SPHERICON_ABUSE_FREEZE_COMPLAINT_PERCENT" envDefault:"0.3"`
-	// The bounce rate, in percent, at which the abuse detector suspends the whole Workspace.
-	AbuseFreezeBouncePercent float64 `env:"SPHERICON_ABUSE_FREEZE_BOUNCE_PERCENT" envDefault:"10"`
 
 	// The support address shown to a Workspace's Owners with a suspension (banner and notice email),
 	// where they appeal, and on the root page of the `SPHERICON_LINK_URL` host, where a recipient
@@ -231,21 +257,13 @@ type Environment struct {
 	// the run before it fails, a Go duration; `0` is no limit. `sphericon migrate` has no limit.
 	MigrateTimeout time.Duration `env:"SPHERICON_DB_MIGRATE_TIMEOUT" envDefault:"10m"`
 
-	// The request body limits.
-	BodyLimits BodyLimits
-	// The per-policy rate limits (ADR 0025); `0` disables a limit.
-	RateLimits RateLimits
-
-	// The age past which an Unverified User with no Membership is deleted by a daily job, freeing
-	// the address, a Go duration; `0` disables it (ADR 0030).
-	UnverifiedUserRetention time.Duration `env:"SPHERICON_UNVERIFIED_USER_RETENTION" envDefault:"168h"`
-	// The age past which the external API refuses a live Event as history that belongs in a
-	// Backfill, a Go duration. A Backfill and `/collect` are not limited.
-	EventLiveWindow time.Duration `env:"SPHERICON_EVENT_LIVE_WINDOW" envDefault:"72h"`
-	// How long a Test inbox keeps a Captured message, a Go duration (ADR 0058).
-	TestInboxRetention time.Duration `env:"SPHERICON_TEST_INBOX_RETENTION" envDefault:"168h"`
-	// How many Captured messages a Workspace's Test inbox keeps, the newest ones (ADR 0058).
-	TestInboxMaxMessages int `env:"SPHERICON_TEST_INBOX_MAX_MESSAGES" envDefault:"200"`
+	// The limits of an uploaded file.
+	Uploads UploadLimits
+	// `false` turns every rate limit off, those without a variable of their own too (failed logins,
+	// Sign-ups, password recovery), for a load test or a test suite. Leave it on in production.
+	RateLimitsOn bool `env:"SPHERICON_RATE_LIMITS" envDefault:"true"`
+	// The rate limits of traffic (ADR 0025); `0` disables a limit.
+	Traffic TrafficLimits
 
 	// The Postgres connection pools of one replica.
 	DBPool DBPool
@@ -316,7 +334,7 @@ type Environment struct {
 
 	// JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
 	// "clientSecret". Register <SPHERICON_APP_URL>/oauth/provider as the redirect URL.
-	ProviderOAuthApps ProviderOAuthApps `env:"SPHERICON_PROVIDER_OAUTH_SECRETS"`
+	ProviderOAuthApps ProviderOAuthApps `env:"SPHERICON_PROVIDER_OAUTH_APPS"`
 
 	// Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION
 	// when configuring remote services. Give each app replica its own file.
@@ -342,8 +360,16 @@ type Environment struct {
 	// none: the connection's own address is the client's.
 	TrustedProxyCIDRs []netip.Prefix `env:"SPHERICON_TRUSTED_PROXY_CIDRS" envSeparator:"," envDefault:"127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"`
 
-	// Catalog Provider ID for the Instance's own mail (verification, password reset, invitations).
-	// Leave empty to disable outbound system mail.
+	// The SMTP server of the Instance's own mail (verification, password reset, invitations), such as
+	// `smtp://user:password@smtp.example.com:587`. Its scheme is the ID of a catalog
+	// Provider, and the port is required: usually 587, and 465 for TLS from the start. Leave the user and password out for a server that needs no login, and
+	// percent-encode a character with a meaning in a URL, such as `%2F` for `/`. A server on a private
+	// or loopback address also needs `SPHERICON_PROVIDER_OPTIONS='{"smtp":{"allowPrivateHosts":true}}'`.
+	// To send through a Provider's API instead, leave this empty and set
+	// `SPHERICON_SYSTEM_EMAIL_PROVIDER`; both set stop the start. Both empty disable system mail.
+	SystemEmailURL AccountURL `env:"SPHERICON_SYSTEM_EMAIL_URL"`
+	// Catalog Provider ID for the Instance's own mail when it goes through a Provider other than an
+	// SMTP server, such as `ses`, with its account in `SPHERICON_SYSTEM_EMAIL_CREDENTIALS`.
 	SystemEmailProvider providers.ID `env:"SPHERICON_SYSTEM_EMAIL_PROVIDER"`
 	// Executor for system mail. Empty or "embedded" uses the app's own catalog. A service name from
 	// SPHERICON_PROVIDER_EXECUTION requires that service to be available for system mail.
@@ -376,11 +402,28 @@ type RemoteExecutor struct {
 	KeyFile string `json:"keyFile"`
 }
 
-// Listener is the public listener's variable, which the container health check reads on its own
-// (Port).
+// Listener is the public listener's variables, which the container health check reads on its own
+// (PublicListener).
 type Listener struct {
-	// The port the public HTTP server listens on, on every interface.
+	// The port the public HTTP server listens on.
 	Port string `env:"PORT" envDefault:"3000"`
+	// The address the public HTTP server listens on, such as `127.0.0.1` behind a reverse proxy on the
+	// same host, so that nothing reaches the server past the proxy. Empty listens on every interface,
+	// which a container needs.
+	BindAddress string `env:"SPHERICON_BIND_ADDRESS"`
+}
+
+// Addr is the `host:port` the public server listens on.
+func (l Listener) Addr() string { return net.JoinHostPort(l.BindAddress, l.Port) }
+
+// LocalAddr is the `host:port` a process on the same host reaches the public server at: the loopback
+// address when it listens on every interface.
+func (l Listener) LocalAddr() string {
+	host := l.BindAddress
+	if ip := net.ParseIP(host); host == "" || ip.IsUnspecified() {
+		host = "127.0.0.1"
+	}
+	return net.JoinHostPort(host, l.Port)
 }
 
 // Keyset is the encryption key's variable, which the key commands read on its own (EncryptionKey):
@@ -403,21 +446,8 @@ type Database struct {
 	DatabaseURL string `env:"SPHERICON_DATABASE_URL,required,notEmpty"`
 }
 
-// BodyLimits are the request body caps in bytes. /collect is the public tracking
-// ingestion (its key ships in customer pages, so anyone can post to it): Collect
-// caps a batch (POST /collect/events), CollectEvent one event (an identify body, or
-// each event inside a batch). CSVImport caps the upload of a CSV import (ADR 0138), Image the
-// upload of a picture (ADR 0078). Default
-// applies to every other surface.
-type BodyLimits struct {
-	// The largest request body, in bytes, accepted on every surface but `/collect`; a larger one is
-	// answered `413`.
-	Default int64 `env:"SPHERICON_MAX_BODY_BYTES" envDefault:"1048576"`
-	// The largest `/collect` batch (`POST /collect/events`), in bytes; a larger one is answered `413`.
-	Collect int64 `env:"SPHERICON_COLLECT_MAX_BODY_BYTES" envDefault:"512000"`
-	// The largest single `/collect` event, in bytes: an identify body, or each event of a batch. A
-	// larger identify is answered `413`; a larger event is refused alone, in its result of the batch.
-	CollectEvent int64 `env:"SPHERICON_COLLECT_MAX_EVENT_BYTES" envDefault:"32768"`
+// UploadLimits bound the files a Member uploads.
+type UploadLimits struct {
 	// The largest CSV file of Contacts a Member uploads to import, in bytes (50 MiB by default); a
 	// larger one is answered `413` with the limit. Raise it for a large migration.
 	CSVImport int64 `env:"SPHERICON_CSV_IMPORT_MAX_BYTES" envDefault:"52428800"`
@@ -426,46 +456,105 @@ type BodyLimits struct {
 	Image int64 `env:"SPHERICON_IMAGE_MAX_BYTES" envDefault:"5242880"`
 }
 
-// RateLimits are the per-policy request budgets (ADR 0025). Every limit has a default and 0
-// disables it. They are core, never gated by the EE licence.
-type RateLimits struct {
-	// Requests per minute per client IP and endpoint on the public human-facing endpoints
-	// (password reset, Invitation lookup and accept, consent confirm); over it `429` with `Retry-After`.
-	Human int `env:"SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE" envDefault:"60"`
+// BodyLimits are the largest request bodies the server accepts, in bytes.
+type BodyLimits struct {
+	// Default is the largest request body, in bytes, accepted on every surface but /collect; a larger
+	// one is answered 413.
+	Default int64
+	// Collect is the largest /collect batch (POST /collect/events), in bytes; a larger one is answered 413.
+	Collect int64
+	// CollectEvent is the largest single /collect event, in bytes: an identify body, or each event of a
+	// batch. A larger identify is answered 413; a larger event is refused alone, in its result of the batch.
+	CollectEvent int64
+	// CSVImport and Image are the UploadLimits, described there.
+	CSVImport, Image int64
+}
+
+// bodyLimits are the limits of an Instance with this environment.
+func (e *Environment) bodyLimits() BodyLimits {
+	return BodyLimits{
+		Default:      1 << 20,
+		Collect:      512_000,
+		CollectEvent: 32 << 10,
+		CSVImport:    e.Uploads.CSVImport,
+		Image:        e.Uploads.Image,
+	}
+}
+
+// TrafficLimits are the request budgets an Instance may outgrow, the rate limits that have a variable.
+type TrafficLimits struct {
 	// Requests per second per Workspace on `/api` and `/mcp` (one shared budget); over it `429`
 	// with `Retry-After`.
 	APIBurst int `env:"SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND" envDefault:"20"`
 	// Requests per minute per Workspace on `/api` and `/mcp`, stacked on the burst limit.
 	APIPerMinute int `env:"SPHERICON_RATE_LIMIT_API_PER_MINUTE" envDefault:"600"`
-	// Failed credential checks (bearer token, collect key) per minute per client IP; successful
-	// ones are not counted.
-	FailedAuth int `env:"SPHERICON_RATE_LIMIT_FAILED_AUTH_PER_MINUTE" envDefault:"30"`
 	// Opens and clicks recorded per minute per client IP. It never refuses a recipient: over it the
 	// redirect or pixel is still served and the event is not recorded.
 	Tracking int `env:"SPHERICON_RATE_LIMIT_TRACKING_PER_MINUTE" envDefault:"600"`
-	// Failed logins one account may have within 15 minutes before login answers `429` with an
-	// exponentially growing delay, even for a correct password (no lockout).
-	LoginFailures int `env:"SPHERICON_RATE_LIMIT_LOGIN_FAILURES" envDefault:"5"`
-	// Login requests per minute per client IP.
-	LoginIP int `env:"SPHERICON_RATE_LIMIT_LOGIN_IP_PER_MINUTE" envDefault:"20"`
 	// Requests per minute per Workspace on `/collect`, a budget of its own apart from `/api` and
 	// `/mcp`.
 	Collect int `env:"SPHERICON_RATE_LIMIT_COLLECT_PER_MINUTE" envDefault:"6000"`
+	// Requests per minute per client IP on `/collect`.
+	CollectIP int `env:"SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE" envDefault:"300"`
 	// Requests per minute per Workspace on the Event sources (`/sources/`), a budget of its own
 	// apart from `/api`, `/mcp` and `/collect`.
 	EventSource int `env:"SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE" envDefault:"600"`
-	// Requests per minute per client IP on `/collect`.
-	CollectIP int `env:"SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE" envDefault:"300"`
-	// Requests per minute per Service credential on the internal listener's service endpoints.
-	ServicePerMinute int `env:"SPHERICON_RATE_LIMIT_SERVICE_PER_MINUTE" envDefault:"600"`
-	// Verification, password recovery and email change each have a separate hourly address budget
-	// of this size. An exhausted Sign-up and verification resend budget answers 429 with the next
-	// available time (ADR 0223). Password recovery and email change keep the silent 202 (ADR 0031).
-	ForgotAddress int `env:"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR" envDefault:"3"`
-	// Forgot-password requests per client IP per hour; over it `429`.
-	ForgotIP int `env:"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR" envDefault:"10"`
-	// Sign-up requests per client IP per hour; over it `429` with `Retry-After` (ADR 0237).
-	SignupIP int `env:"SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR" envDefault:"5"`
+}
+
+// RateLimits are the per-policy request budgets (ADR 0025); 0 disables one. Load takes those of
+// TrafficLimits from the environment; those that guard credentials and mail to strangers have no
+// variable (ADR 0392). They are core, never gated by the EE licence.
+type RateLimits struct {
+	// The budgets of TrafficLimits, each described there.
+	APIBurst, APIPerMinute, Tracking, Collect, CollectIP, EventSource int
+
+	// Human is requests per minute per client IP and endpoint on the public human-facing endpoints
+	// (password reset, Invitation lookup and accept, consent confirm); over it 429 with Retry-After.
+	Human int
+	// FailedAuth is failed credential checks (bearer token, collect key) per minute per client IP;
+	// successful ones are not counted.
+	FailedAuth int
+	// LoginFailures is failed logins one account may have within 15 minutes before login answers 429
+	// with an exponentially growing delay, even for a correct password (no lockout).
+	LoginFailures int
+	// LoginIP is login requests per minute per client IP.
+	LoginIP int
+	// ServicePerMinute is requests per minute per Service credential on the internal listener's
+	// service endpoints.
+	ServicePerMinute int
+	// ForgotAddress is the hourly budget of an address: verification, password recovery and email
+	// change each have a separate one of this size. An exhausted Sign-up and verification resend budget
+	// answers 429 with the next available time (ADR 0223). Password recovery and email change keep the
+	// silent 202 (ADR 0031).
+	ForgotAddress int
+	// ForgotIP is forgot-password requests per client IP per hour; over it 429.
+	ForgotIP int
+	// SignupIP is Sign-up requests per client IP per hour; over it 429 with Retry-After (ADR 0237).
+	SignupIP int
+}
+
+// rateLimits are the limits of an Instance with this environment: none when they are turned off.
+func (e *Environment) rateLimits() RateLimits {
+	if !e.RateLimitsOn {
+		return RateLimits{}
+	}
+	return RateLimits{
+		APIBurst:     e.Traffic.APIBurst,
+		APIPerMinute: e.Traffic.APIPerMinute,
+		Tracking:     e.Traffic.Tracking,
+		Collect:      e.Traffic.Collect,
+		CollectIP:    e.Traffic.CollectIP,
+		EventSource:  e.Traffic.EventSource,
+
+		Human:            60,
+		FailedAuth:       30,
+		LoginFailures:    5,
+		LoginIP:          20,
+		ServicePerMinute: 600,
+		ForgotAddress:    3,
+		ForgotIP:         10,
+		SignupIP:         5,
+	}
 }
 
 // DBPool bounds the Postgres connections one replica may open: the
@@ -474,17 +563,15 @@ type RateLimits struct {
 // (15+25) x 2 x 1.15 = 92 <= 97.
 type DBPool struct {
 	// The most open connections of one replica's `database/sql` pool (ent, the event bus, job
-	// workers). The defaults fit two replicas under Postgres' `max_connections=100`.
+	// workers), which it also keeps idle. The defaults fit two replicas under Postgres'
+	// `max_connections=100`.
 	MaxOpenConns int `env:"SPHERICON_DB_MAX_OPEN_CONNS" envDefault:"15"`
-	// The most idle connections that pool keeps. Empty is `SPHERICON_DB_MAX_OPEN_CONNS`.
-	// It is declared after MaxOpenConns: the expansion reads that field's parsed value.
-	MaxIdleConns int `env:"SPHERICON_DB_MAX_IDLE_CONNS,expand" envDefault:"${SPHERICON_DB_MAX_OPEN_CONNS}"`
 	// The longest a pooled connection lives, a Go duration.
 	ConnMaxLifetime time.Duration `env:"SPHERICON_DB_CONN_MAX_LIFETIME" envDefault:"30m"`
 	// The most connections of the job queue's own pool (fetch, completion, leader election), plus
 	// one LISTEN connection outside it. Job workers use the `database/sql` pool, so it need not
 	// match their number.
-	RiverMaxConns int32 `env:"SPHERICON_RIVER_DB_MAX_CONNS" envDefault:"25"`
+	QueueMaxConns int `env:"SPHERICON_DB_QUEUE_MAX_CONNS" envDefault:"25"`
 }
 
 // TelemetryReceiverURL is where the daily Telemetry report goes, fixed in the binary with no
@@ -501,6 +588,9 @@ func Load(envName string) (*Config, error) {
 	}
 	cfg := &Config{
 		Environment: parsed,
+		Fixed:       fixed(),
+		BodyLimits:  parsed.bodyLimits(),
+		RateLimits:  parsed.rateLimits(),
 		IsDev:       envName == EnvDevelopment || envName == EnvTest,
 	}
 	if err := cfg.Turnstile.validate(); err != nil {
@@ -509,18 +599,21 @@ func Load(envName string) (*Config, error) {
 	if share := cfg.ProviderWorkerSharePercent; share < 1 || share > 100 {
 		return nil, fmt.Errorf("SPHERICON_PROVIDER_WORKER_SHARE_PERCENT must be from 1 to 100, not %d", share)
 	}
+	if err := cfg.useSystemEmailURL(); err != nil {
+		return nil, err
+	}
 	cfg.ApplyMode(cfg.Mode)
 	return cfg, nil
 }
 
-// Port is PORT as the process sees it, without loading the rest of the config: the
-// container health check needs no database and no secrets.
-func Port() (string, error) {
+// PublicListener is the public listener as the process sees it, without loading the rest of the
+// config: the container health check needs no database and no secrets.
+func PublicListener() (Listener, error) {
 	l, err := env.ParseAs[Listener]()
 	if err != nil {
-		return "", fmt.Errorf("read the environment: %w", err)
+		return Listener{}, fmt.Errorf("read the environment: %w", err)
 	}
-	return l.Port, nil
+	return l, nil
 }
 
 // DatabaseURL is SPHERICON_DATABASE_URL as the process sees it, without loading the rest of the
@@ -597,7 +690,7 @@ func (c *Config) LinkOrigin() origin.Origin { return cmp.Or(c.LinkURL, c.AppURL)
 // deployment gives them a host of their own, otherwise AppURL.
 func (c *Config) IngestOrigin() origin.Origin { return cmp.Or(c.IngestURL, c.AppURL) }
 
-// UseListener points the public URL and PORT at a listener the caller opened, so
+// UseListener points the public URL and the listener's port at a listener the caller opened, so
 // links built from AppURL reach that listener. The scheme stays the configured one: a caller that
 // serves TLS on the listener configures an https URL.
 func (c *Config) UseListener(addr net.Addr) {
@@ -629,7 +722,7 @@ const (
 
 // secretVariable matches the names of the variables that hold a secret, whose values `sphericon
 // doctor` redacts. A new secret variable is named to match it.
-var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_(DATABASE_URL|SYSTEM_EMAIL_CREDENTIALS|SYSTEM_EMAIL_SETTINGS)$`)
+var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_(DATABASE_URL|SYSTEM_EMAIL_CREDENTIALS|SYSTEM_EMAIL_SETTINGS|SYSTEM_EMAIL_URL|PROVIDER_OAUTH_APPS)$`)
 
 // SecretValues lists every secret value of the process environment and of the key files, including OAuth client secrets and the password inside
 // SPHERICON_DATABASE_URL, raw and as the URL spells it. `sphericon doctor` redacts them from
@@ -654,7 +747,7 @@ func SecretValues() []string {
 // fields of a JSON object, or the password of a URL.
 func secretsWithin(name, value string) []string {
 	switch name {
-	case "SPHERICON_PROVIDER_OAUTH_SECRETS":
+	case "SPHERICON_PROVIDER_OAUTH_APPS":
 		var apps ProviderOAuthApps
 		if err := apps.UnmarshalText([]byte(value)); err != nil {
 			return nil

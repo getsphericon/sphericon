@@ -11,17 +11,17 @@ import (
 )
 
 // healthcheckCommand is `sphericon healthcheck`: the image's HEALTHCHECK. It exits non-zero
-// unless the server on PORT answers its /healthz with 200.
+// unless the server on this host answers its /healthz with 200.
 func healthcheckCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "healthcheck",
-		Usage: "exit 0 when the server on PORT answers /healthz, 1 otherwise",
+		Usage: "exit 0 when the server on this host answers /healthz, 1 otherwise",
 		Action: func(ctx context.Context, _ *cli.Command) error {
-			port, err := config.Port()
+			listener, err := config.PublicListener()
 			if err != nil {
 				return err
 			}
-			return healthcheck.Probe(ctx, httptelemetry.New(), port)
+			return healthcheck.Probe(ctx, httptelemetry.New(), listener.LocalAddr())
 		},
 	}
 }

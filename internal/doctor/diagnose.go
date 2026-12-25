@@ -62,6 +62,7 @@ func Diagnose(ctx context.Context, env string, s Seams, w io.Writer, asJSON bool
 	in := Input{
 		Config:           cfg,
 		ConfigErr:        loadErr,
+		UnknownVariables: config.UnknownVariables(),
 		Build:            buildinfo.Current(),
 		Now:              s.Now,
 		ProbeSystemMail:  s.ProbeSystemMail,

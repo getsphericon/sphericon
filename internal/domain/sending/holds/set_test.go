@@ -33,7 +33,7 @@ func TestSettingAHoldRefusesWhatItsRulesRefuse(t *testing.T) {
 		"an http action URL":          {func(in *holds.Input) { in.ActionURL = new("http://example.com/fix") }, validation.ErrPatternMismatch},
 		"an action URL with a user":   {func(in *holds.Input) { in.ActionURL = new("https://u:p@example.com/fix") }, holds.ErrActionURL},
 		"an expiry in the past":       {func(in *holds.Input) { in.ExpiresAt = w.now.Add(-time.Minute) }, holds.ErrExpiryInPast},
-		"an expiry too far ahead":     {func(in *holds.Input) { in.ExpiresAt = w.now.Add(holds.DefaultMaxExpiry + time.Hour) }, holds.ErrTooLong},
+		"an expiry too far ahead":     {func(in *holds.Input) { in.ExpiresAt = w.now.Add(holds.MaxExpiry + time.Hour) }, holds.ErrTooLong},
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := w.input()

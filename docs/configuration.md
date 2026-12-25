@@ -7,7 +7,8 @@ source: the binary reads no `.env` file. Only the two keys it can make itself al
 `SPHERICON_DATA_DIR`. Set the variables where the process starts: a Kubernetes
 `env`/`envFrom` (a Secret through `secretKeyRef` or `secretRef`), a compose `environment`/`env_file`,
 a systemd `Environment`/`EnvironmentFile`. A value that does not parse as its type, and a missing
-required variable, stop the start.
+required variable, stop the start. A `SPHERICON_` variable that nothing reads, such as a misspelled one
+or one a release removed, is named in a warning in the log at the start and by `sphericon doctor`.
 
 Two variables are read apart from the list below:
 
@@ -107,25 +108,33 @@ credentials on their Connections and configure the System sender separately.
 
 ## System sender
 
-Select an email Provider with `SPHERICON_SYSTEM_EMAIL_PROVIDER` and supply its account schema
-values through `SPHERICON_SYSTEM_EMAIL_CREDENTIALS`. Set the operator's From and optional
-Reply-To. Supply any additional fields required by the Provider's email sending schema through
-`SPHERICON_SYSTEM_EMAIL_SETTINGS`. The app fills a single declared email identity and the declared
-sender display name from the operator's From settings.
+The Instance's own mail (verification, password reset, invitations) goes through an SMTP server with one
+variable. Set the operator's From beside it, and optionally the Reply-To:
+
+```sh
+SPHERICON_SYSTEM_EMAIL_URL=smtp://user:password@smtp.example.com:587
+SPHERICON_SYSTEM_EMAIL_FROM=notices@example.com
+SPHERICON_SYSTEM_EMAIL_REPLY_TO=support@example.com
+```
+
+To send through a Provider's API instead, leave the URL empty, select an email Provider with
+`SPHERICON_SYSTEM_EMAIL_PROVIDER` and supply its account schema values through
+`SPHERICON_SYSTEM_EMAIL_CREDENTIALS`. Supply any additional fields required by the Provider's email
+sending schema through `SPHERICON_SYSTEM_EMAIL_SETTINGS`. The app fills a single declared email identity
+and the declared sender display name from the operator's From settings.
 
 For example, a development instance can deliver through a local SMTP relay:
 
 ```sh
-SPHERICON_SYSTEM_EMAIL_PROVIDER=smtp
-SPHERICON_SYSTEM_EMAIL_CREDENTIALS='{"host":"127.0.0.1","port":"1025"}'
+SPHERICON_SYSTEM_EMAIL_URL=smtp://127.0.0.1:1025
 SPHERICON_PROVIDER_OPTIONS='{"smtp":{"allowPrivateHosts":true}}'
 SPHERICON_SYSTEM_EMAIL_FROM=notices@example.com
 SPHERICON_SYSTEM_EMAIL_REPLY_TO=support@example.com
 ```
 
-Supply credentials through the deployment's secret store. An empty Provider setting disables
-system mail. The embedded catalog is the default and follows the catalog allowlist and experimental
-opt-in. Set `SPHERICON_SYSTEM_EMAIL_EXECUTOR` to a named service only when you want system mail to
+Supply the URL or the credentials through the deployment's secret store. Without the URL and the Provider
+there is no system mail. The embedded catalog is the default and follows the catalog allowlist and
+experimental opt-in. Set `SPHERICON_SYSTEM_EMAIL_EXECUTOR` to a named service only when you want system mail to
 depend on that service. Even when Workspace routes share the same Provider, the System sender uses
 its own configured executor and account. Remote discovery must succeed at startup. An outage
 interrupts system mail, including invitations and password resets, and sends stay bound to the
@@ -155,7 +164,10 @@ config.Environment: change the code and run `mise run generate:configdoc`, never
 
 Environment is every variable the Instance reads, with its default.
 
- - `PORT` (default: `3000`) - The port the public HTTP server listens on, on every interface.
+ - `PORT` (default: `3000`) - The port the public HTTP server listens on.
+ - `SPHERICON_BIND_ADDRESS` - The address the public HTTP server listens on, such as `127.0.0.1` behind a reverse proxy on the
+same host, so that nothing reaches the server past the proxy. Empty listens on every interface,
+which a container needs.
  - `SPHERICON_ENCRYPTION_KEY` (**required**, non-empty) - The base64 Tink keyset that encrypts stored credentials and seals unsubscribe and confirmation
 links. The start is refused without it, unless `SPHERICON_DATA_DIR` holds one, and with a key
 other than the one the database was first started with. Generate it with `sphericon genkey`, back it up, and change it only with
@@ -235,9 +247,6 @@ none, a picture one replica stored would be missing on the others.
  - `SPHERICON_BOOTSTRAP_TOKEN` - The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
 token of the oldest Workspace without a caller token. It works once: after it has minted, every
 call is refused. Empty refuses every bootstrap.
- - `SPHERICON_CORS_ORIGINS` - Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
-(`/ui`, `/ui-staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
-surfaces answer any origin without credentials either way.
  - `SPHERICON_JWT_SECRET` (**required**, non-empty) - Signs sessions and open and click tracking links. The start is refused without it, unless
 `SPHERICON_DATA_DIR` holds one. Generate one with `openssl rand -hex 32`.
  - `SPHERICON_JWT_SECRET_SECONDARY` - The second secret of a JWT secret rotation. It verifies sessions and tracking links signed
@@ -252,9 +261,6 @@ one whose signature does not verify stops the start.
 empty, or without the feature, Postgres answers them.
  - `SPHERICON_ANALYTICS_STORE_TOKEN` - The shared token the app sends the Analytics store, which must be the store's own
 `SPHERICON_ANALYTICS_STORE_TOKEN`.
- - `SPHERICON_ANALYTICS_STORE_LAG` (default: `15m`) - How far behind the Events the Analytics store may be for the app to read from it, a Go duration;
-a store further behind is skipped and Postgres answers.
- - `SPHERICON_ANALYTICS_STORE_TIMEOUT` (default: `3s`) - How long the app waits for the Analytics store before it falls back to Postgres, a Go duration.
  - `SPHERICON_ACCOUNT_LINK_URL` - The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
 Workspace Owner sees an Account link that opens it with a signed token. The app never calls
 this address.
@@ -263,12 +269,6 @@ matching public key is published at `/.well-known/jwks.json`, so the receiver ne
  - `SPHERICON_STAFF_JWT_SECRET` - Signs the Staff member session and login challenge (ADR 0026, ADR 0063). Empty turns the Staff
 sign-in off; set, it must differ from `SPHERICON_JWT_SECRET`. The `staff` license feature
 requires it. Generate one with `openssl rand -hex 32`.
- - `SPHERICON_STAFF_SESSION_TTL` (default: `4h`) - The lifetime of a Staff member session, a Go duration: no refresh and no "remember me".
- - `SPHERICON_STAFF_HOLD_MAX_EXPIRY` (default: `720h`) - How far ahead a service may set a Staff hold's expiry, a Go duration; a later expiry is
-refused.
- - `SPHERICON_COMPLAINT_RATE_FLOOR` (default: `1000`) - The fewest deliveries in a window, per Sending domain, to the mailbox providers that report
-complaints for the Complaint rate to be defined (ADR 0185); below it the rate is shown as
-undefined everywhere, and the abuse detector (`staff` license) does not judge it.
  - `SPHERICON_NOTIFY_CAP_PER_HOUR` (default: `100`) - How many Notifies (a Rule's or an Automation's mail to chosen Members about a Contact) a
 Workspace may queue in an hour; one over is skipped, and Needs attention shows it while it
 lasts. A safety valve: two Notifies at once may pass it by a few.
@@ -276,12 +276,6 @@ lasts. A safety valve: two Notifies at once may pass it by a few.
 counts, a Resend too. An invite that would pass it is refused whole and says how many remain
 (ADR 0317). Every Invitation mails a stranger from the Instance's System sender, so the limit is
 the Instance's and a Workspace cannot raise it.
- - `SPHERICON_ABUSE_VOLUME_FLOOR` (default: `1000`) - The fewest sends in the trailing 24 hours, per Sending domain, for the abuse detector (`staff`
-license, ADR 0026) to judge its Bounce rate; below it nothing is frozen on bounces.
-The Complaint rate has its own floor, SPHERICON_COMPLAINT_RATE_FLOOR.
- - `SPHERICON_ABUSE_FREEZE_COMPLAINT_PERCENT` (default: `0.3`) - The complaint rate, in percent, at which the abuse detector suspends the whole Workspace and
-tells its Owners.
- - `SPHERICON_ABUSE_FREEZE_BOUNCE_PERCENT` (default: `10`) - The bounce rate, in percent, at which the abuse detector suspends the whole Workspace.
  - `SPHERICON_SUPPORT_EMAIL` - The support address shown to a Workspace's Owners with a suspension (banner and notice email),
 where they appeal, and on the root page of the `SPHERICON_LINK_URL` host, where a recipient
 reports abuse. Empty shows none.
@@ -289,53 +283,30 @@ reports abuse. Empty shows none.
 `SPHERICON_DATA_DIR`, and `false` without it.
  - `SPHERICON_DB_MIGRATE_TIMEOUT` (default: `10m`) - With `SPHERICON_DB_AUTO_MIGRATE` on, the longest a start waits for the migration lock and
 the run before it fails, a Go duration; `0` is no limit. `sphericon migrate` has no limit.
- - The request body limits.
-   - `SPHERICON_MAX_BODY_BYTES` (default: `1048576`) - The largest request body, in bytes, accepted on every surface but `/collect`; a larger one is
-answered `413`.
-   - `SPHERICON_COLLECT_MAX_BODY_BYTES` (default: `512000`) - The largest `/collect` batch (`POST /collect/events`), in bytes; a larger one is answered `413`.
-   - `SPHERICON_COLLECT_MAX_EVENT_BYTES` (default: `32768`) - The largest single `/collect` event, in bytes: an identify body, or each event of a batch. A
-larger identify is answered `413`; a larger event is refused alone, in its result of the batch.
+ - The limits of an uploaded file.
    - `SPHERICON_CSV_IMPORT_MAX_BYTES` (default: `52428800`) - The largest CSV file of Contacts a Member uploads to import, in bytes (50 MiB by default); a
 larger one is answered `413` with the limit. Raise it for a large migration.
    - `SPHERICON_IMAGE_MAX_BYTES` (default: `5242880`) - The largest picture a Member uploads to a Workspace's image library, in bytes (5 MiB by
 default); a larger one is refused before it is stored, answered `413` with the limit.
- - The per-policy rate limits (ADR 0025); `0` disables a limit.
-   - `SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE` (default: `60`) - Requests per minute per client IP and endpoint on the public human-facing endpoints
-(password reset, Invitation lookup and accept, consent confirm); over it `429` with `Retry-After`.
+ - `SPHERICON_RATE_LIMITS` (default: `true`) - `false` turns every rate limit off, those without a variable of their own too (failed logins,
+Sign-ups, password recovery), for a load test or a test suite. Leave it on in production.
+ - The rate limits of traffic (ADR 0025); `0` disables a limit.
    - `SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND` (default: `20`) - Requests per second per Workspace on `/api` and `/mcp` (one shared budget); over it `429`
 with `Retry-After`.
    - `SPHERICON_RATE_LIMIT_API_PER_MINUTE` (default: `600`) - Requests per minute per Workspace on `/api` and `/mcp`, stacked on the burst limit.
-   - `SPHERICON_RATE_LIMIT_FAILED_AUTH_PER_MINUTE` (default: `30`) - Failed credential checks (bearer token, collect key) per minute per client IP; successful
-ones are not counted.
    - `SPHERICON_RATE_LIMIT_TRACKING_PER_MINUTE` (default: `600`) - Opens and clicks recorded per minute per client IP. It never refuses a recipient: over it the
 redirect or pixel is still served and the event is not recorded.
-   - `SPHERICON_RATE_LIMIT_LOGIN_FAILURES` (default: `5`) - Failed logins one account may have within 15 minutes before login answers `429` with an
-exponentially growing delay, even for a correct password (no lockout).
-   - `SPHERICON_RATE_LIMIT_LOGIN_IP_PER_MINUTE` (default: `20`) - Login requests per minute per client IP.
    - `SPHERICON_RATE_LIMIT_COLLECT_PER_MINUTE` (default: `6000`) - Requests per minute per Workspace on `/collect`, a budget of its own apart from `/api` and
 `/mcp`.
+   - `SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE` (default: `300`) - Requests per minute per client IP on `/collect`.
    - `SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE` (default: `600`) - Requests per minute per Workspace on the Event sources (`/sources/`), a budget of its own
 apart from `/api`, `/mcp` and `/collect`.
-   - `SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE` (default: `300`) - Requests per minute per client IP on `/collect`.
-   - `SPHERICON_RATE_LIMIT_SERVICE_PER_MINUTE` (default: `600`) - Requests per minute per Service credential on the internal listener's service endpoints.
-   - `SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR` (default: `3`) - Verification, password recovery and email change each have a separate hourly address budget
-of this size. An exhausted Sign-up and verification resend budget answers 429 with the next
-available time (ADR 0223). Password recovery and email change keep the silent 202 (ADR 0031).
-   - `SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR` (default: `10`) - Forgot-password requests per client IP per hour; over it `429`.
-   - `SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR` (default: `5`) - Sign-up requests per client IP per hour; over it `429` with `Retry-After` (ADR 0237).
- - `SPHERICON_UNVERIFIED_USER_RETENTION` (default: `168h`) - The age past which an Unverified User with no Membership is deleted by a daily job, freeing
-the address, a Go duration; `0` disables it (ADR 0030).
- - `SPHERICON_EVENT_LIVE_WINDOW` (default: `72h`) - The age past which the external API refuses a live Event as history that belongs in a
-Backfill, a Go duration. A Backfill and `/collect` are not limited.
- - `SPHERICON_TEST_INBOX_RETENTION` (default: `168h`) - How long a Test inbox keeps a Captured message, a Go duration (ADR 0058).
- - `SPHERICON_TEST_INBOX_MAX_MESSAGES` (default: `200`) - How many Captured messages a Workspace's Test inbox keeps, the newest ones (ADR 0058).
  - The Postgres connection pools of one replica.
    - `SPHERICON_DB_MAX_OPEN_CONNS` (default: `15`) - The most open connections of one replica's `database/sql` pool (ent, the event bus, job
-workers). The defaults fit two replicas under Postgres' `max_connections=100`.
-   - `SPHERICON_DB_MAX_IDLE_CONNS` (expand, default: `${SPHERICON_DB_MAX_OPEN_CONNS}`) - The most idle connections that pool keeps. Empty is `SPHERICON_DB_MAX_OPEN_CONNS`.
-It is declared after MaxOpenConns: the expansion reads that field's parsed value.
+workers), which it also keeps idle. The defaults fit two replicas under Postgres'
+`max_connections=100`.
    - `SPHERICON_DB_CONN_MAX_LIFETIME` (default: `30m`) - The longest a pooled connection lives, a Go duration.
-   - `SPHERICON_RIVER_DB_MAX_CONNS` (default: `25`) - The most connections of the job queue's own pool (fetch, completion, leader election), plus
+   - `SPHERICON_DB_QUEUE_MAX_CONNS` (default: `25`) - The most connections of the job queue's own pool (fetch, completion, leader election), plus
 one LISTEN connection outside it. Job workers use the `database/sql` pool, so it need not
 match their number.
  - `SPHERICON_OUTBOUND_ALLOW` - Comma-separated `host:port` pairs (a name or an IP address, one port each, no wildcards) that
@@ -396,7 +367,7 @@ jobs, imports and reconciliations) on each replica, rounded down and at least on
 share waits and is done later. `100` lets one Provider take them all, for an Instance that has
 only one. A call a person waits for, such as a connection check, takes none of this share, and
 one account still makes two calls at once. A value outside 1 to 100 stops the start.
- - `SPHERICON_PROVIDER_OAUTH_SECRETS` - JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
+ - `SPHERICON_PROVIDER_OAUTH_APPS` - JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
 "clientSecret". Register <SPHERICON_APP_URL>/oauth/provider as the redirect URL.
  - `SPHERICON_PROVIDER_CATALOG_CACHE` - Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION
 when configuring remote services. Give each app replica its own file.
@@ -415,8 +386,15 @@ outside them is the client's, the one the rate limits key on and consent records
 default trusts loopback and the private networks, where a proxy on the same host, in a
 container network or in a cluster connects from; list a proxy on a public address. Empty trusts
 none: the connection's own address is the client's.
- - `SPHERICON_SYSTEM_EMAIL_PROVIDER` - Catalog Provider ID for the Instance's own mail (verification, password reset, invitations).
-Leave empty to disable outbound system mail.
+ - `SPHERICON_SYSTEM_EMAIL_URL` - The SMTP server of the Instance's own mail (verification, password reset, invitations), such as
+`smtp://user:password@smtp.example.com:587`. Its scheme is the ID of a catalog
+Provider, and the port is required: usually 587, and 465 for TLS from the start. Leave the user and password out for a server that needs no login, and
+percent-encode a character with a meaning in a URL, such as `%2F` for `/`. A server on a private
+or loopback address also needs `SPHERICON_PROVIDER_OPTIONS='{"smtp":{"allowPrivateHosts":true}}'`.
+To send through a Provider's API instead, leave this empty and set
+`SPHERICON_SYSTEM_EMAIL_PROVIDER`; both set stop the start. Both empty disable system mail.
+ - `SPHERICON_SYSTEM_EMAIL_PROVIDER` - Catalog Provider ID for the Instance's own mail when it goes through a Provider other than an
+SMTP server, such as `ses`, with its account in `SPHERICON_SYSTEM_EMAIL_CREDENTIALS`.
  - `SPHERICON_SYSTEM_EMAIL_EXECUTOR` - Executor for system mail. Empty or "embedded" uses the app's own catalog. A service name from
 SPHERICON_PROVIDER_EXECUTION requires that service to be available for system mail.
  - `SPHERICON_SYSTEM_EMAIL_CREDENTIALS` - JSON object of string values for the Provider's account schema. Supply operator credentials.

@@ -169,48 +169,29 @@ func preflight(t *testing.T, h http.Handler, path, origin string) http.Header {
 	}).Header()
 }
 
-func withCORSOrigins(origins ...string) testhelper.Option {
-	return testhelper.WithConfig(func(c *config.Config) { c.CORSOrigins = origins })
-}
-
 // The collect API and the bearer-token surfaces (external API, MCP, OAuth) echo any origin but
-// never allow credentials, whatever the allowlist.
+// never allow credentials.
 func TestCollectAndBearerSurfacesEchoAnyOriginWithoutCredentials(t *testing.T) {
-	for _, origins := range [][]string{nil, {"https://app.example"}} {
-		env := testhelper.Setup(t, withCORSOrigins(origins...))
+	env := testhelper.Setup(t)
 
-		for _, path := range []string{"/collect/events", "/api/contacts", "/mcp", "/oauth/token"} {
-			got := preflight(t, env.Server, path, "https://customer.example")
+	for _, path := range []string{"/collect/events", "/api/contacts", "/mcp", "/oauth/token"} {
+		got := preflight(t, env.Server, path, "https://customer.example")
 
-			assert.Equal(t, "https://customer.example", got.Get("Access-Control-Allow-Origin"), path)
-			assert.Empty(t, got.Get("Access-Control-Allow-Credentials"), path)
-		}
+		assert.Equal(t, "https://customer.example", got.Get("Access-Control-Allow-Origin"), path)
+		assert.Empty(t, got.Get("Access-Control-Allow-Credentials"), path)
 	}
 }
 
-// Cookie-authenticated paths allow cross-origin credentials only for an explicit allowlist:
-// with none configured there are no CORS headers at all.
-func TestCookiePathsSendNoCORSHeadersWithoutAnAllowlist(t *testing.T) {
-	env := testhelper.Setup(t, withCORSOrigins())
+// The consoles are served from the same origin, so their cookie-authenticated paths send no CORS
+// headers at all.
+func TestCookiePathsSendNoCORSHeaders(t *testing.T) {
+	env := testhelper.Setup(t)
 
 	for _, path := range []string{"/ui/workspaces", "/ui/session"} {
 		got := preflight(t, env.Server, path, "https://customer.example")
 
 		assert.Empty(t, got.Get("Access-Control-Allow-Origin"), path)
 		assert.Empty(t, got.Get("Access-Control-Allow-Credentials"), path)
-	}
-}
-
-func TestCookiePathsAllowCredentialsOnlyForAnAllowlistedOrigin(t *testing.T) {
-	env := testhelper.Setup(t, withCORSOrigins("https://app.example"))
-
-	for _, path := range []string{"/ui/workspaces", "/ui/session"} {
-		other := preflight(t, env.Server, path, "https://customer.example")
-		listed := preflight(t, env.Server, path, "https://app.example")
-
-		assert.Empty(t, other.Get("Access-Control-Allow-Origin"), path)
-		assert.Equal(t, "https://app.example", listed.Get("Access-Control-Allow-Origin"), path)
-		assert.Equal(t, "true", listed.Get("Access-Control-Allow-Credentials"), path)
 	}
 }
 
@@ -256,17 +237,14 @@ func TestTheCrossOriginGuardPassesEverythingElse(t *testing.T) {
 	}
 }
 
-// The app origin and the credentialed-CORS allowlist may write cross-origin; any other origin may
-// not.
-func TestTheCrossOriginGuardTrustsTheAppAndAllowlistedOrigins(t *testing.T) {
+// The app origin may write whatever host the request reached the server by; any other origin may not.
+func TestTheCrossOriginGuardTrustsTheAppOrigin(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
 		c.AppURL = "https://sphericon.example"
-		c.CORSOrigins = []string{"https://app.example"}
 	}))
 
 	for origin, want := range map[string]int{
 		"https://sphericon.example": http.StatusUnauthorized, // past the guard, at the session check
-		"https://app.example":       http.StatusUnauthorized,
 		"https://evil.example":      http.StatusForbidden,
 	} {
 		rec := serveRequest(t, env.Server, http.MethodPost, "/ui/workspaces", map[string]string{

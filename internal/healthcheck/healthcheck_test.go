@@ -1,7 +1,6 @@
 package healthcheck_test
 
 import (
-	"net"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -12,30 +11,28 @@ import (
 )
 
 // serveHealthz starts a server on a loopback port answering /healthz with status and returns
-// the port.
+// its address.
 func serveHealthz(t *testing.T, status int) string {
 	t.Helper()
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) })
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
-	_, port, err := net.SplitHostPort(srv.Listener.Addr().String())
-	require.NoError(t, err)
-	return port
+	return srv.Listener.Addr().String()
 }
 
 func TestProbePassesWhenHealthzAnswersOK(t *testing.T) {
-	port := serveHealthz(t, http.StatusOK)
+	addr := serveHealthz(t, http.StatusOK)
 
-	err := healthcheck.Probe(t.Context(), http.DefaultClient, port)
+	err := healthcheck.Probe(t.Context(), http.DefaultClient, addr)
 
 	require.NoError(t, err)
 }
 
 func TestProbeFailsWhenHealthzAnswersAnotherStatus(t *testing.T) {
-	port := serveHealthz(t, http.StatusServiceUnavailable)
+	addr := serveHealthz(t, http.StatusServiceUnavailable)
 
-	err := healthcheck.Probe(t.Context(), http.DefaultClient, port)
+	err := healthcheck.Probe(t.Context(), http.DefaultClient, addr)
 
 	require.ErrorContains(t, err, "503")
 }

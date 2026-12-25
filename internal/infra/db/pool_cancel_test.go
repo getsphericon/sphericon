@@ -15,7 +15,7 @@ import (
 // A query cut off by its context closes its connection, and the pool drops it at once: kept, it
 // would go to another request, which fails with "driver: bad connection" after a few of them.
 func TestPoolDropsTheConnectionOfACutOffQuery(t *testing.T) {
-	sqlDB, err := db.OpenSQLDB(testConfig(t).DatabaseURL, config.DBPool{MaxOpenConns: 1, MaxIdleConns: 1, ConnMaxLifetime: time.Minute})
+	sqlDB, err := db.OpenSQLDB(testConfig(t).DatabaseURL, config.DBPool{MaxOpenConns: 1, ConnMaxLifetime: time.Minute})
 	require.NoError(t, err)
 	t.Cleanup(func() { cleanup.Close(sqlDB, "sqlDB") })
 

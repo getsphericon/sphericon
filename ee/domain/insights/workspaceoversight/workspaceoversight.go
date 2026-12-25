@@ -59,10 +59,6 @@ type Config struct {
 	// Abuse are the abuse detector's limits (ADR 0026); the console shows rates under
 	// the same volume floor the detector judges by. Zero is abusedetector.DefaultLimits.
 	Abuse abusedetector.Limits
-	// HoldMaxExpiry is how far ahead a Staff hold's expiry may be set
-	// (SPHERICON_STAFF_HOLD_MAX_EXPIRY); zero is holds.DefaultMaxExpiry. The Edition builds its
-	// Holds with it, which this module sets, clears and lists the holds through.
-	HoldMaxExpiry time.Duration
 	// SendCaps is whether the Instance has Send caps (ADR 0067). Without them the console shows
 	// no Send cap and its endpoints are not found, whatever the License.
 	SendCaps providerlimit.SendCaps

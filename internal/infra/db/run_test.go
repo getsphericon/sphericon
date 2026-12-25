@@ -23,7 +23,7 @@ func emptyConfig(t *testing.T, autoMigrate bool) *config.Config {
 	return &config.Config{
 		DatabaseURL: testhelper.EmptyDBURL(t),
 		AutoMigrate: autoMigrate,
-		DBPool:      config.DBPool{MaxOpenConns: 2, MaxIdleConns: 2, ConnMaxLifetime: time.Minute, RiverMaxConns: 2},
+		DBPool:      config.DBPool{MaxOpenConns: 2, ConnMaxLifetime: time.Minute, QueueMaxConns: 2},
 	}
 }
 

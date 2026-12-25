@@ -7,7 +7,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"time"
 
@@ -17,13 +16,13 @@ import (
 // timeout bounds a probe: a server that does not answer within it is not healthy.
 const timeout = 2 * time.Second
 
-// Probe asks the server on port of this host for /healthz through client and returns nil only
+// Probe asks the server at addr, a host:port of this host, for /healthz through client and returns nil only
 // when it answers 200.
-func Probe(ctx context.Context, client *http.Client, port string) error {
+func Probe(ctx context.Context, client *http.Client, addr string) error {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	url := "http://" + net.JoinHostPort("127.0.0.1", port) + paths.Healthz
+	url := "http://" + addr + paths.Healthz
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
 	if err != nil {
 		return err

@@ -120,6 +120,16 @@ func TestConfigurationThatDoesNotLoadFailsWithItsReason(t *testing.T) {
 	assert.NotEmpty(t, c.Fix)
 }
 
+func TestAVariableNothingReadsIsAWarningThatNamesIt(t *testing.T) {
+	in := healthy(t)
+	in.UnknownVariables = []string{"SPHERICON_APP_ULR"}
+	r := doctor.Run(t.Context(), in)
+
+	c := find(t, r, "unknown variables")
+	assert.Equal(t, doctor.Warn, c.Status)
+	assert.Contains(t, c.Detail, "SPHERICON_APP_ULR")
+}
+
 func TestUnreachableDatabaseFailsEveryCheckThatNeedsIt(t *testing.T) {
 	in := healthy(t)
 	in.DB, in.Ent, in.DBErr = nil, nil, errors.New("connection refused")

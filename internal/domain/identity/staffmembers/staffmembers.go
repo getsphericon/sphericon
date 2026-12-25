@@ -63,7 +63,7 @@ type Config struct {
 	// is never the site's JWT secret. Empty turns the Staff sign-in off: the /ui-staff surface is
 	// not served and no Staff member is created.
 	Secret string
-	// SessionTTL is the lifetime of a Staff member session (SPHERICON_STAFF_SESSION_TTL).
+	// SessionTTL is the lifetime of a Staff member session.
 	SessionTTL time.Duration
 	// SecureCookies sets the cookie's Secure attribute (the instance is served over HTTPS).
 	SecureCookies bool
@@ -109,7 +109,7 @@ func (c Config) Validate(siteSecret string, siteVerifyWith ...string) error {
 		}
 	}
 	if c.SessionTTL <= 0 {
-		return errors.New("SPHERICON_STAFF_SESSION_TTL must be positive")
+		return errors.New("the StaffMember session needs a positive lifetime")
 	}
 	if c.Attempts == nil {
 		return errors.New("the StaffMember login needs its failed-attempt counter: a missing one would leave it unthrottled")

@@ -62,7 +62,7 @@ App:
 
 - `reason` is `loading` (the Workspace's history is not loaded yet), `standby` (the store waits for
   the writer's lock), `unsupported` (a test the store does not answer yet), `unreachable`, `timeout`
-  (past `SPHERICON_ANALYTICS_STORE_TIMEOUT`), `behind` (older than `SPHERICON_ANALYTICS_STORE_LAG`) or
+  (past 3 seconds), `behind` (more than 15 minutes) or
   `error`. An Instance without the license or the store's address makes no ask, and counts none.
 
 Store:

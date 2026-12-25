@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	enthold "github.com/getsphericon/sphericon/ent/hold"
@@ -158,7 +157,7 @@ func TestAHoldNeedsAFutureExpiryWithinTheMaximum(t *testing.T) {
 
 	for name, d := range map[string]time.Duration{
 		"already past":    -time.Minute,
-		"beyond the max":  30*24*time.Hour + time.Hour,
+		"beyond the max":  holds.MaxExpiry + time.Hour,
 		"far beyond":      5 * 365 * 24 * time.Hour,
 		"exactly lapsing": 0,
 	} {
@@ -169,17 +168,8 @@ func TestAHoldNeedsAFutureExpiryWithinTheMaximum(t *testing.T) {
 	stored := h.env.Unscoped.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
 	assert.Empty(t, stored, "a refused hold stores nothing")
 
-	_, err := h.trySetHold(t, "k", 30*24*time.Hour)
+	_, err := h.trySetHold(t, "k", holds.MaxExpiry)
 	assert.NoError(t, err, "the maximum itself is accepted")
-}
-
-func TestTheMaximumExpiryIsConfigurable(t *testing.T) {
-	h := newHarness(t, testhelper.WithConfig(func(c *config.Config) { c.StaffHoldMaxExpiry = 2 * time.Hour }))
-
-	_, err := h.trySetHold(t, "k", 3*time.Hour)
-	testhelper.ServiceRefusal(t, err, http.StatusBadRequest)
-	_, err = h.trySetHold(t, "k", time.Hour)
-	assert.NoError(t, err)
 }
 
 // Workspace deletion (ADR 0043) is a Hold source of its own: the holds readers report it

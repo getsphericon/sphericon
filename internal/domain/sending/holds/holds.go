@@ -125,22 +125,17 @@ func standingOf(ctx context.Context, ws *ent.Workspace, staff []*ent.Hold, staff
 // clears a Staff hold. The one thing that varies between editions is whether Staff holds are
 // honoured (the `staff` license).
 type Holds struct {
-	client    *ent.Unscoped
-	honoured  func() bool
-	maxExpiry time.Duration
-	now       func() time.Time
+	client   *ent.Unscoped
+	honoured func() bool
+	now      func() time.Time
 }
 
 // New builds the module. client is the raw client of StandingsWith, the one read across Workspaces;
 // honoured reports whether Staff holds count at all (deletion and
-// suspension always do); maxExpiry is how far ahead of the clock a set may put a hold's expiry
-// (SPHERICON_STAFF_HOLD_MAX_EXPIRY; zero is DefaultMaxExpiry); now is the clock a hold's expiry is
+// suspension always do); now is the clock a hold's expiry is
 // read and checked against.
-func New(client *ent.Unscoped, honoured func() bool, maxExpiry time.Duration, now func() time.Time) *Holds {
-	if maxExpiry <= 0 {
-		maxExpiry = DefaultMaxExpiry
-	}
-	return &Holds{client: client, honoured: honoured, maxExpiry: maxExpiry, now: now}
+func New(client *ent.Unscoped, honoured func() bool, now func() time.Time) *Holds {
+	return &Holds{client: client, honoured: honoured, now: now}
 }
 
 // Standing is the standing of the scope's Workspace now, as this instance honours it: one query

@@ -139,14 +139,12 @@ func TestOperationalEndpointsAreNeverLimited(t *testing.T) {
 }
 
 func TestARejectionCarriesCORSHeaders(t *testing.T) {
-	env := testhelper.Setup(t, withHumanLimit(1), testhelper.WithConfig(func(c *config.Config) {
-		c.CORSOrigins = []string{"https://app.example"}
-	}))
-	headers := map[string]string{"Origin": "https://app.example"}
-	sendEndpoint(t, env, humanEndpoints["reset password"], `{}`, headers)
-	rec := sendEndpoint(t, env, humanEndpoints["reset password"], `{}`, headers)
+	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{CollectIP: 1}))
+	call := collectReq{key: fixtures.AcmeCollectKey, origin: "https://customer.example"}
+	postCollect(t, env, call)
+	rec := postCollect(t, env, call)
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
-	assert.Equal(t, "https://app.example", rec.Header().Get("Access-Control-Allow-Origin"))
+	assert.Equal(t, "https://customer.example", rec.Header().Get("Access-Control-Allow-Origin"))
 }
 
 // The generated site client types the 429, so a caller needs no string matching: the problem

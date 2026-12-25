@@ -31,9 +31,9 @@ type Input struct {
 	ExpiresAt time.Time
 }
 
-// DefaultMaxExpiry is how far ahead a hold's expiry may be set when the Instance does not say
-// otherwise: a service that stops renewing frees the Workspace by then.
-const DefaultMaxExpiry = 30 * 24 * time.Hour
+// MaxExpiry is how far ahead a hold's expiry may be set: a service that stops renewing frees the
+// Workspace by then. It is longer than any month, for a hold that lasts to the end of one.
+const MaxExpiry = 32 * 24 * time.Hour
 
 // SetInput is a hold a setter sets: its key, who sets it and what it states.
 type SetInput struct {
@@ -47,7 +47,7 @@ var (
 	// ErrExpiryInPast refuses a hold that would already have lapsed.
 	ErrExpiryInPast = validation.RefuseField(fieldname.ExpiresAt, "holds: a hold's expiry must be in the future",
 		i18n.ErrorsHoldExpiryInPast)
-	// ErrTooLong refuses a hold whose expiry is beyond the Instance's maximum; the refusal names
+	// ErrTooLong refuses a hold whose expiry is beyond MaxExpiry; the refusal names
 	// the maximum.
 	ErrTooLong = validation.RefuseField(fieldname.ExpiresAt, "holds: a hold's expiry is too far ahead", i18n.ErrorsHoldTooLong)
 	// ErrActionURL refuses an action URL that is not an absolute https URL: it is shown to the
@@ -58,8 +58,8 @@ var (
 
 // check refuses an input the rules of a hold refuse: the contract's bounds of the reason code, the
 // message and the action URL (package bounds), an action URL that is no absolute https URL without
-// credentials, and an expiry that is not ahead of now or further than maxExpiry from it.
-func (in Input) check(now time.Time, maxExpiry time.Duration) error {
+// credentials, and an expiry that is not ahead of now or further than MaxExpiry from it.
+func (in Input) check(now time.Time) error {
 	if err := validation.Length(fieldname.ReasonCode, in.ReasonCode,
 		holdbounds.ReasonCodeMinLength, holdbounds.ReasonCodeMaxLength); err != nil {
 		return err
@@ -84,8 +84,8 @@ func (in Input) check(now time.Time, maxExpiry time.Duration) error {
 	if !in.ExpiresAt.After(now) {
 		return ErrExpiryInPast
 	}
-	if in.ExpiresAt.After(now.Add(maxExpiry)) {
-		return ErrTooLong.With(i18n.Msg(i18n.ReasonsAtMostFromNow, map[string]any{"Max": maxExpiry.String()}))
+	if in.ExpiresAt.After(now.Add(MaxExpiry)) {
+		return ErrTooLong.With(i18n.Msg(i18n.ReasonsAtMostFromNow, map[string]any{"Max": MaxExpiry.String()}))
 	}
 	return nil
 }
@@ -104,7 +104,7 @@ type Change struct {
 // nothing is set then.
 func (h *Holds) Set(ctx context.Context, s *ent.Scoped, in SetInput) (Change, error) {
 	now := h.now()
-	if err := in.Hold.check(now, h.maxExpiry); err != nil {
+	if err := in.Hold.check(now); err != nil {
 		return Change{}, err
 	}
 	start := now.UTC().Truncate(time.Microsecond)
