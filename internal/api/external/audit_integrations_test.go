@@ -84,13 +84,13 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: created.ID})
 	require.NoError(t, err)
 
-	// The account the Integration sends through is saved with its first sender (#3410): one more
-	// Integration, created by the token, that the entries below are not about.
+	// The account the Integration sends through is saved with its first sender (#3410): a Connection
+	// and one more Integration, created by the token, that the entries below are not about.
 	queued := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	others := lo.FilterMap(queued, func(e *events.AuditEntry, _ int) (string, bool) {
 		return e.Action, e.TargetID != string(created.ID)
 	})
-	require.Equal(t, []string{"integration.create"}, others)
+	require.Equal(t, []string{"connection.create", "integration.create"}, others)
 	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, created.ID, "Audited mailer",
 		[]string{"integration.create", "integration.update", "integration.discard"},
 		[]string{"config_encrypted"},

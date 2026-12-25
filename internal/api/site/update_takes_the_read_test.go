@@ -197,7 +197,7 @@ func TestSiteConnectionUpdateTakesTheConnectionAsRead(t *testing.T) {
 	require.NoError(t, err)
 
 	want := *read
-	want.Name, want.SettingsVersion = "Renamed", after.SettingsVersion
+	want.Name, want.Revision, want.SettingsVersion = "Renamed", after.Revision, after.SettingsVersion
 	assert.Equal(t, want, *after)
 }
 
