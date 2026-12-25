@@ -5,6 +5,10 @@ build: [3463]
 
 # A Business event is about one person and creates a Contact as a claim
 
+> **Amended by [[0384-a-refusal-a-store-says-no-time-for-is-new-only-when-the-store-said-otherwise-before]]:**
+> a refusal a store says no time for
+> opts out only when the store did not say so before.
+
 Amends [[0294-direct-business-events-and-imports-share-a-connection]] and
 [[0336-data-sources-receive-events-independently-of-imports]].
 

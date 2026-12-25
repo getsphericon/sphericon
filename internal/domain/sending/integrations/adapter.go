@@ -96,11 +96,11 @@ func (m *Ingest) Handle(ctx context.Context, row *ent.Integration, in HandleInpu
 	if err != nil {
 		return inboundfacts.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
 	}
-	version, err := m.connections.WrittenSettingsVersion(ctx, in.Provider)
+	version, headers, err := m.connections.CallbackContract(ctx, in.Provider)
 	if err != nil {
 		return inboundfacts.Result{}, err
 	}
-	return m.handler.Handle(ctx, in.Request, handler.Source{ProviderID: string(in.Provider), Version: version, Channel: row.Channel, Settings: settings})
+	return m.handler.Handle(ctx, in.Request, handler.Source{ProviderID: string(in.Provider), Version: version, Headers: headers, Channel: row.Channel, Settings: settings})
 }
 
 // InboundReporting is what the Integration's configured source reports (ADR 0232): an email

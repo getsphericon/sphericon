@@ -144,7 +144,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
         return  [
             'accountSchema' => fn(ParseNode $n) => $o->setAccountSchema($n->getStringValue()),
             'capabilities' => fn(ParseNode $n) => $o->setCapabilities($n->getCollectionOfEnumValues(ProviderCapability::class)),
-            'categories' => fn(ParseNode $n) => $o->setCategories($n->getCollectionOfEnumValues(ProviderCategory::class)),
+            'categories' => fn(ParseNode $n) => $o->setCategories($n->getCollectionOfObjectValues([ProviderCategory::class, 'createFromDiscriminatorValue'])),
             'description' => fn(ParseNode $n) => $o->setDescription($n->getStringValue()),
             'displayName' => fn(ParseNode $n) => $o->setDisplayName($n->getStringValue()),
             'documentationUrl' => fn(ParseNode $n) => $o->setDocumentationUrl($n->getStringValue()),
@@ -236,7 +236,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('accountSchema', $this->getAccountSchema());
         $writer->writeCollectionOfEnumValues('capabilities', $this->getCapabilities());
-        $writer->writeCollectionOfEnumValues('categories', $this->getCategories());
+        $writer->writeCollectionOfObjectValues('categories', $this->getCategories());
         $writer->writeStringValue('description', $this->getDescription());
         $writer->writeStringValue('displayName', $this->getDisplayName());
         $writer->writeStringValue('documentationUrl', $this->getDocumentationUrl());

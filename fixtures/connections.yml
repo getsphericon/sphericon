@@ -3309,3 +3309,40 @@
   authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-unheld-access\",\"RefreshToken\":\"fixture-unheld-refresh\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Accounts whose callbacks are signed over headers of the Provider's own (hooks_signed_headers_test.go).
+- id: 990100 # fixture: ConnectionUmbrellaSendGrid
+  workspace_id: 4
+  name: Umbrella sendgrid account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: sendgrid
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"global\",\"accountId\":\"fixture\",\"port\":\"587\",\"password\":\"fixture-pass\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 990101 # fixture: ConnectionUmbrellaResend
+  workspace_id: 4
+  name: Umbrella resend account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: resend
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"domain\":\"umbrella.test\",\"port\":\"587\",\"password\":\"fixture-pass\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 990102 # fixture: ConnectionUmbrellaTelnyx
+  workspace_id: 4
+  name: Umbrella telnyx account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telnyx
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"KEYfixture\",\"publicKey\":\"Y0vtfSQnkOxBFEmmYCQxdTT1sLEPww4seNSlbPa1Wy8=\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

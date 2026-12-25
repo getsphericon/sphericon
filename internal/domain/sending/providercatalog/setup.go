@@ -68,8 +68,7 @@ func (u *schemaError) Unwrap() error { return u.cause }
 // checks, and the vendor annotations the server acts on, read from the same document. What the
 // console draws from it is the schema itself (ADR 0066), which the catalog entry carries as JSON.
 type Schema struct {
-	CallbackHeaders []string `json:"x-callback-headers"`
-	Identity        []string `json:"x-identity"`
+	Identity []string `json:"x-identity"`
 	// SenderName names the property that supplies the email From display name.
 	SenderName string `json:"x-sender-name"`
 	// Checked are the properties the Provider can check against the account: a sender that sets
@@ -119,6 +118,8 @@ type Setup struct {
 	// HookSetup is the adapter's capability to register a sender's hook URL at the Provider and
 	// release it (ADR 0319): its own hook setup, or the callback setup of an SMS Provider.
 	HookSetup bool
+	// RequestHeaders are the headers of a callback the manifest declares its adapter reads.
+	RequestHeaders []string
 	// SendersPerAccount is how many senders one account takes: an account of a Provider that takes one
 	// is the sender itself, so no other account of the Provider, in any Workspace, has its identity.
 	SendersPerAccount SendersPerAccount
@@ -142,11 +143,17 @@ func (s Setup) compatibleSMS() bool {
 	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, identity) && s.compatibleSenderOptions(identity, from)
 }
 
-// The sender can depend on static, non-secret settings. Only those fields
-// have a representation in the route config and its form.
+// The route config and its form hold non-secret settings. An address chosen from the Provider's options may stand
+// only beside the fields those options depend on; one typed by hand may stand beside any static field.
 func (s Setup) compatibleSenderOptions(identity string, from Field) bool {
 	if from.Options == nil {
-		return len(s.SMS.Properties) == 1
+		for name := range s.SMS.Properties {
+			field := s.SMS.Properties[name]
+			if field.WriteOnly || field.Options != nil {
+				return false
+			}
+		}
+		return true
 	}
 	if len(s.SMS.Properties) != len(from.Options.DependsOn)+1 {
 		return false

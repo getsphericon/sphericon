@@ -451,7 +451,7 @@ function sendingChannelsOf(capabilities: SiteProviderCatalogEntry['capabilities'
 export const SMTP_SETUP_PROVIDER = siteProvider({
   providerId: 'smtp',
   displayName: 'SMTP',
-  categories: ['email'],
+  categories: [{ id: 'email', title: 'Email' }],
   capabilities: ['emailSend'],
   setupSteps: ALL_SETUP_STEPS,
   accountSchema: JSON.stringify({
@@ -1014,7 +1014,7 @@ export const SHOPIFY_SETUP_PROVIDER = siteProvider({
   providerId: 'shopify',
   displayName: 'Shopify',
   dataSource: SHOPIFY_DATA_SOURCE,
-  categories: ['commerce'],
+  categories: [{ id: 'commerce', title: 'Commerce' }],
   setup: 'oauth',
   setupKind: 'oauth',
   sendersPerAccount: 'many',

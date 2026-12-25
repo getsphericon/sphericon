@@ -61,7 +61,9 @@ SES transform.
   stores nothing; the app remembers the value, whoever the provider is: the same body again
   is a retry, and another is a bad signature, held by the receipts of ADR 0114. Redeliveries dedupe on the
   provider's event id plus the Destination. Limits on body size and event count hold, and Go
-  validates every fact (a closed type, a parsed address, bounded strings).
+  validates every fact (a closed type, a parsed address, bounded strings). One request yields at
+  most 5,000 facts, and its body is at most 1 MiB. A callback the adapter answers `UNSUPPORTED` is
+  acknowledged with a 200 and records nothing: a retry would get the same answer.
 - **SES is one adapter, `ses`, with a form chosen on the Integration** (`sns` or `eventPublishing`; the contract's `inbound` is a union on the adapter and, for SES, a nested one on the form, each arm declaring only its own settings). SNS notifications: the signature and the one
   configured topic, as now. Or the Amazon EventBridge event that carries the SES event as its `detail`,
   posted over HTTP (by an EventBridge API destination, or the operator's forwarder), verified by HTTP basic auth with a secret the
@@ -78,7 +80,8 @@ SES transform.
 - **System events.** From a known Contact an Inbound message is recorded as `<channel>.received`, its
   text cut at 1 KiB; a Binding made or removed is `<channel>.bound` / `<channel>.unbound`.
 - **A STOP keyword in any supported language opts out**, decided in the core, since some SMS
-  providers do not recognise one. `/start <token>` binds a chat.
+  providers do not recognise one. So does a reply the Provider says it took as an opt-out
+  (`opted_out`), whatever its text: a Provider knows keywords of its own. `/start <token>` binds a chat.
 - **An unknown sender creates nothing**: a message from a Destination no Contact has, a bare `/start`,
   a WhatsApp message with only a business-scoped id: no Contact, no Event, no Binding, no answer. The
   one exception is an opt-out, kept by Destination because an Unsubscribe outlives any Contact. A bare

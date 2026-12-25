@@ -115,7 +115,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
         deserializerMap.put("accountSchema", (n) -> { this.setAccountSchema(n.getStringValue()); });
         deserializerMap.put("capabilities", (n) -> { this.setCapabilities(n.getCollectionOfEnumValues(ProviderCapability::forValue)); });
-        deserializerMap.put("categories", (n) -> { this.setCategories(n.getCollectionOfEnumValues(ProviderCategory::forValue)); });
+        deserializerMap.put("categories", (n) -> { this.setCategories(n.getCollectionOfObjectValues(ProviderCategory::createFromDiscriminatorValue)); });
         deserializerMap.put("description", (n) -> { this.setDescription(n.getStringValue()); });
         deserializerMap.put("displayName", (n) -> { this.setDisplayName(n.getStringValue()); });
         deserializerMap.put("documentationUrl", (n) -> { this.setDocumentationUrl(n.getStringValue()); });
@@ -183,7 +183,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         Objects.requireNonNull(writer);
         writer.writeStringValue("accountSchema", this.getAccountSchema());
         writer.writeCollectionOfEnumValues("capabilities", this.getCapabilities());
-        writer.writeCollectionOfEnumValues("categories", this.getCategories());
+        writer.writeCollectionOfObjectValues("categories", this.getCategories());
         writer.writeStringValue("description", this.getDescription());
         writer.writeStringValue("displayName", this.getDisplayName());
         writer.writeStringValue("documentationUrl", this.getDocumentationUrl());

@@ -47,10 +47,11 @@ func storeAccessScopeResponse(response *httptest.ResponseRecorder) (*http.Respon
 
 type orderImportFixture struct {
 	importedAt  time.Time
-	target      string
+	webhooks    shopifyWebhooks
 	cutoff      string
 	interrupted bool
 	onResume    func()
+	orders      shopifyOrders
 }
 
 func (f *orderImportFixture) reply(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -68,20 +69,20 @@ func (f *orderImportFixture) reply(t *testing.T, req *http.Request) (*http.Respo
 		return nil, err
 	}
 	switch {
+	case strings.Contains(operation.Query, "query Order("):
+		id, _ := operation.Variables["id"].(string)
+		err := f.orders.reply(response, id)
+		return response.Result(), err
 	case strings.Contains(operation.Query, "currentAppInstallation"):
 		return storeAccessScopeResponse(response)
 	case strings.Contains(operation.Query, "query Customers"):
 		_, err := response.WriteString(`{"data":{"customers":{"nodes":[],"pageInfo":{"hasNextPage":false}}}}`)
 		return response.Result(), err
-	case strings.Contains(operation.Query, "webhookSubscriptionCreate"):
-		target, _ := operation.Variables["uri"].(string)
-		f.target = target
-		_, err := response.WriteString(`{"data":{"webhookSubscriptionCreate":{"webhookSubscription":{"id":"gid://shopify/WebhookSubscription/8"}}}}`)
-		return response.Result(), err
-	case strings.Contains(operation.Query, "webhookSubscriptions"):
-		_, err := response.WriteString(`{"data":{"webhookSubscriptions":{"nodes":[]}}}`)
-		return response.Result(), err
 	default:
+		handled, err := f.webhooks.reply(response, operation.Query, operation.Variables)
+		if handled || err != nil {
+			return response.Result(), err
+		}
 		f.replyOrders(t, req.URL.Host, operation.Variables, response)
 	}
 	return response.Result(), nil
@@ -104,8 +105,9 @@ func (f *orderImportFixture) replyOrders(t *testing.T, shop string, variables ma
 		}
 		f.onResume()
 	}
-	_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[{"id":"gid://shopify/Order/42","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"19.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}}],"pageInfo":{"hasNextPage":%t,"endCursor":"saved-page"}}}}`,
-		f.importedAt.Format(time.RFC3339), fixtures.ContactCappedDanEmail, next)
+	at := f.importedAt.Format(time.RFC3339)
+	_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[%s],"pageInfo":{"hasNextPage":%t,"endCursor":"saved-page"}}}}`,
+		shopifyOrderNode("42", at, at, fixtures.ContactCappedDanEmail, "19.00"), next)
 }
 
 func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID, provider, shop string, id siteapi.OptEntityID) *siteapi.ConnectionResource {
@@ -160,7 +162,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 				siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
 			require.NoError(t, err)
 			require.Equal(t, siteapi.TopicSubscriptionStateActive, active.State)
-			callback, err := url.Parse(fixture.target)
+			callback, err := url.Parse(fixture.webhooks.uri)
 			require.NoError(t, err)
 			require.NotEmpty(t, callback.Path)
 			run := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"}
@@ -203,7 +205,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			clock.Advance(time.Minute)
 			liveAt := clock.Now().UTC().Format(time.RFC3339)
 			fixture.onResume = func() {
-				code := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
+				code := fixture.orders.post(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, fixtures.ContactCappedDanEmail, true)
 				assert.Equal(t, http.StatusOK, code, "Shopify delivers a live purchase during the resumed page read")
 			}
 			completed := retryStreamImport(t, env, owner, run)
@@ -224,7 +226,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 				return store.ConnectionID
 			}))
 			// test writes: duplicate delivery is accepted and produces the live effects only once.
-			duplicate := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
+			duplicate := fixture.orders.post(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, fixtures.ContactCappedDanEmail, true)
 			assert.Equal(t, http.StatusOK, duplicate)
 			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 			revenue := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))

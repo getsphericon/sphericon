@@ -47,7 +47,7 @@ func (m *Ingest) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row
 	if err != nil {
 		return CallbackVerification{}, err
 	}
-	return CallbackVerification{Provider: account.Provider, Version: account.Version, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.Account.CallbackHeaders}, nil
+	return CallbackVerification{Provider: account.Provider, Version: account.Version, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.RequestHeaders}, nil
 }
 
 // prepareSMSSender claims the exclusive resource an SMS sender names and sets its callbacks at the

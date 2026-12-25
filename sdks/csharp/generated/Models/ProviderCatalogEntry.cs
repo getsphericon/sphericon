@@ -57,16 +57,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The categories property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::Sphericon.Generated.Models.ProviderCategory?>? Categories
+        public List<global::Sphericon.Generated.Models.ProviderCategory>? Categories
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ProviderCategory?>?>("categories"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ProviderCategory>?>("categories"); }
             set { BackingStore?.Set("categories", value); }
         }
 #nullable restore
 #else
-        public List<global::Sphericon.Generated.Models.ProviderCategory?> Categories
+        public List<global::Sphericon.Generated.Models.ProviderCategory> Categories
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ProviderCategory?>>("categories"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ProviderCategory>>("categories"); }
             set { BackingStore?.Set("categories", value); }
         }
 #endif
@@ -222,7 +222,7 @@ namespace Sphericon.Generated.Models
             {
                 { "accountSchema", n => { AccountSchema = n.GetStringValue(); } },
                 { "capabilities", n => { Capabilities = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCapability>()?.AsList(); } },
-                { "categories", n => { Categories = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCategory>()?.AsList(); } },
+                { "categories", n => { Categories = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ProviderCategory>(global::Sphericon.Generated.Models.ProviderCategory.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
                 { "documentationUrl", n => { DocumentationUrl = n.GetStringValue(); } },
@@ -243,7 +243,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("accountSchema", AccountSchema);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCapability>("capabilities", Capabilities);
-            writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCategory>("categories", Categories);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ProviderCategory>("categories", Categories);
             writer.WriteStringValue("description", Description);
             writer.WriteStringValue("displayName", DisplayName);
             writer.WriteStringValue("documentationUrl", DocumentationUrl);

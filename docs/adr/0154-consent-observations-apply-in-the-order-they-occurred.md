@@ -4,6 +4,10 @@ status: accepted
 
 # Consent observations apply in the order they occurred
 
+> **Amended by [[0384-a-refusal-a-store-says-no-time-for-is-new-only-when-the-store-said-otherwise-before]]:**
+> a refusal a store repeats without its
+> time is not a new observation.
+
 > Settles the ordering [[0114-mandatory-sms-reactions-run-in-the-publishing-transaction]] left
 > separate, and amends [[0141-a-destinations-consent-history-is-read-from-its-evidentiary-events]]
 > (an observation that changed nothing is in the history too).

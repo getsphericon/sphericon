@@ -34,7 +34,9 @@ func TestSitePausedStoreConnectionKeepsDeliveriesUntilResume(t *testing.T) {
 
 func exercisePausedStoreConnection(t *testing.T, mode string) {
 	t.Helper()
-	var target, purchaseAt string
+	var purchaseAt string
+	webhooks := &shopifyWebhooks{}
+	fixtureOrders := &shopifyOrders{}
 	clock := testhelper.NewClock(time.Now())
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
@@ -44,32 +46,29 @@ func exercisePausedStoreConnection(t *testing.T, mode string) {
 			return response.Result(), err
 		}
 		var operation struct {
-			Query     string            `json:"query"`
-			Variables map[string]string `json:"variables"`
+			Query     string         `json:"query"`
+			Variables map[string]any `json:"variables"`
 		}
 		if err := json.NewDecoder(req.Body).Decode(&operation); err != nil {
 			return nil, err
 		}
 		switch {
+		case strings.Contains(operation.Query, "query Order("):
+			id, _ := operation.Variables["id"].(string)
+			err := fixtureOrders.reply(response, id)
+			return response.Result(), err
 		case strings.Contains(operation.Query, "currentAppInstallation"):
 			return storeAccessScopeResponse(response)
 		case strings.Contains(operation.Query, "query Orders"):
 			assert.Contains(t, operation.Variables["filter"], "updated_at:>='")
 			assert.Contains(t, operation.Variables["filter"], "updated_at:<'")
-			_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[
-				{"id":"gid://shopify/Order/42","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"99.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}},
-				{"id":"gid://shopify/Order/43","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"7.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}}
-			],"pageInfo":{"hasNextPage":false}}}}`,
-				purchaseAt, fixtures.ContactCappedDanEmail, purchaseAt, fixtures.ContactCappedEliEmail)
-		case strings.Contains(operation.Query, "webhookSubscriptionCreate"):
-			target = operation.Variables["uri"]
-			_, _ = fmt.Fprint(response, `{"data":{"webhookSubscriptionCreate":{"webhookSubscription":{"id":"gid://shopify/WebhookSubscription/8"}}}}`)
+			_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[%s,%s],"pageInfo":{"hasNextPage":false}}}}`,
+				shopifyOrderNode("42", purchaseAt, purchaseAt, fixtures.ContactCappedDanEmail, "99.00"),
+				shopifyOrderNode("43", purchaseAt, purchaseAt, fixtures.ContactCappedEliEmail, "7.00"))
 		default:
-			nodes := ""
-			if target != "" {
-				nodes = fmt.Sprintf(`{"id":"gid://shopify/WebhookSubscription/8","uri":%q,"topic":"ORDERS_PAID"}`, target)
-			}
-			_, _ = fmt.Fprintf(response, `{"data":{"webhookSubscriptions":{"nodes":[%s]}}}`, nodes)
+			handled, replyErr := webhooks.reply(response, operation.Query, operation.Variables)
+			assert.True(t, handled, "unexpected call %s", operation.Query)
+			assert.NoError(t, replyErr)
 		}
 		return response.Result(), nil
 	})})))
@@ -91,13 +90,13 @@ func exercisePausedStoreConnection(t *testing.T, mode string) {
 	_, err := owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}},
 		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: store.ID, TopicID: "orders"})
 	require.NoError(t, err)
-	callback, err := url.Parse(target)
+	callback, err := url.Parse(webhooks.uri)
 	require.NoError(t, err)
 	purchaseAt = clock.Now().UTC().Format(time.RFC3339)
 	post := func(authentic bool) int {
 		t.Helper()
 		// test writes: the store delivers its signed purchase.
-		return postShopifyPurchase(t, env, callback.Path, "42", shopifyFixtureShop, "19.00", purchaseAt, authentic)
+		return fixtureOrders.post(t, env, callback.Path, "42", shopifyFixtureShop, "19.00", purchaseAt, fixtures.ContactCappedDanEmail, authentic)
 	}
 	get := func() *siteapi.ConnectionDetails {
 		t.Helper()

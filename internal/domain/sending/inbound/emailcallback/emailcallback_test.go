@@ -37,7 +37,7 @@ func TestNoticesRefusesAResultOfAnotherKind(t *testing.T) {
 		"challenge":        {Result: &v1.VerifyCallbackResponse_Challenge{Challenge: &v1.CallbackChallenge{Body: []byte("x")}}},
 		"confirmation URL": {Result: &v1.VerifyCallbackResponse_ConfirmationUrl{ConfirmationUrl: "https://example.com"}},
 		"orders":           {Result: &v1.VerifyCallbackResponse_BusinessEvents{BusinessEvents: &v1.BusinessEvents{}}},
-		"SMS updates":      {Result: &v1.VerifyCallbackResponse_SmsUpdates{SmsUpdates: &v1.SMSUpdates{Updates: []*v1.SMSUpdate{{}}}}},
+		"SMS updates":      {Result: &v1.VerifyCallbackResponse_Sms{Sms: &v1.SMSEvents{Updates: []*v1.SMSUpdate{{}}}}},
 		"Telegram updates": {Result: &v1.VerifyCallbackResponse_TelegramUpdates{TelegramUpdates: &v1.TelegramUpdates{Updates: []*v1.TelegramUpdate{{}}}}},
 		"WhatsApp events":  {Result: &v1.VerifyCallbackResponse_Whatsapp{Whatsapp: &v1.WhatsAppEvents{Updates: []*v1.WhatsAppUpdate{{}}}}},
 		"acknowledgement":  {Acknowledgement: &v1.CallbackChallenge{Body: []byte("ok"), ContentType: "text/plain"}},

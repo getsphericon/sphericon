@@ -141,7 +141,8 @@ func (s *changingStore) page(read storeRead) *v1.ReadImportPageResponse {
 	page.Operations = []*v1.ImportOperation{{Effect: &v1.ImportOperation_Event{Event: &v1.EventSourceResult{
 		Operation: &v1.EventSourceResult_Order{Order: &v1.Order{
 			ExternalId: id, Email: fixtures.ContactCappedDanEmail,
-			OccurredAt: s.orders[read.shop][id].Format(time.RFC3339), Currency: "USD", Total: "9.00",
+			OccurredAt: s.orders[read.shop][id].Format(time.RFC3339), UpdatedAt: s.orders[read.shop][id].Format(time.RFC3339),
+			Currency: "USD", Total: "9.00",
 		}},
 	}}}}
 	return page

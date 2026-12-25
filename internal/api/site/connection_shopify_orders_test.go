@@ -73,7 +73,7 @@ func TestLiveOrderCreatesAContactWhoReceivesTransactionalEmail(t *testing.T) {
 		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
 	require.NoError(t, err)
 	require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
-	callback, err := url.Parse(fixture.target)
+	callback, err := url.Parse(fixture.webhooks.uri)
 	require.NoError(t, err)
 	require.NotEmpty(t, callback.Path)
 
@@ -81,7 +81,7 @@ func TestLiveOrderCreatesAContactWhoReceivesTransactionalEmail(t *testing.T) {
 	occurredAt := time.Now().UTC().Format(time.RFC3339)
 	// test writes: replay the live purchase for a new Contact through the signed callback.
 	for range 2 {
-		status := postShopifyPurchaseFor(t, env, callback.Path, "48", shopifyFixtureShop, "19.00", occurredAt, email, true)
+		status := fixture.orders.post(t, env, callback.Path, "48", shopifyFixtureShop, "19.00", occurredAt, email, true)
 		require.Equal(t, http.StatusOK, status)
 		env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{})
 	}
@@ -131,10 +131,11 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 
 func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 	t.Helper()
-	var target string
+	webhooks := &shopifyWebhooks{}
 	interruptRegistration := true
 	clock := testhelper.NewClock(time.Now())
 	var occurredAt, reconciliationPurchaseAt string
+	orders := &shopifyOrders{}
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		response := httptest.NewRecorder()
@@ -144,37 +145,30 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 			return response.Result(), nil
 		}
 		var operation struct {
-			Query     string            `json:"query"`
-			Variables map[string]string `json:"variables"`
+			Query     string         `json:"query"`
+			Variables map[string]any `json:"variables"`
 		}
 		assert.NoError(t, json.NewDecoder(req.Body).Decode(&operation))
 		assert.Equal(t, "fixture-access", req.Header.Get("X-Shopify-Access-Token"))
 		switch {
+		case strings.Contains(operation.Query, "query Order("):
+			id, _ := operation.Variables["id"].(string)
+			assert.NoError(t, orders.reply(response, id))
 		case strings.Contains(operation.Query, "currentAppInstallation"):
 			return storeAccessScopeResponse(response)
 		case strings.Contains(operation.Query, "query Orders"):
 			assert.Contains(t, operation.Variables["filter"], "updated_at:>=")
-			_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[{"id":"gid://shopify/Order/42","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"19.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}},{"id":"gid://shopify/Order/44","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"8.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}}],"pageInfo":{"hasNextPage":false}}}}`,
-				occurredAt, fixtures.ContactCappedDanEmail, reconciliationPurchaseAt, fixtures.ContactCappedDanEmail)
-		case strings.Contains(operation.Query, "webhookSubscriptionCreate"):
-			target = operation.Variables["uri"]
-			if interruptRegistration {
+			_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[%s,%s],"pageInfo":{"hasNextPage":false}}}}`,
+				shopifyOrderNode("42", occurredAt, occurredAt, fixtures.ContactCappedDanEmail, "19.00"),
+				shopifyOrderNode("44", reconciliationPurchaseAt, reconciliationPurchaseAt, fixtures.ContactCappedDanEmail, "8.00"))
+		default:
+			handled, replyErr := webhooks.reply(response, operation.Query, operation.Variables)
+			assert.True(t, handled, "unexpected call %s", operation.Query)
+			assert.NoError(t, replyErr)
+			if interruptRegistration && strings.Contains(operation.Query, "webhookSubscriptionCreate") {
 				interruptRegistration = false
 				return nil, errors.New("provider response lost after creating the subscription")
 			}
-			_, writeErr := response.WriteString(`{"data":{"webhookSubscriptionCreate":{"webhookSubscription":{"id":"gid://shopify/WebhookSubscription/8"}}}}`)
-			assert.NoError(t, writeErr)
-		case strings.Contains(operation.Query, "webhookSubscriptionDelete"):
-			assert.Equal(t, "gid://shopify/WebhookSubscription/8", operation.Variables["id"])
-			_, writeErr := response.WriteString(`{"data":{"webhookSubscriptionDelete":{"deletedWebhookSubscriptionId":"gid://shopify/WebhookSubscription/8"}}}`)
-			assert.NoError(t, writeErr)
-			target = ""
-		default:
-			nodes := ""
-			if target != "" {
-				nodes = fmt.Sprintf(`{"id":"gid://shopify/WebhookSubscription/8","uri":%q,"topic":"ORDERS_PAID"}`, target)
-			}
-			_, _ = fmt.Fprintf(response, `{"data":{"webhookSubscriptions":{"nodes":[%s]}}}`, nodes)
 		}
 		return response.Result(), nil
 	})})))
@@ -207,13 +201,13 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 	assert.True(t, failed.DesiredActive)
 	assert.False(t, failed.Active)
 	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: row.ID}
-	require.NotEmpty(t, target)
+	require.NotEmpty(t, webhooks.uri)
 	assertPendingSubscription(t, owner, dependencyParams)
 	// test writes: retry the activation and all test requests below drive its financial acceptance.
 	subscription, err := owner.SiteConnectionsPutTopicSubscription(ctx, activate, params)
 	require.NoError(t, err)
 	require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
-	callback, err := url.Parse(target)
+	callback, err := url.Parse(webhooks.uri)
 	require.NoError(t, err)
 	require.NotEmpty(t, callback.Path)
 
@@ -225,12 +219,14 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 			at = reconciliationPurchaseAt
 		}
 		// test writes: attempt delivery of the signed purchase.
-		return postShopifyPurchase(t, env, callback.Path, orderID, shop, total, at, authentic)
+		return orders.post(t, env, callback.Path, orderID, shop, total, at, fixtures.ContactCappedDanEmail, authentic)
 	}
 	assert.Equal(t, http.StatusForbidden, post("42", shopifyFixtureShop, "19.00", false))
 	assert.Equal(t, http.StatusForbidden, post("42", "other.myshopify.com", "19.00", true))
 	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "19.00", true))
 	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "19.00", true))
+	// An order is read when its delivery is processed, so the first is processed before the order changes.
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "50.00", true))
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	enrolled := shopifyEnrollments(t, owner, workspace)
@@ -273,7 +269,7 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 	subscription, err = owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}}, params)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, subscription.State)
-	assert.Empty(t, target)
+	assert.Empty(t, webhooks.uri)
 	dependencies, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
 	require.NoError(t, err)
 	assert.False(t, dependencies.TopicSubscriptions)
@@ -298,7 +294,7 @@ func assertStoreOrderHistory(t *testing.T, owner, other *siteapi.Client, history
 	history, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
 	require.NoError(t, err)
 	require.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeConflict, siteapi.BusinessEventDeliveryOutcomeApplied}, deliveryOutcomes(history))
-	assert.Equal(t, "order.paid", history.Items[0].Kind)
+	assert.Equal(t, "notification_reference", history.Items[0].Kind)
 	assert.Equal(t, int32(2), history.TotalItems, "the total is counted for this Connection")
 	assert.Equal(t, int32(1), history.TotalPages)
 	firstParams := historyParams
@@ -484,22 +480,6 @@ func assertPendingSubscription(t *testing.T, owner *siteapi.Client, dependencyPa
 	deleteParams := siteapi.SiteConnectionsDeleteParams(dependencyParams)
 	// test writes: an incomplete registration must block deletion until released.
 	testhelper.SiteRefusal(t, owner.SiteConnectionsDelete(ctx, deleteParams), http.StatusConflict)
-}
-
-func postShopifyPurchase(t *testing.T, env *testhelper.TestEnv, path, orderID, shop, total, at string, authentic bool) int {
-	t.Helper()
-	return postShopifyPurchaseFor(t, env, path, orderID, shop, total, at, fixtures.ContactCappedDanEmail, authentic)
-}
-
-func postShopifyPurchaseFor(t *testing.T, env *testhelper.TestEnv, path, orderID, shop, total, at, customer string, authentic bool) int {
-	t.Helper()
-	secret := shopifyFixtureSecret
-	if !authentic {
-		secret = "fixture-invalid-signing-secret"
-	}
-	req := integrationstest.ShopifyPaidOrder(t.Context(), path, secret, shop, orderID, total, at, customer)
-	// test writes: deliveries attempt to record the claimed purchase.
-	return env.Serve(req).Code
 }
 
 func shopifyEnrollments(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) []siteapi.EntityID {

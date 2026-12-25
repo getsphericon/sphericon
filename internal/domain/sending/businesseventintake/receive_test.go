@@ -31,7 +31,7 @@ func TestDirectBusinessHookRejectsUnrelatedVerifiedResults(t *testing.T) {
 		}}},
 		"no operations":    {Result: &integrationv1.VerifyCallbackResponse_BusinessEvents{BusinessEvents: &integrationv1.BusinessEvents{}}},
 		"delivery notices": {Result: &integrationv1.VerifyCallbackResponse_Notices{Notices: &integrationv1.DeliveryNotices{Notices: []*integrationv1.DeliveryNotice{{}}}}},
-		"SMS updates":      {Result: &integrationv1.VerifyCallbackResponse_SmsUpdates{SmsUpdates: &integrationv1.SMSUpdates{Updates: []*integrationv1.SMSUpdate{{}}}}},
+		"SMS updates":      {Result: &integrationv1.VerifyCallbackResponse_Sms{Sms: &integrationv1.SMSEvents{Updates: []*integrationv1.SMSUpdate{{}}}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			response.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED

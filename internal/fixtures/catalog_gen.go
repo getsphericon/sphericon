@@ -5581,6 +5581,18 @@ const (
 	ConnectionStrainedSesID = 31000037
 	// ConnectionStrainedSesName is from fixtures/connections.
 	ConnectionStrainedSesName = "ses fixture account"
+	// ConnectionUmbrellaResendID is from fixtures/connections.
+	ConnectionUmbrellaResendID = 990101
+	// ConnectionUmbrellaResendName is from fixtures/connections.
+	ConnectionUmbrellaResendName = "Umbrella resend account"
+	// ConnectionUmbrellaSendGridID is from fixtures/connections.
+	ConnectionUmbrellaSendGridID = 990100
+	// ConnectionUmbrellaSendGridName is from fixtures/connections.
+	ConnectionUmbrellaSendGridName = "Umbrella sendgrid account"
+	// ConnectionUmbrellaTelnyxID is from fixtures/connections.
+	ConnectionUmbrellaTelnyxID = 990102
+	// ConnectionUmbrellaTelnyxName is from fixtures/connections.
+	ConnectionUmbrellaTelnyxName = "Umbrella telnyx account"
 	// ConnectionUnheldStoreID is from fixtures/connections.
 	ConnectionUnheldStoreID = 3374000
 	// ConnectionUnheldStoreName is from fixtures/connections.
@@ -12209,6 +12221,24 @@ const (
 	IntegrationUmbrellaInboxIngestKey = "omik_test_integrationumbrellainbox"
 	// IntegrationUmbrellaInboxName is from fixtures/integrations.
 	IntegrationUmbrellaInboxName = "Test inbox"
+	// IntegrationUmbrellaResendID is from fixtures/integrations.
+	IntegrationUmbrellaResendID = 990101
+	// IntegrationUmbrellaResendIngestKey is from fixtures/integrations.
+	IntegrationUmbrellaResendIngestKey = "omik_test_integrationumbrellaresend"
+	// IntegrationUmbrellaResendName is from fixtures/integrations.
+	IntegrationUmbrellaResendName = "Resend relay"
+	// IntegrationUmbrellaSendGridID is from fixtures/integrations.
+	IntegrationUmbrellaSendGridID = 990100
+	// IntegrationUmbrellaSendGridIngestKey is from fixtures/integrations.
+	IntegrationUmbrellaSendGridIngestKey = "omik_test_integrationumbrellasendgrid"
+	// IntegrationUmbrellaSendGridName is from fixtures/integrations.
+	IntegrationUmbrellaSendGridName = "SendGrid relay"
+	// IntegrationUmbrellaTelnyxID is from fixtures/integrations.
+	IntegrationUmbrellaTelnyxID = 990102
+	// IntegrationUmbrellaTelnyxIngestKey is from fixtures/integrations.
+	IntegrationUmbrellaTelnyxIngestKey = "omik_test_integrationumbrellatelnyx"
+	// IntegrationUmbrellaTelnyxName is from fixtures/integrations.
+	IntegrationUmbrellaTelnyxName = "Umbrella Telnyx"
 	// IntegrationUnheldInboxID is from fixtures/integrations.
 	IntegrationUnheldInboxID = 3374000
 	// IntegrationUnheldInboxIngestKey is from fixtures/integrations.

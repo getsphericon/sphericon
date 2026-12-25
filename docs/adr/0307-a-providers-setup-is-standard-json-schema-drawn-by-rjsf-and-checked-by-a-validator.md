@@ -40,7 +40,7 @@ other way: a ready-made library draws a dynamic schema.
   catalog logs the validator's text for the operator).
 - **The vendor keywords the server acts on stay annotations** read from the same schema:
   `x-identity` (with `x-identity-until` on a field, the part of its value before that marker is the
-  identity, a bot id in front of its token's colon), `x-callback`, `x-callback-only`, `x-callback-headers`, `x-options` (`source`,
+  identity, a bot id in front of its token's colon), `x-callback`, `x-callback-only`, `x-options` (`source`,
   `dependsOn`, `exclusive`), and the Provider-specific sender rules.
 - **A refusal names its fields.** A Connection's `authorization` is checked with the compiled schema;
   each refused field is reported at its own path (`/authorization/region`, ADR 0206), and a problem
@@ -90,8 +90,10 @@ other way: a ready-made library draws a dynamic schema.
   own values, with the saved Connection); RJSF has no pattern for options loaded from a server. A
   choice is dropped when a field it depends on changes, and the server refuses one that no longer fits.
 - **An SMS sender's settings are one object** of string settings as the Provider's SMS use schema
-  describes it (`from` and the fields it depends on), replacing `from` plus `dependencies` in
-  `ConnectedSmsConfigInput` and `ConnectedSmsConfig`; the form holds it as it is (ADR 0206).
+  describes it, replacing `from` plus `dependencies` in
+  `ConnectedSmsConfigInput` and `ConnectedSmsConfig`; the form holds it as it is (ADR 0206). No setting is
+  secret. A `from` chosen from the Provider's options stands only beside the fields the options depend on; one typed
+  by hand may stand beside any other static field, as Telnyx's kind of sender does.
 - **An editing form keeps stored secrets**: they start blank and not required. RJSF leaves an
   emptied field out of its data, so the console filters nothing of its own and a blank secret is not
   sent, and the server keeps the stored one. No read shows a stored secret: a sender's values, as an

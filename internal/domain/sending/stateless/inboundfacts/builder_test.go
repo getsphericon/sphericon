@@ -53,9 +53,9 @@ func TestABuilderRefusesAnInvalidFactByItsPlace(t *testing.T) {
 	}
 }
 
-func TestABuilderTakesAHundredFactsOfEveryKindTogether(t *testing.T) {
+func TestABuilderCountsFactsOfEveryKindTogether(t *testing.T) {
 	var b inboundfacts.Builder
-	for range 50 {
+	for range inboundfacts.MaxFacts / 2 {
 		require.NoError(t, b.Notice(bounce(valid)))
 		require.NoError(t, b.Message(written(valid)))
 	}
@@ -63,7 +63,7 @@ func TestABuilderTakesAHundredFactsOfEveryKindTogether(t *testing.T) {
 	err := b.Reachability(changed(valid))
 
 	require.ErrorIs(t, err, inboundfacts.ErrUnreadable)
-	require.ErrorContains(t, err, "more than 100 facts")
+	require.ErrorContains(t, err, "more than 5000 facts")
 }
 
 func TestAResultIsEmptyOnlyWithoutAFactOfAnyKind(t *testing.T) {

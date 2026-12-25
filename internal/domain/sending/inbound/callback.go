@@ -2,13 +2,13 @@ package inbound
 
 import (
 	"context"
-	"maps"
+	"log/slog"
 	"net/http"
 	"slices"
-	"strings"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
@@ -23,7 +23,8 @@ func NewVerifier(executor providerexec.CallbackExecutor) *Verifier {
 	return &Verifier{executor: executor}
 }
 
-// Verify returns the executor's reply to a verified callback; every other outcome is the refusal it
+// Verify returns the executor's reply to a verified callback. A callback the adapter does not support is
+// acknowledged, as a Data source's is: its reply holds nothing to record. Every other outcome is the refusal it
 // stands for.
 func (v *Verifier) Verify(ctx context.Context, req *v1.VerifyCallbackRequest) (*v1.VerifyCallbackResponse, error) {
 	if v.executor == nil {
@@ -42,19 +43,22 @@ func (v *Verifier) Verify(ctx context.Context, req *v1.VerifyCallbackRequest) (*
 		return nil, inboundfacts.ErrUnreadable
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
 		return out, nil
+	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED:
+		// The Provider does not send it again, and it can be our own setup that the adapter does not know.
+		slog.WarnContext(ctx, "inbound: the adapter does not support a callback", "provider_id", req.GetProviderId())
+		return &v1.VerifyCallbackResponse{Outcome: out.GetOutcome()}, nil
 	default:
 		return nil, inboundfacts.ErrUnavailable
 	}
 }
 
-// Headers are the headers of a callback the adapter can read: the named ones and the media type,
-// but only of those that carry a signature or a secret token, never a browser's or a proxy's credentials.
-func Headers(from http.Header, names []string) []*v1.CallbackHeader {
+// Headers are the headers of a callback that cross the executor boundary: those the Provider's manifest declares in
+// request_headers, and the media type. Registration refuses a manifest that declares a browser's or a proxy's
+// credentials, so the app keeps no filter of its own.
+func Headers(from http.Header, declared []string) []*v1.CallbackHeader {
+	names := lo.UniqBy(append(slices.Clone(declared), "Content-Type"), http.CanonicalHeaderKey)
 	var headers []*v1.CallbackHeader
-	for _, name := range append(slices.Clone(names), "Content-Type") {
-		if !allowedHeader(name) {
-			continue
-		}
+	for _, name := range names {
 		if values := from.Values(name); len(values) != 0 {
 			header := &v1.CallbackHeader{Name: name}
 			for _, value := range values {
@@ -64,18 +68,4 @@ func Headers(from http.Header, names []string) []*v1.CallbackHeader {
 		}
 	}
 	return headers
-}
-
-// SignedHeaders are every header of a callback that carries a signature, a secret token or the
-// sender's authorization, and the media type: what an adapter that names no headers can read.
-func SignedHeaders(from http.Header) []*v1.CallbackHeader {
-	names := slices.DeleteFunc(slices.Sorted(maps.Keys(from)), func(name string) bool { return strings.EqualFold(name, "Content-Type") })
-	return Headers(from, names)
-}
-
-// Only signature headers, a secret token and the media type cross the executor boundary.
-func allowedHeader(name string) bool {
-	name = strings.ToLower(name)
-	return name == "authorization" || name == "content-type" ||
-		(strings.HasPrefix(name, "x-") && (strings.Contains(name, "signature") || strings.HasSuffix(name, "-nonce") || strings.HasSuffix(name, "-secret-token")))
 }

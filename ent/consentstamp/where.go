@@ -647,6 +647,16 @@ func EngagementTrackingOccurredAtNotNil() predicate.ConsentStamp {
 	return predicate.ConsentStamp(sql.FieldNotNull(FieldEngagementTrackingOccurredAt))
 }
 
+// RefusingStoresIsNil applies the IsNil predicate on the "refusing_stores" field.
+func RefusingStoresIsNil() predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldIsNull(FieldRefusingStores))
+}
+
+// RefusingStoresNotNil applies the NotNil predicate on the "refusing_stores" field.
+func RefusingStoresNotNil() predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldNotNull(FieldRefusingStores))
+}
+
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.ConsentStamp {
 	return predicate.ConsentStamp(func(s *sql.Selector) {

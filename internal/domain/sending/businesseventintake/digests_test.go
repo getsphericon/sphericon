@@ -1,6 +1,7 @@
 package businesseventintake_test
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -10,12 +11,16 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/order"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -66,4 +71,48 @@ func TestAnArrivingDeliveryKeepsTheDigestsOfThePeopleItNames(t *testing.T) {
 	}
 	assert.Equal(t, businesseventprocessing.Pending, kept.ProcessingState)
 	assert.Equal(t, want, kept.PersonDigests)
+}
+
+// A line's quantity is a decimal string in the contract, and the app keeps a fraction as the number
+// it is, for Conditions and templates to compare.
+func TestAFractionOfAUnitIsKeptAsTheLinesQuantity(t *testing.T) {
+	hook, err := url.Parse("https://app.example.com/hooks/connections/fixture-order-key")
+	require.NoError(t, err)
+	response := &integrationv1.VerifyCallbackResponse{
+		Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,
+		Result: &integrationv1.VerifyCallbackResponse_BusinessEvents{BusinessEvents: &integrationv1.BusinessEvents{
+			DeliveryId: "half-a-unit", Operations: []*integrationv1.EventSourceResult{
+				{Operation: &integrationv1.EventSourceResult_Order{Order: &integrationv1.Order{
+					ExternalId: "fixture-order-half", OccurredAt: "2026-12-01T10:00:00Z", UpdatedAt: "2026-12-01T10:00:00Z",
+					Currency: "USD", Total: "5.00", Email: fixtures.ContactAliceEmail,
+					Lines: []*integrationv1.OrderLine{{ProductId: "cheese", Name: "Cheese", Quantity: "0.5", UnitPrice: "10.00"}},
+				}}},
+			},
+		}},
+	}
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(shopify.New(nil)))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.VerifiedAs{Registry: registry, Response: response}),
+		testhelper.WithConfig(func(cfg *config.Config) {
+			cfg.AppURL = origin.HTTPS(hook.Host)
+			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}}
+		}))
+	// test writes: the fixture store is paused; its owner resumes it, so the delivery is processed.
+	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteConnectionsResume(t.Context(), siteapi.SiteConnectionsResumeParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeSubscribedShopifyID),
+	})
+	require.NoError(t, err)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, hook.Path,
+		strings.NewReader(`{"admin_graphql_api_id":"gid://shopify/Order/8"}`))
+	req.Header.Set("X-Shopify-Topic", "orders/paid")
+
+	// test writes: the store's delivery is the intake under test.
+	posted := env.Serve(req)
+	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{})
+
+	recorded, err := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderIDHasSuffix("fixture-order-half")).Only(t.Context())
+	require.NoError(t, err)
+	quantities := lo.Map(recorded.Lines, func(line map[string]any, _ int) string { return fmt.Sprint(line["quantity"]) })
+	assert.Equal(t, []string{"0.5"}, quantities)
 }

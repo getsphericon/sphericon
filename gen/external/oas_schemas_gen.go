@@ -54749,89 +54749,33 @@ func (s *ProviderCatalogList) SetItems(val []ProviderCatalogEntry) {
 	s.Items = val
 }
 
-// What a Provider serves, as the catalog groups it.
+// What a Provider is for, as its manifest names it.
 // Ref: #/components/schemas/ProviderCategory
-type ProviderCategory string
-
-const (
-	ProviderCategoryMessaging    ProviderCategory = "messaging"
-	ProviderCategorySMS          ProviderCategory = "sms"
-	ProviderCategoryEmail        ProviderCategory = "email"
-	ProviderCategoryChat         ProviderCategory = "chat"
-	ProviderCategoryCommerce     ProviderCategory = "commerce"
-	ProviderCategoryCrm          ProviderCategory = "crm"
-	ProviderCategoryAdvertising  ProviderCategory = "advertising"
-	ProviderCategoryEventSources ProviderCategory = "eventSources"
-)
-
-// AllValues returns all ProviderCategory values.
-func (ProviderCategory) AllValues() []ProviderCategory {
-	return []ProviderCategory{
-		ProviderCategoryMessaging,
-		ProviderCategorySMS,
-		ProviderCategoryEmail,
-		ProviderCategoryChat,
-		ProviderCategoryCommerce,
-		ProviderCategoryCrm,
-		ProviderCategoryAdvertising,
-		ProviderCategoryEventSources,
-	}
+type ProviderCategory struct {
+	// Stable lowercase identifier, for example `crm`.
+	ID string `json:"id"`
+	// English name, for example `CRM`, shown when the identifier is not known.
+	Title string `json:"title"`
 }
 
-// MarshalText implements encoding.TextMarshaler.
-func (s ProviderCategory) MarshalText() ([]byte, error) {
-	switch s {
-	case ProviderCategoryMessaging:
-		return []byte(s), nil
-	case ProviderCategorySMS:
-		return []byte(s), nil
-	case ProviderCategoryEmail:
-		return []byte(s), nil
-	case ProviderCategoryChat:
-		return []byte(s), nil
-	case ProviderCategoryCommerce:
-		return []byte(s), nil
-	case ProviderCategoryCrm:
-		return []byte(s), nil
-	case ProviderCategoryAdvertising:
-		return []byte(s), nil
-	case ProviderCategoryEventSources:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
+// GetID returns the value of ID.
+func (s *ProviderCategory) GetID() string {
+	return s.ID
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ProviderCategory) UnmarshalText(data []byte) error {
-	switch ProviderCategory(data) {
-	case ProviderCategoryMessaging:
-		*s = ProviderCategoryMessaging
-		return nil
-	case ProviderCategorySMS:
-		*s = ProviderCategorySMS
-		return nil
-	case ProviderCategoryEmail:
-		*s = ProviderCategoryEmail
-		return nil
-	case ProviderCategoryChat:
-		*s = ProviderCategoryChat
-		return nil
-	case ProviderCategoryCommerce:
-		*s = ProviderCategoryCommerce
-		return nil
-	case ProviderCategoryCrm:
-		*s = ProviderCategoryCrm
-		return nil
-	case ProviderCategoryAdvertising:
-		*s = ProviderCategoryAdvertising
-		return nil
-	case ProviderCategoryEventSources:
-		*s = ProviderCategoryEventSources
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
+// GetTitle returns the value of Title.
+func (s *ProviderCategory) GetTitle() string {
+	return s.Title
+}
+
+// SetID sets the value of ID.
+func (s *ProviderCategory) SetID(val string) {
+	s.ID = val
+}
+
+// SetTitle sets the value of Title.
+func (s *ProviderCategory) SetTitle(val string) {
+	s.Title = val
 }
 
 // What the provider is doing about an account's sending.

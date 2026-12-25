@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"github.com/samber/lo"
 	"log/slog"
 	"net/url"
 	"slices"
@@ -407,10 +408,6 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 			logos[hash] = manifest.GetLogoPng()
 		}
 	}
-	categories := knownNames(manifest.GetCategories(), categoryNames)
-	if isEventSource {
-		categories = append(categories, CategoryEventSources)
-	}
 	return Entry{
 		LogoHash:          hash,
 		ProviderID:        id,
@@ -418,7 +415,7 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		Description:       manifest.GetDescription(),
 		DocumentationURL:  docslinks.ProviderGuide(manifest.GetDocumentationUrl()),
 		Maturity:          maturityOf(manifest.GetMaturity()),
-		Categories:        categories,
+		Categories:        categoriesOf(manifest),
 		IconURL:           httpsURL(manifest.GetIconUrl()),
 		SetupInstructions: manifest.GetSetupInstructions(),
 		EventSourceSetup:  eventSetup,
@@ -562,21 +559,18 @@ const (
 	MaturityDeprecated   Maturity = "deprecated"
 )
 
-// Category is what a Provider serves, as the catalog groups it.
-type Category string
+// Category is what a Provider is for, as its manifest names it: a stable id, and the English title a
+// reader that does not know the id shows.
+type Category struct {
+	ID    string
+	Title string
+}
 
-const (
-	CategoryMessaging Category = "messaging"
-	CategorySMS       Category = "sms"
-	CategoryEmail     Category = "email"
-	CategoryChat      Category = "chat"
-	CategoryCommerce  Category = "commerce"
-	CategoryCRM       Category = "crm"
-	// CategoryAdvertising groups the services of ads, whose lead forms report who answered them.
-	CategoryAdvertising Category = "advertising"
-	// CategoryEventSources groups the adapters that are Event sources, which no manifest category names.
-	CategoryEventSources Category = "eventSources"
-)
+func categoriesOf(manifest *integrationv1.ProviderManifest) []Category {
+	return lo.Map(manifest.GetCategories(), func(c *integrationv1.Category, _ int) Category {
+		return Category{ID: c.GetId(), Title: c.GetTitle()}
+	})
+}
 
 // maturityOf is the catalog's name of a manifest's maturity, nil when the manifest names none.
 func maturityOf(m integrationv1.Maturity) *Maturity {
@@ -592,16 +586,6 @@ var maturityNames = map[integrationv1.Maturity]Maturity{
 	integrationv1.Maturity_MATURITY_BETA:         MaturityBeta,
 	integrationv1.Maturity_MATURITY_EXPERIMENTAL: MaturityExperimental,
 	integrationv1.Maturity_MATURITY_DEPRECATED:   MaturityDeprecated,
-}
-
-var categoryNames = map[integrationv1.Category]Category{
-	integrationv1.Category_CATEGORY_MESSAGING:   CategoryMessaging,
-	integrationv1.Category_CATEGORY_SMS:         CategorySMS,
-	integrationv1.Category_CATEGORY_EMAIL:       CategoryEmail,
-	integrationv1.Category_CATEGORY_CHAT:        CategoryChat,
-	integrationv1.Category_CATEGORY_COMMERCE:    CategoryCommerce,
-	integrationv1.Category_CATEGORY_CRM:         CategoryCRM,
-	integrationv1.Category_CATEGORY_ADVERTISING: CategoryAdvertising,
 }
 
 // Capability is a capability of an installed adapter, as the catalog names it.
@@ -681,6 +665,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		VersionsRead:      manifest.GetSettingsVersionsRead(),
 		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		DisplayName:       manifest.GetDisplayName(),
+		RequestHeaders:    manifest.GetRequestHeaders(),
 		SendersPerAccount: sendersPerAccountOf(manifest),
 		HookSetup:         slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_HOOK_SETUP),
 	}

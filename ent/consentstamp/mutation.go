@@ -30,6 +30,8 @@ type Mutation struct {
 	addopt_out_sequence             *int64
 	confirmation_occurred_at        *time.Time
 	engagement_tracking_occurred_at *time.Time
+	refusing_stores                 *[]string
+	appendrefusing_stores           []string
 	clearedFields                   map[string]struct{}
 	workspace                       *int64
 	clearedworkspace                bool
@@ -434,6 +436,54 @@ func (m *Mutation) ResetEngagementTrackingOccurredAt() {
 	delete(m.clearedFields, FieldEngagementTrackingOccurredAt)
 }
 
+// SetRefusingStores sets the "refusing_stores" field.
+func (m *Mutation) SetRefusingStores(s []string) {
+	m.refusing_stores = &s
+	m.appendrefusing_stores = nil
+}
+
+// RefusingStores returns the value of the "refusing_stores" field in the mutation.
+func (m *Mutation) RefusingStores() (r []string, exists bool) {
+	v := m.refusing_stores
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendRefusingStores adds s to the "refusing_stores" field.
+func (m *Mutation) AppendRefusingStores(s []string) {
+	m.appendrefusing_stores = append(m.appendrefusing_stores, s...)
+}
+
+// AppendedRefusingStores returns the list of values that were appended to the "refusing_stores" field in this mutation.
+func (m *Mutation) AppendedRefusingStores() ([]string, bool) {
+	if len(m.appendrefusing_stores) == 0 {
+		return nil, false
+	}
+	return m.appendrefusing_stores, true
+}
+
+// ClearRefusingStores clears the value of the "refusing_stores" field.
+func (m *Mutation) ClearRefusingStores() {
+	m.refusing_stores = nil
+	m.appendrefusing_stores = nil
+	m.clearedFields[FieldRefusingStores] = struct{}{}
+}
+
+// RefusingStoresCleared returns if the "refusing_stores" field was cleared in this mutation.
+func (m *Mutation) RefusingStoresCleared() bool {
+	_, ok := m.clearedFields[FieldRefusingStores]
+	return ok
+}
+
+// ResetRefusingStores resets all changes to the "refusing_stores" field.
+func (m *Mutation) ResetRefusingStores() {
+	m.refusing_stores = nil
+	m.appendrefusing_stores = nil
+	delete(m.clearedFields, FieldRefusingStores)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -549,7 +599,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -589,6 +639,9 @@ func (m *Mutation) Fields() []string {
 	if m.engagement_tracking_occurred_at != nil {
 		fields = append(fields, FieldEngagementTrackingOccurredAt)
 	}
+	if m.refusing_stores != nil {
+		fields = append(fields, FieldRefusingStores)
+	}
 	return fields
 }
 
@@ -623,6 +676,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ConfirmationOccurredAt()
 	case FieldEngagementTrackingOccurredAt:
 		return m.EngagementTrackingOccurredAt()
+	case FieldRefusingStores:
+		return m.RefusingStores()
 	}
 	return nil, false
 }
@@ -730,6 +785,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEngagementTrackingOccurredAt(v)
 		return nil
+	case FieldRefusingStores:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRefusingStores(v)
+		return nil
 	}
 	return fmt.Errorf("unknown ConsentStamp field %s", name)
 }
@@ -808,6 +870,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldEngagementTrackingOccurredAt) {
 		fields = append(fields, FieldEngagementTrackingOccurredAt)
 	}
+	if m.FieldCleared(FieldRefusingStores) {
+		fields = append(fields, FieldRefusingStores)
+	}
 	return fields
 }
 
@@ -842,6 +907,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldEngagementTrackingOccurredAt:
 		m.ClearEngagementTrackingOccurredAt()
+		return nil
+	case FieldRefusingStores:
+		m.ClearRefusingStores()
 		return nil
 	}
 	return fmt.Errorf("unknown ConsentStamp nullable field %s", name)
@@ -889,6 +957,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldEngagementTrackingOccurredAt:
 		m.ResetEngagementTrackingOccurredAt()
+		return nil
+	case FieldRefusingStores:
+		m.ResetRefusingStores()
 		return nil
 	}
 	return fmt.Errorf("unknown ConsentStamp field %s", name)

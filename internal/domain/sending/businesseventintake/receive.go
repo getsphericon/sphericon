@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -89,21 +90,9 @@ func (m *Module) ReceiveDirect(ctx context.Context, in inboundfacts.Callback) (i
 	}
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Method: in.Method, Url: requested, Body: in.Body,
-		Oauth: oauth, Settings: verification.Settings, Headers: callbackHeaders(in.Header, verification.Headers),
+		Oauth: oauth, Settings: verification.Settings, Headers: inbound.Headers(in.Header, verification.Headers),
 	}
 	return m.verifyBusinessEvents(ctx, row, req, in.Key)
-}
-
-func callbackHeaders(original http.Header, names []string) []*v1.CallbackHeader {
-	result := make([]*v1.CallbackHeader, 0, len(names))
-	for _, name := range names {
-		header := &v1.CallbackHeader{Name: name}
-		for _, value := range original.Values(name) {
-			header.Values = append(header.Values, []byte(value))
-		}
-		result = append(result, header)
-	}
-	return result
 }
 
 func (m *Module) verifyBusinessEvents(ctx context.Context, row *ent.Connection, req *v1.VerifyCallbackRequest, receivingKey string) (inboundfacts.Answer, error) {

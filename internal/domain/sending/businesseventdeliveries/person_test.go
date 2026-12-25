@@ -22,7 +22,7 @@ var buyer = businesseventdeliveries.Erased{Person: deliveryperson.Person{Email: 
 // Forgetting the customer clears the email and any field the build does not know, and keeps the
 // order's id, amounts and lines.
 func TestForgettingTheCustomerKeepsTheOrderWithoutThem(t *testing.T) {
-	line := &v1.OrderLine{ProductId: "p-1", Name: "Stapler", Sku: "STP-1", Quantity: 2, UnitPrice: "4.50"}
+	line := &v1.OrderLine{ProductId: "p-1", Name: "Stapler", Sku: "STP-1", Quantity: "2", UnitPrice: "4.50"}
 	order := &v1.Order{
 		ExternalId: "order-1", OccurredAt: "2026-12-01T10:00:00Z", Currency: "USD", Total: "9.00",
 		Lines: []*v1.OrderLine{line}, Email: "buyer@example.com",
@@ -53,7 +53,7 @@ func TestForgettingTheCustomerKeepsTheOrderWithoutThem(t *testing.T) {
 	assert.Equal(t, []string{"e6f74a22813ef2ab139cfe19da9f9621894a8a116d93295e3821c286d77fc24f"}, left.Digests, "the digest of another@example.com in Workspace 1")
 	want := &v1.Order{
 		ExternalId: "order-1", OccurredAt: "2026-12-01T10:00:00Z", Currency: "USD", Total: "9.00",
-		Lines: []*v1.OrderLine{{ProductId: "p-1", Name: "Stapler", Sku: "STP-1", Quantity: 2, UnitPrice: "4.50"}},
+		Lines: []*v1.OrderLine{{ProductId: "p-1", Name: "Stapler", Sku: "STP-1", Quantity: "2", UnitPrice: "4.50"}},
 	}
 	same := proto.Equal(want, kept)
 	assert.True(t, same, "kept %v", kept)

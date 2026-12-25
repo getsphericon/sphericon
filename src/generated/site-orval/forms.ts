@@ -6763,7 +6763,10 @@ export const ProviderMaturity = zod.enum(['stable', 'beta', 'experimental', 'dep
 export type ProviderMaturity = zod.input<typeof ProviderMaturity>;
 export type ProviderMaturityOutput = zod.output<typeof ProviderMaturity>;
 
-export const ProviderCategory = zod.enum(['messaging', 'sms', 'email', 'chat', 'commerce', 'crm', 'advertising', 'eventSources']).describe('What a Provider serves, as the catalog groups it.');
+export const ProviderCategory = zod.object({
+  "id": zod.string().describe('Stable lowercase identifier, for example `crm`.'),
+  "title": zod.string().describe('English name, for example `CRM`, shown when the identifier is not known.')
+}).describe('What a Provider is for, as its manifest names it.');
 
 export type ProviderCategory = zod.input<typeof ProviderCategory>;
 export type ProviderCategoryOutput = zod.output<typeof ProviderCategory>;

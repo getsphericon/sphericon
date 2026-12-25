@@ -5958,26 +5958,8 @@ func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entr
 }
 func (c *ConverterImpl) ProviderCategoryToResource(source providercatalog.Category) site.ProviderCategory {
 	var siteapiProviderCategory site.ProviderCategory
-	switch source {
-	case providercatalog.CategoryAdvertising:
-		siteapiProviderCategory = site.ProviderCategoryAdvertising
-	case providercatalog.CategoryCRM:
-		siteapiProviderCategory = site.ProviderCategoryCrm
-	case providercatalog.CategoryChat:
-		siteapiProviderCategory = site.ProviderCategoryChat
-	case providercatalog.CategoryCommerce:
-		siteapiProviderCategory = site.ProviderCategoryCommerce
-	case providercatalog.CategoryEmail:
-		siteapiProviderCategory = site.ProviderCategoryEmail
-	case providercatalog.CategoryEventSources:
-		siteapiProviderCategory = site.ProviderCategoryEventSources
-	case providercatalog.CategoryMessaging:
-		siteapiProviderCategory = site.ProviderCategoryMessaging
-	case providercatalog.CategorySMS:
-		siteapiProviderCategory = site.ProviderCategorySMS
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
+	siteapiProviderCategory.ID = source.ID
+	siteapiProviderCategory.Title = source.Title
 	return siteapiProviderCategory
 }
 func (c *ConverterImpl) ProviderInboundAdapterToResource(source providercatalog.InboundAdapter) site.SiteProviderInboundAdapter {

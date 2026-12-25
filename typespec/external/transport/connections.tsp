@@ -346,16 +346,13 @@ enum ProviderMaturity {
   deprecated,
 }
 
-/** What a Provider serves, as the catalog groups it. */
-enum ProviderCategory {
-  messaging,
-  sms,
-  email,
-  chat,
-  commerce,
-  crm,
-  advertising,
-  eventSources,
+/** What a Provider is for, as its manifest names it. */
+model ProviderCategory {
+  /** Stable lowercase identifier, for example `crm`. */
+  id: string;
+
+  /** English name, for example `CRM`, shown when the identifier is not known. */
+  title: string;
 }
 
 /** A capability an installed adapter offers. */

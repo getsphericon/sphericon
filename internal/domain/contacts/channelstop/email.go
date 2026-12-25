@@ -168,6 +168,42 @@ func (m *Module) EmailUnsubscribeIn(ctx context.Context, ts *ent.Scoped, in Hand
 	return m.recordEmailHandIn(ctx, events.Ingest(ts), in)
 }
 
+// UnsubscribedInStoreIn is EmailUnsubscribeIn for what the store (a Provider and its account) says
+// of the address. A zero in.At is a store that says no time: it opts out only if the store did not
+// say so the last time (ADR 0384).
+func (m *Module) UnsubscribedInStoreIn(ctx context.Context, ts *ent.Scoped, in HandStop, store string) error {
+	key, erased, err := m.storeKey(ctx, ts, in.Destination)
+	if err != nil || erased {
+		return err
+	}
+	repeat, err := m.stamps.StoreRefused(ctx, ts, key, store)
+	if err != nil || repeat && in.At.IsZero() {
+		return err
+	}
+	return m.EmailUnsubscribeIn(ctx, ts, in)
+}
+
+// NotRefusedInStoreIn keeps that the store does not say the address refuses, so its next refusal
+// counts. Many stores never say that a person is subscribed. It changes no consent. Run it inside the bus transaction ts is bound to.
+func (m *Module) NotRefusedInStoreIn(ctx context.Context, ts *ent.Scoped, destination, store string) error {
+	key, erased, err := m.storeKey(ctx, ts, destination)
+	if err != nil || erased {
+		return err
+	}
+	return m.stamps.StoreNotRefused(ctx, ts, key, store)
+}
+
+// storeKey is the stamp that keeps what stores say of destination, and whether the Workspace is
+// being erased, which records nothing.
+func (m *Module) storeKey(ctx context.Context, ts *ent.Scoped, destination string) (consentstamps.Key, bool, error) {
+	dest, err := unsubscribes.EmailDestination(destination)
+	if err != nil {
+		return consentstamps.Key{}, false, err
+	}
+	erased, err := workspaces.NewErasures().Erased(ctx, ts)
+	return consentstamps.Everything(channels.Email, dest.String()), erased, err
+}
+
 func (m *Module) recordOrdinaryEmailStop(ctx context.Context, s *ent.Scoped, in HandStop) error {
 	if err := m.checkOrdinaryEmailStop(ctx, s, in); err != nil {
 		return err

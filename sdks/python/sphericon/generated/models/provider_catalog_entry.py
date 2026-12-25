@@ -78,7 +78,7 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "accountSchema": lambda n : setattr(self, 'account_schema', n.get_str_value()),
             "capabilities": lambda n : setattr(self, 'capabilities', n.get_collection_of_enum_values(ProviderCapability)),
-            "categories": lambda n : setattr(self, 'categories', n.get_collection_of_enum_values(ProviderCategory)),
+            "categories": lambda n : setattr(self, 'categories', n.get_collection_of_object_values(ProviderCategory)),
             "description": lambda n : setattr(self, 'description', n.get_str_value()),
             "displayName": lambda n : setattr(self, 'display_name', n.get_str_value()),
             "documentationUrl": lambda n : setattr(self, 'documentation_url', n.get_str_value()),
@@ -101,7 +101,7 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_str_value("accountSchema", self.account_schema)
         writer.write_collection_of_enum_values("capabilities", self.capabilities)
-        writer.write_collection_of_enum_values("categories", self.categories)
+        writer.write_collection_of_object_values("categories", self.categories)
         writer.write_str_value("description", self.description)
         writer.write_str_value("displayName", self.display_name)
         writer.write_str_value("documentationUrl", self.documentation_url)

@@ -8,11 +8,10 @@ import (
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
-	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // What holds for the hook whichever adapter reads the request: a failure of ours is a 5xx that
@@ -24,10 +23,14 @@ func factRecipients(n int) []string {
 	return lo.Times(n, func(i int) string { return "r" + strconv.Itoa(i) + "@example.com" })
 }
 
-// facts is an event-publishing Bounce of n recipients.
+// facts is a SendGrid callback of n deliveries: a Provider that reports many messages in one request.
+// A delivery is the lightest fact to record, so the limit is what the test meets, not the time limit.
 func facts(n int) string {
-	recipients := lo.Map(factRecipients(n), func(address string, _ int) string { return `{"emailAddress":"` + address + `"}` })
-	return eventBridge("many", `{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[`+strings.Join(recipients, ",")+`]}}`)
+	events := lo.Map(factRecipients(n), func(address string, i int) string {
+		id := strconv.Itoa(i)
+		return `{"sg_event_id":"sg-` + id + `","email":"` + address + `","smtp-id":"<m` + id + `@umbrella.test>","event":"delivered"}`
+	})
+	return "[" + strings.Join(events, ",") + "]"
 }
 
 func TestAStoreFailureAnswers5xxAndRecordsNothing(t *testing.T) {
@@ -57,21 +60,22 @@ func TestABodyOverTheCapIsRefusedUnreadByEveryKindOfAdapter(t *testing.T) {
 }
 
 func TestARequestOfMoreFactsThanTheLimitIsRefusedWholeAndOneAtTheLimitIsTaken(t *testing.T) {
-	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
 	t.Run("at the limit", func(t *testing.T) {
 		env := setupHooks(t)
 
-		rec := postEvent(t, env, key, "hook", "pw", facts(inboundfacts.MaxFacts))
+		rec := postSendGrid(t, env, facts(inboundfacts.MaxFacts))
 
 		assert.Equal(t, http.StatusOK, rec.Code)
-		recorded := testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...)
-		recipients := lo.Map(recorded, func(e *sendingevents.MessageDelivery, _ int) string { return e.Email })
-		assert.ElementsMatch(t, factRecipients(inboundfacts.MaxFacts), recipients)
+		// raw sql: the queue's reader in testhelper stops at 1000 jobs, short of the limit.
+		var recorded int
+		require.NoError(t, env.SQLDB.QueryRowContext(t.Context(),
+			`SELECT count(DISTINCT substring(args::text FROM 'r[0-9]+@example[.]com')) FROM river_job`).Scan(&recorded))
+		assert.Equal(t, inboundfacts.MaxFacts, recorded)
 	})
 	t.Run("over the limit", func(t *testing.T) {
 		env := setupHooks(t)
 
-		rec := postEvent(t, env, key, "hook", "pw", facts(inboundfacts.MaxFacts+1))
+		rec := postSendGrid(t, env, facts(inboundfacts.MaxFacts+1))
 
 		assert.Equal(t, http.StatusInternalServerError, rec.Code)
 		recorded := env.QueuedEvents(t, deliveryNames...)

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"testing"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -265,4 +266,34 @@ func TestSTARTWithoutARefusalRecordsKeywordProof(t *testing.T) {
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
 	proof := env.QueuedOne(t, "sms.confirmed", map[string]any{"phone": "+14155550198", "provenance": "keyword"})
 	assert.Equal(t, false, proof.Data["liftedRefusal"])
+}
+
+// A Provider may report a text as an opt-out it took itself, whatever it says, in one callback with delivery reports.
+func TestAReplyTheProviderTookAsAnOptOutStopsTheNumberWhateverItSays(t *testing.T) {
+	env := testhelper.Setup(t)
+	sms := env.SMSSender(fixtures.IntegrationKrustySmsID, fixtures.IntegrationKrustySmsIngestKey)
+
+	posted := env.PostSMSCallback(t, sms.HookURL, testhelper.SMSReply(&integrationv1.SMSEvents{
+		Notices: []*integrationv1.DeliveryNotice{{EventId: "SM0300-delivered", MessageId: "SM-unknown", Status: integrationv1.DeliveryStatus_DELIVERY_STATUS_DELIVERED}},
+		Updates: []*integrationv1.SMSUpdate{{EventId: "SM0300", MessageId: "SM0300", Destination: krustyNumber, Text: "please leave me alone", OptedOut: true}},
+	}))
+
+	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
+	stop := optOutOf(t, env, krustyNumber)
+	assert.NotNil(t, stop)
+	replies := env.QueuedMatching(t, systemevent.SmsReceived, nil)
+	assert.Empty(t, replies, "an opt-out is no reply")
+}
+
+func TestACallbackTheAdapterDoesNotSupportIsAcknowledgedAndRecordsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	sms := env.SMSSender(fixtures.IntegrationKrustySmsID, fixtures.IntegrationKrustySmsIngestKey)
+	callback := testhelper.InboundText("SM0301", krustyNumber, "STOP")
+	callback.Reply.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED
+
+	posted := env.PostSMSCallback(t, sms.HookURL, callback)
+
+	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
+	stop := optOutOf(t, env, krustyNumber)
+	assert.Nil(t, stop)
 }

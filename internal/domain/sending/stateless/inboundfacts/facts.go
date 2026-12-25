@@ -22,7 +22,7 @@ const (
 	MaxBodyBytes = 1 << 20
 	// MaxFacts is the most facts (of every kind together) one request may yield.
 	// Provider cap on facts per request; not in the contract.
-	MaxFacts = 100
+	MaxFacts = 5000
 )
 
 // The ways a request is refused. A caller answers 4xx for ErrUnauthentic, ErrMalformed and ErrNoHook: the
@@ -175,6 +175,9 @@ type InboundMessage struct {
 	Payload string `json:"payload,omitempty"`
 	// MessageID is the provider's id of the message: of the one pressed on, for a button.
 	MessageID string `json:"message_id,omitempty"`
+	// OptedOut says the provider itself took this text as the person's opt-out, by a keyword set there:
+	// the core records it whatever the text says.
+	OptedOut bool `json:"opted_out,omitzero"`
 	// CallbackID is the provider's id of the button press, which the provider wants answered
 	// (Telegram's callback query id, for answerCallbackQuery): "" for a written message.
 	CallbackID string `json:"callback_id,omitempty"`
