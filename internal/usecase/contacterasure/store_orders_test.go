@@ -46,7 +46,7 @@ func storeDelivery(t *testing.T, env *testhelper.TestEnv, id int64) (*ent.Busine
 // one line, and no customer.
 func customerless(externalID, total string) *integrationv1.Order {
 	return &integrationv1.Order{
-		ExternalId: externalID, OccurredAt: "2026-12-01T10:00:00Z", Currency: "USD", Total: total,
+		ExternalId: externalID, OccurredAt: "2026-12-01T10:00:00Z", UpdatedAt: "2026-12-01T10:00:00Z", Currency: "USD", Total: total,
 		Lines: []*integrationv1.OrderLine{{ProductId: "fixture-product", Name: "Stapler", Sku: "STP-1", Quantity: "1", UnitPrice: total}},
 	}
 }

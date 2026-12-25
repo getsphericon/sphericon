@@ -40,7 +40,7 @@ const madeUp = siteProvider({
   displayName: 'Fixture Sender',
   description: 'A made-up Provider.',
   setup: 'accountSchema',
-  categories: ['email'],
+  categories: [{ id: 'email', title: 'Email' }],
   capabilities: ['emailSend'],
   accountSchema: object(['apiKey'], { apiKey: { type: 'string', title: 'API key' } }),
   useSchemas: { emailSend: object(['from'], { from: { type: 'string', title: 'From address' } }) },
