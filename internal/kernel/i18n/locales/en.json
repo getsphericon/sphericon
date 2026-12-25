@@ -867,7 +867,7 @@
   "lint.url_shortener": "this link goes through a URL shortener, which hides where it goes",
   "lint.images_only": "this message is only images, with no text of its own, so it reads as nothing when images are off",
   "lint.missing_unsubscribe_url": "the message has no `unsubscribe_url`: the send will add an unsubscribe line",
-  "lint.missing_postal_address": "the message has no `postal_address`: the send will add the Postal address",
+  "lint.missing_postal_address": "the message has no `postal_address` or `postal_address_line`: the send will add the Postal address",
   "errors.onsite_form.document": "Enter a form document.",
   "errors.onsite_form.block": "Check this block's type and fields.",
   "errors.onsite_form.block_ids": "Give each block a unique ID.",
