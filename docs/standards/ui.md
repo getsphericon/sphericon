@@ -510,8 +510,12 @@ is ADR 0068: the User's, or the browser's while they chose none.
   own direction (a name A to Z, a date the newest first); a second click turns it round. The
   default order is the absent search param, so the plain URL is the list as it first shows.
 - Paging clears the selection; so do sorting, a filter and a change of columns.
-- Selection (not built yet): a header checkbox selects the rows of the page only, and an action
-  applies to those rows. A bulk delete confirms with the number of resources (rule above).
+- Selection: a header checkbox selects the rows of the page only, and an action applies to those
+  rows. The actions are in Mantine's `ActionBar` at the bottom of the screen, which stands while a
+  row is selected: the number selected, the actions, and a close button that clears the selection.
+  An action that succeeded clears it, a refused one keeps it. `PagedTable` holds the selection
+  (`selection`), and `contacts/list.tsx` with `ContactSelectionBar` is the reference. A bulk
+  delete confirms with the number of resources (rule above).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
 - A chip shows its value and clears it; the grid's `DataGrid.ClearFilters`, after the chips and

@@ -43057,6 +43057,170 @@ func decodeSiteSuppressionsListParams(args [1]string, argsEscaped bool, r *http.
 	return params, nil
 }
 
+// SiteTagApplicationsCreateParams is parameters of SiteTagApplications_create operation.
+type SiteTagApplicationsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+}
+
+func unpackSiteTagApplicationsCreateParams(packed middleware.Parameters) (params SiteTagApplicationsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteTagApplicationsCreateParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteTagApplicationsCreateParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteTagRemovalsCreateParams is parameters of SiteTagRemovals_create operation.
+type SiteTagRemovalsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+}
+
+func unpackSiteTagRemovalsCreateParams(packed middleware.Parameters) (params SiteTagRemovalsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteTagRemovalsCreateParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteTagRemovalsCreateParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteTagsApplyParams is parameters of SiteTags_apply operation.
 type SiteTagsApplyParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources

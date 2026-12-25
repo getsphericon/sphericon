@@ -2515,6 +2515,20 @@
     "recordOptOut": "Registrar baja",
     "searchNameOrEmail": "Buscar por nombre o correo",
     "searchPlaceholder": "Buscar por correo",
+    "selection": {
+      "add": "Añadir",
+      "addTag": "Añadir etiqueta",
+      "addTagError": "No se pudo añadir la etiqueta",
+      "count": "Seleccionados: {{n, number}}",
+      "having": "{{having, number}} de {{total, number}}",
+      "label": "Acciones de los contactos seleccionados",
+      "noTags": "Ningún contacto seleccionado tiene etiquetas",
+      "removeTag": "Quitar etiqueta",
+      "removeTagError": "No se pudo quitar la etiqueta",
+      "tag": "Etiqueta",
+      "tagAdded": "Etiqueta añadida",
+      "tagRemoved": "Etiqueta quitada"
+    },
     "sendingSourceBroadcasts": "Todas las campañas",
     "sendingSourceEverything": "Todo",
     "showMachineEvents": "Mostrar eventos automáticos",
@@ -2599,7 +2613,9 @@
     "previousPage": "Página anterior",
     "range": "{from}–{to} de {total}",
     "rows": "Filas: {count}",
-    "rowsOne": "Filas: {count}"
+    "rowsOne": "Filas: {count}",
+    "selectAll": "Seleccionar todas las filas de la página",
+    "selectRow": "Seleccionar fila"
   },
   "deletedWorkspaces": {
     "erasedOn": "se borra el {{date}}",

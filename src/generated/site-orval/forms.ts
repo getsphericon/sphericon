@@ -8731,6 +8731,19 @@ export const SiteContactTimeline = zod.object({
 export type SiteContactTimeline = zod.input<typeof SiteContactTimeline>;
 export type SiteContactTimelineOutput = zod.output<typeof SiteContactTimeline>;
 
+export const siteContactsTagInputContactIdsMin = 1;
+export const siteContactsTagInputContactIdsMax = 100;
+
+
+
+export const SiteContactsTagInput = zod.object({
+  "contactIds": zod.array(EntityId).min(siteContactsTagInputContactIdsMin).max(siteContactsTagInputContactIdsMax).describe('The contacts, a page of the list at most. One that is no longer in the workspace is passed over'),
+  "name": Name.describe('The label, matched without regard to case')
+}).describe('Request body for giving one tag to several contacts, or taking it off them');
+
+export type SiteContactsTagInput = zod.input<typeof SiteContactsTagInput>;
+export type SiteContactsTagInputOutput = zod.output<typeof SiteContactsTagInput>;
+
 export const SiteControlGroupResource = zod.object({
   "enabled": zod.boolean().describe('Whether the Control group is on: off until an Owner or Admin turns it on'),
   "share": ControlGroupShare.describe('The percentage of the Contacts it holds back: the running period\'s, else the last period\'s,\n5 before the first'),
@@ -17596,6 +17609,32 @@ export const SiteSuppressionsDeleteParams = zod.object({
 })
 
 export const SiteSuppressionsDeleteResponse = zod.void()
+
+
+/**
+ * Apply one tag to several contacts, creating the tag on first use. A contact that has it already
+ * changes nothing. All of them are tagged, or none is.
+ */
+export const SiteTagApplicationsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteTagApplicationsCreateBody = SiteContactsTagInput
+
+export const SiteTagApplicationsCreateResponse = zod.void()
+
+
+/**
+ * Remove one tag from several contacts. A contact without it changes nothing, and so does a name no
+ * tag has; the tag stays in the catalogue. It is removed from all of them, or from none.
+ */
+export const SiteTagRemovalsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteTagRemovalsCreateBody = SiteContactsTagInput
+
+export const SiteTagRemovalsCreateResponse = zod.void()
 
 
 /**

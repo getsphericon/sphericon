@@ -14412,6 +14412,20 @@ export interface SiteContactTimeline {
 }
 
 /**
+ * Request body for giving one tag to several contacts, or taking it off them
+ */
+export interface SiteContactsTagInput {
+  /**
+     * The contacts, a page of the list at most. One that is no longer in the workspace is passed over
+     * @minItems 1
+     * @maxItems 100
+     */
+  contactIds: EntityId[];
+  /** The label, matched without regard to case */
+  name: Name;
+}
+
+/**
  * The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the
  * period's salt and each Contact's id, that receives no marketing message on any Channel while it
  * is on. Every member reads it.

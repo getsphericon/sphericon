@@ -76369,6 +76369,35 @@ func (s *SiteContactsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+// Request body for giving one tag to several contacts, or taking it off them.
+// Ref: #/components/schemas/SiteContactsTagInput
+type SiteContactsTagInput struct {
+	// The contacts, a page of the list at most. One that is no longer in the workspace is passed over.
+	ContactIds []EntityID `json:"contactIds"`
+	// The label, matched without regard to case.
+	Name Name `json:"name"`
+}
+
+// GetContactIds returns the value of ContactIds.
+func (s *SiteContactsTagInput) GetContactIds() []EntityID {
+	return s.ContactIds
+}
+
+// GetName returns the value of Name.
+func (s *SiteContactsTagInput) GetName() Name {
+	return s.Name
+}
+
+// SetContactIds sets the value of ContactIds.
+func (s *SiteContactsTagInput) SetContactIds(val []EntityID) {
+	s.ContactIds = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteContactsTagInput) SetName(val Name) {
+	s.Name = val
+}
+
 // The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the period's
 // salt and each Contact's id, that receives no marketing message on any Channel while it is on. Every
 // member reads it.
@@ -94049,6 +94078,12 @@ func (s *SiteSuppressionsListOK) SetTotalItems(val int32) {
 func (s *SiteSuppressionsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
+
+// SiteTagApplicationsCreateNoContent is response for SiteTagApplicationsCreate operation.
+type SiteTagApplicationsCreateNoContent struct{}
+
+// SiteTagRemovalsCreateNoContent is response for SiteTagRemovalsCreate operation.
+type SiteTagRemovalsCreateNoContent struct{}
 
 // A Tag: a presence-only, workspace-scoped label on Contacts (auto-created on first use).
 // Ref: #/components/schemas/SiteTagResource

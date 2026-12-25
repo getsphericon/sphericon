@@ -47,6 +47,14 @@ func (m *Module) Lock(ctx context.Context, s *ent.Scoped, contactID int64) (Lock
 	return lock(ctx, s, contactID, entsql.LockNoKeyUpdate)
 }
 
+// LockAll is Lock of several Contacts, those of contactIDs that are in the Workspace, in the order of
+// their ids, so two calls that share some of them wait for each other and never deadlock.
+func (m *Module) LockAll(ctx context.Context, s *ent.Scoped, contactIDs []int64) ([]*ent.Contact, error) {
+	q := s.Contact().Query().Where(contact.IDIn(contactIDs...)).Order(ent.Asc(contact.FieldID))
+	q.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockNoKeyUpdate) })
+	return q.All(ctx)
+}
+
 // LockForErasure also waits for a Contact's referencing facts to commit, so a subsequent
 // eligibility check can see them before an Erasure deletes them.
 func (m *Module) LockForErasure(ctx context.Context, s *ent.Scoped, contactID int64) (Locked, error) {

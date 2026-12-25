@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -46,6 +47,16 @@ func (h *Handlers) SiteTagsRemove(ctx context.Context, params siteapi.SiteTagsRe
 	scoped := workspaceScope(ctx)
 
 	return h.Contacts.RemoveTagByID(ctx, scoped, resources.EntityKey(params.ContactID), resources.EntityKey(params.TagID))
+}
+
+// SiteTagApplicationsCreate gives a Tag to the Contacts selected in the list.
+func (h *Handlers) SiteTagApplicationsCreate(ctx context.Context, req *siteapi.SiteContactsTagInput, _ siteapi.SiteTagApplicationsCreateParams) error {
+	return h.Contacts.ApplyTagToAll(ctx, workspaceScope(ctx), convert.Keys(req.ContactIds), string(req.Name))
+}
+
+// SiteTagRemovalsCreate takes a Tag off the Contacts selected in the list.
+func (h *Handlers) SiteTagRemovalsCreate(ctx context.Context, req *siteapi.SiteContactsTagInput, _ siteapi.SiteTagRemovalsCreateParams) error {
+	return h.Contacts.RemoveTagFromAll(ctx, workspaceScope(ctx), convert.Keys(req.ContactIds), string(req.Name))
 }
 
 // SiteTagsDelete deletes a Tag from the catalogue through the Tag deletion use case, which refuses

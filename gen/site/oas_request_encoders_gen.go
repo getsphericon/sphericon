@@ -1472,6 +1472,34 @@ func encodeSiteSuppressionsCreateRequest(
 	return nil
 }
 
+func encodeSiteTagApplicationsCreateRequest(
+	req *SiteContactsTagInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteTagRemovalsCreateRequest(
+	req *SiteContactsTagInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteTagsApplyRequest(
 	req *ApplyTagInput,
 	r *http.Request,

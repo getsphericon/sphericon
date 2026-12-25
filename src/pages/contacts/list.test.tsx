@@ -2,7 +2,10 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import type { SiteContactCsvExportInput } from '../../generated/site-orval/models.ts'
+import type {
+  SiteContactCsvExportInput,
+  SiteContactsTagInput,
+} from '../../generated/site-orval/models.ts'
 import { getSiteContactImportsGetUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import {
@@ -10,7 +13,12 @@ import {
   getSiteContactsListUrl,
   getSiteContactCsvExportsCreateUrl,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
-import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
+import {
+  getSiteTagApplicationsCreateMockHandler,
+  getSiteTagRemovalsCreateMockHandler,
+  getSiteTagsListMockHandler,
+} from '../../generated/site-orval/site-tags/site-tags.msw.ts'
+import { getSiteTagApplicationsCreateUrl } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as newImportRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
@@ -391,4 +399,93 @@ test('the export holds the filtered list: the query of the list as it is', async
     .poll(() => sent[0] && Object.fromEntries(sent[0].query))
     .toEqual({ tags: 'vip', channel: 'telegram', channelState: 'suppressed' })
   expect(sent[0]?.body.segmentId).toBeUndefined()
+})
+
+test('a Tag is added to the Contacts ticked on the page, and the selection is cleared', async () => {
+  const sent: SiteContactsTagInput[] = []
+  worker.use(
+    getSiteContactsListMockHandler(page([ALICE, BOB])),
+    getSiteTagsListMockHandler(
+      page([{ id: testId(1), name: 'vip', createdAt: TIMESTAMPS.createdAt }]),
+    ),
+    getSiteTagApplicationsCreateMockHandler(async ({ request }) => {
+      sent.push(await request.clone().json())
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const bar = screen.getByRole('group', { name: 'Actions on the selected contacts' })
+  await expect.element(screen.getByText('alice@example.com')).toBeVisible()
+  await expect.element(bar).not.toBeInTheDocument()
+
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  await expect.element(bar.getByText('2 selected')).toBeVisible()
+  expect(router.state.location.pathname).toBe(LIST_ROUTE.initialPath)
+
+  await bar.getByRole('button', { name: 'Add tag' }).click()
+  await screen.getByRole('textbox', { name: 'Tag' }).fill('win-back')
+  await screen.getByRole('button', { name: 'Add', exact: true }).click()
+
+  await expect.element(screen.getByText('Tag added')).toBeVisible()
+  await expect.element(bar).not.toBeInTheDocument()
+  expect(sent).toEqual([{ name: 'win-back', contactIds: [testId(1), testId(2)] }])
+})
+
+test('Remove tag lists the Tags of the selected Contacts with how many have each', async () => {
+  const sent: SiteContactsTagInput[] = []
+  worker.use(
+    getSiteContactsListMockHandler(
+      page([
+        { ...ALICE, tags: ['vip', 'webinar'] },
+        { ...BOB, tags: ['vip'] },
+      ]),
+    ),
+    getSiteTagRemovalsCreateMockHandler(async ({ request }) => {
+      sent.push(await request.clone().json())
+    }),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  await screen.getByRole('button', { name: 'Remove tag' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'vip 2 of 2' })).toBeVisible()
+  await screen.getByRole('menuitem', { name: 'webinar 1 of 2' }).click()
+
+  await expect.element(screen.getByText('Tag removed')).toBeVisible()
+  expect(sent).toEqual([{ name: 'webinar', contactIds: [testId(1), testId(2)] }])
+})
+
+test('a refused Tag keeps the selection and shows under the field', async () => {
+  worker.use(
+    getSiteContactsListMockHandler(page([ALICE, BOB])),
+    getSiteTagsListMockHandler(page([])),
+    http.post(getSiteTagApplicationsCreateUrl(':workspaceId'), () =>
+      siteRefusal(400, { fields: { name: 'must not be blank' } }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('checkbox', { name: 'Select row' }).first().click()
+  await screen.getByRole('button', { name: 'Add tag' }).click()
+  await screen.getByRole('button', { name: 'Add', exact: true }).click()
+
+  await expect.element(screen.getByText('must not be blank')).toBeVisible()
+  await expect
+    .element(
+      screen
+        .getByRole('group', { name: 'Actions on the selected contacts' })
+        .getByText('1 selected'),
+    )
+    .toBeVisible()
+})
+
+test('a filter clears the selection', async () => {
+  worker.use(getSiteContactsListMockHandler(page([ALICE, BOB])))
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const bar = screen.getByRole('group', { name: 'Actions on the selected contacts' })
+
+  await screen.getByRole('checkbox', { name: 'Select row' }).first().click()
+  await expect.element(bar.getByText('1 selected')).toBeVisible()
+  await router.navigate({ to: '.', search: { country: ['FR'] } })
+
+  await expect.element(bar).not.toBeInTheDocument()
 })

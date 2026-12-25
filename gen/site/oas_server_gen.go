@@ -2176,6 +2176,20 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/suppressions
 	SiteSuppressionsList(ctx context.Context, params SiteSuppressionsListParams) (*SiteSuppressionsListOK, error)
+	// SiteTagApplicationsCreate implements SiteTagApplications_create operation.
+	//
+	// Apply one tag to several contacts, creating the tag on first use. A contact that has it already
+	// changes nothing. All of them are tagged, or none is.
+	//
+	// POST /workspaces/{workspaceId}/tag-applications
+	SiteTagApplicationsCreate(ctx context.Context, req *SiteContactsTagInput, params SiteTagApplicationsCreateParams) error
+	// SiteTagRemovalsCreate implements SiteTagRemovals_create operation.
+	//
+	// Remove one tag from several contacts. A contact without it changes nothing, and so does a name no
+	// tag has; the tag stays in the catalogue. It is removed from all of them, or from none.
+	//
+	// POST /workspaces/{workspaceId}/tag-removals
+	SiteTagRemovalsCreate(ctx context.Context, req *SiteContactsTagInput, params SiteTagRemovalsCreateParams) error
 	// SiteTagsApply implements SiteTags_apply operation.
 	//
 	// Apply a tag to a contact, creating the tag on first use. Idempotent.

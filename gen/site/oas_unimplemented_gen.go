@@ -3069,6 +3069,26 @@ func (UnimplementedHandler) SiteSuppressionsList(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteTagApplicationsCreate implements SiteTagApplications_create operation.
+//
+// Apply one tag to several contacts, creating the tag on first use. A contact that has it already
+// changes nothing. All of them are tagged, or none is.
+//
+// POST /workspaces/{workspaceId}/tag-applications
+func (UnimplementedHandler) SiteTagApplicationsCreate(ctx context.Context, req *SiteContactsTagInput, params SiteTagApplicationsCreateParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteTagRemovalsCreate implements SiteTagRemovals_create operation.
+//
+// Remove one tag from several contacts. A contact without it changes nothing, and so does a name no
+// tag has; the tag stays in the catalogue. It is removed from all of them, or from none.
+//
+// POST /workspaces/{workspaceId}/tag-removals
+func (UnimplementedHandler) SiteTagRemovalsCreate(ctx context.Context, req *SiteContactsTagInput, params SiteTagRemovalsCreateParams) error {
+	return ht.ErrNotImplemented
+}
+
 // SiteTagsApply implements SiteTags_apply operation.
 //
 // Apply a tag to a contact, creating the tag on first use. Idempotent.

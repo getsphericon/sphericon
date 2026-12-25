@@ -20,6 +20,7 @@ import type {
 
 import type {
   ApplyTagInput,
+  SiteContactsTagInput,
   SiteTagResource,
   SiteTagsList200,
   SiteTagsListForContact200
@@ -67,6 +68,26 @@ export const getSiteTagsRemoveMockHandler = (overrideResponse?: void | ((info: P
   }, options)
 }
 
+export const getSiteTagApplicationsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteContactsTagInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string }, SiteContactsTagInput>('*/ui/workspaces/:workspaceId/tag-applications', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteContactsTagInput>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
+export const getSiteTagRemovalsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteContactsTagInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string }, SiteContactsTagInput>('*/ui/workspaces/:workspaceId/tag-removals', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteContactsTagInput>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
 export const getSiteTagsListMockHandler = (overrideResponse?: SiteTagsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteTagsList200> | SiteTagsList200), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/tags', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
@@ -92,6 +113,8 @@ export const getSiteTagsMock = () => [
   getSiteTagsListForContactMockHandler(),
   getSiteTagsApplyMockHandler(),
   getSiteTagsRemoveMockHandler(),
+  getSiteTagApplicationsCreateMockHandler(),
+  getSiteTagRemovalsCreateMockHandler(),
   getSiteTagsListMockHandler(),
   getSiteTagsDeleteMockHandler()
 ]
