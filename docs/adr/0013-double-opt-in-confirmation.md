@@ -5,6 +5,10 @@ build: [1500, 1604]
 
 # Double opt-in: confirmation as a positive event, not a subscription status
 
+> **Amended by [[0381-a-recipient-reads-the-browsers-language-and-the-interface-is-in-the-instances]]:** the Workspace
+> also writes the button's label and the closing line of the confirmation email, the defaults are in English on every
+> Instance, and the confirmation page is in the browser's language.
+
 > **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
 > The email Confirmation action is now `email.confirmed`.
 

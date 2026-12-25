@@ -11,6 +11,9 @@ build: [2686, 2700, 2701, 2702, 2703, 2704]
 > [[0183-a-postal-address-is-structured-by-its-country]] (the address's layout and language).
 > Greenfield: the system-only footer is replaced, not kept beside this one.
 
+> **Amended by [[0381-a-recipient-reads-the-browsers-language-and-the-interface-is-in-the-instances]]:** the lines the
+> system supplies and the default footer are in English on every Instance.
+
 ## Context
 
 The email footer was the system's: it was appended to every marketing send, with an unsubscribe link
