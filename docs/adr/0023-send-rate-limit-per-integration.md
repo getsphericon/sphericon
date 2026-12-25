@@ -4,6 +4,10 @@ status: accepted
 
 # Send rate limit: a per-Integration ceiling, with Deferral as a third Outcome
 
+> **Amended by [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]]:** a send that
+> found no call free at its account waits for one in its worker, and its Deferral is not scaled by
+> the backlog.
+
 > **Amended by [[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]:** the
 > Provider limit and what the provider says about the account are the Connection's, shared by
 > every Sending integration through it.

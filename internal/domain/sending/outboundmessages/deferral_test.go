@@ -55,6 +55,7 @@ func TestExecutorCapacityDefersUntilTheNextQueueInterval(t *testing.T) {
 	res := send(t, m, env, "bc:capacity")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
 	assert.Equal(t, time.Second, res.Wait)
+	assert.Less(t, res.Retry(500, time.Now()).After, 2*time.Second, "the sends ahead are not waited for")
 	env.CustomerMail.SetErr(nil)
 	sent := send(t, m, env, "bc:capacity")
 	require.Equal(t, outboundmessages.Sent, sent.Outcome)

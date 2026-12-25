@@ -129,7 +129,7 @@ func (r Result) Retry(backlog int, now time.Time) sendpolicy.Retry {
 }
 
 // Backlog is the largest backlog Retry tells apart (sendpolicy.Deferral.Backlog): zero when the
-// backlog does not matter (a Hold, or a Deferral that names when it ends or waits for nothing).
+// backlog does not matter (a Hold, or a Deferral that names when it ends, wants a place or waits for nothing).
 func (r Result) Backlog() int {
 	if r.Outcome != Deferral {
 		return 0
@@ -139,5 +139,5 @@ func (r Result) Backlog() int {
 
 // deferral is what the retry policy reads of a Deferral Result.
 func (r Result) deferral() sendpolicy.Deferral {
-	return sendpolicy.Deferral{Cause: r.Cause, Wait: r.Wait, Until: r.Until}
+	return sendpolicy.Deferral{Cause: r.Cause, Wait: r.Wait, Until: r.Until, NoPlace: r.NoPlace}
 }

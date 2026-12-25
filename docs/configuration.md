@@ -361,12 +361,14 @@ adapters define the available options and validate them at startup.
 "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
 or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
 Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
- - `SPHERICON_PROVIDER_WORKER_SHARE_PERCENT` (default: `50`) - The percent of the workers that call Providers which one Provider may take, so that a service
-that hangs leaves room for the others: of the workers of each job queue (Broadcast sends, other
-jobs, imports and reconciliations) on each replica, rounded down and at least one. Work over the
-share waits and is done later. `100` lets one Provider take them all, for an Instance that has
-only one. A call a person waits for, such as a connection check, takes none of this share, and
-one account still makes two calls at once. A value outside 1 to 100 stops the start.
+ - `SPHERICON_PROVIDER_WORKER_SHARE_PERCENT` (default: `50`) - The percent of the workers that call Providers which one Provider's calls may take at once, so
+that a service that hangs leaves room for the others: of the workers of each job queue (Broadcast
+sends, other jobs, imports and reconciliations) on each replica, rounded down and at least one.
+Work over the share waits and is done later. A send whose account has no call free waits up to a
+second in its worker, beyond the share only while that account is answering. `100` lets one
+Provider take them all, for an Instance that has only one. A call a person waits for, such as a
+connection check, takes none of this share, and one account still makes two calls at once. A
+value outside 1 to 100 stops the start.
  - `SPHERICON_PROVIDER_OAUTH_APPS` - JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
 "clientSecret". Register <SPHERICON_APP_URL>/oauth/provider as the redirect URL.
  - `SPHERICON_PROVIDER_CATALOG_CACHE` - Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION

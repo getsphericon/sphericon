@@ -56,6 +56,9 @@ type Deferral struct {
 	Wait time.Duration
 	// Until is the release moment of a per-recipient Deferral, zero for a per-source one.
 	Until time.Time
+	// NoPlace says the send found no place among the calls made at once: a place frees each time
+	// a call ends, so no backlog is waited for (ADR 0351).
+	NoPlace bool
 }
 
 // Retry is the retry policy for the Deferral, asked at now. backlog is how many sends of the same
@@ -64,7 +67,8 @@ type Deferral struct {
 //
 // A per-recipient Deferral (Until) waits until its release moment plus up to releaseJitter: the
 // moment is the recipient's, so neither the backlog nor a per-source ceiling moves it. A per-source
-// Deferral waits the wait until capacity returns scaled by the backlog, floored at DeferralFloor
+// Deferral waits the wait until capacity returns scaled by the backlog (none for want of a place,
+// NoPlace), floored at DeferralFloor
 // and capped at deferralCeiling, plus up to deferralJitter of random spread; one caused by the Send
 // cap is capped so that, jitter included, it never waits past sendCapBound.
 func (d Deferral) Retry(backlog int, now time.Time, jitter float64) Retry {
@@ -74,6 +78,9 @@ func (d Deferral) Retry(backlog int, now time.Time, jitter float64) Retry {
 	// The product saturates at the ceiling instead of overflowing int64: a long wait
 	// behind a large backlog would otherwise wrap negative and wake the job after the floor.
 	ceiling := d.ceiling()
+	if d.NoPlace {
+		backlog = 0
+	}
 	ahead := int64(1 + backlog)
 	base := ceiling
 	if int64(d.Wait) <= int64(ceiling)/ahead {
@@ -92,9 +99,9 @@ func (d Deferral) ceiling() time.Duration {
 
 // Backlog is the largest backlog Retry tells apart: a larger one is retried as this one is, so a
 // caller counting the waiters ahead counts no further. Zero when the backlog does not matter (a
-// Deferral that names when it ends or waits for nothing).
+// Deferral that names when it ends, wants a place or waits for nothing).
 func (d Deferral) Backlog() int {
-	if !d.Until.IsZero() || d.Wait <= 0 {
+	if !d.Until.IsZero() || d.NoPlace || d.Wait <= 0 {
 		return 0
 	}
 	// wait*(1+backlog) reaches the ceiling at ceiling/wait - 1 waiters; one more is the margin.

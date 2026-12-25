@@ -114,6 +114,16 @@ func TestAPerRecipientDeferralIsNotCappedByThePerSourceCeiling(t *testing.T) {
 	assert.Less(t, retry.After, 23*time.Hour+time.Minute)
 }
 
+// A place among the calls made at once frees each time a call ends, so the backlog is not waited for.
+func TestADeferralForWantOfAPlaceDoesNotGrowWithTheBacklog(t *testing.T) {
+	d := sendpolicy.Deferral{Cause: deferralcause.SlowDown, Wait: time.Second, NoPlace: true}
+
+	retry := d.Retry(500, now, 0)
+
+	assert.Equal(t, time.Second, retry.After)
+	assert.Zero(t, d.Backlog())
+}
+
 // A Hold waits the backoff, whatever the source.
 func TestAHoldRetriesAfterTheBackoff(t *testing.T) {
 	retry := sendpolicy.HoldRetry()

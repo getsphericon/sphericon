@@ -126,8 +126,8 @@ func deferralBackoff(err error) time.Duration {
 	}
 	switch {
 	case errors.Is(err, messaging.ErrExecutorBusy):
-		// A local slot can free as soon as another call completes. Queue a
-		// normal jittered retry without applying a provider throttle penalty.
+		// A local slot frees as soon as another call completes, and the send already waited for
+		// one in its worker. Queue a short jittered retry, with no provider throttle penalty.
 		return sendpolicy.DeferralFloor
 	case errors.Is(err, messaging.ErrQuotaExceeded):
 		return QuotaBackoff
@@ -214,6 +214,9 @@ type Result struct {
 	// Cause is, for a Deferral of a Send, what it waits for; empty for every other Outcome and
 	// for a Test send (its cap is Limit).
 	Cause deferralcause.Cause
+	// NoPlace says a Deferral is for want of a place among the calls made at once, not one the
+	// provider asked for (sendpolicy.Deferral.NoPlace).
+	NoPlace bool
 	// SkippedReason is why a Skipped send was skipped.
 	SkippedReason skipreason.Reason
 	// Failure is what a Failed send failed with.
@@ -880,7 +883,7 @@ func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err er
 		// is dropped, no attempt is consumed and the same Request runs again later.
 		// A message that never defers (Transactional, ADR 0023) falls through to the
 		// retryable error, which releases the claim for the caller's retry.
-		return &Result{Outcome: Deferral, Cause: deferralcause.SlowDown, Wait: wait}, err
+		return &Result{Outcome: Deferral, Cause: deferralcause.SlowDown, Wait: wait, NoPlace: errors.Is(err, messaging.ErrExecutorBusy)}, err
 	}
 	return nil, nil
 }

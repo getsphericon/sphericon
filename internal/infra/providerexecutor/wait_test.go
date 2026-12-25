@@ -1,0 +1,230 @@
+package providerexecutor_test
+
+import (
+	"context"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+)
+
+const (
+	saturated   = integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED
+	heldByPause = integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE
+)
+
+// slowService keeps every send until the test ends one of them with what the service answers.
+type slowService struct {
+	paused
+
+	arrived chan struct{}
+	ends    chan *integrationv1.SendSMSResponse
+}
+
+// newSlowService is the service of a Provider whose share of each queue is share. It is built in a
+// synctest bubble, on whose clock no wait takes any time.
+func newSlowService(t *testing.T, share int) *slowService {
+	t.Helper()
+	executor := &flakyExecutor{}
+	executor.manifest = manifest("SMS", 1, integrationv1.Maturity_MATURITY_STABLE)
+	router, err := providerexecutor.New(providerexec.Executor(executor), nil, providerexecutor.Policy{Now: time.Now, SharePercent: share})
+	require.NoError(t, err)
+	_, err = router.Refresh(t.Context())
+	require.NoError(t, err)
+	s := &slowService{Router: router, executor: executor, arrived: make(chan struct{}, 40), ends: make(chan *integrationv1.SendSMSResponse)}
+	executor.set(func(context.Context, string) (*integrationv1.SendSMSResponse, error) {
+		s.arrived <- struct{}{}
+		if response := <-s.ends; response != nil {
+			return response, nil
+		}
+		return &integrationv1.SendSMSResponse{Outcome: accepted}, nil
+	})
+	// The sends the service still keeps are answered, and those that waited for them.
+	t.Cleanup(func() {
+		close(s.ends)
+		synctest.Wait()
+	})
+	return s
+}
+
+// start sends for the account and returns once the send reached the service, waits or was answered.
+func (s *slowService) start(ctx context.Context, t *testing.T, account string) <-chan *integrationv1.SendSMSResponse {
+	t.Helper()
+	answer := make(chan *integrationv1.SendSMSResponse, 1)
+	go func() {
+		response, err := s.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, ApiKey: account, To: "+15550100", Body: "hi"})
+		assert.NoError(t, err)
+		answer <- response
+	}()
+	synctest.Wait()
+	return answer
+}
+
+// end answers one of the sends the service keeps: nil accepts it.
+func (s *slowService) end(response *integrationv1.SendSMSResponse) {
+	s.ends <- response
+	synctest.Wait()
+}
+
+// atService is how many sends reached the service since it was last asked.
+func (s *slowService) atService() int {
+	n := len(s.arrived)
+	for range n {
+		<-s.arrived
+	}
+	return n
+}
+
+// refusal is the diagnostic a send was refused with, or "waits" while it has no answer.
+func refusal(answer <-chan *integrationv1.SendSMSResponse) string {
+	select {
+	case response := <-answer:
+		return response.GetDiagnostic().String()
+	default:
+		return "waits"
+	}
+}
+
+// answering makes the account one whose service answers, with both of its calls taken.
+func (s *slowService) answering(ctx context.Context, t *testing.T, account string) {
+	t.Helper()
+	s.start(ctx, t, account)
+	s.end(nil)
+	s.start(ctx, t, account)
+	s.start(ctx, t, account)
+	require.Equal(t, 3, s.atService())
+}
+
+func TestASendThatFindsNoPlaceTakesTheNextOneFreed(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 100)
+		ctx := workers(t, "broadcasts", 10)
+		s.start(ctx, t, "one")
+		s.start(ctx, t, "one")
+		require.Equal(t, 2, s.atService())
+		third := s.start(ctx, t, "one")
+		require.Equal(t, "waits", refusal(third))
+
+		s.end(nil)
+
+		assert.Equal(t, 1, s.atService())
+	})
+}
+
+func TestASendWaitsForAPlaceASecondAtMost(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 100)
+		ctx := workers(t, "broadcasts", 10)
+		s.start(ctx, t, "one")
+		s.start(ctx, t, "one")
+		third := s.start(ctx, t, "one")
+
+		synctest.Sleep(time.Second)
+
+		assert.Equal(t, saturated.String(), refusal(third))
+	})
+}
+
+func TestARequestDoesNotWaitForAPlace(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 100)
+		s.start(t.Context(), t, "one")
+		s.start(t.Context(), t, "one")
+
+		third := s.start(t.Context(), t, "one")
+
+		assert.Equal(t, saturated.String(), refusal(third))
+	})
+}
+
+// The share of 20% of ten workers is the two calls of the account: a third send has none of it.
+func TestNoSendWaitsBeyondTheShareForAnAccountThatDoesNotAnswer(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 20)
+		ctx := workers(t, "broadcasts", 10)
+		s.start(ctx, t, "one")
+		s.start(ctx, t, "one")
+
+		third := s.start(ctx, t, "one")
+
+		assert.Equal(t, saturated.String(), refusal(third))
+	})
+}
+
+func TestASendWaitsBeyondTheShareForAnAccountThatAnswers(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 20)
+		ctx := workers(t, "broadcasts", 10)
+		s.answering(ctx, t, "one")
+		third := s.start(ctx, t, "one")
+		require.Equal(t, "waits", refusal(third))
+
+		s.end(nil)
+
+		assert.Equal(t, 1, s.atService())
+	})
+}
+
+func TestAnAccountThatStopsAnsweringLosesTheWaitBeyondTheShare(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 20)
+		ctx := workers(t, "broadcasts", 10)
+		s.answering(ctx, t, "one")
+		synctest.Sleep(10*time.Second - time.Millisecond)
+		waiting := s.start(ctx, t, "one")
+		require.Equal(t, "waits", refusal(waiting))
+
+		synctest.Sleep(time.Millisecond)
+
+		assert.Equal(t, saturated.String(), refusal(waiting), "the send that waited")
+		later := s.start(ctx, t, "one")
+		assert.Equal(t, saturated.String(), refusal(later), "a send that comes after")
+	})
+}
+
+func TestAWaitEndsWithItsContext(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 100)
+		ctx, cancel := context.WithCancel(workers(t, "broadcasts", 10))
+		s.start(ctx, t, "one")
+		s.start(ctx, t, "one")
+		third := s.start(ctx, t, "one")
+		require.Equal(t, "waits", refusal(third))
+
+		cancel()
+		synctest.Wait()
+
+		assert.Equal(t, saturated.String(), refusal(third))
+	})
+}
+
+func TestASendThatWaitedDoesNotGoToAnAccountPausedMeanwhile(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 100)
+		ctx := workers(t, "broadcasts", 10)
+		failure := &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}
+		// One answer, then four failures in a row: the fifth pauses the account.
+		s.start(ctx, t, "one")
+		s.end(nil)
+		for range 4 {
+			s.start(ctx, t, "one")
+			s.end(failure)
+		}
+		s.start(ctx, t, "one")
+		s.start(ctx, t, "one")
+		third := s.start(ctx, t, "one")
+		require.Equal(t, "waits", refusal(third))
+		s.atService()
+
+		s.end(failure)
+
+		assert.Equal(t, heldByPause.String(), refusal(third))
+		assert.Zero(t, s.atService())
+	})
+}

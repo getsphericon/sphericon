@@ -273,8 +273,10 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	logger := slog.Default()
 	cfg := newRiverConfig(deps.Workspaces, NewOrderReactions(entClient, deps.Bus), workers, logger, periodicJobs)
 	if driver.SupportsListener() {
-		// A notification brings every new job at once; the poll only catches one that was missed
-		// (the listener reconnecting), so it can be slow.
+		// A notification brings every new job at once. The poll finds the job no notification tells
+		// of: one snoozed or retried for less than the scheduler's interval, which therefore waits
+		// up to a poll longer, and one that was missed (the listener reconnecting). So it can be
+		// slow.
 		cfg.FetchPollInterval = listenerFallbackPoll
 	}
 	rc, err := river.NewClient(driver, cfg)

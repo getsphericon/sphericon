@@ -524,7 +524,7 @@ func (r *Router) VerifyCallback(ctx context.Context, request *integrationv1.Veri
 // sending and asking are calls that count the account by one value: the first a send, whose lost
 // answer counts against the service.
 func sending(provider string, account any) call {
-	return call{provider: provider, account: account, identity: account, judge: sent}
+	return call{provider: provider, account: account, identity: account, judge: sent, waits: true}
 }
 
 func asking(provider string, account any) call {
