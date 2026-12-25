@@ -108,6 +108,7 @@ function PropertyEditor(props: MantineValueEditorProps) {
   } else if (keys.length === 0) {
     keyEditor = (
       <TextInput
+        size="xs"
         aria-label={keyLabel}
         placeholder={keyLabel}
         value={key}
@@ -120,6 +121,7 @@ function PropertyEditor(props: MantineValueEditorProps) {
   } else if (context.onlyPropertyKeys === true) {
     keyEditor = (
       <Select
+        size="xs"
         aria-label={keyLabel}
         placeholder={keyLabel}
         data={[...keys]}
@@ -132,6 +134,7 @@ function PropertyEditor(props: MantineValueEditorProps) {
   } else {
     keyEditor = (
       <Autocomplete
+        size="xs"
         aria-label={keyLabel}
         placeholder={keyLabel}
         data={[...keys]}
@@ -170,6 +173,7 @@ function PropertyValueEditor(
   if (offered !== undefined && namedOperator(rest.operator)?.kind === 'text') {
     return (
       <Autocomplete
+        size="xs"
         aria-label={rest.title}
         data={[...offered]}
         value={typeof value === 'string' ? value : ''}

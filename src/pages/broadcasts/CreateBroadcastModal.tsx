@@ -1,5 +1,5 @@
 import { Button, Group, Radio, Stack, Text, useModalCloseGuard } from '@mantine/core'
-import { useSuspenseQueries } from '@tanstack/react-query'
+import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -25,8 +25,10 @@ import {
   useSiteTelegramBroadcastsCreate,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteSegmentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
+import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
@@ -40,12 +42,17 @@ type CreateBroadcastValues = z.input<typeof createSchema>
 
 // A new Broadcast is made from what it cannot be without (docs/standards/ui.md, "Page header"):
 // its name and its Channel, which it keeps from then on (ADR 0080). Create makes the draft and opens
-// its editor, where the rest is written, its audience included (ADR 0202).
+// its editor, where the rest is written, its audience included (ADR 0202). Opened from a Segment's
+// page, it names that Segment, and the draft starts with it as its audience.
 // The dialog is over the list, at an address of its own (ADR 0348).
 export function NewBroadcastModal() {
   const { t } = useTranslation()
   return (
-    <RoutedDialog list={broadcastsRoute.to} title={t(($) => $.broadcasts.createTitle)}>
+    <RoutedDialog
+      list={broadcastsRoute.to}
+      title={t(($) => $.broadcasts.createTitle)}
+      ownSearch={['segmentId']}
+    >
       {() => (
         <QueryBoundary
           fallback={<BlockSkeleton />}
@@ -67,6 +74,8 @@ function CreateBroadcastBody() {
   const cancel = useModalCloseGuard()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
+  const { segmentId } = newBroadcastRoute.useSearch()
+  const audience = segmentId === undefined ? {} : { segmentId }
 
   // A new email Broadcast starts with the Brand kit's footer, copied into it (ADR 0255).
   const [{ data: integrations }, { data: kit }] = useSuspenseQueries({
@@ -121,13 +130,16 @@ function CreateBroadcastBody() {
   const creates = {
     email: async (name: string) =>
       createEmail.mutateAsync(
-        { workspaceId, data: { name, content: { channel: 'email', doc: kit.footer } } },
+        {
+          workspaceId,
+          data: { name, ...audience, content: { channel: 'email', doc: kit.footer } },
+        },
         opening('email'),
       ),
     sms: async (name: string) =>
-      createSms.mutateAsync({ workspaceId, data: { name } }, opening('sms')),
+      createSms.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('sms')),
     telegram: async (name: string) =>
-      createTelegram.mutateAsync({ workspaceId, data: { name } }, opening('telegram')),
+      createTelegram.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('telegram')),
   } satisfies Record<BroadcastChannel, unknown>
   async function create(value: CreateBroadcastValues) {
     if (value.channel !== null) {
@@ -144,6 +156,14 @@ function CreateBroadcastBody() {
   return (
     <SaveForm form={form} pending={pending}>
       <Stack>
+        {segmentId !== undefined && (
+          <QueryBoundary
+            fallback={<BlockSkeleton />}
+            errorTitle={t(($) => $.broadcasts.audience.lookupFailed)}
+          >
+            <ChosenAudience workspaceId={workspaceId} segmentId={segmentId} />
+          </QueryBoundary>
+        )}
         <form.AppField name="name">
           {(field) => (
             <field.TextField
@@ -185,6 +205,12 @@ function CreateBroadcastBody() {
       </form.AppForm>
     </SaveForm>
   )
+}
+
+function ChosenAudience({ workspaceId, segmentId }: { workspaceId: string; segmentId: string }) {
+  const { t } = useTranslation()
+  const { data } = useSuspenseQuery(getSiteSegmentsGetSuspenseQueryOptions(workspaceId, segmentId))
+  return <Text size="sm">{t(($) => $.broadcasts.audience.chosen, { name: data.name })}</Text>
 }
 
 // A Channel of the choice: its icon and name, and what its broadcast is under them. A Channel that

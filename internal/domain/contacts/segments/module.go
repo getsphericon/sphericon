@@ -147,12 +147,14 @@ func RefuseArchived(s *ent.Segment) error {
 
 // PreviewInput is an unsaved Condition to preview, nil for every Contact, and the Channel of a
 // Broadcast with its already resolved Integration id (0 for none) and its Topic (0 for none). Without
-// a Channel only the match is counted.
+// a Channel only the match is counted. Sample is how many of the matching Contacts to read, 0 for
+// none.
 type PreviewInput struct {
 	Condition     *conditiontree.Segment
 	Channel       *channels.Channel
 	IntegrationID int64
 	TopicID       int64
+	Sample        int
 }
 
 // Counts is what a Segment's Condition counts, previewed or stored: the Contacts it matches, the
@@ -165,6 +167,8 @@ type Counts struct {
 	// unknown: their Destination on its Channel is not tracked now (condition.Module.LeftOut).
 	UnknownEngagement int
 	Recipients        *int
+	// Contacts is the first of the matching ones, ascending by id, as many as the preview's Sample.
+	Contacts []*ent.Contact
 }
 
 // Preview counts the Contacts in the Workspace that match an unsaved Condition, the ones it leaves
@@ -201,6 +205,13 @@ func (s *Module) preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 		return Counts{}, err
 	}
 	res := Counts{Count: count}
+	if in.Sample > 0 {
+		res.Contacts, err = ws.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).Limit(in.Sample).
+			WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).All(ctx)
+		if err != nil {
+			return Counts{}, err
+		}
+	}
 	if condition.CanBeUnknown(cond.Group) {
 		leftOut, err := conditions.LeftOut(ctx, ws, cond)
 		if err != nil {

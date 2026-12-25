@@ -25,6 +25,7 @@ export function FilterDialog({ buttonLabel, title, error, children }: FilterDial
   return (
     <Stack gap={0}>
       <Button
+        size="compact-sm"
         variant="subtle"
         leftSection={<Icon icon={IconFilter} />}
         aria-describedby={shown === undefined ? undefined : errorId}

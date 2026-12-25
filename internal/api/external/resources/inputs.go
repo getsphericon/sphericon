@@ -350,6 +350,7 @@ type Inputs interface {
 	// goverter:context ifMatch
 	SegmentUpdate(source *externalapi.UpdateSegmentInput, ifMatch string) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
+	// goverter:ignore Sample
 	SegmentPreview(source *externalapi.PreviewSegmentInput) (segmentpreview.Input, error)
 
 	TopicCreate(source *externalapi.CreateTopicInput) topics.CreateInput

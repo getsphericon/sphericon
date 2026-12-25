@@ -6762,6 +6762,7 @@ func (c *ConverterImpl) SegmentErasureToResource(source contacterasure.SegmentEr
 func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) site.SitePreviewSegmentResult {
 	var siteapiSitePreviewSegmentResult site.SitePreviewSegmentResult
 	siteapiSitePreviewSegmentResult.Count = count(source.Count)
+	siteapiSitePreviewSegmentResult.Contacts = c.ContactsToResources(source.Contacts)
 	siteapiSitePreviewSegmentResult.UnknownEngagement = count(source.UnknownEngagement)
 	siteapiSitePreviewSegmentResult.Recipients = optInt32(source.Recipients)
 	return siteapiSitePreviewSegmentResult

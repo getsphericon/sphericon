@@ -215,7 +215,12 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
   const schedules: unknown[] = []
   serve(telegramBroadcast())
   worker.use(
-    getSiteSegmentsPreviewMockHandler({ count: 3, recipients: 2, unknownEngagement: 0 }),
+    getSiteSegmentsPreviewMockHandler({
+      count: 3,
+      contacts: [],
+      recipients: 2,
+      unknownEngagement: 0,
+    }),
     http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>(
       getSiteBroadcastsScheduleUrl(':workspaceId', ':broadcastId'),
       recording(schedules, broadcastSummary({ channel: 'telegram', sendState: 'scheduled' })),

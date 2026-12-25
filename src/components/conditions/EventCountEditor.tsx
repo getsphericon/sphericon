@@ -54,6 +54,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
         {counts ? (
           <>
             <NumberInput
+              size="xs"
               w={NUMBER_WIDTH}
               hideControls
               aria-label={t(($) => $.segments.eventTimesLabel)}
@@ -65,7 +66,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
               error={errors.at('times')}
               onChange={(input) => change({ times: typed(input) })}
             />
-            <Text size="sm" c="dimmed">
+            <Text size="xs" c="dimmed">
               {t(($) => $.segments.eventTimesUnit, { count: count.times ?? 0 })}
             </Text>
           </>
@@ -78,6 +79,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
         />
         {available.length > 1 ? (
           <MultiSelect
+            size="xs"
             aria-label={t(($) => $.segments.eventCountChannels)}
             data={available.map((channel) => ({
               value: channel,

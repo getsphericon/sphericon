@@ -4,6 +4,7 @@ import { beforeEach, expect, test } from 'vitest'
 import type {
   ElementFilterNode,
   SiteContactResource,
+  SitePreviewSegmentInput,
   SiteSegmentErasureJob,
   SegmentVersionResource,
   SiteSegmentResource,
@@ -13,6 +14,7 @@ import {
   getSiteSegmentVersionsListMockHandler,
   getSiteSegmentUsesListMockHandler,
   getSiteSegmentsGetMockHandler,
+  getSiteSegmentsPreviewMockHandler,
   getSiteSegmentContactsListMockHandler,
   getSiteSegmentErasurePreviewsGetMockHandler,
 } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
@@ -20,6 +22,7 @@ import {
   getSiteSegmentContactsListUrl,
   getSiteSegmentVersionsListUrl,
   getSiteSegmentsGetUrl,
+  getSiteSegmentsPreviewUrl,
   getSiteSegmentsArchiveUrl,
   getSiteSegmentsUnarchiveUrl,
   getSiteSegmentErasuresCreateUrl,
@@ -42,11 +45,13 @@ import {
 } from '../../test/payloads.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentDetailPage } from './detail.tsx'
 
 const MOUNT = routeMount(segmentsDetailRoute, { workspaceId: '101', segmentId: testId(1) })
+// The tab of the contacts the Segment matches.
+const CONTACTS = withSearch(MOUNT, { tab: 'contacts' })
 
 function version(
   number: number,
@@ -73,6 +78,7 @@ beforeEach(() => {
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:export'] })]),
     FIRST_VERSION,
     getSiteSegmentUsesListMockHandler({ items: [] }),
+    getSiteSegmentsPreviewMockHandler({ count: 0, contacts: [], unknownEngagement: 0 }),
   )
 })
 
@@ -96,6 +102,94 @@ const NO_CONTACTS = page([])
 
 const SEGMENT = getSiteSegmentsGetMockHandler(SEGMENT_BODY)
 
+// Four of the workspace's sixteen Contacts match a Condition; all sixteen are counted without one.
+function matchOf(condition: SitePreviewSegmentInput['condition']) {
+  return condition
+    ? { count: 4, contacts: [contact(7, 'vip@example.com')], unknownEngagement: 0 }
+    : { count: 16, contacts: [], unknownEngagement: 0 }
+}
+
+test('opens on what the segment is: its condition, whom it matches, whom each channel reaches and its uses', async () => {
+  const condition = and(
+    {
+      kind: 'attribute',
+      attribute: 'email',
+      test: { kind: 'text', operator: 'eq', value: 'a@b.c' },
+    },
+    {
+      kind: 'attribute',
+      attribute: 'country',
+      test: { kind: 'text', operator: 'eq', value: 'US' },
+    },
+  ) satisfies SiteSegmentResource['condition']
+  const reached = new Map<string, () => number>([
+    ['email', () => 3],
+    ['sms', () => 1],
+    ['telegram', () => 0],
+  ])
+  worker.use(
+    getSiteSegmentsGetMockHandler({ ...SEGMENT_BODY, condition }),
+    http.post<{ workspaceId: string }, SitePreviewSegmentInput>(
+      getSiteSegmentsPreviewUrl(':workspaceId'),
+      async ({ request }) => {
+        const asked = await request.json()
+        return HttpResponse.json({
+          ...matchOf(asked.condition),
+          ...(asked.channel && { recipients: answerOf(reached, asked.channel)() }),
+        })
+      },
+    ),
+    getSiteSegmentUsesListMockHandler({
+      items: [
+        {
+          kind: 'broadcast',
+          id: testId(5),
+          name: 'Spring sale',
+          channel: 'email',
+          segmentVersion: 1,
+        },
+      ],
+    }),
+  )
+
+  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await expect
+    .element(screen.getByRole('region', { name: 'Condition' }).getByText(/Country .*"US"/i))
+    .toBeVisible()
+  const size = screen.getByRole('region', { name: 'Size now' })
+  await expect.element(size.getByText('4 matching contacts')).toBeVisible()
+  await expect.element(size.getByText('25% of all contacts')).toBeVisible()
+  await expect
+    .element(size.getByRole('progressbar', { name: 'Email' }))
+    .toHaveAttribute('aria-valuenow', '75')
+  await expect.element(screen.getByRole('link', { name: 'Spring sale' })).toBeVisible()
+  const first = screen.getByRole('region', { name: 'Matching contacts' })
+  await expect.element(first.getByRole('link', { name: 'vip@example.com' })).toBeVisible()
+  await expectAccessible()
+
+  worker.use(getSiteSegmentContactsListMockHandler(page([contact(8, 'all@example.com')])))
+  await first.getByRole('link', { name: 'View all contacts' }).click()
+  await expect.element(screen.getByText('all@example.com')).toBeVisible()
+  expect(router.state.location.search).toEqual({ tab: 'contacts' })
+})
+
+test('a broadcast and a duplicate start from the segment', async () => {
+  worker.use(SEGMENT)
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  const broadcast = screen.getByRole('link', { name: 'Create broadcast' })
+  await expect.element(broadcast).toBeVisible()
+  expect(linkTarget(broadcast.element())).toEqual({
+    path: '/workspaces/101/broadcasts/new',
+    search: { segmentId: testId(1) },
+  })
+  await screen.getByRole('button', { name: 'Segment actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Duplicate' }))
+    .toHaveAttribute('href', `${MOUNT.initialPath}/duplicate`)
+})
+
 test('names a matching contact as the contacts list does: the name, with the email under it', async () => {
   worker.use(
     SEGMENT,
@@ -104,7 +198,7 @@ test('names a matching contact as the contacts list does: the name, with the ema
     ),
   )
 
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, CONTACTS)
 
   await expect.element(screen.getByRole('link', { name: 'Ada Lovelace' })).toBeVisible()
   await expectAccessible()
@@ -122,7 +216,7 @@ test("asks for a member's photo only after its click, which leaves the row close
     ),
   )
 
-  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, CONTACTS)
 
   const show = screen.getByRole('button', { name: 'Show the photo from pixel.test' })
   await expect.element(show).toBeVisible()
@@ -158,7 +252,10 @@ test("opens the page of the route's search, of the contract's size, in a numbere
     ),
   )
 
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, withSearch(MOUNT, { page: '2' }))
+  const { screen } = await renderWithRouter(
+    <SegmentDetailPage />,
+    withSearch(MOUNT, { tab: 'contacts', page: '2' }),
+  )
 
   await expect.element(screen.getByText('second@example.com')).toBeInTheDocument()
   expect(asked).toContainEqual(['2', '25'])
@@ -205,7 +302,7 @@ test("opens the versions tab and its page from the route's search, apart from th
   await screen.getByRole('tab', { name: 'Matching contacts' }).click()
 
   await expect.poll(() => contactPages).toContain('1')
-  expect(router.state.location.search).toEqual({})
+  expect(router.state.location.search).toEqual({ tab: 'contacts' })
 })
 
 test('typing a search reads the first page again with it', async () => {
@@ -226,14 +323,14 @@ test('typing a search reads the first page again with it', async () => {
       },
     ),
   )
-  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, CONTACTS)
   await expect.element(screen.getByText('vip@example.com')).toBeVisible()
 
   await screen.getByPlaceholder('Search by name or email').fill('ada')
 
   await expect.element(screen.getByText('ada@example.com')).toBeVisible()
   expect(searches).toContain('ada')
-  expect(router.state.location.search).toEqual({ search: 'ada' })
+  expect(router.state.location.search).toEqual({ tab: 'contacts', search: 'ada' })
 })
 
 test('the table refreshes the matching contacts and opens the segment export', async () => {
@@ -245,7 +342,7 @@ test('the table refreshes the matching contacts and opens the segment export', a
       () => HttpResponse.json(page([contact(7, `vip-${++reads}@example.com`)])),
     ),
   )
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, CONTACTS)
   await expect.element(screen.getByText('vip-1@example.com')).toBeVisible()
   // The versions table has a Refresh of its own, above the contacts table's.
   await screen.getByRole('button', { name: 'Refresh' }).last().click()
@@ -383,11 +480,11 @@ test('confirms the full count while searched and asks again if the count changed
     ),
   )
 
-  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, CONTACTS)
   await screen.getByPlaceholder('Search by name or email').fill('vip')
-  await expect.poll(() => router.state.location.search).toEqual({ search: 'vip' })
+  await expect.poll(() => router.state.location.search).toEqual({ tab: 'contacts', search: 'vip' })
   await screen.getByRole('button', { name: 'Segment actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Erase matching contacts' }).click()
+  await screen.getByRole('menuitem', { name: 'Erase contacts' }).click()
 
   const dialog = screen.getByRole('dialog')
   const submit = dialog.getByRole('button', { name: 'Start erasure' })
@@ -442,9 +539,7 @@ test('stops the active erasure and displays its final counts', async () => {
 
   await expect.element(screen.getByText(/Stopping erasure/)).toBeVisible()
   await screen.getByRole('button', { name: 'Segment actions' }).click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Erase matching contacts' }))
-    .toBeDisabled()
+  await expect.element(screen.getByRole('menuitem', { name: 'Erase contacts' })).toBeDisabled()
   expect(requests).toEqual([testId(9)])
 
   job = { ...job, progressState: 'stopped', erased: 25, kept: 5 }
@@ -453,9 +548,7 @@ test('stops the active erasure and displays its final counts', async () => {
       timeout: 5_000,
     })
     .toBeVisible()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Erase matching contacts' }))
-    .toBeEnabled()
+  await expect.element(screen.getByRole('menuitem', { name: 'Erase contacts' })).toBeEnabled()
 })
 
 test('lists the versions of the segment newest first, with their conditions, and marks the latest', async () => {

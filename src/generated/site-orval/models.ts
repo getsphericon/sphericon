@@ -17454,11 +17454,13 @@ export interface SitePreviewSegmentInput {
 }
 
 /**
- * Result of a segment preview: how many deliverable contacts match
+ * Result of a segment preview: how many deliverable contacts match, and the first of them
  */
 export interface SitePreviewSegmentResult {
   /** Number of active contacts matching the condition */
   count: number;
+  /** The first five matching contacts, ascending by id: who they are, before the condition is saved */
+  contacts: SiteContactResource[];
   /**
      * Number of contacts the condition leaves out because their engagement is unknown: it counts their
      * opens or clicks, and their Destination on that Channel is not tracked now (its Engagement

@@ -72,11 +72,12 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
     <Stack gap={4}>
       <Group gap="xs" wrap="nowrap">
         {value.filter === undefined ? null : (
-          <Text size="sm" c="dimmed">
+          <Text size="xs" c="dimmed">
             {t(($) => $.segments.orderRevenueWithLines)}
           </Text>
         )}
         <NumberInput
+          size="xs"
           w={AMOUNT_WIDTH}
           hideControls
           aria-label={t(($) => $.segments.orderRevenueAmountLabel)}
@@ -104,6 +105,7 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
           }}
         />
         <Select
+          size="xs"
           w={CURRENCY_WIDTH}
           aria-label={t(($) => $.segments.orderRevenueCurrencyLabel)}
           placeholder={t(($) => $.segments.orderRevenueCurrencyPlaceholder)}

@@ -66,10 +66,13 @@ model SitePreviewSegmentInput {
   topicId?: EntityId | null;
 }
 
-/** Result of a segment preview: how many deliverable contacts match */
+/** Result of a segment preview: how many deliverable contacts match, and the first of them */
 model SitePreviewSegmentResult {
   /** Number of active contacts matching the condition */
   count: int32;
+
+  /** The first five matching contacts, ascending by id: who they are, before the condition is saved */
+  contacts: SiteContactResource[];
 
   /**
    * Number of contacts the condition leaves out because their engagement is unknown: it counts their
@@ -96,7 +99,7 @@ interface SiteSegments
       #[],
       ArchivedFilter & SiteListSearch
     > {
-  /** Preview how many active contacts match an unsaved Condition */
+  /** Preview how many active contacts match an unsaved Condition, and the first of them */
   @collectionAction(SiteSegmentResource, "preview")
   @autoRoute
   @requiresPermissions(#[])

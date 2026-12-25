@@ -1,10 +1,15 @@
 import { Checkbox, Fieldset, Group, Stack, ThemeIcon, Tooltip, VisuallyHidden } from '@mantine/core'
 import {
   MantineActionElement,
+  MantineNotToggle,
   MantineValueSelector,
   QueryBuilderMantine,
 } from '@react-querybuilder/mantine'
-import type { MantineActionProps, MantineValueSelectorProps } from '@react-querybuilder/mantine'
+import type {
+  MantineActionProps,
+  MantineNotToggleProps,
+  MantineValueSelectorProps,
+} from '@react-querybuilder/mantine'
 import { IconAlertTriangle, IconPlus, IconX } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { isEqual } from 'es-toolkit'
@@ -305,6 +310,8 @@ const getInputType = (_field: string, operator: string, { fieldData }: { fieldDa
   inputTypeOf(operator, fieldData)
 const controlElements = {
   fieldSelector: FieldSelector,
+  operatorSelector: OperatorSelector,
+  notToggle: NotToggle,
   valueEditor: ConditionValueEditor,
   rule: NamedRule,
   addRuleAction: AddAction,
@@ -315,11 +322,17 @@ const controlElements = {
 }
 
 // The compat package's controls take Mantine's props, which set their weight: the builder's rules
-// take the eye, its controls do not. An adder is a `default` button, as a page header's Add
-// is.
+// take the eye, its controls do not. Every input of a rule is `xs` and every button `compact-sm`, here and
+// in its value editors: a rule is one row of up to six controls, whose texts a larger size cuts. An adder is a `default`
+// button, as a page header's Add is.
 function AddAction(props: MantineActionProps) {
   return (
-    <MantineActionElement {...props} variant="default" leftSection={<Icon icon={IconPlus} />} />
+    <MantineActionElement
+      {...props}
+      size="compact-sm"
+      variant="default"
+      leftSection={<Icon icon={IconPlus} />}
+    />
   )
 }
 
@@ -334,6 +347,7 @@ function RemoveAction(props: MantineActionProps) {
       <MantineActionElement
         {...props}
         label={<Icon icon={IconX} />}
+        size="compact-sm"
         variant="subtle"
         color="gray"
         px="xs"
@@ -343,6 +357,10 @@ function RemoveAction(props: MantineActionProps) {
 }
 
 const COMBINATOR_WIDTH = 80
+// The widths the two selects of a rule start from and shrink in proportion to: a field's name (an
+// event's most of all) is longer than an operator's.
+const FIELD_WIDTH = 220
+const OPERATOR_WIDTH = 145
 
 // The combinator stands between a group's rules (showCombinatorsBetweenRules): a small select that
 // reads as the word joining them.
@@ -353,7 +371,15 @@ function CombinatorSelector(props: MantineValueSelectorProps) {
 // The field is picked from the Contact's fields and every event the Workspace has tracked, a long
 // list: it is searched by typing, which the library's selector leaves off.
 function FieldSelector(props: MantineValueSelectorProps) {
-  return <MantineValueSelector {...props} searchable />
+  return <MantineValueSelector {...props} size="xs" w={FIELD_WIDTH} searchable />
+}
+
+function OperatorSelector(props: MantineValueSelectorProps) {
+  return <MantineValueSelector {...props} size="xs" w={OPERATOR_WIDTH} />
+}
+
+function NotToggle(props: MantineNotToggleProps) {
+  return <MantineNotToggle {...props} size="xs" />
 }
 
 // validatorOf is the query builder's validator that hands each rule the form's errors of its leaf: the

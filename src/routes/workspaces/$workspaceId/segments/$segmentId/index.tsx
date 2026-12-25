@@ -21,8 +21,8 @@ import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 // The tab the page shows, in the route's search so that a reload or a shared link opens the same tab.
-export const TABS = ['contacts', 'uses', 'versions'] as const
-const tabParam = z.enum(TABS).default('contacts').catch('contacts')
+export const TABS = ['overview', 'contacts', 'uses', 'versions'] as const
+const tabParam = z.enum(TABS).default('overview').catch('overview')
 
 export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segmentId/')({
   // The tab, the Contacts' text search and page, and the versions' page, a key of its own so that
@@ -32,7 +32,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segment
     versionsPage: pageParam,
   }),
   search: {
-    middlewares: [stripSearchParams({ ...PAGED_DEFAULTS, versionsPage: 1, tab: 'contacts' })],
+    middlewares: [stripSearchParams({ ...PAGED_DEFAULTS, versionsPage: 1, tab: 'overview' })],
   },
   // Fetched while the link is hovered; a failure is left to the page, which shows it inline.
   loaderDeps: ({ search }) => search,

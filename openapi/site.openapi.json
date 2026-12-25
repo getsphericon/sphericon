@@ -20404,7 +20404,7 @@
     "/workspaces/{workspaceId}/segments/preview": {
       "post": {
         "operationId": "SiteSegments_preview",
-        "description": "Preview how many active contacts match an unsaved Condition",
+        "description": "Preview how many active contacts match an unsaved Condition, and the first of them",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteSegmentResourceParentKey"
@@ -53880,12 +53880,19 @@
       },
       "SitePreviewSegmentResult": {
         "type": "object",
-        "required": ["count", "unknownEngagement"],
+        "required": ["count", "contacts", "unknownEngagement"],
         "properties": {
           "count": {
             "type": "integer",
             "format": "int32",
             "description": "Number of active contacts matching the condition"
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteContactResource"
+            },
+            "description": "The first five matching contacts, ascending by id: who they are, before the condition is saved"
           },
           "unknownEngagement": {
             "type": "integer",
@@ -53898,7 +53905,7 @@
             "description": "Number of matching contacts a Broadcast on the asked Channel would take: on email those with a\nmailable address, on Telegram those with an eligible Binding on the routed Integration. Absent\nunless a channel was given."
           }
         },
-        "description": "Result of a segment preview: how many deliverable contacts match"
+        "description": "Result of a segment preview: how many deliverable contacts match, and the first of them"
       },
       "SitePreviewSmsInput": {
         "type": "object",

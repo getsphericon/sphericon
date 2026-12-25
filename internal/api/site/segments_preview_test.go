@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 
@@ -34,12 +35,41 @@ func TestSiteSegmentsPreviewCountsMatchingActiveContacts(t *testing.T) {
 	assert.Equal(t, int32(1), res.Count)
 }
 
+// The preview shows who matches before the Condition is saved: the first five, ascending by id, as
+// the saved Segment's own list has them.
+func TestSiteSegmentsPreviewAnswersTheFirstMatchingContacts(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+
+	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{},
+		siteapi.SiteSegmentsPreviewParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+
+	all, err := c.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceID: workspace, PageSize: siteapi.NewOptInt32(100)})
+	require.NoError(t, err)
+	keyOf := func(id siteapi.EntityID) int64 {
+		key, convErr := strconv.ParseInt(string(id), 10, 64)
+		require.NoError(t, convErr)
+		return key
+	}
+	ids := lo.Map(all.Items, func(item siteapi.SiteContactListItem, _ int) int64 { return keyOf(item.ID) })
+	slices.Sort(ids)
+	assert.Equal(t, ids[:5], lo.Map(res.Contacts, func(item siteapi.SiteContactResource, _ int) int64 { return keyOf(item.ID) }))
+	assert.Equal(t, all.TotalItems, res.Count, "the count is of every match, not of the ones shown")
+}
+
 // previewOne previews, in Dunder, a Condition of one leaf.
 func previewOne(t *testing.T, c *siteapi.Client, leaf string) *siteapi.SitePreviewSegmentResult {
 	t.Helper()
 	out, err := tryPreviewOne(t, c, leaf)
 	require.NoError(t, err)
 	return out
+}
+
+// previewed is the emails of the Contacts a preview shows.
+func previewed(res *siteapi.SitePreviewSegmentResult) []string {
+	return lo.Map(res.Contacts, func(item siteapi.SiteContactResource, _ int) string { return item.Email })
 }
 
 // tryPreviewOne previews, in Dunder, a Condition of one leaf, for a test that expects the refusal.
@@ -60,8 +90,8 @@ func TestSiteSegmentsPreviewEventCondition(t *testing.T) {
 	once := previewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":1,"withinDays":30}`)
 	twice := previewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":2,"withinDays":30}`)
 
-	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 1}, once)
-	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 0}, twice, "one signup is not two")
+	assert.Equal(t, []string{fixtures.DunderEventPreviewEmail}, previewed(once))
+	assert.Empty(t, previewed(twice), "one signup is not two")
 }
 
 func TestSiteSegmentsPreviewRefusesReservedCustomerAction(t *testing.T) {
@@ -121,10 +151,10 @@ func TestSiteSegmentsPreviewComparesNumbersAndDates(t *testing.T) {
 	thisWeek := previewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":7}}`)
 	beforeAMonthAgo := previewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"before","day":"`+monthAgo+`"}}`)
 
-	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 1}, atLeastTen)
-	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 0}, moreThanTwelve)
-	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 1}, thisWeek)
-	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 0}, beforeAMonthAgo)
+	assert.Equal(t, []string{fixtures.DunderPreviewTargetEmail}, previewed(atLeastTen))
+	assert.Empty(t, previewed(moreThanTwelve))
+	assert.Equal(t, []string{fixtures.DunderPreviewTargetEmail}, previewed(thisWeek))
+	assert.Empty(t, previewed(beforeAMonthAgo))
 }
 
 // A Custom field test reads its operand as the field's type: in Dunder, seats is a number, and

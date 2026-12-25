@@ -1,33 +1,16 @@
 import { Alert, EmptyState, Group, Text } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { linkOptions } from '@tanstack/react-router'
 import { countBy } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
-import type { SegmentUse } from '../../generated/site-orval/models.ts'
 import {
   getSiteSegmentUsesListSuspenseQueryOptions,
   getSiteSegmentUsesListQueryOptions,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import { Route as onsiteFormRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
-import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-
-// Where the use is read: a Broadcast's report, an On-site form's page.
-function linkFor(workspaceId: string, use: SegmentUse) {
-  if (use.kind === 'broadcast') {
-    return linkOptions({
-      to: broadcastRoutes[use.channel ?? 'email'].report,
-      params: { workspaceId, broadcastId: use.id },
-    })
-  }
-  return linkOptions({
-    to: onsiteFormRoute.to,
-    params: { workspaceId, onsiteFormId: use.id },
-  })
-}
+import { segmentUseLink } from './segmentUseLink.ts'
 
 // What pins a Segment's versions (ADR 0316): each armed Broadcast and On-site form,
 // with the version it pinned. Nothing is shown for a Segment nothing uses.
@@ -48,7 +31,7 @@ export function SegmentUses({
     <DataTable
       data={data.items}
       getRowId={(use) => `${use.kind}-${use.id}`}
-      rowClick={{ link: (use) => linkFor(workspaceId, use) }}
+      rowClick={{ link: (use) => segmentUseLink(workspaceId, use) }}
       search={false}
       switches={<Text variant="strong">{t(($) => $.segments.uses.title)}</Text>}
       emptyState={<EmptyState title={t(($) => $.segments.uses.empty)} />}
@@ -58,7 +41,7 @@ export function SegmentUses({
           accessorKey: 'name',
           header: t(($) => $.segments.uses.name),
           cell: ({ row: { original: use } }) => (
-            <RowLink link={linkFor(workspaceId, use)}>{use.name}</RowLink>
+            <RowLink link={segmentUseLink(workspaceId, use)}>{use.name}</RowLink>
           ),
         },
         {

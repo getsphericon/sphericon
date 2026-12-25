@@ -444,6 +444,11 @@ func WorkspacesWorkspaceIdSegmentsSegmentId(workspaceId, segmentId string) appli
 	return applink.NewEndpoint("/workspaces/{workspaceId}/segments/{segmentId}").Link(workspaceId, segmentId)
 }
 
+// WorkspacesWorkspaceIdSegmentsSegmentIdDuplicate is the link of the app's page /workspaces/$workspaceId/segments/$segmentId/duplicate.
+func WorkspacesWorkspaceIdSegmentsSegmentIdDuplicate(workspaceId, segmentId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/segments/{segmentId}/duplicate").Link(workspaceId, segmentId)
+}
+
 // WorkspacesWorkspaceIdSegmentsSegmentIdEdit is the link of the app's page /workspaces/$workspaceId/segments/$segmentId/edit.
 func WorkspacesWorkspaceIdSegmentsSegmentIdEdit(workspaceId, segmentId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/segments/{segmentId}/edit").Link(workspaceId, segmentId)

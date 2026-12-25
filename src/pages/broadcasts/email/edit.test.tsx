@@ -680,7 +680,12 @@ test("scheduling a draft posts the chosen time as the Workspace's clock reads it
   const asked: unknown[] = []
   serve('draft')
   worker.use(
-    getSiteSegmentsPreviewMockHandler({ count: 3, recipients: 2, unknownEngagement: 0 }),
+    getSiteSegmentsPreviewMockHandler({
+      count: 3,
+      contacts: [],
+      recipients: 2,
+      unknownEngagement: 0,
+    }),
     http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
       getSiteSendingWindowForecastsCreateUrl(':workspaceId'),
       recording(asked, { held: 0, schedule: null }),
@@ -721,7 +726,12 @@ test('scheduling for a local time posts the union and shows the start and end of
   const bodies: unknown[] = []
   serve('draft')
   worker.use(
-    getSiteSegmentsPreviewMockHandler({ count: 3, recipients: 2, unknownEngagement: 0 }),
+    getSiteSegmentsPreviewMockHandler({
+      count: 3,
+      contacts: [],
+      recipients: 2,
+      unknownEngagement: 0,
+    }),
     getSiteSendingWindowForecastsCreateMockHandler({
       held: 0,
       schedule: {
@@ -763,7 +773,12 @@ test('scheduling for a local time posts the union and shows the start and end of
 test('a local time that has passed shows the detail of the 409', async () => {
   serve('draft')
   worker.use(
-    getSiteSegmentsPreviewMockHandler({ count: 3, recipients: 2, unknownEngagement: 0 }),
+    getSiteSegmentsPreviewMockHandler({
+      count: 3,
+      contacts: [],
+      recipients: 2,
+      unknownEngagement: 0,
+    }),
     http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>(
       getSiteBroadcastsScheduleUrl(':workspaceId', ':broadcastId'),
       () =>

@@ -1,9 +1,11 @@
 import { Alert, Button, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import { IconTrash } from '@tabler/icons-react'
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { TypedConfirmation } from '../../components/TypedConfirmation.tsx'
 import type { SiteSegmentErasureJob } from '../../generated/site-orval/models.ts'
 import {
@@ -44,9 +46,16 @@ export function SegmentErasureMenuItem({
     enabled: false,
   })
   return (
-    <Menu.Item disabled={!data?.count || data.active} onClick={onClick}>
-      {t(($) => $.segments.eraseMatchingContacts)}
-    </Menu.Item>
+    <>
+      <Menu.Divider />
+      <Menu.Item
+        leftSection={<Icon icon={IconTrash} />}
+        disabled={!data?.count || data.active}
+        onClick={onClick}
+      >
+        {t(($) => $.segments.eraseContacts)}
+      </Menu.Item>
+    </>
   )
 }
 

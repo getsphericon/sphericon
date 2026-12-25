@@ -108,6 +108,7 @@ function browserClient(
 export default defineConfig({
   ...packages,
   ...browserClient('site', {
+    SiteSegments_preview: readPost,
     SiteSendingWindowForecasts_create: readPost,
     SitePrivacyLookups_create: readPost,
     SiteAutomations_createUnknownPathCheck: readPost,
