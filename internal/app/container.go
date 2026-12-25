@@ -873,7 +873,7 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*noticedelivery.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return noticedelivery.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*noticedelivery.AccountNotices](i), do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*workspaces.Module](i),
+		return noticedelivery.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*noticedelivery.AccountNotices](i), do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*workspaces.Module](i),
 			do.MustInvoke[*memberships.Module](i), noticedelivery.Config{
 				AppURL:         cfg.AppURL,
 				Support:        cfg.SupportEmail,
@@ -948,13 +948,13 @@ var identityPackage = do.Package(
 	}),
 	// OAuth 2.1 for MCP connectors (ADR 0016).
 	do.Lazy(func(i do.Injector) (*oauthclients.Module, error) {
-		return oauthclients.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[OAuthFetcher](i).Doer, do.MustInvoke[*admission.Module](i), do.MustInvoke[*config.Config](i).AppURL, do.MustInvoke[Clock](i)), nil
+		return oauthclients.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[OAuthFetcher](i).Doer, do.MustInvoke[*admission.Module](i), do.MustInvoke[*users.Profile](i), do.MustInvoke[*config.Config](i).AppURL, do.MustInvoke[Clock](i)), nil
 	}),
 	// The tokens whose request names no Workspace yet: an Agent connection the token endpoint exchanges a
 	// code or a refresh token for.
 	do.Lazy(func(i do.Injector) (*apitokens.Module, error) {
 		return apitokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*oauthclients.Module](i),
-			do.MustInvoke[*admission.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*admission.Module](i), do.MustInvoke[*users.Profile](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Instance's first token, minted by its bootstrap token (ADR 0373).
 	do.Lazy(func(i do.Injector) (*apitokens.Bootstrap, error) {

@@ -14674,6 +14674,11 @@ export interface SiteCreatePersonalTokenInput {
      * expires
      */
   lifetimeDays?: PersonalTokenLifetimeDays | null;
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
 }
 
 /**
@@ -16478,6 +16483,11 @@ export interface SiteOAuthConsentInput {
   allowPersistentApproval?: boolean;
   /** Opt in to the requested setup scopes (default: not granted); independent of `allowSend` */
   allowSetup?: boolean;
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
 }
 
 /**

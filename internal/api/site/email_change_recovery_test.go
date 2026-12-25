@@ -81,7 +81,7 @@ func TestEarlierMailboxCanRecoverAfterASecondChange(t *testing.T) {
 	recoveredLogin := loginStatus(t, env, old, "recovered-password")
 	assert.Equal(t, http.StatusOK, recoveredLogin)
 	afterReset := env.SystemMail.Messages()
-	assert.Equal(t, msgs, afterReset)
+	assert.Equal(t, append(headers, noticeHeader{old, "Your Sphericon password changed"}), noticeHeaders(afterReset))
 }
 
 func TestRecoveryRefusesAReassignedMailbox(t *testing.T) {

@@ -722,6 +722,7 @@ type Inputs interface {
 	RuleUpdate(source *siteapi.SiteUpdateRuleInput) (rules.UpdateInput, error)
 
 	TokenCreate(source *siteapi.SiteCreateTokenInput) apitokens.Input
+	// goverter:ignore User Proof
 	PersonalTokenCreate(source *siteapi.SiteCreatePersonalTokenInput) apitokens.PersonalInput
 
 	// An empty footer is none set: the Workspace then has the default.

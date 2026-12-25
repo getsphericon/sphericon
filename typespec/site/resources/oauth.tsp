@@ -55,6 +55,8 @@ model SiteOAuthConsentInput {
 
   /** Opt in to the requested setup scopes (default: not granted); independent of `allowSend` */
   allowSetup?: boolean;
+
+  ...SiteReauthentication;
 }
 
 /** The user's denial of an authorization request */
@@ -91,7 +93,7 @@ namespace SiteOAuth {
       }
     | SiteErrorResponse;
 
-  /** Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
+  /** Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required). It asks for the proof of identity, as adding a Passkey does: 403 on a wrong password (429 while the Login throttle's delay runs) or without a fresh proof for a User with no password. The owner is mailed once the client exchanges the code. A denial asks for none. */
   @post
   op consent(@body body: SiteOAuthConsentInput):
     | {

@@ -1431,7 +1431,10 @@ type Handler interface {
 	//
 	// Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
 	// connection tied to the User's Membership, so any member may consent; a scope whose Permission the
-	// User's Role lacks is refused (403 permission_required).
+	// User's Role lacks is refused (403 permission_required). It asks for the proof of identity, as adding
+	// a Passkey does: 403 on a wrong password (429 while the Login throttle's delay runs) or without a
+	// fresh proof for a User with no password. The owner is mailed once the client exchanges the code. A
+	// denial asks for none.
 	//
 	// POST /oauth/authorization
 	SiteOAuthConsent(ctx context.Context, req *SiteOAuthConsentInput) (*SiteOAuthDecisionResult, error)
@@ -1607,7 +1610,9 @@ type Handler interface {
 	// Mint a Personal token of the caller's own; the full secret is returned once. Any member may mint
 	// one, with the scopes their Role may grant: another is refused (403 permission_required). A scope
 	// that is no `PersonalScope` (a token-only scope such as `tokens:write`) is not a request this
-	// operation decodes (400).
+	// operation decodes (400). It asks for the proof of identity, as adding a Passkey does: 403 on a wrong
+	// password (it feeds the Login throttle: 429 while its delay runs) or without a fresh proof for a User
+	// with no password. The owner is mailed.
 	//
 	// POST /workspaces/{workspaceId}/personal-tokens
 	SitePersonalTokensCreate(ctx context.Context, req *SiteCreatePersonalTokenInput, params SitePersonalTokensCreateParams) (*SiteCreatePersonalTokenResponse, error)
@@ -2377,6 +2382,14 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/transactional-emails
 	SiteTransactionalEmailsList(ctx context.Context, params SiteTransactionalEmailsListParams) (*SiteTransactionalEmailsListOK, error)
+	// SiteUserCredentialsDelete implements SiteUserCredentials_delete operation.
+	//
+	// Revoke every Personal token and Agent connection of the authenticated User, in every Workspace, with
+	// the authorization codes not yet exchanged. Each is recorded as a single revocation is. It asks for
+	// no proof of identity: it only takes access away.
+	//
+	// DELETE /me/credentials
+	SiteUserCredentialsDelete(ctx context.Context) error
 	// SiteUserDeleteMe implements SiteUser_deleteMe operation.
 	//
 	// Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership, Linked

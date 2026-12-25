@@ -20,9 +20,11 @@ func (h *Handlers) SitePersonalTokensList(ctx context.Context, _ siteapi.SitePer
 }
 
 // SitePersonalTokensCreate mints a Personal token of the caller's own. The full secret is returned
-// once; only its SHA-256 hash and public prefix are stored.
+// once; only its SHA-256 hash and public prefix are stored. It takes the User's proof of identity.
 func (h *Handlers) SitePersonalTokensCreate(ctx context.Context, req *siteapi.SiteCreatePersonalTokenInput, _ siteapi.SitePersonalTokensCreateParams) (*siteapi.SiteCreatePersonalTokenResponse, error) {
-	minted, err := h.APITokens.MintPersonal(ctx, workspaceScope(ctx), callerMembership(ctx), inputs.PersonalTokenCreate(req))
+	in := inputs.PersonalTokenCreate(req)
+	in.User, in.Proof = h.identityProof(ctx, req.CurrentPassword)
+	minted, err := h.APITokens.MintPersonal(ctx, workspaceScope(ctx), callerMembership(ctx), in)
 	if err != nil {
 		return nil, err
 	}

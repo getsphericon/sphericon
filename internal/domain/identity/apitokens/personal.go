@@ -10,7 +10,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -31,6 +35,10 @@ type PersonalInput struct {
 	Scopes []tokenscope.PersonalScope
 	// LifetimeDays is how many days the token lasts from its minting; nil, it never expires.
 	LifetimeDays *int
+	// User is the User of the caller's session and Proof the proof of identity they offer
+	// (users.Profile.ProveIdentity).
+	User  *ent.User
+	Proof users.IdentityProof
 }
 
 // GrantableScopes is the scopes a User whose Role is role may give a Personal token, in the
@@ -44,7 +52,9 @@ func GrantableScopes(role memberrole.Role) []tokenscope.PersonalScope {
 // MintPersonal mints a Personal token of caller, the User's Membership of the Workspace s: a
 // credential like an Agent connection but of no agent (ADR 0061). Its scopes are bounded by memberships.MayGrant, as an
 // Agent connection's are on the consent screen: the first one beyond caller's Role refuses the whole
-// token. It is returned with its Membership and that Membership's User, and its secret, shown once.
+// token. It takes the proof of identity of in (users.Profile.ProveIdentity), which must still hold
+// where the token is written (users.RequireStillProven), and the owner is told by mail (ADR 0382).
+// It is returned with its Membership and that Membership's User, and its secret, shown once.
 func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Membership, in PersonalInput) (Minted, error) {
 	requested := lo.Map(in.Scopes, func(scope tokenscope.PersonalScope, _ int) string { return string(scope) })
 	name, scopes, err := checked(Input{Name: in.Name, Scopes: requested})
@@ -54,18 +64,39 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 	if err := memberships.MayGrant(caller.Role, scopes); err != nil {
 		return Minted{}, err
 	}
+	if err := m.profile.ProveIdentity(ctx, in.User, in.Proof); err != nil {
+		return Minted{}, err
+	}
 	var expiresAt *time.Time
 	if in.LifetimeDays != nil {
 		expiresAt = new(m.now().AddDate(0, 0, *in.LifetimeDays))
 	}
-	minted, err := mint(ctx, s, newToken{name: name, scopes: scopes, expiresAt: expiresAt, owner: &caller.ID})
-	if err != nil {
-		return Minted{}, err
-	}
-	minted.Token, err = s.APIToken().Query().
-		Where(apitoken.ID(minted.Token.ID)).
-		WithMembership(func(q *ent.MembershipQuery) { q.WithUser() }).
-		Only(ctx)
+	var minted Minted
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		unscoped, err := m.bus.UnscopedIn(ts)
+		if err != nil {
+			return err
+		}
+		held, err := unscoped.User.Query().Where(user.ID(in.User.ID)).ForShare().Only(ctx)
+		if err != nil {
+			return err
+		}
+		if err := users.RequireStillProven(held, in.User); err != nil {
+			return err
+		}
+		minted, err = mint(ctx, ts, newToken{name: name, scopes: scopes, expiresAt: expiresAt, owner: &caller.ID})
+		if err != nil {
+			return err
+		}
+		minted.Token, err = ts.APIToken().Query().
+			Where(apitoken.ID(minted.Token.ID)).
+			WithMembership(func(q *ent.MembershipQuery) { q.WithUser() }).
+			Only(ctx)
+		if err != nil {
+			return err
+		}
+		return pub.Publish(ctx, created(identityevents.NameUserPersonalTokenCreated, held, minted.Token))
+	})
 	if err != nil {
 		return Minted{}, err
 	}

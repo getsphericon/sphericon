@@ -180,7 +180,9 @@ test('a revoked token is marked as revoked and offers no revoke button', async (
   const { screen } = await renderTokens()
 
   await expect.element(screen.getByText('Revoked')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Revoke' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Revoke', exact: true }))
+    .not.toBeInTheDocument()
 })
 
 test('a failed revoke shows the error toast', async () => {

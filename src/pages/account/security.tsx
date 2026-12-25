@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { AuthenticatorSetup } from '../../components/AuthenticatorSetup.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { ProofGate, ProofPasswordField } from '../../components/ProofGate.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -33,7 +34,6 @@ import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
 import { Passkeys } from './Passkeys.tsx'
-import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
 // RecoveryCodes shows a fresh set once: the server never returns them again.
@@ -390,7 +390,11 @@ function TwoFactor() {
       return {
         title: steps[step].title,
         body: (
-          <ProofGate standing={status} hint={t(($) => $.security.providerLoginHint)}>
+          <ProofGate
+            standing={status}
+            hint={t(($) => $.security.providerLoginHint)}
+            returnTo={securityRoute.to}
+          >
             {steps[step].form}
           </ProofGate>
         ),

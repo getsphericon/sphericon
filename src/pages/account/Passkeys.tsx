@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { AddButton } from '../../components/PageHeader.tsx'
+import { ProofGate, ProofPasswordField } from '../../components/ProofGate.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -22,8 +23,8 @@ import {
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { isDeclined } from '../../utils/webauthn.ts'
-import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
 interface AddPasskey {
@@ -109,8 +110,7 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
 }
 
 // The User's Passkeys (ADR 0052): the list with its names and last use, and the button that adds
-// one in a modal. Adding asks for the proof (ProofGate); a successful add ends the User's other
-// sessions.
+// one in a modal. Adding asks for the proof (ProofGate); the User's sessions all go on.
 export function Passkeys() {
   const { t } = useTranslation()
   return (
@@ -127,7 +127,11 @@ function PasskeyList() {
   const add = useActionModal(
     t(($) => $.security.passkeys.addButton),
     (close) => (
-      <ProofGate standing={data} hint={t(($) => $.security.passkeys.providerLoginHint)}>
+      <ProofGate
+        standing={data}
+        hint={t(($) => $.security.passkeys.providerLoginHint)}
+        returnTo={securityRoute.to}
+      >
         {(passwordless) => <AddPasskeyForm passwordless={passwordless} onClose={close} />}
       </ProofGate>
     ),
@@ -287,7 +291,11 @@ function PasskeyRow({ passkey, standing }: { passkey: SitePasskey; standing: Sit
       <Stack>
         <Text variant="strong">{passkey.name}</Text>
         <Text>{t(($) => $.security.passkeys.removeConfirm)}</Text>
-        <ProofGate standing={standing} hint={t(($) => $.security.passkeys.removeProviderLoginHint)}>
+        <ProofGate
+          standing={standing}
+          hint={t(($) => $.security.passkeys.removeProviderLoginHint)}
+          returnTo={securityRoute.to}
+        >
           {(passwordless) => (
             <RemovePasskeyForm passkey={passkey} passwordless={passwordless} onClose={close} />
           )}

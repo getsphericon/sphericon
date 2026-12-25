@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
@@ -154,7 +155,7 @@ func (m *Verification) UndoEmailChange(ctx context.Context, token string) error 
 // Unverified User it completes the Sign-up exactly as VerifyEmail (Verified email, first
 // Workspace, `user.email_verify`, the welcome) and reports CompletedSignUp with the User. For a
 // Verified User it is only a password change, recorded like
-// users.Module.ChangeProfile. Either way every earlier session ends.
+// users.Module.ChangeProfile, and mailed to the owner the same way. Either way every earlier session ends.
 //
 // Completing a Sign-up outside the Sign-up browser asks the Sign-up items as VerifyEmailLink does
 // (ErrResetItemsNeeded without answers). They are asked only after the link stood, so a request
@@ -184,13 +185,16 @@ func (m *Verification) ResetPasswordLink(ctx context.Context, in ResetPasswordLi
 		// A concurrent link verified the User first: this is now a plain password change.
 	}
 	var reset *ent.User
-	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		done, err := m.users.ResetVerifiedPasswordIn(ctx, tx, link)
 		if err != nil {
 			return err
 		}
 		reset, err = m.proof.afterProofIn(ctx, tx, done.User, done.FirstProof)
-		return err
+		if err != nil {
+			return err
+		}
+		return pub.Publish(ctx, &identityevents.PasswordChanged{UserID: reset.ID, Email: reset.Email.String()})
 	})
 	if err != nil {
 		return nil, err

@@ -2,12 +2,14 @@ import { Alert, Badge, Button, Group, Loader, Paper, Stack, Text, ThemeIcon } fr
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQueries } from '@tanstack/react-query'
+import { useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import type * as z from 'zod'
+import * as z from 'zod'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { IdentityProof, ProofPasswordField } from '../../components/ProofGate.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { chosen } from '../../forms/chosen.ts'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -23,11 +25,13 @@ import {
   useSiteOAuthConsent,
   useSiteOAuthDenialsCreate,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
+import { getSitePasskeysListSuspenseQueryOptions } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
 import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as oauthConsentRoute } from '../../routes/oauth/consent.tsx'
-import { isForbiddenError } from '../../utils/apiErrors.ts'
+import { getSiteFieldErrors, isForbiddenError } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
+import { proofDue } from '../../utils/proofDue.ts'
 
 // The authorization request exactly as the OAuth client sent it (the backend's
 // /oauth/authorize hands the browser here with the same query string).
@@ -80,12 +84,22 @@ export function OAuthConsent({ request }: { request: ConsentRequest }) {
   )
 }
 
-// What the person decides (ADR 0203): the workspace, none while they have none, and the
-// opt-ins. The rest of the decision is the request as the client sent it, the scopes the chosen
+// A refusal of the role, not of the password: a wrong password is a 403 too, and shows under its
+// field.
+function isRoleRefusal(error: unknown) {
+  return isForbiddenError(error) && getSiteFieldErrors(error)?.currentPassword === undefined
+}
+
+// What the person decides (ADR 0203): the workspace, none while they have none, the
+// opt-ins and the password that proves who approves (ADR 0382). The rest of the decision is the request as the client sent it, the scopes the chosen
 // workspace lets them grant, and the action, Allow or Deny.
 const decisionSchema = zSiteOAuthConsentBody
   .pick({ workspaceId: true, allowSend: true, allowPersistentApproval: true, allowSetup: true })
-  .extend({ workspaceId: chosen(zSiteOAuthConsentBody.shape.workspaceId) })
+  // A User with no password holds it blank, which the server reads as none.
+  .extend({
+    workspaceId: chosen(zSiteOAuthConsentBody.shape.workspaceId),
+    currentPassword: z.string(),
+  })
 type DecisionValues = z.input<typeof decisionSchema>
 
 // The second write of the form: Deny. Allow is its plain submit.
@@ -98,7 +112,9 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
 
   const { t } = useTranslation()
 
-  const [{ data: info }, { data: workspaces }] = useSuspenseQueries({
+  // Where a provider sign-in lands back to: this screen with the request intact.
+  const href = useLocation({ select: (location) => location.href })
+  const [{ data: info }, { data: workspaces }, { data: standing }] = useSuspenseQueries({
     queries: [
       {
         ...getSiteOAuthDescribeSuspenseQueryOptions({
@@ -109,6 +125,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
         retry: false,
       },
       getSiteWorkspacesListSuspenseQueryOptions(),
+      getSitePasskeysListSuspenseQueryOptions(),
     ],
   })
 
@@ -117,6 +134,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
     allowSend: false,
     allowPersistentApproval: false,
     allowSetup: false,
+    currentPassword: '',
   }
   const submits = useSubmitActions<DecisionAction>()
   const form = useAppForm({
@@ -135,7 +153,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const mutation = {
     onSuccess: (data: { redirectUrl: string }) => window.location.assign(data.redirectUrl),
     onError: (error: unknown) => {
-      if (!isForbiddenError(error)) {
+      if (!isRoleRefusal(error)) {
         actionFeedback.error(
           error,
           t(($) => $.oauthConsent.errorTitle),
@@ -147,7 +165,8 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const consent = useSiteOAuthConsent({ mutation })
   const deny = useSiteOAuthDenialsCreate({ mutation })
   const pending = consent.isPending || deny.isPending
-  const forbidden = isForbiddenError(consent.error) || isForbiddenError(deny.error)
+  const forbidden = isRoleRefusal(consent.error) || isRoleRefusal(deny.error)
+  const unproven = proofDue(standing)
 
   const options = workspaces.map((w) => ({ value: w.id, label: w.name }))
   const selected = useSelector(form.store, (state) => state.values.workspaceId)
@@ -176,6 +195,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
         allowSend: value.allowSend === true,
         allowPersistentApproval: value.allowPersistentApproval === true,
         allowSetup: value.allowSetup === true,
+        currentPassword: value.currentPassword,
       },
     })
   }
@@ -314,12 +334,20 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
             </Alert>
           ) : null}
 
+          {unproven ? (
+            <IdentityProof hint={t(($) => $.oauthConsent.providerLoginHint)} returnTo={href} />
+          ) : (
+            <form.AppField name="currentPassword">
+              {() => <ProofPasswordField passwordless={!standing.passwordSet} />}
+            </form.AppField>
+          )}
+
           {/* Allow waits for a scope the role may grant, which the alert above explains. */}
           <Group justify="flex-end">
             <Button variant="default" onClick={() => void submits.submit(form, { action: 'deny' })}>
               {t(($) => $.oauthConsent.deny)}
             </Button>
-            <Button type="submit" loading={pending} disabled={offered.length === 0}>
+            <Button type="submit" loading={pending} disabled={offered.length === 0 || unproven}>
               {t(($) => $.oauthConsent.allow)}
             </Button>
           </Group>

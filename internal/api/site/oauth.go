@@ -31,7 +31,9 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 func (h *Handlers) SiteOAuthConsent(ctx context.Context, req *siteapi.SiteOAuthConsentInput) (*siteapi.SiteOAuthDecisionResult, error) {
 	admit := h.admissionOf(ctx, auth.GetSiteAuth(ctx))
 	admit.WorkspaceID = resources.EntityKey(req.WorkspaceID)
+	_, proof := h.identityProof(ctx, req.CurrentPassword)
 	target, err := h.OAuth.Decide(ctx, oauthclients.Decision{
+		Proof:         proof,
 		ClientID:      req.ClientID,
 		RedirectURI:   req.RedirectURI,
 		State:         req.State.Or(""),

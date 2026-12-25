@@ -2,6 +2,7 @@ import { Alert, Button, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { ProofGate, ProofPasswordField } from '../../components/ProofGate.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -21,7 +22,7 @@ import {
 } from '../../generated/site-orval/site-linked-identities/site-linked-identities.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
+import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
 // The account's Linked identities (ADR 0048): one row per Sign-in provider the Instance enabled,
@@ -101,7 +102,11 @@ function DisconnectRow({
     (close) => (
       <Stack gap="xs">
         <Text variant="strong">{identity.displayName}</Text>
-        <ProofGate standing={standing} hint={t(($) => $.signin.linked.disconnectProviderLoginHint)}>
+        <ProofGate
+          standing={standing}
+          hint={t(($) => $.signin.linked.disconnectProviderLoginHint)}
+          returnTo={securityRoute.to}
+        >
           {(passwordless) => (
             <DisconnectForm identity={identity} passwordless={passwordless} onClose={close} />
           )}
@@ -186,7 +191,11 @@ function ConnectRow({
   const connect = useActionModal(
     t(($) => $.signin.linked.connectTitle, { provider: provider.displayName }),
     (close) => (
-      <ProofGate standing={standing} hint={t(($) => $.signin.linked.providerLoginHint)}>
+      <ProofGate
+        standing={standing}
+        hint={t(($) => $.signin.linked.providerLoginHint)}
+        returnTo={securityRoute.to}
+      >
         {(passwordless) => (
           <ConnectForm provider={provider} passwordless={passwordless} onClose={close} />
         )}

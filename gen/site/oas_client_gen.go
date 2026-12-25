@@ -1511,7 +1511,10 @@ type Invoker interface {
 	//
 	// Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
 	// connection tied to the User's Membership, so any member may consent; a scope whose Permission the
-	// User's Role lacks is refused (403 permission_required).
+	// User's Role lacks is refused (403 permission_required). It asks for the proof of identity, as adding
+	// a Passkey does: 403 on a wrong password (429 while the Login throttle's delay runs) or without a
+	// fresh proof for a User with no password. The owner is mailed once the client exchanges the code. A
+	// denial asks for none.
 	//
 	// POST /oauth/authorization
 	SiteOAuthConsent(ctx context.Context, request *SiteOAuthConsentInput, options ...RequestOption) (*SiteOAuthDecisionResult, error)
@@ -1687,7 +1690,9 @@ type Invoker interface {
 	// Mint a Personal token of the caller's own; the full secret is returned once. Any member may mint
 	// one, with the scopes their Role may grant: another is refused (403 permission_required). A scope
 	// that is no `PersonalScope` (a token-only scope such as `tokens:write`) is not a request this
-	// operation decodes (400).
+	// operation decodes (400). It asks for the proof of identity, as adding a Passkey does: 403 on a wrong
+	// password (it feeds the Login throttle: 429 while its delay runs) or without a fresh proof for a User
+	// with no password. The owner is mailed.
 	//
 	// POST /workspaces/{workspaceId}/personal-tokens
 	SitePersonalTokensCreate(ctx context.Context, request *SiteCreatePersonalTokenInput, params SitePersonalTokensCreateParams, options ...RequestOption) (*SiteCreatePersonalTokenResponse, error)
@@ -2457,6 +2462,14 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/transactional-emails
 	SiteTransactionalEmailsList(ctx context.Context, params SiteTransactionalEmailsListParams, options ...RequestOption) (*SiteTransactionalEmailsListOK, error)
+	// SiteUserCredentialsDelete invokes SiteUserCredentials_delete operation.
+	//
+	// Revoke every Personal token and Agent connection of the authenticated User, in every Workspace, with
+	// the authorization codes not yet exchanged. Each is recorded as a single revocation is. It asks for
+	// no proof of identity: it only takes access away.
+	//
+	// DELETE /me/credentials
+	SiteUserCredentialsDelete(ctx context.Context, options ...RequestOption) error
 	// SiteUserDeleteMe invokes SiteUser_deleteMe operation.
 	//
 	// Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership, Linked
@@ -37374,7 +37387,10 @@ func (c *Client) sendSiteMembershipsUpdate(ctx context.Context, request *SiteUpd
 //
 // Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
 // connection tied to the User's Membership, so any member may consent; a scope whose Permission the
-// User's Role lacks is refused (403 permission_required).
+// User's Role lacks is refused (403 permission_required). It asks for the proof of identity, as adding
+// a Passkey does: 403 on a wrong password (429 while the Login throttle's delay runs) or without a
+// fresh proof for a User with no password. The owner is mailed once the client exchanges the code. A
+// denial asks for none.
 //
 // POST /oauth/authorization
 func (c *Client) SiteOAuthConsent(ctx context.Context, request *SiteOAuthConsentInput, options ...RequestOption) (*SiteOAuthDecisionResult, error) {
@@ -41639,7 +41655,9 @@ func (c *Client) sendSitePasskeysRename(ctx context.Context, request *SitePasske
 // Mint a Personal token of the caller's own; the full secret is returned once. Any member may mint
 // one, with the scopes their Role may grant: another is refused (403 permission_required). A scope
 // that is no `PersonalScope` (a token-only scope such as `tokens:write`) is not a request this
-// operation decodes (400).
+// operation decodes (400). It asks for the proof of identity, as adding a Passkey does: 403 on a wrong
+// password (it feeds the Login throttle: 429 while its delay runs) or without a fresh proof for a User
+// with no password. The owner is mailed.
 //
 // POST /workspaces/{workspaceId}/personal-tokens
 func (c *Client) SitePersonalTokensCreate(ctx context.Context, request *SiteCreatePersonalTokenInput, params SitePersonalTokensCreateParams, options ...RequestOption) (*SiteCreatePersonalTokenResponse, error) {
@@ -62013,6 +62031,147 @@ func (c *Client) sendSiteTransactionalEmailsList(ctx context.Context, params Sit
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteTransactionalEmailsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteUserCredentialsDelete invokes SiteUserCredentials_delete operation.
+//
+// Revoke every Personal token and Agent connection of the authenticated User, in every Workspace, with
+// the authorization codes not yet exchanged. Each is recorded as a single revocation is. It asks for
+// no proof of identity: it only takes access away.
+//
+// DELETE /me/credentials
+func (c *Client) SiteUserCredentialsDelete(ctx context.Context, options ...RequestOption) error {
+	_, err := c.sendSiteUserCredentialsDelete(ctx, options...)
+	return err
+}
+
+func (c *Client) sendSiteUserCredentialsDelete(ctx context.Context, requestOptions ...RequestOption) (res *SiteUserCredentialsDeleteNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteUserCredentials_delete"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/me/credentials"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteUserCredentialsDeleteOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [1]string
+	pathParts[0] = "/me/credentials"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteUserCredentialsDeleteOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteUserCredentialsDeleteResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

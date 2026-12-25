@@ -2962,6 +2962,7 @@ export default interface Resources {
       "nothingToGrant": "Your role in this workspace does not allow granting any of the permissions this application asked for",
       "persistentApprovalCheckbox": "Send to single addresses without asking me",
       "persistentApprovalDescription": "This covers transactional emails, test sends, confirmation requests and edits to templates they use. Broadcasts and automations always ask.",
+      "providerLoginHint": "To allow access, first prove it is you: check a passkey or sign in with your provider again.",
       "redirectHost": "After you decide, you are sent back to {{host}}",
       "scopesTitle": "Permissions granted",
       "sendCheckbox": "Allow sending ({{scopes, list}})",
@@ -4409,6 +4410,7 @@ export default interface Resources {
         "loadError": "Failed to load personal tokens",
         "nameLabel": "Token name",
         "never": "Never",
+        "providerLoginHint": "To create a token, first prove it is you: check a passkey or sign in with your provider again.",
         "revoke": "Revoke",
         "revokeConfirmDescription": "Scripts using this token lose access at once",
         "revokeConfirmTitle": "Revoke personal token",
@@ -4522,6 +4524,14 @@ export default interface Resources {
         "title": "Revenue",
         "windowDescription": "An order is credited to the message whose link its contact last clicked within this many days (1 to 90). A change applies only to orders that arrive afterwards.",
         "windowLabel": "Attribution window (days)"
+      },
+      "revokeAll": {
+        "button": "Revoke all",
+        "confirm": "Revoke all",
+        "confirmDescription": "Every personal token and agent connection of yours, in every workspace, stops working at once. This cannot be undone: scripts need a new token and agents a new consent.",
+        "confirmTitle": "Revoke all tokens and connections",
+        "done": "Your tokens and connections are revoked",
+        "error": "Failed to revoke your tokens and connections"
       },
       "saved": "Workspace updated",
       "scopePicker": {

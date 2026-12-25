@@ -22,6 +22,8 @@ func Register(r *events.Registry) {
 	r.Register(NameUserDeleted, func() events.DomainEvent { return &UserDeleted{} })
 	r.Register(NameUserPasskeyAdded, func() events.DomainEvent { return &PasskeyChange{} })
 	r.Register(NameUserPasskeyRemoved, func() events.DomainEvent { return &PasskeyChange{} })
+	r.Register(NameUserPersonalTokenCreated, func() events.DomainEvent { return &CredentialCreated{} })
+	r.Register(NameUserAgentConnectionCreated, func() events.DomainEvent { return &CredentialCreated{} })
 	r.Register(NameUserSecondFactorReset, func() events.DomainEvent { return &SecondFactorReset{} })
 	r.Register(NameInvitationCreated, func() events.DomainEvent { return &InvitationCreated{} })
 	r.Register(NameWorkspaceSecondFactorRequired, func() events.DomainEvent { return &SecondFactorRequired{} })

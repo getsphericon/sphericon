@@ -491,7 +491,7 @@ func TestPasswordResetOfAVerifiedUserCreatesNoWorkspaceAndSendsNoWelcome(t *test
 	require.NoError(t, err)
 
 	after := env.SystemMail.Messages()
-	assert.Equal(t, before, after)
+	assert.Equal(t, append(noticeHeaders(before), noticeHeader{"grace@example.com", "Your Sphericon password changed"}), noticeHeaders(after))
 	rec := postLogin(t, env, "grace@example.com", "grace-password-2")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	spaces, err := env.SiteWithToken(t, sessionCookie(rec.Result()).Value).SiteWorkspacesList(t.Context())

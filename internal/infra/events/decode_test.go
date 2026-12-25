@@ -45,6 +45,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		identityevents.NameUserPasskeyAdded,
 		identityevents.NameUserPasskeyRemoved,
 		identityevents.NameUserSecondFactorReset,
+		identityevents.NameUserPersonalTokenCreated, identityevents.NameUserAgentConnectionCreated,
 		identityevents.NameInvitationCreated,
 		identityevents.NameWorkspaceSecondFactorRequired,
 		identityevents.NameWorkspaceMarketingEmailArmed,

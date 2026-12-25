@@ -106,7 +106,7 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 	s := newModule(env, env.DB)
 	good := oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI, State: "st",
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true, Proof: johnsProof(),
 	}
 	// The codes minted for this test's request in Acme: the fixtures hold codes of their own, those of
 	// Expiring with the same challenge (internal/api/oauth's verifier).
@@ -174,7 +174,7 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 	s := newModule(env, env.DB)
 	approval := oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true, Proof: johnsProof(),
 	}
 	denial := approval
 	denial.Consent = false
@@ -200,7 +200,7 @@ func TestAnApprovalOfAnEndedSessionStoresNoCode(t *testing.T) {
 	s := newModule(env, env.DB)
 	approval := oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true, Proof: johnsProof(),
 	}
 	// test writes: the sessions end between the read of the User and the approval
 	require.NoError(t, testhelper.Module[*users.Module](env).EndSessions(t.Context(), fixtures.OwnerJohnID))
@@ -221,7 +221,7 @@ func TestClaimCodeChecksTheRequestBeforeItSpendsTheCode(t *testing.T) {
 	clients := newModule(env, env.DB)
 	target, err := clients.Decide(t.Context(), oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Consent: true, Proof: johnsProof(),
 	})
 	require.NoError(t, err)
 	u, err := url.Parse(target)
@@ -259,9 +259,15 @@ func johnInAcme(t *testing.T, env *testhelper.TestEnv) admission.Request {
 	return admission.Request{User: env.User(t, fixtures.OwnerJohnID), WorkspaceID: fixtures.AcmeID}
 }
 
+// johnsProof is the proof of identity John approves with (ADR 0382).
+func johnsProof() users.IdentityProof {
+	return users.IdentityProof{Password: fixtures.OwnerJohnPassword}
+}
+
 // newModule is the OAuth clients module over client with the production metadata fetcher, which
 // admits the User over the test's database.
 func newModule(env *testhelper.TestEnv, client *ent.Client) *oauthclients.Module {
 	admit := testhelper.Module[*admission.Module](env)
-	return oauthclients.New(client, env.Bus, oauthclients.NewFetcher(), admit, "https://app.test", time.Now)
+	profile := testhelper.Module[*users.Profile](env)
+	return oauthclients.New(client, env.Bus, oauthclients.NewFetcher(), admit, profile, "https://app.test", time.Now)
 }

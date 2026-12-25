@@ -8920,7 +8920,8 @@ export type SiteCreateJoinLinkInputOutput = zod.output<typeof SiteCreateJoinLink
 export const SiteCreatePersonalTokenInput = zod.object({
   "name": Name,
   "scopes": zod.array(PersonalScope).describe('Each one a scope the caller\'s Role may grant (`grantableScopes`)'),
-  "lifetimeDays": zod.union([PersonalTokenLifetimeDays,zod.null()]).exactOptional().describe('How many days the token lasts from now, its expiry the server sets; null or absent, it never\nexpires')
+  "lifetimeDays": zod.union([PersonalTokenLifetimeDays,zod.null()]).exactOptional().describe('How many days the token lasts from now, its expiry the server sets; null or absent, it never\nexpires'),
+  "currentPassword": zod.string().exactOptional().describe('Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048).')
 }).describe('Mint a Personal token of the caller\'s own');
 
 export type SiteCreatePersonalTokenInput = zod.input<typeof SiteCreatePersonalTokenInput>;
@@ -10066,7 +10067,8 @@ export const SiteOAuthConsentInput = zod.object({
   "workspaceId": EntityId.describe('Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)'),
   "allowSend": zod.boolean().exactOptional().describe('Opt in to the requested send-class scopes (default: not granted)'),
   "allowPersistentApproval": zod.boolean().exactOptional().describe('Give the Agent connection a Persistent approval (default: not given): a message to one address goes without asking a person each time (ADR 0365). Counts only with `allowSend`'),
-  "allowSetup": zod.boolean().exactOptional().describe('Opt in to the requested setup scopes (default: not granted); independent of `allowSend`')
+  "allowSetup": zod.boolean().exactOptional().describe('Opt in to the requested setup scopes (default: not granted); independent of `allowSend`'),
+  "currentPassword": zod.string().exactOptional().describe('Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048).')
 }).describe('The user\'s consent to an authorization request');
 
 export type SiteOAuthConsentInput = zod.input<typeof SiteOAuthConsentInput>;
@@ -13073,6 +13075,14 @@ export const SiteUserDeleteMeResponse = zod.void()
 
 
 /**
+ * Revoke every Personal token and Agent connection of the authenticated User, in every Workspace,
+ * with the authorization codes not yet exchanged. Each is recorded as a single revocation is. It
+ * asks for no proof of identity: it only takes access away.
+ */
+export const SiteUserCredentialsDeleteResponse = zod.void()
+
+
+/**
  * Prove the mailbox of a User with no password with the token of the deletion link mailed by
  * `deletionLinksCreate` and, with a Second factor, a current code (ADR 0176, ADR 0050): the
  * acting session is reissued carrying the time of the proof, as `passwordProofsCreate`
@@ -13355,7 +13365,7 @@ export const SiteOAuthDescribeResponse = SiteOAuthAuthorizationRequest
 
 
 /**
- * Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required).
+ * Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent connection tied to the User's Membership, so any member may consent; a scope whose Permission the User's Role lacks is refused (403 permission_required). It asks for the proof of identity, as adding a Passkey does: 403 on a wrong password (429 while the Login throttle's delay runs) or without a fresh proof for a User with no password. The owner is mailed once the client exchanges the code. A denial asks for none.
  */
 export const SiteOAuthConsentBody = SiteOAuthConsentInput
 
@@ -16684,7 +16694,9 @@ export const SitePersonalTokensListResponse = zod.array(SitePersonalTokensListRe
  * Mint a Personal token of the caller's own; the full secret is returned once. Any member may
  * mint one, with the scopes their Role may grant: another is refused (403 permission_required).
  * A scope that is no `PersonalScope` (a token-only scope such as `tokens:write`) is not a request
- * this operation decodes (400).
+ * this operation decodes (400). It asks for the proof of identity, as adding a Passkey does: 403
+ * on a wrong password (it feeds the Login throttle: 429 while its delay runs) or without a fresh
+ * proof for a User with no password. The owner is mailed.
  */
 export const SitePersonalTokensCreateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
