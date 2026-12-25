@@ -7,6 +7,10 @@ retry_wait_time = 5
 timeout = 30
 cache = true
 max_cache_age = "1d"
+# An address of the reader's own machine (localhost, 127.0.0.0/8, ::1) is an instruction to open
+# their Instance, not a link to a site: nothing answers there on a runner. lychee skips *.localhost
+# by itself.
+exclude_loopback = true
 # 429 is a rate limit, not a broken link; GITHUB_TOKEN (read from the environment) keeps
 # github.com links clear of it.
 accept = ["200..=204", "429"]
