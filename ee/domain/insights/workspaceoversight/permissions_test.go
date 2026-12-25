@@ -129,7 +129,7 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 	peerView := h.acmeHolds(t, peerClient)
 	byPeer, peerFound := lo.Find(peerView, func(hold staffeeapi.StaffHold) bool { return hold.Key == key && hold.SetByCurrentStaff.Value })
 	require.True(t, peerFound)
-	assert.ElementsMatch(t, []staffeeapi.EntityID{byFirstStaff.ID, byService.ID, byPeer.ID}, idsWithKey(all, key))
+	assert.ElementsMatch(t, []staffeeapi.NilEntityID{byFirstStaff.ID, byService.ID, byPeer.ID}, idsWithKey(all, key))
 
 	serviceList := h.listHolds(t)
 	serviceWithKey := lo.Filter(serviceList, func(hold serviceapi.HoldResource, _ int) bool { return hold.Key == key })
@@ -138,11 +138,11 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 	require.True(t, serviceCleared)
 
 	afterService := h.acmeHolds(t, console)
-	assert.ElementsMatch(t, []staffeeapi.EntityID{byFirstStaff.ID, byPeer.ID}, idsWithKey(afterService, key))
+	assert.ElementsMatch(t, []staffeeapi.NilEntityID{byFirstStaff.ID, byPeer.ID}, idsWithKey(afterService, key))
 	clearStaff := clearStaffHold(t, console, key)
 	require.True(t, clearStaff.Changed)
 	afterStaff := h.acmeHolds(t, console)
-	assert.Equal(t, []staffeeapi.EntityID{byPeer.ID}, idsWithKey(afterStaff, key))
+	assert.Equal(t, []staffeeapi.NilEntityID{byPeer.ID}, idsWithKey(afterStaff, key))
 }
 
 func TestStaffSuspensionGrantAloneCanSuspendWithoutViewingWorkspaceMetadata(t *testing.T) {
@@ -212,6 +212,6 @@ func holdsWithKey(holds []staffeeapi.StaffHold, key string) []staffeeapi.StaffHo
 }
 
 // idsWithKey is the ids of the holds of key.
-func idsWithKey(holds []staffeeapi.StaffHold, key string) []staffeeapi.EntityID {
-	return lo.Map(holdsWithKey(holds, key), func(hold staffeeapi.StaffHold, _ int) staffeeapi.EntityID { return hold.ID })
+func idsWithKey(holds []staffeeapi.StaffHold, key string) []staffeeapi.NilEntityID {
+	return lo.Map(holdsWithKey(holds, key), func(hold staffeeapi.StaffHold, _ int) staffeeapi.NilEntityID { return hold.ID })
 }
