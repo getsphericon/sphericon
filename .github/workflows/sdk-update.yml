@@ -1,0 +1,81 @@
+name: sdk-update
+
+# The daily update of a server SDK, called by the release workflow of each SDK's repository (ADR
+# 0385). It generates the SDK from the contract of the newest Sphericon release, tests it and
+# pushes the result to the caller's main. The caller brings two mise tasks: `generate <tag>`, which
+# also writes OPENAPI_VERSION, and `test`.
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout the SDK
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          # The last step pushes with it, after code of the SDK's dependencies has run.
+          persist-credentials: false
+
+      - name: Find the newest release
+        id: release
+        run: |
+          tag=$(gh api repos/getsphericon/sphericon/releases/latest --jq .tag_name)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$tag" != "$(cat OPENAPI_VERSION)" ]; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup mise
+        if: steps.release.outputs.new
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          min_version: 2026.12.11
+
+      - name: Generate and test
+        if: steps.release.outputs.new
+        env:
+          GH_TOKEN: ''
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          mise run generate "$TAG"
+          mise run test
+
+      # A release that leaves the client as it was only moves the version it names, which is no
+      # reason for a release of the SDK.
+      - name: Push to main
+        if: steps.release.outputs.new
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          type=feat
+          if git diff --cached --quiet -- . ':!OPENAPI_VERSION' ':!README.md'; then
+            type=chore
+          fi
+          git commit --message "$type: generate from Sphericon $TAG"
+          gh auth setup-git
+          git push origin HEAD:main
+
+      - name: Report a failure
+        if: failure()
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="The update to Sphericon ${TAG:-(unknown release)} failed"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --json title --jq '.[].title')
+          if ! grep --fixed-strings --line-regexp --quiet "$title" <<< "$open"; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$RUN"
+          fi
