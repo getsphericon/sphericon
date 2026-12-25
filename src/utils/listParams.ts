@@ -156,10 +156,14 @@ export const rulesListParams = (
   ...(search.direction && { direction: search.direction }),
 })
 
-export const segmentsListParams = (search: Archivable & TextSearch): SiteSegmentsListParams => ({
+export const segmentsListParams = (
+  search: Archivable & TextSearch & Filters<Pick<SiteSegmentsListParams, 'sort' | 'direction'>>,
+): SiteSegmentsListParams => ({
   ...paging(search),
   ...searched(search),
   ...(search.archived && { archived: true }),
+  ...(search.sort && { sort: search.sort }),
+  ...(search.direction && { direction: search.direction }),
 })
 
 export const sendingDomainsListParams = (search: TextSearch): SiteSendingDomainsListParams => ({

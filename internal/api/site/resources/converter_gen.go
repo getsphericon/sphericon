@@ -6759,6 +6759,64 @@ func (c *ConverterImpl) SegmentErasureToResource(source contacterasure.SegmentEr
 	siteapiSiteSegmentErasure.Job = optSegmentErasureJob(c, source.Job)
 	return siteapiSiteSegmentErasure
 }
+func (c *ConverterImpl) SegmentListItem(source segmentuses.Listed) (site.SiteSegmentListItem, error) {
+	var siteapiSiteSegmentListItem site.SiteSegmentListItem
+	var pInt64 *int64
+	if source.Segment != nil {
+		pInt64 = &source.Segment.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteSegmentListItem.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Segment != nil {
+		pString = &source.Segment.Name
+	}
+	if pString != nil {
+		siteapiSiteSegmentListItem.Name = *pString
+	}
+	var pConditiontreeSegment *conditiontree.Segment
+	if source.Segment != nil {
+		pConditiontreeSegment = &source.Segment.Condition
+	}
+	siteapiSegmentCondition, err := c.pConditiontreeSegmentToSiteapiSegmentCondition(pConditiontreeSegment)
+	if err != nil {
+		return siteapiSiteSegmentListItem, err
+	}
+	siteapiSiteSegmentListItem.Condition = siteapiSegmentCondition
+	var pTimeTime *time.Time
+	if source.Segment != nil {
+		pTimeTime = source.Segment.ArchivedAt
+	}
+	siteapiSiteSegmentListItem.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Segment != nil {
+		pInt642 = &source.Segment.Version
+	}
+	if pInt642 != nil {
+		siteapiSiteSegmentListItem.Version = versionNumber(*pInt642)
+	}
+	siteapiSiteSegmentListItem.Authors = listedSegmentAuthors(c, source.Segment)
+	var pInt643 *int64
+	if source.Segment != nil {
+		pInt643 = &source.Segment.Revision
+	}
+	if pInt643 != nil {
+		siteapiSiteSegmentListItem.Revision = revision(*pInt643)
+	}
+	var pTimeTime2 *time.Time
+	if source.Segment != nil {
+		pTimeTime2 = &source.Segment.CreatedAt
+	}
+	siteapiSiteSegmentListItem.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Segment != nil {
+		pTimeTime3 = &source.Segment.UpdatedAt
+	}
+	siteapiSiteSegmentListItem.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteSegmentListItem.Uses = count(source.Uses)
+	return siteapiSiteSegmentListItem, nil
+}
 func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) site.SitePreviewSegmentResult {
 	var siteapiSitePreviewSegmentResult site.SitePreviewSegmentResult
 	siteapiSitePreviewSegmentResult.Count = count(source.Count)
@@ -6846,13 +6904,16 @@ func (c *ConverterImpl) SegmentVersionsListPage(source pagination.Page[*ent.Segm
 	siteapiSiteSegmentVersionsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteSegmentVersionsListOK, nil
 }
-func (c *ConverterImpl) SegmentsListPage(source pagination.Page[*ent.Segment]) (*site.SiteSegmentsListOK, error) {
+func (c *ConverterImpl) SegmentsListPage(source pagination.Page[segmentuses.Listed]) (*site.SiteSegmentsListOK, error) {
 	var siteapiSiteSegmentsListOK site.SiteSegmentsListOK
-	siteapiSiteSegmentResourceList, err := c.SegmentsToResources(source.Items)
-	if err != nil {
-		return nil, err
+	siteapiSiteSegmentsListOK.Items = make([]site.SiteSegmentListItem, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteSegmentListItem, err := c.SegmentListItem(source.Items[i])
+		if err != nil {
+			return nil, err
+		}
+		siteapiSiteSegmentsListOK.Items[i] = siteapiSiteSegmentListItem
 	}
-	siteapiSiteSegmentsListOK.Items = siteapiSiteSegmentResourceList
 	siteapiSiteSegmentsListOK.Page = count(source.Page)
 	siteapiSiteSegmentsListOK.PageSize = count(source.PageSize)
 	siteapiSiteSegmentsListOK.TotalItems = count(source.TotalItems)
@@ -9459,6 +9520,17 @@ func (c *ConverterImpl) ordersRevenuePointToSiteapiSiteRevenuePoint(source order
 	siteapiSiteRevenuePoint.Amount = source.Amount
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint
+}
+func (c *ConverterImpl) pConditiontreeSegmentToSiteapiSegmentCondition(source *conditiontree.Segment) (site.SegmentCondition, error) {
+	var siteapiSegmentCondition site.SegmentCondition
+	if source != nil {
+		siteapiSegmentCondition2, err := segmentCondition((*source))
+		if err != nil {
+			return siteapiSegmentCondition, err
+		}
+		siteapiSegmentCondition = siteapiSegmentCondition2
+	}
+	return siteapiSegmentCondition, nil
 }
 func (c *ConverterImpl) pEntAutomationToSiteapiSiteTopicAutomation(source *ent.Automation) site.SiteTopicAutomation {
 	var siteapiSiteTopicAutomation site.SiteTopicAutomation

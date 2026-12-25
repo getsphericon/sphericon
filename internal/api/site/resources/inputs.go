@@ -159,6 +159,7 @@ import (
 // goverter:extend enrollmentProgressStateIn
 // goverter:extend automationsSortIn
 // goverter:extend rulesSortIn
+// goverter:extend segmentsSortIn
 // goverter:extend sortDirectionIn
 // goverter:extend timeIn
 // goverter:extend branchConditionIn
@@ -807,6 +808,8 @@ type Inputs interface {
 	RuleState(source siteapi.SiteRuleState) rules.State
 	// goverter:enum:transform value
 	RulesSort(source siteapi.SiteRulesSort) rules.Sort
+	// goverter:enum:transform value
+	SegmentsSort(source siteapi.SiteSegmentsSort) segments.Sort
 	// goverter:enum:transform value
 	SortDirection(source siteapi.SortDirection) pagination.Direction
 	// goverter:enum:transform value
@@ -1668,6 +1671,15 @@ func rulesSortIn(c Inputs, o siteapi.OptSiteRulesSort) rules.Sort {
 		return ""
 	}
 	return c.RulesSort(v)
+}
+
+// segmentsSortIn is what the Segment list is ordered by: empty for the default.
+func segmentsSortIn(c Inputs, o siteapi.OptSiteSegmentsSort) segments.Sort {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.SegmentsSort(v)
 }
 
 // sortDirectionIn is the direction of a list's order: empty for the list's default.

@@ -147,7 +147,7 @@ function serve({
     ),
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteSegmentsGetMockHandler(EVERYONE),
-    getSiteSegmentsListMockHandler(page([EVERYONE])),
+    getSiteSegmentsListMockHandler(page([{ ...EVERYONE, uses: 0 }])),
     // The server lists the purposes the request names, every purpose when it names none.
     http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), ({ request }) => {
       const purposes = new URL(request.url).searchParams.getAll('purpose')

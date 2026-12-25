@@ -3899,6 +3899,7 @@
       "withinLast_many": "{{subject}} за последние {{count, number}} дней",
       "withinLast_other": "{{subject}} за последние {{count, number}} дня"
     },
+    "contactsColumn": "Контакты",
     "copyName": "{{name}} (копия)",
     "createBroadcast": "Создать рассылку",
     "createTitle": "Новый сегмент",
@@ -3982,10 +3983,6 @@
     "previewUnknownEngagement_many": "Не учтено {{count, number}} контактов: их открытия и переходы не отслеживаются",
     "previewUnknownEngagement_other": "Не учтены {{count, number}} контакта: их открытия и переходы не отслеживаются",
     "propertyKeyLabel": "Название свойства события",
-    "subjectLastOrder": "Последний заказ оформлен",
-    "subjectOrderRevenue": "Выручка по заказам",
-    "subjectOrders": "Заказы",
-    "subjectTag": "Тег {{name}}",
     "uses": {
       "behind": "последняя — {{latest}}",
       "empty": "Ни одна рассылка, автоматизация или форма на сайте не использует этот сегмент",

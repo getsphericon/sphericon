@@ -22,7 +22,6 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { formatList } from '../../utils/list.ts'
 import { operatorLabel } from '../conditions/fieldOperators.ts'
-import { eventSubject } from './conditionSubjects.ts'
 
 // What conditionText writes with: the catalog, the words of an Event action (useEventActionLabel)
 // and the User's Regional format.
@@ -270,4 +269,11 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
   }
 
   return joined(condition, node)
+}
+
+// eventSubject names an event test by its action as the builder does: a System event by its words
+// ("Opened an email"), a customer's action as it was tracked ('Did "purchase"').
+function eventSubject(t: TFunction, labelOf: (action: string) => string, action: string): string {
+  const label = labelOf(action)
+  return label === action ? t(($) => $.segments.didEvent, { action }) : label
 }

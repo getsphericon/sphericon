@@ -1,10 +1,14 @@
 import { http, HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
-import { getSiteSegmentsListMockHandler } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
+import {
+  getSiteSegmentsListMockHandler,
+  getSiteSegmentsPreviewMockHandler,
+} from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import {
   getSiteSegmentsListUrl,
   getSiteSegmentsArchiveUrl,
+  getSiteSegmentsPreviewUrl,
   getSiteSegmentsUnarchiveUrl,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
@@ -19,7 +23,7 @@ import { SegmentsListPage } from './list.tsx'
 
 const WORKSPACE_ID = { workspaceId: '101' }
 const LIST_ROUTE = routeMount(segmentsRoute, WORKSPACE_ID)
-const LIST_REQUEST = 'GET /ui/workspaces/101/segments?page=1&pageSize=10'
+const LIST_REQUEST = 'GET /ui/workspaces/101/segments?page=1&pageSize=10&sort=updatedAt'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const VIPS = {
@@ -30,11 +34,17 @@ const VIPS = {
   revision: 1,
   version: 1,
   archivedAt: null,
+  uses: 0,
   ...TIMESTAMPS,
 }
 const TRIAL = { ...VIPS, id: testId(2), name: 'Trial users' }
 
-test('says what each segment condition tests, and every contact for an empty one', async () => {
+// Every row asks for its count.
+beforeEach(() => {
+  worker.use(getSiteSegmentsPreviewMockHandler({ count: 1234, contacts: [], unknownEngagement: 0 }))
+})
+
+test('says each segment condition in words, and every contact for an empty one', async () => {
   const tested = {
     ...VIPS,
     condition: {
@@ -73,9 +83,9 @@ test('says what each segment condition tests, and every contact for an empty one
 
   await expect
     .element(
-      screen
-        .getByRole('row', { name: /VIP customers/ })
-        .getByRole('cell', { name: 'Tag newsletter · plan · Did "viewed_pricing"' }),
+      screen.getByRole('row', { name: /VIP customers/ }).getByRole('cell', {
+        name: 'Has tag "newsletter" and (plan is "pro" or plan is "team") and Did "viewed_pricing"',
+      }),
     )
     .toBeVisible()
   await expectAccessible()
@@ -84,6 +94,63 @@ test('says what each segment condition tests, and every contact for an empty one
       screen.getByRole('row', { name: /Trial users/ }).getByRole('cell', { name: 'Every contact' }),
     )
     .toBeVisible()
+})
+
+test('a row says how many contacts match now and how many uses it has, which open its uses', async () => {
+  worker.use(getSiteSegmentsListMockHandler(page([{ ...VIPS, uses: 2 }, TRIAL])))
+
+  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
+
+  const used = screen.getByRole('row', { name: /VIP customers/ })
+  await expect.element(used.getByRole('cell', { name: '1,234' })).toBeVisible()
+  await expect
+    .element(used.getByRole('link', { name: '2', exact: true }))
+    .toHaveAttribute('href', `/workspaces/101/segments/${testId(1)}?tab=uses`)
+  const unused = screen.getByRole('row', { name: /Trial users/ })
+  await expect.element(unused.getByRole('cell', { name: '0', exact: true })).toBeVisible()
+  await expectAccessible()
+})
+
+test('a count the server does not give is a dash, and the list stays', async () => {
+  worker.use(
+    getSiteSegmentsListMockHandler(page([VIPS])),
+    http.post<{ workspaceId: string }>(getSiteSegmentsPreviewUrl(':workspaceId'), () =>
+      siteRefusal(500),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
+
+  const row = screen.getByRole('row', { name: /VIP customers/ })
+  await expect.element(row.getByRole('cell', { name: '-', exact: true })).toBeVisible()
+})
+
+test('a sortable header orders the list; the default order is the plain URL', async () => {
+  worker.use(getSiteSegmentsListMockHandler(page([VIPS])))
+
+  const { screen, router } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
+  await screen.getByRole('columnheader', { name: /^Name/ }).getByRole('button').click()
+  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
+
+  // Back to the last changed first, the default order, is the plain URL; turned round, the oldest.
+  const updated = screen.getByRole('columnheader', { name: /^Updated/ }).getByRole('button')
+  await updated.click()
+  await expect.poll(() => router.state.location.search).toEqual({})
+  await updated.click()
+  await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
+})
+
+test('a row starts a broadcast to its segment', async () => {
+  worker.use(getSiteSegmentsListMockHandler(page([VIPS])))
+
+  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+
+  const start = screen.getByRole('menuitem', { name: 'Create broadcast' })
+  await expect.element(start).toBeVisible()
+  const target = new URL(start.element().getAttribute('href') ?? '', window.location.origin)
+  expect(target.pathname).toBe('/workspaces/101/broadcasts/new')
+  expect(target.searchParams.get('segmentId')).toBe(JSON.stringify(testId(1)))
 })
 
 test('archiving a segment calls archive and refreshes the list', async () => {

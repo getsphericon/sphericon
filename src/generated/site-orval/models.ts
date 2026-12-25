@@ -18285,6 +18285,32 @@ export interface SiteSegmentErasure {
 }
 
 /**
+ * A segment as the site's list shows it: with how many armed uses it has
+ */
+export interface SiteSegmentListItem {
+  /** Unique identifier */
+  id: EntityId;
+  /** Segment name */
+  name: string;
+  /** Segment condition: the tree of tests; an empty group matches all contacts */
+  condition: SegmentCondition;
+  /** When the segment was archived; null while it is kept */
+  archivedAt: Timestamp | null;
+  /** The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves */
+  version: VersionNumber;
+  /** Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved */
+  authors: Author[];
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, as many as its uses list */
+  uses: number;
+}
+
+/**
  * Segment resource used by the site UI
  */
 export interface SiteSegmentResource {
@@ -18307,6 +18333,17 @@ export interface SiteSegmentResource {
   /** Last update timestamp */
   updatedAt: Timestamp;
 }
+
+/**
+ * What the Segment list is ordered by
+ */
+export type SiteSegmentsSort = typeof SiteSegmentsSort[keyof typeof SiteSegmentsSort];
+
+
+export const SiteSegmentsSort = {
+  name: 'name',
+  updatedAt: 'updatedAt',
+} as const;
 
 /**
  * A Sending domain and guidance based on its recent email traffic.
@@ -21297,6 +21334,20 @@ export type SiteRulesListFilterSortParameter = SiteRulesSort;
 export type SiteRulesListFilterStateParameter = SiteRuleState[];
 
 /**
+ * true lists the archived segments instead of the kept ones; the default hides them
+ */
+export type SiteSegmentsListFilterArchivedParameter = boolean;
+
+export type SiteSegmentsListFilterDirectionParameter = SortDirection;
+
+/**
+ * Keeps the Segments whose name contains this text, ignoring case
+ */
+export type SiteSegmentsListFilterSearchParameter = string;
+
+export type SiteSegmentsListFilterSortParameter = SiteSegmentsSort;
+
+/**
  * true lists the lifted suppressions instead of the active ones; the default hides them
  */
 export type SiteSuppressionListQueryLiftedParameter = boolean;
@@ -22187,10 +22238,17 @@ export type SiteSegmentsListParams = {
    * @maximum 100
    */
   pageSize?: PageQueryPageSizeParameter;
-  /** true lists the archived resources instead of the kept ones; the default hides them */
-  archived?: ArchivedFilterParameter;
-  /** Text contained in the name or identifying text of a record */
-  search?: SiteListSearchParameter;
+  /** true lists the archived segments instead of the kept ones; the default hides them */
+  archived?: SiteSegmentsListFilterArchivedParameter;
+  /** Keeps the Segments whose name contains this text, ignoring case */
+  search?: SiteSegmentsListFilterSearchParameter;
+  /** What the Segment list is ordered by */
+  sort?: SiteSegmentsListFilterSortParameter;
+  /**
+   * Direction of a list's order. Only the surfaces with a sortable list import this file, so the
+   * others do not carry an unused schema.
+   */
+  direction?: SiteSegmentsListFilterDirectionParameter;
 };
 
 /**
@@ -22198,7 +22256,7 @@ export type SiteSegmentsListParams = {
  */
 export type SiteSegmentsList200 = {
   /** List of items */
-  items: SiteSegmentResource[];
+  items: SiteSegmentListItem[];
   /** Page number (1-based) */
   page: number;
   /** Page size */

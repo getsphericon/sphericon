@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -49,27 +50,68 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, segmentID int64) ([]Us
 	if _, err := u.segments.Get(ctx, s, segmentID); err != nil {
 		return nil, err
 	}
-	broadcasts, err := s.Broadcast().Query().
-		Where(broadcast.SegmentID(segmentID), broadcast.SegmentVersionNotNil(),
-			broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending)).
-		Order(ent.Asc(broadcast.FieldID)).All(ctx)
+	broadcasts, err := armedBroadcasts(s, segmentID).Order(ent.Asc(broadcast.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	forms, err := s.OnsiteFormVersion().Query().
-		Where(onsiteformversion.SegmentID(segmentID), onsiteformversion.SegmentVersionNotNil(),
-			onsiteformversion.PublicationStateEQ(definitionstate.PublicationStateLive), onsiteformversion.PublishedAtNotNil(),
-			onsiteformversion.HasOnsiteFormWith(onsiteform.ActivityStateEQ(definitionstate.ActivityStateActive), onsiteform.ArchivedAtIsNil())).
-		WithOnsiteForm().
+	forms, err := liveForms(s, segmentID).WithOnsiteForm().
 		Order(ent.Asc(onsiteformversion.FieldOnsiteFormID)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-
 	uses := lo.Map(broadcasts, func(b *ent.Broadcast, _ int) Use {
 		return Use{Kind: liveuse.Broadcast, ID: b.ID, Name: b.Name, Channel: &b.Channel, Version: *b.SegmentVersion}
 	})
 	return append(uses, lo.Map(forms, func(v *ent.OnsiteFormVersion, _ int) Use {
 		return Use{Kind: liveuse.OnsiteForm, ID: v.OnsiteFormID, Name: v.Edges.OnsiteForm.Name, Version: *v.SegmentVersion}
 	})...), nil
+}
+
+// armedBroadcasts is the scheduled and sending Broadcasts that pinned a version of the Segments.
+func armedBroadcasts(s *ent.Scoped, segmentIDs ...int64) *ent.BroadcastQuery {
+	return s.Broadcast().Query().
+		Where(broadcast.SegmentIDIn(segmentIDs...), broadcast.SegmentVersionNotNil(),
+			broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending))
+}
+
+// liveForms is the live versions of the published On-site forms that pinned a version of the Segments.
+func liveForms(s *ent.Scoped, segmentIDs ...int64) *ent.OnsiteFormVersionQuery {
+	return s.OnsiteFormVersion().Query().
+		Where(onsiteformversion.SegmentIDIn(segmentIDs...), onsiteformversion.SegmentVersionNotNil(),
+			onsiteformversion.PublicationStateEQ(definitionstate.PublicationStateLive), onsiteformversion.PublishedAtNotNil(),
+			onsiteformversion.HasOnsiteFormWith(onsiteform.ActivityStateEQ(definitionstate.ActivityStateActive), onsiteform.ArchivedAtIsNil()))
+}
+
+// Listed is a Segment of the list with how many armed uses it has, the ones Run returns.
+type Listed struct {
+	Segment *ent.Segment
+	Uses    int
+}
+
+// List returns one page of the Workspace's Segments that f lets through, in its order, each with the
+// number of its armed uses, which one query for each kind of use counts for the whole page.
+func (u *UseCase) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f segments.ListFilter) (pagination.Page[Listed], error) {
+	page, err := u.segments.List(ctx, s, p, f)
+	if err != nil {
+		return pagination.Page[Listed]{}, err
+	}
+	ids := lo.Map(page.Items, func(seg *ent.Segment, _ int) int64 { return seg.ID })
+	var broadcasts, forms []segmentCount
+	if err := armedBroadcasts(s, ids...).GroupBy(broadcast.FieldSegmentID).Aggregate(ent.Count()).Scan(ctx, &broadcasts); err != nil {
+		return pagination.Page[Listed]{}, err
+	}
+	if err := liveForms(s, ids...).GroupBy(onsiteformversion.FieldSegmentID).Aggregate(ent.Count()).Scan(ctx, &forms); err != nil {
+		return pagination.Page[Listed]{}, err
+	}
+	uses := map[int64]int{}
+	for _, row := range append(broadcasts, forms...) {
+		uses[row.SegmentID] += row.Count
+	}
+	return page.Map(func(seg *ent.Segment) Listed { return Listed{Segment: seg, Uses: uses[seg.ID]} }), nil
+}
+
+// segmentCount is how many uses of one kind a Segment has.
+type segmentCount struct {
+	SegmentID int64 `sql:"segment_id"`
+	Count     int   `sql:"count"`
 }
