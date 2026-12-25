@@ -30,11 +30,10 @@ type compiledKey struct {
 }
 
 // entryWeight is what a kept tree weighs: its source, its outputs and tags, and the entry's
-// overhead. A kept source is at most maxCachedSource long, so the sum fits.
+// overhead. One that outweighs the whole cache weighs just more than it, and is not kept.
 func entryWeight(k compiledKey, _ render.Node) uint32 {
-	source := k.source[:min(len(k.source), maxCachedSource)]
-	marks := strings.Count(source, "{{") + strings.Count(source, "{%")
-	return uint32(len(source) + marks*markWeight + entryOverhead)
+	marks := strings.Count(k.source, "{{") + strings.Count(k.source, "{%")
+	return uint32(min(len(k.source)+marks*markWeight+entryOverhead, maxCachedWeight+1))
 }
 
 // compiledTrees are the trees the engines compiled. A Broadcast renders its subject and body once
