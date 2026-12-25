@@ -389,6 +389,22 @@ func (s *Module) MatchingCondition(ctx context.Context, ws *ent.Scoped, cond con
 	return pred, refused(err)
 }
 
+// Membership is whether one Contact is a member by one Condition (Memberships). Invalid is a Condition
+// that does not compile, which has no members to speak of.
+type Membership struct{ Member, Invalid bool }
+
+// Memberships reads whether the Contact is a member by each of conds, in their order, as
+// MatchingCondition finds its members, in one statement whatever their number.
+func (s *Module) Memberships(ctx context.Context, ws *ent.Scoped, contactID int64, conds []conditiontree.Segment) ([]Membership, error) {
+	held, err := s.conditions.SegmentsHold(ctx, ws, contactID, conds)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(held, func(h condition.SegmentHeld, _ int) Membership {
+		return Membership{Member: h.Held, Invalid: h.Err != nil}
+	}), nil
+}
+
 // page is the page of the Contacts pred matches after the id after, ascending, of at most limit
 // (the contract's default page size when below 1), with their Tags when withTags.
 func page(ctx context.Context, ws *ent.Scoped, pred predicate.Contact, after int64, limit int, withTags bool) (pagination.IDPage[*ent.Contact], error) {

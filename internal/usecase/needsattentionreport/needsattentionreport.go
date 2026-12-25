@@ -475,17 +475,18 @@ func (m *UseCase) heldBroadcasts(ctx context.Context, s *ent.Scoped, _ at) ([]It
 	if err != nil {
 		return nil, err
 	}
+	inReview := lo.FilterMap(held, func(b *ent.Broadcast, _ int) (int64, bool) { return b.ID, waitsForReview(b) })
+	stats, err := m.broadcasts.StatsOf(ctx, s, inReview...)
+	if err != nil {
+		return nil, err
+	}
 	items := make([]Item, 0, len(held))
 	for _, b := range held {
 		item := Item{
 			Kind: KindBroadcastHeld, Count: 1,
 			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name, Channel: b.Channel}, HoldReason: b.HoldReason,
 		}
-		if b.HoldReason != nil && holdreason.IsReview(*b.HoldReason) {
-			stats, err := m.broadcasts.StatsOf(ctx, s, b.ID)
-			if err != nil {
-				return nil, err
-			}
+		if waitsForReview(b) {
 			st := stats[b.ID]
 			if *b.HoldReason == holdreason.ContentRefused {
 				item.Since = b.ContentHeldAt
@@ -498,6 +499,11 @@ func (m *UseCase) heldBroadcasts(ctx context.Context, s *ent.Scoped, _ at) ([]It
 		items = append(items, item)
 	}
 	return items, nil
+}
+
+// waitsForReview reports whether the Broadcast is held until a review.
+func waitsForReview(b *ent.Broadcast) bool {
+	return b.HoldReason != nil && holdreason.IsReview(*b.HoldReason)
 }
 
 // automationsCannotSend reads the active Automations a send step of which would be held now for a
@@ -687,25 +693,26 @@ func (m *UseCase) quietEventTraffic(ctx context.Context, s *ent.Scoped, _ at) ([
 	if err != nil {
 		return nil, err
 	}
+	var inputsOf map[int64][]int64
+	if len(inputIndex) > 0 {
+		if inputsOf, err = m.automations.TriggerEventSourceInputs(ctx, s, triggers); err != nil {
+			return nil, err
+		}
+	}
 	for _, t := range triggers {
 		a := t.Automation
 		subject := Subject{Type: ObjectAutomation, ID: a.ID, Name: a.Name}
-		if len(inputIndex) > 0 {
-			inputs, err := m.automations.TriggerEventSourceInputs(ctx, s, t)
-			if err != nil {
-				return nil, err
+		inputs := inputsOf[a.ID]
+		explained := len(inputs) > 0 && lo.EveryBy(inputs, func(id int64) bool {
+			_, ok := inputIndex[id]
+			return ok
+		})
+		if explained {
+			for _, inputID := range inputs {
+				item := &items[inputIndex[inputID]]
+				item.AffectedAutomations = append(item.AffectedAutomations, subject)
 			}
-			explained := len(inputs) > 0 && lo.EveryBy(inputs, func(id int64) bool {
-				_, ok := inputIndex[id]
-				return ok
-			})
-			if explained {
-				for _, inputID := range inputs {
-					item := &items[inputIndex[inputID]]
-					item.AffectedAutomations = append(item.AffectedAutomations, subject)
-				}
-				continue
-			}
+			continue
 		}
 		items = append(items, Item{Kind: KindAutomationTriggerQuiet, Count: 1, Subject: &subject, Since: &t.Since})
 	}

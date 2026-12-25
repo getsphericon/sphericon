@@ -70,9 +70,10 @@ func externalIntegrations(s *ent.Scoped) *ent.IntegrationQuery {
 		Order(ent.Asc(integration.FieldID))
 }
 
-// ExternalSenders lists the Workspace's real senders for setup, including disabled ones.
+// ExternalSenders lists the Workspace's real senders for setup, including disabled ones, each with its
+// Connection and the provider state of that.
 func (m *Module) ExternalSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
-	return externalIntegrations(s).All(ctx)
+	return externalIntegrations(s).WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() }).All(ctx)
 }
 
 // All reads every kept Integration of the Workspace as a View, ascending by id.

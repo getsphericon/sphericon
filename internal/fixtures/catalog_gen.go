@@ -15125,6 +15125,18 @@ const (
 	RuleOrScenariosClickedName = "Tag a Contact who clicked"
 	// RuleOrScenariosClickedVersionID is from fixtures/rule_versions.
 	RuleOrScenariosClickedVersionID = 938210
+	// RuleOrScenariosFilteredAloneID is from fixtures/rules.
+	RuleOrScenariosFilteredAloneID = 938211
+	// RuleOrScenariosFilteredAloneName is from fixtures/rules.
+	RuleOrScenariosFilteredAloneName = "Tag a paid order, alone on its action"
+	// RuleOrScenariosFilteredPaidID is from fixtures/rules.
+	RuleOrScenariosFilteredPaidID = 938212
+	// RuleOrScenariosFilteredPaidName is from fixtures/rules.
+	RuleOrScenariosFilteredPaidName = "Tag a paid order"
+	// RuleOrScenariosFilteredRefundedID is from fixtures/rules.
+	RuleOrScenariosFilteredRefundedID = 938213
+	// RuleOrScenariosFilteredRefundedName is from fixtures/rules.
+	RuleOrScenariosFilteredRefundedName = "Tag a refunded order"
 	// RuleOuroborosEnrollOnGoalID is from fixtures/rules.
 	RuleOuroborosEnrollOnGoalID = 15530
 	// RuleOuroborosEnrollOnGoalName is from fixtures/rules.

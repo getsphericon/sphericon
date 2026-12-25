@@ -79,6 +79,20 @@ func (r *Routes) forSend(ctx context.Context, s *ent.Scoped, channel channels.Ch
 	return row, nil
 }
 
+// CanSend is ForSend's rule for an Integration already read with its Connection (ExternalSenders, All):
+// whether a send that names it goes through it. A read of many senders asks it in place of a ForSend
+// for each.
+func CanSend(row *ent.Integration) bool {
+	if row.DiscardedAt != nil || !row.Enabled {
+		return false
+	}
+	if row.ConnectionID == nil {
+		return true
+	}
+	connection := row.Edges.Connection
+	return connection != nil && connection.DiscardedAt == nil && !connection.Paused
+}
+
 // Through is the Integration of channel that work on that Channel naming id goes through, enabled
 // or not: the one named by id, or the Channel's default when id is nil. A named Integration that is
 // discarded or of another Channel is messaging.ErrNoProvider, never the default in its place: no send goes

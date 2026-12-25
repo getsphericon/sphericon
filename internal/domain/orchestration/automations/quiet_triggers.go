@@ -6,6 +6,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -138,26 +140,34 @@ func (m *Module) QuietTriggers(ctx context.Context, s *ent.Scoped) ([]QuietTrigg
 	return quiet, nil
 }
 
-// TriggerEventSourceInputs returns the Event source inputs behind the prior matches. A missing Event
-// (for example, after Erasure) or one with no recorded input leaves the Trigger unexplained.
-func (m *Module) TriggerEventSourceInputs(ctx context.Context, s *ent.Scoped, trigger QuietTrigger) ([]int64, error) {
+// TriggerEventSourceInputs returns the Event source inputs behind the prior matches of each Trigger,
+// keyed by its Automation's id. The Events of all the Triggers are read together. A missing Event (for
+// example, after Erasure) or one with no recorded input leaves its Trigger unexplained: it is not a key.
+func (m *Module) TriggerEventSourceInputs(ctx context.Context, s *ent.Scoped, triggers []QuietTrigger) (map[int64][]int64, error) {
 	const batchSize = 1000
-	inputs := map[int64]struct{}{}
-	for ids := range slices.Chunk(trigger.eventIDs, batchSize) {
-		rows, err := s.Event().Query().Where(event.SourceIDIn(ids...)).
-			Select(event.FieldEventSourceInputID).All(ctx)
+	eventIDs := lo.Uniq(lo.FlatMap(triggers, func(t QuietTrigger, _ int) []string { return t.eventIDs }))
+	inputOf := make(map[string]int64, len(eventIDs))
+	for ids := range slices.Chunk(eventIDs, batchSize) {
+		rows, err := s.Event().Query().Where(event.SourceIDIn(ids...), event.EventSourceInputIDNotNil()).
+			Select(event.FieldSourceID, event.FieldEventSourceInputID).All(ctx)
 		if err != nil {
 			return nil, err
 		}
-		if len(rows) != len(ids) {
-			return nil, nil
-		}
 		for _, row := range rows {
-			if row.EventSourceInputID == nil {
-				return nil, nil
-			}
-			inputs[*row.EventSourceInputID] = struct{}{}
+			inputOf[*row.SourceID] = *row.EventSourceInputID
 		}
 	}
-	return slices.Sorted(maps.Keys(inputs)), nil
+	out := make(map[int64][]int64, len(triggers))
+	for _, t := range triggers {
+		inputs := make(map[int64]struct{})
+		explained := lo.EveryBy(t.eventIDs, func(id string) bool {
+			input, ok := inputOf[id]
+			inputs[input] = struct{}{}
+			return ok
+		})
+		if explained {
+			out[t.Automation.ID] = slices.Sorted(maps.Keys(inputs))
+		}
+	}
+	return out, nil
 }

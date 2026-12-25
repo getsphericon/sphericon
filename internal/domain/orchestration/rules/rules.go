@@ -784,28 +784,34 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 	if err != nil {
 		return nil, err
 	}
-	var fired []int64
 	var failures []error
+	var holding []*ent.RuleVersion
 	for i, r := range active {
-		live := r.LiveVersion()
 		if err := held[i].Err; err != nil {
 			failures = append(failures, fmt.Errorf("rule %d: %w", r.ID, err))
 			continue
 		}
-		if !held[i].Held {
+		if held[i].Held {
+			holding = append(holding, r.LiveVersion())
+		}
+	}
+	// The Trigger filters of the Rules that hold are read in one statement too.
+	triggered, err := matchTriggers(ctx, s, holding, ev)
+	if err != nil {
+		return nil, errors.Join(append(failures, err)...)
+	}
+	var fired []int64
+	for i, live := range holding {
+		if err := triggered[i].err; err != nil {
+			failures = append(failures, fmt.Errorf("rule %d: %w", live.RuleID, err))
 			continue
 		}
-		matched, err := matchesTrigger(ctx, s, live, ev)
-		if err != nil {
-			failures = append(failures, fmt.Errorf("rule %d: %w", r.ID, err))
-			continue
-		}
-		if !matched {
+		if !triggered[i].matched {
 			continue
 		}
 		id, err := m.fire(ctx, s, live, ev)
 		if err != nil {
-			failures = append(failures, fmt.Errorf("rule %d: %w", r.ID, err))
+			failures = append(failures, fmt.Errorf("rule %d: %w", live.RuleID, err))
 			continue
 		}
 		if id != 0 {

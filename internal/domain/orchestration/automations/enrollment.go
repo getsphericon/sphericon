@@ -192,7 +192,11 @@ func (m *StepExecution) enrollOnTrigger(ctx context.Context, s *ent.Scoped, pub 
 			return false, nil
 		}
 		// The first entry check: an Event its filter misses is no entry, and nothing is recorded.
-		return startsFrom(ctx, s, eventMatcherOf(live), o.Action, sourceOf(o.Cause), contactID)
+		starts, err := startsFrom(ctx, s, []eventmatcher.Matcher{eventMatcherOf(live)}, o.Action, sourceOf(o.Cause), contactID)
+		if err != nil {
+			return false, err
+		}
+		return starts[0], nil
 	})
 }
 
@@ -766,7 +770,7 @@ func exitScope(m eventmatcher.Matcher, a *ent.Automation) []predicate.Event {
 
 // triggeredBy lists the active Automations whose live version's Trigger the Event matches (ADR
 // 0065, ADR 0133): the candidates by the action, the hot lookup the action's column serves, then
-// each candidate's filter run on the stored Event (matchesEvent).
+// every candidate's filter run on the stored Event in one statement (startsFrom).
 func triggeredBy(ctx context.Context, s *ent.Scoped, ev Event, contactID int64) ([]int64, error) {
 	candidates, err := s.Automation().Query().
 		Where(
@@ -781,15 +785,10 @@ func triggeredBy(ctx context.Context, s *ent.Scoped, ev Event, contactID int64) 
 	if err != nil {
 		return nil, err
 	}
-	var ids []int64
-	for _, a := range candidates {
-		ok, err := startsFrom(ctx, s, eventMatcherOf(a.LiveVersion()), ev.Action, ev.SourceID, contactID)
-		if err != nil {
-			return nil, err
-		}
-		if ok {
-			ids = append(ids, a.ID)
-		}
+	matchers := lo.Map(candidates, func(a *ent.Automation, _ int) eventmatcher.Matcher { return eventMatcherOf(a.LiveVersion()) })
+	starts, err := startsFrom(ctx, s, matchers, ev.Action, ev.SourceID, contactID)
+	if err != nil {
+		return nil, err
 	}
-	return ids, nil
+	return lo.FilterMap(candidates, func(a *ent.Automation, i int) (int64, bool) { return a.ID, starts[i] }), nil
 }

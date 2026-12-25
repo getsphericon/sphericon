@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -200,9 +201,41 @@ func PermitsOccurrence(action string, properties map[string]any) bool {
 	return systemevent.IsInstanceActivity(action) || !systemevent.ReservedAction(action)
 }
 
-func matchesTrigger(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Event) (bool, error) {
+// triggerMatch is whether an Event is a Trigger event of one Rule version: err is a filter that does
+// not compile, for which matched means nothing.
+type triggerMatch struct {
+	matched bool
+	err     error
+}
+
+// matchTriggers reports, for each of versions in their order, whether ev is one of its Trigger events.
+// The filters run on the stored Event in one statement, whatever the number of versions.
+func matchTriggers(ctx context.Context, s *ent.Scoped, versions []*ent.RuleVersion, ev Event) ([]triggerMatch, error) {
+	out := make([]triggerMatch, len(versions))
+	var filters []predicate.Event
+	var at []int
+	for i, v := range versions {
+		matched, filter, err := triggerOn(v, ev)
+		out[i] = triggerMatch{matched: matched, err: err}
+		if filter != nil {
+			filters, at = append(filters, filter), append(at, i)
+		}
+	}
+	passed, err := events.MatchEach(ctx, s, event.ID(ev.RowID), filters)
+	if err != nil {
+		return nil, err
+	}
+	for k, i := range at {
+		out[i].matched = passed[k]
+	}
+	return out, nil
+}
+
+// triggerOn reports whether ev is a Trigger event of v by its action and Channel. filter is the
+// Trigger's own, which the stored Event decides; nil when there is none to run.
+func triggerOn(v *ent.RuleVersion, ev Event) (matched bool, filter predicate.Event, err error) {
 	if !PermitsOccurrence(ev.Action, ev.Properties) {
-		return false, nil
+		return false, nil, nil
 	}
 	for _, t := range TriggerMatchers(v) {
 		if t.Action != ev.Action || !t.Selection().Valid(systemevent.UseRule) {
@@ -212,15 +245,15 @@ func matchesTrigger(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev E
 			continue
 		}
 		if t.Filter == nil {
-			return true, nil
+			return true, nil, nil
 		}
 		path, err := condition.CompileSelectedEventFilter(t.Action, t.Channels, *t.Filter)
 		if err != nil {
-			return false, err
+			return false, nil, err
 		}
-		return s.Event().Query().Where(event.ID(ev.RowID), path.Holds(event.FieldProperties)).Exist(ctx)
+		return false, path.Holds(event.FieldProperties), nil
 	}
-	return false, nil
+	return false, nil, nil
 }
 
 func checkTriggerProperties(g conditiontree.Rule, triggers []eventmatcher.Matcher) error {

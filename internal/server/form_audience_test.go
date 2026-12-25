@@ -11,8 +11,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -84,4 +86,34 @@ func TestFormAudienceUsesWorkspaceMembershipAfterIdentify(t *testing.T) {
 	assert.ElementsMatch(t, []formsapi.EntityID{member, known}, eligible(key))
 	assert.NotContains(t, eligible(key), testhelper.EID[formsapi.EntityID](fixtures.OnsiteFormSqConfirmerBrokenPinID))
 	assert.Empty(t, eligible(fixtures.GlobexCollectKey))
+}
+
+// Fixtures: the audiences of the member and the excluded form name one Segment, which Alice is in.
+func TestFormAudienceRunsTheSameQueriesForOneSegmentAudienceAndSeveral(t *testing.T) {
+	env := testhelper.Setup(t)
+	const device = "form-audience-queries"
+	// test writes: an audience is read for a Visitor known as a Contact
+	err := env.CollectWithKey(t, fixtures.SqConfirmerCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+		VisitorID: device, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactSqConfirmerAliceEmail),
+	})
+	require.NoError(t, err)
+	version := func(formID int64) int64 {
+		return env.Unscoped.OnsiteFormVersion.Query().Where(onsiteformversion.OnsiteFormID(formID)).OnlyIDX(t.Context())
+	}
+	member, excluded := version(fixtures.OnsiteFormSqConfirmerMemberID), version(fixtures.OnsiteFormSqConfirmerExcludedID)
+	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	forms := testhelper.Module[*onsiteforms.Module](env)
+	n := testhelper.CountQueries(env)
+
+	one, err := forms.EligibleForms(t.Context(), s, device, []int64{member})
+	require.NoError(t, err)
+	oneQueries := n.Swap(0)
+	several, err := forms.EligibleForms(t.Context(), s, device, []int64{member, excluded})
+	require.NoError(t, err)
+	severalQueries := n.Load()
+
+	assert.Equal(t, []int64{fixtures.OnsiteFormSqConfirmerMemberID}, one)
+	assert.Equal(t, []int64{fixtures.OnsiteFormSqConfirmerMemberID}, several)
+	assert.Positive(t, oneQueries)
+	assert.Equal(t, oneQueries, severalQueries)
 }
