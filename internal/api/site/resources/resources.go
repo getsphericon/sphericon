@@ -78,11 +78,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
+	"github.com/getsphericon/sphericon/internal/kernel/rulewords"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -1298,6 +1300,7 @@ type Converter interface {
 	// goverter:map EntryVerdict | optEntryVerdict
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
+	// goverter:map Failure Failure | stepFailure
 	TimelineStepToResource(source automations.TimelineStep) siteapi.EnrollmentTimelineStep
 	TimelineStepsToResources(source []automations.TimelineStep) []siteapi.EnrollmentTimelineStep
 	PathPreviewToResource(source automations.PathPreviewResult) siteapi.PathPreviewResult
@@ -1329,6 +1332,7 @@ type Converter interface {
 	// goverter:map SkippedReason | optSkippedReason
 	// goverter:map HoldReason | optHoldReason
 	// goverter:map DeferralCause | optDeferralCause
+	// goverter:map . RenderError | previewRenderError
 	PreviewSendToResource(source outboundmessages.PreviewSend) siteapi.PathPreviewSend
 	// goverter:enum:transform value
 	PreviewVerdictToResource(source outboundmessages.PreviewVerdict) siteapi.PreviewSendVerdict
@@ -1568,6 +1572,7 @@ type Converter interface {
 	SuppressionToExport(source *ent.Suppression) siteapi.ContactExportSuppression
 	ConfirmationToExport(source *ent.Confirmation) siteapi.ContactExportConfirmation
 	// goverter:map . SendingSource | outboundMessageSendingSource
+	// goverter:map Failure Failure | messageFailure
 	OutboundMessageToExport(source *ent.OutboundMessage) siteapi.ContactExportOutboundMessage
 	BroadcastRecipientToExport(source *ent.BroadcastRecipient) siteapi.ContactExportBroadcastRecipient
 
@@ -1741,7 +1746,7 @@ type Converter interface {
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) siteapi.ConnectionStandingWarning
 	// goverter:enum:transform value
 	RuleActionStatusToResource(source ruleaction.Outcome) siteapi.RuleActionStatus
-	// goverter:map Detail | optNonEmpty
+	// goverter:map . Detail | ruleActionDetail
 	RuleActionResultToResource(source ruleaction.Result) siteapi.RuleActionResult
 	// goverter:enum:transform value
 	RuleActionTypeToResource(source ruleaction.Type) siteapi.RuleActionType
@@ -2278,7 +2283,7 @@ func transactionalError(m *ent.OutboundMessage) siteapi.NilString {
 	if m.DeliveryState != deliverystate.Failed || m.Failure == nil {
 		return siteapi.NilString{Null: true}
 	}
-	return siteapi.NewNilString(*m.Failure)
+	return siteapi.NewNilString(messagefailure.Words(*m.Failure).In(i18n.Instance()))
 }
 
 // optStepID is a Step id absent when there is none.
@@ -3001,6 +3006,11 @@ func ruleEditedCondition(r *ent.Rule) (siteapi.RuleCondition, error) {
 // ruleEditedActions are the Actions of the version an edit of the Rule starts from.
 func ruleEditedActions(c Converter, r *ent.Rule) []siteapi.SiteRuleAction {
 	return ruleActions(c, ruleEdited(r).Actions)
+}
+
+// ruleActionDetail is what a Rule's Action says of how it ended, in the Instance's language (ADR 0381).
+func ruleActionDetail(r ruleaction.Result) siteapi.OptString {
+	return optNonEmpty(rulewords.Detail(r, i18n.Instance()))
 }
 
 // optNonEmpty is a text that is absent when empty.
@@ -3752,6 +3762,14 @@ func previewBranchOutcomes(c Converter, m map[string]conditiontree.Truth) siteap
 	return convert.OptMapVia[siteapi.OptPathPreviewStepBranchOutcomes, siteapi.PathPreviewStepBranchOutcomes](m, c.ConditionTruthToResource)
 }
 
+// previewRenderError is why a previewed message cannot be rendered, in the Instance's language (ADR 0381).
+func previewRenderError(in outboundmessages.PreviewSend) siteapi.OptString {
+	if in.RenderError == nil {
+		return siteapi.OptString{}
+	}
+	return siteapi.NewOptString(in.RenderError.In(i18n.Instance()))
+}
+
 func previewSend(c Converter, in *outboundmessages.PreviewSend) siteapi.OptPathPreviewSend {
 	return convert.OptVia[siteapi.OptPathPreviewSend](in, c.PreviewSendToResource)
 }
@@ -3891,4 +3909,21 @@ func streamImportState(phase importstream.Phase) siteapi.StreamImportState {
 	case importstream.Idle:
 	}
 	return siteapi.StreamImportStateIdle
+}
+
+// messageFailure is why a message failed, in the Instance's language where the app words it (ADR 0381).
+func messageFailure(stored *string) siteapi.NilString {
+	return siteapi.NewNilStringFromPtr(failureWords(stored))
+}
+
+// stepFailure is messageFailure of an Enrollment's step.
+func stepFailure(stored *string) siteapi.OptString {
+	return siteapi.NewOptStringFromPtr(failureWords(stored))
+}
+
+func failureWords(stored *string) *string {
+	if stored == nil {
+		return nil
+	}
+	return new(messagefailure.Words(*stored).In(i18n.Instance()))
 }

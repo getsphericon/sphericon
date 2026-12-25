@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -23,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
@@ -70,15 +72,16 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 		result := events.AttemptResult{
 			Outcome: events.TrackingAccepted, Reason: observation.Items[i].Note, Verification: observation.Verification, ContactID: observation.Items[i].ContactID,
 		}
-		reason, refused := failed[i]
+		refused := failed[i]
 		switch {
 		case err != nil && !observation.Items[i].Committed:
-			result.Outcome, result.Reason = "rejected", "Tracking request failed"
+			result.Outcome, result.Reason = "rejected", i18n.T(i18n.ErrorsLiveRequestFailed, nil)
 			if shown, ok := validation.Shown(err); ok {
 				result.Reason = shown
 			}
 		case refused:
-			result.Outcome, result.Reason = "rejected", reason
+			result.Outcome = "rejected"
+			result.Reason = cmp.Or(observation.Items[i].RefusedReason, i18n.T(i18n.ErrorsLiveItemFailed, nil))
 		case observation.Items[i].Duplicate:
 			result.Outcome = "duplicate"
 		}
@@ -89,22 +92,17 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 	return answer, err
 }
 
-// failedItems is why each refused Event of a batch was refused, by its position in the request.
-func failedItems(answer any) map[int]string {
-	const unexplained = "Tracking item failed"
-	failed := map[int]string{}
+// failedItems is which Events of a batch were refused, by their position in the request.
+func failedItems(answer any) map[int]bool {
+	failed := map[int]bool{}
 	switch batch := answer.(type) {
 	case *externalapi.RecordEventsResult:
 		for i := range batch.Results {
-			if problem, ok := batch.Results[i].Error.Get(); ok {
-				failed[i] = problem.Detail.Or(unexplained)
-			}
+			_, failed[i] = batch.Results[i].Error.Get()
 		}
 	case *collectapi.CollectEventsResult:
 		for i := range batch.Results {
-			if problem, ok := batch.Results[i].Error.Get(); ok {
-				failed[i] = problem.Detail.Or(unexplained)
-			}
+			_, failed[i] = batch.Results[i].Error.Get()
 		}
 	}
 	return failed
@@ -151,7 +149,7 @@ type collectErrors struct {
 
 func (h collectErrors) NewError(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCodeWithHeaders {
 	res := h.Handler.NewError(ctx, err)
-	h.observer.rejected(ctx, err, res.Response.Detail.Or("Invalid tracking item"))
+	h.observer.rejected(ctx, err, res.Response.Detail.Or(""))
 	return res
 }
 
@@ -163,7 +161,7 @@ type externalErrors struct {
 
 func (h externalErrors) NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCodeWithHeaders {
 	res := h.Handler.NewError(ctx, err)
-	h.observer.rejected(ctx, err, res.Response.Detail.Or("Invalid tracking item"))
+	h.observer.rejected(ctx, err, res.Response.Detail.Or(""))
 	return res
 }
 
@@ -189,11 +187,25 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 	}
 	r, items := o.request(source, decode.Name, raw, req)
 	eventintake.Unread(ctx, intakeOperations[decode.Name].entry, eventsOfRequest(ctx, len(items)))
-	reason := "Could not decode the tracking request"
+	reason := i18n.T(i18n.ErrorsLiveRequestUndecoded, nil)
 	if json.Valid(raw) {
-		reason = detail
+		reason = decodeReason(ctx, err, cmp.Or(detail, reason))
 	}
 	if _, writeErr := r.BeginAttempts(ctx, s, items, events.AttemptResult{Outcome: "rejected", Reason: reason}); writeErr != nil {
 		slog.WarnContext(ctx, "could not store rejected tracking request", "request_id", r.ID)
 	}
+}
+
+// decodeReason is why a body that is JSON was not decoded, as Live events says it: the problem's
+// detail on an English Instance, and elsewhere each refused property with the catalog's words for
+// its failure, or the catalog's words for the whole body when the failure names no property: the
+// decoder's own are English.
+func decodeReason(ctx context.Context, err error, detail string) string {
+	if i18n.Instance() == i18n.English {
+		return detail
+	}
+	if reason, ok := response.DecodeReason(ctx, i18n.Instance(), err); ok {
+		return reason
+	}
+	return i18n.T(i18n.ErrorsLiveRequestUndecoded, nil)
 }

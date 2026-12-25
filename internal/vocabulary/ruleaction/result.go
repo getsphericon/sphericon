@@ -1,5 +1,7 @@
 package ruleaction
 
+import "encoding/json"
+
 // Outcome is how one Action ended.
 type Outcome string
 
@@ -18,5 +20,10 @@ const (
 type Result struct {
 	Type   Type    `json:"type"`
 	Status Outcome `json:"status"`
-	Detail string  `json:"detail,omitempty"`
+	// Detail is a skip's reason code or the words of a failure, in English.
+	Detail string `json:"detail,omitempty"`
+	// Words is the Detail the app words itself, kept as what it says, so that each surface
+	// words it for its reader (ADR 0381). It is empty for a code and for the words of another system.
+	// Package rulewords writes and reads it: the events bus reaches this package and no catalogue.
+	Words json.RawMessage `json:"words,omitempty"`
 }

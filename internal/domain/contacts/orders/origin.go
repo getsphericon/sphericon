@@ -8,6 +8,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
@@ -20,7 +22,7 @@ const (
 func acceptedOrigin(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (key string, ignored bool, err error) {
 	origin, err := originOf(ev.Properties)
 	if err != nil {
-		return "", false, eventintake.Reject(err.Error())
+		return "", false, eventintake.Reject(validation.TextOf(err))
 	}
 	if origin.System == "" {
 		return "", false, nil
@@ -56,7 +58,7 @@ func originOf(props map[string]any) (orderorigin.Origin, error) {
 	store, _ := rawStore.(string)
 	origin := orderorigin.Origin{System: system, Store: store}
 	if err := origin.Validate(); err != nil {
-		return orderorigin.Origin{}, refuse("order_system and order_store: %s", err)
+		return orderorigin.Origin{}, refuse(i18n.ErrorsOrderOrigin, map[string]any{"Reason": i18n.Msg(i18n.ErrorsOrderOriginParts, nil)})
 	}
 	return origin, nil
 }

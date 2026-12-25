@@ -8,6 +8,8 @@ type Item struct {
 	Duplicate     bool
 	IgnoredReason string
 	Committed     bool
+	// RefusedReason is why Live events says an item of a batch was refused.
+	RefusedReason string
 	// Note is what Live Events says of the item beyond its outcome: it was stored with a warning.
 	Note string
 }
@@ -58,6 +60,13 @@ func Duplicate(ctx context.Context) {
 func Ignore(ctx context.Context, reason string) {
 	if it := item(ctx); it != nil {
 		it.IgnoredReason = reason
+	}
+}
+
+// Refused records why the item was refused, when the call refuses its items one by one.
+func Refused(ctx context.Context, reason string) {
+	if it := item(ctx); it != nil {
+		it.RefusedReason = reason
 	}
 }
 func Committed(ctx context.Context) {

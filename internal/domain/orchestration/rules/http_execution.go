@@ -12,8 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/kernel/rulewords"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -86,14 +88,14 @@ func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	}
 	c, err := s.Contact().Get(ctx, f.ContactID)
 	if ent.IsNotFound(err) {
-		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: "contact not found"})
+		return record(rulewords.Said(ruleaction.Failed, i18n.Msg(i18n.ErrorsContactNotFound, nil)))
 	}
 	if err != nil {
 		return jobrun.Outcome{}, err
 	}
 	opened, err := m.OpenHTTP(action)
 	if err != nil {
-		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: "the stored call cannot be opened"})
+		return record(rulewords.Said(ruleaction.Failed, i18n.Msg(i18n.ErrorsRuleCallUnreadable, nil)))
 	}
 	bindings := outboundmessages.Bindings(c, outboundmessages.EventVariables(f.Action, f.Properties))
 	body, err := httpcall.RenderBody(action.Body, bindings)

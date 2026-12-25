@@ -1777,7 +1777,17 @@ export default interface Resources {
         "queues": "Queues",
         "resume": "Resume queue",
         "retry": "Retry job",
-        "state": "State"
+        "state": "State",
+        "states": {
+          "available": "Available",
+          "cancelled": "Cancelled",
+          "completed": "Completed",
+          "discarded": "Discarded",
+          "pending": "Pending",
+          "retryable": "Waiting to retry",
+          "running": "Running",
+          "scheduled": "Scheduled"
+        }
       },
       "login": {
         "codeLabel": "Authentication code",
@@ -4695,6 +4705,7 @@ export default interface Resources {
           },
           "title": "Sending account"
         },
+        "accountNoun": "account",
         "accounts": "Accounts",
         "addNoun": "Add {{noun}}",
         "addProvider": "Add provider",
@@ -4920,7 +4931,7 @@ export default interface Resources {
         "state": {
           "complete": "Import complete",
           "failed": "Import stopped after repeated failures. Resume it to continue from the last saved page.",
-          "idle": "settings.streamImport.state.idle",
+          "idle": "Import not started",
           "paused": "Import paused",
           "running": "Import running. You can leave this page."
         },

@@ -66,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -589,7 +590,7 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 			return Result{}, err
 		}
 		return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
-			return call.m.fail(ctx, ts, msg, err.Error(), outcomeInvalidContent)
+			return call.m.fail(ctx, ts, msg, messagefailure.Unrendered(err), outcomeInvalidContent)
 		})
 	}
 
@@ -926,7 +927,7 @@ type accepted struct {
 
 // ErrContactErased is the failure of a message whose Contact was erased (ADR 0021) before a retry
 // sent it.
-var ErrContactErased = errors.New("the contact was erased before the message was sent")
+var ErrContactErased = messagefailure.Cause(messagefailure.ContactErased)
 
 // contactErased reports whether the Request carries a Contact that no longer exists in
 // the Workspace. A send with no Contact (a Transactional address) is never erased here.
@@ -990,7 +991,7 @@ func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, caus
 		// room under every cap for a message that may have gone out (ADR 0245).
 		return m.takeUnconfirmed(ctx, s, msg)
 	}
-	return m.failLapsed(ctx, s, msg, cause.Error())
+	return m.failLapsed(ctx, s, msg, messagefailure.Of(cause))
 }
 
 // leaseLive says whether the claim on msg is still within its lease: another attempt may be
@@ -1061,7 +1062,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 				SetChannel(f.Channel).
 				SetIdempotencyKey(key).
 				SetDeliveryState(deliverystate.Failed).
-				SetFailure(cause.Error())
+				SetFailure(messagefailure.Of(cause))
 			stampRef(create, req.Ref)
 			f.Waited.stamp(create)
 			if f.ContactID != 0 {
@@ -1079,7 +1080,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 			if err := m.publishOutcome(ctx, ts, id, systemevent.MessageFailed, outcomeRecipientFailed, ""); err != nil {
 				return Result{}, err
 			}
-			return Result{Outcome: Failed, Failure: cause.Error(), MessageID: id}, nil
+			return Result{Outcome: Failed, Failure: messagefailure.Of(cause), MessageID: id}, nil
 		})
 		if err != nil || holder == nil {
 			return res, err
@@ -1101,7 +1102,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 		return m.takeUnconfirmed(ctx, s, msg)
 	}
 	return m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
-		return m.failLapsed(ctx, ts, msg, cause.Error())
+		return m.failLapsed(ctx, ts, msg, messagefailure.Of(cause))
 	})
 }
 

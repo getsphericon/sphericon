@@ -5276,7 +5276,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) sit
 		siteapiContactExportOutboundMessage.ProviderMessageID = site.NewNilStringFromPtr((*source).ProviderMessageID)
 		siteapiContactExportOutboundMessage.DeliveryState = string((*source).DeliveryState)
 		siteapiContactExportOutboundMessage.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
-		siteapiContactExportOutboundMessage.Failure = site.NewNilStringFromPtr((*source).Failure)
+		siteapiContactExportOutboundMessage.Failure = messageFailure((*source).Failure)
 		siteapiContactExportOutboundMessage.ClaimedAt = timestamp((*source).ClaimedAt)
 		siteapiContactExportOutboundMessage.SentAt = nilTimestamp((*source).SentAt)
 		siteapiContactExportOutboundMessage.DeliveredAt = nilTimestamp((*source).DeliveredAt)
@@ -5824,7 +5824,7 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 	siteapiPathPreviewSend.SkippedReason = optSkippedReason(c, source.SkippedReason)
 	siteapiPathPreviewSend.HoldReason = optHoldReason(c, source.HoldReason)
 	siteapiPathPreviewSend.DeferralCause = optDeferralCause(c, source.DeferralCause)
-	siteapiPathPreviewSend.RenderError = site.NewOptStringFromPtr(source.RenderError)
+	siteapiPathPreviewSend.RenderError = previewRenderError(source)
 	siteapiPathPreviewSend.DeferredUntil = optTimestamp(source.DeferredUntil)
 	siteapiPathPreviewSend.Subject = site.NewOptStringFromPtr(source.Subject)
 	siteapiPathPreviewSend.Text = site.NewOptStringFromPtr(source.Text)
@@ -6301,7 +6301,7 @@ func (c *ConverterImpl) RuleActionResultToResource(source ruleaction.Result) sit
 	var siteapiRuleActionResult site.RuleActionResult
 	siteapiRuleActionResult.Type = c.RuleActionTypeToResource(source.Type)
 	siteapiRuleActionResult.Status = c.RuleActionStatusToResource(source.Status)
-	siteapiRuleActionResult.Detail = optNonEmpty(source.Detail)
+	siteapiRuleActionResult.Detail = ruleActionDetail(source)
 	return siteapiRuleActionResult
 }
 func (c *ConverterImpl) RuleActionStatusToResource(source ruleaction.Outcome) site.RuleActionStatus {
@@ -8210,7 +8210,7 @@ func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) 
 	siteapiEnrollmentTimelineStep.Outcome = optStepOutcome(c, source.Outcome)
 	siteapiEnrollmentTimelineStep.MessageState = optStepMessageState(c, source.MessageState)
 	siteapiEnrollmentTimelineStep.SkipReason = optStepSkipReason(c, source.SkipReason)
-	siteapiEnrollmentTimelineStep.Failure = site.NewOptStringFromPtr(source.Failure)
+	siteapiEnrollmentTimelineStep.Failure = stepFailure(source.Failure)
 	siteapiEnrollmentTimelineStep.HTTPFailure = optHTTPFailure(c, source.HTTPFailure)
 	siteapiEnrollmentTimelineStep.HTTPStatus = site.NewOptInt32FromPtr(source.HTTPStatus)
 	siteapiEnrollmentTimelineStep.DeferredSince = optTimestamp(source.DeferredSince)

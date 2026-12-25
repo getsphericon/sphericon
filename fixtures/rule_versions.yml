@@ -461,3 +461,11 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+- id: 948100
+  rule_id: 948100
+  version: 1
+  publication_state: live
+  actions: '[{"type":"record_opt_out","channel":"email","sendingSource":"everything"}]'
+  workspace_id: 1
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'

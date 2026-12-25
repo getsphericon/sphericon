@@ -4877,3 +4877,14 @@
   updated_at: '2026-01-02 00:00:00'
   entry_policy: again
   cooldown_seconds: 0
+- id: 7746 # fixture: AutomationLacunaSmsEmptyVersion
+  automation_id: 7746
+  trigger_action: job_sms_empty
+  version: 1
+  publication_state: live
+  steps: '{"id":"7746a1b0-0000-4000-8000-000000000001","steps":[{"id":"7746a1b0-0000-4000-8000-000000000002","type":"sms","integrationId":7740,"text":"{% if false %}Sale{% endif %}"}]}'
+  workspace_id: 96
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600

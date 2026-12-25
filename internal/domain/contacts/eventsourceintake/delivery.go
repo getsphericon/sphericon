@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
@@ -28,6 +29,9 @@ type delivery struct {
 	KeyID    int64
 	Attempt  events.TrackingRequest
 	Items    iter.Seq2[Item, error]
+	// Unreadable says, in the app's words, why the whole body is no message; nil when the app
+	// cannot tell and the adapter's words are all there is.
+	Unreadable i18n.Text
 }
 
 // receiveDelivery settles each item in input order. A temporary failure stops
@@ -36,7 +40,7 @@ func (u *Messages) receiveDelivery(ctx context.Context, s *ent.Scoped, d deliver
 	var firstRefusal error
 	accepted := false
 	for item, decodeErr := range d.Items {
-		in := Input{SourceInput: d.Input, Platform: d.Platform, KeyID: d.KeyID, Message: item.Message}
+		in := Input{SourceInput: d.Input, Platform: d.Platform, KeyID: d.KeyID, Message: item.Message, Call: item.Call}
 		if decodeErr != nil || item.Message.Kind == Ignore || item.Message.Kind == Refusal {
 			if err := u.checkAdmission(ctx, s, in); err != nil {
 				return Answer{}, err
@@ -81,7 +85,7 @@ func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, att
 	case err != nil:
 		// Intake can observe a Contact whose creation rolled back with the item.
 		settled.ContactID = 0
-		settled.Outcome, settled.Reason = events.TrackingRejected, "Tracking request failed"
+		settled.Outcome, settled.Reason = events.TrackingRejected, i18n.T(i18n.ErrorsLiveRequestFailed, nil)
 		if shown, ok := validation.Shown(err); ok {
 			settled.Reason = shown
 		}

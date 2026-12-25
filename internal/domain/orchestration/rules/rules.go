@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/rulewords"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -998,7 +999,7 @@ func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring
 		res, err = actionResult(err)
 		return res, nil, err
 	}
-	return ruleaction.Result{Status: ruleaction.Failed, Detail: "no runner for this action type"}, nil, nil
+	return rulewords.Said(ruleaction.Failed, i18n.Msg(i18n.ErrorsRuleNoRunner, nil)), nil, nil
 }
 
 // asSystem returns s acting as the `system` actor (ADR 0022), for an Action that changes an
@@ -1023,8 +1024,8 @@ func actionResult(err error) (ruleaction.Result, error) {
 	if r, ok := errors.AsType[*validation.RefusalError](err); ok && r.Kind() == validation.KindConflict {
 		status = ruleaction.Skipped
 	}
-	// The detail is stored, and the external API answers it: in English (ADR 0381).
-	return ruleaction.Result{Status: status, Detail: words.In(i18n.English)}, nil
+	// The console and the external API both read the detail, each in its own language.
+	return rulewords.Said(status, words), nil
 }
 
 type firingAction struct {

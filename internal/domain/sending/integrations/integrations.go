@@ -75,8 +75,6 @@ var constraints = db.Declare(
 	db.Fault("integration_provider_state_integration_id_key", "a provider state is made once, with its Integration (Create)"),
 )
 
-var errUnknownProvider = errors.New("unsupported provider")
-
 // RefreshQuotaArgs is the job that reads one Connection's provider send quota and standing (ADR
 // 0023, ADR 0327); the job runner works it (internal/jobs).
 type RefreshQuotaArgs struct {
@@ -773,7 +771,7 @@ func clearDefault(ctx context.Context, l *ent.WorkspaceLocked, channel channels.
 // seal, its text trimmed.
 func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (channels.Channel, []byte, error) {
 	if in.Generic == nil {
-		return "", nil, configError(errUnknownProvider)
+		return "", nil, configError(i18n.Msg(i18n.ErrorsIntegrationProviderUnsupported, nil))
 	}
 	return m.marshalGeneric(ctx, s, *in.Generic)
 }
@@ -802,9 +800,9 @@ func prepareDefault(ctx context.Context, wl *ent.WorkspaceLocked, builtIn bool, 
 	return false, nil
 }
 
-// configError is a provider config the catalog refuses, worded by the catalog's own reason.
-func configError(err error) error {
-	return refuse(fieldname.Config, i18n.ErrorsIntegrationConfigInvalid, map[string]any{detailKey: err.Error()})
+// configError is a provider config the catalog refuses, worded by why it does.
+func configError(why i18n.Text) error {
+	return refuse(fieldname.Config, i18n.ErrorsIntegrationConfigInvalid, map[string]any{detailKey: why})
 }
 
 // RedactedConfig is the read-side provider config: no password, no secret key.

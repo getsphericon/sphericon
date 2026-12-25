@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
 
 // RecordHistoricalBusinessEventIn records a Backfill for a Contact already known to the Workspace.
@@ -21,10 +22,10 @@ func (m *Module) RecordHistoricalBusinessEventIn(ctx context.Context, ts *ent.Sc
 	}
 	track := event.GetTrack()
 	if track == nil || orders.IsOrderAction(track.GetAction()) {
-		return false, eventintake.Reject("unsupported historical business event operation")
+		return false, eventintake.Reject(i18n.Msg(i18n.ErrorsHistoryOperationUnsupported, nil))
 	}
 	if strings.TrimSpace(event.GetMessageId()) == "" || event.GetOccurredAt().CheckValid() != nil {
-		return false, eventintake.Reject("historical business event needs a message id and occurrence time")
+		return false, eventintake.Reject(i18n.Msg(i18n.ErrorsHistoryIdentityRequired, nil))
 	}
 	properties, err := businessObject(track.GetPropertiesJson())
 	if err != nil {

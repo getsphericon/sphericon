@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -32,10 +33,7 @@ import (
 )
 
 // ReasonContentTooLong fails one Telegram message whose rendered text is over the limit (ADR 0078).
-const ReasonContentTooLong = "content_too_long"
-
-// reasonContentEmpty fails a Telegram message whose text renders to nothing, which Telegram refuses.
-const reasonContentEmpty = "content_empty"
+const ReasonContentTooLong = messagefailure.ContentTooLong
 
 // TelegramContent is Telegram's Message content (ADR 0078): a text in Telegram's HTML subset with
 // Liquid merge tags, an optional image (the text is then its caption), link buttons, whether a
@@ -158,9 +156,9 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 	}
 	switch n := telegramrender.VisibleLength(text); {
 	case n == 0 && content.ImageURL == "":
-		return nil, contentError{errors.New(reasonContentEmpty)}
+		return nil, contentError{messagefailure.Cause(messagefailure.ContentEmpty)}
 	case n > telegramrender.Limit(content.ImageURL != ""):
-		return nil, contentError{errors.New(ReasonContentTooLong)}
+		return nil, contentError{messagefailure.Cause(messagefailure.ContentTooLong)}
 	}
 	buttons := make([]messaging.TelegramButton, len(content.Buttons))
 	for i, b := range content.Buttons {

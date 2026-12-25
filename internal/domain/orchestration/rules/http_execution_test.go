@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -96,7 +97,12 @@ func TestHTTPExecutionRecordsAMissingContactAsFailed(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.Unscoped.RuleFiring.GetX(t.Context(), f.ID)
-	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Failed, Detail: "contact not found"}}, stored.Results)
+	types := lo.Map(stored.Results, func(r ruleaction.Result, _ int) ruleaction.Type { return r.Type })
+	require.Equal(t, []ruleaction.Type{ruleaction.HTTP}, types)
+	got := stored.Results[0]
+	assert.Equal(t, ruleaction.Failed, got.Status)
+	assert.Equal(t, "contact not found", got.Detail)
+	assert.JSONEq(t, `{"key":"errors.contact_not_found"}`, string(got.Words))
 	assert.NotNil(t, stored.CompletedAt)
 }
 

@@ -60,10 +60,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/etag"
+	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
+	"github.com/getsphericon/sphericon/internal/kernel/rulewords"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
@@ -1206,7 +1208,7 @@ type Converter interface {
 	// goverter:map BroadcastID BroadcastID | nilEntityID
 	// goverter:map AutomationID AutomationID | nilEntityID
 	// goverter:map Subject Subject | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
-	// goverter:map Failure Failure | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
+	// goverter:map Failure Failure | messageFailure
 	// goverter:map UndeliveredCode UndeliveredCode | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	MessageToResource(source *ent.OutboundMessage) externalapi.MessageResource
 
@@ -1316,6 +1318,7 @@ type Converter interface {
 	// goverter:map EntryVerdict | optEntryVerdict
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
+	// goverter:map Failure Failure | stepFailure
 	TimelineStepToResource(source automations.TimelineStep) externalapi.EnrollmentTimelineStep
 	TimelineStepsToResources(source []automations.TimelineStep) []externalapi.EnrollmentTimelineStep
 	PathPreviewToResource(source automations.PathPreviewResult) externalapi.PathPreviewResult
@@ -1347,6 +1350,7 @@ type Converter interface {
 	// goverter:map SkippedReason | optSkippedReason
 	// goverter:map HoldReason | optHoldReason
 	// goverter:map DeferralCause | optDeferralCause
+	// goverter:map . RenderError | previewRenderError
 	PreviewSendToResource(source outboundmessages.PreviewSend) externalapi.PathPreviewSend
 	// goverter:enum:transform value
 	PreviewVerdictToResource(source outboundmessages.PreviewVerdict) externalapi.PreviewSendVerdict
@@ -1515,6 +1519,7 @@ type Converter interface {
 	SuppressionToExport(source *ent.Suppression) externalapi.ContactExportSuppression
 	ConfirmationToExport(source *ent.Confirmation) externalapi.ContactExportConfirmation
 	// goverter:map . SendingSource | outboundMessageSendingSource
+	// goverter:map Failure Failure | messageFailure
 	OutboundMessageToExport(source *ent.OutboundMessage) externalapi.ContactExportOutboundMessage
 	BroadcastRecipientToExport(source *ent.BroadcastRecipient) externalapi.ContactExportBroadcastRecipient
 
@@ -1659,7 +1664,7 @@ type Converter interface {
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) externalapi.ConnectionStandingWarning
 	// goverter:enum:transform value
 	RuleActionStatusToResource(source ruleaction.Outcome) externalapi.RuleActionStatus
-	// goverter:map Detail | optNonEmpty
+	// goverter:map . Detail | ruleActionDetail
 	RuleActionResultToResource(source ruleaction.Result) externalapi.RuleActionResult
 	// goverter:enum:transform value
 	RuleActionTypeToResource(source ruleaction.Type) externalapi.RuleActionType
@@ -2407,6 +2412,11 @@ func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (externalapi.NilRuleVers
 	return externalapi.NewNilRuleVersion(version), nil
 }
 
+// ruleActionDetail is what a Rule's Action says of how it ended, in English (ADR 0381).
+func ruleActionDetail(r ruleaction.Result) externalapi.OptString {
+	return optNonEmpty(rulewords.Detail(r, i18n.English))
+}
+
 // optNonEmpty is a text that is absent when empty.
 func optNonEmpty(s string) externalapi.OptString {
 	return convert.OptNonZero[externalapi.OptString](s)
@@ -3013,6 +3023,14 @@ func previewBranchOutcomes(c Converter, m map[string]conditiontree.Truth) extern
 	return convert.OptMapVia[externalapi.OptPathPreviewStepBranchOutcomes, externalapi.PathPreviewStepBranchOutcomes](m, c.ConditionTruthToResource)
 }
 
+// previewRenderError is why a previewed message cannot be rendered, in English (ADR 0381).
+func previewRenderError(in outboundmessages.PreviewSend) externalapi.OptString {
+	if in.RenderError == nil {
+		return externalapi.OptString{}
+	}
+	return externalapi.NewOptString(in.RenderError.In(i18n.English))
+}
+
 func previewSend(c Converter, in *outboundmessages.PreviewSend) externalapi.OptPathPreviewSend {
 	return convert.OptVia[externalapi.OptPathPreviewSend](in, c.PreviewSendToResource)
 }
@@ -3110,4 +3128,21 @@ func streamImportState(phase importstream.Phase) externalapi.StreamImportState {
 	case importstream.Idle:
 	}
 	return externalapi.StreamImportStateIdle
+}
+
+// messageFailure is why a message failed, in English where the app words it (ADR 0381).
+func messageFailure(stored *string) externalapi.NilString {
+	return externalapi.NewNilStringFromPtr(failureWords(stored))
+}
+
+// stepFailure is messageFailure of an Enrollment's step.
+func stepFailure(stored *string) externalapi.OptString {
+	return externalapi.NewOptStringFromPtr(failureWords(stored))
+}
+
+func failureWords(stored *string) *string {
+	if stored == nil {
+		return nil
+	}
+	return new(messagefailure.Words(*stored).In(i18n.English))
 }

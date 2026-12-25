@@ -14,13 +14,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// What an Event that disagrees with an accepted financial identity is refused with.
+// How an Event disagrees with an accepted financial identity, which conflictReason words.
 const (
-	conflictIdentity = "order fact conflicts with an accepted financial identity"
-	conflictLines    = "order fact conflicts with an accepted financial identity: its lines differ from the accepted fact's"
+	conflictIdentity = "identity"
+	conflictLines    = "lines"
 )
 
 type financialInput struct {
@@ -41,7 +43,7 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 	var input financialInput
 	p, err := Parse(ev.Action, ev.Properties, nil)
 	if err != nil {
-		return input, eventintake.Reject(err.Error())
+		return input, eventintake.Reject(validation.TextOf(err))
 	}
 	ws := s.WorkspaceID()
 	originID, ignored, err := acceptedOrigin(ctx, s, ev)
@@ -80,14 +82,14 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 		}
 	}
 	if len(known) == 0 && fallback != "" && p.Currency != "" && p.Currency != fallback {
-		return input, eventintake.Reject(refuse("%s: currency %s differs from the Order's currency %s", ev.Action, p.Currency, fallback).Error())
+		return input, eventintake.Reject(i18n.Msg(i18n.ErrorsOrderCurrencyDiffers, map[string]any{argAction: ev.Action, "Currency": p.Currency, "OrderCurrency": fallback}))
 	}
 	input.currency = cmp.Or(p.Currency, fallback)
 	// A new adjustment must fit the accepted currency. An early adjustment retains its
 	// fingerprint even if its precision later proves unusable.
 	if len(known) == 0 && p.Deferred && fallback != "" && p.Decimal != "" {
 		if _, err := money.Minor(ev.Properties[propTotal], fallback); err != nil {
-			return input, eventintake.Reject(refuse("%s: total %s", ev.Action, err).Error())
+			return input, eventintake.Reject(i18n.Msg(i18n.ErrorsOrderTotal, map[string]any{argAction: ev.Action, "Reason": i18n.TextOf(err)}))
 		}
 	}
 	input.fingerprint = financialKey(ws, "input", fmt.Sprintf("%q:%q:%q:%q", ev.Action, orderKey, p.Decimal, refundKey))

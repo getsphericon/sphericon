@@ -256,14 +256,14 @@ func inboundAdapters(manifest *integrationv1.ProviderManifest) []InboundAdapter 
 	return adapters
 }
 
-// accountNouns are the Provider's words for an account, "account" and "accounts" when it names none.
+// accountNouns are the Provider's words for an account, and the app's when it names none.
 func accountNouns(manifest *integrationv1.ProviderManifest) (singular, plural string) {
-	singular = cmp.Or(manifest.GetAccountNoun(), "account")
+	singular = cmp.Or(manifest.GetAccountNoun(), i18n.T(i18n.ReasonsProviderAccount, nil))
 	plural = manifest.GetAccountNounPlural()
 	if plural == "" {
 		plural = singular + "s"
 		if manifest.GetAccountNoun() == "" {
-			plural = "accounts"
+			plural = i18n.T(i18n.ReasonsProviderAccounts, nil)
 		}
 	}
 	return singular, plural

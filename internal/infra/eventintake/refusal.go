@@ -2,7 +2,6 @@ package eventintake
 
 import (
 	"errors"
-	"fmt"
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -27,18 +26,18 @@ func (r *rejection) Error() string { return r.refusal.Error() }
 func (r *rejection) Unwrap() []error { return []error{r.refusal, r.cause} }
 
 // Reject is the refusal of a customer's Event for reason; errors.Is matches events.ErrRejected.
-func Reject(reason string) error {
-	return &rejection{refusal: errRejected.With(i18n.Raw(reason)), cause: events.ErrRejected}
+func Reject(reason i18n.Text) error {
+	return &rejection{refusal: errRejected.With(reason), cause: events.ErrRejected}
 }
 
 // CheckAction refuses an action that is empty or reserved for the system.
 func CheckAction(action string) error {
 	switch {
 	case strings.TrimSpace(action) == "":
-		return Reject("subject id and action are required")
+		return Reject(i18n.Msg(i18n.ErrorsEventActionRequired, nil))
 	case systemevent.ReservedAction(action):
 		return &rejection{
-			refusal: errRejected.Args(nil).With(i18n.Raw(fmt.Sprintf("action %q is reserved for the system", action))),
+			refusal: errRejected.Args(nil).With(i18n.Msg(i18n.ErrorsEventActionReserved, map[string]any{"Action": action})),
 			cause:   events.ErrReservedAction,
 		}
 	}
@@ -50,7 +49,11 @@ func CheckAction(action string) error {
 // words on its refusal.
 func Refusal(err error) error {
 	if r, ok := errors.AsType[*events.RejectedError](err); ok {
-		return Reject(r.Reason)
+		reason := i18n.Raw(r.Reason)
+		if r.Reason == events.ReasonIdentityConflict {
+			reason = i18n.Msg(i18n.ErrorsEventIdentityConflict, nil)
+		}
+		return Reject(reason)
 	}
 	return err
 }
@@ -58,7 +61,7 @@ func Refusal(err error) error {
 // CheckSourceMessageID requires a stable ID for replay protection without changing its value.
 func CheckSourceMessageID(id string) error {
 	if strings.TrimSpace(id) == "" {
-		return Reject("messageId is required: supply a stable ID and reuse it on retries")
+		return Reject(i18n.Msg(i18n.ErrorsEventMessageIdRequired, nil))
 	}
 	return nil
 }

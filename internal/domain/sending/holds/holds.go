@@ -101,7 +101,7 @@ func (st Standing) Holds() []*ent.Hold {
 
 // standingOf maps the Workspace row and its active Staff holds to the facts of holdstanding.Of
 // (ADR 0312), which decides the sources, and the pending-deletion Hold it names back to a Hold.
-func standingOf(ws *ent.Workspace, staff []*ent.Hold, staffHonoured bool) Standing {
+func standingOf(ctx context.Context, ws *ent.Workspace, staff []*ent.Hold, staffHonoured bool) Standing {
 	facts := holdstanding.Workspace{SuspendedAt: ws.SuspendedAt, DiscardedAt: ws.DiscardedAt}
 	if ws.DiscardedAt != nil {
 		facts.EraseAt = workspaces.EraseDate(*ws.DiscardedAt)
@@ -112,7 +112,7 @@ func standingOf(ws *ent.Workspace, staff []*ent.Hold, staffHonoured bool) Standi
 		st.Deletion = &ent.Hold{
 			Key:        KeyPendingDeletion,
 			ReasonCode: string(holdreason.WorkspacePendingDeletion),
-			Message:    Message(holdreason.WorkspacePendingDeletion).In(i18n.English),
+			Message:    Message(holdreason.WorkspacePendingDeletion).In(i18n.Of(ctx)),
 			SetBy:      "system",
 			CreatedAt:  d.DiscardedAt,
 			ExpiresAt:  d.EraseAt,
@@ -165,7 +165,7 @@ func (h *Holds) StandingWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 			return Standing{}, err
 		}
 	}
-	return standingOf(ws, staff, honoured), nil
+	return standingOf(ctx, ws, staff, honoured), nil
 }
 
 // StandingsWith is StandingWith of each Workspace row of wss, by Workspace id, whose active Staff
@@ -184,7 +184,7 @@ func (h *Holds) StandingsWith(ctx context.Context, wss []*ent.Workspace) (map[in
 		staff = lo.GroupBy(rows, func(r *ent.Hold) int64 { return r.WorkspaceID })
 	}
 	return lo.SliceToMap(wss, func(ws *ent.Workspace) (int64, Standing) {
-		return ws.ID, standingOf(ws, staff[ws.ID], honoured)
+		return ws.ID, standingOf(ctx, ws, staff[ws.ID], honoured)
 	}), nil
 }
 

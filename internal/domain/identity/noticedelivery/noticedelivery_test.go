@@ -284,3 +284,19 @@ func TestADisabledEndpointNoticeOfAVersion1EventIsSentWithoutTheNumbers(t *testi
 	assert.NotContains(t, msgs[0].Text, "0s")
 	assert.NotContains(t, msgs[0].Text, "<no value>")
 }
+
+// The mail of a Tracking host that fell back names its states in the words of the console, in the
+// Instance's language, not by their codes.
+func TestARegressedTrackingHostsMailNamesItsStatesInWords(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+
+	publish(t, env, &sendingevents.TrackingDomainChanged{
+		WorkspaceID: fixtures.AcmeID, TrackingDomainID: fixtures.TrackingDomainAcmeID, Host: fixtures.TrackingDomainAcmeHost,
+		From: "serving", To: "dns_verified", Regressed: true,
+	})
+
+	msgs := env.SystemMail.Messages()
+	to := testhelper.MailRecipients(msgs)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, to, "the workspace owner")
+	assert.Contains(t, msgs[0].Text, "было «Работает», стало «DNS подтверждён»")
+}

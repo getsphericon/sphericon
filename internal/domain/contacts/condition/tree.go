@@ -592,10 +592,11 @@ type labeledError struct {
 	err   error
 }
 
-func (e *labeledError) Error() string { return e.label.In(i18n.English) + ": " + e.err.Error() }
-func (e *labeledError) Unwrap() error { return e.err }
-func (e *labeledError) MessageIn(l i18n.Language) string {
-	return e.label.In(l) + ": " + validation.MessageIn(l, e.err)
+func (e *labeledError) Error() string                    { return e.label.In(i18n.English) + ": " + e.err.Error() }
+func (e *labeledError) Unwrap() error                    { return e.err }
+func (e *labeledError) MessageIn(l i18n.Language) string { return e.Parts().In(l) }
+func (e *labeledError) Parts() i18n.Text {
+	return i18n.Concat(e.label, i18n.Raw(": "), validation.TextOf(e.err))
 }
 
 func eventFieldError(path string, message i18n.Text) *validation.FieldsError {

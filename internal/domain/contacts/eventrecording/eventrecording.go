@@ -11,7 +11,6 @@ package eventrecording
 
 import (
 	"context"
-	"fmt"
 	"slices"
 	"strings"
 	"time"
@@ -29,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/eventrecordingbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
@@ -124,7 +124,7 @@ func (m *Module) liveBoundary(in Input) time.Time {
 // Backfill without a time that has passed, and a live Event old enough to be history.
 func (m *Module) validate(in Input) error {
 	if strings.TrimSpace(in.SubjectID) == "" {
-		return eventintake.Reject("subject id and action are required")
+		return eventintake.Reject(i18n.Msg(i18n.ErrorsEventActionRequired, nil))
 	}
 	return m.validateEvent(in)
 }
@@ -151,11 +151,11 @@ func (m *Module) validateTime(in Input) error {
 	now := m.live.Now()
 	switch {
 	case in.Backfill && in.OccurredAt.IsZero():
-		return eventintake.Reject("a backfilled event needs occurredAt")
+		return eventintake.Reject(i18n.Msg(i18n.ErrorsEventBackfillTimeRequired, nil))
 	case in.Backfill && in.OccurredAt.After(now):
-		return eventintake.Reject("occurredAt of a backfilled event must not be in the future")
+		return eventintake.Reject(i18n.Msg(i18n.ErrorsEventBackfillTimeFuture, nil))
 	case !in.Backfill && !in.OccurredAt.IsZero() && in.OccurredAt.Before(m.liveBoundary(in)):
-		return eventintake.Reject(fmt.Sprintf("occurredAt is more than %d hours ago: send history with backfill", int(m.live.Window.Hours())))
+		return eventintake.Reject(i18n.Msg(i18n.ErrorsEventTooOld, map[string]any{"Hours": int(m.live.Window.Hours())}))
 	}
 	return nil
 }
@@ -269,7 +269,7 @@ func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) 
 		for i, in := range inputs {
 			result.Items[i].Err = m.record(ctx, s, []Input{in}, i)
 			if result.Items[i].Err != nil {
-				eventintake.RefuseEach(ctx, result.Items[i].Err)
+				eventintake.RefuseEach(trackingintake.At(ctx, i), result.Items[i].Err)
 			}
 		}
 		return nil

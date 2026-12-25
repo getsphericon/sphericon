@@ -6,6 +6,7 @@ package eventsourceintake
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/samber/lo"
@@ -21,6 +22,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // Outcome is what became of a message that was not refused.
@@ -41,6 +44,8 @@ type Input struct {
 	Platform eventsources.Platform
 	KeyID    int64
 	Message  Message
+	// Call is which call of the platform the message was.
+	Call trackingcall.Call
 }
 
 // Kind is the operation an Event source adapter found.
@@ -115,7 +120,12 @@ func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result
 			return nil
 		}
 		if in.Message.Kind == Refusal {
-			return eventintake.Reject(in.Message.Reason)
+			// A call that names someone and has no ID is refused for that in the app's own
+			// words, which the adapter's are not.
+			if lacksMessageID(in) {
+				return eventintake.CheckSourceMessageID(in.Message.MessageID)
+			}
+			return eventintake.Reject(i18n.Raw(in.Message.Reason))
 		}
 		if err := eventintake.CheckSourceMessageID(in.Message.MessageID); err != nil {
 			return err
@@ -127,7 +137,7 @@ func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result
 		case Identify:
 			res, err = u.identify(ctx, s, in)
 		default:
-			return eventintake.Reject("the message has no operation")
+			return eventintake.Reject(i18n.Msg(i18n.ErrorsMessageNoOperation, nil))
 		}
 		return err
 	})
@@ -139,7 +149,7 @@ func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result
 func (u *Messages) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
 	if m.Action == "" {
-		return Result{}, eventintake.Reject("a track needs the name of its event")
+		return Result{}, eventintake.Reject(i18n.Msg(i18n.ErrorsTrackNeedsEvent, nil))
 	}
 	if err := eventintake.CheckAction(m.Action); err != nil {
 		return Result{}, err
@@ -195,4 +205,12 @@ func (u *Messages) checkAdmission(ctx context.Context, s *ent.Scoped, in Input) 
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		return u.sourceDelivery(in).Admit(ctx, ts)
 	})
+}
+
+// lacksMessageID reports whether in is a track or an identify that names someone and carries no ID
+// to know a replay by.
+func lacksMessageID(in Input) bool {
+	named := in.Message.UserID != "" || in.Message.AnonymousID != ""
+	recorded := in.Call == trackingcall.Event || in.Call == trackingcall.Identify
+	return named && recorded && strings.TrimSpace(in.Message.MessageID) == ""
 }

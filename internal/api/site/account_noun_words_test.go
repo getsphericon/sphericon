@@ -1,0 +1,28 @@
+package site_test
+
+import (
+	"testing"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// A Provider that names no word for its accounts gets the app's, in the Instance's language.
+func TestAProviderWithNoAccountNounGetsTheCatalogsInTheInstancesLanguage(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	catalog, err := c.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
+
+	require.NoError(t, err)
+	nouns := lo.Map(catalog, func(entry siteapi.SiteProviderCatalogEntry, _ int) string { return entry.AccountNoun })
+	plurals := lo.Map(catalog, func(entry siteapi.SiteProviderCatalogEntry, _ int) string { return entry.AccountNounPlural })
+	assert.Contains(t, nouns, "аккаунт")
+	assert.NotContains(t, nouns, "account")
+	assert.Contains(t, plurals, "аккаунты")
+}

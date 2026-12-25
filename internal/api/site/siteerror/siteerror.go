@@ -28,22 +28,6 @@ func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, e
 	Write(ctx, w, classify(ctx, err))
 }
 
-// Replace decoder diagnostics that expose Go types. Other refusals already carry
-// a message the form can display.
-func decodeDetail(l i18n.Language, code validation.Code, detail string) string {
-	if id, worded := decodeMessages[code]; worded {
-		return i18n.TIn(l, id, nil)
-	}
-	return detail
-}
-
-var decodeMessages = map[validation.Code]i18n.ID{
-	validation.CodeInvalidType:     i18n.ProblemInvalidType,
-	validation.CodeInvalidValue:    i18n.ProblemInvalidValue,
-	validation.CodeRequired:        i18n.ProblemFieldRequired,
-	validation.CodeUnknownProperty: i18n.ProblemUnknownProperty,
-}
-
 // statusMessages word the statuses an answer with no reason of its own is shown as.
 var statusMessages = map[int]i18n.ID{
 	http.StatusBadRequest:            i18n.ProblemStatus400,
@@ -73,7 +57,9 @@ func classify(ctx context.Context, err error) response.Failure {
 	if decoding {
 		for i := range failure.Fields {
 			field := &failure.Fields[i]
-			field.Detail = decodeDetail(i18n.Of(ctx), field.Code, field.Detail)
+			// The decoder's diagnostics expose Go types; other refusals already carry a message
+			// the form can display.
+			field.Detail = response.DecodeDetail(i18n.Of(ctx), field.Code, field.Detail)
 		}
 	}
 	_, security := errors.AsType[*ogenerrors.SecurityError](err)

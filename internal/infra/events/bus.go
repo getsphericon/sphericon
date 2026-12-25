@@ -178,7 +178,7 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 		}
 		if published.EventRowID == 0 {
 			if reserved {
-				return &RejectedError{Reason: "event conflicts with an accepted Event identity"}
+				return &RejectedError{Reason: ReasonIdentityConflict}
 			}
 			trackingintake.Duplicate(ctx)
 			return nil // a repeat: published when it first arrived

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -137,7 +138,7 @@ func TestARetryOfAPreferenceLinkWithNoSenderSettlesTheMessage(t *testing.T) {
 	assert.Empty(t, mailbox.sent())
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageDispatchPreferenceID)
 	assert.Equal(t, deliverystate.Failed, message.DeliveryState)
-	assert.Equal(t, "the confirmation email is no longer set up", lo.FromPtr(message.Failure))
+	assert.Equal(t, messagefailure.NotSetUp, lo.FromPtr(message.Failure))
 }
 
 func TestPreferenceSourcesRequireSentMessages(t *testing.T) {

@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -704,7 +705,7 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 }
 
 // errNoLongerTaken is the failure of a message whose Enrollment left the Step before a retry sent it.
-var errNoLongerTaken = errors.New("the enrollment ended before the message was sent")
+var errNoLongerTaken = messagefailure.Cause(messagefailure.EnrollmentEnded)
 
 // settleLeft gives up the message an earlier attempt at the Step of the id step left pending for its
 // retry, once the Enrollment can no longer take the Step: this job was that retry, and no other
