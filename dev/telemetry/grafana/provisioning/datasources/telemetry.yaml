@@ -12,3 +12,9 @@ datasources:
     uid: traces
     type: jaeger
     url: http://victoria-traces:10428/select/jaeger
+  # The same traces over the Tempo API, which Grafana's Drilldown > Traces needs. VictoriaTraces calls its
+  # support experimental, so the dashboard reads the Jaeger API above.
+  - name: VictoriaTraces (Tempo)
+    uid: traces-tempo
+    type: tempo
+    url: http://victoria-traces:10428/select/tempo
