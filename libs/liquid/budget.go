@@ -39,6 +39,9 @@ const (
 	// MaxTagBytes is how long one tag or output may be. A scan for the end of a tag gives up past it
 	// (End), so a text of tags never closed is read once, not once per tag.
 	MaxTagBytes = 8 << 10
+	// MaxOpenBytes is how far a template's tags and outputs may be from what closes them, all together
+	// (checkOpen).
+	MaxOpenBytes = 1 << 20
 	// itemWork is what an item of an array or a map counts as in MaxWorkBytes: a filter compares or
 	// converts it, whatever text it holds.
 	itemWork = 32
@@ -215,12 +218,41 @@ var (
 	rangePattern = regexp.MustCompile(`\(\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*\)`)
 )
 
+// checkOpen refuses a template that leaves many tags or outputs open. The library looks for the end of
+// each as far as the template goes, and again after every tag it finds on the way, so what it reads
+// is counted before it starts: from every opener to the first closer of its kind, or to the end. A
+// tag's `%}` after another `%` counts as no closer, since the library may read the two as one pair.
+func checkOpen(source string) error {
+	work, output, tag := 0, len(source), len(source)
+	for at := len(source) - 2; at >= 0; at-- {
+		switch source[at : at+2] {
+		case "}}":
+			output = at
+		case "%}":
+			if at == 0 || source[at-1] != '%' {
+				tag = at
+			}
+		case "{{":
+			work += output - at
+		case "{%":
+			work += tag - at
+		}
+		if work > MaxOpenBytes {
+			return fmt.Errorf("%w: too many of its tags are never closed", ErrTooMuchWork)
+		}
+	}
+	return nil
+}
+
 // checkTags refuses a tag longer than MaxTagBytes and a range that is not two whole numbers at most
 // MaxItems apart. A range is the one value a template can make as large as it likes in a few
 // characters, and a filter given one builds all of it, so its size is fixed where the template is
 // written: whatever else the library would take as a bound (a variable, an expression in
 // parentheses) is refused.
 func checkTags(source string) error {
+	if err := checkOpen(source); err != nil {
+		return err
+	}
 	for tok := range liveTokens(source) {
 		if len(tok.Source) > MaxTagBytes {
 			return fmt.Errorf("%w: a tag holds at most %d bytes", ErrTooMuchWork, MaxTagBytes)

@@ -41,6 +41,9 @@ func TestARenderThatDoesTooMuchWorkFails(t *testing.T) {
 			strings.Repeat(" | upcase | downcase", 100) + ` | size %}{% endfor %}`,
 		"a long body that writes nothing": `{% for i in (1..1000) %}` + strings.Repeat("{{ none }}", 5000) + `{% endfor %}`,
 		"a tag longer than a tag may be":  `{{ "` + strings.Repeat("a", liquid.MaxTagBytes) + `" | size }}`,
+		"tags never closed":               strings.Repeat("{% a {{x}}", 2000),
+		"outputs never closed":            strings.Repeat("{{{% a %}", 2000),
+		"tags that seem closed":           strings.Repeat("{% a %%}{{x}}", 2000),
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := liquid.RenderHTML(tmpl, map[string]any{"n": 3})
@@ -78,6 +81,18 @@ func TestABoundedRenderRendersOrdinaryTemplatesAsBefore(t *testing.T) {
 		got, err := liquid.RenderHTML(tmpl, bindings)
 		require.NoError(t, err, tmpl)
 		assert.Equal(t, want, got, tmpl)
+	}
+}
+
+// What is left open is text, as long as the template around it: a mistyped brace refuses no message.
+func TestAnOpenTagInALongTemplateIsText(t *testing.T) {
+	long := strings.Repeat("{% if x %}{{ x }}{% endif %} text\n", 7000)
+
+	for _, open := range []string{"{{ open", "{% "} {
+		got, err := liquid.Render(open+"\n"+long, nil)
+
+		require.NoError(t, err)
+		assert.True(t, strings.HasPrefix(got, open), "%q", got[:min(len(got), 20)])
 	}
 }
 
