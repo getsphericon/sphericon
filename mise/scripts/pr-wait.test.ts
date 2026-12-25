@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest'
 import {
   currentRuns,
   failingTests,
+  hasUnmergedCommits,
   isTransient,
   mainVerdict,
   mergeWithRetry,
   nextAction,
+  parseWorktrees,
   pickRun,
   reportNow,
   shouldRetryMerge,
@@ -243,5 +245,31 @@ describe('mergeWithRetry', () => {
     expect(mergeWithRetry(io)).toEqual({ merged: false, err: 'HTTP 404: Not Found' })
     expect(log).toEqual(['merge'])
     expect(shouldRetryMerge('HTTP 404: Not Found', 'CLEAN')).toBe(false)
+  })
+})
+
+describe('parseWorktrees', () => {
+  it('reads each path with its branch, the primary first and a detached one with none', () => {
+    const porcelain = [
+      'worktree /repo\nHEAD a1\nbranch refs/heads/main',
+      'worktree /repo/.worktrees/42\nHEAD b2\nbranch refs/heads/worktree-42\nlocked',
+      'worktree /repo/.worktrees/look\nHEAD c3\ndetached',
+    ].join('\n\n')
+    expect(parseWorktrees(porcelain)).toEqual([
+      { path: '/repo', branch: 'main' },
+      { path: '/repo/.worktrees/42', branch: 'worktree-42' },
+      { path: '/repo/.worktrees/look', branch: '' },
+    ])
+  })
+})
+
+describe('hasUnmergedCommits', () => {
+  it('is false when every change is upstream, under whatever SHA', () => {
+    expect(hasUnmergedCommits('')).toBe(false)
+    expect(hasUnmergedCommits('- a1\n- b2')).toBe(false)
+  })
+
+  it('is true when one change is not', () => {
+    expect(hasUnmergedCommits('- a1\n+ b2')).toBe(true)
   })
 })
