@@ -331,8 +331,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/analytics
       '@sphericon/node':
-        specifier: workspace:*
-        version: link:../../packages/node
+        specifier: github:getsphericon/sphericon-sdk-node
+        version: https://codeload.github.com/getsphericon/sphericon-sdk-node/tar.gz/a932ed606675aa29fdc7828585774b73745e5e1c
       hono:
         specifier: ^5.0.5
         version: 5.0.5
@@ -437,12 +437,6 @@ importers:
       vite:
         specifier: ^8.4.6
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-
-  packages/node:
-    devDependencies:
-      typedoc:
-        specifier: ^0.28.20
-        version: 0.28.20
 
 packages:
 
@@ -2818,6 +2812,11 @@ packages:
     resolution: {integrity: sha512-pA2KlF4s+tQEFWB403KY7+iRxykvd6GFjzTazgGSV54hi+p+Q52cChe4kU2+z0ietQu67VmHh7xxNmU1NEqUnw==}
     peerDependencies:
       solid-js: ^1.6.12
+
+  '@sphericon/node@https://codeload.github.com/getsphericon/sphericon-sdk-node/tar.gz/a932ed606675aa29fdc7828585774b73745e5e1c':
+    resolution: {gitHosted: true, integrity: sha512-rVZawjXbpFQNcn2ADfyoiQ3/ECe1zHfA5a3h+u9D0PDzOqsgRB5YrB/XnKRGlEsr5TdNMYPCkKuole2bln/Dxg==, tarball: https://codeload.github.com/getsphericon/sphericon-sdk-node/tar.gz/a932ed606675aa29fdc7828585774b73745e5e1c}
+    version: 0.1.0
+    engines: {node: '>=22'}
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -8045,6 +8044,8 @@ snapshots:
   '@solid-primitives/utils@6.4.3(solid-js@1.9.21)':
     dependencies:
       solid-js: 1.9.21
+
+  '@sphericon/node@https://codeload.github.com/getsphericon/sphericon-sdk-node/tar.gz/a932ed606675aa29fdc7828585774b73745e5e1c': {}
 
   '@standard-schema/spec@1.1.0': {}
 

@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: done
 ---
 
 # Each server SDK lives in a repository of its own
@@ -36,6 +36,8 @@ installed from a sparse checkout, and an SDK has no version or changelog of its 
 - **A pull request that changes the contract runs the generators** and keeps nothing of their output, so a contract a
   generator cannot read fails here, before a release.
 - **One set of checks runs in every SDK**: the address a client calls, `Sphericon-Version`, a field cleared with null.
+- **An SDK is installed from its repository**, by the package manager of its language where that takes a Git
+  repository. The Node one therefore commits its build, `dist/`: pnpm refuses to build a package it takes from Git.
 - **An SDK needs a token only.** It calls `https://api.sphericon.app`, and the address of an instance someone hosts
   themselves is an option.
 - **The Java package is `com.getsphericon:sphericon-sdk`**, with the packages `com.getsphericon.*`: Maven Central
@@ -55,7 +57,7 @@ installed from a sparse checkout, and an SDK has no version or changelog of its 
 - An SDK follows a release by up to a day.
 - An operation and its SDK no longer change in one pull request. A person who needs an unreleased operation calls
   the API directly.
-- `demo/brightpath` takes the Node client from npm, so that client moves last, with its first published version.
+- `demo/brightpath` takes the Node client from its repository.
 - The filters that prepare the server's own documents (`sdks/ogen-server.jq`, `sdks/ogen-data-export.jq`) move out of
   `sdks/`.
 - The documentation site reads each SDK's README from its repository; its addresses stay.

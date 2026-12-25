@@ -489,6 +489,10 @@ jobs:
           # A few hundred megabytes: a cache of its own, as the lint job's.
           scope: sdks
 
+      # Orval, which generates the Node SDK, comes from the root package.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Generate the server SDKs
         run: mise run check:sdks
 

@@ -42,7 +42,19 @@ export function checkDisclosure(body: string): string | undefined {
 }
 
 // The organisation's public repositories, in lower case as GitHub compares them. A new one is added here.
-const publicRepositories = new Set(['ent', 'getsphericon.github.io', 'integrations', 'sphericon'])
+const publicRepositories = new Set([
+  'ent',
+  'getsphericon.github.io',
+  'integrations',
+  'sphericon',
+  'sphericon-sdk-dotnet',
+  'sphericon-sdk-go',
+  'sphericon-sdk-java',
+  'sphericon-sdk-node',
+  'sphericon-sdk-php',
+  'sphericon-sdk-python',
+  'sphericon-sdk-ruby',
+])
 // `getsphericon/<name>` in a reference, a link or an API path; an image of ghcr.io and an npm package
 // have the same form and name no repository.
 const repositoryReference = /(?<!ghcr\.io\/|[@\w-])getsphericon\/([\w-]+(?:\.[\w-]+)*)/gi
