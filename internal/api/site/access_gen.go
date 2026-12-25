@@ -308,6 +308,8 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteSuppressionsCreateOperation:                               {workspace: true, permissions: []memberships.Permission{memberships.PermSuppressionsManage}},
 	siteapi.SiteSuppressionsDeleteOperation:                               {workspace: true, permissions: []memberships.Permission{memberships.PermSuppressionsManage}},
 	siteapi.SiteSuppressionsListOperation:                                 {workspace: true},
+	siteapi.SiteTagApplicationsCreateOperation:                            {workspace: true},
+	siteapi.SiteTagRemovalsCreateOperation:                                {workspace: true},
 	siteapi.SiteTagsApplyOperation:                                        {workspace: true},
 	siteapi.SiteTagsDeleteOperation:                                       {workspace: true},
 	siteapi.SiteTagsListForContactOperation:                               {workspace: true},

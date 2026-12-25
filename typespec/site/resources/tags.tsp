@@ -68,3 +68,35 @@ namespace SiteTags {
     @path tagId: EntityId,
   ): NoContentResponse | SiteErrorResponse;
 }
+
+@tag("Site Tags")
+namespace SiteTagApplications {
+  /**
+   * Apply one tag to several contacts, creating the tag on first use. A contact that has it already
+   * changes nothing. All of them are tagged, or none is.
+   */
+  @post
+  @requiresPermissions(#[])
+  @action("tag-applications")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteContactsTagInput,
+  ): NoContentResponse | SiteErrorResponse;
+}
+
+@tag("Site Tags")
+namespace SiteTagRemovals {
+  /**
+   * Remove one tag from several contacts. A contact without it changes nothing, and so does a name no
+   * tag has; the tag stays in the catalogue. It is removed from all of them, or from none.
+   */
+  @post
+  @requiresPermissions(#[])
+  @action("tag-removals")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteContactsTagInput,
+  ): NoContentResponse | SiteErrorResponse;
+}

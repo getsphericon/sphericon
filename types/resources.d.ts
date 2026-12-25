@@ -2401,6 +2401,20 @@ export default interface Resources {
       "recordOptOut": "Record opt-out",
       "searchNameOrEmail": "Search by name or email",
       "searchPlaceholder": "Search by email",
+      "selection": {
+        "add": "Add",
+        "addTag": "Add tag",
+        "addTagError": "Failed to add the tag",
+        "count": "{{n, number}} selected",
+        "having": "{{having, number}} of {{total, number}}",
+        "label": "Actions on the selected contacts",
+        "noTags": "Available when a selected contact has a tag",
+        "removeTag": "Remove tag",
+        "removeTagError": "Failed to remove the tag",
+        "tag": "Tag",
+        "tagAdded": "Tag added",
+        "tagRemoved": "Tag removed"
+      },
       "sendingSourceBroadcasts": "All broadcasts",
       "sendingSourceEverything": "Everything",
       "showMachineEvents": "Show machine events",
@@ -2483,7 +2497,9 @@ export default interface Resources {
       "previousPage": "Previous page",
       "range": "{from}–{to} of {total}",
       "rows": "{count} rows",
-      "rowsOne": "{count} row"
+      "rowsOne": "{count} row",
+      "selectAll": "Select all rows on the page",
+      "selectRow": "Select row"
     },
     "deletedWorkspaces": {
       "erasedOn": "erased {{date}}",

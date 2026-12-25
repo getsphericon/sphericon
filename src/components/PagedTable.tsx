@@ -2,12 +2,18 @@ import { EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
 import type { TitleOrder } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import type { DataGridColumnDef, UseDataGridOptions } from '@mantine/data-grid'
-import { useQuery } from '@tanstack/react-query'
+import { hashKey, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { functionalUpdate } from '@tanstack/react-table'
-import type { ColumnVisibilityState, RowData, SortingState } from '@tanstack/react-table'
-import { pick } from 'es-toolkit'
+import type {
+  ColumnVisibilityState,
+  RowData,
+  RowSelectionState,
+  SortingState,
+} from '@tanstack/react-table'
+import { omit, pick } from 'es-toolkit'
+import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -74,6 +80,17 @@ interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
   // The grid's column visibility: a column hidden from the start still filters, so a property the
   // list filters by but does not show is a hidden column.
   columnVisibility?: ColumnVisibilityState
+  // A list with actions on several of its records: each row gets a checkbox, the header's selects
+  // the rows of the page, and `bar` draws the actions on the ticked ones (docs/standards/ui.md,
+  // "Lists and tables"). Another page, order, filter or text search clears the selection.
+  selection?: NoInfer<Selection<TPage['items'][number]>>
+}
+
+interface Selection<T> {
+  rowId: (record: T) => string
+  // `untick` takes the rows of the ids out of the selection: an action that succeeded unticks the
+  // rows it was sent for, not the ones ticked while it ran.
+  bar: (records: T[], untick: (ids: string[]) => void) => ReactNode
 }
 
 // The column a list is sorted by (its accessor) and the direction, with the change of either.
@@ -140,6 +157,7 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
   showToolbarTitle = true,
   switches,
   tableActions,
+  selection,
 }: PagedTableProps<TPage, TError, TKey>) {
   const { t } = useTranslation()
   const list = useQuery({
@@ -148,6 +166,8 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
     // alert.
     throwOnError: (_error, query) => query.state.data === undefined,
   })
+  const records: TPage['items'][number][] = list.data?.items ?? []
+  const rows = useRowSelection(selection, hashKey(options.queryKey), records)
   const sorting: SortingState = sort ? [{ id: sort.column, desc: sort.direction === 'desc' }] : []
   const navigate = useNavigate()
   // A change of the grid's search, which starts again from the first page.
@@ -183,8 +203,9 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
         // Keep the rows visible while their search is pending, with the toolbar still interactive.
         attributes={{ table: { 'aria-label': collection }, tbody: { inert: text.pending } }}
         rowClick={rowClick}
-        data={list.data?.items ?? []}
+        data={records}
         columns={columns}
+        {...rows.table}
         loading={text.pending || list.isFetching}
         loadingVariant="bar"
         options={{
@@ -208,6 +229,7 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
               changeSearch({ ...unfiltered, ...filters }),
             )),
           ...(columnVisibility && { columnVisibility }),
+          ...rows.options,
         }}
         // Zero results of a search or filter is the shared no-match state of DataTable.
         noMatch={{
@@ -233,8 +255,45 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
       >
         {list.data ? <DataGrid.Footer withPageSize={false} /> : null}
       </DataTable>
+      {rows.bar}
     </>
   )
+}
+
+// useRowSelection holds the rows ticked in the list `listKey` names and hands the grid its part of
+// them. They belong to the list they were ticked in, so another one starts with none.
+function useRowSelection<T extends RowData>(
+  selection: Selection<T> | undefined,
+  listKey: string,
+  records: T[],
+): {
+  table: { getRowId?: (record: T) => string }
+  options: Pick<UseDataGridOptions<T>, 'withRowSelection' | 'rowSelection' | 'onRowSelectionChange'>
+  bar: ReactNode
+} {
+  const [ticked, setTicked] = useState<{ listKey: string; rows: RowSelectionState }>({
+    listKey,
+    rows: {},
+  })
+  if (ticked.listKey !== listKey) {
+    setTicked({ listKey, rows: {} })
+  }
+  if (!selection) {
+    return { table: {}, options: {}, bar: null }
+  }
+  return {
+    table: { getRowId: selection.rowId },
+    options: {
+      withRowSelection: true,
+      rowSelection: ticked.rows,
+      onRowSelectionChange: (update) =>
+        setTicked({ listKey, rows: functionalUpdate(update, ticked.rows) }),
+    },
+    bar: selection.bar(
+      records.filter((record) => ticked.rows[selection.rowId(record)]),
+      (ids) => setTicked((now) => ({ ...now, rows: omit(now.rows, ids) })),
+    ),
+  }
 }
 
 function searchTerm(search: Record<string, unknown> | undefined) {

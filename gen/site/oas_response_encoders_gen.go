@@ -6176,6 +6176,18 @@ func encodeSiteSuppressionsListResponse(response *SiteSuppressionsListOK, w http
 	return nil
 }
 
+func encodeSiteTagApplicationsCreateResponse(response *SiteTagApplicationsCreateNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteTagRemovalsCreateResponse(response *SiteTagRemovalsCreateNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeSiteTagsApplyResponse(response *SiteTagResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {

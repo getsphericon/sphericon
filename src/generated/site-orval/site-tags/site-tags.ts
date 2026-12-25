@@ -31,6 +31,7 @@ import type {
 import type {
   ApplyTagInput,
   EntityId,
+  SiteContactsTagInput,
   SiteError,
   SiteTagResource,
   SiteTagsList200,
@@ -519,6 +520,206 @@ export const useSiteTagsRemove = <TError = globalThis.Error & { info?: SiteError
         TContext
       > => {
       return useMutation(getSiteTagsRemoveMutationOptions(options), queryClient);
+    }
+    export const getSiteTagApplicationsCreateUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/tag-applications`
+}
+
+/**
+ * Apply one tag to several contacts, creating the tag on first use. A contact that has it already
+ * changes nothing. All of them are tagged, or none is.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteTagApplicationsCreate = async (workspaceId: string,
+    siteContactsTagInput: SiteContactsTagInput, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getSiteTagApplicationsCreateUrl(workspaceId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteContactsTagInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+
+
+export const getSiteTagApplicationsCreateMutationKey = () => ['siteTagApplicationsCreate'] as const;
+
+export const getSiteTagApplicationsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTagApplicationsCreate>>, TError,SiteTagApplicationsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteTagApplicationsCreate>>, TError,SiteTagApplicationsCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteTagApplicationsCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTagApplicationsCreate>>, SiteTagApplicationsCreateMutationVariables> = (props) => {
+          const {workspaceId,data} = props ?? {};
+
+          return  siteTagApplicationsCreate(workspaceId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteTagApplicationsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTagApplicationsCreate>>>
+    export type SiteTagApplicationsCreateMutationBody = SiteContactsTagInput
+    export type SiteTagApplicationsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteTagApplicationsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteContactsTagInput}
+
+    /**
+ * Apply one tag to several contacts, creating the tag on first use. A contact that has it already
+ * changes nothing. All of them are tagged, or none is.
+ */
+export const useSiteTagApplicationsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTagApplicationsCreate>>, TError,SiteTagApplicationsCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteTagApplicationsCreate>>,
+        TError,
+        SiteTagApplicationsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteTagApplicationsCreateMutationOptions(options), queryClient);
+    }
+    export const getSiteTagRemovalsCreateUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/tag-removals`
+}
+
+/**
+ * Remove one tag from several contacts. A contact without it changes nothing, and so does a name no
+ * tag has; the tag stays in the catalogue. It is removed from all of them, or from none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteTagRemovalsCreate = async (workspaceId: string,
+    siteContactsTagInput: SiteContactsTagInput, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getSiteTagRemovalsCreateUrl(workspaceId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteContactsTagInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+
+
+export const getSiteTagRemovalsCreateMutationKey = () => ['siteTagRemovalsCreate'] as const;
+
+export const getSiteTagRemovalsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTagRemovalsCreate>>, TError,SiteTagRemovalsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteTagRemovalsCreate>>, TError,SiteTagRemovalsCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteTagRemovalsCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTagRemovalsCreate>>, SiteTagRemovalsCreateMutationVariables> = (props) => {
+          const {workspaceId,data} = props ?? {};
+
+          return  siteTagRemovalsCreate(workspaceId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteTagRemovalsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTagRemovalsCreate>>>
+    export type SiteTagRemovalsCreateMutationBody = SiteContactsTagInput
+    export type SiteTagRemovalsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteTagRemovalsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteContactsTagInput}
+
+    /**
+ * Remove one tag from several contacts. A contact without it changes nothing, and so does a name no
+ * tag has; the tag stays in the catalogue. It is removed from all of them, or from none.
+ */
+export const useSiteTagRemovalsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTagRemovalsCreate>>, TError,SiteTagRemovalsCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteTagRemovalsCreate>>,
+        TError,
+        SiteTagRemovalsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteTagRemovalsCreateMutationOptions(options), queryClient);
     }
     export const getSiteTagsListUrl = (workspaceId: string,
     params?: SiteTagsListParams,) => {

@@ -61,6 +61,7 @@ import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { channelStateColors } from './channelConsent.ts'
 import { ContactActionItems } from './ContactActionItems.tsx'
+import { ContactSelectionBar } from './ContactSelectionBar.tsx'
 import { useContactActions } from './useContactActions.ts'
 
 // The filter of the Tags column: the Workspace's Tags (the first hundred), fetched once the chip
@@ -263,7 +264,8 @@ export function ContactsListPage() {
   const contactActions = useContactActions(workspaceId)
 
   return (
-    <Stack flex={1}>
+    // The space under the table keeps its last row and the pages clear of the bar of the selection.
+    <Stack flex={1} pb={80}>
       <ContactCsvExportModal
         workspaceId={workspaceId}
         filter={contactsFilterQuery(search)}
@@ -329,6 +331,12 @@ export function ContactsListPage() {
         // line, and the Channels column shows the states.
         columnVisibility={{ tags: false, channel: false, channelState: false, leftTopic: false }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
+        selection={{
+          rowId: (record) => record.id,
+          bar: (records, untick) => (
+            <ContactSelectionBar workspaceId={workspaceId} contacts={records} untick={untick} />
+          ),
+        }}
         columns={[
           {
             accessorKey: 'email',

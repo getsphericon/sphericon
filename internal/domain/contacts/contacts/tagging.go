@@ -11,10 +11,14 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -23,8 +27,9 @@ import (
 // that owns them (ADR 0102); the catalogue of Tags is internal/domain/contacts/tags. The bus opens
 // the transaction a change of a Contact's Tags commits in with the System event that records it
 // (contact.tagged, contact.untagged). A caller that already holds a transaction of the module's bus
-// uses ApplyTagIn and RemoveTagIn instead. A Contact not in the Workspace is ErrNotFound; the Tag name is
-// the catalogue's to check (tags.Module.EnsureIn).
+// uses ApplyTagIn and RemoveTagIn instead. A Contact not in the Workspace is ErrNotFound, but a write of
+// several Contacts passes it over (withSelected); the Tag name is the catalogue's to check
+// (tags.Module.EnsureIn).
 
 // ApplyTag gives the Contact the named Tag in a transaction of its own (ApplyTagIn).
 func (m *Module) ApplyTag(ctx context.Context, s *ent.Scoped, contactID int64, name string) (*ent.Tag, error) {
@@ -58,6 +63,66 @@ func (m *Module) RemoveTagByID(ctx context.Context, s *ent.Scoped, contactID, ta
 			return err
 		}
 		return m.untag(ctx, ts, c, t)
+	})
+}
+
+// ApplyTagToAll gives the named Tag to every Contact of contactIDs (withSelected), creating the Tag on
+// first use, and publishes contact.tagged for each that lacked it.
+func (m *Module) ApplyTagToAll(ctx context.Context, s *ent.Scoped, contactIDs []int64, name string) error {
+	return m.withSelected(ctx, s, contactIDs, func(ts *ent.Scoped, cs []*ent.Contact) error {
+		t, err := m.tags.EnsureIn(ctx, ts, name)
+		if err != nil {
+			return err
+		}
+		_, lacking, err := splitByTag(ctx, ts, cs, t.ID)
+		if err != nil || len(lacking) == 0 {
+			return err
+		}
+		rows := lo.Map(lacking, func(c *ent.Contact, _ int) *ent.ContactTagScopedCreate {
+			return ts.ContactTag().Create().SetContactID(c.ID).SetTagID(t.ID)
+		})
+		if err := ts.ContactTag().CreateBulk(rows...).Exec(ctx); err != nil {
+			return err
+		}
+		return m.recordTagChanges(ctx, ts, systemevent.ContactTagged, lacking, t)
+	})
+}
+
+// RemoveTagFromAll takes the named Tag off every Contact of contactIDs (withSelected) and publishes
+// contact.untagged for each that had it. A Tag that does not exist changes and records nothing.
+func (m *Module) RemoveTagFromAll(ctx context.Context, s *ent.Scoped, contactIDs []int64, name string) error {
+	return m.withSelected(ctx, s, contactIDs, func(ts *ent.Scoped, cs []*ent.Contact) error {
+		t, err := ts.Tag().Query().Where(tags.Named(name)).Only(ctx)
+		if ent.IsNotFound(err) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		having, _, err := splitByTag(ctx, ts, cs, t.ID)
+		if err != nil || len(having) == 0 {
+			return err
+		}
+		if _, err := ts.ContactTag().Delete().Where(contacttag.ContactIDIn(contactIDsOf(having)...), contacttag.TagID(t.ID)).Exec(ctx); err != nil {
+			return err
+		}
+		return m.recordTagChanges(ctx, ts, systemevent.ContactUntagged, having, t)
+	})
+}
+
+// withSelected runs write over the Contacts of contactIDs in one transaction, their rows locked. A
+// Contact no longer in the Workspace is passed over: it may have been erased since the caller listed
+// it. When none is left, write is not run, so no Tag is created for nobody.
+func (m *Module) withSelected(ctx context.Context, s *ent.Scoped, contactIDs []int64, write func(ts *ent.Scoped, cs []*ent.Contact) error) error {
+	if err := validation.Items(fieldname.ContactIDs, len(contactIDs), contactbounds.SelectionMinItems, contactbounds.SelectionMaxItems); err != nil {
+		return err
+	}
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		locked, err := m.locks.LockAll(ctx, ts, contactIDs)
+		if err != nil || len(locked) == 0 {
+			return err
+		}
+		return write(ts, lo.Map(locked, func(l contactlock.Locked, _ int) *ent.Contact { return l.Contact() }))
 	})
 }
 
@@ -203,6 +268,32 @@ func hasTag(ctx context.Context, s *ent.Scoped, contactID, tagID int64) (bool, e
 	return s.ContactTag().Query().Where(contacttag.ContactID(contactID), contacttag.TagID(tagID)).Exist(ctx)
 }
 
+// splitByTag splits the locked Contacts into those that have the Tag and those that lack it.
+func splitByTag(ctx context.Context, s *ent.Scoped, cs []*ent.Contact, tagID int64) (having, lacking []*ent.Contact, err error) {
+	rows, err := s.ContactTag().Query().Where(contacttag.ContactIDIn(contactIDsOf(cs)...), contacttag.TagID(tagID)).All(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	tagged := lo.SliceToMap(rows, func(row *ent.ContactTag) (int64, bool) { return row.ContactID, true })
+	having, lacking = lo.FilterReject(cs, func(c *ent.Contact, _ int) bool { return tagged[c.ID] })
+	return having, lacking, nil
+}
+
+func contactIDsOf(cs []*ent.Contact) []int64 {
+	return lo.Map(cs, func(c *ent.Contact, _ int) int64 { return c.ID })
+}
+
+// recordTagChanges is touch and publishTagChange of every Contact whose join row with the Tag was
+// written, in a few statements.
+func (m *Module) recordTagChanges(ctx context.Context, s *ent.Scoped, action string, cs []*ent.Contact, t *ent.Tag) error {
+	if err := events.Unaudited(s).Contact().Update().Where(contact.IDIn(contactIDsOf(cs)...)).Exec(ctx); err != nil {
+		return err
+	}
+	return m.bus.PublishManyIn(ctx, s, lo.Map(cs, func(c *ent.Contact, _ int) events.Publication {
+		return events.Publication{Event: tagChange(s, action, c, t)}
+	}))
+}
+
 // touch moves the Contact's updated_at (TimeMixin's UpdateDefault) in the transaction of the
 // change of its join rows.
 func touch(ctx context.Context, s *ent.Scoped, contactID int64) error {
@@ -211,7 +302,12 @@ func touch(ctx context.Context, s *ent.Scoped, contactID int64) error {
 
 // publishTagChange records the change of the Contact's Tags as the System event action.
 func (m *Module) publishTagChange(ctx context.Context, s *ent.Scoped, action string, c *ent.Contact, t *ent.Tag) error {
-	return m.bus.PublishIn(ctx, s, &contactevents.ContactTagChange{
+	return m.bus.PublishIn(ctx, s, tagChange(s, action, c, t))
+}
+
+// tagChange is the System event action of the Contact and the Tag.
+func tagChange(s *ent.Scoped, action string, c *ent.Contact, t *ent.Tag) *contactevents.ContactTagChange {
+	return &contactevents.ContactTagChange{
 		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Tag: t.Name,
-	})
+	}
 }

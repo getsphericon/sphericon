@@ -13,6 +13,7 @@ import (
 	"context"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -23,7 +24,7 @@ import (
 
 // Locked stands for the Contact's row locked by Lock to the end of the transaction (ADR 0108): a
 // write the lock orders (the making of an Enrollment) takes it, so it cannot be made before the lock
-// is taken. Only Lock makes one.
+// is taken. Only this package makes one.
 type Locked struct {
 	contact *ent.Contact
 }
@@ -45,6 +46,20 @@ func New() *Module { return &Module{} }
 // lock anyway. An ent not-found error when the Contact is not in the Workspace.
 func (m *Module) Lock(ctx context.Context, s *ent.Scoped, contactID int64) (Locked, error) {
 	return lock(ctx, s, contactID, entsql.LockNoKeyUpdate)
+}
+
+// LockAll is Lock of several Contacts, those of contactIDs that are in the Workspace, in the order of
+// their ids, so two calls that share some of them wait for each other and never deadlock. A transaction
+// that locks several one by one in another order (a page of a customer Import) can deadlock with it:
+// Postgres then aborts one of the two, which writes nothing.
+func (m *Module) LockAll(ctx context.Context, s *ent.Scoped, contactIDs []int64) ([]Locked, error) {
+	q := s.Contact().Query().Where(contact.IDIn(contactIDs...)).Order(ent.Asc(contact.FieldID))
+	q.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockNoKeyUpdate) })
+	cs, err := q.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(cs, func(c *ent.Contact, _ int) Locked { return Locked{contact: c} }), nil
 }
 
 // LockForErasure also waits for a Contact's referencing facts to commit, so a subsequent

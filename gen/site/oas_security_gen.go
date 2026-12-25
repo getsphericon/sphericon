@@ -295,6 +295,8 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteSuppressionsCreateOperation:                          []string{},
 	SiteSuppressionsDeleteOperation:                          []string{},
 	SiteSuppressionsListOperation:                            []string{},
+	SiteTagApplicationsCreateOperation:                       []string{},
+	SiteTagRemovalsCreateOperation:                           []string{},
 	SiteTagsApplyOperation:                                   []string{},
 	SiteTagsDeleteOperation:                                  []string{},
 	SiteTagsListOperation:                                    []string{},

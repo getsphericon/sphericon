@@ -330,6 +330,10 @@ var Bounds = []Bound{
 		Spec: external, Schema: "UpsertContactsInput", Property: "contacts", Owners: []string{contactOwner},
 	},
 	{
+		Name: "ContactSelection", Doc: "are the Contacts selected in the list that one request gives a Tag or takes it off, a page at most.",
+		Spec: site, Schema: "SiteContactsTagInput", Property: "contactIds", Owners: []string{contactOwner},
+	},
+	{
 		Name: "ContactImportColumns", Doc: "are the columns a CSV import of Contacts maps: a file of more is refused at upload.",
 		Spec: site, Schema: "ContactImportMappingInput", Property: "columns", Owners: []string{contactImportOwner},
 	},

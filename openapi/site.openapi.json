@@ -22431,6 +22431,124 @@
         "x-required-permissions": ["suppressions:manage"]
       }
     },
+    "/workspaces/{workspaceId}/tag-applications": {
+      "post": {
+        "operationId": "SiteTagApplications_create",
+        "description": "Apply one tag to several contacts, creating the tag on first use. A contact that has it already\nchanges nothing. All of them are tagged, or none is.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Tags"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteContactsTagInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/tag-removals": {
+      "post": {
+        "operationId": "SiteTagRemovals_create",
+        "description": "Remove one tag from several contacts. A contact without it changes nothing, and so does a name no\ntag has; the tag stays in the catalogue. It is removed from all of them, or from none.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Tags"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteContactsTagInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/tags": {
       "get": {
         "operationId": "SiteTags_list",
@@ -49205,6 +49323,33 @@
             "format": "int32"
           }
         }
+      },
+      "SiteContactsTagInput": {
+        "type": "object",
+        "required": ["contactIds", "name"],
+        "properties": {
+          "contactIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "The contacts, a page of the list at most. One that is no longer in the workspace is passed over"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The label, matched without regard to case"
+          }
+        },
+        "description": "Request body for giving one tag to several contacts, or taking it off them",
+        "examples": [
+          {
+            "contactIds": ["1", "2"],
+            "name": "vip"
+          }
+        ],
+        "additionalProperties": false
       },
       "SiteControlGroupResource": {
         "type": "object",

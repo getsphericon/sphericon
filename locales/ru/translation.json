@@ -2573,6 +2573,20 @@
     "recordOptOut": "Записать отписку",
     "searchNameOrEmail": "Поиск по имени или email",
     "searchPlaceholder": "Поиск по email",
+    "selection": {
+      "add": "Добавить",
+      "addTag": "Добавить тег",
+      "addTagError": "Не удалось добавить тег",
+      "count": "Выбрано: {{n, number}}",
+      "having": "{{having, number}} из {{total, number}}",
+      "label": "Действия с выбранными контактами",
+      "noTags": "Доступно, когда у выбранного контакта есть тег",
+      "removeTag": "Убрать тег",
+      "removeTagError": "Не удалось убрать тег",
+      "tag": "Тег",
+      "tagAdded": "Тег добавлен",
+      "tagRemoved": "Тег убран"
+    },
     "sendingSourceBroadcasts": "Все рассылки",
     "sendingSourceEverything": "Всё",
     "showMachineEvents": "Показывать автоматические события",
@@ -2658,7 +2672,9 @@
     "previousPage": "Предыдущая страница",
     "range": "{from}–{to} из {total}",
     "rows": "Строк: {count}",
-    "rowsOne": "Строк: {count}"
+    "rowsOne": "Строк: {count}",
+    "selectAll": "Выбрать все строки страницы",
+    "selectRow": "Выбрать строку"
   },
   "deletedWorkspaces": {
     "erasedOn": "стёрто {{date}}",

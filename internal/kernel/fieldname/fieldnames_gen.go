@@ -95,6 +95,7 @@ const (
 	ConsentStatementRequired                      = "consentStatementRequired"
 	ConsentStatementRequiredWithoutConfirmedOptIn = "consentStatementRequiredWithoutConfirmedOptIn"
 	ContactID                                     = "contactId"
+	ContactIDs                                    = "contactIds"
 	Contacts                                      = "contacts"
 	Content                                       = "content"
 	ContentHeldAt                                 = "contentHeldAt"

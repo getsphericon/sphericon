@@ -302,6 +302,8 @@ const (
 	SiteSuppressionsCreateOperation                               OperationName = "SiteSuppressionsCreate"
 	SiteSuppressionsDeleteOperation                               OperationName = "SiteSuppressionsDelete"
 	SiteSuppressionsListOperation                                 OperationName = "SiteSuppressionsList"
+	SiteTagApplicationsCreateOperation                            OperationName = "SiteTagApplicationsCreate"
+	SiteTagRemovalsCreateOperation                                OperationName = "SiteTagRemovalsCreate"
 	SiteTagsApplyOperation                                        OperationName = "SiteTagsApply"
 	SiteTagsDeleteOperation                                       OperationName = "SiteTagsDelete"
 	SiteTagsListOperation                                         OperationName = "SiteTagsList"
