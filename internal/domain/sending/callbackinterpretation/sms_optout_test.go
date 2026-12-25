@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"sync/atomic"
 	"testing"
@@ -85,11 +86,9 @@ func TestALargeCallbackOfTextsKeepsItsSTOPOnARetry(t *testing.T) {
 	text := func(id, number, body string) *integrationv1.SMSUpdate {
 		return &integrationv1.SMSUpdate{EventId: id, MessageId: id, Destination: number, Text: body}
 	}
-	updates := []*integrationv1.SMSUpdate{text("SM-large-stop", knownNumber, "STOP")}
-	for i := range 500 {
-		updates = append(updates, text("SM-large-"+strconv.Itoa(i), krustyNumber, "hello"))
-	}
-	updates = append(updates, text("SM-large-start", knownNumber, "START"))
+	others := lo.Times(500, func(i int) *integrationv1.SMSUpdate { return text("SM-large-"+strconv.Itoa(i), krustyNumber, "hello") })
+	updates := slices.Concat([]*integrationv1.SMSUpdate{text("SM-large-stop", knownNumber, "STOP")}, others,
+		[]*integrationv1.SMSUpdate{text("SM-large-start", knownNumber, "START")})
 	callback := testhelper.SMSReply(&integrationv1.SMSEvents{Updates: updates})
 	var failing atomic.Bool
 	failing.Store(true)

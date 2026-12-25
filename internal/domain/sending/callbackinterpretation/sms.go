@@ -56,8 +56,8 @@ func (t sms) NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID in
 
 // DeliveryNotices records each report by itself.
 func (t sms) DeliveryNotices(ctx context.Context, tx Tx, notices []inboundfacts.DeliveryNotice) error {
-	for _, n := range notices {
-		if err := t.deliveryNotice(ctx, tx, n); err != nil {
+	for i := range notices {
+		if err := t.deliveryNotice(ctx, tx, notices[i]); err != nil {
 			return err
 		}
 	}

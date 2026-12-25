@@ -99,6 +99,7 @@ func (s *standingStore) reply(t *testing.T, req *http.Request) (*http.Response, 
 // subscribedStore is a fixture Shopify store whose order webhooks reach the Capped Workspace.
 type subscribedStore struct {
 	*standingStore
+
 	env       *testhelper.TestEnv
 	owner     *siteapi.Client
 	workspace siteapi.EntityID
@@ -294,6 +295,7 @@ func TestStoreOrderReportsRecordEachFactOnce(t *testing.T) {
 	// told of.
 	missed := same
 	missed.updatedAt, missed.refunds = store.at(7), []string{"5.00", "6.00"}
+	full.processedAt, missed.processedAt = store.at(0), store.at(0)
 	store.mu.Lock()
 	store.orders["50"], store.orders["51"] = full, missed
 	store.mu.Unlock()

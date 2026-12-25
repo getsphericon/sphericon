@@ -141,36 +141,14 @@ func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact Provider
 		if report.purchase.Currency != known.Currency() {
 			return true, errOrderCurrency(), nil
 		}
-		correction, err := known.Correct(ctx, report.purchase, report.updatedAt)
+		err = m.recordCorrection(ctx, ts, fact, report, known)
 		if err != nil {
 			return false, nil, err
-		}
-		if correction != nil {
-			err = m.recordFollowUp(ctx, ts, fact, orderFact{
-				action: orders.ActionUpdated, at: correction.At, clientID: orderEventID("updated", id, correction.At.Format(time.RFC3339Nano)),
-				properties: map[string]any{"total": json.Number(correction.Purchase.Total), "products": correction.Purchase.Products()},
-			})
-			if err != nil {
-				return false, nil, err
-			}
 		}
 	}
-	for i, refund := range fact.Order.GetRefunds() {
-		refunded, err := known.Refunded(ctx, refund.GetExternalId())
-		if err != nil {
-			return false, nil, err
-		}
-		if refunded {
-			continue
-		}
-		err = m.recordFollowUp(ctx, ts, fact, orderFact{
-			action: orders.ActionRefunded, at: report.refundedAt[i], clientID: orderEventID("refunded", id, refund.GetExternalId()),
-			past:       pastOrder && report.refundedAt[i].Equal(report.updatedAt),
-			properties: map[string]any{"total": json.Number(refund.GetTotal()), "refund_id": refund.GetExternalId()},
-		})
-		if err != nil {
-			return false, nil, err
-		}
+	err = m.recordRefunds(ctx, ts, fact, report, known, pastOrder)
+	if err != nil {
+		return false, nil, err
 	}
 	if !report.cancelledAt.IsZero() {
 		cancelled, err := known.Cancelled(ctx)
@@ -188,6 +166,42 @@ func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact Provider
 		}
 	}
 	return true, conflict, nil
+}
+
+// recordCorrection records what a later report changes of the purchase known.
+func (m *Module) recordCorrection(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport, known *orders.ReportedOrder) error {
+	correction, err := known.Correct(ctx, report.purchase, report.updatedAt)
+	if err != nil || correction == nil {
+		return err
+	}
+	return m.recordFollowUp(ctx, ts, fact, orderFact{
+		action: orders.ActionUpdated, at: correction.At,
+		clientID:   orderEventID("updated", fact.Order.GetExternalId(), correction.At.Format(time.RFC3339Nano)),
+		properties: map[string]any{"total": json.Number(correction.Purchase.Total), "products": correction.Purchase.Products()},
+	})
+}
+
+// recordRefunds records the refunds of a report not known yet. pastOrder says it is the first report of
+// an order whose completion is history.
+func (m *Module) recordRefunds(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport, known *orders.ReportedOrder, pastOrder bool) error {
+	for i, refund := range fact.Order.GetRefunds() {
+		refunded, err := known.Refunded(ctx, refund.GetExternalId())
+		if err != nil {
+			return err
+		}
+		if refunded {
+			continue
+		}
+		err = m.recordFollowUp(ctx, ts, fact, orderFact{
+			action: orders.ActionRefunded, at: report.refundedAt[i], clientID: orderEventID("refunded", fact.Order.GetExternalId(), refund.GetExternalId()),
+			past:       pastOrder && report.refundedAt[i].Equal(report.updatedAt),
+			properties: map[string]any{"total": json.Number(refund.GetTotal()), "refund_id": refund.GetExternalId()},
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // errOrderCurrency is a report in another currency than its Order: a Conflict that adds nothing.

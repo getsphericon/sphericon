@@ -11,7 +11,6 @@
 package workspacesunchecked
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -280,7 +279,7 @@ func forgetCustomer(u *ent.WorkspaceUpdate) {
 		SetEngagementTrackingDefault(trackingdecision.Track).
 		ClearAuthoritativeOrderFeeds().
 		ClearReportingCurrency().
-		SetAttributionWindowDays(workspacebounds.NewAttributionWindowDaysDefault).
+		SetAttributionWindowDays(workspaces.NewAttributionWindowDays).
 		SetDomainJoinEnabled(false).ClearDomainJoinOpenerID().SetDomainJoinNotify(false).
 		SetRequireTrackerConsent(false).
 		SetLinkIdentityEnabled(false).SetLinkIdentityHosts([]string{}).

@@ -98,6 +98,7 @@ func checkCredentialAccount(t *testing.T, mode string) {
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"signatureSecret": "fixture-signature"}),
 	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: created.ID})
 	require.NoError(t, err)
+	// test writes: the check is the operation under test.
 	configured, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme, ConnectionID: created.ID})
 	require.NoError(t, err)
 	assert.Contains(t, configured.Features, siteapi.ConnectionFeatureCheck{

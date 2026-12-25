@@ -177,7 +177,6 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 	if res.Empty() && res.SignedNonce == "" {
 		return nil
 	}
-	interp := m.interpreterFor(row.Channel)
 	// The facts of another Channel than the Integration's are dropped before any lock is read.
 	var notices []inboundfacts.DeliveryNotice
 	for i := range res.Notices {
@@ -204,68 +203,74 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 		return err
 	}
 	parts := inParts(notices, messages, res.ReachabilityChanges)
+	// With the last part, so once for a callback.
+	parts[len(parts)-1].heardFrom = len(notices) > 0 && attempt == 0
+	base := Tx{Integration: row, Adapter: adapter, Provider: in.Provider, reporting: reporting, Now: now, attempt: attempt}
 	// A part that fails must not hold back the refusals and reports after it until it passes.
 	var failed []error
-	for i, p := range parts {
+	for i := range parts {
 		if err := ctx.Err(); err != nil {
 			failed = append(failed, err)
 			break
 		}
-		var keys []int64
-		var err error
-		for j := range p.notices {
-			var noticeKeys []int64
-			noticeKeys, err = interp.NoticeLockKeys(ctx, s, row.ID, &p.notices[j])
-			if err != nil {
-				break
-			}
-			keys = append(keys, noticeKeys...)
-		}
-		if err != nil {
-			failed = append(failed, err)
-			continue
-		}
-		var after []func(context.Context)
-		err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
-			ts := l.Scope()
-			if err := m.holdToBody(ctx, ts, in); err != nil {
-				return err
-			}
-			after = after[:0]
-			tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, Provider: in.Provider, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
-			if err := interp.DeliveryNotices(ctx, tx, p.notices); err != nil {
-				return err
-			}
-			for _, msg := range p.messages {
-				if err := interp.InboundMessage(ctx, tx, msg); err != nil {
-					return err
-				}
-			}
-			for _, c := range p.changes {
-				if err := interp.ReachabilityChange(ctx, tx, c); err != nil {
-					return err
-				}
-			}
-			// With the last part, so once for a callback: the source has been heard from.
-			if i == len(parts)-1 && len(notices) > 0 && attempt == 0 {
-				return m.integ.RecordDeliveryNotice(ctx, ts, row.ID, now)
-			}
-			return nil
-		})
+		err := m.recordPart(ctx, s, in, base, &parts[i])
 		if errors.Is(err, inboundfacts.ErrUnauthentic) {
 			return err
 		}
 		if err != nil {
 			failed = append(failed, err)
-			continue
-		}
-		for _, f := range after {
-			answerCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerTimeout)
-			f(answerCtx)
-			cancel()
 		}
 	}
 	return errors.Join(failed...)
+}
+
+// recordPart writes one part of a callback in a transaction of its own, then runs what the part queued
+// for after the commit. base is the part's Tx without what the transaction gives it.
+func (m *Module) recordPart(ctx context.Context, s *ent.Scoped, in InterpretInput, base Tx, p *part) error {
+	interp := m.interpreterFor(in.Integration.Channel)
+	var keys []int64
+	for i := range p.notices {
+		noticeKeys, err := interp.NoticeLockKeys(ctx, s, in.Integration.ID, &p.notices[i])
+		if err != nil {
+			return err
+		}
+		keys = append(keys, noticeKeys...)
+	}
+	var after []func(context.Context)
+	err := m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
+		after = after[:0]
+		tx := base
+		tx.Scoped, tx.Pub, tx.queue, tx.after = l.Scope(), pub, q, &after
+		if err := m.holdToBody(ctx, tx.Scoped, in); err != nil {
+			return err
+		}
+		if err := interp.DeliveryNotices(ctx, tx, p.notices); err != nil {
+			return err
+		}
+		for i := range p.messages {
+			if err := interp.InboundMessage(ctx, tx, p.messages[i]); err != nil {
+				return err
+			}
+		}
+		for _, c := range p.changes {
+			if err := interp.ReachabilityChange(ctx, tx, c); err != nil {
+				return err
+			}
+		}
+		if p.heardFrom {
+			return m.integ.RecordDeliveryNotice(ctx, tx.Scoped, in.Integration.ID, base.Now)
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	for _, f := range after {
+		answerCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerTimeout)
+		f(answerCtx)
+		cancel()
+	}
+	return nil
 }
 
 // factsPerTransaction bounds the facts one transaction records (ADR 0389). A callback carries up to
@@ -279,6 +284,8 @@ type part struct {
 	notices  []inboundfacts.DeliveryNotice
 	messages []inboundfacts.InboundMessage
 	changes  []inboundfacts.ReachabilityChange
+	// heardFrom records that the source reported.
+	heardFrom bool
 }
 
 // inParts cuts a callback's facts, in their order, into parts of factsPerTransaction. A callback
@@ -299,13 +306,13 @@ func inParts(notices []inboundfacts.DeliveryNotice, messages []inboundfacts.Inbo
 		size++
 		return &parts[len(parts)-1]
 	}
-	for _, n := range notices {
+	for i := range notices {
 		p := next()
-		p.notices = append(p.notices, n)
+		p.notices = append(p.notices, notices[i])
 	}
-	for _, m := range messages {
+	for i := range messages {
 		p := next()
-		p.messages = append(p.messages, m)
+		p.messages = append(p.messages, messages[i])
 	}
 	for _, c := range changes {
 		p := next()
