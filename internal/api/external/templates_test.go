@@ -138,23 +138,24 @@ func TestExternalTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testi
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	ctx := t.Context()
 
-	for _, tag := range []string{"{{ unsubscribe_url }}", "{{ postal_address }}", "{{ postal_address_line }}"} {
+	for _, name := range []string{"unsubscribe_url", "postal_address", "postal_address_line"} {
+		tag := "{{ " + name + " }}"
 		_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 			Purpose: externalapi.TemplatePurposeTransactional, Name: externalapi.Name("Receipt " + tag),
-			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Thanks "+tag)),
+			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.VariableBlocks("Thanks ", name)),
 		}, externalapi.TemplatesCreateParams{})
 		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, tag)
 		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc", tag)
 
 		_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 			Purpose: externalapi.TemplatePurposeMarketing, Name: externalapi.Name("Campaign " + tag),
-			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Hi "+tag)),
+			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.VariableBlocks("Hi ", name)),
 		}, externalapi.TemplatesCreateParams{})
 		require.NoError(t, err, tag)
 	}
 
 	_, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{
-		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Thanks {{ unsubscribe_url }}")),
+		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.VariableBlocks("Thanks ", "unsubscribe_url")),
 	}, externalapi.TemplatesUpdateParams{TemplateID: entityIDString(fixtures.TemplateWithVariablesID), IfMatch: testhelper.ETag(int64(1))})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc")

@@ -25,11 +25,33 @@ func Blocks[D ~[]B, B ~map[string]jx.Raw](tb testing.TB, doc string) D {
 
 // ParagraphBlocks is a document of one paragraph of text, as the JSON the editor stores.
 func ParagraphBlocks(text string) string {
-	quoted, err := json.Marshal(text)
+	return paragraphOf([]any{map[string]any{"type": "text", "text": text, "styles": map[string]any{}}})
+}
+
+// VariableBlocks is a document of one paragraph: text, then each variable, a space between them.
+func VariableBlocks(text string, names ...string) string {
+	inline := []any{map[string]any{"type": "text", "text": text, "styles": map[string]any{}}}
+	for i, name := range names {
+		if i > 0 {
+			inline = append(inline, map[string]any{"type": "text", "text": " ", "styles": map[string]any{}})
+		}
+		inline = append(inline, map[string]any{"type": "variable", "props": map[string]any{"name": name}})
+	}
+	return paragraphOf(inline)
+}
+
+// LinkBlocks is a document of one paragraph holding a link to href, whose Liquid runs at send.
+func LinkBlocks(href string) string {
+	label := map[string]any{"type": "text", "text": "Read", "styles": map[string]any{}}
+	return paragraphOf([]any{map[string]any{"type": "link", "href": href, "content": []any{label}}})
+}
+
+func paragraphOf(inline []any) string {
+	doc, err := json.Marshal([]any{map[string]any{"type": "paragraph", "content": inline}})
 	if err != nil {
 		panic(err)
 	}
-	return `[{"type":"paragraph","content":[{"type":"text","text":` + string(quoted) + `,"styles":{}}]}]`
+	return string(doc)
 }
 
 // SiteBlocks is a document of Email blocks as a /ui write of a Template gives it.

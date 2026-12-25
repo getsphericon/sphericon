@@ -14,6 +14,7 @@ var (
 	BlocksFont                                            = ID{key: "blocks.font"}
 	BlocksImageAddressNotAbsolute                         = ID{key: "blocks.image_address_not_absolute"}
 	BlocksImageAddressUnsafe                              = ID{key: "blocks.image_address_unsafe"}
+	BlocksLiquidInText                                    = ID{key: "blocks.liquid_in_text"}
 	BlocksMaxLength                                       = ID{key: "blocks.max_length"}
 	BlocksMaximum                                         = ID{key: "blocks.maximum"}
 	BlocksMinimum                                         = ID{key: "blocks.minimum"}
@@ -33,6 +34,7 @@ var (
 	BlocksTypeWholeNumber                                 = ID{key: "blocks.type.whole_number"}
 	BlocksUnknownKey                                      = ID{key: "blocks.unknown_key"}
 	BlocksValue                                           = ID{key: "blocks.value"}
+	BlocksVariableFallback                                = ID{key: "blocks.variable_fallback"}
 	BlocksVariableName                                    = ID{key: "blocks.variable_name"}
 	BrandkitButtonBody                                    = ID{key: "brandkit.button.body"}
 	BrandkitButtonButton                                  = ID{key: "brandkit.button.button"}

@@ -2619,6 +2619,8 @@
     "buttonUrlLabel": "Enlace del botón",
     "collapse": "Contraer editor",
     "expand": "Ampliar editor",
+    "fallbackDescription": "Texto de hasta 200 caracteres, sin comillas dobles, barras invertidas ni llaves. Si lo dejas vacío, no se muestra nada.",
+    "fallbackLabel": "Texto si el contacto no tiene el dato",
     "previewButton": "Vista previa",
     "previewDesktop": "Escritorio",
     "previewDesktopTitle": "Vista previa con ancho de escritorio",
@@ -2629,6 +2631,7 @@
     "previewTextDescription": "La línea que la bandeja de entrada muestra tras el asunto",
     "previewTextLabel": "Texto de vista previa",
     "previewTitle": "Vista previa del correo",
+    "propertyHint": "Después escribe el nombre de la propiedad",
     "styleButton": "Estilo",
     "styleTitle": "Estilo del mensaje",
     "templateReplace": {

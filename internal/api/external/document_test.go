@@ -173,7 +173,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 		Steps: testhelper.ExternalPathEdit(externalapi.EmailStepInput{
 			Subject:     "Hi",
 			PreviewText: externalapi.NewOptPreviewText("A gift inside"),
-			Doc:         testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hello {{ first_name }}")),
+			Doc:         testhelper.ExternalBlocks(t, testhelper.VariableBlocks("Hello ", "first_name")),
 		}),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
@@ -241,7 +241,7 @@ func TestExternalEmailLintTakesADocument(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
 	ctx := t.Context()
 	paragraph := testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},`+
-		`{"type":"paragraph","content":[{"type":"text","text":"{{ unsubscribe_url }} {{ postal_address }}","styles":{}}]}]`)
+		`{"type":"paragraph","content":[{"type":"variable","props":{"name":"unsubscribe_url"}},{"type":"text","text":" ","styles":{}},{"type":"variable","props":{"name":"postal_address"}}]}]`)
 	heading := testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"id":"h1","type":"heading","props":{"level":9},"content":[]}]`)
 	style := externalapi.MessageStyleInput{
 		BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",

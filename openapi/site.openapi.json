@@ -62755,6 +62755,11 @@
         "maxLength": 100,
         "description": "What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are\ntrimmed; an empty name, or one with a control, line-breaking or invisible character, is refused\nby the handler (400), which applies the same limit to a Sign-in provider's name."
       },
+      "VariableFallback": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "The text a variable of an email's document shows a Contact who has no value: plain text with no double quote, backslash, brace or line break (ADR 0391)"
+      },
       "VersionNumber": {
         "type": "integer",
         "description": "The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.\nSeparate from a resource's revision, which every write moves."

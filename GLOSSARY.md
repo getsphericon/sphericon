@@ -1420,6 +1420,12 @@ heading, a list item, a quote, an image, a button or a divider. The pair of a **
 block** on the email Channel.
 _Avoid_: Element, component, node, section
 
+**Variable**:
+A value of the recipient inside an email's text, inserted as an element of its document and never
+typed as Liquid: its name (`first_name`, `event.properties.amount`) and an optional **fallback**, the
+text a Contact who has no value reads (ADR 0391).
+_Avoid_: Placeholder, mention
+
 **WhatsApp template**:
 A message approved by Meta for the customer's WhatsApp account, created and reviewed there, not in
 sphericon, and the only thing a business may send first on WhatsApp. A WhatsApp message in

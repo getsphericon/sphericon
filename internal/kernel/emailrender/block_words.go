@@ -23,6 +23,8 @@ var blockMessages = map[emailblocksrender.Kind]i18n.ID{
 	emailblocksrender.KindFont:                    i18n.BlocksFont,
 	emailblocksrender.KindBlank:                   i18n.BlocksBlank,
 	emailblocksrender.KindVariableName:            i18n.BlocksVariableName,
+	emailblocksrender.KindVariableFallback:        i18n.BlocksVariableFallback,
+	emailblocksrender.KindLiquidInText:            i18n.BlocksLiquidInText,
 	emailblocksrender.KindAddressEmpty:            i18n.BlocksAddressEmpty,
 	emailblocksrender.KindAddressUnsafe:           i18n.BlocksAddressUnsafe,
 	emailblocksrender.KindImageAddressUnsafe:      i18n.BlocksImageAddressUnsafe,

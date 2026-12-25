@@ -9,10 +9,23 @@ import (
 	"github.com/go-faster/jx"
 )
 
-// Paragraph is an email document of Email blocks (ADR 0218) of one paragraph of text, merge tags
-// allowed: a message is written as the editor's document, and the server renders its body.
+// Paragraph is an email document of Email blocks (ADR 0218) of one paragraph of text: a message is
+// written as the editor's document, and the server renders its body. A {{ name }} in text is put as
+// the editor's variable, since a text of the document holds no Liquid (ADR 0391).
 func Paragraph(text string) json.RawMessage {
-	return paragraphOf(textNode(text))
+	var inline []string
+	for {
+		before, rest, found := strings.Cut(text, "{{ ")
+		if before != "" {
+			inline = append(inline, textNode(before))
+		}
+		if !found {
+			return paragraphOf(inline...)
+		}
+		name, after, _ := strings.Cut(rest, " }}")
+		inline = append(inline, `{"type":"variable","props":{"name":`+jsonString(name)+`}}`)
+		text = after
+	}
 }
 
 // ParagraphWithLink is a document of one paragraph: text, then label linked to href, the link as

@@ -18,6 +18,8 @@ var formats = []*jsonschema.Format{
 	{Name: formatLinkURL, Validate: onString(func(v string) error { return checkURL(v, formatLinkURL) })},
 	{Name: formatImageURL, Validate: onString(func(v string) error { return checkURL(v, formatImageURL) })},
 	{Name: formatVariableName, Validate: onString(checkVariableName)},
+	{Name: formatVariableFallback, Validate: onString(checkVariableFallback)},
+	{Name: formatEmailText, Validate: onString(checkEmailText)},
 }
 
 func onString(check func(string) error) func(any) error {
@@ -41,6 +43,25 @@ func checkVariableName(name string) error {
 		return nil
 	}
 	return refuse(KindVariableName, map[string]any{ArgGot: show(name)})
+}
+
+// checkVariableFallback refuses what the fallback's Liquid string cannot hold as typed: a double
+// quote would end it, a backslash escapes what follows it, and a brace or a line break would end or
+// break its tag.
+func checkVariableFallback(fallback string) error {
+	if strings.ContainsAny(fallback, "\"\\{}\r\n") {
+		return refuse(KindVariableFallback, map[string]any{ArgGot: show(fallback)})
+	}
+	return nil
+}
+
+// checkEmailText refuses Liquid typed into a text: what differs per recipient is a variable
+// (ADR 0391). Nothing is parsed; the two characters that open a tag are enough.
+func checkEmailText(text string) error {
+	if strings.Contains(text, "{{") || strings.Contains(text, "{%") {
+		return refuse(KindLiquidInText, nil)
+	}
+	return nil
 }
 
 var (

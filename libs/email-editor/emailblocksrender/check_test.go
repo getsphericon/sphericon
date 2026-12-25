@@ -3,6 +3,7 @@ package emailblocksrender_test
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -395,4 +396,78 @@ func documentWithAddress(kind, address string) []byte {
 		return []byte(`[{"id":"b1","type":"image","props":{"url":` + address + `}}]`)
 	}
 	return inParagraph(`{"type":"link","href":` + address + `,"content":[]}`)
+}
+
+// Every text of a document: where a variable is inserted instead of Liquid typed in (ADR 0391).
+var textPlaces = map[string]struct{ doc, path string }{
+	"a text":          {`[{"type":"paragraph","content":[{"type":"text","text":%s,"styles":{}}]}]`, "doc[0].content[0].text"},
+	"a link's text":   {`[{"type":"paragraph","content":[{"type":"link","href":"https://shop.test","content":[{"type":"text","text":%s}]}]}]`, "doc[0].content[0].content[0].text"},
+	"a button's text": {`[{"type":"button","props":{"text":%s,"url":"https://shop.test"}}]`, "doc[0].props.text"},
+	"an image's alt":  {`[{"type":"image","props":{"name":%s,"url":"https://shop.test/a.png"}}]`, "doc[0].props.name"},
+	"a caption":       {`[{"type":"image","props":{"caption":%s,"url":"https://shop.test/a.png"}}]`, "doc[0].props.caption"},
+}
+
+// placed is a document with the value, as a JSON string, at the place of template.
+func placed(t *testing.T, template, value string) []byte {
+	t.Helper()
+	quoted, err := json.Marshal(value)
+	require.NoError(t, err)
+	return fmt.Appendf(nil, template, quoted)
+}
+
+func TestCheckRefusesLiquidTypedInAText(t *testing.T) {
+	for name, place := range textPlaces {
+		for _, typed := range []string{"Hi {{ first_name }}", "{% if a %}", "50 {{ off"} {
+			t.Run(name+" "+typed, func(t *testing.T) {
+				err := emailblocksrender.Check(placed(t, place.doc, typed), style)
+
+				field := requireRefusedAt(t, err, place.path)
+				assert.Contains(t, field.Reason, "insert a variable instead")
+			})
+		}
+	}
+}
+
+func TestCheckTakesASingleBraceOrPercentInAText(t *testing.T) {
+	for name, place := range textPlaces {
+		t.Run(name, func(t *testing.T) {
+			err := emailblocksrender.Check(placed(t, place.doc, "{ 50% off } {"), style)
+
+			require.NoError(t, err)
+		})
+	}
+}
+
+// variableWith is a paragraph of one variable with the fallback.
+const variableWith = `[{"type":"paragraph","content":[{"type":"variable","props":{"name":"first_name","fallback":%s}}]}]`
+
+// A fallback is written into a Liquid string, where a backslash escapes what follows it.
+func TestCheckRefusesAFallbackLiquidCannotWrite(t *testing.T) {
+	for name, fallback := range map[string]string{
+		"a double quote": `say "you"`, "an opening brace": "{you", "a closing brace": "you}",
+		"a line feed": "a\nb", "a backslash": `C:\new`, "a carriage return": "a\rb", "too long": strings.Repeat("a", 201),
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := emailblocksrender.Check(placed(t, variableWith, fallback), style)
+
+			requireRefusedAt(t, err, "doc[0].content[0].props.fallback")
+		})
+	}
+}
+
+// The editor offers a property by the same rule for a variable's name, so both hold to one file.
+func TestCheckTakesTheVariableNamesTheEditorOffers(t *testing.T) {
+	raw, err := os.ReadFile("testdata/variableNames.json")
+	require.NoError(t, err)
+	var cases []struct {
+		Name  string
+		Valid bool
+	}
+	require.NoError(t, json.Unmarshal(raw, &cases))
+
+	for _, c := range cases {
+		err := emailblocksrender.Check(placed(t, `[{"type":"paragraph","content":[{"type":"variable","props":{"name":%s}}]}]`, c.Name), style)
+
+		assert.Equal(t, c.Valid, err == nil, "%q: %v", c.Name, err)
+	}
 }

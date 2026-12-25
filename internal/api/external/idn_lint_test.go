@@ -23,7 +23,7 @@ func TestExternalEmailLintReadsAFromOnAnInternationalizedDomain(t *testing.T) {
 	domain := env.Unscoped.SendingDomain.GetX(t.Context(), fixtures.SendingDomainSqIdnID).Domain
 
 	res, err := c.EmailLintReportsCreate(t.Context(), &externalapi.LintEmailInput{
-		Subject: externalapi.NewOptString("Hello"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"text","text":"{{ unsubscribe_url }} {{ postal_address }}","styles":{}}]}]`),
+		Subject: externalapi.NewOptString("Hello"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"variable","props":{"name":"unsubscribe_url"}},{"type":"text","text":" ","styles":{}},{"type":"variable","props":{"name":"postal_address"}}]}]`),
 		FromEmail: externalapi.NewOptEmailAddress("NoReply@bücher.de"),
 	})
 

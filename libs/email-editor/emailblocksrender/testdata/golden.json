@@ -29,7 +29,8 @@
       {
         "type": "variable",
         "props": {
-          "name": "first_name"
+          "name": "first_name",
+          "fallback": "there"
         }
       },
       {

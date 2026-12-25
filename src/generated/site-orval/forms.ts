@@ -12902,6 +12902,15 @@ export const UpdateWebhookInput = zod.object({
 export type UpdateWebhookInput = zod.input<typeof UpdateWebhookInput>;
 export type UpdateWebhookInputOutput = zod.output<typeof UpdateWebhookInput>;
 
+export const VariableFallbackMax = 200;
+
+
+
+export const VariableFallback = zod.string().max(VariableFallbackMax).describe('The text a variable of an email\'s document shows a Contact who has no value: plain text with no double quote, backslash, brace or line break (ADR 0391)');
+
+export type VariableFallback = zod.input<typeof VariableFallback>;
+export type VariableFallbackOutput = zod.output<typeof VariableFallback>;
+
 export const WebhookTestResult = zod.object({
   "delivered": zod.boolean().describe('Whether the receiver answered 2xx'),
   "status": zod.int().exactOptional().describe('HTTP status the receiver answered, when it answered'),

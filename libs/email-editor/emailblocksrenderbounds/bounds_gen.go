@@ -20,6 +20,11 @@ const (
 	MessageStyleButtonRadiusMax = 32
 )
 
+// VariableFallback is the text a variable of an email shows a Contact who has no value (ADR 0391).
+const (
+	VariableFallbackMaxLength = 200
+)
+
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
@@ -28,4 +33,5 @@ var Owners = map[string][]string{
 	"FontFamilyPattern":           {"libs/email-editor/emailblocksrender"},
 	"MessageStyleButtonRadiusMin": {"libs/email-editor/emailblocksrender"},
 	"MessageStyleButtonRadiusMax": {"libs/email-editor/emailblocksrender"},
+	"VariableFallbackMaxLength":   {"libs/email-editor/emailblocksrender"},
 }

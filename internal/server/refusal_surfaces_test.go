@@ -308,13 +308,13 @@ func TestAModuleRefusalAnswersByItsKindOnBothSurfaces(t *testing.T) {
 // Content that cannot render is the author's to fix: 400 with the reason, alike on both surfaces.
 func TestContentThatCannotRenderAnswers400OnBothSurfaces(t *testing.T) {
 	k := newKindSurfaces(t)
-	broken := testhelper.ParagraphBlocks("{% if %}")
+	broken := testhelper.LinkBlocks("https://example.com/{% if %}")
 
-	// test writes: the site create of a template with "{% if %}" is refused with 400 "cannot be rendered"
+	// test writes: the site create of a template with "{% if %}" in a link is refused with 400 "cannot be rendered"
 	_, err := k.site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Purpose: siteapi.TemplatePurposeMarketing, Name: "Broken", Doc: testhelper.SiteBlocks(t, broken)},
 		siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	// test writes: the API create of a template with "{% if %}" is refused with 400 "cannot be rendered"
+	// test writes: the API create of a template with "{% if %}" in a link is refused with 400 "cannot be rendered"
 	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Purpose: externalapi.TemplatePurposeMarketing, Name: "Broken", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, broken)}, externalapi.TemplatesCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 

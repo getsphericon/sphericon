@@ -5,9 +5,15 @@ import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { VariableFallbackMax } from '../generated/site-orval/forms.ts'
 import type { EmailBlock, MessageStyle } from '../generated/site-orval/models.ts'
 import { useUploadImage } from '../hooks/useUploadImage.ts'
-import { withoutSchemeBeforeVariable, channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
+import {
+  withoutSchemeBeforeVariable,
+  channelTags,
+  propertyPaths,
+  NOTHING_BOUND,
+} from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
 import { Icon } from './Icon.tsx'
 import { BlockSkeleton } from './Skeletons.tsx'
@@ -98,6 +104,10 @@ export function EmailMessageEditor({
               // A text the app puts into a message is English on every Instance (ADR 0381).
               buttonDefaultText: t(($) => $.emailEditor.buttonDefaultText, { lng: 'en' }),
               collapse: t(($) => $.emailEditor.collapse),
+              fallbackLabel: t(($) => $.emailEditor.fallbackLabel),
+              fallbackDescription: t(($) => $.emailEditor.fallbackDescription),
+              fallbackMaxLength: VariableFallbackMax,
+              propertyHint: t(($) => $.emailEditor.propertyHint),
             }}
             initial={initial}
             expanded={expanded}
@@ -106,6 +116,7 @@ export function EmailMessageEditor({
             normalizeLink={withoutSchemeBeforeVariable}
             messageStyle={messageStyle}
             variables={channelTags('email', bound)}
+            propertyPaths={propertyPaths(bound.sources)}
             upload={uploadImage}
           />
         </Suspense>

@@ -177,3 +177,14 @@ func replaceText(node map[string]any, old, replacement string) bool {
 	}
 	return false
 }
+
+// An agent that types Liquid into a text is told to insert a variable (ADR 0391).
+func TestMCPRefusesLiquidTypedIntoAText(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesWrite))
+
+	res := call(t, s, "templates_create", map[string]any{"purpose": "marketing", "name": "Typed", "doc": paragraphDoc("Hi {{ first_name }}")})
+
+	assert.True(t, res.IsError)
+	assert.Contains(t, res.Text, "insert a variable instead")
+}

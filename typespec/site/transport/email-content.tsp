@@ -19,3 +19,7 @@ model EmailBlock is Record<unknown>;
 /** The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part */
 @maxLength(500)
 scalar PreviewText extends string;
+
+/** The text a variable of an email's document shows a Contact who has no value: plain text with no double quote, backslash, brace or line break (ADR 0391) */
+@maxLength(200)
+scalar VariableFallback extends string;

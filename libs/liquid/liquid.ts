@@ -57,9 +57,11 @@ export function splitLiquid(text: string): string[] {
   return parts
 }
 
-// A merge tag as it is written in a message's text, the Liquid output of the tag's name.
-export function mergeTag(name: string): string {
-  return `{{ ${name} }}`
+// A merge tag as it is written in a message's text, the Liquid output of the tag's name, with the
+// text it shows where the variable has no value, if any. The fallback holds no double quote or
+// backslash, which a Liquid string keeps only escaped.
+export function mergeTag(name: string, fallback = ''): string {
+  return fallback === '' ? `{{ ${name} }}` : `{{ ${name} | default: "${fallback}" }}`
 }
 
 const STRING_LITERAL = /"(?:[^"\\]|\\.)*"|'[^']*'/g

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrenderbounds"
 )
 
 // AgentDescription is the document and the style as an agent is told them (email_schema, ADR
@@ -52,7 +54,7 @@ var agentSchema = sync.OnceValue(func() AgentDescription {
 })
 
 // agentRules are the rules Check holds a write to that the schemas leave to words: their custom
-// formats (link-url, image-url, variable-name) and the limits.
+// formats (link-url, image-url, variable-name, variable-fallback, email-text) and the limits.
 func agentRules() []string {
 	return []string{
 		"A document is BlockNote's Block[]: a JSON array of blocks, written as the document schema says; a block's \"id\" is optional. " +
@@ -63,7 +65,10 @@ func agentRules() []string {
 			"A button has both its text and its url: one without either is refused, naming the block, since a button without a link sends nowhere.",
 			strings.Join(prefixed(linkSchemes), ", "), strings.Join(prefixed(imageSchemes), ", ")),
 		"Put a merge tag in text as a variable, {\"type\":\"variable\",\"props\":{\"name\":\"first_name\"}}, which is written into the email as {{ first_name }}; its name (format variable-name) is a name or a dotted path of names, letters, digits, _ and - only. " +
-			"Text is HTML-escaped; write no {% %} tags.",
+			fmt.Sprintf("Its \"fallback\" (format variable-fallback) is what a Contact who has no value reads, plain text of at most %d characters with no double quote, backslash, brace or line break: ", emailblocksrenderbounds.VariableFallbackMaxLength) +
+			"{\"name\":\"first_name\",\"fallback\":\"there\"} is written as {{ first_name | default: \"there\" }}.",
+		"A text, a link's text, a button's text and an image's name and caption (format email-text) hold no Liquid: one with {{ or {% is refused, so insert a variable instead. " +
+			"An email has no conditions or loops: what differs for a group of Contacts is a message of its own to a Segment.",
 		fmt.Sprintf("A document is at most %d bytes, nests at most %d levels and holds at most %d blocks and inline content in all.",
 			maxBytes, maxDepth, maxNodes),
 		"The style sets the message's background, text, accent and button text colors, its heading and body fonts and its button radius, all of them at once. " +

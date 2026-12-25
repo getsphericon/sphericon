@@ -1,0 +1,54 @@
+[
+  {
+    "name": "first_name",
+    "valid": true
+  },
+  {
+    "name": "plan-2",
+    "valid": true
+  },
+  {
+    "name": "_x",
+    "valid": true
+  },
+  {
+    "name": "event.properties.amount",
+    "valid": true
+  },
+  {
+    "name": "awaited.order.properties.total",
+    "valid": true
+  },
+  {
+    "name": "",
+    "valid": false
+  },
+  {
+    "name": "2fa",
+    "valid": false
+  },
+  {
+    "name": "plan name",
+    "valid": false
+  },
+  {
+    "name": "a.",
+    "valid": false
+  },
+  {
+    "name": "a..b",
+    "valid": false
+  },
+  {
+    "name": "a\"b",
+    "valid": false
+  },
+  {
+    "name": "a|b",
+    "valid": false
+  },
+  {
+    "name": "имя",
+    "valid": false
+  }
+]
