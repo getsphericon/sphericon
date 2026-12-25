@@ -34,7 +34,7 @@ func heldMod(env *testhelper.TestEnv, clock *testhelper.Clock, resolver outbound
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
 		testhelper.Module[*outboundmessages.Recipients](env),
 		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](env), time.Now),
-		outboundmessages.NewWorkspacePolicy(holds.New(env.Unscoped, func() bool { return true }, 0, clock.Now), testhelper.Module[*workspaces.Module](env), false, false),
+		outboundmessages.NewWorkspacePolicy(holds.New(env.Unscoped, func() bool { return true }, clock.Now), testhelper.Module[*workspaces.Module](env), false, false),
 	)
 }
 

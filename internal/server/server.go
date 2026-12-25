@@ -209,7 +209,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 // development schema guard. The limiter shares the process's request budgets with the internal
 // listener. The Tracking host gate reads the Instance-wide domain index (ADR 0038).
 func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, domains *trackingdomains.Module, limiter *ratelimit.Limiter) (http.Handler, error) {
-	guard, err := crossOriginGuard(cfg.AppURL.String(), cfg.CORSOrigins)
+	guard, err := crossOriginGuard(cfg.AppURL.String())
 	if err != nil {
 		return nil, err
 	}
@@ -220,7 +220,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 	// sits inside CORS so preflights are answered before the check. The instrumentation
 	// (ADR 0204) wraps them all, so it measures what the client got, a recovered panic too.
 	failures := requestFailures{}
-	outer := chi.Middlewares{requestLanguage, failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
+	outer := chi.Middlewares{requestLanguage, failures.recoverer, requestID, accessLog, corsMiddleware()}
 	if cfg.IsDev {
 		// Development only: a 500 carries what failed, for the page to show (devdebug.go).
 		outer = append(chi.Middlewares{response.DevDebug}, outer...)
@@ -536,18 +536,17 @@ func cookiePath(path string) bool {
 	return strings.HasPrefix(path, paths.Site+"/") || strings.HasPrefix(path, paths.Staff+"/")
 }
 
-// corsMiddleware applies three rs/cors policies by path:
+// corsMiddleware applies one of three CORS policies by path:
 //   - /collect/: echoes any origin without credentials (the collect key is
 //     public, cookies are first-party on the customer's own domain);
-//   - /ui/ and /ui-staff/ (cookie auth): credentials only for the configured
-//     allowlist. The SPA is served same-origin, so with no allowlist there are no
-//     CORS headers at all;
+//   - /ui/ and /ui-staff/ (cookie auth): no CORS headers at all, since the consoles are
+//     served from the same origin;
 //   - everything else (external API, MCP, OAuth: bearer tokens): echoes any origin
 //     without credentials.
-func corsMiddleware(origins []string) func(http.Handler) http.Handler {
+func corsMiddleware() func(http.Handler) http.Handler {
 	methods := []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodDelete, http.MethodOptions}
-	// "*" reflects whatever request headers the client asks for (works with
-	// credentials, and avoids brittle exact-match of comma-joined header lists).
+	// "*" reflects whatever request headers the client asks for, which avoids a brittle exact match of
+	// comma-joined header lists.
 	anyHeaders := []string{"*"}
 	open := cors.New(cors.Options{
 		AllowedMethods:  methods,
@@ -564,29 +563,16 @@ func corsMiddleware(origins []string) func(http.Handler) http.Handler {
 		// long, and Chromium no longer than two hours.
 		MaxAge: int((2 * time.Hour).Seconds()),
 	})
-	var cookie *cors.Cors
-	if len(origins) > 0 {
-		cookie = cors.New(cors.Options{
-			AllowedMethods:   methods,
-			AllowedHeaders:   anyHeaders,
-			AllowCredentials: true,
-			AllowedOrigins:   origins,
-		})
-	}
 
 	return func(next http.Handler) http.Handler {
 		openH := open.Handler(next)
 		collectH := collect.Handler(next)
-		cookieH := next
-		if cookie != nil {
-			cookieH = cookie.Handler(next)
-		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			switch {
 			case isCollectPath(r.URL.Path):
 				collectH.ServeHTTP(w, r)
 			case cookiePath(r.URL.Path):
-				cookieH.ServeHTTP(w, r)
+				next.ServeHTTP(w, r)
 			default:
 				openH.ServeHTTP(w, r)
 			}
@@ -602,19 +588,15 @@ func corsMiddleware(origins []string) func(http.Handler) http.Handler {
 // (crossSiteJoin). Bearer and secret-key surfaces (collect, API, MCP, OAuth, hooks,
 // tracking) are cross-origin by design and pass through untouched.
 //
-// The app origin (SPHERICON_APP_URL, which may carry a path or trailing slash) and the
-// credentialed-CORS allowlist are trusted: an origin allowed to send cookies
-// cross-origin must also be allowed to write.
-func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.Handler, error) {
+// The app origin (SPHERICON_APP_URL) is trusted, whatever Host a proxy in front passes on.
+func crossOriginGuard(appURL string) (func(http.Handler) http.Handler, error) {
 	cop := http.NewCrossOriginProtection()
-	for _, raw := range append([]string{appURL}, allowed...) {
-		u, err := url.Parse(raw)
-		if err != nil || u.Scheme == "" || u.Host == "" {
-			return nil, fmt.Errorf("trusted origin %q: want scheme://host", raw)
-		}
-		if err := cop.AddTrustedOrigin(u.Scheme + "://" + u.Host); err != nil {
-			return nil, fmt.Errorf("trusted origin %q: %w", raw, err)
-		}
+	u, err := url.Parse(appURL)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return nil, fmt.Errorf("trusted origin %q: want scheme://host", appURL)
+	}
+	if err := cop.AddTrustedOrigin(u.Scheme + "://" + u.Host); err != nil {
+		return nil, fmt.Errorf("trusted origin %q: %w", appURL, err)
 	}
 	return func(next http.Handler) http.Handler {
 		guarded := cop.Handler(next)

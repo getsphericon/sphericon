@@ -1,5 +1,8 @@
 # No endpoint confirms that an address is taken
 
+> **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** the hourly budget of an address has no
+> variable.
+
 > [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] amends the Sign-up and resend responses when the address limit is reached.
 
 Whether an email address has a User must not be learnable by someone who does not own the

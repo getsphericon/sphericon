@@ -122,7 +122,7 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 	}
 	// One Holds for the send path and the console's Enterprise sections: Staff holds count under
 	// the `staff` license, which the console checks before every call.
-	e.holds = holds.New(deps.Unscoped, e.HoldsHonoured, staffCfg.HoldMaxExpiry, now)
+	e.holds = holds.New(deps.Unscoped, e.HoldsHonoured, now)
 	e.Staff = workspaceoversight.New(deps.Client, deps.Unscoped, deps.Bus, lic, workspaceoversight.OversightServices{
 		AuditLog:       auditLog,
 		Usage:          usage,

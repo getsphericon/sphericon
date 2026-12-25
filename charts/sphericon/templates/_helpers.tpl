@@ -56,8 +56,6 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- if .Values.analyticsStore.enabled }}
 - name: SPHERICON_ANALYTICS_STORE_URL
   value: {{ printf "http://%s:%d" (include "sphericon.analyticsStore.fullname" .) (int .Values.analyticsStore.port) | quote }}
-- name: SPHERICON_ANALYTICS_STORE_LAG
-  value: {{ .Values.analyticsStore.lag | quote }}
 {{- end }}
 {{- if .Values.metrics.enabled }}
 - name: SPHERICON_METRICS_ADDR

@@ -4,6 +4,9 @@ status: accepted
 
 # The configuration is the process environment, read by one library
 
+> **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** a bound the product chooses has no
+> variable, two variables are renamed, and a `SPHERICON_` variable nothing reads is a warning.
+
 > The `DO_NOT_TRACK` boolean below is now named `SPHERICON_DO_NOT_TRACK`.
 
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** `SPHERICON_EVENTS_RETENTION` and `SPHERICON_MESSAGES_RETENTION` are removed; the duration format stands.

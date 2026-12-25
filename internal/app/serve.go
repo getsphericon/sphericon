@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 )
 
 // StopTimeout is the budget Close is given, by the server binary and by a Start that unwinds. It is
@@ -43,6 +44,9 @@ func Serve(ctx context.Context, env string) error {
 	logging.Setup(cfg)
 	build := buildinfo.Current()
 	slog.InfoContext(ctx, "starting sphericon", "version", build.Version, "commit", build.Commit)
+	if unknown := config.UnknownVariables(); len(unknown) > 0 && !cfg.IsDev {
+		slog.WarnContext(ctx, "nothing reads these variables: a typo, or a setting a release removed or renamed", "variables", unknown, "reference", docslinks.Configuration)
+	}
 	if len(made) > 0 {
 		slog.WarnContext(ctx, "made the keys of this Instance: back them up with `sphericon keys`, the stored credentials cannot be read without them",
 			"directory", filepath.Join(cfg.DataDir, "keys"), "keys", made)

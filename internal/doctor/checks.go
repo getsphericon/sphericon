@@ -83,7 +83,7 @@ func checkSchema(ctx context.Context, r *Report, in Input, st appdb.SchemaStatus
 // checkSystemMail probes the operator's selected catalog Provider.
 func checkSystemMail(ctx context.Context, r *Report, in Input) {
 	const name = "system mail"
-	const fix = "Check SPHERICON_SYSTEM_EMAIL_PROVIDER, SPHERICON_SYSTEM_EMAIL_CREDENTIALS, SPHERICON_SYSTEM_EMAIL_SETTINGS and SPHERICON_SYSTEM_EMAIL_EXECUTOR."
+	const fix = "Check SPHERICON_SYSTEM_EMAIL_URL, or SPHERICON_SYSTEM_EMAIL_PROVIDER, SPHERICON_SYSTEM_EMAIL_CREDENTIALS, SPHERICON_SYSTEM_EMAIL_SETTINGS and SPHERICON_SYSTEM_EMAIL_EXECUTOR."
 	err := in.ProbeSystemMail(ctx, in.Config)
 	if errors.Is(err, messaging.ErrAccountProbeUnsupported) {
 		r.add(name, Warn, err.Error(), "Use an explicit Test send to verify delivery.")

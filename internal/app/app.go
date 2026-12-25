@@ -193,7 +193,7 @@ func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, erro
 		Config:   cfg,
 		Metrics:  metrics,
 		Internal: internal,
-		Server:   sidelistener.New("public", ":"+cfg.Port, handler.Handler, public...),
+		Server:   sidelistener.New("public", cfg.Addr(), handler.Handler, public...),
 		injector: injector,
 		done:     make(chan error, 1),
 		jobs:     jobsCli,

@@ -53,7 +53,7 @@ func (s SystemSender) Probe(ctx context.Context) error {
 func newSystemSender(ctx context.Context, cfg *config.Config, embedded EmbeddedProviders, now Clock) (SystemSender, error) {
 	if !cfg.SystemMailConfigured() {
 		if cfg.SystemEmailCredentials != "" || cfg.SystemEmailSettings != "" || cfg.SystemEmailExecutor != "" {
-			return SystemSender{}, fmt.Errorf("%w: set SPHERICON_SYSTEM_EMAIL_PROVIDER to use system email credentials, settings or an executor", messaging.ErrSenderConfiguration)
+			return SystemSender{}, fmt.Errorf("%w: set SPHERICON_SYSTEM_EMAIL_URL or SPHERICON_SYSTEM_EMAIL_PROVIDER to use system email credentials, settings or an executor", messaging.ErrSenderConfiguration)
 		}
 		return SystemSender{}, nil
 	}
@@ -147,6 +147,9 @@ func buildSystemSender(ctx context.Context, cfg *config.Config, executor provide
 	checker, _ := executor.(providerexec.ConnectionChecker)
 	name := cmp.Or(cfg.SystemEmailFromName, "sphericon")
 	if err := providercatalog.ValidateSystemEmail(manifest, accountValues, settings, from.String(), name); err != nil {
+		if cfg.SystemEmailURL != "" {
+			err = fmt.Errorf("from SPHERICON_SYSTEM_EMAIL_URL: %w", err)
+		}
 		return systemEmailSender{}, fmt.Errorf("%w: System sender Provider %q: %w", messaging.ErrSenderConfiguration, id, err)
 	}
 	account := providerexecutor.NewOperatorAccount(send, checker, now)

@@ -4,6 +4,9 @@ status: accepted
 
 # History arrives as a Backfill, and a live Event never claims to be old
 
+> **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** the live window is 72 hours and has no
+> variable.
+
 > **Amended: Contacts are backfilled too.** Moving from an earlier system brings its Contacts first,
 > and each new one published a live `contact.created`, which enrolls a welcome Automation: the very
 > mailing this decision prevents for Events. `POST /contacts/batch` takes the same `backfill: true`.

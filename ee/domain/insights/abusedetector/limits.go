@@ -13,7 +13,6 @@ package abusedetector
 
 import (
 	"fmt"
-	"math"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -44,12 +43,6 @@ type Limits struct {
 // 10% bounces.
 func DefaultLimits() Limits {
 	return Limits{VolumeFloor: 1000, FreezeComplaintBP: 30, FreezeBounceBP: 1000}
-}
-
-// LimitsFromPercent builds Limits from the configured percentages.
-func LimitsFromPercent(floor int, freezeComplaint, freezeBounce float64) Limits {
-	bp := func(p float64) int { return int(math.Round(p * 100)) }
-	return Limits{VolumeFloor: floor, FreezeComplaintBP: bp(freezeComplaint), FreezeBounceBP: bp(freezeBounce)}
 }
 
 func (l Limits) orDefault() Limits {

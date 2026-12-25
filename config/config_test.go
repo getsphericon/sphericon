@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/caarlos0/env/v11"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
@@ -99,17 +98,80 @@ func TestConfigLoadEnvironmentSetsOnlyTheDevFlags(t *testing.T) {
 	}
 }
 
-func TestConfigLoadIdleConnectionsFollowOpenUnlessSet(t *testing.T) {
-	t.Setenv("SPHERICON_DB_MAX_OPEN_CONNS", "40")
-	unset(t, "SPHERICON_DB_MAX_IDLE_CONNS")
-	cfg, err := config.Load(config.EnvTest)
-	require.NoError(t, err)
-	require.Equal(t, 40, cfg.DBPool.MaxIdleConns)
+func TestConfigLoadRefusesAMalformedSystemEmailURLWithoutRepeatingIt(t *testing.T) {
+	for _, raw := range []string{
+		"smtp.example.com:587", "smtp://u:hidden@", "smtp://u:hidden@smtp.example.com", "smtp://u:hid/den@smtp.example.com:587",
+		"smtp://u:1?hidden@smtp.example.com:587", "smtp://u:hidden@smtp.example.com:port", "smtp://u:hidden@smtp.example.com:587/path",
+	} {
+		t.Run(raw, func(t *testing.T) {
+			t.Setenv("SPHERICON_SYSTEM_EMAIL_URL", raw)
+			_, err := config.Load(config.EnvTest)
+			require.ErrorContains(t, err, "must be a URL with a scheme, a host and a port")
+			require.NotContains(t, err.Error(), "hidden")
+		})
+	}
+}
 
-	t.Setenv("SPHERICON_DB_MAX_IDLE_CONNS", "5")
-	cfg, err = config.Load(config.EnvTest)
-	require.NoError(t, err)
-	require.Equal(t, 5, cfg.DBPool.MaxIdleConns)
+func TestTheSystemEmailURLIsTheSystemSendersAccount(t *testing.T) {
+	unset(t, "SPHERICON_SYSTEM_EMAIL_PROVIDER")
+	unset(t, "SPHERICON_SYSTEM_EMAIL_CREDENTIALS")
+	for raw, want := range map[string]string{
+		"smtp://user%40example.com:p%2Fss@smtp.example.com:465": `{"host":"smtp.example.com","port":"465","username":"user@example.com","password":"p/ss"}`,
+		"smtp://smtp.example.com:587":                           `{"host":"smtp.example.com","port":"587"}`,
+	} {
+		t.Setenv("SPHERICON_SYSTEM_EMAIL_URL", raw)
+		cfg, err := config.Load(config.EnvTest)
+		require.NoError(t, err)
+		require.True(t, cfg.SystemMailConfigured())
+		require.EqualValues(t, "smtp", cfg.SystemEmailProvider)
+		require.JSONEq(t, want, cfg.SystemEmailCredentials)
+	}
+}
+
+func TestTheSystemSenderIsConfiguredOneWay(t *testing.T) {
+	t.Setenv("SPHERICON_SYSTEM_EMAIL_URL", "smtp://smtp.example.com:587")
+	t.Setenv("SPHERICON_SYSTEM_EMAIL_PROVIDER", "ses")
+
+	_, err := config.Load(config.EnvTest)
+
+	require.ErrorContains(t, err, "not both")
+}
+
+func TestThePublicListenerTakesABindAddress(t *testing.T) {
+	t.Setenv("PORT", "8080")
+	for bind, want := range map[string]struct{ listens, local string }{
+		"":            {":8080", "127.0.0.1:8080"},
+		"0.0.0.0":     {"0.0.0.0:8080", "127.0.0.1:8080"},
+		"::":          {"[::]:8080", "127.0.0.1:8080"},
+		"127.0.0.1":   {"127.0.0.1:8080", "127.0.0.1:8080"},
+		"192.0.2.10":  {"192.0.2.10:8080", "192.0.2.10:8080"},
+		"2001:db8::1": {"[2001:db8::1]:8080", "[2001:db8::1]:8080"},
+	} {
+		t.Setenv("SPHERICON_BIND_ADDRESS", bind)
+		listener, err := config.PublicListener()
+		require.NoError(t, err)
+		require.Equal(t, want.listens, listener.Addr(), bind)
+		require.Equal(t, want.local, listener.LocalAddr(), bind)
+	}
+}
+
+func TestUnknownVariablesAreThoseNothingReads(t *testing.T) {
+	unknown := []string{"SPHERICON_APP_ULR", "SPHERICON_CORS_ORIGINS"}
+	known := []string{
+		"SPHERICON_APP_URL", "SPHERICON_ENV", "SPHERICON_VERSION", "SPHERICON_ANALYTICS_STORE_THREADS", "NOT_OURS",
+		// What Kubernetes sets for a Service named `sphericon`.
+		"SPHERICON_SERVICE_HOST", "SPHERICON_SERVICE_PORT_HTTP", "SPHERICON_PORT", "SPHERICON_PORT_3000_TCP", "SPHERICON_PORT_3000_TCP_ADDR",
+	}
+	for _, name := range append(unknown, known...) {
+		t.Setenv(name, "x")
+	}
+
+	got := config.UnknownVariables()
+
+	require.Subset(t, got, unknown)
+	for _, name := range known {
+		require.NotContains(t, got, name)
+	}
 }
 
 func TestConfigLoadRefusesAnUnknownValueOfOurTypes(t *testing.T) {
@@ -158,7 +220,7 @@ func TestConfigLoadSigninProvidersReadTheirPrefixes(t *testing.T) {
 }
 
 func TestProviderOAuthSecretsAreScopedAndRedacted(t *testing.T) {
-	const name = "SPHERICON_PROVIDER_OAUTH_SECRETS"
+	const name = "SPHERICON_PROVIDER_OAUTH_APPS"
 	const apps = `{"a":{"clientId":"first","clientSecret":"secret-one"},"b":{"clientId":"second","clientSecret":"secret-two"}}`
 	t.Setenv(name, apps)
 	cfg, err := config.Load(config.EnvTest)
@@ -215,6 +277,8 @@ func TestSecretValuesRedactOnlyTheSecretVariables(t *testing.T) {
 		"SPHERICON_ENCRYPTION_KEY",
 		"SPHERICON_SYSTEM_EMAIL_CREDENTIALS",
 		"SPHERICON_SYSTEM_EMAIL_SETTINGS",
+		"SPHERICON_SYSTEM_EMAIL_URL",
+		"SPHERICON_PROVIDER_OAUTH_APPS",
 		"SPHERICON_BOOTSTRAP_TOKEN",
 		"SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET",
 	}
@@ -233,11 +297,12 @@ func TestSecretValuesRedactOnlyTheSecretVariables(t *testing.T) {
 	}
 }
 
-func TestSecretValuesRedactTheDatabasePassword(t *testing.T) {
+func TestSecretValuesRedactThePasswordInsideAURL(t *testing.T) {
 	t.Setenv("SPHERICON_DATABASE_URL", "postgres://u:p%40ss@db/x")
+	t.Setenv("SPHERICON_SYSTEM_EMAIL_URL", "smtp://u:m%40il@smtp.example.com:587")
 
 	values := config.SecretValues()
-	require.Contains(t, values, "p@ss")
+	require.Subset(t, values, []string{"p@ss", "m@il"})
 }
 
 // TestEveryVariableIsInTheReference keeps docs/configuration.md, which envdoc writes, in step
@@ -252,16 +317,42 @@ func TestEveryVariableIsInTheReference(t *testing.T) {
 	}
 }
 
-func TestTheSignupLimitDefaultsToFiveAnHourAndFollowsTheEnvironment(t *testing.T) {
-	unset(t, "SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR")
-	limits, err := env.ParseAs[config.RateLimits]()
-	require.NoError(t, err)
-	require.Equal(t, 5, limits.SignupIP)
+func TestTheLimitsWithAVariableFollowIt(t *testing.T) {
+	limits := map[string]func(*config.Config) int64{
+		"SPHERICON_CSV_IMPORT_MAX_BYTES":               func(c *config.Config) int64 { return c.BodyLimits.CSVImport },
+		"SPHERICON_IMAGE_MAX_BYTES":                    func(c *config.Config) int64 { return c.BodyLimits.Image },
+		"SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND":    func(c *config.Config) int64 { return int64(c.RateLimits.APIBurst) },
+		"SPHERICON_RATE_LIMIT_API_PER_MINUTE":          func(c *config.Config) int64 { return int64(c.RateLimits.APIPerMinute) },
+		"SPHERICON_RATE_LIMIT_TRACKING_PER_MINUTE":     func(c *config.Config) int64 { return int64(c.RateLimits.Tracking) },
+		"SPHERICON_RATE_LIMIT_COLLECT_PER_MINUTE":      func(c *config.Config) int64 { return int64(c.RateLimits.Collect) },
+		"SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE":   func(c *config.Config) int64 { return int64(c.RateLimits.CollectIP) },
+		"SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE": func(c *config.Config) int64 { return int64(c.RateLimits.EventSource) },
+	}
+	want := map[string]int64{}
+	for name := range limits {
+		want[name] = int64(1001 + len(want))
+		t.Setenv(name, strconv.FormatInt(want[name], 10))
+	}
 
-	t.Setenv("SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR", "0")
-	limits, err = env.ParseAs[config.RateLimits]()
+	cfg, err := config.Load(config.EnvTest)
+
 	require.NoError(t, err)
-	require.Equal(t, 0, limits.SignupIP)
+	for name, limit := range limits {
+		require.Equal(t, want[name], limit(cfg), name)
+	}
+}
+
+func TestOneVariableTurnsEveryRateLimitOff(t *testing.T) {
+	unset(t, "SPHERICON_RATE_LIMITS")
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, 5, cfg.RateLimits.SignupIP)
+	require.Equal(t, 5, cfg.RateLimits.LoginFailures)
+
+	t.Setenv("SPHERICON_RATE_LIMITS", "false")
+	cfg, err = config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, config.RateLimits{}, cfg.RateLimits)
 }
 
 func TestConfigLoadRefusesOneTurnstileKeyWithoutTheOther(t *testing.T) {

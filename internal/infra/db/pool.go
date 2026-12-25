@@ -30,7 +30,7 @@ func OpenSQLDB(url string, p config.DBPool) (*sql.DB, error) {
 		return nil, err
 	}
 	sqlDB.SetMaxOpenConns(p.MaxOpenConns)
-	sqlDB.SetMaxIdleConns(p.MaxIdleConns)
+	sqlDB.SetMaxIdleConns(p.MaxOpenConns)
 	sqlDB.SetConnMaxLifetime(p.ConnMaxLifetime)
 	return sqlDB, nil
 }
@@ -71,14 +71,14 @@ var _ driver.Validator = conn{}
 func (c conn) IsValid() bool { return !c.Conn.Conn().IsClosed() }
 
 // OpenRiverDB opens the river pool: a database/sql pool of its own, capped at
-// SPHERICON_RIVER_DB_MAX_CONNS, so job workers can never starve the API's pool.
+// SPHERICON_DB_QUEUE_MAX_CONNS, so job workers can never starve the API's pool.
 func OpenRiverDB(url string, p config.DBPool) (*sql.DB, error) {
 	riverDB, err := openTracedSQLDB(url)
 	if err != nil {
 		return nil, err
 	}
-	riverDB.SetMaxOpenConns(int(p.RiverMaxConns))
-	riverDB.SetMaxIdleConns(int(p.RiverMaxConns))
+	riverDB.SetMaxOpenConns(p.QueueMaxConns)
+	riverDB.SetMaxIdleConns(p.QueueMaxConns)
 	riverDB.SetConnMaxLifetime(p.ConnMaxLifetime)
 	return riverDB, nil
 }

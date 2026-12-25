@@ -691,6 +691,8 @@ var editionPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*ee.Edition, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		members := do.MustInvoke[*staffmembers.Module](i)
+		abuse := abusedetector.DefaultLimits()
+		abuse.VolumeFloor = cfg.AbuseVolumeFloor
 		return ee.New(ee.Deps{
 			Client:         do.MustInvoke[*ent.Client](i),
 			Unscoped:       do.MustInvoke[*ent.Unscoped](i),
@@ -705,10 +707,9 @@ var editionPackage = do.Package(
 			ProviderLimits: do.MustInvoke[*providerlimit.Module](i),
 			AnalyticsStore: analyticsclient.Config{URL: cfg.AnalyticsStoreURL, Token: cfg.AnalyticsStoreToken, Lag: cfg.AnalyticsStoreLag, Timeout: cfg.AnalyticsStoreTimeout},
 		}, workspaceoversight.Config{
-			Abuse:         abusedetector.LimitsFromPercent(cfg.AbuseVolumeFloor, cfg.AbuseFreezeComplaintPercent, cfg.AbuseFreezeBouncePercent),
-			HoldMaxExpiry: cfg.StaffHoldMaxExpiry,
-			Clock:         do.MustInvoke[Clock](i),
-			SendCaps:      do.MustInvoke[providerlimit.SendCaps](i),
+			Abuse:    abuse,
+			Clock:    do.MustInvoke[Clock](i),
+			SendCaps: do.MustInvoke[providerlimit.SendCaps](i),
 		})
 	}),
 	// The service endpoints' Service credentials (ADR 0026), which refuse every call unlicensed.

@@ -4,6 +4,9 @@ status: accepted
 
 # Staff console and abuse detector: one EE feature on the suspension mechanism
 
+> **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** the abuse detector's limits, the longest
+> Staff hold (now 32 days), the Staff session's lifetime and the service endpoints' rate limit have no variable.
+
 > **Amended by [[0273-the-deliverability-warning-is-the-cores-and-staff-see-who-to-look-at]]:**
 > the warning tier is a core item of Needs attention; the detector only freezes, and Staff see three
 > more signals in the Workspace list.

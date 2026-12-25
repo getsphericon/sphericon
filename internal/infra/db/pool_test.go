@@ -32,7 +32,7 @@ func testConfig(t *testing.T) *config.Config {
 // db.sql.connection.* metrics, told apart by the pool attribute.
 func TestPoolMetricsAppearInScrape(t *testing.T) {
 	cfg := testConfig(t)
-	pool := config.DBPool{MaxOpenConns: 7, MaxIdleConns: 7, ConnMaxLifetime: time.Minute, RiverMaxConns: 11}
+	pool := config.DBPool{MaxOpenConns: 7, ConnMaxLifetime: time.Minute, QueueMaxConns: 11}
 
 	sqlDB, err := db.OpenSQLDB(cfg.DatabaseURL, pool)
 	require.NoError(t, err)

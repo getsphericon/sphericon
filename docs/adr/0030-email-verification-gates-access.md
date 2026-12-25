@@ -1,5 +1,8 @@
 # Email verification gates access
 
+> **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** the retention of an Unverified User is
+> 7 days and has no variable.
+
 > **Amended by [[0358-a-sign-up-browser-stands-for-the-password-entered-in-it]]:** the Sign-up browser's cookie is
 > derived from the stored password, a sign-in sets it too, and the link carries nothing of the browser.
 

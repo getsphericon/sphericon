@@ -88,6 +88,8 @@ func (r *Report) add(name string, status Status, detail, fix string) {
 type Input struct {
 	Config    *config.Config
 	ConfigErr error
+	// UnknownVariables are the variables under our prefix that nothing reads (config.UnknownVariables).
+	UnknownVariables []string
 
 	DB    *sql.DB
 	Ent   *ent.Unscoped
@@ -118,6 +120,10 @@ func Run(ctx context.Context, in Input) Report {
 		return r
 	}
 	r.add("configuration", Pass, "the configuration loads", "")
+	if len(in.UnknownVariables) > 0 {
+		r.add("unknown variables", Warn, "nothing reads "+strings.Join(in.UnknownVariables, ", "),
+			"Fix the name or remove the variable: it is a typo, or a setting a release removed or renamed (see "+docslinks.Configuration+").")
+	}
 
 	sections := []func(*Report){
 		func(s *Report) { checkDatabase(ctx, s, in) },

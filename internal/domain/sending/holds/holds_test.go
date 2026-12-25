@@ -53,7 +53,7 @@ var fixtureHolds = []string{fixtures.HoldAcmeLapsedKey, fixtures.HoldAcmeSecondL
 
 // holds is the module at the world's clock, honouring Staff holds or not.
 func (w world) holds(staffHonoured bool) *holds.Holds {
-	return holds.New(w.env.Unscoped, func() bool { return staffHonoured }, 0, func() time.Time { return w.now })
+	return holds.New(w.env.Unscoped, func() bool { return staffHonoured }, func() time.Time { return w.now })
 }
 
 func (w world) standing(t *testing.T, staffHonoured bool) holds.Standing {
@@ -149,8 +149,8 @@ func TestDeletionOutranksSuspensionAndStaffHolds(t *testing.T) {
 func TestReasonHonoursTheLicenseFunctionAndReportsDeletionFirst(t *testing.T) {
 	w := inWindow(t)
 	clock := func() time.Time { return w.now }
-	on := holds.New(nil, func() bool { return true }, 0, clock)
-	off := holds.New(nil, func() bool { return false }, 0, clock)
+	on := holds.New(nil, func() bool { return true }, clock)
+	off := holds.New(nil, func() bool { return false }, clock)
 	reason := func(h *holds.Holds, s *ent.Scoped) holdreason.Reason {
 		t.Helper()
 		ws, err := s.Workspace(w.t.Context())

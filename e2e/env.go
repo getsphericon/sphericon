@@ -126,22 +126,8 @@ func Boot() (_ *Env, _ func(), err error) {
 		"SPHERICON_TRACKING_CNAME_TARGET":    "edge.sphericon.e2e.test",
 		// The listener serves TLS (serveTLS): the public URL takes its address and keeps this scheme.
 		"SPHERICON_APP_URL": "https://127.0.0.1",
-		// The suite polls freely: every per-policy rate limit is off (0), so a test client never
-		// trips a budget (ADR 0025).
-		"SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE":                     "0",
-		"SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND":                 "0",
-		"SPHERICON_RATE_LIMIT_API_PER_MINUTE":                       "0",
-		"SPHERICON_RATE_LIMIT_FAILED_AUTH_PER_MINUTE":               "0",
-		"SPHERICON_RATE_LIMIT_TRACKING_PER_MINUTE":                  "0",
-		"SPHERICON_RATE_LIMIT_LOGIN_FAILURES":                       "0",
-		"SPHERICON_RATE_LIMIT_LOGIN_IP_PER_MINUTE":                  "0",
-		"SPHERICON_RATE_LIMIT_COLLECT_PER_MINUTE":                   "0",
-		"SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE":              "0",
-		"SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE":                "0",
-		"SPHERICON_RATE_LIMIT_SERVICE_PER_MINUTE":                   "0",
-		"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR": "0",
-		"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR":          "0",
-		"SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR":                   "0",
+		// The suite polls freely: no rate limit is on, so a test client never trips a budget (ADR 0025).
+		"SPHERICON_RATE_LIMITS": "false",
 		// Mailpit, the Workspaces' SMTP relay in the suite, is a loopback host.
 		"SPHERICON_PROVIDER_OPTIONS": `{"smtp":{"allowPrivateHosts":true}}`,
 		// The suite scrapes no metrics: no listener collides with a running dev stack's.

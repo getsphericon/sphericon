@@ -12,7 +12,7 @@ imagePullSecrets: []
 replicaCount: 1
 
 # Required. Name of an existing Secret with the keys SPHERICON_DATABASE_URL, SPHERICON_JWT_SECRET and
-# SPHERICON_ENCRYPTION_KEY (and any other secret variable, such as SPHERICON_SYSTEM_EMAIL_CREDENTIALS), exported as
+# SPHERICON_ENCRYPTION_KEY (and any other secret variable, such as SPHERICON_SYSTEM_EMAIL_URL), exported as
 # environment variables. The chart never creates it: the migrate hook Job runs before regular
 # resources, so the Secret must already exist.
 existingSecret: ''
@@ -45,7 +45,7 @@ blobUrl: ''
 mediaUrl: ''
 
 # Extra plain environment variables for the Deployment and the migrate Job
-# (name/value or valueFrom entries, e.g. SPHERICON_SYSTEM_EMAIL_PROVIDER, SPHERICON_APP_LOCALE).
+# (name/value or valueFrom entries, e.g. SPHERICON_SYSTEM_EMAIL_FROM, SPHERICON_APP_LOCALE).
 extraEnv: []
 
 service:
@@ -89,9 +89,6 @@ analyticsStore:
     tag: ''
   # Port of the store's internal API (never behind the Ingress).
   port: 8090
-  # How far behind the Events the store may be for the app to read from it, a Go duration
-  # (SPHERICON_ANALYTICS_STORE_LAG); the app reads from Postgres beyond it.
-  lag: 15m
   # DuckDB's memory limit (SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT) and threads (0: DuckDB's default).
   memoryLimit: 2GB
   threads: 0
