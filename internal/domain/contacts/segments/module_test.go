@@ -208,7 +208,7 @@ func TestASegmentOfContactsThatCanBeTextedCountsAndListsThem(t *testing.T) {
 		t.Helper()
 		count, err := m.Count(ctx, ws, id)
 		require.NoError(t, err)
-		page, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: id, Page: pagination.Params{Page: 1, PageSize: 100}})
+		page, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: &id, Page: pagination.Params{Page: 1, PageSize: 100}})
 		require.NoError(t, err)
 		ids := make([]int64, len(page.Items))
 		for i, c := range page.Items {

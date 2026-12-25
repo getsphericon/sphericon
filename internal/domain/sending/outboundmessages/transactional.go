@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -19,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
@@ -160,6 +163,49 @@ func (m *Module) ForContact(ctx context.Context, s *ent.Scoped, contactID int64,
 	return pagination.List(ctx, p, s.OutboundMessage().Query().
 		Where(outboundmessage.ContactID(contactID)).
 		Order(ent.Desc(outboundmessage.FieldID)))
+}
+
+// ListFilter narrows the list of the Workspace's messages; the zero value keeps them all.
+type ListFilter struct {
+	// BroadcastID and AutomationID keep the messages of the one Broadcast or Automation.
+	BroadcastID, AutomationID *int64
+	// Kind keeps the messages of one kind, and DeliveryState the ones in that state now
+	// (DeliveryStateOf). An empty one keeps every message.
+	Kind          messagekind.Kind
+	DeliveryState DeliveryState
+	// CreatedAfter and CreatedBefore keep the messages whose send was decided from the one moment up
+	// to, and not including, the other: a zero one is unbounded.
+	CreatedAfter, CreatedBefore time.Time
+}
+
+// where is the filter as the predicates a message query takes.
+func (f ListFilter) where() []predicate.OutboundMessage {
+	var out []predicate.OutboundMessage
+	if f.BroadcastID != nil {
+		out = append(out, outboundmessage.BroadcastID(*f.BroadcastID))
+	}
+	if f.AutomationID != nil {
+		out = append(out, outboundmessage.AutomationID(*f.AutomationID))
+	}
+	if f.Kind != "" {
+		out = append(out, outboundmessage.KindEQ(f.Kind))
+	}
+	if f.DeliveryState != "" {
+		out = append(out, inDeliveryState(f.DeliveryState))
+	}
+	if !f.CreatedAfter.IsZero() {
+		out = append(out, outboundmessage.CreatedAtGTE(f.CreatedAfter))
+	}
+	if !f.CreatedBefore.IsZero() {
+		out = append(out, outboundmessage.CreatedAtLT(f.CreatedBefore))
+	}
+	return out
+}
+
+// List returns one page of the Workspace's Outbound messages, most recent first, whatever asked for
+// them and however they ended, narrowed by f.
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[*ent.OutboundMessage], error) {
+	return pagination.List(ctx, p, s.OutboundMessage().Query().Where(f.where()...).Order(ent.Desc(outboundmessage.FieldID)))
 }
 
 // decodeVariables turns the per-call variables into the binding map Liquid renders against.

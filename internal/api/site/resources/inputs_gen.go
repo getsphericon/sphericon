@@ -755,6 +755,8 @@ func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreat
 		}
 	}
 	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
+	// contactsFilter.CreatedAfter: ignore
+	// contactsFilter.UpdatedAfter: ignore
 	return contactsFilter
 }
 func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) contacts.Filter {
@@ -780,6 +782,8 @@ func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) cont
 		}
 	}
 	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
+	// contactsFilter.CreatedAfter: ignore
+	// contactsFilter.UpdatedAfter: ignore
 	return contactsFilter
 }
 func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) eligibility.SetControlGroupInput {
@@ -1075,6 +1079,8 @@ func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) eventlogp
 	eventlogpageLogFilter.BroadcastID = entityIDPtrIn(source.BroadcastID)
 	eventlogpageLogFilter.AutomationID = entityIDPtrIn(source.AutomationID)
 	eventlogpageLogFilter.IncludeMachine = boolIn(source.IncludeMachine)
+	// eventlogpageLogFilter.CreatedAfter: ignore
+	// eventlogpageLogFilter.CreatedBefore: ignore
 	return eventlogpageLogFilter
 }
 func (c *InputsImpl) FiringsFilter(source site.SiteRuleFiringsListParams) rules.FiringsFilter {
@@ -1950,8 +1956,8 @@ func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInp
 }
 func (c *InputsImpl) SegmentContactsList(source site.SiteSegmentContactsListParams) segments.ContactsListInput {
 	var segmentsContactsListInput segments.ContactsListInput
-	segmentsContactsListInput.SegmentID = EntityKey(source.SegmentID)
-	segmentsContactsListInput.Search = stringIn(source.Search)
+	segmentsContactsListInput.SegmentID = entityKeyPtrIn(source.SegmentID)
+	segmentsContactsListInput.Filter = contactSearchIn(source.Search)
 	// segmentsContactsListInput.Page: ignore
 	return segmentsContactsListInput
 }

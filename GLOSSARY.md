@@ -1448,8 +1448,8 @@ never changes a message that is already written. The **Preference page** reads i
 _Avoid_: Theme, style guide
 
 **Image**:
-A picture in a Workspace's image library: a file a Member uploaded and the permanent public address
-it is served at. A message, a Template or the Brand kit's logo shows it by that address, and it is
+A picture in a Workspace's image library: a file a Member or an API token uploaded and the permanent
+public address it is served at. A message, a Template or the Brand kit's logo shows it by that address, and it is
 delivered as a link, never inside the email.
 _Avoid_: Attachment, asset, media, embedded image
 

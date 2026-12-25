@@ -11,6 +11,11 @@ status: accepted
 > as links, never inside the email. Telegram's and push's images stay https URLs.
 > A Workspace's Tracking host serves that Workspace's Images only, as it does its links; the
 > Instance's own origins serve every key.
+>
+> **Amended:** `/api` has the library too (`GET` and `POST /images`), under `templates:read` and
+> `templates:write`: an email written over the API needs a picture as one written in the console
+> does. An Image an API token uploaded names no uploader. An agent lists the library over `/mcp` and
+> uploads nothing, since a tool's arguments are JSON, which carries no file.
 
 Message content was email's subject plus HTML with Liquid merge tags (ADR 0040), and a Template is
 a saved copy of it. The new Channels (ADR 0074) carry different things: a text on SMS, formatted

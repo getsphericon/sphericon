@@ -109,6 +109,12 @@ model EventsListFilter {
 
   /** true lists the opens and clicks made by software too; the default leaves them out */
   @query includeMachine?: boolean;
+
+  /** Only the Events recorded at or after this time (`createdAt`, not when they happened) */
+  @query createdAfter?: Timestamp;
+
+  /** Only the Events recorded strictly before this time (`createdAt`, not when they happened) */
+  @query createdBefore?: Timestamp;
 }
 
 /** Event payload */

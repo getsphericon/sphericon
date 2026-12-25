@@ -1,5 +1,5 @@
-// Package images is a Workspace's image library (ADR 0078): the pictures its Members upload, each an
-// Image, the file kept in the storage the operator configures (gocloud.dev/blob) under a random key
+// Package images is a Workspace's image library (ADR 0078): the pictures its Members and its API
+// tokens upload, each an Image, the file kept in the storage the operator configures (gocloud.dev/blob) under a random key
 // and served at a public address that a message shows it by. The bytes are never in the database,
 // and nothing processes them: a file is stored as it was uploaded.
 package images
@@ -44,6 +44,9 @@ var (
 	ErrTooLarge = validation.Refuse("images: the file is larger than the limit", i18n.ErrorsImageTooLarge)
 )
 
+// ErrImageNotFound means the Workspace has no Image of that id.
+var ErrImageNotFound = validation.NotFound("images: image not found", i18n.ErrorsImageNotFound)
+
 // ErrNotFound means no file is stored under the key: an address never handed out, or one whose
 // Workspace's files are gone.
 var ErrNotFound = errors.New("images: no such image")
@@ -86,11 +89,11 @@ func New(bucket *blob.Bucket, maxBytes int64) *Module {
 // every upload is refused, and the console offers none.
 func (m *Module) Available() bool { return m.bucket != nil }
 
-// UploadInput is an uploaded file, the Membership of the Member who uploads it and the base its
-// address is built on.
+// UploadInput is an uploaded file, the Membership of the Member who uploads it, nil for an API token,
+// and the base its address is built on.
 type UploadInput struct {
 	File         io.Reader
-	MembershipID int64
+	MembershipID *int64
 	Base         Base
 }
 
@@ -135,7 +138,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*en
 		return nil, fmt.Errorf("store image: %w", err)
 	}
 	img, err := s.Image().Create().
-		SetMembershipID(in.MembershipID).
+		SetNillableMembershipID(in.MembershipID).
 		SetType(kind.typ).
 		SetSize(int64(len(data))).
 		SetKey(key).
@@ -149,10 +152,16 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*en
 	return img, nil
 }
 
-// List is a page of the Workspace's Images, newest first, for a Member to reuse one by its address.
+// List is a page of the Workspace's Images, newest first, to reuse one by its address.
 // It reads only the rows, so it answers whether or not the Instance has storage.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Image], error) {
 	return pagination.List(ctx, p, s.Image().Query().Order(ent.Desc(image.FieldCreatedAt), ent.Desc(image.FieldID)))
+}
+
+// Get reads one Image of the Workspace, or ErrImageNotFound.
+func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Image, error) {
+	img, err := s.Image().Get(ctx, id)
+	return img, db.NotFoundAs(err, ErrImageNotFound)
 }
 
 // Address is the public address of the file under key, served from base: the one place an Image's

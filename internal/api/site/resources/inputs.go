@@ -183,6 +183,8 @@ type Inputs interface {
 
 	// The page is the request's page and page size, which the handler sets.
 	// goverter:ignore Page
+	// goverter:map SegmentID | entityKeyPtrIn
+	// goverter:map Search Filter | contactSearchIn
 	SegmentContactsList(source siteapi.SiteSegmentContactsListParams) segments.ContactsListInput
 
 	// The page is the request's page and page size, which the handler sets.
@@ -498,6 +500,7 @@ type Inputs interface {
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
 	AuditExportFilter(source siteapi.SiteAuditExportParams) events.AuditFilter
+	// goverter:ignore CreatedAfter CreatedBefore
 	EventsLogFilter(source siteapi.SiteEventsListParams) eventlogpage.LogFilter
 	// goverter:map Source | trackingSourceIn
 	// goverter:map Call | trackingCallIn
@@ -550,6 +553,7 @@ type Inputs interface {
 	// goverter:map Channel | anyChannelIn
 	// goverter:map ChannelState States
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
+	// goverter:ignore CreatedAfter UpdatedAfter
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
 	// The Contacts list's filter a CSV export's query carries: the list's own parameters, read as
 	// ContactsListFilter reads them.
@@ -557,6 +561,7 @@ type Inputs interface {
 	// goverter:map Channel | anyChannelIn
 	// goverter:map ChannelState States
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
+	// goverter:ignore CreatedAfter UpdatedAfter
 	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
@@ -859,6 +864,10 @@ func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return c
 func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
 func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
+
+// contactSearchIn is the search a list of a Segment's Contacts is narrowed to.
+func contactSearchIn(o siteapi.OptString) contacts.Filter { return contacts.Filter{Search: o.Or("")} }
+
 func entityKeyPtrIn(id siteapi.EntityID) *int64 {
 	key := convert.Key(id)
 	return &key

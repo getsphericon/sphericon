@@ -26,7 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
-	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -53,7 +52,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
-	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
@@ -191,10 +189,6 @@ type Deps struct {
 	// ContactImports is the CSV import of Contacts (ADR 0138).
 	ContactImports       *contactimports.Module
 	ContactImportReports *contactimports.Reports
-	// ImageUpload uploads a picture to a Workspace's image library (ADR 0078).
-	ImageUpload *imageupload.UseCase
-	// Images is a Workspace's image library, which a Member lists to reuse a picture.
-	Images *images.Module
 }
 
 // Migrations is the seam of the error page's button: it runs the migrations the database has

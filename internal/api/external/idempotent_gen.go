@@ -32,6 +32,7 @@ var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.EngagementTrackingGrantsCreateOperation:   {},
 	externalapi.EngagementTrackingRefusalsCreateOperation: {},
 	externalapi.EventsCreateOperation:                     {},
+	externalapi.ImagesCreateOperation:                     {},
 	externalapi.IntegrationKeyRotationsCreateOperation:    {},
 	externalapi.IntegrationsCreateOperation:               {},
 	externalapi.PreferenceLinksCreateOperation:            {},

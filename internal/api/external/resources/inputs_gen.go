@@ -27,6 +27,7 @@ import (
 	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	reportday "github.com/getsphericon/sphericon/internal/kernel/reportday"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -37,6 +38,7 @@ import (
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	messagekind "github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -437,6 +439,25 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	// contactsUpsertInput.LeavesOutBadPhone: ignore
 	return contactsUpsertInput
 }
+func (c *InputsImpl) ContactsListFilter(source external.ContactsListParams) contacts.Filter {
+	var contactsFilter contacts.Filter
+	// contactsFilter.Search: ignore
+	contactsFilter.Tags = contactTagsIn(source.Tag)
+	// contactsFilter.Countries: ignore
+	// contactsFilter.Channel: ignore
+	// contactsFilter.States: ignore
+	// contactsFilter.LeftTopicIDs: ignore
+	contactsFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
+	contactsFilter.UpdatedAfter = optTimestampIn(source.UpdatedAfter)
+	return contactsFilter
+}
+func (c *InputsImpl) ContactsListInput(source external.ContactsListParams) segments.ContactsListInput {
+	var segmentsContactsListInput segments.ContactsListInput
+	segmentsContactsListInput.SegmentID = entityIDPtrIn(source.SegmentID)
+	segmentsContactsListInput.Filter = c.ContactsListFilter(source)
+	// segmentsContactsListInput.Page: ignore
+	return segmentsContactsListInput
+}
 func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfieldtype.Type {
 	var customfieldtypeType customfieldtype.Type
 	switch source {
@@ -703,6 +724,8 @@ func (c *InputsImpl) EventsLogFilter(source external.EventsListParams) eventlogp
 	eventlogpageLogFilter.BroadcastID = entityIDPtrIn(source.BroadcastID)
 	eventlogpageLogFilter.AutomationID = entityIDPtrIn(source.AutomationID)
 	eventlogpageLogFilter.IncludeMachine = boolIn(source.IncludeMachine)
+	eventlogpageLogFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
+	eventlogpageLogFilter.CreatedBefore = optTimestampIn(source.CreatedBefore)
 	return eventlogpageLogFilter
 }
 func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.FiringsFilter {
@@ -744,6 +767,12 @@ func (c *InputsImpl) HttpStepIn(source external.HTTPStepInput) automationstep.HT
 	automationstepHTTP.Call = c.externalapiHTTPStepInputToHttpspecCall(source)
 	automationstepHTTP.Name = string(source.Name)
 	return automationstepHTTP
+}
+func (c *InputsImpl) ImageUpload(source external.ImagesCreateReq) imageupload.Input {
+	var imageuploadInput imageupload.Input
+	imageuploadInput.File = fileIn(source.Data)
+	// imageuploadInput.MembershipID: ignore
+	return imageuploadInput
 }
 func (c *InputsImpl) IntegrationChannelIn(source external.IntegrationChannel) channels.Channel {
 	var channelsChannel channels.Channel
@@ -795,6 +824,30 @@ func (c *InputsImpl) IntegrationUpdate(source *external.UpdateIntegrationInput, 
 	}
 	return integrationsUpdateInput, nil
 }
+func (c *InputsImpl) MessageDeliveryState(source external.MessageDeliveryState) outboundmessages.DeliveryState {
+	var outboundmessagesDeliveryState outboundmessages.DeliveryState
+	switch source {
+	case external.MessageDeliveryStateBounced:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryBounced
+	case external.MessageDeliveryStateDelivered:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryDelivered
+	case external.MessageDeliveryStateFailed:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryFailed
+	case external.MessageDeliveryStatePending:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryPending
+	case external.MessageDeliveryStateSent:
+		outboundmessagesDeliveryState = outboundmessages.DeliverySent
+	case external.MessageDeliveryStateSkipped:
+		outboundmessagesDeliveryState = outboundmessages.DeliverySkipped
+	case external.MessageDeliveryStateUnconfirmed:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryUnconfirmed
+	case external.MessageDeliveryStateUndelivered:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryUndelivered
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return outboundmessagesDeliveryState
+}
 func (c *InputsImpl) MessageEngagementIn(source external.MessageEngagement) conditiontree.Engagement {
 	var conditiontreeEngagement conditiontree.Engagement
 	switch source {
@@ -807,6 +860,24 @@ func (c *InputsImpl) MessageEngagementIn(source external.MessageEngagement) cond
 	}
 	return conditiontreeEngagement
 }
+func (c *InputsImpl) MessageKind(source external.MessageKind) messagekind.Kind {
+	var messagekindKind messagekind.Kind
+	switch source {
+	case external.MessageKindAutomation:
+		messagekindKind = messagekind.Automation
+	case external.MessageKindBroadcast:
+		messagekindKind = messagekind.Broadcast
+	case external.MessageKindConfirmation:
+		messagekindKind = messagekind.Confirmation
+	case external.MessageKindPreference:
+		messagekindKind = messagekind.Preference
+	case external.MessageKindTransactional:
+		messagekindKind = messagekind.Transactional
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return messagekindKind
+}
 func (c *InputsImpl) MessageStyleIn(source external.MessageStyleInput) emailblocks.Style {
 	var emailblocksStyle emailblocks.Style
 	emailblocksStyle.BackgroundColor = c.externalapiHexColorToString(source.BackgroundColor)
@@ -817,6 +888,16 @@ func (c *InputsImpl) MessageStyleIn(source external.MessageStyleInput) emailbloc
 	emailblocksStyle.BodyFont = c.externalapiFontFamilyToString(source.BodyFont)
 	emailblocksStyle.ButtonRadius = int32ToInt(source.ButtonRadius)
 	return emailblocksStyle
+}
+func (c *InputsImpl) MessagesListFilter(source external.MessagesListParams) outboundmessages.ListFilter {
+	var outboundmessagesListFilter outboundmessages.ListFilter
+	outboundmessagesListFilter.BroadcastID = entityIDPtrIn(source.BroadcastID)
+	outboundmessagesListFilter.AutomationID = entityIDPtrIn(source.AutomationID)
+	outboundmessagesListFilter.Kind = messageKindIn(c, source.Kind)
+	outboundmessagesListFilter.DeliveryState = messageDeliveryStateIn(c, source.DeliveryState)
+	outboundmessagesListFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
+	outboundmessagesListFilter.CreatedBefore = optTimestampIn(source.CreatedBefore)
+	return outboundmessagesListFilter
 }
 func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error) {
 	var unsubscriberecordingOptOutInput unsubscriberecording.OptOutInput

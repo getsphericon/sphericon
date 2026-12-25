@@ -1127,6 +1127,10 @@ type Filter struct {
 	// exactly it: an opt-out of another Topic, of an Automation or of everything keeps nobody. No
 	// Topics keeps every Contact.
 	LeftTopicIDs []int64 `json:"leftTopicIds,omitempty"`
+	// CreatedAfter and UpdatedAfter keep the Contacts created, and last changed, at that moment or
+	// later. A zero one keeps every Contact.
+	CreatedAfter time.Time `json:"createdAfter,omitzero"`
+	UpdatedAfter time.Time `json:"updatedAfter,omitzero"`
 }
 
 // Where is the filter as the predicates a Contact query takes: the one compile of the Contacts
@@ -1153,6 +1157,12 @@ func (f Filter) Where() []predicate.Contact {
 		out = append(out, contact.Or(lo.Map(f.LeftTopicIDs, func(id int64, _ int) predicate.Contact {
 			return eligibility.EmailOptedOutOf(sendingsource.Topic(id))
 		})...))
+	}
+	if !f.CreatedAfter.IsZero() {
+		out = append(out, contact.CreatedAtGTE(f.CreatedAfter))
+	}
+	if !f.UpdatedAfter.IsZero() {
+		out = append(out, contact.UpdatedAtGTE(f.UpdatedAfter))
 	}
 	// No states is no narrowing: StateIn of none keeps nobody.
 	if len(f.States) > 0 {

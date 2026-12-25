@@ -90,3 +90,21 @@ func TestExternalEventPropertiesListSaysTypesAndCommonValues(t *testing.T) {
 		},
 	}}, got)
 }
+
+// The window is of the time an Event was recorded, its start in and its end out: SxCursor's Event A was
+// recorded a day before its Event B.
+func TestExternalEventsListKeepsTheEventsRecordedInAWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := sxCursor(t, env, apitokens.ScopeEventsRead)
+	b, err := c.EventsGet(t.Context(), externalapi.EventsGetParams{EventID: entityIDString(fixtures.SxCursorEventBID)})
+	require.NoError(t, err)
+	recorded := externalapi.NewOptTimestamp(b.CreatedAt)
+
+	from, err := c.EventsList(t.Context(), externalapi.EventsListParams{CreatedAfter: recorded})
+	require.NoError(t, err)
+	before, err := c.EventsList(t.Context(), externalapi.EventsListParams{CreatedBefore: recorded})
+	require.NoError(t, err)
+
+	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.SxCursorEventBID)}, eventIDs(from))
+	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.SxCursorEventAID)}, eventIDs(before))
+}

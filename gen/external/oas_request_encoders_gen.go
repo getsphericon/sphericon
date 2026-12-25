@@ -374,6 +374,16 @@ func encodeHTTPStepPreviewsCreateRequest(
 	return nil
 }
 
+func encodeImagesCreateRequest(
+	req ImagesCreateReq,
+	r *http.Request,
+) error {
+	const contentType = "application/octet-stream"
+	body := req
+	ht.SetBody(r, body, contentType)
+	return nil
+}
+
 func encodeInitialTokensCreateRequest(
 	req *CreateAPITokenInput,
 	r *http.Request,

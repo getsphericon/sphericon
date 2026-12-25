@@ -47,6 +47,17 @@ func TestTheUploadOfAnImportRunsUnderATimeoutFittingItsCap(t *testing.T) {
 	assert.Greater(t, upload-other, 6*time.Minute, "the cap's share beside the request timeout of the rest")
 }
 
+// An upload of the external API runs under a timeout that fits the cap of a picture too.
+func TestTheUploadOfAnAPIImageRunsUnderATimeoutFittingItsCap(t *testing.T) {
+	limits := config.BodyLimits{Default: 1 << 20, Image: 50 << 20}
+
+	upload := deadlineOf(t, limits, "/api/images")
+	other := deadlineOf(t, limits, "/api/contacts")
+
+	assert.Greater(t, upload, 7*time.Minute)
+	assert.Greater(t, upload-other, 6*time.Minute, "the cap's share beside the request timeout of the rest")
+}
+
 // deadlineRecorder is a response writer whose connection takes a read deadline, as a served
 // request's does: it keeps the last one set.
 type deadlineRecorder struct {

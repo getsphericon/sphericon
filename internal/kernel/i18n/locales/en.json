@@ -215,6 +215,7 @@
   "errors.permission.contacts_export": "your role in this workspace does not allow exporting contacts",
   "errors.image_storage_not_configured": "this instance has no storage for uploaded pictures; insert the picture by its URL, or ask the instance's operator to set SPHERICON_BLOB_URL",
   "errors.image_unsupported_type": "the file is not a PNG, JPEG or GIF picture",
+  "errors.image_not_found": "image not found",
   "errors.image_too_large": "the picture is larger than the limit of {{.Max}} bytes",
   "errors.connection_in_use": "Move or remove all uses before deleting the connection.",
   "errors.connection_capability_permission": "This account lacks the required permission. Grant it in the provider account, then check the connection again.",

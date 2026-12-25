@@ -2,6 +2,8 @@ package outboundmessages
 
 import (
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
@@ -56,4 +58,23 @@ func DeliveryStateOf(m *ent.OutboundMessage) DeliveryState {
 	}
 	// A state outside the enum (a zero value) is not a delivery that went out.
 	return DeliveryPending
+}
+
+// inDeliveryState keeps the messages DeliveryStateOf answers state for, so a list narrowed to a state
+// holds exactly the messages that show it.
+func inDeliveryState(state DeliveryState) predicate.OutboundMessage {
+	sent := outboundmessage.DeliveryStateEQ(deliverystate.Sent)
+	switch state {
+	case DeliveryBounced:
+		return outboundmessage.And(sent, outboundmessage.BouncedAtNotNil())
+	case DeliveryUndelivered:
+		return outboundmessage.And(sent, outboundmessage.BouncedAtIsNil(), outboundmessage.UndeliveredAtNotNil())
+	case DeliveryDelivered:
+		return outboundmessage.And(sent, outboundmessage.BouncedAtIsNil(), outboundmessage.UndeliveredAtIsNil(), outboundmessage.DeliveredAtNotNil())
+	case DeliverySent:
+		return outboundmessage.And(sent, outboundmessage.BouncedAtIsNil(), outboundmessage.UndeliveredAtIsNil(), outboundmessage.DeliveredAtIsNil())
+	case DeliveryPending, DeliverySkipped, DeliveryFailed, DeliveryUnconfirmed:
+		// Decided by the send alone, and stored under the same name.
+	}
+	return outboundmessage.DeliveryStateEQ(deliverystate.State(state))
 }

@@ -22,13 +22,23 @@ func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransact
 	return new(mapper.MessageToResource(msg)), nil
 }
 
+// MessagesList lists the Workspace's messages of every kind and Channel, newest first, narrowed by the
+// request's filters.
+func (h *Handlers) MessagesList(ctx context.Context, params externalapi.MessagesListParams) (*externalapi.MessagePage, error) {
+	page, err := h.Outbound.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.MessagesListFilter(params))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.MessagePage(page), nil
+}
+
 // MessagesListForContact lists what the Workspace sent, or decided not to send, to one Contact.
-func (h *Handlers) MessagesListForContact(ctx context.Context, params externalapi.MessagesListForContactParams) (*externalapi.ContactMessagePage, error) {
+func (h *Handlers) MessagesListForContact(ctx context.Context, params externalapi.MessagesListForContactParams) (*externalapi.MessagePage, error) {
 	page, err := h.Outbound.ForContact(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactID), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ContactMessagePage(page), nil
+	return mapper.MessagePage(page), nil
 }
 
 // MessagesGet reads a Message with the status its delivery has reached; a Message of another

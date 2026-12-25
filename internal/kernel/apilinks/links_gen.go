@@ -202,6 +202,16 @@ func EventsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/events").Link()
 }
 
+// ImagesGet is the link of GET /api/images/{imageId} (Images_get).
+func ImagesGet(imageId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/images/{imageId}").Link(imageId)
+}
+
+// ImagesList is the link of GET /api/images (Images_list).
+func ImagesList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/images").Link()
+}
+
 // IntegrationsGet is the link of GET /api/integrations/{integrationId} (Integrations_get).
 func IntegrationsGet(integrationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/integrations/{integrationId}").Link(integrationId)
@@ -220,6 +230,11 @@ func MeGet() applink.Link {
 // MessagesGet is the link of GET /api/messages/{messageId} (Messages_get).
 func MessagesGet(messageId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/messages/{messageId}").Link(messageId)
+}
+
+// MessagesList is the link of GET /api/messages (Messages_list).
+func MessagesList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/messages").Link()
 }
 
 // MessagesListForContact is the link of GET /api/contacts/{contactId}/messages (Messages_listForContact).

@@ -63,6 +63,10 @@ const referenceTags = #[
     description: "The style, logo and footer a new message starts with. Read-only here.",
   },
   #{
+    name: "Images",
+    description: "The pictures an email shows, each stored by the Instance and served at a permanent public address.",
+  },
+  #{
     name: "Emails",
     description: "Transactional emails, such as a receipt or a password reset, sent to one address from a Template. Also the schema of an email's document, and a lint that checks a message before it is sent.",
   },

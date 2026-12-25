@@ -47,12 +47,12 @@ func TestASegmentsContactsAreReadFromTheSetsOfThePort(t *testing.T) {
 	src := &plantedSets{ids: []int64{fixtures.MassiveBobID}}
 	m := testhelper.Module[*segments.Module](env)
 
-	viaPostgres, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: id, Page: pagination.Params{Page: 1, PageSize: 10}})
+	viaPostgres, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: &id, Page: pagination.Params{Page: 1, PageSize: 10}})
 	require.NoError(t, err)
 	require.Equal(t, []int64{fixtures.MassiveAnnID}, idsOf(viaPostgres.Items))
 
 	m = segments.New(env.Bus, condition.NewReadingSets(time.Now, src), time.Now)
-	list, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: id, Page: pagination.Params{Page: 1, PageSize: 10}})
+	list, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: &id, Page: pagination.Params{Page: 1, PageSize: 10}})
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.MassiveBobID}, idsOf(list.Items))
 	assert.Equal(t, 1, list.TotalItems)
@@ -68,13 +68,13 @@ func TestASourceAnsweringNoneOrFailingLeavesTheContactsReadWhole(t *testing.T) {
 	id := int64(fixtures.SegmentMassiveUnengagedID)
 	m := segments.New(env.Bus, condition.NewReadingSets(time.Now, condition.CoreSets), time.Now)
 
-	list, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: id, Page: pagination.Params{Page: 1, PageSize: 10}})
+	list, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: &id, Page: pagination.Params{Page: 1, PageSize: 10}})
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.MassiveAnnID}, idsOf(list.Items))
 	assert.Equal(t, 1, list.TotalItems)
 
 	boom := errors.New("the store is down")
 	m = segments.New(env.Bus, condition.NewReadingSets(time.Now, &plantedSets{err: boom}), time.Now)
-	_, err = m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: id, Page: pagination.Params{Page: 1, PageSize: 10}})
+	_, err = m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: &id, Page: pagination.Params{Page: 1, PageSize: 10}})
 	require.ErrorIs(t, err, boom)
 }

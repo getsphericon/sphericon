@@ -427,6 +427,7 @@ var (
 	ErrorsIdentityProofRequired                           = ID{key: "errors.identity_proof_required"}
 	ErrorsIdentityTokenInvalid                            = ID{key: "errors.identity_token_invalid"}
 	ErrorsIdentityTokenKeyMismatch                        = ID{key: "errors.identity_token_key_mismatch"}
+	ErrorsImageNotFound                                   = ID{key: "errors.image_not_found"}
 	ErrorsImageStorageNotConfigured                       = ID{key: "errors.image_storage_not_configured"}
 	ErrorsImageTooLarge                                   = ID{key: "errors.image_too_large"}
 	ErrorsImageUnsupportedType                            = ID{key: "errors.image_unsupported_type"}
