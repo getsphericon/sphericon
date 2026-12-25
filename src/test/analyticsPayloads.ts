@@ -8,11 +8,9 @@ import type {
   SiteAnalyticsRevenuePeriod,
 } from '../generated/site-orval/models.ts'
 
-// dates is a period, or a point of a series, from its first Report day to its last.
-const dates = (from: string, to: string) => ({ from, to })
-
 const revenuePeriod: SiteAnalyticsRevenuePeriod = {
-  ...dates('2026-10-02', '2026-10-31'),
+  from: '2026-10-02',
+  to: '2026-10-31',
   total: 0,
   credited: 0,
   orders: 0,
@@ -29,7 +27,7 @@ export const revenue: SiteAnalyticsRevenue = {
   reportingCurrency: 'USD',
   firstOrderAt: '2026-10-01T10:00:00Z',
   current: revenuePeriod,
-  previous: { ...revenuePeriod, ...dates('2026-09-02', '2026-10-01') },
+  previous: { ...revenuePeriod, from: '2026-09-02', to: '2026-10-01' },
   series: [],
 }
 
@@ -43,7 +41,7 @@ export const withRevenue = (
   previous: { ...revenue.previous, ...previous },
 })
 
-export const period: SiteAnalyticsPeriod = { ...dates('2026-10-02', '2026-10-31'), newContacts: 0 }
+export const period: SiteAnalyticsPeriod = { from: '2026-10-02', to: '2026-10-31', newContacts: 0 }
 
 const nothing: SiteAnalyticsChannelFigures = {
   sent: 0,
@@ -61,8 +59,8 @@ const nothing: SiteAnalyticsChannelFigures = {
 }
 
 const days: SiteAnalyticsChannelPoint[] = [
-  { ...dates('2026-10-30', '2026-10-30'), sent: 0, clicked: 0 },
-  { ...dates('2026-10-31', '2026-10-31'), sent: 0, clicked: 0 },
+  { from: '2026-10-30', to: '2026-10-30', sent: 0, clicked: 0 },
+  { from: '2026-10-31', to: '2026-10-31', sent: 0, clicked: 0 },
 ]
 
 // row is a Channel's row with the given figures of the range and of the period before.
@@ -81,7 +79,7 @@ export const overview: SiteAnalyticsOverview = {
   contacts: { total: 0 },
   automations: { total: 0, active: 0, runsActive: 0, runsCompleted: 0 },
   current: period,
-  previous: { ...period, ...dates('2026-09-02', '2026-10-01') },
+  previous: { ...period, from: '2026-09-02', to: '2026-10-01' },
   channels: [],
   totals: {
     current: { sent: 0, tracked: 0, clicked: 0, unsubscribed: 0 },
