@@ -218,10 +218,10 @@ func TestDeleteAndRestoreAreAuditEntries(t *testing.T) {
 	require.NoError(t, err)
 
 	for _, action := range []string{events.ActionWorkspaceDelete, events.ActionWorkspaceRestore} {
-		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), action)
+		got := env.AuditEntries(t, fixtures.AcmeID, action)
 		targets := auditTargetIDs(got)
 		require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets, action)
-		assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
-		assert.Equal(t, "Acme", got[0].Target.Name.Value)
+		assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
+		assert.Equal(t, "Acme", got[0].TargetName)
 	}
 }

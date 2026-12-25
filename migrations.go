@@ -9,7 +9,7 @@ package sphericon
 import "embed"
 
 // MigrationsFS holds the committed migration files (goose format, diffed
-// from the ent schema). Consumed by cmd/sphericon. Written by `mise run db:generate`, never by hand.
+// from the ent schema). Consumed by internal/infra/db. Written by `mise run db:generate`, never by hand.
 //
 //go:embed migrations/*.sql
 var MigrationsFS embed.FS

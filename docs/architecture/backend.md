@@ -18,7 +18,8 @@ config. The Edition's own singletons are providers of `ee/wiring`, which a progr
 `app.WithEdition` (ADR 0393). A new dependency of the core is a provider in `container.go`, never a constructor call in a handler, the
 server package, the job client (`jobs.NewClient` takes its modules in `jobs.Deps`) or the
 harness. No domain module or handler sees the container: `samber/do` is
-imported by `internal/app`, the Edition's wiring (`ee/wiring`, ADR 0393) and the test harness only. The app also reports container shutdown
+imported by `internal/app`, the Edition's wiring (`ee/wiring`, ADR 0393), the test harnesses and the end-to-end environment
+(`e2e/env.go`, which writes the Edition it passes) only. The app also reports container shutdown
 failures. Easement refuses container imports in the core, a surface or the rest of `ee/`.
 
 ## HTTP routing
@@ -70,7 +71,7 @@ and auth scheme:
   the internal listener** (`SPHERICON_INTERNAL_ADDR`, opt-in, ADR 0018 style; `NewInternal` mounts `/service` only with
   the `staff` license and always serves the core `GET /tls/ask`): the public mux answers 404 for it.
   Handlers and security handler in `ee/api/service` over the module `ee/domain/insights/workspaceoversight` and, for the credential, the module `ee/domain/identity/servicecredentials`; every operation names its scopes in
-  `ServiceOperationScopes`, generated from the `@requiresServiceScopes(#[ServiceScope.…])` on each TypeSpec operation (an empty list = any valid credential; a missing declaration fails `tsp compile`; no entry = refused to all). Tests: `env.Internal`, `env.ServiceClient`
+  `ServiceOperationScopes`, generated from the `@requiresServiceScopes(#[ServiceScope.…])` on each TypeSpec operation (an empty list = any valid credential; a missing declaration fails `tsp compile`; no entry = refused to all). Tests: `env.Internal`, `eetest.ServiceClient`
   with a fixture credential (`credentials.ServiceCredential.Value` of its prefix and secret).
 
 ## Sign-in

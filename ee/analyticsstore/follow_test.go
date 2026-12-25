@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -36,7 +37,7 @@ func follow(t *testing.T) followed { return followIn(t, fixtures.DunderID) }
 func followIn(t *testing.T, ws int64) followed {
 	t.Helper()
 	url := testhelper.RealDBURL(t)
-	env := testhelper.Setup(t, testhelper.CommittedOn(url))
+	env := eetest.Setup(t, testhelper.CommittedOn(url))
 	cfg := configOn(url, t.TempDir(), licenseKey(t, licensekey.FeatureAnalyticsStore))
 	cfg.Sweep = 100 * time.Millisecond
 	srv, _ := launch(t, cfg)

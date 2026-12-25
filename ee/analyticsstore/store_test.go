@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/analyticsstore"
 	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -171,7 +172,7 @@ func answeredBy(calls []call) int {
 
 // The corpus gives the Postgres Contacts through the port, every Event test from the store.
 func TestTheCorpusGivesTheSameContactsThroughTheStore(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	bus := testhelper.Module[*events.Bus](env)
 	srv := startStore(t)
 	cases := conditioncorpus.Cases()
@@ -266,10 +267,10 @@ func previewClicked(t *testing.T, env *testhelper.TestEnv) int32 {
 func TestASegmentPreviewReadsItsEventCountFromTheStore(t *testing.T) {
 	srv, asked := startCountingStore(t)
 	awaitLoaded(t, srv, fixtures.DunderID)
-	without := previewClicked(t, testhelper.Setup(t))
+	without := previewClicked(t, eetest.Setup(t))
 	require.Zero(t, asked.Load(), "no store is configured, so none is asked")
 
-	with := previewClicked(t, testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
+	with := previewClicked(t, eetest.Setup(t, testhelper.WithConfig(func(c *config.Config) {
 		c.AnalyticsStoreURL, c.AnalyticsStoreToken = srv.URL, token
 		c.AnalyticsStoreLag, c.AnalyticsStoreTimeout = time.Hour, 30*time.Second
 	})))
@@ -283,7 +284,7 @@ func TestASegmentPreviewReadsItsEventCountFromTheStore(t *testing.T) {
 // with no Workspace in a label (ADR 0018).
 func TestTheStoreExportsItsLoadAndItsLag(t *testing.T) {
 	metricstest.StartMetrics(t)
-	testhelper.Setup(t)
+	eetest.Setup(t)
 	srv := startStore(t)
 	cases := conditioncorpus.Cases()
 	awaitLoaded(t, srv, lo.Uniq(lo.Map(cases, func(c conditioncorpus.Case, _ int) int64 { return c.Workspace }))...)
@@ -308,7 +309,7 @@ func TestTheStoreExportsItsLoadAndItsLag(t *testing.T) {
 func startSweeping(t *testing.T) (*testhelper.TestEnv, *httptest.Server) {
 	t.Helper()
 	url := testhelper.RealDBURL(t)
-	env := testhelper.Setup(t, testhelper.CommittedOn(url))
+	env := eetest.Setup(t, testhelper.CommittedOn(url))
 	cfg := configOn(url, t.TempDir(), licenseKey(t, licensekey.FeatureAnalyticsStore))
 	cfg.Sweep = 200 * time.Millisecond
 	srv, _ := launch(t, cfg)

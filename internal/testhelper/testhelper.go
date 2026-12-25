@@ -4,12 +4,10 @@ package testhelper
 
 import (
 	"context"
-	"crypto/ed25519"
 	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"net"
 	"net/http"
 	"net/netip"
@@ -34,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
@@ -47,12 +46,6 @@ import (
 	"github.com/samber/do/v2"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ee"
-	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
-	eejobs "github.com/getsphericon/sphericon/ee/jobs"
-	"github.com/getsphericon/sphericon/ee/licensekey"
-	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
-	"github.com/getsphericon/sphericon/ee/wiring"
 	"github.com/getsphericon/sphericon/ent"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	"github.com/getsphericon/sphericon/internal/app"
@@ -238,23 +231,22 @@ const TrackingCNAMETarget = "edge.sphericon.test"
 type Option func(*setup)
 
 // setup is what the options edit: a private copy of the test config, the clock the
-// account attempt module reads, and whether the instance has no EE license.
+// account attempt module reads, and the Edition the Instance is built with.
 type setup struct {
 	clockHeldBack *atomic.Int64 // TestEnv.clockHeldBack
 
 	duringCustomerSend func()
 	// database is the URL of a committed env's own database (Committed); nil rides the test's
 	// transaction.
-	database   func(*testing.T) string
-	cfg        *config.Config
-	now        func() time.Time
-	unlicensed bool
+	database func(*testing.T) string
+	cfg      *config.Config
+	now      func() time.Time
+	// edition is what the Instance adds to the core, with the workers of its jobs (WithEdition).
+	edition        app.Edition
+	editionWorkers func(do.Injector, Workers)
 	// version is the running version the Instance module judges releases against; the
 	// test build is "dev", which is no release.
 	version string
-	// licenseKey is the key WithLicenseKey loads against licensePub; a nil licensePub keeps the default license.
-	licenseKey string
-	licensePub ed25519.PublicKey
 	// certs is where the `ses` adapter gets its signing certificate; nil is the test certificate.
 	certs sharedses.Certificates
 	// oauthFetcher downloads OAuth Client ID Metadata Documents; nil is the production fetcher.
@@ -537,9 +529,27 @@ func WithFixtureDataset(name string) Option {
 // side while the lock's holder and the race's own queries of the server keep theirs.
 const committedConns = 16
 
-// WithoutLicense builds the instance with no EE license key, like a plain core
-// self-host. Setup's default is an instance licensed for every EE feature.
-func WithoutLicense() Option { return func(s *setup) { s.unlicensed = true } }
+// WithoutLicense builds the core alone, as a self-host without a License key runs it. Setup's
+// default is the core with the `staff` feature granted, which the saas Mode needs.
+func WithoutLicense() Option { return WithGrant(app.EditionGrant{}) }
+
+// WithGrant builds the core with what an Edition grants and none of its parts, for a test of what
+// the core does with a License feature.
+func WithGrant(grant app.EditionGrant) Option { return WithEdition(grants(grant), nil) }
+
+// WithEdition builds the Instance with an Edition, as app.WithEdition does. workers adds the workers
+// of the Edition's jobs, which PerformEnqueuedJobs works beside the core's; nil adds none.
+func WithEdition(edition app.Edition, workers func(do.Injector, Workers)) Option {
+	return func(s *setup) { s.edition, s.editionWorkers = edition, workers }
+}
+
+// grants is an Edition that switches grant on and adds no part of its own.
+func grants(grant app.EditionGrant) app.Edition {
+	return func(i do.Injector) { do.OverrideValue(i, grant) }
+}
+
+// staffGrant is the default Edition of a test Instance.
+var staffGrant = grants(app.EditionGrant{Licensed: true, Features: []instancestates.LicenseFeature{instancestates.LicenseStaff}})
 
 // WithoutStaffSecret builds the instance without SPHERICON_STAFF_JWT_SECRET, so the Staff
 // sign-in is off. It needs WithoutLicense: the `staff` feature refuses to start without it.
@@ -567,7 +577,7 @@ func WithClock(now func() time.Time) Option { return func(s *setup) { s.now = no
 
 // newSetup applies the options, then lets Earlier hold back whatever clock they left.
 func newSetup(cfg *config.Config, opts []Option) *setup {
-	st := &setup{cfg: cfg, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds(), clockHeldBack: new(atomic.Int64)}
+	st := &setup{cfg: cfg, edition: staffGrant, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds(), clockHeldBack: new(atomic.Int64)}
 	for _, opt := range opts {
 		opt(st)
 	}
@@ -587,34 +597,7 @@ func WithRateLimits(limits config.RateLimits) Option {
 // and its own, never the site's.
 func newStaffSecret() string { return rand.Text() + rand.Text() }
 
-// WithLicenseKey builds the instance as the composition root does for SPHERICON_LICENSE_KEY: the
-// key is loaded through licensekey.Load against pub, so a lapsed key boots as the core and a
-// forged one fails the test's setup (ADR 0035).
-func WithLicenseKey(pub ed25519.PublicKey, key string) Option {
-	return func(s *setup) { s.licenseKey, s.licensePub = key, pub }
-}
-
-// license is the License of the test Instance: every feature by default, none under
-// WithoutLicense, and the key of WithLicenseKey loaded as the composition root loads one.
-func (s *setup) license(t *testing.T) *licensekey.License {
-	t.Helper()
-	if s.licensePub != nil {
-		lic, err := licensekey.Load(s.licenseKey, s.licensePub, s.now(), slog.Default())
-		require.NoError(t, err, "load license key")
-		s.cfg.LicenseKey = s.licenseKey
-		return lic
-	}
-	if s.unlicensed {
-		lic, err := licensekey.Parse("", licensekey.ProductionKey, time.Now())
-		require.NoError(t, err, "parse empty license")
-		return lic
-	}
-	lic, err := testLicense()
-	require.NoError(t, err, "mint test license")
-	return lic
-}
-
-// testConfig is a private copy of the baseline config for one test. The test License carries every
+// testConfig is a private copy of the baseline config for one test. The test Instance has the `staff`
 // feature, so the harness runs in the saas Mode and the existing tests keep the gates the SaaS has
 // on (verification, the Sign-up survey); a test of selfhosted says so with WithMode (ADR 0060).
 func testConfig(base *config.Config) config.Config {
@@ -646,7 +629,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	cfg := testConfig(proc.cfg)
 	cfg.StaffJWTSecret = newStaffSecret()
 	st := newSetup(&cfg, opts)
-	lic := st.license(t)
 
 	// All queries ride the SAME transaction (the cleaner limits the pool to one
 	// connection); it is rolled back when the test ends. The bus opens a nested (savepoint)
@@ -692,10 +674,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	confirmations := &Confirmations{}
 
 	injector := app.Container(&cfg)
-	wiring.Edition(injector)
+	st.edition(injector)
 	st.provideEnvironment(injector)
 	do.OverrideValue(injector, app.Database{DB: txDB})
-	do.OverrideValue(injector, lic)
 	do.OverrideValue(injector, Passwords())
 	if !st.useSystemMailProvider {
 		do.OverrideValue(injector, app.SystemSender{EmailSender: systemSender})
@@ -735,7 +716,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	t.Cleanup(func() { cleanup.Report("close the test storage", do.Shutdown[app.Storage](injector)) })
 	internal, err := do.Invoke[app.InternalHandler](injector)
 	require.NoError(t, err, "build internal handler")
-	edition := do.MustInvoke[*ee.Edition](injector)
 	// Every live event the test publishes is handed to the harness's recorder too, so
 	// QueuedEnvelopes sees it whether or not a consumer of the application wants it.
 	do.MustInvoke[*events.Bus](injector).UseConsumers(recorder)
@@ -752,7 +732,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewSendNotifyNoticeWorker(unscoped, systemSender))
 		add(tb, p, txDB, cfg, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
 		addScheduled(tb, p, txDB, client, injector)
-		// The consumers of the domain events, core's and the Edition's (ADR 0101).
+		// The consumers of the domain events (ADR 0101).
 		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewProcessBusinessEventDeliveryWorker(unscoped, do.MustInvoke[*businesseventintake.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewSweepStreamReconciliationsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
@@ -780,7 +760,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		// The Actions of the Firings the evaluation makes, so a chain runs through a Rule too.
 		add(tb, p, txDB, cfg, jobs.NewRunRuleActionsWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*rules.Module](injector),
 			do.MustInvoke[*automations.StepExecution](injector), do.MustInvoke[*unsubscriberecording.Hand](injector)))
-		add(tb, p, txDB, cfg, eejobs.NewEntryEventWorker(edition.Audit))
+		if st.editionWorkers != nil {
+			st.editionWorkers(injector, Workers{tb: tb, performers: p, db: txDB, cfg: cfg})
+		}
 		return p
 	}
 
@@ -947,6 +929,9 @@ func (env *TestEnv) Transport(extraHeaders map[string]string) ht.Client {
 	return injectClient{handler: env.Server, headers: extraHeaders}
 }
 
+// InternalTransport is Transport for the internal listener's handler (env.Internal).
+func (env *TestEnv) InternalTransport() ht.Client { return injectClient{handler: env.Internal} }
+
 // injectClient serves each request straight from handler with headers set, as an ogen client
 // (Do) and as an http.RoundTripper (the MCP client's). The request comes from addr, ProxyAddr when
 // it is empty.
@@ -1109,16 +1094,6 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	warnings := do.MustInvoke[*deliverabilitywarning.UseCase](injector)
 	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.DeliverabilityWarningArgs](jobs.Deps{DeliverabilityWarning: warnings}))
 	add(tb, p, sqlDB, cfg, jobs.NewWorkspaceDeliverabilityWarningWorker(warnings))
-	// The Edition's ticks over every Workspace and the job each fans out into (ADR 0144).
-	edition := do.MustInvoke[*ee.Edition](injector)
-	auditRetention := do.MustInvoke[*auditlogretention.UseCase](injector)
-	detector := do.MustInvoke[*abusedetector.Detector](injector)
-	add(tb, p, sqlDB, cfg, eejobs.NewRetentionPruneWorker(auditRetention))
-	add(tb, p, sqlDB, cfg, eejobs.NewWorkspaceRetentionPruneWorker(auditRetention))
-	add(tb, p, sqlDB, cfg, eejobs.NewUsageRefreshWorker(edition.Usage))
-	add(tb, p, sqlDB, cfg, eejobs.NewWorkspaceUsageRefreshWorker(edition.Usage))
-	add(tb, p, sqlDB, cfg, eejobs.NewAbuseDetectionWorker(detector))
-	add(tb, p, sqlDB, cfg, eejobs.NewWorkspaceAbuseDetectionWorker(detector))
 }
 
 // MailRecipients is the To address of each sent message, in the order they were sent.

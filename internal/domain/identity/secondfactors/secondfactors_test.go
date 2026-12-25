@@ -13,7 +13,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -100,13 +99,9 @@ func TestVerifyAcceptsEachRecoveryCodeOnceAndRecordsItsUse(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 0, st.RecoveryCodesRemaining)
 
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	entry, err := env.Unscoped.AuditEntry.Query().Where(
-		auditentry.WorkspaceID(fixtures.GlobexID),
-		auditentry.Action(events.ActionUserRecoveryCodeUse),
-	).Only(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, testhelper.ID(fixtures.SecondFactorSamID), lo.FromPtr(entry.TargetID))
+	entries := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserRecoveryCodeUse)
+	targets := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.TargetID })
+	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, targets)
 }
 
 // Two second steps racing on one challenge, one with a TOTP code and one with a

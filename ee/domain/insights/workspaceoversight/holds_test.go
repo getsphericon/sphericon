@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	enthold "github.com/getsphericon/sphericon/ent/hold"
@@ -26,7 +27,7 @@ var acme = testhelper.EID[serviceapi.EntityID](fixtures.AcmeID)
 
 func (h *harness) holdClient(t *testing.T) *serviceapi.Client {
 	t.Helper()
-	return h.env.ServiceClient(t, primary)
+	return eetest.ServiceClient(t, h.env, primary)
 }
 
 // trySetHold sets key on Acme expiring in d from the harness clock.
@@ -162,7 +163,7 @@ func TestAHoldNeedsAFutureExpiryWithinTheMaximum(t *testing.T) {
 		"exactly lapsing": 0,
 	} {
 		_, err := h.trySetHold(t, "k", d)
-		refused := testhelper.ServiceRefusal(t, err, http.StatusBadRequest, name)
+		refused := eetest.ServiceRefusal(t, err, http.StatusBadRequest, name)
 		assert.NotEmpty(t, refused.Detail.Value, name)
 	}
 	stored := h.env.Unscoped.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
@@ -196,24 +197,24 @@ func TestHoldsOfAnUnknownWorkspaceAreNotFound(t *testing.T) {
 	c := h.holdClient(t)
 
 	_, err := c.ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceID: testhelper.EID[serviceapi.EntityID](999999)})
-	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
+	eetest.ServiceRefusal(t, err, http.StatusNotFound)
 	// test writes: the hold set on an unknown Workspace is the operation under test, refused as not found
 	_, err = c.ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
 	}, serviceapi.ServiceHoldsSetParams{WorkspaceID: testhelper.EID[serviceapi.EntityID](999999), HoldKey: "k"})
-	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
+	eetest.ServiceRefusal(t, err, http.StatusNotFound)
 	// test writes: the hold clear on an unknown Workspace is the operation under test, refused as not found
 	_, err = c.ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceID: testhelper.EID[serviceapi.EntityID](999999), HoldKey: "k"})
-	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
+	eetest.ServiceRefusal(t, err, http.StatusNotFound)
 }
 
 func TestHoldsNeedTheWriteHoldsScope(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.ServiceClient(t, readOnly).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceID: acme})
+	_, err := eetest.ServiceClient(t, h.env, readOnly).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceID: acme})
 	require.ErrorContains(t, err, "scopes do not allow this operation", "a credential without the scope is refused")
 	// test writes: the hold set with a read-only credential is the operation under test, refused for its scope
-	_, err = h.env.ServiceClient(t, readOnly).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
+	_, err = eetest.ServiceClient(t, h.env, readOnly).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
 	}, serviceapi.ServiceHoldsSetParams{WorkspaceID: acme, HoldKey: "k"})
 	require.ErrorContains(t, err, "scopes do not allow this operation")
@@ -228,7 +229,7 @@ func TestEveryChangingSetRenewalAndClearIsRecordedUnderTheCredentialsName(t *tes
 	h.setHold(t, "audited", 2*time.Hour)
 	h.clearHold(t, "audited")
 	h.clearHold(t, "audited")
-	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	h.env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 
 	entries := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().
 		Where(auditentry.TargetName("audited")).Order(auditentry.ByID()).AllX(t.Context())
@@ -242,7 +243,7 @@ func TestEveryChangingSetRenewalAndClearIsRecordedUnderTheCredentialsName(t *tes
 }
 
 func TestWithoutALicenseHoldsFreezeNothing(t *testing.T) {
-	env, _ := testhelper.SetupInStaffHoldWindow(t, testhelper.WithoutLicense())
+	env, _ := testhelper.SetupInStaffHoldWindow(t, eetest.WithEdition(), eetest.WithoutLicense())
 	h := &harness{env: env}
 
 	h.sendOnAPI(t, "free@example.com")

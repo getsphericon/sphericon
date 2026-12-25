@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent"
 	entcredential "github.com/getsphericon/sphericon/ent/servicecredential"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
@@ -37,7 +38,7 @@ type harness struct {
 func newHarness(t *testing.T) *harness {
 	t.Helper()
 	c := testhelper.NewClock(time.Now())
-	return &harness{env: testhelper.Setup(t, testhelper.WithClock(c.Now)), clock: c}
+	return &harness{env: eetest.Setup(t, testhelper.WithClock(c.Now)), clock: c}
 }
 
 // identity reads the credential's own identity, failing unless it is answered.
@@ -74,7 +75,7 @@ func TestIssuingShowsTheValueOnceAndStoresOnlyAHash(t *testing.T) {
 	parsed := credentials.ServiceCredential.Parse(issued.Value)
 	require.NotNil(t, parsed)
 	assert.NotContains(t, row.SecretHash, parsed.Secret, "only a hash of the secret is stored")
-	client := h.env.ServiceClient(t, issued.Value)
+	client := eetest.ServiceClient(t, h.env, issued.Value)
 	self := identity(t, client)
 	assert.Equal(t, "service-c", self.Name, "the value works")
 }

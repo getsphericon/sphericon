@@ -30,7 +30,7 @@ func (smsAccountExecutor) CheckConnection(context.Context, *integrationv1.CheckC
 }
 
 // POST /connections/{connectionId}/checks answers what the saved account can do and records nothing:
-// the Connection and its audit entries read the same afterwards.
+// the Connection reads the same afterwards and no Audit entry is written.
 func TestExternalConnectionCheckAnswersTheCapabilitiesAndRecordsNothing(t *testing.T) {
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{}, "")))
@@ -38,10 +38,7 @@ func TestExternalConnectionCheckAnswersTheCapabilitiesAndRecordsNothing(t *testi
 	id := entityIDString(fixtures.ConnectionAcmeVonageID)
 	manager := env.ExternalWithToken(t, env.ScopedBearer(t, apitokens.Scopes...))
 	connection := externalapi.ConnectionsGetParams{ConnectionID: id}
-	audit := externalapi.AuditEntriesListParams{TargetType: externalapi.NewOptString("connection"), TargetID: externalapi.NewOptString(string(id))}
 	connectionBefore, err := manager.ConnectionsGet(t.Context(), connection)
-	require.NoError(t, err)
-	auditBefore, err := manager.AuditEntriesList(t.Context(), audit)
 	require.NoError(t, err)
 
 	// test writes: the check is the operation under test.
@@ -55,7 +52,6 @@ func TestExternalConnectionCheckAnswersTheCapabilitiesAndRecordsNothing(t *testi
 	connectionAfter, err := manager.ConnectionsGet(t.Context(), connection)
 	require.NoError(t, err)
 	assert.Equal(t, connectionBefore.Response, connectionAfter.Response)
-	auditAfter, err := manager.AuditEntriesList(t.Context(), audit)
-	require.NoError(t, err)
-	assert.Equal(t, auditBefore.Items, auditAfter.Items)
+	audited := env.AuditEntries(t, fixtures.AcmeID)
+	assert.Empty(t, audited)
 }

@@ -17,6 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/analyticsstore"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	insights "github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
@@ -98,7 +99,7 @@ func tamper(t *testing.T, path string, statements ...string) {
 
 func TestACorruptedFileIsRebuiltAndAnsweredAgain(t *testing.T) {
 	ws := workspaceOfTheCorpus(t)
-	testhelper.Setup(t)
+	eetest.Setup(t)
 	cfg := licensed(t)
 	require.NoError(t, os.WriteFile(filePath(cfg.Dir, ws), []byte("this is not a DuckDB file, however long it is: "+string(make([]byte, 4096))), 0o600))
 
@@ -124,7 +125,7 @@ func TestAFileOfAnotherFormatOrBehindTheRemovalsKeptIsRebuilt(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			testhelper.Setup(t)
+			eetest.Setup(t)
 			cfg := licensed(t)
 			past := currentTransaction(t)
 			first := run(t, cfg)
@@ -147,7 +148,7 @@ func TestAFileOfAnotherFormatOrBehindTheRemovalsKeptIsRebuilt(t *testing.T) {
 // Until a file is rebuilt its Workspace is not answered, so the app reads Postgres meanwhile.
 func TestAFileOfAnotherFormatIsNotAnsweredBeforeItsRebuild(t *testing.T) {
 	ws := workspaceOfTheCorpus(t)
-	testhelper.Setup(t)
+	eetest.Setup(t)
 	cfg := licensed(t)
 	first := run(t, cfg)
 	awaitLoaded(t, first.srv, ws)
@@ -164,7 +165,7 @@ func TestAFileOfAnotherFormatIsNotAnsweredBeforeItsRebuild(t *testing.T) {
 
 func TestASecondStoreNeitherWritesNorServesUntilTheFirstStops(t *testing.T) {
 	ws := workspaceOfTheCorpus(t)
-	testhelper.Setup(t)
+	eetest.Setup(t)
 	firstCfg := licensed(t)
 	first := run(t, firstCfg)
 	awaitLoaded(t, first.srv, ws)
@@ -184,7 +185,7 @@ func TestASecondStoreNeitherWritesNorServesUntilTheFirstStops(t *testing.T) {
 }
 
 func TestEveryWorkspaceAnswersWithMoreWorkspacesThanOpenFiles(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	workspaces := env.Unscoped.Workspace.Query().IDsX(t.Context())
 	const limit = 2
 	// Three Workspaces, more than the limit.

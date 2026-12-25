@@ -288,12 +288,12 @@ func TestAJoinIsAuditedWithTheSystemAsActorTheJoinerAsTargetAndTheDomain(t *test
 
 	signUp(t, env, "newbie@acme.com")
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDomainJoin)
-	targetNames := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) string { return e.Target.Name.Value })
+	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDomainJoin)
+	targetNames := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.TargetName })
 	require.Equal(t, []string{"New Colleague"}, targetNames)
-	assert.Equal(t, "system", string(got[0].Actor.Kind))
-	assert.Equal(t, "user", got[0].Target.Type)
-	diff, err := json.Marshal(got[0].Diff.Value)
+	assert.Equal(t, "system", got[0].Actor.Kind)
+	assert.Equal(t, "user", got[0].TargetType)
+	diff, err := json.Marshal(got[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"domain": {"to": "acme.com"}, "role": {"to": "member"}}`, string(diff))
 }
@@ -303,10 +303,10 @@ func TestSwitchingDomainJoinIsAuditedAsAWorkspaceUpdate(t *testing.T) {
 
 	enableAcmeJoin(t, env)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWorkspaceUpdate)
+	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionWorkspaceUpdate)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets)
-	diff, err := json.Marshal(got[0].Diff.Value)
+	diff, err := json.Marshal(got[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"domain_join_enabled": {"from": false, "to": true}, "domain_join_opener_id": {"from": null, "to": 1}}`, string(diff))
 }
@@ -349,8 +349,8 @@ func TestSavingDomainJoinWhileOnKeepsTheMemberToldAndTurningItOnTakesOver(t *tes
 	require.NoError(t, err)
 	assert.True(t, saved.Enabled)
 	assert.True(t, saved.NotifyMe, "an Admin's save while it is on keeps the choice of the member told")
-	for _, entry := range entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeWorkspace, events.ActionWorkspaceUpdate) {
-		diff, err := json.Marshal(entry.Diff.Value)
+	for _, entry := range env.AuditEntries(t, testhelper.Key(acmeWorkspace), events.ActionWorkspaceUpdate) {
+		diff, err := json.Marshal(entry.Diff)
 		require.NoError(t, err)
 		assert.NotContains(t, string(diff), `"domain_join_notify": {"from": true`, "no save while it is on moves the choice")
 	}

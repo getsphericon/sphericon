@@ -12,6 +12,8 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 
+	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -47,7 +49,7 @@ func TestAnStaffExemptsAndUnexemptsAWorkspaceAndBothAreAudited(t *testing.T) {
 	assert.True(t, afterExemption.Exempt)
 	again := h.setExempt(t, c, fixtures.AcmeID, true)
 	lifted := h.setExempt(t, c, fixtures.AcmeID, false)
-	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	h.env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 
 	assert.True(t, exempted.Changed)
 	assert.False(t, again.Changed, "idempotent")
@@ -70,7 +72,7 @@ func TestExemptingAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	// test writes: the exempt of a missing Workspace is the operation under test, refused as not found
 	_, err := c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceID: testhelper.EID[staffeeapi.EntityID](999999)})
 
-	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
+	eetest.StaffRefusal(t, err, http.StatusNotFound)
 }
 
 func TestAnExemptWorkspaceStaysListedAndCanStillBeSuspendedByHand(t *testing.T) {
@@ -173,7 +175,7 @@ func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
 	scenario := time.Now().Add(-3 * 24 * time.Hour)
 	h := newHarness(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return scenario }))
 	// test writes: the detector's judgement is the operation under test: its Freeze verdict is what the send is refused for
-	frozen, err := h.env.Abuse().Judge(t.Context(), fixtures.VandelayID)
+	frozen, err := testhelper.Module[*abusedetector.Detector](h.env).Judge(t.Context(), fixtures.VandelayID)
 	require.NoError(t, err)
 	require.True(t, frozen)
 	vandelay := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeEmailsSend))

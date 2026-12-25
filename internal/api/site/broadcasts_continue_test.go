@@ -42,12 +42,12 @@ func TestSiteContinueLiftsTheHoldForBouncesAndIsAudited(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, b.HoldReason.Null)
 	assert.Equal(t, siteapi.BroadcastSendStateSending, b.SendState)
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "broadcast.update")
+	entries := env.AuditEntries(t, fixtures.AcmeID, "broadcast.update")
 	require.NotEmpty(t, entries)
-	diff, err := json.Marshal(entries[0].Diff.Value)
+	diff, err := json.Marshal(entries[0].Diff)
 	require.NoError(t, err)
 	assert.Contains(t, string(diff), "bounces_accepted_at")
-	assert.Equal(t, "John", entries[0].Actor.Name.Value, "the Audit entry names who accepted the bounces")
+	assert.Equal(t, "John", entries[0].Actor.Name, "the Audit entry names who accepted the bounces")
 }
 
 func TestSiteContinueIsRefusedWithAStaleRevisionAndOnABroadcastNotHeldForItsBounces(t *testing.T) {

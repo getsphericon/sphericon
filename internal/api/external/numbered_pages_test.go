@@ -72,13 +72,6 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		}, func(it externalapi.TagResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorTagAID, fixtures.SxCursorTagBID, fixtures.SxCursorTagCID)
 	})
-	t.Run("Audit entries, newest first", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeAuditRead)
-		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.AuditEntryPage, error) {
-			return c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
-		}, func(it externalapi.AuditEntryResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorAuditBID, fixtures.SxCursorAuditAID)
-	})
 	t.Run("Automations", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.AutomationPage, error) {

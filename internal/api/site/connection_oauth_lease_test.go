@@ -209,14 +209,14 @@ func TestSiteATokenRefreshIsNoEditOfTheConnection(t *testing.T) {
 	d.clock.Advance(time.Hour)
 	d.requireAvailable()
 	assert.Equal(t, connected, read())
-	edits := entriesNamed(t, d.env, fixtures.OwnerJohnEmail, acme(), "connection.update")
+	edits := d.env.AuditEntries(t, testhelper.Key(acme()), "connection.update")
 	assert.Empty(t, edits)
 
 	d.connect()
 	assert.Greater(t, read(), connected)
-	updates := entriesNamed(t, d.env, fixtures.OwnerJohnEmail, acme(), "connection.update")
+	updates := d.env.AuditEntries(t, testhelper.Key(acme()), "connection.update")
 	require.Equal(t, []string{string(d.account)}, auditTargetIDs(updates))
-	diff, err := json.Marshal(updates[0].Diff.Value)
+	diff, err := json.Marshal(updates[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
 }

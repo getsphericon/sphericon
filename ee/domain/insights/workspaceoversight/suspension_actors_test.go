@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -24,7 +25,7 @@ func TestTheStoredAuditRowsKeepTheStaffIdWhileTheCustomerSeesStaff(t *testing.T)
 	c, _ := h.staffSession(t)
 	h.suspend(t, c, fixtures.AcmeID, "abuse report")
 	h.unsuspend(t, c, fixtures.AcmeID)
-	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	h.env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 
 	stored := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().
 		Where(auditentry.ActionIn(events.ActionWorkspaceSuspend, events.ActionWorkspaceUnsuspend)).AllX(t.Context())

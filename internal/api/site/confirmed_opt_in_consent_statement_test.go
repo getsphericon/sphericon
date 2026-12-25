@@ -9,10 +9,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -73,11 +72,8 @@ func TestTurningConfirmedOptInOffStatingTheConsentStatementWritesBothAndTheAudit
 	require.True(t, ok, "the statement is recorded")
 	assert.Equal(t, fixtures.UnstatedConfirmingOwnerEmail, string(statement.StatedBy.Value), "by the caller")
 	assert.NotEmpty(t, statement.StatedAt, "and when")
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	statedEntries, err := env.Unscoped.AuditEntry.Query().
-		Where(auditentry.WorkspaceID(fixtures.UnstatedConfirmingID), auditentry.Action("workspace.update")).All(t.Context())
-	require.NoError(t, err)
-	assert.True(t, slices.ContainsFunc(statedEntries, func(e *ent.AuditEntry) bool { _, ok := e.Diff["consent_stated_at"]; return ok }),
+	statedEntries := env.AuditEntries(t, fixtures.UnstatedConfirmingID, "workspace.update")
+	assert.True(t, slices.ContainsFunc(statedEntries, func(e *events.AuditEntry) bool { _, ok := e.Diff["consent_stated_at"]; return ok }),
 		"the statement is in an Audit entry")
 }
 

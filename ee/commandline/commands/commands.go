@@ -1,8 +1,8 @@
-// Package commandline is the Enterprise Edition's part of the command line: what a binary built with
-// the Edition adds to the core's commands (commands.Edition), and what its own commands print.
+// Package commands is the Enterprise Edition's part of the command line: what a binary built with
+// the Edition adds to the core's commands (core.Edition).
 //
 // Governed by ee/LICENSE.
-package commandline
+package commands
 
 import (
 	"context"
@@ -11,16 +11,17 @@ import (
 
 	"github.com/urfave/cli/v3"
 
+	"github.com/getsphericon/sphericon/ee/commandline"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/wiring"
-	"github.com/getsphericon/sphericon/internal/commandline/commands"
+	core "github.com/getsphericon/sphericon/internal/commandline/commands"
 )
 
 // Edition is the Enterprise Edition for commands.Main.
-var Edition = commands.Edition{
+var Edition = core.Edition{
 	App:     wiring.Edition,
 	License: wiring.CheckLicense,
-	Commands: func(p commands.Program) []*cli.Command {
+	Commands: func(p core.Program) []*cli.Command {
 		return []*cli.Command{serviceCredentialCommand(p)}
 	},
 }
@@ -38,7 +39,7 @@ const (
 // shown once, when it is created, and only a hash of it is stored. A service may hold two
 // active credentials at once, so a rotation is `rotate` (a second credential with the
 // same name and scopes) followed by `revoke` of the old one once the service has switched.
-func serviceCredentialCommand(p commands.Program) *cli.Command {
+func serviceCredentialCommand(p core.Program) *cli.Command {
 	expiresIn := func() cli.Flag {
 		return &cli.DurationFlag{
 			Name:  flagExpiresIn,
@@ -57,27 +58,27 @@ func serviceCredentialCommand(p commands.Program) *cli.Command {
 		if in == 0 {
 			return nil
 		}
-		at := commands.Now().Add(in)
+		at := core.Now().Add(in)
 		return &at
 	}
-	return commands.Group("service-credential", "manage the Service credentials of the Staff surface",
+	return core.Group("service-credential", "manage the Service credentials of the Staff surface",
 		&cli.Command{
 			Name:        "create",
 			Usage:       "create a Service credential and print its value once",
 			ArgsUsage:   "<name> <scope>[,<scope>...]",
-			Description: "scopes: " + KnownScopes(),
+			Description: "scopes: " + commandline.KnownScopes(),
 			Flags:       []cli.Flag{expiresIn()},
 			Arguments: []cli.Argument{
 				&cli.StringArg{Name: flagName, Required: true},
 				&cli.StringArg{Name: flagScopes, Required: true},
 			},
-			Action: commands.WithModule(p, wiring.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
+			Action: core.WithModule(p, wiring.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
 				issued, err := credentials.IssueServiceCredential(ctx, servicecredentials.IssueInput{
 					Name:      cmd.StringArg(flagName),
-					Scopes:    ParseScopes(cmd.StringArg(flagScopes)),
+					Scopes:    commandline.ParseScopes(cmd.StringArg(flagScopes)),
 					ExpiresAt: expiry(cmd),
 				})
-				return ReportCredentialIssued(commands.Out(cmd), issued, err)
+				return commandline.ReportCredentialIssued(core.Out(cmd), issued, err)
 			}),
 		},
 		&cli.Command{
@@ -86,10 +87,10 @@ func serviceCredentialCommand(p commands.Program) *cli.Command {
 			ArgsUsage: "<id>",
 			Flags:     []cli.Flag{expiresIn()},
 			Arguments: []cli.Argument{&cli.IntArg{Name: flagID, Required: true}},
-			Action: commands.WithModule(p, wiring.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
+			Action: core.WithModule(p, wiring.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
 				id := int64(cmd.IntArg(flagID))
 				issued, err := credentials.RotateServiceCredential(ctx, id, expiry(cmd))
-				return ReportCredentialRotated(commands.Out(cmd), id, issued, err)
+				return commandline.ReportCredentialRotated(core.Out(cmd), id, issued, err)
 			}),
 		},
 		&cli.Command{
@@ -97,10 +98,10 @@ func serviceCredentialCommand(p commands.Program) *cli.Command {
 			Usage:     "refuse a credential from now on",
 			ArgsUsage: "<id>",
 			Arguments: []cli.Argument{&cli.IntArg{Name: flagID, Required: true}},
-			Action: commands.WithModule(p, wiring.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
+			Action: core.WithModule(p, wiring.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
 				id := int64(cmd.IntArg(flagID))
 				err := credentials.RevokeServiceCredential(ctx, id)
-				return ReportCredentialRevoked(commands.Out(cmd), id, err)
+				return commandline.ReportCredentialRevoked(core.Out(cmd), id, err)
 			}),
 		},
 		&cli.Command{
@@ -108,9 +109,9 @@ func serviceCredentialCommand(p commands.Program) *cli.Command {
 			Usage:     "list the credentials, optionally of one name",
 			ArgsUsage: "[<name>]",
 			Arguments: []cli.Argument{&cli.StringArg{Name: flagName}},
-			Action: commands.WithModule(p, wiring.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
+			Action: core.WithModule(p, wiring.ServiceCredentials, func(ctx context.Context, cmd *cli.Command, credentials *servicecredentials.Module) error {
 				list, err := credentials.ServiceCredentials(ctx, cmd.StringArg(flagName))
-				return ReportCredentials(commands.Out(cmd), list, commands.Now(), err)
+				return commandline.ReportCredentials(core.Out(cmd), list, core.Now(), err)
 			}),
 		},
 	)

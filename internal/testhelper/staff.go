@@ -9,10 +9,8 @@ import (
 	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -31,15 +29,6 @@ func (env *TestEnv) StaffAnonymous(t *testing.T) *staffapi.Client {
 func (env *TestEnv) StaffWithToken(t *testing.T, token string) *staffapi.Client {
 	t.Helper()
 	c, err := staffapi.NewClient(staffBase, staffCookieSource{token}, staffapi.WithClient(env.Transport(nil)))
-	require.NoError(t, err)
-	return c
-}
-
-// StaffEnterpriseWithToken returns a client of the Staff console's Enterprise sections
-// carrying the given raw session token in the Staff member cookie.
-func (env *TestEnv) StaffEnterpriseWithToken(t *testing.T, token string) *staffeeapi.Client {
-	t.Helper()
-	c, err := staffeeapi.NewClient(staffBase, staffEnterpriseCookieSource{token}, staffeeapi.WithClient(env.Transport(nil)))
 	require.NoError(t, err)
 	return c
 }
@@ -97,20 +86,8 @@ func (s staffCookieSource) APIKeyAuth(context.Context, staffapi.OperationName) (
 	return staffapi.APIKeyAuth{APIKey: s.token}, nil
 }
 
-type staffEnterpriseCookieSource struct{ token string }
-
-func (s staffEnterpriseCookieSource) APIKeyAuth(context.Context, staffeeapi.OperationName) (staffeeapi.APIKeyAuth, error) {
-	return staffeeapi.APIKeyAuth{APIKey: s.token}, nil
-}
-
 // JobsUIStub stands in for the job queue's UI (River UI) in tests: it answers 200 with the path it
 // was asked for, so a test sees which requests the Staff session guard let through.
 var JobsUIStub = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte("jobs ui " + r.URL.Path))
 })
-
-// Abuse is the abuse detector as the composition root builds it (ADR 0026), over the
-// env's bus and platform sender, on the env's clock; a pass is Run(ctx).
-func (env *TestEnv) Abuse() *abusedetector.Detector {
-	return Module[*abusedetector.Detector](env)
-}

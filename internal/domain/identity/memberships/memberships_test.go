@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -19,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
-	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -74,38 +72,25 @@ func TestChangeMembershipRoleInvariants(t *testing.T) {
 	})
 }
 
-// initechMembershipUpdates works the Edition's jobs and selects Initech's stored
-// `membership.update` entries, in the order they were stored. The fixtures hold none of them.
-func initechMembershipUpdates(t *testing.T, env *testhelper.TestEnv) *ent.AuditEntryQuery {
-	t.Helper()
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	return env.Unscoped.AuditEntry.Query().
-		Where(auditentry.WorkspaceID(fixtures.InitechID), auditentry.Action(events.ActionMembershipUpdate)).
-		Order(ent.Asc(auditentry.FieldID))
-}
-
 func TestChangeMembershipRoleAuditsInTheSameTransaction(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
 
 	_, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: memberrole.Admin})
 	require.NoError(t, err)
-	committed, err := initechMembershipUpdates(t, env).
-		Where(auditentry.TargetID(testhelper.ID(fixtures.InitechCoOwnerMembershipID))).
-		Only(ctx)
-	require.NoError(t, err, "a committed change leaves its entry")
-	assert.Equal(t, membership.Label, committed.TargetType)
-	assert.Equal(t, fixtures.InitechCoOwnerOwenName, lo.FromPtr(committed.TargetName))
-	assert.Equal(t, map[string]any{membership.FieldRole: events.Change(string(memberrole.Owner), string(memberrole.Admin))}, committed.Diff)
+	committed := env.AuditEntries(t, fixtures.InitechID, events.ActionMembershipUpdate)
+	targets := lo.Map(committed, func(e *events.AuditEntry, _ int) string { return e.TargetID })
+	require.Equal(t, []string{testhelper.ID(fixtures.InitechCoOwnerMembershipID)}, targets, "a committed change leaves its entry")
+	assert.Equal(t, membership.Label, committed[0].TargetType)
+	assert.Equal(t, fixtures.InitechCoOwnerOwenName, committed[0].TargetName)
+	assert.Equal(t, map[string]any{membership.FieldRole: events.Change(string(memberrole.Owner), string(memberrole.Admin))}, committed[0].Diff)
 
 	// Olga is now the last owner: the refused change rolls back and records nothing.
 	_, err = changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechOwnerMembershipID, Role: memberrole.Admin})
 	require.ErrorIs(t, err, memberships.ErrDemoteLastOwner)
-	entryIDs, err := initechMembershipUpdates(t, env).IDs(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, []int64{committed.ID}, entryIDs, "a refused change leaves no entry")
+	entries := env.AuditEntries(t, fixtures.InitechID, events.ActionMembershipUpdate)
+	assert.Equal(t, committed, entries, "a refused change leaves no entry")
 }
 
 func TestDeactivateMembershipInvariants(t *testing.T) {
@@ -249,17 +234,14 @@ func TestLeaveByAUserWithoutMembershipIsNotFound(t *testing.T) {
 
 func TestLeaveAuditsTheUserAsActor(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 
 	err := leave(t, env, env.DB.Scoped(fixtures.InitechID), fixtures.InitechMemberMaxID)
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	entry, err := env.Unscoped.AuditEntry.Query().Where(auditentry.Action(events.ActionMembershipDelete)).Only(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, auditactor.User, entry.ActorKind)
-	assert.Equal(t, fixtures.InitechMemberMaxName, lo.FromPtr(entry.ActorName))
-	assert.Equal(t, fixtures.InitechMemberMaxName, lo.FromPtr(entry.TargetName))
+	entries := env.AuditEntries(t, fixtures.InitechID, events.ActionMembershipDelete)
+	type names struct{ kind, actor, target string }
+	got := lo.Map(entries, func(e *events.AuditEntry, _ int) names { return names{e.Actor.Kind, e.Actor.Name, e.TargetName} })
+	assert.Equal(t, []names{{events.ActorUser, fixtures.InitechMemberMaxName, fixtures.InitechMemberMaxName}}, got)
 }
 
 // Two co-Owners leaving at the same moment serialize on the Workspace's Owner rows: the

@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
@@ -41,7 +42,7 @@ func requireMetadataOnly(t *testing.T, w map[string]any) {
 func (h *harness) staffSession(t *testing.T) (*staffeeapi.Client, *http.Cookie) {
 	t.Helper()
 	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
-	return h.env.StaffEnterpriseWithToken(t, cookie.Value), cookie
+	return eetest.StaffWithToken(t, h.env, cookie.Value), cookie
 }
 
 func (h *harness) listWorkspaces(t *testing.T, c *staffeeapi.Client, params staffeeapi.StaffWorkspacesListParams) *staffeeapi.StaffWorkspacesListOK {
@@ -170,7 +171,7 @@ func TestAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	_, err := h.getWorkspace(t, c, 999999)
-	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
+	eetest.StaffRefusal(t, err, http.StatusNotFound)
 }
 
 // An id that is not 8 base62 characters is refused by the contract as a 400 problem, before a handler runs.
@@ -222,7 +223,7 @@ func TestTheWorkspaceEndpointsRequireAnStaffSession(t *testing.T) {
 }
 
 func TestTheWorkspaceEndpointsAnswer404WithoutTheLicense(t *testing.T) {
-	h := newHarness(t, testhelper.WithoutLicense())
+	h := newHarness(t, eetest.WithoutLicense())
 
 	for _, path := range []string{"/ui-staff/workspaces", "/ui-staff/workspaces/" + testhelper.ID(fixtures.AcmeID)} {
 		rec := get(t, h.env.Server, path)

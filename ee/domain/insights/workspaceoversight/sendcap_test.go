@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -161,9 +162,9 @@ func TestTheSendCapOfAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	_, err := h.trySetSendCap(t, c, 999999, 500)
-	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
+	eetest.StaffRefusal(t, err, http.StatusNotFound)
 	_, err = h.tryClearSendCap(t, c, 999999)
-	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
+	eetest.StaffRefusal(t, err, http.StatusNotFound)
 }
 
 // A self-hosted Instance has no Send cap: its endpoints are not found whatever the License key
@@ -178,9 +179,9 @@ func TestASelfHostedInstanceHasNoSendCapInTheConsole(t *testing.T) {
 	_, getErr := h.getSendCap(t, c, fixtures.PiedPiperID)
 	detail := h.workspaceDetail(t, c, fixtures.PiedPiperID)
 	entries, _ := sendCapChanges(t, h.env)
-	testhelper.StaffeeRefusal(t, getErr, http.StatusNotFound)
-	testhelper.StaffeeRefusal(t, setErr, http.StatusNotFound)
-	testhelper.StaffeeRefusal(t, clearErr, http.StatusNotFound)
+	eetest.StaffRefusal(t, getErr, http.StatusNotFound)
+	eetest.StaffRefusal(t, setErr, http.StatusNotFound)
+	eetest.StaffRefusal(t, clearErr, http.StatusNotFound)
 	assert.False(t, detail.SendCap.IsSet(), "even a stored value is not shown")
 	assert.Empty(t, entries)
 }

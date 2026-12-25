@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	entusage "github.com/getsphericon/sphericon/ent/usage"
@@ -30,7 +31,7 @@ const base int64 = 3
 func contactsEnv(t *testing.T, now time.Time) (*testhelper.TestEnv, *testhelper.Clock) {
 	t.Helper()
 	c := testhelper.NewClock(now)
-	return testhelper.Setup(t, testhelper.WithClock(c.Now)), c
+	return eetest.Setup(t, testhelper.WithClock(c.Now)), c
 }
 
 // addContact creates a Contact of InPeak: identified with the email, or an anonymous
@@ -66,7 +67,7 @@ func deleteContact(t *testing.T, env *testhelper.TestEnv, id int64) {
 
 func refreshAt(t *testing.T, env *testhelper.TestEnv, now time.Time) {
 	t.Helper()
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, now)
 	require.NoError(t, err)
 }
@@ -198,14 +199,14 @@ func TestAPlainClientLetsAContactChangeThatCannotMoveThePeakThrough(t *testing.T
 }
 
 func TestAPlainClientRefusesNoContactChangeWithoutTheStaffLicense(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	env := eetest.Setup(t, eetest.WithoutLicense())
 
 	// test writes: without the license there is no peak, so the hook lets the write through
 	require.NoError(t, env.DB.Scoped(fixtures.InPeakID).Contact().Create().SetSource(contactsource.Manual).SetEmail("unlicensed@example.com").Exec(t.Context()))
 }
 
 func TestContactsIsNotMaintainedWithoutTheStaffLicense(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	env := eetest.Setup(t, eetest.WithoutLicense())
 	addContact(t, env, "unlicensed@example.com")
 
 	peaks, err := env.DB.Scoped(fixtures.InPeakID).Usage().Query().Where(entusage.Metric(string(usages.Contacts))).All(t.Context())
@@ -231,7 +232,7 @@ func TestContactsPeakIsNotKeptForAWorkspaceInItsDeletionWindow(t *testing.T) {
 // Two transactions that add a Contact at once both count in the peak: each counts and raises it in
 // turn, behind the Workspace's contacts-peak lock, so the second counts the first's committed row.
 func TestContactsPeakCountsContactsAddedAtOnce(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
+	env := eetest.Setup(t, testhelper.Committed())
 	s := env.DB.Scoped(fixtures.InPeakID)
 	add := func(email string) testhelper.Writer {
 		return testhelper.Writer{Name: email, Run: func() error {
@@ -256,7 +257,7 @@ func TestContactsPeakCountsContactsAddedAtOnce(t *testing.T) {
 // after its row locks. Here B holds Ben's row and adds a Contact while A, which added one first,
 // waits for Ben's row: had A taken the lock at its write, B would wait for A and A for B.
 func TestContactsPeakLockWaitsForNoRowLock(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
+	env := eetest.Setup(t, testhelper.Committed())
 	s := env.DB.Scoped(fixtures.InPeakID)
 	aAdded, bAdded := make(chan struct{}), make(chan struct{})
 
@@ -364,7 +365,7 @@ func raiseBehindARefresh(t *testing.T, env *testhelper.TestEnv, now time.Time, v
 // refreshInPeak refreshes InPeak alone, so the first Contact count the interceptor sees is its own.
 func refreshInPeak(t *testing.T, env *testhelper.TestEnv, now time.Time) {
 	t.Helper()
-	m := usages.New(env.DB, testhelper.License(t, licensekey.FeatureStaff), func() time.Time { return now })
+	m := usages.New(env.DB, eetest.License(t, licensekey.FeatureStaff), func() time.Time { return now })
 	// test writes: Refresh is the operation under test: every caller asserts the usage figures it stored for the Workspace in its peak
 	require.NoError(t, m.Refresh(t.Context(), fixtures.InPeakID))
 }

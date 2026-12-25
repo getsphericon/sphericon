@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -39,7 +40,7 @@ type erasing struct {
 func followErasing(t *testing.T, rewriteRows int) erasing {
 	t.Helper()
 	url := testhelper.RealDBURL(t)
-	env := testhelper.Setup(t, testhelper.CommittedOn(url))
+	env := eetest.Setup(t, testhelper.CommittedOn(url))
 	cfg := configOn(url, t.TempDir(), licenseKey(t, licensekey.FeatureAnalyticsStore))
 	cfg.Sweep = 100 * time.Millisecond
 	cfg.RewriteRows = rewriteRows

@@ -1,7 +1,6 @@
 package staff_test
 
 import (
-	"crypto/ed25519"
 	"encoding/json"
 	"net/http"
 	"testing"
@@ -11,8 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ee/licensekey"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/telemetryschema"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -213,20 +212,22 @@ func TestTheConsoleShowsANewerRelease(t *testing.T) {
 	assert.Equal(t, "0.2.0", state.LatestRelease.Value)
 }
 
-// licensed is a harness on a self-hosted Instance whose License key expires at expires.
-func licensed(t *testing.T, expires time.Time) *harness {
+// licensed is a harness on a self-hosted Instance licensed for the Staff console.
+func licensed(t *testing.T) *harness {
 	t.Helper()
-	pub, priv, err := ed25519.GenerateKey(nil)
-	require.NoError(t, err)
-	key, err := licensekey.Issue(priv, &expires, licensekey.FeatureStaff)
-	require.NoError(t, err)
-	return newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithLicenseKey(pub, key))
+	return newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted))
+}
+
+// lapsed is a harness on a self-hosted Instance whose License key expired at expired.
+func lapsed(t *testing.T, expired time.Time) *harness {
+	t.Helper()
+	return newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithGrant(app.EditionGrant{LapsedAt: expired}))
 }
 
 // License expiry is shown in the console only (ADR 0035): no Workspace sees it.
 func TestTheConsoleShowsWhenTheLicenseKeyExpired(t *testing.T) {
 	expiredOn := time.Now().Add(-24 * time.Hour).Truncate(time.Second)
-	h := licensed(t, expiredOn)
+	h := lapsed(t, expiredOn)
 
 	lic := license(t, h.console(t))
 
@@ -235,7 +236,7 @@ func TestTheConsoleShowsWhenTheLicenseKeyExpired(t *testing.T) {
 }
 
 func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
-	h := licensed(t, time.Now().Add(24*time.Hour))
+	h := licensed(t)
 
 	lic := license(t, h.console(t))
 
@@ -245,7 +246,7 @@ func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
 // Which Enterprise sections the console offers depends on the License, so every signed-in Staff
 // member reads it, whatever they may read of the Instance (ADR 0226).
 func TestAStaffMemberWithOnlyTheWorkspacesReadGrantReadsTheLicenseFeaturesInEffect(t *testing.T) {
-	h := licensed(t, time.Now().Add(24*time.Hour))
+	h := licensed(t)
 	session := h.signedIn(t, fixtures.StaffWorkspacesReaderEmail)
 	c := h.env.StaffWithToken(t, session.Value)
 
@@ -255,7 +256,7 @@ func TestAStaffMemberWithOnlyTheWorkspacesReadGrantReadsTheLicenseFeaturesInEffe
 }
 
 func TestALapsedLicenseKeyListsNoLicenseFeatures(t *testing.T) {
-	h := licensed(t, time.Now().Add(-24*time.Hour))
+	h := lapsed(t, time.Now().Add(-24*time.Hour))
 
 	lic := license(t, h.console(t))
 

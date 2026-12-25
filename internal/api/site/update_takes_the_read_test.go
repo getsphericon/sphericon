@@ -524,24 +524,6 @@ func TestSiteDomainJoinSetTakesTheSettingAsRead(t *testing.T) {
 	assert.Equal(t, want, *updated)
 }
 
-func TestSiteAuditRetentionSetTakesTheRetentionAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteAuditGetRetentionParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	read, err := c.SiteAuditGetRetention(ctx, params)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteAuditRetentionInput](t, read)
-	body.RetentionDays = siteapi.NewNilRetentionDays(400)
-
-	updated, err := c.SiteAuditSetRetention(ctx, &body, siteapi.SiteAuditSetRetentionParams(params))
-	require.NoError(t, err)
-
-	want := *read
-	want.RetentionDays, want.Revision = siteapi.NewNilRetentionDays(400), updated.Revision
-	assert.Equal(t, want, *updated)
-}
-
 // membershipByID is the Membership of Acme with the id, as its list reads it.
 func membershipByID(t *testing.T, c *siteapi.Client, id siteapi.EntityID) siteapi.SiteMembershipResource {
 	t.Helper()

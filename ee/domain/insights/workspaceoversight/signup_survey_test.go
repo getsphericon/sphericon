@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -94,7 +95,7 @@ func TestAUserWhoHasNotAnsweredTheSignupSurveyHasNoAnswers(t *testing.T) {
 
 	for _, id := range []int64{fixtures.OwnerJohnID, fixtures.MemberMaryID} {
 		_, err := c.StaffSignUpSurveyGet(t.Context(), staffeeapi.StaffSignUpSurveyGetParams{UserID: testhelper.EID[staffeeapi.EntityID](id)})
-		testhelper.StaffeeRefusal(t, err, http.StatusNotFound, "user %d", id)
+		eetest.StaffRefusal(t, err, http.StatusNotFound, "user %d", id)
 	}
 }
 

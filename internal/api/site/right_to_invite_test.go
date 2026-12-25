@@ -76,10 +76,10 @@ func TestAMemberWhoMayNoLongerInviteEndsTheInvitationsAndTheJoinLinkTheyMade(t *
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			err = lookUpInvitation(t, env, fixtures.InvitationAcmeNewcomerToken)
 			require.NoError(t, err, "John's Invitation stays")
-			revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionInvitationRevoke)
+			revoked := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionInvitationRevoke)
 			assert.Contains(t, auditTargetIDs(revoked), testhelper.ID(fixtures.InvitationSentByAliceID))
 			assert.Equal(t, []string{events.ActorSystem}, lo.Uniq(actorKindsOf(revoked)), "the system ends the Invitation")
-			unlinked := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionJoinLinkRevoke)
+			unlinked := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionJoinLinkRevoke)
 			assert.Equal(t, []string{events.ActorSystem}, actorKindsOf(unlinked), "the system ends the link")
 		})
 	}
@@ -116,7 +116,7 @@ func TestAnInvitationToAMemberEndsWithTheRoleOrTheMembership(t *testing.T) {
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			err = lookUpInvitation(t, env, fixtures.InvitationAcmeMaryAdminToken)
 			require.NoError(t, err, "the Invitation to another member stays")
-			revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionInvitationRevoke)
+			revoked := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionInvitationRevoke)
 			assert.Contains(t, auditTargetIDs(revoked), testhelper.ID(fixtures.InvitationAcmeAliceMemberID))
 		})
 	}

@@ -90,7 +90,6 @@ func TestSiteWorkspaceStandingLeavesTheWorkspace(t *testing.T) {
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleOwner},
 		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: idStr(fixtures.AcmeAdminMembershipID)})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	// test writes: the abuse warning mark is a standing write the test shows leaves the Workspace row untouched
 	require.NoError(t, testhelper.Module[*workspaces.Module](env).MarkAbuseWarned(ctx, env.DB, fixtures.AcmeID))
 

@@ -15,10 +15,8 @@ import (
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 )
 
 // statusProblem is the error a surface's client returns for a refused or failed call: the
@@ -29,9 +27,9 @@ type statusProblem[P any] interface {
 	GetResponse() P
 }
 
-// refusal is the problem err carries, checked to have come with status. msgAndArgs, as testify
+// Refusal is the problem err carries, checked to have come with status. msgAndArgs, as testify
 // takes them, say what the refusal is.
-func refusal[P any, E statusProblem[P]](tb testing.TB, err error, status int, msgAndArgs ...any) P {
+func Refusal[P any, E statusProblem[P]](tb testing.TB, err error, status int, msgAndArgs ...any) P {
 	tb.Helper()
 	var refused E
 	require.ErrorAs(tb, err, &refused, msgAndArgs...)
@@ -42,7 +40,7 @@ func refusal[P any, E statusProblem[P]](tb testing.TB, err error, status int, ms
 // SiteRefusal reads the console validation result and checks the HTTP status.
 func SiteRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) siteapi.SiteError {
 	tb.Helper()
-	return refusal[siteapi.SiteError, *siteapi.SiteErrorStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
+	return Refusal[siteapi.SiteError, *siteapi.SiteErrorStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // SiteMessage reads the response's general refusal or the first field message in name order.
@@ -60,33 +58,19 @@ func SiteMessage(body siteapi.SiteError) string {
 // ExternalRefusal is the problem an /api call was refused with, checked to have come with status.
 func ExternalRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) externalapi.ProblemDetails {
 	tb.Helper()
-	return refusal[externalapi.ProblemDetails, *externalapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
+	return Refusal[externalapi.ProblemDetails, *externalapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // CollectRefusal is the problem a /collect call was refused with, checked to have come with status.
 func CollectRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) collectapi.ProblemDetails {
 	tb.Helper()
-	return refusal[collectapi.ProblemDetails, *collectapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
+	return Refusal[collectapi.ProblemDetails, *collectapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // StaffRefusal is the problem a core Staff call was refused with, checked to have come with status.
 func StaffRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) staffapi.ProblemDetails {
 	tb.Helper()
-	return refusal[staffapi.ProblemDetails, *staffapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
-}
-
-// StaffeeRefusal is the problem a call of the Staff console's Enterprise sections was refused
-// with, checked to have come with status.
-func StaffeeRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) staffeeapi.ProblemDetails {
-	tb.Helper()
-	return refusal[staffeeapi.ProblemDetails, *staffeeapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
-}
-
-// ServiceRefusal is the problem a service endpoint call was refused with, checked to have come
-// with status.
-func ServiceRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) serviceapi.ProblemDetails {
-	tb.Helper()
-	return refusal[serviceapi.ProblemDetails, *serviceapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
+	return Refusal[staffapi.ProblemDetails, *staffapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // FieldDetails is the field errors of a refused request, the details by the JSON Pointer of the

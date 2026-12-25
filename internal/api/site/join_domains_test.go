@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -207,12 +208,12 @@ func TestJoinDomainsDomainMovesWhenTheHoldersRecordIsGone(t *testing.T) {
 	assert.False(t, former.Verified, "the previous holder keeps a pending claim")
 	assert.True(t, former.VerifiedAt.Null)
 
-	handedOver := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "join_domain.update")
+	handedOver := env.AuditEntries(t, fixtures.AcmeID, "join_domain.update")
 	require.NotEmpty(t, handedOver)
-	assert.Equal(t, siteapi.AuditActorKindSystem, handedOver[0].Actor.Kind, "the move is recorded under the system actor")
-	gained := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), "join_domain.update")
+	assert.Equal(t, events.ActorSystem, handedOver[0].Actor.Kind, "the move is recorded under the system actor")
+	gained := env.AuditEntries(t, fixtures.GlobexID, "join_domain.update")
 	require.NotEmpty(t, gained)
-	assert.Equal(t, siteapi.AuditActorKindUser, gained[0].Actor.Kind)
+	assert.Equal(t, events.ActorUser, gained[0].Actor.Kind)
 
 	msgs := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(msgs)
@@ -262,11 +263,11 @@ func TestJoinDomainsChangesAreAuditedWithoutTheToken(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	claim := mustAddJoinDomain(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "audited.test")
 
-	created := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "join_domain.create")
+	created := env.AuditEntries(t, fixtures.AcmeID, "join_domain.create")
 
 	require.NotEmpty(t, created)
-	assert.Equal(t, "audited.test", created[0].Target.Name.Value)
-	diff, err := json.Marshal(created[0].Diff.Value)
+	assert.Equal(t, "audited.test", created[0].TargetName)
+	diff, err := json.Marshal(created[0].Diff)
 	require.NoError(t, err)
 	assert.NotContains(t, string(diff), claim.Record.Value, "the token stays out of the log")
 }

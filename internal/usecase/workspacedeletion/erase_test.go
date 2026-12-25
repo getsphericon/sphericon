@@ -13,8 +13,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ee"
-	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -230,7 +228,7 @@ func TestTheTombstoneKeepsNoTextOrSettingOfTheCustomer(t *testing.T) {
 
 func TestEraseDueReleasesTheTrackingHostsAndAdvancesTheFeed(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, cursor := feedTail(t, env, "")
+	before := feedPosition(t, env)
 
 	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
 
@@ -240,14 +238,8 @@ func TestEraseDueReleasesTheTrackingHostsAndAdvancesTheFeed(t *testing.T) {
 	hosts := lo.Map(removed, func(c *ent.TrackingHostChange, _ int) string { return c.Host })
 	assert.ElementsMatch(t, []string{fixtures.TrackingDomainRazedServingHost, fixtures.TrackingDomainRazedRetiredHost}, hosts)
 
-	entries, _ := feedTail(t, env, cursor)
-	tomb, found := lo.Find(entries, func(e workspaceoversight.FeedEntry) bool { return e.Workspace.ID == fixtures.RazedID })
-	require.True(t, found, "the feed carries Razed's tombstone")
-	assert.Equal(t, int64(fixtures.RazedID), tomb.Workspace.ID)
-	assert.NotNil(t, tomb.Workspace.ErasedAt)
-	assert.NotNil(t, tomb.Workspace.DiscardedAt)
-	assert.Empty(t, tomb.Workspace.Name)
-	assert.Empty(t, tomb.Owners)
+	after := feedPosition(t, env)
+	assert.Greater(t, after, before, "the tombstone takes a new position in the feed")
 }
 
 // Deleting a row can write another: here deleting one of Razed's Contacts writes an Event, after
@@ -292,32 +284,24 @@ func TestASecondEraseRunChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	at := erasedAgo(t, env, testhelper.DeletionWindow+time.Hour)
 	runErase(t, env, at)
-	_, cursor := feedTail(t, env, "")
+	position := feedPosition(t, env)
 	hostLog := env.DB.TrackingHostChange.Query().IDsX(t.Context())
 	first := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
 
 	runErase(t, env, at)
 
-	entries, _ := feedTail(t, env, cursor)
+	positionAfter := feedPosition(t, env)
 	hostLogAfter := env.DB.TrackingHostChange.Query().IDsX(t.Context())
 	second := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
-	assert.Empty(t, entries, "the feed does not move")
+	assert.Equal(t, position, positionAfter, "the feed does not move")
 	assert.ElementsMatch(t, hostLog, hostLogAfter)
 	assert.True(t, first.ErasedAt.Equal(*second.ErasedAt))
 }
 
-// feedTail reads the Workspace feed after cursor to its end, page by page, and returns its entries and
-// the cursor of the end.
-func feedTail(t *testing.T, env *testhelper.TestEnv, cursor string) (entries []workspaceoversight.FeedEntry, next string) {
+// feedPosition is Razed's position in the Workspace feed, which every entry of the feed is read by.
+func feedPosition(t *testing.T, env *testhelper.TestEnv) int64 {
 	t.Helper()
-	for {
-		page, err := testhelper.Module[*ee.Edition](env).Staff.WorkspaceFeed(t.Context(), cursor, 200)
-		require.NoError(t, err)
-		entries, cursor = append(entries, page.Items...), page.NextCursor
-		if !page.HasMore {
-			return entries, cursor
-		}
-	}
+	return env.DB.Workspace.GetX(t.Context(), fixtures.RazedID).QueryStanding().OnlyX(t.Context()).FeedPosition
 }
 
 // bounceIn publishes a hard bounce of address in the Workspace through the bus, which queues its

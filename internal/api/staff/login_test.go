@@ -32,7 +32,7 @@ func newHarness(t *testing.T, opts ...testhelper.Option) *harness {
 	return newLicensedHarness(t, append([]testhelper.Option{testhelper.WithoutLicense(), testhelper.WithMode(config.ModeSelfHosted)}, opts...)...)
 }
 
-// newLicensedHarness is an Instance licensed for every Enterprise feature.
+// newLicensedHarness is an Instance licensed for the Staff console.
 func newLicensedHarness(t *testing.T, opts ...testhelper.Option) *harness {
 	t.Helper()
 	c := testhelper.NewClock(time.Now())
@@ -141,17 +141,6 @@ func TestWithoutALicenseTheEnterpriseRoutesAnswer404AndTheCoreOnesAnswer(t *test
 	}
 	me := get(t, h.env.Server, "/ui-staff/me", cookie)
 	assert.Equal(t, http.StatusOK, me.Code)
-}
-
-func TestWithTheLicenseTheEnterpriseRoutesNeedAStaffSession(t *testing.T) {
-	h := newLicensedHarness(t)
-	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
-
-	anonymous := get(t, h.env.Server, "/ui-staff/workspaces")
-	signedIn := get(t, h.env.Server, "/ui-staff/workspaces", cookie)
-
-	assert.Equal(t, http.StatusUnauthorized, anonymous.Code)
-	assert.Equal(t, http.StatusOK, signedIn.Code)
 }
 
 func TestWithoutAStaffSecretTheWholeSurfaceIs404(t *testing.T) {

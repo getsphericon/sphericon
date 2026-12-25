@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -17,7 +18,7 @@ type harness struct {
 func newHarness(t *testing.T, opts ...testhelper.Option) *harness {
 	t.Helper()
 	c := testhelper.NewClock(time.Now())
-	return &harness{env: testhelper.Setup(t, append([]testhelper.Option{testhelper.WithClock(c.Now)}, opts...)...), clock: c}
+	return &harness{env: eetest.Setup(t, append([]testhelper.Option{testhelper.WithClock(c.Now)}, opts...)...), clock: c}
 }
 
 // newHarnessInHoldWindow is newHarness with the clock inside the window of the fixture Staff holds,

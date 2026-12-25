@@ -6,7 +6,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -40,10 +39,8 @@ func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T
 		fixtures.OperatorNewsKey + "@" + fixtures.OperatorNewsCurrentLabel + ": declined from provider_screen",
 		fixtures.DataNoticeKey + "@" + fixtures.DataNoticeCurrentLabel + ": shown from provider_screen",
 	}, decided)
-	r.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	login, err := r.env.Unscoped.AuditEntry.Query().Where(auditentry.Action(events.ActionUserLogin), auditentry.TargetID(testhelper.ID(done.User.ID))).Only(t.Context())
-	require.NoError(t, err, "one login, in the User's first Workspace")
-	assert.Equal(t, fixtures.PendingSignupOpenProvider, login.Diff["method"])
+	login := r.env.QueuedOne(t, events.NameAuditEntry, map[string]any{"action": events.ActionUserLogin, "targetId": testhelper.ID(done.User.ID)})
+	assert.Equal(t, map[string]any{"method": fixtures.PendingSignupOpenProvider}, login.Data["diff"], "one login, in the User's first Workspace")
 }
 
 // A submit without the required acceptance is refused before anything is written: no User, no

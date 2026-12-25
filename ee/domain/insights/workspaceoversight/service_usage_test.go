@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 
 	"github.com/samber/lo"
@@ -52,7 +53,7 @@ func TestAServiceReadsLiveUsageOfTheCurrentPeriodByDefault(t *testing.T) {
 	now := h.env.FixturesNow().UTC()
 	h.clock.Set(now)
 
-	page := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(100)})
+	page := readUsage(t, eetest.ServiceClient(t, h.env, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(100)})
 
 	// The Inflight Workspace's live figures of the current period count a send in flight, claimed at FixturesNow.
 	sent := usageOf(t, page, fixtures.InflightID, serviceapi.UsageMetricEmailsSent)
@@ -66,7 +67,7 @@ func TestAServiceReadsLiveUsageOfTheCurrentPeriodByDefault(t *testing.T) {
 func TestAServiceReadsAClosedPeriodAsFinalSnapshots(t *testing.T) {
 	h := newHarness(t)
 
-	page := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{
+	page := readUsage(t, eetest.ServiceClient(t, h.env, primary), serviceapi.ServiceUsageListParams{
 		Period: serviceapi.NewOptString("2025-12"), // AcmeUsageSnapshot
 	})
 
@@ -81,8 +82,8 @@ func TestTheUsageReadIsPageable(t *testing.T) {
 	h := newHarness(t)
 	h.clock.Set(h.env.FixturesNow())
 
-	first := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1)})
-	second := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1), Page: serviceapi.NewOptInt32(2)})
+	first := readUsage(t, eetest.ServiceClient(t, h.env, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1)})
+	second := readUsage(t, eetest.ServiceClient(t, h.env, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1), Page: serviceapi.NewOptInt32(2)})
 
 	// weak assert: a precondition of the page walk, whose two pages are asserted by identity below; a total is not what is under test
 	require.Greater(t, first.TotalPages, int32(1))
@@ -105,7 +106,7 @@ func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {
 	h.env.Internal.ServeHTTP(rec, req)
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 
-	page := readUsage(t, h.env.ServiceClient(t, readOnly), serviceapi.ServiceUsageListParams{})
+	page := readUsage(t, eetest.ServiceClient(t, h.env, readOnly), serviceapi.ServiceUsageListParams{})
 	assert.NotNil(t, page, "a read-only credential carries the scope")
 }
 

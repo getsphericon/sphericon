@@ -14,7 +14,6 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
-	eejobs "github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
@@ -79,6 +78,16 @@ func Queued[E events.DomainEvent](t *testing.T, env *TestEnv, names ...string) [
 		out = append(out, e)
 	}
 	return out
+}
+
+// AuditEntries are the Audit entries the test's operations published about the Workspace, oldest
+// first; with actions, only those of these actions. The core publishes them and an Edition stores
+// them (ADR 0022), so a test of an operation reads what it published.
+func (env *TestEnv) AuditEntries(t *testing.T, workspaceID int64, actions ...string) []*events.AuditEntry {
+	t.Helper()
+	return lo.Filter(Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
+		return e.WorkspaceID == workspaceID && (len(actions) == 0 || slices.Contains(actions, e.Action))
+	})
 }
 
 // QueuedMessage is one queued event with its payload decoded generically (numbers as
@@ -221,10 +230,6 @@ func (env *TestEnv) RunScheduledJobs(t *testing.T, only ...river.JobArgs) {
 		return err
 	})
 }
-
-// EditionJobs are the jobs of the Enterprise Edition's consumers, the Audit log's, for
-// PerformEnqueuedJobs.
-var EditionJobs = []river.JobArgs{eejobs.EntryEventArgs{}}
 
 // QueuedDelivery is a queued webhook delivery as its job and the kept Webhook delivery it names
 // show it (ADR 0345): the event type and the body are the delivery's, not the job's.

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
@@ -19,7 +20,7 @@ import (
 func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testing.T) {
 	h := newHarness(t)
 	cookie := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
-	c := h.env.StaffEnterpriseWithToken(t, cookie.Value)
+	c := eetest.StaffWithToken(t, h.env, cookie.Value)
 	id := testhelper.EID[staffeeapi.EntityID](fixtures.AcmeID)
 	_, err := c.StaffWorkspacesList(t.Context(), staffeeapi.StaffWorkspacesListParams{})
 	require.NoError(t, err)
@@ -68,7 +69,7 @@ func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testi
 		},
 	}
 	for _, call := range refused {
-		testhelper.StaffeeRefusal(t, call(), http.StatusForbidden)
+		eetest.StaffRefusal(t, call(), http.StatusForbidden)
 	}
 }
 
@@ -93,11 +94,11 @@ func TestStaffCanSetAndClearItsOwnHold(t *testing.T) {
 	cleared := clearStaffHold(t, c, key)
 	require.True(t, cleared.Changed)
 	_, gone := c.StaffWorkspacesGetHold(t.Context(), staffeeapi.StaffWorkspacesGetHoldParams{WorkspaceID: testhelper.EID[staffeeapi.EntityID](fixtures.AcmeID), HoldKey: key})
-	testhelper.StaffeeRefusal(t, gone, http.StatusNotFound)
+	eetest.StaffRefusal(t, gone, http.StatusNotFound)
 	again := clearStaffHold(t, c, key)
 	require.False(t, again.Changed)
 
-	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	h.env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 	audit := h.auditPage(t, c, fixtures.AcmeID, staffeeapi.StaffWorkspaceAuditListParams{})
 	actions := lo.FilterMap(audit.Items, func(entry staffeeapi.StaffAuditEntryResource, _ int) (staffeeapi.AuditAction, bool) {
 		return entry.Action, entry.Target.Name.Value == key && entry.Actor.Kind == staffeeapi.StaffAuditActorKindStaff
@@ -115,7 +116,7 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 	h.setStaffHold(t, console, key)
 
 	peer := h.signedIn(t, fixtures.StaffWorkspaceOversightEmail)
-	peerClient := h.env.StaffEnterpriseWithToken(t, peer.Value)
+	peerClient := eetest.StaffWithToken(t, h.env, peer.Value)
 	unknown := clearStaffHold(t, peerClient, key)
 	require.False(t, unknown.Changed)
 	h.setStaffHold(t, peerClient, key)
@@ -148,10 +149,10 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 func TestStaffSuspensionGrantAloneCanSuspendWithoutViewingWorkspaceMetadata(t *testing.T) {
 	h := newHarness(t)
 	cookie := h.signedIn(t, fixtures.StaffSuspenderEmail)
-	c := h.env.StaffEnterpriseWithToken(t, cookie.Value)
+	c := eetest.StaffWithToken(t, h.env, cookie.Value)
 	workspace := testhelper.EID[staffeeapi.EntityID](fixtures.AcmeID)
 	_, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceID: workspace})
-	testhelper.StaffeeRefusal(t, err, http.StatusForbidden)
+	eetest.StaffRefusal(t, err, http.StatusForbidden)
 
 	// test writes: the suspend is the operation under test: the suspension grant alone must allow it
 	res, err := c.StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: "review"}, staffeeapi.StaffWorkspacesSuspendParams{WorkspaceID: workspace})
@@ -159,7 +160,7 @@ func TestStaffSuspensionGrantAloneCanSuspendWithoutViewingWorkspaceMetadata(t *t
 	require.True(t, res.Changed)
 	// test writes: the unsuspend is the operation under test: the suspension grant alone must allow it
 	_, err = c.StaffWorkspacesUnsuspend(t.Context(), staffeeapi.StaffWorkspacesUnsuspendParams{WorkspaceID: workspace})
-	testhelper.StaffeeRefusal(t, err, http.StatusForbidden)
+	eetest.StaffRefusal(t, err, http.StatusForbidden)
 
 	reader, _ := h.staffSession(t)
 	detail := h.workspaceDetail(t, reader, fixtures.AcmeID)

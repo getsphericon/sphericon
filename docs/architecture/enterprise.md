@@ -7,14 +7,17 @@
 **Enterprise Edition (`ee/`)**: same binary, gated by the runtime license key (`SPHERICON_LICENSE_KEY`,
 verified by `ee/licensekey`; empty = plain core, a bad key fails boot). The core names no Edition
 (ADR 0393): a program hands the command line a `commands.Edition`, as `cmd/sphericon` does with
-`commandline.Edition` of `ee/commandline`. Its `App` is `wiring.Edition` of `ee/wiring`, which registers the License, `ee.New`'s `Edition` and its jobs in
+the `Edition` of `ee/commandline/commands`. Its `App` is `wiring.Edition` of `ee/wiring`, which registers the License, `ee.New`'s `Edition` and its jobs in
 the core's container and overrides the two values the core reads. `app.EditionGrant` is what is
 switched on (the License features in effect, when the key lapsed, the ent hooks, the event
 consumers), read before any module is built; `app.EditionParts` is what the Edition fills over the
 core's modules (the Audit log, the Condition's event sets, the Staff console's sections, the
 service endpoints, the jobs). Their defaults add nothing, and the core alone refuses the `saas`
-Mode. `testhelper.Setup` builds with `wiring.Edition` too (`WithoutLicense()` for the unlicensed
-case). The core serves an Edition's part over an interface of its own (`auditlog.Reader`, which
+Mode. The core's tests build with no Edition: `testhelper.Setup` grants the `staff` feature the
+`saas` Mode needs and no part (`WithoutLicense()` grants nothing), and a test of an operation reads
+the Audit entries it published with `env.AuditEntries`. A test of what the Edition does is under
+`ee/` and builds with `eetest.Setup`, the same harness with `wiring.Edition` licensed for every
+feature (`eetest.WithoutLicense()` for the unlicensed case). The core serves an Edition's part over an interface of its own (`auditlog.Reader`, which
 `auditlog.Log` serves the Audit log over and refuses as unlicensed without it). The audit table's ent schema sits in `ent/schema`
 (ent has one schema package) but is written and read only by `ee/domain/insights/auditentries` (the
 Workspace erase deletes a deleted Workspace's entries too, below). An Audit entry is
@@ -34,7 +37,7 @@ suspension names its Staff actor), so the scoped client has no recorder of its o
 takes the bus for the export: the bus is built first, with the Edition's hooks from `ee.Hooks`.
 The Enterprise consumers of the domain events (`ee/jobs.EventConsumers`: the Audit log's) are registered on the bus beside core's; their workers come with the
 Enterprise job runner's `Extension`. In tests no River runtime works the queue, so call
-`env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)` to work the jobs a publish inserted.
+`env.PerformEnqueuedJobs(t, eetest.EditionJobs...)` to work the jobs a publish inserted.
 **Audit capture in the scoped client (ADR 0022):** an `*ent.Scoped` carries its actor
 (`s.As(actor, opener)`, set at the construction points: `Accounts.Scope` user,
 `HandleBearerAuth` api_token, collect/SES/consent/bootstrap `events.Ingest`; `bus.Act` for

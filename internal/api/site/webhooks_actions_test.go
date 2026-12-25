@@ -38,10 +38,10 @@ func TestSiteWebhookSecretRotationReturnsTheNewSecretAndIsAudited(t *testing.T) 
 	require.NoError(t, err)
 	assert.Equal(t, rotation.Webhook.Secret, got.Secret)
 
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "webhook_endpoint.update")
+	entries := env.AuditEntries(t, fixtures.AcmeID, "webhook_endpoint.update")
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{strconv.FormatInt(fixtures.WebhookCodebasicsID, 10)}, targets)
-	assert.Equal(t, siteapi.AuditActorKindUser, entries[0].Actor.Kind)
+	assert.Equal(t, events.ActorUser, entries[0].Actor.Kind)
 
 	_, err = owner.SiteWebhookSecretRotationsCreate(ctx, params)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
@@ -86,10 +86,10 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	assert.Nil(t, row.DisabledAt, "a 410 on a test does not disable the endpoint")
 	assert.Nil(t, row.Edges.Health.ConsecutiveFailures)
 
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWebhookEndpointTest)
+	entries := env.AuditEntries(t, fixtures.AcmeID, events.ActionWebhookEndpointTest)
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{strconv.FormatInt(fixtures.WebhookCodebasicsID, 10)}, targets)
-	assert.Equal(t, "webhook_endpoint", entries[0].Target.Type)
+	assert.Equal(t, "webhook_endpoint", entries[0].TargetType)
 
 	_, err = owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteCustomerWebhook("")}, params)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)

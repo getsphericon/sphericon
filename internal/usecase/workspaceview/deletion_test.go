@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -24,7 +23,7 @@ func TestDeletingTwiceKeepsTheFirstDeletionTime(t *testing.T) {
 
 	first, err := m.Delete(t.Context(), s, deletedBy)
 	require.NoError(t, err)
-	recorded := deleteEntries(t, env)
+	recorded := env.AuditEntries(t, fixtures.InitechID, events.ActionWorkspaceDelete)
 	require.NotEmpty(t, recorded, "the first delete is recorded")
 	testClock.Advance(24 * time.Hour)
 	second, err := m.Delete(t.Context(), s, deletedBy)
@@ -33,17 +32,6 @@ func TestDeletingTwiceKeepsTheFirstDeletionTime(t *testing.T) {
 	require.NotNil(t, first.Workspace.DiscardedAt)
 	require.NotNil(t, second.Workspace.DiscardedAt)
 	assert.True(t, first.Workspace.DiscardedAt.Equal(*second.Workspace.DiscardedAt), "the window does not restart")
-	after := deleteEntries(t, env)
+	after := env.AuditEntries(t, fixtures.InitechID, events.ActionWorkspaceDelete)
 	assert.Equal(t, recorded, after, "the second delete moves nothing, so it records nothing")
-}
-
-// deleteEntries are the ids of Initech's `workspace.delete` Audit entries.
-func deleteEntries(t *testing.T, env *testhelper.TestEnv) []int64 {
-	t.Helper()
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	ids, err := env.Unscoped.AuditEntry.Query().
-		Where(auditentry.WorkspaceID(fixtures.InitechID), auditentry.Action(events.ActionWorkspaceDelete)).
-		IDs(t.Context())
-	require.NoError(t, err)
-	return ids
 }

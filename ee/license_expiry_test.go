@@ -1,4 +1,4 @@
-package site_test
+package ee_test
 
 import (
 	"crypto/ed25519"
@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/auditentries"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
@@ -57,7 +58,7 @@ func newLapse(t *testing.T) lapse {
 // The Staff console shows when the key expired (internal/api/staff); no Workspace does.
 func TestAnExpiredLicenseKeyBootsAsTheCore(t *testing.T) {
 	l := newLapse(t)
-	env := testhelper.Setup(t, testhelper.WithLicenseKey(l.pub, l.expired), testhelper.WithClock(lapseClock))
+	env := eetest.Setup(t, eetest.WithLicenseKey(l.pub, l.expired), testhelper.WithClock(lapseClock))
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := john.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
@@ -79,7 +80,7 @@ func TestAForgedLicenseKeyIsRefusedEvenWhenItIsNotExpired(t *testing.T) {
 
 func TestRenewingTheKeyRestoresTheAuditLogWithItsData(t *testing.T) {
 	l := newLapse(t)
-	env := testhelper.Setup(t, testhelper.WithLicenseKey(l.pub, l.expired), testhelper.WithClock(lapseClock))
+	env := eetest.Setup(t, eetest.WithLicenseKey(l.pub, l.expired), testhelper.WithClock(lapseClock))
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	stored := acme.AuditEntry().Query().Order(ent.Desc(auditentry.FieldID)).IDsX(t.Context())
 	require.NotEmpty(t, stored, "the fixtures carry an Audit entry")

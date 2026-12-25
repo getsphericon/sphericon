@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/auditentries"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
 	"github.com/getsphericon/sphericon/ent"
@@ -50,9 +51,22 @@ func entryIDs(t *testing.T, env *testhelper.TestEnv, ws int64) []int64 {
 	return ids
 }
 
+// Only Audit entries are pruned: no Event is deleted for being old (ADR 0215).
+func TestPruneKeepsEveryEvent(t *testing.T) {
+	env := eetest.Setup(t)
+	before := env.Unscoped.Event.Query().IDsX(t.Context())
+	later := time.Now().Add(1000 * 24 * time.Hour)
+
+	removed := pruneEach(t, retention(env, eetest.License(t, licensekey.FeatureRetention), func() time.Time { return later }))
+
+	assert.Positive(t, removed)
+	kept := env.Unscoped.Event.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, before, kept)
+}
+
 func TestPruneRemovesEntriesOlderThanTheWorkspaceRetention(t *testing.T) {
-	env := testhelper.Setup(t)
-	lic := testhelper.License(t, licensekey.FeatureRetention)
+	env := eetest.Setup(t)
+	lic := eetest.License(t, licensekey.FeatureRetention)
 
 	u := retention(env, lic, func() time.Time { return febFirst })
 
@@ -71,9 +85,9 @@ func TestPruneRemovesEntriesOlderThanTheWorkspaceRetention(t *testing.T) {
 }
 
 func TestPruneKeepsEntriesInsideTheWindow(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
-	removed, err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Prune(t.Context(), fixtures.KeeperID)
+	removed, err := retention(env, eetest.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Prune(t.Context(), fixtures.KeeperID)
 
 	require.NoError(t, err)
 	assert.Zero(t, removed)
@@ -82,9 +96,9 @@ func TestPruneKeepsEntriesInsideTheWindow(t *testing.T) {
 }
 
 func TestPrunesNothingWithoutTheRetentionLicense(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
-	for _, lic := range []*licensekey.License{nil, testhelper.License(t), testhelper.License(t, licensekey.FeatureAudit)} {
+	for _, lic := range []*licensekey.License{nil, eetest.License(t), eetest.License(t, licensekey.FeatureAudit)} {
 		removed := pruneEach(t, retention(env, lic, func() time.Time { return febFirst }))
 		assert.Zero(t, removed, "nothing is removed")
 	}
@@ -93,9 +107,9 @@ func TestPrunesNothingWithoutTheRetentionLicense(t *testing.T) {
 }
 
 func TestPruneSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
-	removed, err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Prune(t.Context(), fixtures.ShredderDoomedID)
+	removed, err := retention(env, eetest.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Prune(t.Context(), fixtures.ShredderDoomedID)
 
 	require.NoError(t, err)
 	assert.Zero(t, removed)
@@ -106,7 +120,7 @@ func TestPruneSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
 // An entry older than the client window loses the client's address and user agent and keeps the
 // rest; a younger one keeps them. It needs no license: the entries were written under one.
 func TestForgetClientsClearsTheAddressOfEntriesOlderThanTheWindow(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	// 2026-06-01 less 90 days is 2026-03-03: the February and March entries are older.
 	now := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 
@@ -130,7 +144,7 @@ func TestForgetClientsClearsTheAddressOfEntriesOlderThanTheWindow(t *testing.T) 
 // The job fans out over every Workspace: client details are cleared without the license and in a
 // Workspace in its deletion window too, so none is left out.
 func TestDueListsEveryWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	due, err := retention(env, nil, time.Now).Due(t.Context())
 
@@ -142,12 +156,12 @@ func TestDueListsEveryWorkspace(t *testing.T) {
 // A Prune that fails does not keep the same Workspace's client details from being cleared: the
 // sweep of a Workspace runs both and reports the failure.
 func TestASweepWhosePruneFailsStillForgetsTheClients(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	boom := errors.New("boom")
 	env.Unscoped.AuditEntry.Use(failing(ent.OpDelete|ent.OpDeleteOne, boom))
 	now := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 
-	err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return now }).Sweep(t.Context(), fixtures.ShredderID)
+	err := retention(env, eetest.License(t, licensekey.FeatureRetention), func() time.Time { return now }).Sweep(t.Context(), fixtures.ShredderID)
 
 	require.ErrorIs(t, err, boom)
 	old := env.DB.Scoped(fixtures.ShredderID).AuditEntry().Query().Where(auditentry.ID(fixtures.ShredderAuditEntryID)).OnlyX(t.Context())
@@ -156,11 +170,11 @@ func TestASweepWhosePruneFailsStillForgetsTheClients(t *testing.T) {
 
 // A ForgetClients that fails is reported by the sweep after its Prune did its work.
 func TestASweepWhoseForgetClientsFailsStillPrunes(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	boom := errors.New("boom")
 	env.Unscoped.AuditEntry.Use(failing(ent.OpUpdate|ent.OpUpdateOne, boom))
 
-	err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Sweep(t.Context(), fixtures.ShredderID)
+	err := retention(env, eetest.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Sweep(t.Context(), fixtures.ShredderID)
 
 	require.ErrorIs(t, err, boom)
 	left := entryIDs(t, env, fixtures.ShredderID)

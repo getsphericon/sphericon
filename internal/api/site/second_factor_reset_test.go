@@ -43,11 +43,11 @@ func TestOwnerResetsAMembersSecondFactorAndEndsTheirSessions(t *testing.T) {
 	assert.Zero(t, st.RecoveryCodesRemaining)
 
 	for _, ws := range []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.OllivandersID), testhelper.EID[siteapi.EntityID](fixtures.GringottsID)} {
-		got := entriesNamed(t, env, fixtures.ResetOwnerOlgaEmail, ws, events.ActionUserSecondFactorReset)
+		got := env.AuditEntries(t, testhelper.Key(ws), events.ActionUserSecondFactorReset)
 		targets := auditTargetIDs(got)
 		require.Equal(t, []string{testhelper.ID(fixtures.SecondFactorReeseID)}, targets, "recorded in every Workspace of the member")
-		assert.Equal(t, "Olga", got[0].Actor.Name.Value)
-		assert.Equal(t, "user", got[0].Target.Type)
+		assert.Equal(t, "Olga", got[0].Actor.Name)
+		assert.Equal(t, "user", got[0].TargetType)
 	}
 	sent := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
@@ -138,10 +138,10 @@ func TestResetRemovesAMembersPasskeysAndKeepsItsAuditEntry(t *testing.T) {
 	assert.Empty(t, left)
 	patStatus := workspacesStatus(t, env, pat)
 	assert.Equal(t, http.StatusUnauthorized, patStatus, "the member's sessions end")
-	got := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionUserSecondFactorReset)
+	got := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserSecondFactorReset)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.PasskeyPatID)}, targets)
-	assert.Equal(t, "user", got[0].Target.Type)
+	assert.Equal(t, "user", got[0].TargetType)
 }
 
 func TestAMemberWhoseSecondFactorWasResetCannotLogInWithTheirOldPasskey(t *testing.T) {

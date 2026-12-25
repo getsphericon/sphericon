@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
@@ -29,7 +30,7 @@ import (
 // Users feed.
 func controlPlane(t *testing.T, h *harness) *serviceapi.Client {
 	t.Helper()
-	return h.env.ServiceClient(t, usersOnly)
+	return eetest.ServiceClient(t, h.env, usersOnly)
 }
 
 func userPage(t *testing.T, c *serviceapi.Client, cursor string, limit int32) *serviceapi.ServiceUserFeedPage {
@@ -325,9 +326,9 @@ func TestAPrunedUnverifiedUserIsATombstone(t *testing.T) {
 func TestTheUserFeedNeedsTheReadUsersScope(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.ServiceClient(t, primary).ServiceUserFeedList(t.Context(), serviceapi.ServiceUserFeedListParams{})
+	_, err := eetest.ServiceClient(t, h.env, primary).ServiceUserFeedList(t.Context(), serviceapi.ServiceUserFeedListParams{})
 
-	testhelper.ServiceRefusal(t, err, http.StatusForbidden, "a credential for Workspaces does not read Users")
+	eetest.ServiceRefusal(t, err, http.StatusForbidden, "a credential for Workspaces does not read Users")
 }
 
 func TestAMalformedUserFeedCursorIsRefused(t *testing.T) {
@@ -336,5 +337,5 @@ func TestAMalformedUserFeedCursorIsRefused(t *testing.T) {
 	_, err := controlPlane(t, h).ServiceUserFeedList(t.Context(),
 		serviceapi.ServiceUserFeedListParams{Cursor: serviceapi.NewOptString("not-a-cursor")})
 
-	testhelper.ServiceRefusal(t, err, http.StatusBadRequest)
+	eetest.ServiceRefusal(t, err, http.StatusBadRequest)
 }

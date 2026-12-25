@@ -49,6 +49,20 @@ func add[T river.JobArgs](tb testing.TB, p performers, sqlDB *sql.DB, cfg *river
 	p[args.Kind()] = rivertest.NewWorker(tb, riverdatabasesql.New(sqlDB), cfg, worker).WorkJob
 }
 
+// Workers takes the workers of an Edition's jobs (WithEdition), through AddWorker.
+type Workers struct {
+	tb         testing.TB
+	performers performers
+	db         *sql.DB
+	cfg        *river.Config
+}
+
+// AddWorker has PerformEnqueuedJobs work the jobs of T with worker.
+func AddWorker[T river.JobArgs](w Workers, worker river.Worker[T]) {
+	w.tb.Helper()
+	add(w.tb, w.performers, w.db, w.cfg, worker)
+}
+
 // PerformEnqueuedJobs works the jobs waiting in the test's queue, oldest first, each by its real
 // worker in a transaction on the test's connection, until none is left, so a job a job queues is
 // worked too. With only, it works the jobs of those kinds and leaves the others waiting. A worker
