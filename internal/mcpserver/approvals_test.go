@@ -224,6 +224,25 @@ func TestATransactionalEmailAsksWithoutAPersistentApproval(t *testing.T) {
 	}
 }
 
+// A Persistent approval is of mail to one address: an email with a copy asks, and the question names
+// everyone who gets it, where a reply goes and the files.
+func TestATransactionalEmailWithCopiesAsksInSpiteOfAPersistentApproval(t *testing.T) {
+	env := testhelper.Setup(t)
+	approver := &person{action: "accept"}
+	persistent := append([]apitokens.Scope{apitokens.ScopeMcpPersistentApproval}, emailSender...)
+	s := env.MCPClientAsking(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, persistent...), approver.answer)
+
+	res := call(t, s, "emails_send", map[string]any{
+		"templateId": testhelper.ID(fixtures.TemplateWithLinkID), "destination": fixtures.ContactAliceEmail,
+		"cc": []string{"books@example.com"}, "bcc": []string{"audit@example.com"}, "replyTo": "help@example.com",
+		"attachments": []map[string]any{{"filename": "receipt.pdf", "content": "JVBERi0xLjcK"}},
+	})
+
+	require.False(t, res.IsError, res.Text)
+	require.Equal(t, []string{askedToEmailAlice}, approver.acts())
+	assert.Contains(t, approver.asked[0], "Copies to: books@example.com\nHidden copies to: audit@example.com\nReplies go to: help@example.com\nFiles: receipt.pdf\n")
+}
+
 // A Test send to the User's own address asks nobody; one to another address does.
 func TestATestSendAsksOnlyForAnotherAddress(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -2,10 +2,12 @@ package messaging_test
 
 import (
 	"bytes"
+	"encoding/base64"
 	"strings"
 	"testing"
 
 	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -120,6 +122,37 @@ func TestBuildMIMEReplyTo(t *testing.T) {
 	msg.ReplyTo = "not an address"
 	_, err := messaging.BuildMIME(msg)
 	require.ErrorContains(t, err, "reply-to")
+}
+
+// A copy is in the envelope, and only a visible one is in a header.
+func TestBuildSignedMessageSendsToTheCopies(t *testing.T) {
+	wire, err := messaging.BuildSignedMessage(messaging.EmailMessage{
+		Unsigned: true, From: "sender@example.com", To: "rcpt@example.com", Subject: "Hi", Text: "hi",
+		Cc: []string{"books@example.com"}, Bcc: []string{"audit@example.com"},
+	})
+	require.NoError(t, err)
+
+	raw := string(wire.Bytes)
+	assert.Equal(t, []string{"rcpt@example.com", "books@example.com", "audit@example.com"}, wire.Recipients)
+	assert.Contains(t, raw, "Cc: <books@example.com>")
+	assert.NotContains(t, raw, "audit@example.com")
+}
+
+// A file follows the body with its name; the media type is the given one, else its extension's.
+func TestBuildMIMEAttachments(t *testing.T) {
+	raw := render(t, messaging.EmailMessage{
+		From: "sender@example.com", To: "rcpt@example.com", Subject: "Hi", Text: "hi", HTML: "<p>hi</p>",
+		Attachments: []messaging.Attachment{
+			{Filename: "invite.data", ContentType: "text/calendar", Content: []byte("BEGIN:VCALENDAR")},
+			{Filename: "receipt.pdf", Content: []byte("%PDF-1.7")},
+		},
+	})
+
+	assert.Contains(t, raw, "multipart/mixed")
+	assert.Contains(t, raw, "multipart/alternative")
+	assert.Regexp(t, `Content-Type: text/calendar;\s+name="invite.data"`, raw)
+	assert.Regexp(t, `Content-Type: application/pdf;\s+name="receipt.pdf"`, raw)
+	assert.Contains(t, raw, base64.StdEncoding.EncodeToString([]byte("%PDF-1.7")))
 }
 
 // A Test send carries the origin in the headers its Inbound adapter's manifest names for the callbacks

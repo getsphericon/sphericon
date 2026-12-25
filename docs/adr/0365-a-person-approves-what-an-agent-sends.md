@@ -5,6 +5,9 @@ build: none
 
 # A person approves what an agent sends, each time or, for one address, in advance
 
+> **Amended by [[0397-a-transactional-email-carries-copies-a-reply-address-and-files]]:**
+> a Persistent approval does not cover a Transactional email with copies.
+
 Amends [[0016-mcp-surface-projection-of-external-api]] (the send lock) and
 [[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]] (what a
 send over MCP needs).

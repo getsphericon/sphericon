@@ -10,12 +10,12 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
+	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -123,7 +123,7 @@ func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Ho
 		return h, err
 	}
 	// Captured messages are of email alone, so a number finds none.
-	h.CapturedMessages, err = s.CapturedMessage().Query().Where(capturedmessage.Recipient(destination)).Count(ctx)
+	h.CapturedMessages, err = s.CapturedMessage().Query().Where(capturedmessages.SentTo(destination)).Count(ctx)
 	if err != nil {
 		return h, err
 	}

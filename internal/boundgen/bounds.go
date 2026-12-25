@@ -548,6 +548,11 @@ var transportReads = []TransportBound{
 	{Spec: site, Schema: "EntityId", Doc: "is the form of an entity's id in a path, which ogen parses before a module sees the number."},
 	{Spec: site, Schema: "SiteExcludedTopicId", Doc: "is the decimal Topic id used only to filter a selector read."},
 	{Spec: site, Schema: "Revision", Doc: "is the revision a write expects, a number the module compares and never stores as sent."},
+	{Spec: external, Schema: "EmailAttachmentInput", Property: "filename", Doc: "limits the name of a file sent with an email, which no write keeps."},
+	{Spec: external, Schema: "EmailAttachmentInput", Property: "contentType", Doc: "limits the media type of a file sent with an email, which no write keeps."},
+	{Spec: external, Schema: "SendTransactionalEmailInput", Property: "attachments", Doc: "limits the files of one email, which no write keeps."},
+	{Spec: external, Schema: "SendTransactionalEmailInput", Property: "cc", Doc: "limits the copies of one email, whose addresses no write keeps."},
+	{Spec: external, Schema: "SendTransactionalEmailInput", Property: "bcc", Doc: "limits the hidden copies of one email, whose addresses no write keeps."},
 	{Spec: external, Operation: "SendingDomainRates_list", Parameter: "windowDays", Doc: "is how many days of a Sending domain's rates a read returns."},
 	{
 		Spec: site, Schema: "PersonalTokenLifetimeDays",

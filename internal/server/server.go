@@ -439,9 +439,12 @@ func isFormHostPath(path string) bool {
 	return path == trackerScriptPath || strings.HasPrefix(path, paths.Forms+"/")
 }
 
+// apiEmails is the Transactional send of the external API.
+const apiEmails = paths.API + "/emails"
+
 // bodyLimit caps every request body before a handler or the ogen decoder reads it:
 // collect gets its own (smaller) caps (a batch of events, or a single event), the uploads their own
-// (uploads), everything else the default. An oversized body surfaces as *http.MaxBytesError, which
+// (uploads), a Transactional send its own for the files it carries, everything else the default. An oversized body surfaces as *http.MaxBytesError, which
 // problem.ErrorHandler renders as 413 with the cap.
 func bodyLimit(limits config.BodyLimits, files Uploads) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -451,6 +454,8 @@ func bodyLimit(limits config.BodyLimits, files Uploads) func(http.Handler) http.
 			switch {
 			case isUpload:
 				limit = upload.limit
+			case r.URL.Path == apiEmails:
+				limit = limits.Email // a message with its files
 			case r.URL.Path == paths.Collect+"/events":
 				limit = limits.Collect // a batch
 			case isCollectPath(r.URL.Path):

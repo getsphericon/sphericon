@@ -35,6 +35,9 @@ type approvalRule struct {
 	question func(ctx context.Context, c *call) (question, error)
 	// oneAddress is set for a message to one address, which a Persistent approval covers.
 	oneAddress bool
+	// more, when set, reports a call that goes to more than that address, which a Persistent approval
+	// does not cover.
+	more func(args map[string]any) bool
 	// free, when set, reports a call that needs no Approval.
 	free func(ctx context.Context, args map[string]any) bool
 	// whenHeld is set when the module that owns the write says whether it needs one (kernel/approval).
@@ -49,7 +52,7 @@ var approvalRules = map[string]*approvalRule{
 	"TelegramBroadcasts_schedule": {question: scheduleQuestion("Telegram", "/telegram-broadcasts/", pagelinks.WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEdit)},
 	"Automations_publish":         {question: publishAutomationQuestion},
 	"Rules_publish":               {question: publishRuleQuestion},
-	"Emails_send":                 {question: emailQuestion, oneAddress: true},
+	"Emails_send":                 {question: emailQuestion, oneAddress: true, more: hasCopies},
 	"ConfirmationRequests_create": {question: confirmationQuestion, oneAddress: true},
 	"EmailBroadcasts_testSend":    {question: testSendQuestion("email", "/email-broadcasts/", "email", pagelinks.WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit), oneAddress: true, free: toOwnAddress},
 	"SmsBroadcasts_testSend":      {question: testSendQuestion("SMS", "/sms-broadcasts/", "phone", pagelinks.WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEdit), oneAddress: true},
@@ -378,7 +381,7 @@ func emailQuestion(ctx context.Context, c *call) (question, error) {
 	if err != nil {
 		return question{}, err
 	}
-	facts := []string{"Template: " + quoted(t.Name) + ". Subject: " + quoted(t.Subject)}
+	facts := append(extrasFacts(c.args), "Template: "+quoted(t.Name)+". Subject: "+quoted(t.Subject))
 	if variables, _ := c.args["variables"].(map[string]any); len(variables) > 0 {
 		filled, err := json.Marshal(variables)
 		if err != nil {
@@ -396,6 +399,43 @@ func emailQuestion(ctx context.Context, c *call) (question, error) {
 		page:  pagelinks.WorkspacesWorkspaceIdTemplatesTemplateIdEdit(w.ID, c.text("templateId")).On(c.approvals.AppURL),
 		shown: strconv.FormatInt(t.Revision, 10),
 	}, nil
+}
+
+// hasCopies reports a transactional email that goes to more people than its destination.
+func hasCopies(args map[string]any) bool {
+	return len(listed(args, "cc")) > 0 || len(listed(args, "bcc")) > 0
+}
+
+// extrasFacts are the lines on what a transactional email carries beyond its Template: who else gets
+// it, where a reply goes and its files.
+func extrasFacts(args map[string]any) []string {
+	var facts []string
+	for _, copies := range []struct{ argument, label string }{{"cc", "Copies to: "}, {"bcc", "Hidden copies to: "}} {
+		if addresses := listed(args, copies.argument); len(addresses) > 0 {
+			facts = append(facts, copies.label+oneLine(joined(addresses)))
+		}
+	}
+	if replyTo, _ := args["replyTo"].(string); replyTo != "" {
+		facts = append(facts, "Replies go to: "+oneLine(replyTo))
+	}
+	if files := listed(args, "attachments"); len(files) > 0 {
+		names := lo.Map(files, func(f any, _ int) any {
+			file, _ := f.(map[string]any)
+			return file["filename"]
+		})
+		facts = append(facts, "Files: "+oneLine(joined(names)))
+	}
+	return facts
+}
+
+// listed is the list the agent gave as argument.
+func listed(args map[string]any, argument string) []any {
+	list, _ := args[argument].([]any)
+	return list
+}
+
+func joined(values []any) string {
+	return strings.Join(lo.Map(values, func(v any, _ int) string { return fmt.Sprint(v) }), ", ")
 }
 
 // templateHosts is the line on the new hosts of a Template, which has no review of its own.

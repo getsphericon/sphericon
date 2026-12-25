@@ -281,6 +281,24 @@ func TestTransactionalSendsSpendCapacityAndDelayLaterMarketingSends(t *testing.T
 	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
 }
 
+// A provider counts each address of an email, so a copy spends capacity as another email does.
+func TestACopySpendsCapacity(t *testing.T) {
+	c := startClock()
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
+	id := int64(fixtures.IntegrationAcmeLimitS1ID)
+	req := named(transactional("tx:copies", "a@example.com"), id)
+	req.Extras = outboundmessages.EmailExtras{Cc: []string{"books@example.com"}, Bcc: []string{"audit@example.com"}}
+
+	sent, err := m.Send(t.Context(), acme(env), req)
+	require.NoError(t, err)
+	require.Equal(t, outboundmessages.Sent, sent.Outcome)
+
+	res := sendVia(id)(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Deferral, res.Outcome)
+	assert.Equal(t, 3*time.Second, res.Wait, "debt of the two copies plus the one the Broadcast needs")
+}
+
 func TestTransactionalThatIsSkippedSpendsNoCapacity(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))

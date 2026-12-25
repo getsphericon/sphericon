@@ -9,7 +9,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/capturedmessage"
+	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 )
 
 // Module holds the Captured message part of a Contact's Erasure; the use case that runs it builds
@@ -20,13 +20,13 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // EraseTo is the Captured message part of a Contact's Erasure (ADR 0021): it deletes the Captured
-// messages addressed to the subject's addresses. They hold the rendered mail, so unlike a delivery
+// messages addressed or copied to the subject's addresses. They hold the rendered mail, so unlike a delivery
 // record there is nothing to keep. Those kept by an archived Test inbox go too. Run it inside the
 // Erasure's transaction.
 func (m *Module) EraseTo(ctx context.Context, s *ent.Scoped, destinations []string) error {
 	if len(destinations) == 0 {
 		return nil
 	}
-	_, err := s.CapturedMessage().Delete().Where(capturedmessage.RecipientIn(destinations...)).Exec(ctx)
+	_, err := s.CapturedMessage().Delete().Where(capturedmessages.SentTo(destinations...)).Exec(ctx)
 	return err
 }

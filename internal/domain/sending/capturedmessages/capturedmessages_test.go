@@ -168,3 +168,24 @@ func TestPurgeWithAZeroWindowDeletesNothing(t *testing.T) {
 	after := env.Unscoped.CapturedMessage.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, before, after)
 }
+
+// A Captured message is of its recipient and of each visible copy, by the whole address.
+func TestSentToFindsTheRecipientAndTheCopies(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.GlobexID)
+	c := capturedmessages.New(200, time.Now).Capturer(s, fixtures.IntegrationGlobexInboxID)
+	require.NoError(t, c.Capture(t.Context(), messaging.Captured{
+		Message: messaging.EmailMessage{To: "ada@example.com", From: "hello@globex.test", Subject: "copied", Text: "x"},
+		Headers: []messaging.Header{{Name: "To", Value: "<ada@example.com>"}, {Name: "Cc", Value: "<joann@example.com>, <books@example.com>"}},
+	}))
+	subjects := func(addresses ...string) []string {
+		return s.CapturedMessage().Query().Where(capturedmessages.SentTo(addresses...)).Select(capturedmessage.FieldSubject).StringsX(t.Context())
+	}
+
+	recipient, copied := subjects("ada@example.com"), subjects("nobody@example.com", "books@example.com")
+	tail := subjects("ann@example.com")
+
+	assert.Equal(t, []string{"copied"}, recipient)
+	assert.Equal(t, []string{"copied"}, copied)
+	assert.Empty(t, tail, "an address another one ends with is not it")
+}

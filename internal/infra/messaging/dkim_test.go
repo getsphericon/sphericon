@@ -204,6 +204,7 @@ func TestDKIMTransactionalLeavesOneClickOut(t *testing.T) {
 	wire, err := messaging.BuildSignedMessage(messaging.EmailMessage{
 		DKIMKey: key,
 		From:    "hello@mail.acme.com", To: "rcpt@example.com", Subject: "txn", Text: "hi",
+		Cc: []string{"books@example.com"}, ReplyTo: "help@mail.acme.com",
 	})
 	require.NoError(t, err)
 	raw := string(wire.Bytes)
@@ -212,6 +213,7 @@ func TestDKIMTransactionalLeavesOneClickOut(t *testing.T) {
 	signed := strings.ToLower(sig["h"])
 	assert.NotContains(t, signed, "list-unsubscribe",
 		"transactional h= must not name the one-click headers")
+	assert.Contains(t, signed, "cc:reply-to", "h= names who else got it and where a reply goes")
 	assert.Equal(t, "relaxed/relaxed", sig["c"])
 	verifyDKIM(t, raw, dom.DkimPublicKey)
 }

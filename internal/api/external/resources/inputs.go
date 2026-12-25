@@ -297,6 +297,7 @@ type Inputs interface {
 	// goverter:ignore ID
 	PrivacyDataExport(source *externalapi.PrivacyRequestInput) dataexport.OpenInput
 	// goverter:map Variables | transactionalVariablesIn
+	// goverter:map ReplyTo | optEmailPtrIn
 	TransactionalRequest(source *externalapi.SendTransactionalEmailInput) outboundmessages.TransactionalRequest
 	// goverter:map Revision | ifMatchRevision
 	// goverter:context ifMatch
@@ -642,6 +643,7 @@ func emailAddressPtrIn(e externalapi.EmailAddress) *string {
 }
 func entityIDPtrIn(o externalapi.OptEntityID) *int64              { return convert.KeyPtr[externalapi.EntityID](o) }
 func nilStringPtrIn(o externalapi.OptNilString) *string           { return o.Ptr() }
+func optEmailPtrIn(o externalapi.OptEmailAddress) *string         { return (*string)(o.Ptr()) }
 func nilEmailPtrIn(o externalapi.OptNilEmailAddress) *string      { return (*string)(o.Ptr()) }
 func nilTimeZonePtrIn(o externalapi.OptNilTimeZoneName) *string   { return (*string)(o.Ptr()) }
 func nilCountryPtrIn(o externalapi.OptNilCountryCode) *string     { return (*string)(o.Ptr()) }

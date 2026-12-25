@@ -49395,6 +49395,38 @@
         "maxLength": 320,
         "format": "email"
       },
+      "EmailAttachmentInput": {
+        "type": "object",
+        "required": ["filename", "content"],
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "The file's name as the recipient sees it. A type mailbox providers refuse, such as a program\nor a script (`.exe`, `.js`), is refused (400)"
+          },
+          "contentType": {
+            "type": "string",
+            "maxLength": 127,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*$",
+            "description": "The file's media type; left out, it is told from the name's extension"
+          },
+          "content": {
+            "type": "string",
+            "format": "byte",
+            "description": "The file, in base64. The files of one email are at most 2 MiB together, before base64"
+          }
+        },
+        "description": "A file sent with a transactional email",
+        "examples": [
+          {
+            "filename": "receipt.pdf",
+            "contentType": "application/pdf",
+            "content": "JVBERi0xLjcK"
+          }
+        ],
+        "additionalProperties": false
+      },
       "EmailBlock": {
         "type": "object",
         "additionalProperties": {},
@@ -62397,6 +62429,34 @@
             "type": "boolean",
             "description": "Track opens and clicks of this message (default false). The email then carries an open\npixel and its links are rewritten; it stays transactional: no unsubscribe link, the same\neligibility and Suppression. Events attach to the Contact the address resolves to, else\nare kept by address.",
             "default": false
+          },
+          "replyTo": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "Where a reply goes; left out, the Sending domain's default Reply-To"
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailAddress"
+            },
+            "maxItems": 5,
+            "description": "Addresses that get a copy and that every recipient sees. The Message is the destination's\nalone and names no copy. A copy to an address in Suppression is left out and the rest goes; a\nsuppressed `destination` sends nothing to anyone. Copies cannot go with `track`, which could not\ntell who opened the email."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailAddress"
+            },
+            "maxItems": 5,
+            "description": "Addresses that get a copy no other recipient sees, under the rules of `cc`"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailAttachmentInput"
+            },
+            "maxItems": 10,
+            "description": "Files sent with the email. They are not kept: the Message does not name them"
           }
         },
         "description": "Send a single transactional email by rendering a referenced template.",

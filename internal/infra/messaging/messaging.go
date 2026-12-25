@@ -28,6 +28,11 @@ type EmailMessage struct {
 	// ReplyTo, when set, is the address a reply goes to instead of From. A provider fills it
 	// from its configured default when the message carries none.
 	ReplyTo string
+	// Cc and Bcc are the addresses that get a copy in the same handoff to the provider. Bcc is in the
+	// envelope alone, never in a header.
+	Cc, Bcc []string
+	// Attachments are the files the message carries after its body.
+	Attachments []Attachment
 	// ListUnsubscribeURL, when set, emits the RFC 8058 one-click unsubscribe
 	// headers (List-Unsubscribe + List-Unsubscribe-Post). Set only on marketing
 	// surfaces (Broadcast, Automation); never on Transactional (ADR 0012).
@@ -38,6 +43,14 @@ type EmailMessage struct {
 	// Echo is what the Inbound adapter that receives this message’s delivery reports needs the
 	// message to carry, for those reports to name where it came from.
 	Echo EchoHeaders
+}
+
+// Attachment is a file an email carries.
+type Attachment struct {
+	Filename string
+	// ContentType is the file's media type, "" for the one its name's extension says.
+	ContentType string
+	Content     []byte
 }
 
 // EchoHeaders are the header templates of an Inbound adapter's manifest entry: MessageID headers go on

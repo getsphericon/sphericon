@@ -287,6 +287,9 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, in rendering, t
 		return messaging.EmailMessage{}, contentError{err}
 	}
 	out := messaging.EmailMessage{Subject: email.Subject, HTML: email.HTML}
+	if err := m.addExtras(ctx, s, &out, in); err != nil {
+		return messaging.EmailMessage{}, err
+	}
 	if !marketing && !tracked {
 		// Transactional, untracked: no unsubscribe, no tracking; the text part is the rendered
 		// HTML's, its preheader left out.

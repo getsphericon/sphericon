@@ -4,6 +4,9 @@ status: accepted
 
 # Transactional is a first-class send surface, binding templates by reference
 
+> **Amended by [[0397-a-transactional-email-carries-copies-a-reply-address-and-files]]:**
+> a request may name copies, a reply address and files; the Message is still the one destination's.
+
 > **Amended by [[0280-a-sending-domain-that-carries-both-kinds-of-mail-gets-advice]]:**
 > a Sending domain that carries both kinds of mail at volume gets advice on its page; nothing is
 > refused.

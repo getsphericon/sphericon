@@ -1,6 +1,7 @@
 package server_test
 
 import (
+	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -33,6 +35,22 @@ func TestOversizedBodiesAreRejectedThroughTheRealServer(t *testing.T) {
 	// Within the cap the body is read normally (here it fails validation, not size).
 	small := post("/collect/events", pad(1<<10), map[string]string{"x-collect-key": fixtures.AcmeCollectKey})
 	assert.NotEqual(t, http.StatusRequestEntityTooLarge, small.Code)
+}
+
+// A Transactional send carries files, so its body may be larger than another JSON body's (ADR 0397).
+func TestATransactionalSendTakesABodyOfFiles(t *testing.T) {
+	env := testhelper.Setup(t)
+	auth := map[string]string{"Authorization": "Bearer " + env.ScopedBearer(t, apitokens.ScopeEmailsSend)}
+	body := func(size int) string {
+		return `{"templateId":"` + testhelper.ID(fixtures.TemplateWithVariablesID) + `","destination":"a@example.com","attachments":[{"filename":"a.pdf","content":"` +
+			base64.StdEncoding.EncodeToString(make([]byte, size)) + `"}]}`
+	}
+
+	largest := postJSON(t, env, "/api/emails", body(2<<20), auth)
+	over := postJSON(t, env, "/api/emails", body(3<<20), auth)
+
+	assert.Equal(t, http.StatusAccepted, largest.Code, largest.Body.String())
+	assert.Equal(t, http.StatusRequestEntityTooLarge, over.Code)
 }
 
 // bodyCap is a small default cap, so the boundary tests below are exact and cheap.

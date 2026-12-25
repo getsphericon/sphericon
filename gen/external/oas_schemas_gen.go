@@ -26651,6 +26651,48 @@ func (s *ElementPropertyLeafKind) UnmarshalText(data []byte) error {
 
 type EmailAddress string
 
+// A file sent with a transactional email.
+// Ref: #/components/schemas/EmailAttachmentInput
+type EmailAttachmentInput struct {
+	// The file's name as the recipient sees it. A type mailbox providers refuse, such as a program or a
+	// script (`.exe`, `.js`), is refused (400).
+	Filename string `json:"filename"`
+	// The file's media type; left out, it is told from the name's extension.
+	ContentType OptString `json:"contentType"`
+	// The file, in base64. The files of one email are at most 2 MiB together, before base64.
+	Content []byte `json:"content"`
+}
+
+// GetFilename returns the value of Filename.
+func (s *EmailAttachmentInput) GetFilename() string {
+	return s.Filename
+}
+
+// GetContentType returns the value of ContentType.
+func (s *EmailAttachmentInput) GetContentType() OptString {
+	return s.ContentType
+}
+
+// GetContent returns the value of Content.
+func (s *EmailAttachmentInput) GetContent() []byte {
+	return s.Content
+}
+
+// SetFilename sets the value of Filename.
+func (s *EmailAttachmentInput) SetFilename(val string) {
+	s.Filename = val
+}
+
+// SetContentType sets the value of ContentType.
+func (s *EmailAttachmentInput) SetContentType(val OptString) {
+	s.ContentType = val
+}
+
+// SetContent sets the value of Content.
+func (s *EmailAttachmentInput) SetContent(val []byte) {
+	s.Content = val
+}
+
 // One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
 // `{ id, type, props, content, children }`, which the server checks against the schema of the Email
 // blocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks
@@ -61910,6 +61952,17 @@ type SendTransactionalEmailInput struct {
 	// links are rewritten; it stays transactional: no unsubscribe link, the same eligibility and
 	// Suppression. Events attach to the Contact the address resolves to, else are kept by address.
 	Track OptBool `json:"track"`
+	// Where a reply goes; left out, the Sending domain's default Reply-To.
+	ReplyTo OptEmailAddress `json:"replyTo"`
+	// Addresses that get a copy and that every recipient sees. The Message is the destination's alone and
+	// names no copy. A copy to an address in Suppression is left out and the rest goes; a suppressed
+	// `destination` sends nothing to anyone. Copies cannot go with `track`, which could not tell who
+	// opened the email.
+	Cc []EmailAddress `json:"cc"`
+	// Addresses that get a copy no other recipient sees, under the rules of `cc`.
+	Bcc []EmailAddress `json:"bcc"`
+	// Files sent with the email. They are not kept: the Message does not name them.
+	Attachments []EmailAttachmentInput `json:"attachments"`
 }
 
 // GetTemplateID returns the value of TemplateID.
@@ -61932,6 +61985,26 @@ func (s *SendTransactionalEmailInput) GetTrack() OptBool {
 	return s.Track
 }
 
+// GetReplyTo returns the value of ReplyTo.
+func (s *SendTransactionalEmailInput) GetReplyTo() OptEmailAddress {
+	return s.ReplyTo
+}
+
+// GetCc returns the value of Cc.
+func (s *SendTransactionalEmailInput) GetCc() []EmailAddress {
+	return s.Cc
+}
+
+// GetBcc returns the value of Bcc.
+func (s *SendTransactionalEmailInput) GetBcc() []EmailAddress {
+	return s.Bcc
+}
+
+// GetAttachments returns the value of Attachments.
+func (s *SendTransactionalEmailInput) GetAttachments() []EmailAttachmentInput {
+	return s.Attachments
+}
+
 // SetTemplateID sets the value of TemplateID.
 func (s *SendTransactionalEmailInput) SetTemplateID(val EntityID) {
 	s.TemplateID = val
@@ -61950,6 +62023,26 @@ func (s *SendTransactionalEmailInput) SetVariables(val OptJSONObject) {
 // SetTrack sets the value of Track.
 func (s *SendTransactionalEmailInput) SetTrack(val OptBool) {
 	s.Track = val
+}
+
+// SetReplyTo sets the value of ReplyTo.
+func (s *SendTransactionalEmailInput) SetReplyTo(val OptEmailAddress) {
+	s.ReplyTo = val
+}
+
+// SetCc sets the value of Cc.
+func (s *SendTransactionalEmailInput) SetCc(val []EmailAddress) {
+	s.Cc = val
+}
+
+// SetBcc sets the value of Bcc.
+func (s *SendTransactionalEmailInput) SetBcc(val []EmailAddress) {
+	s.Bcc = val
+}
+
+// SetAttachments sets the value of Attachments.
+func (s *SendTransactionalEmailInput) SetAttachments(val []EmailAttachmentInput) {
+	s.Attachments = val
 }
 
 // The values of a sender's fields, by the property names of the Provider's use schema.

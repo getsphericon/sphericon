@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -63,6 +64,10 @@ type TransactionalRequest struct {
 	Destination string
 	Variables   map[string]json.RawMessage
 	Track       bool
+	ReplyTo     *string
+	Cc          []string
+	Bcc         []string
+	Attachments []messaging.Attachment
 }
 
 // SendTransactional is the Transactional send in the Workspace of s (ADR 0005, ADR 0112): a
@@ -77,6 +82,10 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 	dest := destination(req.Destination)
 	if dest == "" {
 		return nil, ErrTransactionalEmptyDestination
+	}
+	extras, err := extrasOf(req, dest)
+	if err != nil {
+		return nil, err
 	}
 
 	// Workspace-scoped: another Workspace's Template id is not found, never sent. The Template is
@@ -115,6 +124,7 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		Content:     EmailContent{Subject: tmpl.Subject, Body: tmpl.Body},
 		Variables:   vars,
 		Track:       req.Track,
+		Extras:      extras,
 	}))
 	if errors.Is(err, ErrInProgress) {
 		return nil, ErrTransactionalInUse
