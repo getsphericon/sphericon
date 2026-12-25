@@ -352,15 +352,18 @@ func TestTheTwoFactorRequirementWithholdsAnAgentConnection(t *testing.T) {
 
 // Approving takes the proof of identity; refusing takes none (ADR 0382).
 func TestApprovingAnAgentConnectionTakesTheProofOfIdentity(t *testing.T) {
-	for name, password := range map[string]siteapi.OptString{
-		"none":             {},
-		"a wrong password": siteapi.NewOptString("not-the-password"),
+	for name, tc := range map[string]struct {
+		password siteapi.OptString
+		refused  int
+	}{
+		"none":             {refused: http.StatusBadRequest},
+		"a wrong password": {password: siteapi.NewOptString("not-the-password"), refused: http.StatusForbidden},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			in := consentInput("contacts:read", false)
-			in.CurrentPassword = password
+			in.CurrentPassword = tc.password
 			codes := func() int {
 				n, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.MembershipID(fixtures.AcmeOwnerMembershipID)).Count(t.Context())
 				require.NoError(t, err)
@@ -371,7 +374,7 @@ func TestApprovingAnAgentConnectionTakesTheProofOfIdentity(t *testing.T) {
 			// test writes: the consent decision is the operation under test: its refusal is asserted
 			_, err := john.SiteOAuthConsent(t.Context(), &in)
 
-			testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			testhelper.SiteRefusal(t, err, tc.refused)
 			assert.Equal(t, before, codes(), "no code without the proof")
 
 			// test writes: the denial is the operation under test: it takes no proof
