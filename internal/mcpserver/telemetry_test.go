@@ -31,7 +31,7 @@ func TestMCPToolCallHasASpanNamedByTheTool(t *testing.T) {
 	_, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "made_up_tool"})
 	require.False(t, listed.IsError, listed.Text)
 	require.True(t, refused.IsError, refused.Text)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "unknown tool")
 
 	ended := spans.Ended()
 	named := lo.KeyBy(ended, func(span sdktrace.ReadOnlySpan) string { return span.Name() })
