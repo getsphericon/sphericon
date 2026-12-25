@@ -752,10 +752,10 @@ find . -mindepth 1 -type d -empty -not -path './schema*' -not -path './template*
 description = "openapi/*.openapi.json -> Go (gen/<api>, ogen)"
 env = { GOEXPERIMENT = "nojsonv2" }
 run = [
-  # The external server is built from the contract without the headers only the server writes (sdks/ogen-server.jq).
-  "mkdir -p tmp/ogen && jq -f sdks/ogen-server.jq openapi/external.openapi.json | jq -f sdks/ogen-data-export.jq > tmp/ogen/external.openapi.json",
-  # A Data export streams on both surfaces (sdks/ogen-data-export.jq).
-  "jq -f sdks/ogen-data-export.jq openapi/site.openapi.json > tmp/ogen/site.openapi.json",
+  # The external server is built from the contract without the headers only the server writes (openapi/ogen-server.jq).
+  "mkdir -p tmp/ogen && jq -f openapi/ogen-server.jq openapi/external.openapi.json | jq -f openapi/ogen-data-export.jq > tmp/ogen/external.openapi.json",
+  # A Data export streams on both surfaces (openapi/ogen-data-export.jq).
+  "jq -f openapi/ogen-data-export.jq openapi/site.openapi.json > tmp/ogen/site.openapi.json",
   "for api in site collect forms staff staffee service; do spec=openapi/$api.openapi.json; [ $api = site ] && spec=tmp/ogen/site.openapi.json; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
   "heavy -- go tool ogen --config ogen.external.yml --target gen/external --package externalapi --clean tmp/ogen/external.openapi.json",
   "heavy -- go tool ogen --config ogen.telemetry.yml --target gen/telemetry --package telemetryapi --clean openapi/telemetry.openapi.json",
@@ -803,49 +803,20 @@ run = [{ task = "generate:typespec:project core" }, "go run ./tools/scopegen"]
 description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner under internal/kernel/bounds or libs, ADR 0264) and the tracker's bounds.gen.ts"
 run = "go run ./tools/boundgen"
 
-["generate:sdks"]
-description = "External OpenAPI -> Go, PHP, Java, C#, Python and Ruby SDKs"
+["check:sdks"]
+description = "The generators of the server SDKs read the external contract (ADR 0385); their output is thrown away, since each SDK is generated in its own repository"
 tools = { kiota = "1.40.0" }
 env = { KIOTA_CLI_TELEMETRY_OPTOUT = "true", KIOTA_OFFLINE_ENABLED = "true" }
-run = [
-  # Kiota reads the contract through sdks/kiota.jq, which removes what makes its output vary between runs.
-  "mkdir -p tmp/kiota && jq -f sdks/kiota.jq openapi/external.openapi.json > tmp/kiota/external.openapi.json",
-  "kiota generate -d tmp/kiota/external.openapi.json -l PHP -n 'Sphericon\\Generated' -c ApiClient -o sdks/php/generated --backing-store --clean-output",
-  "kiota generate -d tmp/kiota/external.openapi.json -l Java -n com.sphericon.generated -c ApiClient -o sdks/java/src/main/java/com/sphericon/generated --backing-store --clean-output",
-  "kiota generate -d tmp/kiota/external.openapi.json -l CSharp -n Sphericon.Generated -c ApiClient -o sdks/csharp/generated --backing-store --clean-output",
-  "kiota generate -d tmp/kiota/external.openapi.json -l Ruby -n Sphericon::Generated -c ApiClient -o sdks/ruby/lib/sphericon/generated --backing-store --clean-output",
-  "kiota generate -d tmp/kiota/external.openapi.json -l Python -n sphericon.generated -c ApiClient -o sdks/python/sphericon/generated --backing-store --clean-output",
-  # Last: in generate it waits for heavy's slot while the Go branch holds it.
-  "heavy -- go tool ogen --config sdks/go/ogen.yml --target sdks/go/generated --package generated --clean openapi/external.openapi.json",
-]
-
-["test:sdks"]
-description = "Build the server SDKs, test that each calls the production API unless given an address, that Go and PHP send Sphericon-Version, and exercise contact pagination and null updates in PHP (requires PHP and Composer)"
-tools = { maven = "3.10.3", dotnet = "10.0.405" }
-run = [
-  "cd sdks/go && heavy -- go test ./...",
-  "heavy -- mvn -q -f sdks/java/pom.xml package",
-  "heavy -- dotnet build sdks/csharp/Sphericon.csproj",
-  "heavy -- dotnet run sdks/csharp/tests/Address.cs",
-  "uv run --isolated --no-project --with ./sdks/python python sdks/python/tests/address.py",
-  "composer install --working-dir sdks/php --no-interaction --no-dev",
-  "php sdks/php/tests/version.php",
-  "php sdks/php/tests/contacts.php",
-  { task = "test:ruby-sdk" },
-]
-
-["test:ruby-sdk"]
-description = "Load the generated Ruby client, test the address it calls and build its gem"
-dir = "sdks/ruby"
-tools = { ruby = "4.0.10" }
-env = { BUNDLE_PATH = "../../.cache/sdk-gems" }
 run = '''
 set -eu
-# Bundler and RubyGems must run with this Ruby even when the host has a system Ruby.
-export PATH="{{ tools.ruby.path }}/bin:$PATH"
-bundle install
-bundle exec ruby -Ilib test/address.rb
-gem build sphericon.gemspec --output ../../.cache/sphericon.gem
+rm -rf tmp/sdks && mkdir -p tmp/sdks
+jq -f sdks/kiota.jq openapi/external.openapi.json > tmp/sdks/contract.json
+for language in CSharp Java PHP Python Ruby; do
+  kiota generate -d tmp/sdks/contract.json -l "$language" -n Sphericon -c ApiClient -o "tmp/sdks/$language" --backing-store --log-level Error
+done
+# The Go SDK's own options, as they are on its main.
+curl --fail --silent --show-error --location --retry 3 --output tmp/sdks/ogen.yml https://raw.githubusercontent.com/getsphericon/sphericon-sdk-go/main/ogen.yml
+heavy -- go tool ogen --config tmp/sdks/ogen.yml --target tmp/sdks/go --package generated --clean openapi/external.openapi.json
 '''
 
 ["generate:sdkdoc"]
@@ -902,7 +873,6 @@ run = [
 hide = true
 run = [
   { task = "generate:sdkdoc" },
-  { task = "generate:sdks" },
   # fix, less its go fmt (the Go branch's last step): the i18n keys first, so that oxfmt formats
   # the fresh JSON.
   { task = "fix:i18n" },

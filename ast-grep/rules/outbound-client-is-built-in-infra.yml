@@ -21,7 +21,6 @@ files:
 ignores:
   - ent/**
   - gen/**
-  - sdks/**
   - '**/*_test.go'
   - internal/infra/**
   - internal/testhelper/**

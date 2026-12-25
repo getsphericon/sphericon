@@ -9,8 +9,7 @@ typespec/{site,external,collect,forms,staff,staffee,service,telemetry}   ──t
   openapi/site      ──Orval──▶ src/generated/site-orval (Fetch, React Query, Zod and MSW)
   openapi/site      ──Orval──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
   openapi/external  ──ogen──▶ gen/external    (Go server, `ogen.external.yml`; its document embedded as `externalapi.SpecJSON`, which MCP projects)  ──Orval──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
-  openapi/external  ──ogen (client only)──▶ sdks/go/generated
-  openapi/external  ──Kiota──▶ SDKs in sdks/{php,java,csharp,python,ruby}
+  openapi/external  ──ogen, Kiota──▶ the server SDKs, each in its own repository, from the contract of a release (ADR 0385); `check:sdks` runs the generators here
   openapi/collect   ──ogen──▶ gen/collect     (Go server)  ──Orval──▶ packages/analytics/src/generated/collect (Fetch client and models)
   openapi/forms     ──ogen──▶ gen/forms      (Go server)   ──Orval──▶ packages/analytics/src/generated/forms (Fetch client and models)
   openapi/staff  ──ogen──▶ gen/staff    (Go server, core)  ──Orval──▶ src/generated/staff-orval (TS client + react-query + zod)
@@ -148,7 +147,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   `convert.PtrVia` (request) and the enum method.
 
 - **ogen's options are its features, each with its reason in the config** (`ogen.yml` for the
-  server surfaces, `ogen.external.yml` for /api, `ogen.telemetry.yml`, `sdks/go/ogen.yml`).
+  server surfaces, `ogen.external.yml` for /api, `ogen.telemetry.yml`).
   `naming/camel_initialisms` gives a camelCase name Go's initialisms (`workspaceId` is
   `WorkspaceID`, `Automations_dryRunHttpStep` is `AutomationsDryRunHTTPStepOperation`);
   `internal/scopegen` names an operation's constant by the same rule (`scopegen.OgenName`), and the
@@ -187,7 +186,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   one (`ApiResponseHeaders`, which spreads `RateLimitHeaders` and `ApiVersionHeader`;
   `@everyOperationDeclares("rateLimitHeaders")`, ADR 0222). The published contract, the SDKs and that check
   keep them, but the server's ogen types do not: `mise run generate:ogen` builds `gen/external` from the
-  contract through `sdks/ogen-server.jq`, which drops these headers, `Idempotent-Replayed` and the `412`, `428` and `429` responses (ADR 0344; the headers each has one
+  contract through `openapi/ogen-server.jq`, which drops these headers, `Idempotent-Replayed` and the `412`, `428` and `429` responses (ADR 0344; the headers each has one
   writer, the middleware or the Idempotency-Key replay, never a handler; the statuses are written by `NewError`), so no converter or handler maps
   them and an answer with no other header is the bare `T` (an empty success is `error` alone). The other surfaces declare none of the three. An operation of /api that does not
   return `| ApiProblem` (the `Problem` with the version header, which the check accepts as the

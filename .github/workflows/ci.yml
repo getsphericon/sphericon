@@ -36,9 +36,8 @@ jobs:
   # neither list (the contract, the workflows, mise, anything new) runs both. arch runs when either
   # side changed; lint and checks run on every change: they guard both sides, the contract between
   # them and the docs. A filter that keeps a file is a file outside the paths listed after it: each
-  # changed file is tested against every pattern (predicate-quantifier: every). The server SDKs are
-  # built from their committed sources alone (the checks job proves those match the contract), so
-  # the sdks job runs only for a change to them or to the tools that build them.
+  # changed file is tested against every pattern (predicate-quantifier: every). The sdks job
+  # runs only for a change to the external contract or to what its generators run with.
   #
   # A push to main is filtered the same way against the head of the last successful push run on
   # main (mise/scripts/ci-push-base.sh), not the commit before the push: the concurrency group
@@ -116,7 +115,7 @@ jobs:
               - 'internal/domain/*/stateless/**'
 
       # A step of its own: the filter below needs every pattern to match, this one any.
-      - name: Find a change to the server SDKs
+      - name: Find a change to what the server SDKs are generated from
         id: sdks
         if: steps.push.outputs.all != 'true'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -124,6 +123,7 @@ jobs:
           base: ${{ steps.push.outputs.base }}
           filters: |
             sdks:
+              - 'openapi/external.openapi.json'
               - 'sdks/**'
               - '.mise.toml'
               - 'mise.lock'
@@ -462,8 +462,8 @@ jobs:
             pnpm lint:commits --from "$FROM" --to "$TO"
           fi
 
-  # The server SDKs (sdks/): each is built and loaded, and the Go and PHP ones tested. A job of its
-  # own, run only when they or their tools change: a minute of work that lengthened the checks job.
+  # The generators of the server SDKs read the changed contract (ADR 0385). The SDKs themselves are
+  # built and tested in their own repositories, from the contract of a release.
   sdks:
     needs: changes
     if: needs.changes.outputs.sdks == 'true'
@@ -489,39 +489,8 @@ jobs:
           # A few hundred megabytes: a cache of its own, as the lint job's.
           scope: sdks
 
-      # The packages each SDK's own package manager downloads (Maven, NuGet, Composer, uv,
-      # Bundler), keyed by the manifests that name them. Saved on main only, as the Go cache is
-      # (.github/actions/go-cache). The toolchains (.NET, Maven, Ruby) are not cached: mise
-      # downloads them from their vendors as fast as the cache would restore them, and the .NET SDK
-      # alone would take a quarter of a gigabyte of the repository's 10 GB.
-      - name: Cache the SDKs' packages
-        if: github.ref == 'refs/heads/main'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.m2/repository
-            ~/.nuget/packages
-            ~/.cache/composer
-            ~/.cache/uv
-            .cache/sdk-gems
-          key: sdk-packages-${{ runner.os }}-${{ hashFiles('sdks/java/pom.xml', 'sdks/csharp/*.csproj', 'sdks/php/composer.json', 'sdks/python/pyproject.toml', 'sdks/ruby/Gemfile', 'sdks/ruby/*.gemspec', 'mise/tasks.toml') }}
-          restore-keys: sdk-packages-${{ runner.os }}-
-
-      - name: Restore the SDKs' packages
-        if: github.ref != 'refs/heads/main'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.m2/repository
-            ~/.nuget/packages
-            ~/.cache/composer
-            ~/.cache/uv
-            .cache/sdk-gems
-          key: sdk-packages-${{ runner.os }}-${{ hashFiles('sdks/java/pom.xml', 'sdks/csharp/*.csproj', 'sdks/php/composer.json', 'sdks/python/pyproject.toml', 'sdks/ruby/Gemfile', 'sdks/ruby/*.gemspec', 'mise/tasks.toml') }}
-          restore-keys: sdk-packages-${{ runner.os }}-
-
-      - name: Build and test the server SDKs
-        run: mise run test:sdks
+      - name: Generate the server SDKs
+        run: mise run check:sdks
 
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
