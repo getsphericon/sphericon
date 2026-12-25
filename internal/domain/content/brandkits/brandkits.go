@@ -3,6 +3,7 @@ package brandkits
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/url"
 	"slices"
 	"strings"
@@ -309,9 +310,20 @@ func attributeURL(raw string) (*url.URL, bool) {
 	return u, true
 }
 
-// checkFooter holds the footer to the check a message's document is (emailblocksrender.CheckDocument),
-// under the kit's own field: a refusal names footer[0].type, not the message's doc[0].type. The style
-// was checked under its own names already.
+// checkFooter holds the footer to the checks a message's document gets, under the kit's own field:
+// its Email blocks (emailblocksrender.CheckDocument, so a refusal names footer[0].type, not the
+// message's doc[0].type), then the Liquid of its render in the kit's style (emailrender.Build), which
+// every message started in the kit holds. The style was checked under its own names already.
 func checkFooter(in Input) error {
-	return emailrender.DocumentError(emailblocksrender.CheckDocument(in.Footer, fieldname.Footer))
+	if err := emailblocksrender.CheckDocument(in.Footer, fieldname.Footer); err != nil {
+		return emailrender.DocumentError(err)
+	}
+	style := kitOfInput(in).Style()
+	_, err := emailrender.Build(emailrender.Written{Style: style, Doc: in.Footer})
+	if errors.Is(err, emailrender.ErrInvalidContent) {
+		refused := &validation.FieldsError{}
+		refused.Add(fieldname.Footer, i18n.ID{}, validation.TextOf(err))
+		return refused
+	}
+	return err
 }

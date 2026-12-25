@@ -276,6 +276,24 @@ test('a refused value shows the reason the server gave', async () => {
     .toBeInTheDocument()
 })
 
+// The footer has no input of its own to carry the refusal: the reason stands under its editor.
+test('a refused footer shows the reason under it', async () => {
+  const reason = 'the message content cannot be rendered: unterminated "if" block'
+  worker.use(
+    getSiteBrandKitGetMockHandler(KIT),
+    http.put<{ workspaceId: string }, SiteSaveBrandKitInput>(
+      getSiteBrandKitSaveUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { footer: reason } }),
+    ),
+  )
+  const { screen } = await renderPage(['brand_kit:manage'])
+
+  await expect.element(screen.getByText('Acme Inc, 1 Main St')).toBeVisible()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText(reason)).toBeVisible()
+})
+
 // The logo is uploaded to the image library instead of hosted elsewhere: its address fills the
 // logo's field, which stays an address, the page shows the picture, and Save stores the address.
 test('an uploaded logo fills the logo address, shows, and is saved', async () => {
