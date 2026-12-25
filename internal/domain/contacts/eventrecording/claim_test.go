@@ -1,7 +1,9 @@
 package eventrecording_test
 
 import (
+	"context"
 	"net"
+	"sync"
 	"testing"
 	"time"
 
@@ -17,6 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
@@ -152,6 +156,39 @@ func TestRecordRefusesAnEventWithNoUsableKey(t *testing.T) {
 
 	created := createdSince(t, env, before)
 	assert.Empty(t, created)
+}
+
+// The domains of a batch's addresses are read together, each once: a thousand Events do not wait for
+// a thousand lookups in turn.
+func TestRecordEachReadsTheDomainsOfABatchOnce(t *testing.T) {
+	resolver := &countingResolver{Resolver: dnstest.Resolver(t, map[string]mockdns.Zone{"mx.test.": {MX: []net.MX{{Host: "mail.mx.test.", Pref: 10}}}})}
+	env := testhelper.Setup(t, testhelper.WithMailResolver(resolver))
+
+	recorded, err := newModule(env).RecordEach(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+		{Email: new("ann@mx.test"), Action: "signup"},
+		{Email: new("bob@mx.test"), Action: "signup"},
+		{Email: new(fixtures.ContactAliceEmail), Action: "signup"},
+	})
+	require.NoError(t, err)
+
+	errs := lo.Map(recorded.Items, func(it batch.Item[struct{}], _ int) error { return it.Err })
+	assert.Equal(t, []error{nil, nil, nil}, errs)
+	assert.Equal(t, []string{"mx.test"}, resolver.asked, "a known person's domain is not read")
+}
+
+// countingResolver records the domains whose mail exchangers were asked for.
+type countingResolver struct {
+	addresscheck.Resolver
+
+	mu    sync.Mutex
+	asked []string
+}
+
+func (r *countingResolver) LookupMX(ctx context.Context, name string) ([]*net.MX, error) {
+	r.mu.Lock()
+	r.asked = append(r.asked, name)
+	r.mu.Unlock()
+	return r.Resolver.LookupMX(ctx, name)
 }
 
 // Two requests that bring one new person at once are both accepted, and both Events are of the one

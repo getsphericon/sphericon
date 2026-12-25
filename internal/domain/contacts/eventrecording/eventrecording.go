@@ -168,25 +168,30 @@ func (m *Module) validateTime(in Input) error {
 // not know creates the Contact as a claim (ADR 0396); a Backfill creates none and stays without a
 // Contact. An Event that fails validate refuses the whole batch with an events.ErrRejected.
 func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) error {
-	return m.record(ctx, s, inputs, 0)
+	recordings, err := m.recordings(ctx, s, inputs)
+	if err != nil {
+		return err
+	}
+	return m.record(ctx, s, recordings, 0)
 }
 
-func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offset int) error {
-	inputs = lo.Map(inputs, func(in Input, _ int) Input { return m.settled(in) })
+// recording is an Event ready to be recorded in its transaction: what was read of it before.
+type recording struct {
+	Input
+
+	// refusal is why the Event is not recorded, nil when it is.
+	refusal error
+	// claim is the Contact the Event creates when its keys still name none, nil when it creates none.
+	claim *contacts.UpsertInput
+}
+
+func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording, offset int) error {
 	for _, in := range inputs {
-		if err := m.validate(in); err != nil {
-			return err
+		if in.refusal != nil {
+			return in.refusal
 		}
 	}
-	claims := make([]*contacts.UpsertInput, len(inputs))
-	for i, in := range inputs {
-		claim, err := m.contactClaim(ctx, s, in)
-		if err != nil {
-			return err
-		}
-		claims[i] = claim
-	}
-	hasOrders := slices.ContainsFunc(inputs, func(in Input) bool { return orders.IsOrderAction(in.Action) })
+	hasOrders := slices.ContainsFunc(inputs, func(in *recording) bool { return orders.IsOrderAction(in.Action) })
 	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
 		if hasOrders {
 			// Before the first Contact write of the batch: one transaction at a time takes order
@@ -196,19 +201,19 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			}
 		}
 		for i, in := range inputs {
-			collected := m.collected(ts, in, in.Door.namespace())
+			collected := m.collected(ts, in.Input, in.Door.namespace())
 			itemCtx := trackingintake.At(ctx, offset+i)
 			contactID, err := m.contacts.ResolveID(ctx, ts, in.keys())
 			if err != nil {
 				return err
 			}
 			collected.ContactID = contactID
-			err = m.accept(itemCtx, ts, in, collected, func() error {
-				if collected.ContactID != 0 || claims[i] == nil {
+			err = m.accept(itemCtx, ts, in.Input, collected, func() error {
+				if collected.ContactID != 0 || in.claim == nil {
 					return nil
 				}
 				var err error
-				collected.ContactID, err = m.claimContact(itemCtx, ts, in, *claims[i])
+				collected.ContactID, err = m.claimContact(itemCtx, ts, in.Input, *in.claim)
 				return err
 			})
 			if err != nil {
@@ -225,30 +230,49 @@ func (in Input) keys() contacts.AliasKeys {
 	return contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone}
 }
 
-// contactClaim is the Contact a live Event of someone the Workspace does not know creates (ADR
-// 0395), nil for a Backfill and for a known person. It reads the address's domain, so it runs
-// before the transaction. An Event whose only key is an address that cannot receive mail (ADR 0117)
-// is refused, since it would be recorded of nobody.
-func (m *Module) contactClaim(ctx context.Context, s *ent.Scoped, in Input) (*contacts.UpsertInput, error) {
-	if in.Backfill {
-		return nil, nil //nolint:nilnil // no claim is an answer
+// recordings prepares inputs: each settled by its door and checked, and a live one of someone the
+// Workspace does not know with the Contact it creates (ADR 0396). It reads the domains of their
+// addresses, all together, so it runs before the transactions. An Event whose only key is an
+// address that cannot receive mail (ADR 0117) is refused, since it would be recorded of nobody.
+func (m *Module) recordings(ctx context.Context, s *ent.Scoped, inputs []Input) ([]*recording, error) {
+	out := make([]*recording, len(inputs))
+	var (
+		unknown []int
+		claims  []contacts.UpsertInput
+	)
+	for i, in := range inputs {
+		in = m.settled(in)
+		out[i] = &recording{Input: in, refusal: m.validate(in)}
+		if out[i].refusal != nil || in.Backfill {
+			continue
+		}
+		known, err := m.contacts.Resolve(ctx, s, in.keys())
+		if err != nil {
+			return nil, err
+		}
+		if known != nil {
+			continue
+		}
+		unknown = append(unknown, i)
+		claims = append(claims, contacts.UpsertInput{
+			SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone, Claimed: true,
+			// A number that cannot be read does not cost the Event its other keys.
+			LeavesOutBadPhone: true,
+		})
 	}
-	known, err := m.contacts.Resolve(ctx, s, in.keys())
-	if err != nil || known != nil {
-		return nil, err
-	}
-	claim, err := m.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
-		SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone, Claimed: true,
-		// A number that cannot be read does not cost the Event its other keys.
-		LeavesOutBadPhone: true,
-	})
+	claims, err := m.contacts.WithReachableEmails(ctx, s, claims)
 	if err != nil {
 		return nil, err
 	}
-	if claim.SubjectID == nil && claim.Email == nil && claim.Phone == nil {
-		return nil, eventintake.Reject(i18n.Msg(i18n.ErrorsEmailDomainNoMail, nil))
+	for n, i := range unknown {
+		claim := claims[n]
+		if claim.SubjectID == nil && claim.Email == nil && claim.Phone == nil {
+			out[i].refusal = eventintake.Reject(i18n.Msg(i18n.ErrorsEmailDomainNoMail, nil))
+			continue
+		}
+		out[i].claim = &claim
 	}
-	return &claim, nil
+	return out, nil
 }
 
 // claimContact creates the Contact of claim and returns its id. A request that created the same
@@ -329,9 +353,13 @@ func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) 
 		if err := validation.Items(fieldname.Events, len(inputs), eventrecordingbounds.EventBatchMinItems, eventrecordingbounds.EventBatchMaxItems); err != nil {
 			return err
 		}
+		recordings, err := m.recordings(ctx, s, inputs)
+		if err != nil {
+			return err
+		}
 		result.Items = make([]batch.Item[struct{}], len(inputs))
-		for i, in := range inputs {
-			result.Items[i].Err = m.record(ctx, s, []Input{in}, i)
+		for i, in := range recordings {
+			result.Items[i].Err = m.record(ctx, s, []*recording{in}, i)
 			if result.Items[i].Err != nil {
 				eventintake.RefuseEach(trackingintake.At(ctx, i), result.Items[i].Err)
 			}

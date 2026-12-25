@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 )
@@ -40,15 +42,30 @@ func (a EmailAdmission) TakesNoMail() bool {
 // address a Contact already holds, and one the check cannot judge, stays. The domain is read through
 // the module's resolver, so call it before the transaction that writes the Contact.
 func (m *Module) WithReachableEmail(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
-	in = in.normalized()
-	if in.Email == nil {
-		return in, nil
+	out, err := m.WithReachableEmails(ctx, s, []UpsertInput{in})
+	if err != nil {
+		return in, err
 	}
-	admission := m.EmailAdmission(ctx, *in.Email)
-	err := admitAddress(ctx, s, admission.email, admission.mail)
-	if errors.Is(err, ErrEmailDomainNoMail) {
-		in.Email = nil
-		return in, nil
+	return out[0], nil
+}
+
+// WithReachableEmails is WithReachableEmail for each of rows: their domains are read together,
+// within the time of one lookup.
+func (m *Module) WithReachableEmails(ctx context.Context, s *ent.Scoped, rows []UpsertInput) ([]UpsertInput, error) {
+	out := lo.Map(rows, func(in UpsertInput, _ int) UpsertInput { return in.normalized() })
+	mail := addresscheck.Domains(ctx, m.mail, lo.Uniq(lo.FilterMap(out, func(in UpsertInput, _ int) (string, bool) {
+		domain := addresscheck.Domain(lo.FromPtr(in.Email))
+		return domain, domain != ""
+	})))
+	for i := range out {
+		err := admitAddress(ctx, s, out[i].Email, mail)
+		if errors.Is(err, ErrEmailDomainNoMail) {
+			out[i].Email = nil
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
 	}
-	return in, err
+	return out, nil
 }
