@@ -5,20 +5,28 @@
 // writes it to its job summary, so a job or a step that grows shows there.
 //
 //   mise run ci:timing -- [<runs>]   (default 20)
-import { spawnSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 
+import { limitAsync } from 'es-toolkit'
 import { z } from 'zod'
 
 const runs = Number(process.argv[2] ?? '20')
 
-function api(path: string): unknown {
-  const r = spawnSync('gh', ['api', path], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-  if (r.status !== 0) {
-    process.stderr.write(`error: gh api ${path}: ${r.stderr}`)
-    process.exit(1)
-  }
-  return JSON.parse(r.stdout)
+async function gh(args: string[]): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    execFile('gh', args, { maxBuffer: 64 * 1024 * 1024 }, (error, stdout) => {
+      if (error) {
+        reject(error)
+        return
+      }
+      resolve(JSON.parse(stdout))
+    })
+  })
 }
+
+// The report asks for the jobs of every run of a day, hundreds of requests: one at a time they
+// outlast the nightly job's timeout, and all at once they meet GitHub's secondary rate limit.
+const api = limitAsync(async (path: string) => gh(['api', path]), 10)
 
 const timed = z.object({
   name: z.string(),
@@ -54,8 +62,13 @@ function median(xs: number[]): number {
   return s.length % 2 ? hi : ((s[m - 1] ?? hi) + hi) / 2
 }
 
+async function jobsOf(run: { id: number }) {
+  return jobList.parse(await api(`repos/{owner}/{repo}/actions/runs/${run.id}/jobs?per_page=100`))
+    .jobs
+}
+
 const { workflow_runs } = runList.parse(
-  api(
+  await api(
     `repos/{owner}/{repo}/actions/workflows/ci.yml/runs?event=pull_request&status=success&per_page=${runs}`,
   ),
 )
@@ -65,9 +78,8 @@ const jobTimes = new Map<string, number[]>()
 const stepTimes = new Map<string, Map<string, number[]>>()
 for (const run of workflow_runs) {
   walls.push((Date.parse(run.updated_at) - Date.parse(run.created_at)) / 1000)
-  const { jobs } = jobList.parse(
-    api(`repos/{owner}/{repo}/actions/runs/${run.id}/jobs?per_page=100`),
-  )
+}
+for (const jobs of await Promise.all(workflow_runs.map(async (run) => jobsOf(run)))) {
   for (const job of jobs) {
     const s = seconds(job)
     if (s === undefined) {
@@ -109,18 +121,18 @@ for (const [name, times] of [...jobTimes].toSorted((a, b) => median(b[1]) - medi
 // Every run of the last 24 hours, whatever its outcome: a cancelled or failed run spent its minutes
 // too. A job's minutes run from its start to its end; a skipped job has neither.
 const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
-const recent: z.infer<typeof runList>['workflow_runs'] = []
-for (let page = 1; ; page++) {
-  const { workflow_runs: batch } = runList.parse(
-    api(
-      `repos/{owner}/{repo}/actions/workflows/ci.yml/runs?created=>=${since}&per_page=100&page=${page}`,
-    ),
+// --slurp answers with an array of the pages.
+const recent = z
+  .array(runList)
+  .parse(
+    await gh([
+      'api',
+      '--paginate',
+      '--slurp',
+      `repos/{owner}/{repo}/actions/workflows/ci.yml/runs?created=>=${since}&per_page=100`,
+    ]),
   )
-  recent.push(...batch)
-  if (batch.length < 100) {
-    break
-  }
-}
+  .flatMap((page) => page.workflow_runs)
 function kindOf(run: (typeof recent)[number]): string {
   if (run.head_branch === 'release-please--branches--main') {
     return 'release pull request'
@@ -130,12 +142,10 @@ function kindOf(run: (typeof recent)[number]): string {
 const outcomes = ['success', 'failure', 'cancelled'] as const
 const byKind = new Map<string, { runs: number; total: number; minutes: Record<string, number> }>()
 let total = 0
-for (const run of recent) {
+const recentJobs = await Promise.all(recent.map(async (run) => ({ run, jobs: await jobsOf(run) })))
+for (const { run, jobs } of recentJobs) {
   const kind = byKind.get(kindOf(run)) ?? { runs: 0, total: 0, minutes: {} }
   kind.runs++
-  const { jobs } = jobList.parse(
-    api(`repos/{owner}/{repo}/actions/runs/${run.id}/jobs?per_page=100`),
-  )
   let spent = 0
   for (const job of jobs) {
     if (job.started_at && job.completed_at) {
