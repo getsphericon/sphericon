@@ -11,7 +11,7 @@ import {
 } from './generated/site-orval/site-user/site-user.ts'
 import { getSiteWorkspacesListMockHandler } from './generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { getSiteWorkspacesListUrl } from './generated/site-orval/site-workspaces/site-workspaces.ts'
-import { StaffLicenseFeature, StaffPermission } from './generated/staff-orval/models.ts'
+import { StaffLicenseFeature } from './generated/staff-orval/models.ts'
 import { getStaffMeGetMockHandler } from './generated/staff-orval/staff-member/staff-member.msw.ts'
 import {
   getStaffMeGetUrl,
@@ -19,9 +19,7 @@ import {
 } from './generated/staff-orval/staff-member/staff-member.ts'
 import { getStaffInstanceGetLicenseMockHandler } from './generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
 import { getStaffInstanceGetLicenseUrl } from './generated/staff-orval/staffmember-instance/staffmember-instance.ts'
-import { getStaffWorkspacesListMockHandler } from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.msw.ts'
 import { createAppRouter } from './router.ts'
-import { Route as consoleWorkspacesRoute } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { Route as consoleHomeRoute } from './routes/console/_authed/index.tsx'
 import { Route as newInvitationRoute } from './routes/console/_authed/invitations.new.tsx'
 import { Route as newSignupItemRoute } from './routes/console/_authed/sign-up-items.new.tsx'
@@ -58,13 +56,7 @@ import { Route as newWebhookRoute } from './routes/workspaces/$workspaceId/setti
 import { Route as newSuppressionRoute } from './routes/workspaces/$workspaceId/suppressions/new.tsx'
 import { Route as newTopicRoute } from './routes/workspaces/$workspaceId/topics/new.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
-import {
-  page,
-  staffLicense,
-  staffMe,
-  testId,
-  workspace as workspacePayload,
-} from './test/payloads.ts'
+import { staffLicense, staffMe, testId, workspace as workspacePayload } from './test/payloads.ts'
 import { staffProblem } from './test/problem.ts'
 import { requestGate } from './test/requestGate.ts'
 import { siteRefusal } from './test/siteRefusal.ts'
@@ -192,72 +184,13 @@ test('the console leads to the login on an Instance without the Staff sign-in, w
 const instanceWith = (...features: StaffLicenseFeature[]) =>
   getStaffInstanceGetLicenseMockHandler(staffLicense({ features }))
 
-test('the console opens for a signed-in staff member without the staff feature', async () => {
+test('the console opens on its home for a signed-in Staff member, whatever the License switches on', async () => {
   const router = newRouter()
-  worker.use(signedInStaff(), instanceWith())
+  worker.use(signedInStaff(), instanceWith(StaffLicenseFeature.staff))
 
   await router.navigate({ to: consoleHomeRoute.to })
 
   expect(router.state.location.pathname).toBe('/console')
-})
-
-test('the console sends an Enterprise section of an Instance without the staff feature to the console home', async () => {
-  const router = newRouter()
-  worker.use(signedInStaff(), instanceWith(StaffLicenseFeature.audit))
-
-  await router.navigate({ to: consoleWorkspacesRoute.to })
-
-  expect(router.state.location.pathname).toBe('/console')
-})
-
-test('the console opens an Enterprise section of an Instance with the staff feature', async () => {
-  const router = newRouter()
-  worker.use(
-    signedInStaff(),
-    instanceWith(StaffLicenseFeature.staff),
-    getStaffWorkspacesListMockHandler(page([])),
-  )
-
-  await router.navigate({ to: consoleWorkspacesRoute.to })
-
-  expect(router.state.location.pathname).toBe(consoleWorkspacesRoute.to)
-})
-
-test('a Staff member without the section permission cannot open the Enterprise section of a licensed Instance', async () => {
-  const router = newRouter()
-  worker.use(signedInStaff([]), instanceWith(StaffLicenseFeature.staff))
-
-  await router.navigate({ to: consoleHomeRoute.to })
-  expect(router.state.location.pathname).toBe('/console')
-
-  await router.navigate({ to: consoleWorkspacesRoute.to })
-  expect(router.state.location.pathname).toBe('/console')
-})
-
-test('a Staff member without the Instance settings read grant opens the Enterprise section they may use', async () => {
-  const router = newRouter()
-  worker.use(
-    signedInStaff([StaffPermission.workspacesread]),
-    instanceWith(StaffLicenseFeature.staff),
-    getStaffWorkspacesListMockHandler(page([])),
-  )
-
-  await router.navigate({ to: consoleWorkspacesRoute.to })
-
-  expect(router.state.location.pathname).toBe(consoleWorkspacesRoute.to)
-})
-
-test('a console of an Instance with the staff feature opens on the Workspaces, as before the core home', async () => {
-  const router = newRouter()
-  worker.use(
-    signedInStaff(),
-    instanceWith(StaffLicenseFeature.staff),
-    getStaffWorkspacesListMockHandler(page([])),
-  )
-
-  await router.navigate({ to: consoleHomeRoute.to })
-
-  expect(router.state.location.pathname).toBe(consoleWorkspacesRoute.to)
 })
 
 test('the console reads the Staff profile and the License together', async () => {

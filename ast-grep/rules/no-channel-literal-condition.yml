@@ -40,9 +40,12 @@ rule:
           - kind: binary_expression
 files:
   - src/**/*.ts
+  - ee/console/**/*.ts
   - src/**/*.tsx
+  - ee/console/**/*.tsx
 ignores:
   - src/generated/**
+  - ee/console/generated/**
   - src/test/**
   - '**/*.gen.ts'
   - '**/*.test.ts'

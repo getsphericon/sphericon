@@ -2,20 +2,21 @@ import { Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
-import { FormActions } from '../forms/FormActions.tsx'
-import { refusedBy } from '../forms/refusals.ts'
-import type { Refused } from '../forms/refusals.ts'
-import { SaveForm } from '../forms/SaveForm.tsx'
-import { useAppForm } from '../forms/useAppForm.ts'
+import { useChangeNotice } from '#core/console/useChangeNotice.ts'
+import { FormActions } from '#core/forms/FormActions.tsx'
+import { refusedBy } from '#core/forms/refusals.ts'
+import type { Refused } from '#core/forms/refusals.ts'
+import { SaveForm } from '#core/forms/SaveForm.tsx'
+import { useAppForm } from '#core/forms/useAppForm.ts'
+import { useMutationFeedback } from '#core/hooks/useMutationFeedback.ts'
+
 import {
   HoldInput as zHoldInput,
   HoldActionUrl,
   StaffWorkspacesSetHoldParams,
-} from '../generated/staffee-orval/forms.ts'
-import type { StaffHold } from '../generated/staffee-orval/models.ts'
-import { useStaffWorkspacesSetHold } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
-import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
-import { useChangeNotice } from './useChangeNotice.ts'
+} from './generated/staffee-orval/forms.ts'
+import type { StaffHold } from './generated/staffee-orval/models.ts'
+import { useStaffWorkspacesSetHold } from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 
 const holdForm = zHoldInput.extend({
   key: StaffWorkspacesSetHoldParams.shape.holdKey.min(1),
@@ -34,10 +35,10 @@ export function HoldForm({
 }) {
   const actionFeedback = useMutationFeedback()
 
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
   const notifySaved = useChangeNotice(
-    t(($) => $.console.workspace.holds.saved),
-    t(($) => $.console.workspace.holds.unchanged),
+    t(($) => $.workspace.holds.saved),
+    t(($) => $.workspace.holds.unchanged),
   )
   const form = useAppForm({
     defaultValues: {
@@ -62,7 +63,7 @@ export function HoldForm({
       onError: (error) =>
         actionFeedback.error(
           error,
-          t(($) => $.console.workspace.holds.saveError),
+          t(($) => $.workspace.holds.saveError),
           form,
         ),
     },
@@ -93,7 +94,7 @@ export function HoldForm({
         <form.AppField name="key">
           {(field) => (
             <field.TextField
-              label={t(($) => $.console.workspace.holds.key)}
+              label={t(($) => $.workspace.holds.key)}
               readOnly={hold !== null}
               withAsterisk
             />
@@ -101,24 +102,24 @@ export function HoldForm({
         </form.AppField>
         <form.AppField name="reasonCode">
           {(field) => (
-            <field.TextField label={t(($) => $.console.workspace.holds.reasonCode)} withAsterisk />
+            <field.TextField label={t(($) => $.workspace.holds.reasonCode)} withAsterisk />
           )}
         </form.AppField>
         <form.AppField name="message">
           {(field) => (
             <field.TextareaField
-              label={t(($) => $.console.workspace.holds.message)}
-              description={t(($) => $.console.workspace.holds.messageDescription)}
+              label={t(($) => $.workspace.holds.message)}
+              description={t(($) => $.workspace.holds.messageDescription)}
               withAsterisk
             />
           )}
         </form.AppField>
         <form.AppField name="actionUrl">
-          {(field) => <field.TextField label={t(($) => $.console.workspace.holds.actionUrl)} />}
+          {(field) => <field.TextField label={t(($) => $.workspace.holds.actionUrl)} />}
         </form.AppField>
         <form.AppField name="expiresAt">
           {(field) => (
-            <field.DateTimeField label={t(($) => $.console.workspace.holds.expires)} withAsterisk />
+            <field.DateTimeField label={t(($) => $.workspace.holds.expires)} withAsterisk />
           )}
         </form.AppField>
         <FormActions onCancel={onClose} loading={mutation.isPending} />

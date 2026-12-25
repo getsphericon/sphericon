@@ -2,8 +2,9 @@ import { Modal } from '@mantine/core'
 import type { ModalProps } from '@mantine/core'
 import type { ReactNode } from 'react'
 
+import type { FileRouteTypes } from '#edition/routeTree.gen.ts'
+
 import { useCloseDialog } from '../hooks/useCloseDialog.ts'
-import type { FileRouteTypes } from '../routeTree.gen.ts'
 import { MissingPermission } from './MissingPermission.tsx'
 
 // The dialog with an address of its own over its list (ADR 0348). `list` is the path it closes to.

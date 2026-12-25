@@ -2,6 +2,8 @@ import { createInstance } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import * as z from 'zod'
 
+import { editionTexts } from '#edition/catalogs.ts'
+
 import docs from '../internal/kernel/docslinks/links.json' with { type: 'json' }
 import en from '../locales/en/translation.json' with { type: 'json' }
 import { numberFormat } from './utils/intlFormats.ts'
@@ -73,7 +75,7 @@ void i18n.use(initReactI18next).init({
   // the Go side and the documentation site read too (ADR 0259). A locale with translated pages adds
   // its own `docs`, of those pages alone: the others fall back to the English ones.
   resources: {
-    en: { translation: en, docs },
+    en: { translation: en, docs, ...editionTexts.en },
   },
   interpolation: {
     escapeValue: false,
@@ -88,8 +90,10 @@ export async function showPage({ recipient }: { recipient: boolean }): Promise<v
   const language = recipient ? browserLanguage() : resolveLocale()
   const fetched = isCatalogLanguage(language) && !i18n.hasResourceBundle(language, 'translation')
   if (fetched) {
-    const catalog = await CATALOGS[language]()
-    i18n.addResourceBundle(language, 'translation', catalog.default)
+    const [catalog, added] = await Promise.all([CATALOGS[language](), editionTexts[language]()])
+    for (const [namespace, texts] of Object.entries({ translation: catalog.default, ...added })) {
+      i18n.addResourceBundle(language, namespace, texts)
+    }
   }
   // The Instance's language is the one i18next starts in, so its catalog arrives with no change of
   // language: what was rendered before it, the theme's words, hears of it only from this.

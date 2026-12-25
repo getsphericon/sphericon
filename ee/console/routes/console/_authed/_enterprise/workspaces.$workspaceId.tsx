@@ -1,13 +1,14 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { StaffPermission } from '../../../../generated/staff-orval/models.ts'
+import { StaffPermission } from '#core/generated/staff-orval/models.ts'
+import { i18n } from '#core/i18n.ts'
+import { PAGED_DEFAULTS, pagedSearch } from '#core/searchSchemas.ts'
+import { staffAuditParams } from '#core/utils/listParams.ts'
+import { pageHead } from '#core/utils/pageHead.ts'
+import { preload } from '#core/utils/preload.ts'
+
 import { AuditAction as zAuditAction } from '../../../../generated/staffee-orval/forms.ts'
-import { i18n } from '../../../../i18n.ts'
-import { PAGED_DEFAULTS, pagedSearch } from '../../../../searchSchemas.ts'
-import { staffAuditParams } from '../../../../utils/listParams.ts'
-import { pageHead } from '../../../../utils/pageHead.ts'
-import { preload } from '../../../../utils/preload.ts'
 
 // The tab the Workspace page shows, in the route's search so that the audit log's page and filter
 // are linkable.
@@ -42,6 +43,6 @@ export const Route = createFileRoute('/console/_authed/_enterprise/workspaces/$w
   head: (context) =>
     pageHead(
       context,
-      i18n.t(($) => $.pageTitles.workspace),
+      i18n.t(($) => $.pageTitles.workspace, { ns: 'edition' }),
     ),
 })

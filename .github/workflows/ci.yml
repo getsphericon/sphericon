@@ -189,6 +189,7 @@ jobs:
               - '!**/*.md'
               - '!docs/**'
               - '!src/**'
+              - '!ee/console/**'
               - '!locales/**'
               - '!public/**'
               - '!packages/**'
@@ -216,7 +217,9 @@ jobs:
               - '!cmd/**'
               - '!config/**'
               - '!e2e/**'
-              - '!ee/**'
+              # Every part of ee/ but its console.
+              - '!ee/!(console)/**'
+              - '!ee/*'
               - '!ent/**'
               - '!gen/**'
               - '!internal/**'

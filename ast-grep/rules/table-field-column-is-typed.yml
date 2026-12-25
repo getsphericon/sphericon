@@ -33,5 +33,7 @@ rule:
           stopBy: neighbor
 files:
   - 'src/**/*.tsx'
+  - 'ee/console/**/*.tsx'
 ignores:
   - 'src/generated/**'
+  - 'ee/console/generated/**'

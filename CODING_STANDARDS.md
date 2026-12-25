@@ -47,7 +47,7 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   on success. Callers can then use the usual error check.
 - **A link the Instance hands out is built from the route it leads to, never joined from strings.**
   A page of the app is the generated function of `internal/kernel/pagelinks` (from
-  `src/routeTree.gen.ts`); an operation of `/ui` is the generated function of
+  `src/edition/routeTree.gen.ts`); an operation of `/ui` is the generated function of
   `internal/kernel/sitelinks` (from the contract); a route the server registers on a `ServeMux` is
   an `applink.Endpoint`, whose `Pattern` registers the handler and whose `Link` builds the link (the
   link surface and the hooks are in `paths`).

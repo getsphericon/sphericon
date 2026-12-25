@@ -4,6 +4,7 @@ const config: KnipConfig = {
   ignore: [
     'libs/email-editor/editor/src/generated/**',
     'src/generated/**',
+    'ee/console/generated/**',
     'packages/analytics/src/generated/**',
     'internal/server/assets/**',
     // The types of a component's CSS module: TypeScript pairs `X.module.d.css.ts` with the import of
@@ -34,6 +35,10 @@ const config: KnipConfig = {
       // `mise run check:copies` runs.
       entry: [
         'i18next.config.ts',
+        // What a build of the Enterprise screens takes in place of src/edition/ (`#edition/`).
+        'ee/console/{console.ts,catalogs.ts,routeTree.gen.ts,vite.config.ts,i18next.config.ts}',
+        'ee/console/routes/**',
+        'ee/console/*.test.{ts,tsx}',
         'mise/scripts/*.ts',
         'typespec/lib/decorators.ts',
         'typespec/lib/check-enum-copies.ts',

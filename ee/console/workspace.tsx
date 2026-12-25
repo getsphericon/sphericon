@@ -4,25 +4,26 @@ import { useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PageHeader } from '../components/PageHeader.tsx'
-import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { AnchorLink } from '../components/RouterLink.tsx'
-import { BlockSkeleton } from '../components/Skeletons.tsx'
-import { StaffPermission } from '../generated/staff-orval/models.ts'
-import type { StaffAbuse, StaffSuspension } from '../generated/staffee-orval/models.ts'
-import { getStaffWorkspacesGetSuspenseQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
+import { PageHeader } from '#core/components/PageHeader.tsx'
+import { QueryBoundary } from '#core/components/QueryBoundary.tsx'
+import { AnchorLink } from '#core/components/RouterLink.tsx'
+import { BlockSkeleton } from '#core/components/Skeletons.tsx'
+import { formatDateTime, formatPercent } from '#core/console/format.ts'
+import { useStaffAccess } from '#core/console/useStaffAccess.ts'
+import { StaffPermission } from '#core/generated/staff-orval/models.ts'
+import { isOneOf } from '#core/utils/oneOf.ts'
+
+import { AuditLogCard } from './AuditLogCard.tsx'
+import { DeliverabilityCard } from './deliverability.tsx'
+import type { StaffAbuse, StaffSuspension } from './generated/staffee-orval/models.ts'
+import { getStaffWorkspacesGetSuspenseQueryOptions } from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
+import { HoldsCard } from './HoldsCard.tsx'
 import {
   Route as consoleWorkspaceRoute,
   TABS,
-} from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
-import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
-import { isOneOf } from '../utils/oneOf.ts'
-import { AuditLogCard } from './AuditLogCard.tsx'
-import { DeliverabilityCard } from './deliverability.tsx'
-import { formatDateTime, formatPercent } from './format.ts'
-import { HoldsCard } from './HoldsCard.tsx'
+} from './routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
+import { Route as consoleWorkspacesRoute } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { ExemptionAction, SuspensionActions } from './SuspensionActions.tsx'
-import { useStaffAccess } from './useStaffAccess.ts'
 import { WorkspaceSendCapCard } from './WorkspaceSendCapCard.tsx'
 import { SuspensionStatus, WorkspaceState } from './WorkspaceState.tsx'
 
@@ -46,32 +47,30 @@ function SuspensionCard({
   name: string
   suspension: StaffSuspension | null | undefined
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
 
   return (
     <Card withBorder>
       <PageHeader
         order={2}
-        title={t(($) => $.console.workspace.suspensionTitle)}
+        title={t(($) => $.workspace.suspensionTitle)}
         rightSection={<SuspensionStatus suspended={Boolean(suspension)} />}
       />
       {suspension ? (
         <Stack gap="xs">
-          <Field label={t(($) => $.console.workspace.suspendedAt)}>
-            {formatDateTime(suspension.at)}
-          </Field>
-          <Field label={t(($) => $.console.workspace.suspendedBy)}>
+          <Field label={t(($) => $.workspace.suspendedAt)}>{formatDateTime(suspension.at)}</Field>
+          <Field label={t(($) => $.workspace.suspendedBy)}>
             {suspension.actor.kind === 'staff' && suspension.actor.id
-              ? t(($) => $.console.workspace.actorStaff, { id: suspension.actor.id })
-              : t(($) => $.console.workspace.actors[suspension.actor.kind])}
+              ? t(($) => $.workspace.actorStaff, { id: suspension.actor.id })
+              : t(($) => $.workspace.actors[suspension.actor.kind])}
           </Field>
-          <Field label={t(($) => $.console.workspace.reason)}>
-            {suspension.reason || t(($) => $.console.workspace.noReason)}
+          <Field label={t(($) => $.workspace.reason)}>
+            {suspension.reason || t(($) => $.workspace.noReason)}
           </Field>
         </Stack>
       ) : (
         <Text size="sm" c="dimmed">
-          {t(($) => $.console.workspace.notSuspended)}
+          {t(($) => $.workspace.notSuspended)}
         </Text>
       )}
       <SuspensionActions workspaceId={workspaceId} name={name} suspended={Boolean(suspension)} />
@@ -90,45 +89,45 @@ function AbuseCard({
   name: string
   abuse: StaffAbuse
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
   const when = (at: string | null | undefined) =>
-    at ? formatDateTime(at) : t(($) => $.console.workspace.abuse.never)
+    at ? formatDateTime(at) : t(($) => $.workspace.abuse.never)
   const warning = abuse.warning
 
   return (
     <Card withBorder>
       <PageHeader
         order={2}
-        title={t(($) => $.console.workspace.abuse.title)}
+        title={t(($) => $.workspace.abuse.title)}
         rightSection={
           abuse.exempt ? (
             <Badge color="grape" variant="light">
-              {t(($) => $.console.workspace.abuse.exempt)}
+              {t(($) => $.workspace.abuse.exempt)}
             </Badge>
           ) : (
             <Badge color="gray" variant="light">
-              {t(($) => $.console.workspace.abuse.policed)}
+              {t(($) => $.workspace.abuse.policed)}
             </Badge>
           )
         }
       />
       <Stack gap="xs">
-        <Field label={t(($) => $.console.workspace.abuse.warning)}>
+        <Field label={t(($) => $.workspace.abuse.warning)}>
           {warning
-            ? t(($) => $.console.workspace.abuse.warningDetail, {
-                metric: t(($) => $.console.workspace.abuse.metrics[warning.metric]),
+            ? t(($) => $.workspace.abuse.warningDetail, {
+                metric: t(($) => $.workspace.abuse.metrics[warning.metric]),
                 rate: formatPercent(warning.rate),
                 events: warning.count,
                 total: warning.total,
                 domain: warning.domain,
               })
-            : t(($) => $.console.workspace.abuse.noWarning)}
+            : t(($) => $.workspace.abuse.noWarning)}
         </Field>
-        <Field label={t(($) => $.console.workspace.abuse.clearedAt)}>{when(abuse.clearedAt)}</Field>
-        <Field label={t(($) => $.console.workspace.abuse.warningNotifiedAt)}>
+        <Field label={t(($) => $.workspace.abuse.clearedAt)}>{when(abuse.clearedAt)}</Field>
+        <Field label={t(($) => $.workspace.abuse.warningNotifiedAt)}>
           {when(abuse.warningNotifiedAt)}
         </Field>
-        <Field label={t(($) => $.console.workspace.abuse.freezeNotifiedAt)}>
+        <Field label={t(($) => $.workspace.abuse.freezeNotifiedAt)}>
           {when(abuse.freezeNotifiedAt)}
         </Field>
       </Stack>
@@ -138,7 +137,7 @@ function AbuseCard({
 }
 
 function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
   const can = useStaffAccess()
   const options = getStaffWorkspacesGetSuspenseQueryOptions(workspaceId)
   const workspace = useSuspenseQuery(options).data
@@ -151,11 +150,7 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
       <PageHeader
         title={workspace.name}
         rightSection={<WorkspaceState record={workspace} />}
-        trail={
-          <AnchorLink to={consoleWorkspacesRoute.to}>
-            {t(($) => $.console.nav.workspaces)}
-          </AnchorLink>
-        }
+        trail={<AnchorLink to={consoleWorkspacesRoute.to}>{t(($) => $.nav.workspaces)}</AnchorLink>}
       />
       {/* Mount the Audit log when its tab opens to defer its separate request. */}
       <Tabs
@@ -170,11 +165,11 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
         keepMounted={false}
       >
         <Tabs.List aria-label={workspace.name}>
-          <Tabs.Tab value="overview">{t(($) => $.console.workspace.tabs.overview)}</Tabs.Tab>
-          <Tabs.Tab value="sending">{t(($) => $.console.workspace.tabs.sending)}</Tabs.Tab>
-          <Tabs.Tab value="abuse">{t(($) => $.console.workspace.tabs.abuse)}</Tabs.Tab>
+          <Tabs.Tab value="overview">{t(($) => $.workspace.tabs.overview)}</Tabs.Tab>
+          <Tabs.Tab value="sending">{t(($) => $.workspace.tabs.sending)}</Tabs.Tab>
+          <Tabs.Tab value="abuse">{t(($) => $.workspace.tabs.abuse)}</Tabs.Tab>
           {canReadAuditLog && (
-            <Tabs.Tab value="audit">{t(($) => $.console.workspace.auditLog.title)}</Tabs.Tab>
+            <Tabs.Tab value="audit">{t(($) => $.workspace.auditLog.title)}</Tabs.Tab>
           )}
         </Tabs.List>
 
@@ -182,11 +177,11 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
           <Stack>
             <Card withBorder>
               <Title order={2} mb="sm">
-                {t(($) => $.console.workspace.detailsTitle)}
+                {t(($) => $.workspace.detailsTitle)}
               </Title>
               <Stack gap="xs">
-                <Field label={t(($) => $.console.workspace.id)}>{workspace.id}</Field>
-                <Field label={t(($) => $.console.workspaces.createdAt)}>
+                <Field label={t(($) => $.workspace.id)}>{workspace.id}</Field>
+                <Field label={t(($) => $.workspaces.createdAt)}>
                   {formatDateTime(workspace.createdAt)}
                 </Field>
               </Stack>
@@ -232,15 +227,12 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
 }
 
 export function ConsoleWorkspacePage() {
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
   const { workspaceId } = consoleWorkspaceRoute.useParams()
 
   return (
     <Stack>
-      <QueryBoundary
-        fallback={<BlockSkeleton />}
-        errorTitle={t(($) => $.console.workspace.loadError)}
-      >
+      <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.workspace.loadError)}>
         <WorkspaceTabs workspaceId={workspaceId} />
       </QueryBoundary>
     </Stack>

@@ -212,7 +212,7 @@ func skipDir(rel, name string) bool {
 		return true
 	}
 	switch rel {
-	case "openapi", "typespec", "gen", "src/generated":
+	case "openapi", "typespec", "gen", "src/generated", "ee/console/generated":
 		return true
 	}
 	if strings.HasPrefix(rel, "ent/") && rel != "ent/schema" {

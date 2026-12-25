@@ -723,8 +723,8 @@ description = "OpenAPI -> TS clients and Channel capabilities for System events"
 run = ["pnpm exec orval --config orval.config.ts", "node mise/scripts/generate-system-events.ts"]
 
 ["generate:routes"]
-description = "src/routes -> src/routeTree.gen.ts (TanStack Router file-based route tree)"
-run = "pnpm exec tsr generate"
+description = "src/routes -> src/edition/routeTree.gen.ts, and with ee/console/routes -> ee/console/routeTree.gen.ts (TanStack Router file-based route trees)"
+run = ["pnpm exec tsr generate", "cd ee/console && pnpm exec tsr generate"]
 
 ["generate:pages"]
 description = "Share SPA page links with Go and server page links with the SPA"
@@ -943,9 +943,11 @@ depends = ["check:css"]
 # also flags the `{' '}` and `{' · '}` separators and template literals that i18next-cli accepts.
 run = [
   "heavy -- pnpm exec tsc --noEmit",
+  "heavy -- pnpm exec tsc --noEmit -p ee/console",
   "pnpm exec oxlint",
   "pnpm exec oxfmt --check",
   "pnpm exec i18next-cli lint",
+  "pnpm exec i18next-cli --config ee/console/i18next.config.ts lint",
 ]
 
 ["check:css"]
@@ -1029,8 +1031,10 @@ run = "heavy -- pnpm exec knip"
 description = "i18n key drift (read-only: --dry-run never writes, --ci exits non-zero on drift), and every text complete in en, ru and es (check-translations.ts)"
 run = [
   "pnpm exec i18next-cli extract --ci --dry-run",
+  "pnpm exec i18next-cli --config ee/console/i18next.config.ts extract --ci --dry-run",
   "pnpm exec i18next-cli types --ci",
   "pnpm exec i18next-cli lint",
+  "pnpm exec i18next-cli --config ee/console/i18next.config.ts lint",
   "node mise/scripts/check-translations.ts",
 ]
 
@@ -1356,7 +1360,10 @@ run = [{ tasks = ["fix:i18n", "fix:be"] }, { task = "fix:fe" }]
 
 ["fix:i18n"]
 description = "Extract i18n keys (runs first so oxfmt formats the fresh JSON)"
-run = "pnpm exec i18next-cli extract --with-types"
+run = [
+  "pnpm exec i18next-cli extract --with-types",
+  "pnpm exec i18next-cli --config ee/console/i18next.config.ts extract",
+]
 
 ["fix:fe"]
 description = "oxlint --fix, tsp format, oxfmt"
@@ -1384,9 +1391,9 @@ run = [
 ]
 
 ["build:spa"]
-description = "Build the SPA (Vite) into the Go embed tree (gitignored; release builds only)"
+description = "Build the SPA with the Enterprise screens (Vite) into the Go embed tree (gitignored; release builds only)"
 run = [
-  "pnpm build",
+  "pnpm build:enterprise",
   "rm -rf internal/server/assets/spa",
   "mkdir -p internal/server/assets/spa",
   "cp -R dist/. internal/server/assets/spa/",

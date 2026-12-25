@@ -27,6 +27,8 @@
     ".claude",
     ".worktrees",
     "dist",
+    // A program of its own (ee/console/tsconfig.json).
+    "ee/console",
     "dist-release",
     "packages/*/dist",
     "internal/server/assets/spa",

@@ -66,7 +66,7 @@ function browserClient(
     target: `./openapi/${name}.openapi.json`,
     override: { transformer: browserInput },
   }
-  const directory = `./src/generated/${name}-orval`
+  const directory = `./${name === 'staffee' ? 'ee/console' : 'src'}/generated/${name}-orval`
   return {
     [name]: {
       input,

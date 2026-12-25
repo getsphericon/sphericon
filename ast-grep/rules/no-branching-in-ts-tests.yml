@@ -25,5 +25,7 @@ rule:
       regex: ^(test|it)(\.|$)
 files:
   - 'src/**/*.test.ts'
+  - 'ee/console/**/*.test.ts'
   - 'src/**/*.test.tsx'
+  - 'ee/console/**/*.test.tsx'
   - 'packages/**/*.test.ts'

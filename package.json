@@ -9,8 +9,13 @@
     "url": "git+https://github.com/getsphericon/sphericon.git"
   },
   "type": "module",
+  "imports": {
+    "#core/*": "./src/*",
+    "#edition/*": "./src/edition/*"
+  },
   "scripts": {
     "build": "vite build",
+    "build:enterprise": "vite build --config ee/console/vite.config.ts",
     "build:tracker": "pnpm --filter @sphericon/analytics build",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
@@ -90,6 +95,7 @@
     "@tanstack/react-router-devtools": "^1.167.7",
     "@tanstack/router-cli": "^1.168.4",
     "@tanstack/router-plugin": "^1.170.3",
+    "@tanstack/virtual-file-routes": "1.162.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

@@ -2,10 +2,9 @@ import { expect, test } from 'vitest'
 
 import { EmailAddress as zSiteEmailAddress } from '../generated/site-orval/forms.ts'
 import { EmailAddress as zStaffEmailAddress } from '../generated/staff-orval/forms.ts'
-import { EmailAddress as zStaffeeEmailAddress } from '../generated/staffee-orval/forms.ts'
 
 // The generated address rule of every console surface.
-const rules = [zSiteEmailAddress, zStaffEmailAddress, zStaffeeEmailAddress]
+const rules = [zSiteEmailAddress, zStaffEmailAddress]
 
 test.each([
   'user@пример.рф',
@@ -14,12 +13,12 @@ test.each([
   'user@foo-.example',
   'user@intranet',
 ])('the client takes %s', (address) => {
-  expect(rules.map((rule) => rule.safeParse(address).success)).toEqual([true, true, true])
+  expect(rules.map((rule) => rule.safeParse(address).success)).toEqual([true, true])
 })
 
 test.each(['user', 'user@', '@example.com', 'us er@example.com', '   '])(
   'the client refuses "%s" as no email address',
   (address) => {
-    expect(rules.map((rule) => rule.safeParse(address).success)).toEqual([false, false, false])
+    expect(rules.map((rule) => rule.safeParse(address).success)).toEqual([false, false])
   },
 )

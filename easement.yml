@@ -263,7 +263,7 @@ forbid_external:
 # What the frontend's pages and the Staff console both stand on: the generated client, the shared
 # UI, the dates, the route files and the application's root files.
 sets:
-  web-base: [web-generated, web-shared, web-dates, web-routes, web-app]
+  web-base: [web-generated, web-shared, web-dates, web-routes, web-app, web-edition]
 
 components:
   lib-liquid: { in: libs/liquid }
@@ -439,6 +439,9 @@ components:
     isolated: true
     because: a page feature never imports another feature's page; what two features share lives in src/components, src/forms, src/hooks or src/utils
   web-console: { in: src/console }
+  # What an Edition's build replaces (`#edition/`), and the Enterprise screens that replace it.
+  web-edition: { in: src/edition }
+  ee-console: { in: ee/console }
   web-shared:
     in: [src/components, src/forms, src/hooks, src/layouts, src/utils]
   # The one place dayjs is imported, carved out of web-shared (each file is a longer pattern than
@@ -921,7 +924,7 @@ exclude:
 
 # Generated code stays in the graph as a target (a page may import a client, a handler its ogen
 # package, nothing may import the other way) but its own imports are not checked.
-target_only: ['src/generated/**', '**/*.gen.ts', '**/*_gen.go']
+target_only: ['src/generated/**', 'ee/console/generated/**', '**/*.gen.ts', '**/*_gen.go']
 
 # A rule here holds the `because` its component's violations print, and the edges `layers` does not
 # give. samber/do, dayjs and the global i18next instance are banned for every file above.
@@ -1136,10 +1139,17 @@ rules:
   web-dates:
     may_depend_on: []
     because: the dates and the dayjs locale data wrap dayjs and import nothing of ours, so every part of the frontend can use them
+  web-edition:
+    may_depend_on: [web-console]
+    because: the core's half of the seam holds the generated route tree and the empty section of the Staff console
+  ee-console:
+    may_depend_on: ['@web-base', web-console]
+    because: the Enterprise screens stand on the core's frontend, which never imports them and is told of them through `#edition/`
   web-shared:
     may_depend_on:
       [
         web-generated,
+        web-edition,
         web-dates,
         web-routes,
         web-app,
@@ -1150,7 +1160,7 @@ rules:
       ]
     because: shared components, hooks and layouts sit below the pages; a page imports them, never the reverse (they link through a route's `Route`, never a path string)
   web-routes:
-    may_depend_on: [web-generated, web-shared, web-app]
+    may_depend_on: [web-generated, web-shared, web-app, web-edition]
     because: a route file holds guards and search schemas and never imports a page (docs/architecture/frontend.md)
   web-route-lazy:
     may_depend_on: [web-shared, web-pages, web-console]
@@ -1162,7 +1172,7 @@ rules:
     may_depend_on: ['@web-base']
     because: the Staff console is its own feature and does not import the workspace pages
   web-app:
-    may_depend_on: [web-generated, web-shared, web-routes]
+    may_depend_on: [web-generated, web-shared, web-routes, web-edition]
     because: the files directly under src/ assemble the application
 
 # The boundaries above, pinned as decisions on dependencies no code writes yet: every check judges

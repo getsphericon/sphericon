@@ -4,16 +4,17 @@ import type { QueryKey } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { DataTable } from '../components/DataTable.tsx'
-import { PageHeader } from '../components/PageHeader.tsx'
-import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
-import type { StaffHold } from '../generated/staffee-orval/models.ts'
-import { useStaffWorkspacesClearHold } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
-import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
-import { formatDateTime } from './format.ts'
+import { DataTable } from '#core/components/DataTable.tsx'
+import { PageHeader } from '#core/components/PageHeader.tsx'
+import { RowActionsMenu } from '#core/components/RowActionsMenu.tsx'
+import { formatDateTime } from '#core/console/format.ts'
+import { useChangeNotice } from '#core/console/useChangeNotice.ts'
+import { useConfirmation } from '#core/hooks/useConfirmation.tsx'
+import { useMutationFeedback } from '#core/hooks/useMutationFeedback.ts'
+
+import type { StaffHold } from './generated/staffee-orval/models.ts'
+import { useStaffWorkspacesClearHold } from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { HoldForm } from './HoldForm.tsx'
-import { useChangeNotice } from './useChangeNotice.ts'
 
 // The Workspace detail lists active holds and offers the setter permission-controlled actions.
 export function HoldsCard({
@@ -29,13 +30,13 @@ export function HoldsCard({
 }) {
   const actionFeedback = useMutationFeedback()
 
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
   const [selected, setSelected] = useState<StaffHold | null>(null)
   const ask = useConfirmation()
   const [opened, { open, close }] = useDisclosure(false)
   const cleared = useChangeNotice(
-    t(($) => $.console.workspace.holds.cleared),
-    t(($) => $.console.workspace.holds.unchanged),
+    t(($) => $.workspace.holds.cleared),
+    t(($) => $.workspace.holds.unchanged),
   )
   const clearing = useStaffWorkspacesClearHold({
     mutation: {
@@ -43,7 +44,7 @@ export function HoldsCard({
       onError: (error) =>
         actionFeedback.error(
           error,
-          t(($) => $.console.workspace.holds.clearError),
+          t(($) => $.workspace.holds.clearError),
         ),
     },
   })
@@ -55,10 +56,10 @@ export function HoldsCard({
 
   function clear(key: string) {
     ask({
-      title: t(($) => $.console.workspace.holds.clear),
+      title: t(($) => $.workspace.holds.clear),
       name: key,
-      description: t(($) => $.console.workspace.holds.clearDescription),
-      confirmLabel: t(($) => $.console.workspace.holds.clear),
+      description: t(($) => $.workspace.holds.clearDescription),
+      confirmLabel: t(($) => $.workspace.holds.clear),
       onConfirm: () => clearing.mutate({ workspaceId, holdKey: key }),
     })
   }
@@ -68,11 +69,11 @@ export function HoldsCard({
       <Stack>
         <PageHeader
           order={2}
-          title={t(($) => $.console.workspace.holds.title)}
+          title={t(($) => $.workspace.holds.title)}
           rightSection={
             canManage && (
               <Button variant="default" onClick={() => edit(null)}>
-                {t(($) => $.console.workspace.holds.add)}
+                {t(($) => $.workspace.holds.add)}
               </Button>
             )
           }
@@ -83,36 +84,36 @@ export function HoldsCard({
           data={holds}
           // The pending deletion's Hold has no id; its key names it.
           getRowId={(hold) => hold.id ?? hold.key}
-          emptyState={<EmptyState title={t(($) => $.console.workspace.holds.empty)} />}
+          emptyState={<EmptyState title={t(($) => $.workspace.holds.empty)} />}
           columns={[
-            { accessorKey: 'key', header: t(($) => $.console.workspace.holds.key) },
-            { accessorKey: 'reasonCode', header: t(($) => $.console.workspace.holds.reasonCode) },
-            { accessorKey: 'message', header: t(($) => $.console.workspace.holds.message) },
+            { accessorKey: 'key', header: t(($) => $.workspace.holds.key) },
+            { accessorKey: 'reasonCode', header: t(($) => $.workspace.holds.reasonCode) },
+            { accessorKey: 'message', header: t(($) => $.workspace.holds.message) },
             {
               id: 'createdAt',
-              header: t(($) => $.console.workspace.holds.since),
+              header: t(($) => $.workspace.holds.since),
               cell: ({ row: { original: hold } }) => formatDateTime(hold.createdAt),
             },
             {
               id: 'expiresAt',
-              header: t(($) => $.console.workspace.holds.expires),
+              header: t(($) => $.workspace.holds.expires),
               cell: ({ row: { original: hold } }) => formatDateTime(hold.expiresAt),
             },
-            { accessorKey: 'setBy', header: t(($) => $.console.workspace.holds.setBy) },
+            { accessorKey: 'setBy', header: t(($) => $.workspace.holds.setBy) },
             ...(canManage
               ? [
                   {
                     id: 'actions',
-                    header: t(($) => $.table.actions),
+                    header: t(($) => $.table.actions, { ns: 'translation' }),
                     meta: { type: 'actions' as const },
                     cell: ({ row: { original: hold } }: { row: { original: StaffHold } }) =>
                       hold.setByCurrentStaff && (
                         <RowActionsMenu>
                           <Menu.Item onClick={() => edit(hold)}>
-                            {t(($) => $.console.workspace.holds.renew)}
+                            {t(($) => $.workspace.holds.renew)}
                           </Menu.Item>
                           <Menu.Item onClick={() => clear(hold.key)}>
-                            {t(($) => $.console.workspace.holds.clear)}
+                            {t(($) => $.workspace.holds.clear)}
                           </Menu.Item>
                         </RowActionsMenu>
                       ),
@@ -125,11 +126,7 @@ export function HoldsCard({
           <Modal
             opened={opened}
             onClose={close}
-            title={
-              selected
-                ? t(($) => $.console.workspace.holds.renew)
-                : t(($) => $.console.workspace.holds.add)
-            }
+            title={selected ? t(($) => $.workspace.holds.renew) : t(($) => $.workspace.holds.add)}
           >
             {opened && <HoldForm workspaceId={workspaceId} hold={selected} onClose={close} />}
           </Modal>

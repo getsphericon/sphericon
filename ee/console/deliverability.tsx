@@ -1,9 +1,10 @@
 import { Card, Group, Table, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { RateCell } from '../components/RateCell.tsx'
-import type { StaffDeliverability, StaffRate } from '../generated/staffee-orval/models.ts'
-import { formatNumber, formatPercent } from './format.ts'
+import { RateCell } from '#core/components/RateCell.tsx'
+import { formatNumber, formatPercent } from '#core/console/format.ts'
+
+import type { StaffDeliverability, StaffRate } from './generated/staffee-orval/models.ts'
 
 // A rate whose percentage is replaced by the floor notice while it is undefined (ADR 0011). A
 // Complaint rate also says the share of the deliveries it counts (ADR 0185).
@@ -16,7 +17,7 @@ function FlooredRate({
   belowFloor: string
   coverage?: StaffRate
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
 
   return (
     <RateCell
@@ -27,7 +28,7 @@ function FlooredRate({
     >
       {coverage !== undefined && coverage.rate !== null && (
         <Text size="xs" c="dimmed">
-          {t(($) => $.console.workspace.rates.complaintCoverage, {
+          {t(($) => $.workspace.rates.complaintCoverage, {
             share: formatPercent(coverage.rate),
           })}
         </Text>
@@ -39,19 +40,19 @@ function FlooredRate({
 // The Workspace's Complaint and Bounce rates per Sending domain and its send volume over
 // the trailing window: counts only, never content (ADR 0026).
 export function DeliverabilityCard({ deliverability }: { deliverability: StaffDeliverability }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
 
   return (
     <Card withBorder>
       <Group justify="space-between" mb="sm">
-        <Title order={2}>{t(($) => $.console.workspace.rates.title)}</Title>
+        <Title order={2}>{t(($) => $.workspace.rates.title)}</Title>
         <Text size="sm" c="dimmed">
-          {t(($) => $.console.workspace.rates.window, { hours: deliverability.windowHours })}
+          {t(($) => $.workspace.rates.window, { hours: deliverability.windowHours })}
         </Text>
       </Group>
       <Group gap="xs" mb="sm" align="baseline">
         <Text size="sm" c="dimmed">
-          {t(($) => $.console.workspace.rates.sendVolume)}
+          {t(($) => $.workspace.rates.sendVolume)}
         </Text>
         <Text size="lg" variant="strong">
           {formatNumber(deliverability.sendVolume)}
@@ -59,16 +60,16 @@ export function DeliverabilityCard({ deliverability }: { deliverability: StaffDe
       </Group>
       {deliverability.domains.length === 0 ? (
         <Text size="sm" c="dimmed">
-          {t(($) => $.console.workspace.rates.noDomains)}
+          {t(($) => $.workspace.rates.noDomains)}
         </Text>
       ) : (
         <Table.ScrollContainer minWidth={420}>
           <Table>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{t(($) => $.console.workspace.rates.domain)}</Table.Th>
-                <Table.Th>{t(($) => $.console.workspace.rates.complaintRate)}</Table.Th>
-                <Table.Th>{t(($) => $.console.workspace.rates.bounceRate)}</Table.Th>
+                <Table.Th>{t(($) => $.workspace.rates.domain)}</Table.Th>
+                <Table.Th>{t(($) => $.workspace.rates.complaintRate)}</Table.Th>
+                <Table.Th>{t(($) => $.workspace.rates.bounceRate)}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -79,7 +80,7 @@ export function DeliverabilityCard({ deliverability }: { deliverability: StaffDe
                     <FlooredRate
                       rate={domain.complaintRate}
                       coverage={domain.complaintCoverage}
-                      belowFloor={t(($) => $.console.workspace.rates.belowComplaintFloor, {
+                      belowFloor={t(($) => $.workspace.rates.belowComplaintFloor, {
                         floor: deliverability.complaintFloor,
                       })}
                     />
@@ -87,7 +88,7 @@ export function DeliverabilityCard({ deliverability }: { deliverability: StaffDe
                   <Table.Td>
                     <FlooredRate
                       rate={domain.bounceRate}
-                      belowFloor={t(($) => $.console.workspace.rates.belowFloor, {
+                      belowFloor={t(($) => $.workspace.rates.belowFloor, {
                         floor: deliverability.volumeFloor,
                       })}
                     />

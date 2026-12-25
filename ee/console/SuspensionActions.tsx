@@ -4,32 +4,33 @@ import { IconPlayerPause, IconPlayerPlay, IconShield, IconShieldOff } from '@tab
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Icon } from '../components/Icon.tsx'
-import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
-import { FormActions } from '../forms/FormActions.tsx'
-import { refusedBy } from '../forms/refusals.ts'
-import type { Refused } from '../forms/refusals.ts'
-import { SaveForm } from '../forms/SaveForm.tsx'
-import { useAppForm } from '../forms/useAppForm.ts'
-import { StaffPermission } from '../generated/staff-orval/models.ts'
-import { StaffSuspendInput as zStaffSuspendInput } from '../generated/staffee-orval/forms.ts'
-import type { StaffWorkspaceResource } from '../generated/staffee-orval/models.ts'
+import { Icon } from '#core/components/Icon.tsx'
+import { RowActionsMenu } from '#core/components/RowActionsMenu.tsx'
+import { useChangeNotice } from '#core/console/useChangeNotice.ts'
+import { useStaffAccess } from '#core/console/useStaffAccess.ts'
+import { FormActions } from '#core/forms/FormActions.tsx'
+import { refusedBy } from '#core/forms/refusals.ts'
+import type { Refused } from '#core/forms/refusals.ts'
+import { SaveForm } from '#core/forms/SaveForm.tsx'
+import { useAppForm } from '#core/forms/useAppForm.ts'
+import { StaffPermission } from '#core/generated/staff-orval/models.ts'
+import { useConfirmation } from '#core/hooks/useConfirmation.tsx'
+import { useMutationFeedback } from '#core/hooks/useMutationFeedback.ts'
+
+import { StaffSuspendInput as zStaffSuspendInput } from './generated/staffee-orval/forms.ts'
+import type { StaffWorkspaceResource } from './generated/staffee-orval/models.ts'
 import {
   useStaffWorkspacesSuspend,
   useStaffWorkspacesUnsuspend,
   useStaffWorkspacesExempt,
   useStaffWorkspacesUnexempt,
-} from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
-import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
-import { useChangeNotice } from './useChangeNotice.ts'
-import { useStaffAccess } from './useStaffAccess.ts'
+} from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 
 // The reason is sent as typed: the server trims it and refuses one left blank.
 function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
   const actionFeedback = useMutationFeedback()
 
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
   const form = useAppForm({
     defaultValues: { reason: '' },
     validators: {
@@ -39,8 +40,8 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
     },
   })
   const notifyUnchanged = useChangeNotice(
-    t(($) => $.console.workspace.suspend.done),
-    t(($) => $.console.workspace.suspend.unchanged),
+    t(($) => $.workspace.suspend.done),
+    t(($) => $.workspace.suspend.unchanged),
   )
   const mutation = useStaffWorkspacesSuspend({
     mutation: {
@@ -51,7 +52,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
       onError: (error) =>
         actionFeedback.error(
           error,
-          t(($) => $.console.workspace.suspend.error),
+          t(($) => $.workspace.suspend.error),
           form,
         ),
     },
@@ -65,13 +66,13 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
         <Alert color="red" variant="light">
-          {t(($) => $.console.workspace.suspend.warning)}
+          {t(($) => $.workspace.suspend.warning)}
         </Alert>
         <form.AppField name="reason">
           {(field) => (
             <field.TextareaField
-              label={t(($) => $.console.workspace.suspend.reasonLabel)}
-              description={t(($) => $.console.workspace.suspend.reasonDescription)}
+              label={t(($) => $.workspace.suspend.reasonLabel)}
+              description={t(($) => $.workspace.suspend.reasonDescription)}
               autosize
               minRows={3}
               withAsterisk
@@ -81,7 +82,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
         </form.AppField>
         <FormActions
           onCancel={onClose}
-          submitLabel={t(($) => $.console.workspace.suspend.confirm)}
+          submitLabel={t(($) => $.workspace.suspend.confirm)}
           loading={mutation.isPending}
         />
       </Stack>
@@ -95,7 +96,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
 function useSuspensionAction(workspaceId: string, name: string, suspended: boolean) {
   const actionFeedback = useMutationFeedback()
 
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
   const ask = useConfirmation()
   const can = useStaffAccess()
   const allowed = can(
@@ -103,8 +104,8 @@ function useSuspensionAction(workspaceId: string, name: string, suspended: boole
   )
   const [opened, { open, close }] = useDisclosure(false)
   const notifyUnchanged = useChangeNotice(
-    t(($) => $.console.workspace.unsuspend.done),
-    t(($) => $.console.workspace.unsuspend.unchanged),
+    t(($) => $.workspace.unsuspend.done),
+    t(($) => $.workspace.unsuspend.unchanged),
   )
   const unsuspend = useStaffWorkspacesUnsuspend({
     mutation: {
@@ -112,7 +113,7 @@ function useSuspensionAction(workspaceId: string, name: string, suspended: boole
       onError: (error) =>
         actionFeedback.error(
           error,
-          t(($) => $.console.workspace.unsuspend.error),
+          t(($) => $.workspace.unsuspend.error),
         ),
     },
   })
@@ -120,14 +121,14 @@ function useSuspensionAction(workspaceId: string, name: string, suspended: boole
   if (suspended) {
     return {
       allowed,
-      label: t(($) => $.console.workspace.unsuspend.button),
+      label: t(($) => $.workspace.unsuspend.button),
       pending: unsuspend.isPending,
       onClick: () =>
         ask({
-          title: t(($) => $.console.workspace.unsuspend.title),
+          title: t(($) => $.workspace.unsuspend.title),
           name,
-          description: t(($) => $.console.workspace.unsuspend.description),
-          confirmLabel: t(($) => $.console.workspace.unsuspend.confirm),
+          description: t(($) => $.workspace.unsuspend.description),
+          confirmLabel: t(($) => $.workspace.unsuspend.confirm),
           onConfirm: () => unsuspend.mutate({ workspaceId }),
         }),
       dialog: null,
@@ -136,11 +137,11 @@ function useSuspensionAction(workspaceId: string, name: string, suspended: boole
 
   return {
     allowed,
-    label: t(($) => $.console.workspace.suspend.button),
+    label: t(($) => $.workspace.suspend.button),
     pending: false,
     onClick: open,
     dialog: (
-      <Modal opened={opened} onClose={close} title={t(($) => $.console.workspace.suspend.title)}>
+      <Modal opened={opened} onClose={close} title={t(($) => $.workspace.suspend.title)}>
         <SuspendForm workspaceId={workspaceId} onClose={close} />
       </Modal>
     ),
@@ -191,25 +192,25 @@ export function SuspensionActions({
 function useExemptionAction(workspaceId: string, name: string, exempt: boolean) {
   const actionFeedback = useMutationFeedback()
 
-  const { t } = useTranslation()
+  const { t } = useTranslation('edition')
   const ask = useConfirmation()
   const can = useStaffAccess()
   const copy = exempt
     ? {
-        done: t(($) => $.console.workspace.abuse.unexemptDone),
-        button: t(($) => $.console.workspace.abuse.unexemptButton),
-        title: t(($) => $.console.workspace.abuse.unexemptTitle),
-        description: t(($) => $.console.workspace.abuse.unexemptDescription),
+        done: t(($) => $.workspace.abuse.unexemptDone),
+        button: t(($) => $.workspace.abuse.unexemptButton),
+        title: t(($) => $.workspace.abuse.unexemptTitle),
+        description: t(($) => $.workspace.abuse.unexemptDescription),
       }
     : {
-        done: t(($) => $.console.workspace.abuse.exemptDone),
-        button: t(($) => $.console.workspace.abuse.exemptButton),
-        title: t(($) => $.console.workspace.abuse.exemptTitle),
-        description: t(($) => $.console.workspace.abuse.exemptDescription),
+        done: t(($) => $.workspace.abuse.exemptDone),
+        button: t(($) => $.workspace.abuse.exemptButton),
+        title: t(($) => $.workspace.abuse.exemptTitle),
+        description: t(($) => $.workspace.abuse.exemptDescription),
       }
   const notifyUnchanged = useChangeNotice(
     copy.done,
-    t(($) => $.console.workspace.abuse.unchanged),
+    t(($) => $.workspace.abuse.unchanged),
   )
   const options = {
     mutation: {
@@ -217,7 +218,7 @@ function useExemptionAction(workspaceId: string, name: string, exempt: boolean) 
       onError: (error: unknown) =>
         actionFeedback.error(
           error,
-          t(($) => $.console.workspace.abuse.error),
+          t(($) => $.workspace.abuse.error),
         ),
     },
   }

@@ -8,157 +8,154 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root.tsx'
-import { Route as IndexRouteImport } from './routes/index.tsx'
-import { Route as AccountRouteRouteImport } from './routes/account/route.tsx'
-import { Route as ConfirmRouteImport } from './routes/confirm.tsx'
-import { Route as ConfirmEmailChangeRouteImport } from './routes/confirm-email-change.tsx'
-import { Route as ConsoleRouteRouteImport } from './routes/console/route.tsx'
-import { Route as DeleteAccountRouteImport } from './routes/delete-account.tsx'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password.tsx'
-import { Route as PreferencesRouteImport } from './routes/preferences.tsx'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password.tsx'
-import { Route as SignInRouteImport } from './routes/sign-in.tsx'
-import { Route as SignInNotMeRouteImport } from './routes/sign-in-not-me.tsx'
-import { Route as SignUpRouteImport } from './routes/sign-up.tsx'
-import { Route as UndoEmailChangeRouteImport } from './routes/undo-email-change.tsx'
-import { Route as VerifyEmailRouteImport } from './routes/verify-email.tsx'
-import { Route as AccountIndexRouteImport } from './routes/account/index.tsx'
-import { Route as AccountSecurityRouteImport } from './routes/account/security.tsx'
-import { Route as ConsoleAuthedRouteRouteImport } from './routes/console/_authed/route.tsx'
-import { Route as ConsoleActivateRouteImport } from './routes/console/activate.tsx'
-import { Route as ConsoleSignInRouteImport } from './routes/console/sign-in.tsx'
-import { Route as ForgotPasswordCheckEmailRouteImport } from './routes/forgot-password_/check-email.tsx'
-import { Route as InvitationsTokenRouteImport } from './routes/invitations/$token.tsx'
-import { Route as JoinTokenRouteImport } from './routes/join/$token.tsx'
-import { Route as LegalKeyRouteImport } from './routes/legal.$key.tsx'
-import { Route as OauthConsentRouteImport } from './routes/oauth/consent.tsx'
-import { Route as OauthProviderRouteImport } from './routes/oauth/provider.tsx'
-import { Route as SignInConfirmRouteImport } from './routes/sign-in_/confirm.tsx'
-import { Route as SignInSecondFactorRouteImport } from './routes/sign-in_/second-factor.tsx'
-import { Route as SignUpIndexRouteImport } from './routes/sign-up/index.tsx'
-import { Route as SignUpCheckEmailRouteImport } from './routes/sign-up/check-email.tsx'
-import { Route as SignUpPendingRouteImport } from './routes/sign-up/pending.tsx'
-import { Route as SignUpSurveyRouteImport } from './routes/sign-up_/survey.tsx'
-import { Route as WorkspacesWorkspaceIdRouteRouteImport } from './routes/workspaces/$workspaceId/route.tsx'
-import { Route as WorkspacesNewRouteImport } from './routes/workspaces/new.tsx'
-import { Route as ConsoleAuthedIndexRouteImport } from './routes/console/_authed/index.tsx'
-import { Route as ConsoleAuthedEnterpriseRouteRouteImport } from './routes/console/_authed/_enterprise/route.tsx'
-import { Route as ConsoleAuthedAccountRouteImport } from './routes/console/_authed/account.tsx'
-import { Route as ConsoleAuthedInstanceRouteImport } from './routes/console/_authed/instance.tsx'
-import { Route as ConsoleAuthedInvitationsRouteImport } from './routes/console/_authed/invitations.tsx'
-import { Route as ConsoleAuthedJobsRouteImport } from './routes/console/_authed/jobs.tsx'
-import { Route as ConsoleAuthedMembersRouteImport } from './routes/console/_authed/members.tsx'
-import { Route as ConsoleAuthedSignUpItemsRouteImport } from './routes/console/_authed/sign-up-items.tsx'
-import { Route as WorkspacesWorkspaceIdIndexRouteImport } from './routes/workspaces/$workspaceId/index.tsx'
-import { Route as WorkspacesWorkspaceIdActivityRouteImport } from './routes/workspaces/$workspaceId/activity.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsRouteRouteImport } from './routes/workspaces/$workspaceId/analytics/route.tsx'
-import { Route as WorkspacesWorkspaceIdAttentionRouteImport } from './routes/workspaces/$workspaceId/attention.tsx'
-import { Route as WorkspacesWorkspaceIdAutomationsRouteImport } from './routes/workspaces/$workspaceId/automations.tsx'
-import { Route as WorkspacesWorkspaceIdBrandKitRouteImport } from './routes/workspaces/$workspaceId/brand-kit.tsx'
-import { Route as WorkspacesWorkspaceIdBroadcastsRouteImport } from './routes/workspaces/$workspaceId/broadcasts.tsx'
-import { Route as WorkspacesWorkspaceIdContactsRouteImport } from './routes/workspaces/$workspaceId/contacts.tsx'
-import { Route as WorkspacesWorkspaceIdLiveEventsRouteImport } from './routes/workspaces/$workspaceId/live-events.tsx'
-import { Route as WorkspacesWorkspaceIdOnsiteFormsRouteImport } from './routes/workspaces/$workspaceId/onsite-forms.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsRouteRouteImport } from './routes/workspaces/$workspaceId/settings/route.tsx'
-import { Route as WorkspacesWorkspaceIdSuppressionsRouteImport } from './routes/workspaces/$workspaceId/suppressions.tsx'
-import { Route as WorkspacesWorkspaceIdTopicsRouteImport } from './routes/workspaces/$workspaceId/topics.tsx'
-import { Route as ConsoleAuthedInvitationsNewRouteImport } from './routes/console/_authed/invitations.new.tsx'
-import { Route as ConsoleAuthedSignUpItemsNewRouteImport } from './routes/console/_authed/sign-up-items.new.tsx'
-import { Route as ConsoleAuthedSignUpItemsItemIdRouteImport } from './routes/console/_authed/sign-up-items_.$itemId.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsIndexRouteImport } from './routes/workspaces/$workspaceId/analytics/index.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsClicksByLinkRouteImport } from './routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsEventsRouteImport } from './routes/workspaces/$workspaceId/analytics/events.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsNewPeopleRouteImport } from './routes/workspaces/$workspaceId/analytics/new-people.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsRecentActivityRouteImport } from './routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsSmsRouteImport } from './routes/workspaces/$workspaceId/analytics/sms.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRouteImport } from './routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsSummaryRouteImport } from './routes/workspaces/$workspaceId/analytics/summary.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsTelegramRouteImport } from './routes/workspaces/$workspaceId/analytics/telegram.tsx'
-import { Route as WorkspacesWorkspaceIdAutomationsNewRouteImport } from './routes/workspaces/$workspaceId/automations/new.tsx'
-import { Route as WorkspacesWorkspaceIdBroadcastsNewRouteImport } from './routes/workspaces/$workspaceId/broadcasts/new.tsx'
-import { Route as WorkspacesWorkspaceIdCapturedMessagesIndexRouteImport } from './routes/workspaces/$workspaceId/captured-messages/index.tsx'
-import { Route as WorkspacesWorkspaceIdContactsNewRouteImport } from './routes/workspaces/$workspaceId/contacts/new.tsx'
-import { Route as WorkspacesWorkspaceIdContactsContactIdRouteRouteImport } from './routes/workspaces/$workspaceId/contacts_/$contactId/route.tsx'
-import { Route as WorkspacesWorkspaceIdCustomFieldsIndexRouteImport } from './routes/workspaces/$workspaceId/custom-fields/index.tsx'
-import { Route as WorkspacesWorkspaceIdOnsiteFormsNewRouteImport } from './routes/workspaces/$workspaceId/onsite-forms/new.tsx'
-import { Route as WorkspacesWorkspaceIdRulesIndexRouteImport } from './routes/workspaces/$workspaceId/rules/index.tsx'
-import { Route as WorkspacesWorkspaceIdRulesNewRouteImport } from './routes/workspaces/$workspaceId/rules/new.tsx'
-import { Route as WorkspacesWorkspaceIdSegmentsIndexRouteImport } from './routes/workspaces/$workspaceId/segments/index.tsx'
-import { Route as WorkspacesWorkspaceIdSegmentsNewRouteImport } from './routes/workspaces/$workspaceId/segments/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsIndexRouteImport } from './routes/workspaces/$workspaceId/settings/index.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsAiAgentsRouteImport } from './routes/workspaces/$workspaceId/settings/ai-agents.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsApiKeysRouteImport } from './routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsAuditLogRouteImport } from './routes/workspaces/$workspaceId/settings/audit-log.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDomainsRouteImport } from './routes/workspaces/$workspaceId/settings/domains.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsPrivacyRouteImport } from './routes/workspaces/$workspaceId/settings/privacy.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSecurityRouteImport } from './routes/workspaces/$workspaceId/settings/security.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsTeamRouteImport } from './routes/workspaces/$workspaceId/settings/team.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsWebhooksRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks.tsx'
-import { Route as WorkspacesWorkspaceIdSuppressionsNewRouteImport } from './routes/workspaces/$workspaceId/suppressions/new.tsx'
-import { Route as WorkspacesWorkspaceIdTagsIndexRouteImport } from './routes/workspaces/$workspaceId/tags/index.tsx'
-import { Route as WorkspacesWorkspaceIdTemplatesIndexRouteImport } from './routes/workspaces/$workspaceId/templates/index.tsx'
-import { Route as WorkspacesWorkspaceIdTemplatesNewRouteImport } from './routes/workspaces/$workspaceId/templates/new.tsx'
-import { Route as WorkspacesWorkspaceIdTopicsNewRouteImport } from './routes/workspaces/$workspaceId/topics/new.tsx'
-import { Route as WorkspacesWorkspaceIdTransactionalEmailsIndexRouteImport } from './routes/workspaces/$workspaceId/transactional-emails/index.tsx'
-import { Route as ConsoleAuthedEnterpriseWorkspacesIndexRouteImport } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
-import { Route as ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRouteImport } from './routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsEmailIndexRouteImport } from './routes/workspaces/$workspaceId/analytics/email/index.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRouteImport } from './routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
-import { Route as WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRouteImport } from './routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
-import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEditRouteImport } from './routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdReportRouteImport } from './routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
-import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRouteImport } from './routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.tsx'
-import { Route as WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRouteImport } from './routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
-import { Route as WorkspacesWorkspaceIdContactsImportsNewRouteImport } from './routes/workspaces/$workspaceId/contacts/imports/new.tsx'
-import { Route as WorkspacesWorkspaceIdContactsContactIdIndexRouteImport } from './routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
-import { Route as WorkspacesWorkspaceIdContactsContactIdChannelsRouteImport } from './routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
-import { Route as WorkspacesWorkspaceIdContactsContactIdEditRouteImport } from './routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdContactsContactIdEventsRouteImport } from './routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
-import { Route as WorkspacesWorkspaceIdContactsImportsImportIdRouteImport } from './routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
-import { Route as WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
-import { Route as WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdIndexRouteImport } from './routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
-import { Route as WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRouteImport } from './routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdRulesRuleIdIndexRouteImport } from './routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
-import { Route as WorkspacesWorkspaceIdRulesRuleIdEditRouteImport } from './routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdIndexRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
-import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
-import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesNewRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesBackendRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources_/backend.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesMobileRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources_/mobile.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDomainsNewRouteImport } from './routes/workspaces/$workspaceId/settings/domains/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersNewRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsTeamIndexRouteImport } from './routes/workspaces/$workspaceId/settings/team/index.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsTeamAccessRouteImport } from './routes/workspaces/$workspaceId/settings/team/access.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsTeamInvitationsRouteImport } from './routes/workspaces/$workspaceId/settings/team/invitations.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsWebhooksNewRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
-import { Route as WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.tsx'
-import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
-import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport } from './routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRouteImport } from './routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRouteImport } from './routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersNewChannelRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsTeamInvitationsNewRouteImport } from './routes/workspaces/$workspaceId/settings/team/invitations/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsTeamAccessJoinDomainsNewRouteImport } from './routes/workspaces/$workspaceId/settings/team/access/join-domains/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformConnectionsNewRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsNewRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsInputIdRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSendersSenderIdRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSendersNewRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
+import { Route as rootRouteImport } from './../routes/__root.tsx'
+import { Route as IndexRouteImport } from './../routes/index.tsx'
+import { Route as AccountRouteRouteImport } from './../routes/account/route.tsx'
+import { Route as ConfirmRouteImport } from './../routes/confirm.tsx'
+import { Route as ConfirmEmailChangeRouteImport } from './../routes/confirm-email-change.tsx'
+import { Route as ConsoleRouteRouteImport } from './../routes/console/route.tsx'
+import { Route as DeleteAccountRouteImport } from './../routes/delete-account.tsx'
+import { Route as ForgotPasswordRouteImport } from './../routes/forgot-password.tsx'
+import { Route as PreferencesRouteImport } from './../routes/preferences.tsx'
+import { Route as ResetPasswordRouteImport } from './../routes/reset-password.tsx'
+import { Route as SignInRouteImport } from './../routes/sign-in.tsx'
+import { Route as SignInNotMeRouteImport } from './../routes/sign-in-not-me.tsx'
+import { Route as SignUpRouteImport } from './../routes/sign-up.tsx'
+import { Route as UndoEmailChangeRouteImport } from './../routes/undo-email-change.tsx'
+import { Route as VerifyEmailRouteImport } from './../routes/verify-email.tsx'
+import { Route as AccountIndexRouteImport } from './../routes/account/index.tsx'
+import { Route as AccountSecurityRouteImport } from './../routes/account/security.tsx'
+import { Route as ConsoleAuthedRouteRouteImport } from './../routes/console/_authed/route.tsx'
+import { Route as ConsoleActivateRouteImport } from './../routes/console/activate.tsx'
+import { Route as ConsoleSignInRouteImport } from './../routes/console/sign-in.tsx'
+import { Route as ForgotPasswordCheckEmailRouteImport } from './../routes/forgot-password_/check-email.tsx'
+import { Route as InvitationsTokenRouteImport } from './../routes/invitations/$token.tsx'
+import { Route as JoinTokenRouteImport } from './../routes/join/$token.tsx'
+import { Route as LegalKeyRouteImport } from './../routes/legal.$key.tsx'
+import { Route as OauthConsentRouteImport } from './../routes/oauth/consent.tsx'
+import { Route as OauthProviderRouteImport } from './../routes/oauth/provider.tsx'
+import { Route as SignInConfirmRouteImport } from './../routes/sign-in_/confirm.tsx'
+import { Route as SignInSecondFactorRouteImport } from './../routes/sign-in_/second-factor.tsx'
+import { Route as SignUpIndexRouteImport } from './../routes/sign-up/index.tsx'
+import { Route as SignUpCheckEmailRouteImport } from './../routes/sign-up/check-email.tsx'
+import { Route as SignUpPendingRouteImport } from './../routes/sign-up/pending.tsx'
+import { Route as SignUpSurveyRouteImport } from './../routes/sign-up_/survey.tsx'
+import { Route as WorkspacesWorkspaceIdRouteRouteImport } from './../routes/workspaces/$workspaceId/route.tsx'
+import { Route as WorkspacesNewRouteImport } from './../routes/workspaces/new.tsx'
+import { Route as ConsoleAuthedIndexRouteImport } from './../routes/console/_authed/index.tsx'
+import { Route as ConsoleAuthedAccountRouteImport } from './../routes/console/_authed/account.tsx'
+import { Route as ConsoleAuthedInstanceRouteImport } from './../routes/console/_authed/instance.tsx'
+import { Route as ConsoleAuthedInvitationsRouteImport } from './../routes/console/_authed/invitations.tsx'
+import { Route as ConsoleAuthedJobsRouteImport } from './../routes/console/_authed/jobs.tsx'
+import { Route as ConsoleAuthedMembersRouteImport } from './../routes/console/_authed/members.tsx'
+import { Route as ConsoleAuthedSignUpItemsRouteImport } from './../routes/console/_authed/sign-up-items.tsx'
+import { Route as WorkspacesWorkspaceIdIndexRouteImport } from './../routes/workspaces/$workspaceId/index.tsx'
+import { Route as WorkspacesWorkspaceIdActivityRouteImport } from './../routes/workspaces/$workspaceId/activity.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsRouteRouteImport } from './../routes/workspaces/$workspaceId/analytics/route.tsx'
+import { Route as WorkspacesWorkspaceIdAttentionRouteImport } from './../routes/workspaces/$workspaceId/attention.tsx'
+import { Route as WorkspacesWorkspaceIdAutomationsRouteImport } from './../routes/workspaces/$workspaceId/automations.tsx'
+import { Route as WorkspacesWorkspaceIdBrandKitRouteImport } from './../routes/workspaces/$workspaceId/brand-kit.tsx'
+import { Route as WorkspacesWorkspaceIdBroadcastsRouteImport } from './../routes/workspaces/$workspaceId/broadcasts.tsx'
+import { Route as WorkspacesWorkspaceIdContactsRouteImport } from './../routes/workspaces/$workspaceId/contacts.tsx'
+import { Route as WorkspacesWorkspaceIdLiveEventsRouteImport } from './../routes/workspaces/$workspaceId/live-events.tsx'
+import { Route as WorkspacesWorkspaceIdOnsiteFormsRouteImport } from './../routes/workspaces/$workspaceId/onsite-forms.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsRouteRouteImport } from './../routes/workspaces/$workspaceId/settings/route.tsx'
+import { Route as WorkspacesWorkspaceIdSuppressionsRouteImport } from './../routes/workspaces/$workspaceId/suppressions.tsx'
+import { Route as WorkspacesWorkspaceIdTopicsRouteImport } from './../routes/workspaces/$workspaceId/topics.tsx'
+import { Route as ConsoleAuthedInvitationsNewRouteImport } from './../routes/console/_authed/invitations.new.tsx'
+import { Route as ConsoleAuthedSignUpItemsNewRouteImport } from './../routes/console/_authed/sign-up-items.new.tsx'
+import { Route as ConsoleAuthedSignUpItemsItemIdRouteImport } from './../routes/console/_authed/sign-up-items_.$itemId.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsIndexRouteImport } from './../routes/workspaces/$workspaceId/analytics/index.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsClicksByLinkRouteImport } from './../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsEventsRouteImport } from './../routes/workspaces/$workspaceId/analytics/events.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsNewPeopleRouteImport } from './../routes/workspaces/$workspaceId/analytics/new-people.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsRecentActivityRouteImport } from './../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsSmsRouteImport } from './../routes/workspaces/$workspaceId/analytics/sms.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRouteImport } from './../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsSummaryRouteImport } from './../routes/workspaces/$workspaceId/analytics/summary.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsTelegramRouteImport } from './../routes/workspaces/$workspaceId/analytics/telegram.tsx'
+import { Route as WorkspacesWorkspaceIdAutomationsNewRouteImport } from './../routes/workspaces/$workspaceId/automations/new.tsx'
+import { Route as WorkspacesWorkspaceIdBroadcastsNewRouteImport } from './../routes/workspaces/$workspaceId/broadcasts/new.tsx'
+import { Route as WorkspacesWorkspaceIdCapturedMessagesIndexRouteImport } from './../routes/workspaces/$workspaceId/captured-messages/index.tsx'
+import { Route as WorkspacesWorkspaceIdContactsNewRouteImport } from './../routes/workspaces/$workspaceId/contacts/new.tsx'
+import { Route as WorkspacesWorkspaceIdContactsContactIdRouteRouteImport } from './../routes/workspaces/$workspaceId/contacts_/$contactId/route.tsx'
+import { Route as WorkspacesWorkspaceIdCustomFieldsIndexRouteImport } from './../routes/workspaces/$workspaceId/custom-fields/index.tsx'
+import { Route as WorkspacesWorkspaceIdOnsiteFormsNewRouteImport } from './../routes/workspaces/$workspaceId/onsite-forms/new.tsx'
+import { Route as WorkspacesWorkspaceIdRulesIndexRouteImport } from './../routes/workspaces/$workspaceId/rules/index.tsx'
+import { Route as WorkspacesWorkspaceIdRulesNewRouteImport } from './../routes/workspaces/$workspaceId/rules/new.tsx'
+import { Route as WorkspacesWorkspaceIdSegmentsIndexRouteImport } from './../routes/workspaces/$workspaceId/segments/index.tsx'
+import { Route as WorkspacesWorkspaceIdSegmentsNewRouteImport } from './../routes/workspaces/$workspaceId/segments/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsIndexRouteImport } from './../routes/workspaces/$workspaceId/settings/index.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsAiAgentsRouteImport } from './../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsApiKeysRouteImport } from './../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsAuditLogRouteImport } from './../routes/workspaces/$workspaceId/settings/audit-log.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDomainsRouteImport } from './../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsPrivacyRouteImport } from './../routes/workspaces/$workspaceId/settings/privacy.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSecurityRouteImport } from './../routes/workspaces/$workspaceId/settings/security.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersRouteImport } from './../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsTeamRouteImport } from './../routes/workspaces/$workspaceId/settings/team.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsWebhooksRouteImport } from './../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { Route as WorkspacesWorkspaceIdSuppressionsNewRouteImport } from './../routes/workspaces/$workspaceId/suppressions/new.tsx'
+import { Route as WorkspacesWorkspaceIdTagsIndexRouteImport } from './../routes/workspaces/$workspaceId/tags/index.tsx'
+import { Route as WorkspacesWorkspaceIdTemplatesIndexRouteImport } from './../routes/workspaces/$workspaceId/templates/index.tsx'
+import { Route as WorkspacesWorkspaceIdTemplatesNewRouteImport } from './../routes/workspaces/$workspaceId/templates/new.tsx'
+import { Route as WorkspacesWorkspaceIdTopicsNewRouteImport } from './../routes/workspaces/$workspaceId/topics/new.tsx'
+import { Route as WorkspacesWorkspaceIdTransactionalEmailsIndexRouteImport } from './../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsEmailIndexRouteImport } from './../routes/workspaces/$workspaceId/analytics/email/index.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRouteImport } from './../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRouteImport } from './../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
+import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEditRouteImport } from './../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdReportRouteImport } from './../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
+import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRouteImport } from './../routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.tsx'
+import { Route as WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRouteImport } from './../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
+import { Route as WorkspacesWorkspaceIdContactsImportsNewRouteImport } from './../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
+import { Route as WorkspacesWorkspaceIdContactsContactIdIndexRouteImport } from './../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
+import { Route as WorkspacesWorkspaceIdContactsContactIdChannelsRouteImport } from './../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
+import { Route as WorkspacesWorkspaceIdContactsContactIdEditRouteImport } from './../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdContactsContactIdEventsRouteImport } from './../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
+import { Route as WorkspacesWorkspaceIdContactsImportsImportIdRouteImport } from './../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
+import { Route as WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEditRouteImport } from './../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRouteImport } from './../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
+import { Route as WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdIndexRouteImport } from './../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
+import { Route as WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRouteImport } from './../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdRulesRuleIdIndexRouteImport } from './../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
+import { Route as WorkspacesWorkspaceIdRulesRuleIdEditRouteImport } from './../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdIndexRouteImport } from './../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
+import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRouteImport } from './../routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
+import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport } from './../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesNewRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesBackendRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/backend.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesMobileRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/mobile.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDomainsNewRouteImport } from './../routes/workspaces/$workspaceId/settings/domains/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersNewRouteImport } from './../routes/workspaces/$workspaceId/settings/sending-providers/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRouteImport } from './../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsTeamIndexRouteImport } from './../routes/workspaces/$workspaceId/settings/team/index.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsTeamAccessRouteImport } from './../routes/workspaces/$workspaceId/settings/team/access.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsTeamInvitationsRouteImport } from './../routes/workspaces/$workspaceId/settings/team/invitations.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsWebhooksNewRouteImport } from './../routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport } from './../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
+import { Route as WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEditRouteImport } from './../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdReportRouteImport } from './../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.tsx'
+import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRouteImport } from './../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRouteImport } from './../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
+import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport } from './../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRouteImport } from './../routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRouteImport } from './../routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersNewChannelRouteImport } from './../routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsTeamInvitationsNewRouteImport } from './../routes/workspaces/$workspaceId/settings/team/invitations/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRouteImport } from './../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRouteImport } from './../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsTeamAccessJoinDomainsNewRouteImport } from './../routes/workspaces/$workspaceId/settings/team/access/join-domains/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformConnectionsNewRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsNewRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsInputIdRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSendersSenderIdRouteImport } from './../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSendersNewRouteImport } from './../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -170,19 +167,21 @@ const AccountRouteRoute = AccountRouteRouteImport.update({
   path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/account/route.lazy.tsx').then((d) => d.Route),
+  import('./../routes/account/route.lazy.tsx').then((d) => d.Route),
 )
 const ConfirmRoute = ConfirmRouteImport.update({
   id: '/confirm',
   path: '/confirm',
   getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/confirm.lazy.tsx').then((d) => d.Route))
+} as any).lazy(() =>
+  import('./../routes/confirm.lazy.tsx').then((d) => d.Route),
+)
 const ConfirmEmailChangeRoute = ConfirmEmailChangeRouteImport.update({
   id: '/confirm-email-change',
   path: '/confirm-email-change',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/confirm-email-change.lazy.tsx').then((d) => d.Route),
+  import('./../routes/confirm-email-change.lazy.tsx').then((d) => d.Route),
 )
 const ConsoleRouteRoute = ConsoleRouteRouteImport.update({
   id: '/console',
@@ -194,40 +193,42 @@ const DeleteAccountRoute = DeleteAccountRouteImport.update({
   path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/delete-account.lazy.tsx').then((d) => d.Route),
+  import('./../routes/delete-account.lazy.tsx').then((d) => d.Route),
 )
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/forgot-password.lazy.tsx').then((d) => d.Route),
+  import('./../routes/forgot-password.lazy.tsx').then((d) => d.Route),
 )
 const PreferencesRoute = PreferencesRouteImport.update({
   id: '/preferences',
   path: '/preferences',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/preferences.lazy.tsx').then((d) => d.Route),
+  import('./../routes/preferences.lazy.tsx').then((d) => d.Route),
 )
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/reset-password.lazy.tsx').then((d) => d.Route),
+  import('./../routes/reset-password.lazy.tsx').then((d) => d.Route),
 )
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/sign-in.lazy.tsx').then((d) => d.Route))
+} as any).lazy(() =>
+  import('./../routes/sign-in.lazy.tsx').then((d) => d.Route),
+)
 const SignInNotMeRoute = SignInNotMeRouteImport.update({
   id: '/sign-in-not-me',
   path: '/sign-in-not-me',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/sign-in-not-me.lazy.tsx').then((d) => d.Route),
+  import('./../routes/sign-in-not-me.lazy.tsx').then((d) => d.Route),
 )
 const SignUpRoute = SignUpRouteImport.update({
   id: '/sign-up',
@@ -239,48 +240,48 @@ const UndoEmailChangeRoute = UndoEmailChangeRouteImport.update({
   path: '/undo-email-change',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/undo-email-change.lazy.tsx').then((d) => d.Route),
+  import('./../routes/undo-email-change.lazy.tsx').then((d) => d.Route),
 )
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/verify-email.lazy.tsx').then((d) => d.Route),
+  import('./../routes/verify-email.lazy.tsx').then((d) => d.Route),
 )
 const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AccountRouteRoute,
 } as any).lazy(() =>
-  import('./routes/account/index.lazy.tsx').then((d) => d.Route),
+  import('./../routes/account/index.lazy.tsx').then((d) => d.Route),
 )
 const AccountSecurityRoute = AccountSecurityRouteImport.update({
   id: '/security',
   path: '/security',
   getParentRoute: () => AccountRouteRoute,
 } as any).lazy(() =>
-  import('./routes/account/security.lazy.tsx').then((d) => d.Route),
+  import('./../routes/account/security.lazy.tsx').then((d) => d.Route),
 )
 const ConsoleAuthedRouteRoute = ConsoleAuthedRouteRouteImport.update({
   id: '/_authed',
   getParentRoute: () => ConsoleRouteRoute,
 } as any).lazy(() =>
-  import('./routes/console/_authed/route.lazy.tsx').then((d) => d.Route),
+  import('./../routes/console/_authed/route.lazy.tsx').then((d) => d.Route),
 )
 const ConsoleActivateRoute = ConsoleActivateRouteImport.update({
   id: '/activate',
   path: '/activate',
   getParentRoute: () => ConsoleRouteRoute,
 } as any).lazy(() =>
-  import('./routes/console/activate.lazy.tsx').then((d) => d.Route),
+  import('./../routes/console/activate.lazy.tsx').then((d) => d.Route),
 )
 const ConsoleSignInRoute = ConsoleSignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
   getParentRoute: () => ConsoleRouteRoute,
 } as any).lazy(() =>
-  import('./routes/console/sign-in.lazy.tsx').then((d) => d.Route),
+  import('./../routes/console/sign-in.lazy.tsx').then((d) => d.Route),
 )
 const ForgotPasswordCheckEmailRoute =
   ForgotPasswordCheckEmailRouteImport.update({
@@ -288,7 +289,7 @@ const ForgotPasswordCheckEmailRoute =
     path: '/forgot-password/check-email',
     getParentRoute: () => rootRouteImport,
   } as any).lazy(() =>
-    import('./routes/forgot-password_/check-email.lazy.tsx').then(
+    import('./../routes/forgot-password_/check-email.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -297,77 +298,77 @@ const InvitationsTokenRoute = InvitationsTokenRouteImport.update({
   path: '/invitations/$token',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/invitations/$token.lazy.tsx').then((d) => d.Route),
+  import('./../routes/invitations/$token.lazy.tsx').then((d) => d.Route),
 )
 const JoinTokenRoute = JoinTokenRouteImport.update({
   id: '/join/$token',
   path: '/join/$token',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/join/$token.lazy.tsx').then((d) => d.Route),
+  import('./../routes/join/$token.lazy.tsx').then((d) => d.Route),
 )
 const LegalKeyRoute = LegalKeyRouteImport.update({
   id: '/legal/$key',
   path: '/legal/$key',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/legal.$key.lazy.tsx').then((d) => d.Route),
+  import('./../routes/legal.$key.lazy.tsx').then((d) => d.Route),
 )
 const OauthConsentRoute = OauthConsentRouteImport.update({
   id: '/oauth/consent',
   path: '/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/oauth/consent.lazy.tsx').then((d) => d.Route),
+  import('./../routes/oauth/consent.lazy.tsx').then((d) => d.Route),
 )
 const OauthProviderRoute = OauthProviderRouteImport.update({
   id: '/oauth/provider',
   path: '/oauth/provider',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/oauth/provider.lazy.tsx').then((d) => d.Route),
+  import('./../routes/oauth/provider.lazy.tsx').then((d) => d.Route),
 )
 const SignInConfirmRoute = SignInConfirmRouteImport.update({
   id: '/sign-in_/confirm',
   path: '/sign-in/confirm',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/sign-in_/confirm.lazy.tsx').then((d) => d.Route),
+  import('./../routes/sign-in_/confirm.lazy.tsx').then((d) => d.Route),
 )
 const SignInSecondFactorRoute = SignInSecondFactorRouteImport.update({
   id: '/sign-in_/second-factor',
   path: '/sign-in/second-factor',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/sign-in_/second-factor.lazy.tsx').then((d) => d.Route),
+  import('./../routes/sign-in_/second-factor.lazy.tsx').then((d) => d.Route),
 )
 const SignUpIndexRoute = SignUpIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => SignUpRoute,
 } as any).lazy(() =>
-  import('./routes/sign-up/index.lazy.tsx').then((d) => d.Route),
+  import('./../routes/sign-up/index.lazy.tsx').then((d) => d.Route),
 )
 const SignUpCheckEmailRoute = SignUpCheckEmailRouteImport.update({
   id: '/check-email',
   path: '/check-email',
   getParentRoute: () => SignUpRoute,
 } as any).lazy(() =>
-  import('./routes/sign-up/check-email.lazy.tsx').then((d) => d.Route),
+  import('./../routes/sign-up/check-email.lazy.tsx').then((d) => d.Route),
 )
 const SignUpPendingRoute = SignUpPendingRouteImport.update({
   id: '/pending',
   path: '/pending',
   getParentRoute: () => SignUpRoute,
 } as any).lazy(() =>
-  import('./routes/sign-up/pending.lazy.tsx').then((d) => d.Route),
+  import('./../routes/sign-up/pending.lazy.tsx').then((d) => d.Route),
 )
 const SignUpSurveyRoute = SignUpSurveyRouteImport.update({
   id: '/sign-up_/survey',
   path: '/sign-up/survey',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/sign-up_/survey.lazy.tsx').then((d) => d.Route),
+  import('./../routes/sign-up_/survey.lazy.tsx').then((d) => d.Route),
 )
 const WorkspacesWorkspaceIdRouteRoute =
   WorkspacesWorkspaceIdRouteRouteImport.update({
@@ -375,7 +376,7 @@ const WorkspacesWorkspaceIdRouteRoute =
     path: '/workspaces/$workspaceId',
     getParentRoute: () => rootRouteImport,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/route.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/route.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -384,37 +385,28 @@ const WorkspacesNewRoute = WorkspacesNewRouteImport.update({
   path: '/workspaces/new',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
-  import('./routes/workspaces/new.lazy.tsx').then((d) => d.Route),
+  import('./../routes/workspaces/new.lazy.tsx').then((d) => d.Route),
 )
 const ConsoleAuthedIndexRoute = ConsoleAuthedIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ConsoleAuthedRouteRoute,
 } as any).lazy(() =>
-  import('./routes/console/_authed/index.lazy.tsx').then((d) => d.Route),
+  import('./../routes/console/_authed/index.lazy.tsx').then((d) => d.Route),
 )
-const ConsoleAuthedEnterpriseRouteRoute =
-  ConsoleAuthedEnterpriseRouteRouteImport.update({
-    id: '/_enterprise',
-    getParentRoute: () => ConsoleAuthedRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/console/_authed/_enterprise/route.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
 const ConsoleAuthedAccountRoute = ConsoleAuthedAccountRouteImport.update({
   id: '/account',
   path: '/account',
   getParentRoute: () => ConsoleAuthedRouteRoute,
 } as any).lazy(() =>
-  import('./routes/console/_authed/account.lazy.tsx').then((d) => d.Route),
+  import('./../routes/console/_authed/account.lazy.tsx').then((d) => d.Route),
 )
 const ConsoleAuthedInstanceRoute = ConsoleAuthedInstanceRouteImport.update({
   id: '/instance',
   path: '/instance',
   getParentRoute: () => ConsoleAuthedRouteRoute,
 } as any).lazy(() =>
-  import('./routes/console/_authed/instance.lazy.tsx').then((d) => d.Route),
+  import('./../routes/console/_authed/instance.lazy.tsx').then((d) => d.Route),
 )
 const ConsoleAuthedInvitationsRoute =
   ConsoleAuthedInvitationsRouteImport.update({
@@ -422,7 +414,7 @@ const ConsoleAuthedInvitationsRoute =
     path: '/invitations',
     getParentRoute: () => ConsoleAuthedRouteRoute,
   } as any).lazy(() =>
-    import('./routes/console/_authed/invitations.lazy.tsx').then(
+    import('./../routes/console/_authed/invitations.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -431,14 +423,14 @@ const ConsoleAuthedJobsRoute = ConsoleAuthedJobsRouteImport.update({
   path: '/jobs',
   getParentRoute: () => ConsoleAuthedRouteRoute,
 } as any).lazy(() =>
-  import('./routes/console/_authed/jobs.lazy.tsx').then((d) => d.Route),
+  import('./../routes/console/_authed/jobs.lazy.tsx').then((d) => d.Route),
 )
 const ConsoleAuthedMembersRoute = ConsoleAuthedMembersRouteImport.update({
   id: '/members',
   path: '/members',
   getParentRoute: () => ConsoleAuthedRouteRoute,
 } as any).lazy(() =>
-  import('./routes/console/_authed/members.lazy.tsx').then((d) => d.Route),
+  import('./../routes/console/_authed/members.lazy.tsx').then((d) => d.Route),
 )
 const ConsoleAuthedSignUpItemsRoute =
   ConsoleAuthedSignUpItemsRouteImport.update({
@@ -446,7 +438,7 @@ const ConsoleAuthedSignUpItemsRoute =
     path: '/sign-up-items',
     getParentRoute: () => ConsoleAuthedRouteRoute,
   } as any).lazy(() =>
-    import('./routes/console/_authed/sign-up-items.lazy.tsx').then(
+    import('./../routes/console/_authed/sign-up-items.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -456,7 +448,7 @@ const WorkspacesWorkspaceIdIndexRoute =
     path: '/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -466,7 +458,7 @@ const WorkspacesWorkspaceIdActivityRoute =
     path: '/activity',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/activity.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/activity.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -476,7 +468,7 @@ const WorkspacesWorkspaceIdAnalyticsRouteRoute =
     path: '/analytics',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/route.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/route.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -486,7 +478,7 @@ const WorkspacesWorkspaceIdAttentionRoute =
     path: '/attention',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/attention.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/attention.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -496,7 +488,7 @@ const WorkspacesWorkspaceIdAutomationsRoute =
     path: '/automations',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/automations.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/automations.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -506,7 +498,7 @@ const WorkspacesWorkspaceIdBrandKitRoute =
     path: '/brand-kit',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/brand-kit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/brand-kit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -516,7 +508,7 @@ const WorkspacesWorkspaceIdBroadcastsRoute =
     path: '/broadcasts',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/broadcasts.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/broadcasts.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -526,7 +518,7 @@ const WorkspacesWorkspaceIdContactsRoute =
     path: '/contacts',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/contacts.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/contacts.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -536,7 +528,7 @@ const WorkspacesWorkspaceIdLiveEventsRoute =
     path: '/live-events',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/live-events.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/live-events.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -546,7 +538,7 @@ const WorkspacesWorkspaceIdOnsiteFormsRoute =
     path: '/onsite-forms',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/onsite-forms.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/onsite-forms.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -562,7 +554,7 @@ const WorkspacesWorkspaceIdSuppressionsRoute =
     path: '/suppressions',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/suppressions.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/suppressions.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -572,7 +564,7 @@ const WorkspacesWorkspaceIdTopicsRoute =
     path: '/topics',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/topics.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/topics.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -582,7 +574,7 @@ const ConsoleAuthedInvitationsNewRoute =
     path: '/new',
     getParentRoute: () => ConsoleAuthedInvitationsRoute,
   } as any).lazy(() =>
-    import('./routes/console/_authed/invitations.new.lazy.tsx').then(
+    import('./../routes/console/_authed/invitations.new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -592,7 +584,7 @@ const ConsoleAuthedSignUpItemsNewRoute =
     path: '/new',
     getParentRoute: () => ConsoleAuthedSignUpItemsRoute,
   } as any).lazy(() =>
-    import('./routes/console/_authed/sign-up-items.new.lazy.tsx').then(
+    import('./../routes/console/_authed/sign-up-items.new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -602,7 +594,7 @@ const ConsoleAuthedSignUpItemsItemIdRoute =
     path: '/sign-up-items/$itemId',
     getParentRoute: () => ConsoleAuthedRouteRoute,
   } as any).lazy(() =>
-    import('./routes/console/_authed/sign-up-items_.$itemId.lazy.tsx').then(
+    import('./../routes/console/_authed/sign-up-items_.$itemId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -618,7 +610,7 @@ const WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute =
     path: '/clicks-by-link',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/clicks-by-link.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/clicks-by-link.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -628,7 +620,7 @@ const WorkspacesWorkspaceIdAnalyticsEventsRoute =
     path: '/events',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/events.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/events.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -638,7 +630,7 @@ const WorkspacesWorkspaceIdAnalyticsNewPeopleRoute =
     path: '/new-people',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/new-people.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/new-people.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -648,7 +640,7 @@ const WorkspacesWorkspaceIdAnalyticsRecentActivityRoute =
     path: '/recent-activity',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/recent-activity.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/recent-activity.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -658,7 +650,7 @@ const WorkspacesWorkspaceIdAnalyticsSmsRoute =
     path: '/sms',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/sms.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/sms.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -668,7 +660,7 @@ const WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute =
     path: '/subscribed-people',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/subscribed-people.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/subscribed-people.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -678,7 +670,7 @@ const WorkspacesWorkspaceIdAnalyticsSummaryRoute =
     path: '/summary',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/summary.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/summary.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -688,7 +680,7 @@ const WorkspacesWorkspaceIdAnalyticsTelegramRoute =
     path: '/telegram',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/telegram.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/telegram.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -698,7 +690,7 @@ const WorkspacesWorkspaceIdAutomationsNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdAutomationsRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/automations/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/automations/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -708,7 +700,7 @@ const WorkspacesWorkspaceIdBroadcastsNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdBroadcastsRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/broadcasts/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/broadcasts/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -718,7 +710,7 @@ const WorkspacesWorkspaceIdCapturedMessagesIndexRoute =
     path: '/captured-messages/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/captured-messages/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/captured-messages/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -728,7 +720,7 @@ const WorkspacesWorkspaceIdContactsNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdContactsRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/contacts/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/contacts/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -744,7 +736,7 @@ const WorkspacesWorkspaceIdCustomFieldsIndexRoute =
     path: '/custom-fields/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/custom-fields/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/custom-fields/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -754,7 +746,7 @@ const WorkspacesWorkspaceIdOnsiteFormsNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdOnsiteFormsRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/onsite-forms/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/onsite-forms/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -764,7 +756,7 @@ const WorkspacesWorkspaceIdRulesIndexRoute =
     path: '/rules/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/rules/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/rules/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -774,7 +766,7 @@ const WorkspacesWorkspaceIdRulesNewRoute =
     path: '/rules/new',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/rules/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/rules/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -784,7 +776,7 @@ const WorkspacesWorkspaceIdSegmentsIndexRoute =
     path: '/segments/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/segments/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/segments/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -794,7 +786,7 @@ const WorkspacesWorkspaceIdSegmentsNewRoute =
     path: '/segments/new',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/segments/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/segments/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -804,7 +796,7 @@ const WorkspacesWorkspaceIdSettingsIndexRoute =
     path: '/',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -814,7 +806,7 @@ const WorkspacesWorkspaceIdSettingsAiAgentsRoute =
     path: '/ai-agents',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/ai-agents.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/ai-agents.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -824,7 +816,7 @@ const WorkspacesWorkspaceIdSettingsApiKeysRoute =
     path: '/api-keys',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/api-keys.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/api-keys.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -834,7 +826,7 @@ const WorkspacesWorkspaceIdSettingsAuditLogRoute =
     path: '/audit-log',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/audit-log.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/audit-log.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -844,7 +836,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesRoute =
     path: '/data-sources',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -854,7 +846,7 @@ const WorkspacesWorkspaceIdSettingsDomainsRoute =
     path: '/domains',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/domains.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/domains.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -864,7 +856,7 @@ const WorkspacesWorkspaceIdSettingsPrivacyRoute =
     path: '/privacy',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/privacy.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/privacy.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -874,7 +866,7 @@ const WorkspacesWorkspaceIdSettingsSecurityRoute =
     path: '/security',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/security.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/security.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -884,7 +876,7 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersRoute =
     path: '/sending-providers',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/sending-providers.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -894,7 +886,7 @@ const WorkspacesWorkspaceIdSettingsTeamRoute =
     path: '/team',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/team.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/team.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -904,7 +896,7 @@ const WorkspacesWorkspaceIdSettingsWebhooksRoute =
     path: '/webhooks',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/webhooks.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/webhooks.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -914,7 +906,7 @@ const WorkspacesWorkspaceIdSuppressionsNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdSuppressionsRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/suppressions/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/suppressions/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -924,7 +916,7 @@ const WorkspacesWorkspaceIdTagsIndexRoute =
     path: '/tags/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/tags/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/tags/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -934,7 +926,7 @@ const WorkspacesWorkspaceIdTemplatesIndexRoute =
     path: '/templates/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/templates/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/templates/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -944,7 +936,7 @@ const WorkspacesWorkspaceIdTemplatesNewRoute =
     path: '/templates/new',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/templates/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/templates/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -954,7 +946,7 @@ const WorkspacesWorkspaceIdTopicsNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdTopicsRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/topics/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/topics/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -964,27 +956,7 @@ const WorkspacesWorkspaceIdTransactionalEmailsIndexRoute =
     path: '/transactional-emails/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/transactional-emails/index.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
-const ConsoleAuthedEnterpriseWorkspacesIndexRoute =
-  ConsoleAuthedEnterpriseWorkspacesIndexRouteImport.update({
-    id: '/workspaces/',
-    path: '/workspaces/',
-    getParentRoute: () => ConsoleAuthedEnterpriseRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/console/_authed/_enterprise/workspaces.index.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
-const ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute =
-  ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRouteImport.update({
-    id: '/workspaces/$workspaceId',
-    path: '/workspaces/$workspaceId',
-    getParentRoute: () => ConsoleAuthedEnterpriseRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/console/_authed/_enterprise/workspaces.$workspaceId.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/transactional-emails/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -994,7 +966,7 @@ const WorkspacesWorkspaceIdAnalyticsEmailIndexRoute =
     path: '/email/',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/email/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/email/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1004,7 +976,7 @@ const WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute =
     path: '/email/deliverability',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/email/deliverability.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/email/deliverability.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1014,7 +986,7 @@ const WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute =
     path: '/email/opens-by-hour',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/analytics/email/opens-by-hour.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1024,7 +996,7 @@ const WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute =
     path: '/automations/$automationId/edit',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/automations_/$automationId/edit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/automations_/$automationId/edit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1034,7 +1006,7 @@ const WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute =
     path: '/automations/$automationId/report',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/automations_/$automationId/report.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/automations_/$automationId/report.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1044,7 +1016,7 @@ const WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute =
     path: '/automations/$automationId/skipped-entries',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1054,7 +1026,7 @@ const WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute =
     path: '/captured-messages/$messageId/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/captured-messages/$messageId/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/captured-messages/$messageId/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1064,7 +1036,7 @@ const WorkspacesWorkspaceIdContactsImportsNewRoute =
     path: '/imports/new',
     getParentRoute: () => WorkspacesWorkspaceIdContactsRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/contacts/imports/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/contacts/imports/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1074,7 +1046,7 @@ const WorkspacesWorkspaceIdContactsContactIdIndexRoute =
     path: '/',
     getParentRoute: () => WorkspacesWorkspaceIdContactsContactIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/contacts_/$contactId/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/contacts_/$contactId/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1084,7 +1056,7 @@ const WorkspacesWorkspaceIdContactsContactIdChannelsRoute =
     path: '/channels',
     getParentRoute: () => WorkspacesWorkspaceIdContactsContactIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/contacts_/$contactId/channels.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/contacts_/$contactId/channels.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1094,7 +1066,7 @@ const WorkspacesWorkspaceIdContactsContactIdEditRoute =
     path: '/edit',
     getParentRoute: () => WorkspacesWorkspaceIdContactsContactIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/contacts_/$contactId/edit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/contacts_/$contactId/edit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1104,7 +1076,7 @@ const WorkspacesWorkspaceIdContactsContactIdEventsRoute =
     path: '/events',
     getParentRoute: () => WorkspacesWorkspaceIdContactsContactIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/contacts_/$contactId/events.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/contacts_/$contactId/events.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1114,7 +1086,7 @@ const WorkspacesWorkspaceIdContactsImportsImportIdRoute =
     path: '/contacts/imports/$importId',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/contacts_/imports/$importId.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/contacts_/imports/$importId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1124,7 +1096,7 @@ const WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEditRoute =
     path: '/email-broadcasts/$broadcastId/edit',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1134,7 +1106,7 @@ const WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRoute =
     path: '/email-broadcasts/$broadcastId/report',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1144,7 +1116,7 @@ const WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdIndexRoute =
     path: '/onsite-forms/$onsiteFormId/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1154,7 +1126,7 @@ const WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEditRoute =
     path: '/onsite-forms/$onsiteFormId/edit',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1164,7 +1136,7 @@ const WorkspacesWorkspaceIdRulesRuleIdIndexRoute =
     path: '/rules/$ruleId/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/rules/$ruleId/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/rules/$ruleId/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1174,7 +1146,7 @@ const WorkspacesWorkspaceIdRulesRuleIdEditRoute =
     path: '/rules/$ruleId/edit',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/rules/$ruleId/edit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/rules/$ruleId/edit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1184,7 +1156,7 @@ const WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute =
     path: '/segments/$segmentId/',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/segments/$segmentId/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/segments/$segmentId/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1194,7 +1166,7 @@ const WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute =
     path: '/segments/$segmentId/duplicate',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/segments/$segmentId/duplicate.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/segments/$segmentId/duplicate.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1204,7 +1176,7 @@ const WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute =
     path: '/segments/$segmentId/edit',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/segments/$segmentId/edit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/segments/$segmentId/edit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1214,7 +1186,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsDataSourcesRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1224,7 +1196,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute =
     path: '/data-sources/backend',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources_/backend.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources_/backend.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1234,7 +1206,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute =
     path: '/data-sources/http-api',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources_/http-api.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources_/http-api.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1244,7 +1216,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute =
     path: '/data-sources/mobile',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources_/mobile.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources_/mobile.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1254,7 +1226,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute =
     path: '/data-sources/website',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources_/website.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources_/website.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1264,7 +1236,7 @@ const WorkspacesWorkspaceIdSettingsDomainsNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsDomainsRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/domains/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/domains/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1274,7 +1246,7 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsSendingProvidersRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/sending-providers/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1284,7 +1256,7 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdRoute =
     path: '/sending-providers/$providerId',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1294,7 +1266,7 @@ const WorkspacesWorkspaceIdSettingsTeamIndexRoute =
     path: '/',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsTeamRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/team/index.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/team/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1304,7 +1276,7 @@ const WorkspacesWorkspaceIdSettingsTeamAccessRoute =
     path: '/access',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsTeamRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/team/access.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/team/access.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1314,7 +1286,7 @@ const WorkspacesWorkspaceIdSettingsTeamInvitationsRoute =
     path: '/invitations',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsTeamRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/team/invitations.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/team/invitations.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1324,7 +1296,7 @@ const WorkspacesWorkspaceIdSettingsWebhooksNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsWebhooksRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/webhooks/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/webhooks/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1334,7 +1306,7 @@ const WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute =
     path: '/webhooks/$webhookId',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1344,7 +1316,7 @@ const WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEditRoute =
     path: '/sms-broadcasts/$broadcastId/edit',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1354,7 +1326,7 @@ const WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdReportRoute =
     path: '/sms-broadcasts/$broadcastId/report',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1364,7 +1336,7 @@ const WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRoute =
     path: '/telegram-broadcasts/$broadcastId/edit',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1374,7 +1346,7 @@ const WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute =
     path: '/telegram-broadcasts/$broadcastId/report',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1384,7 +1356,7 @@ const WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute =
     path: '/templates/$templateId/edit',
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/templates/$templateId/edit.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/templates/$templateId/edit.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1396,7 +1368,7 @@ const WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute =
       getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
     } as any,
   ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1406,7 +1378,7 @@ const WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRoute =
     path: '/api-tokens/new',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsApiKeysRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1416,7 +1388,7 @@ const WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRoute =
     path: '/personal-tokens/new',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsApiKeysRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1426,7 +1398,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute =
     path: '/data-sources/platforms/$platform',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1436,7 +1408,7 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersNewChannelRoute =
     path: '/new/$channel',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsSendingProvidersRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1446,7 +1418,7 @@ const WorkspacesWorkspaceIdSettingsTeamInvitationsNewRoute =
     path: '/new',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsTeamInvitationsRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/team/invitations/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/team/invitations/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1458,7 +1430,7 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRo
       getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
     } as any,
   ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1470,7 +1442,7 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNewRoute =
       getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
     } as any,
   ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1480,7 +1452,7 @@ const WorkspacesWorkspaceIdSettingsTeamAccessJoinDomainsNewRoute =
     path: '/join-domains/new',
     getParentRoute: () => WorkspacesWorkspaceIdSettingsTeamAccessRoute,
   } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/team/access/join-domains/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/team/access/join-domains/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1493,7 +1465,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformConnectionsNewRou
         WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute,
     } as any,
   ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1506,7 +1478,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsNewRoute =
         WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute,
     } as any,
   ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1518,7 +1490,7 @@ const WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputsInputIdRout
       getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
     } as any,
   ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1531,7 +1503,7 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSe
         WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRoute,
     } as any,
   ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1544,7 +1516,7 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdSe
         WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRoute,
     } as any,
   ).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.lazy.tsx').then(
+    import('./../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1642,7 +1614,6 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/tags/': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
   '/workspaces/$workspaceId/transactional-emails/': typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
-  '/console/workspaces/$workspaceId': typeof ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   '/workspaces/$workspaceId/automations/$automationId/edit': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute
@@ -1676,7 +1647,6 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
-  '/console/workspaces/': typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
   '/workspaces/$workspaceId/analytics/email/': typeof WorkspacesWorkspaceIdAnalyticsEmailIndexRoute
   '/workspaces/$workspaceId/captured-messages/$messageId/': typeof WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute
   '/workspaces/$workspaceId/contacts/$contactId/': typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
@@ -1784,7 +1754,6 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/tags': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
   '/workspaces/$workspaceId/transactional-emails': typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
-  '/console/workspaces/$workspaceId': typeof ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   '/workspaces/$workspaceId/automations/$automationId/edit': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute
@@ -1818,7 +1787,6 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
-  '/console/workspaces': typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
   '/workspaces/$workspaceId/analytics/email': typeof WorkspacesWorkspaceIdAnalyticsEmailIndexRoute
   '/workspaces/$workspaceId/captured-messages/$messageId': typeof WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute
   '/workspaces/$workspaceId/contacts/$contactId': typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
@@ -1876,7 +1844,6 @@ export interface FileRoutesById {
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account/': typeof AccountIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
-  '/console/_authed/_enterprise': typeof ConsoleAuthedEnterpriseRouteRouteWithChildren
   '/workspaces/$workspaceId/analytics': typeof WorkspacesWorkspaceIdAnalyticsRouteRouteWithChildren
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
   '/console/_authed/account': typeof ConsoleAuthedAccountRoute
@@ -1937,7 +1904,6 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/tags/': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
   '/workspaces/$workspaceId/transactional-emails/': typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
-  '/console/_authed/_enterprise/workspaces/$workspaceId': typeof ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   '/workspaces/$workspaceId/automations_/$automationId/edit': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute
@@ -1971,7 +1937,6 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
-  '/console/_authed/_enterprise/workspaces/': typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
   '/workspaces/$workspaceId/analytics/email/': typeof WorkspacesWorkspaceIdAnalyticsEmailIndexRoute
   '/workspaces/$workspaceId/captured-messages/$messageId/': typeof WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute
   '/workspaces/$workspaceId/contacts_/$contactId/': typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
@@ -2089,7 +2054,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/tags/'
     | '/workspaces/$workspaceId/templates/'
     | '/workspaces/$workspaceId/transactional-emails/'
-    | '/console/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
     | '/workspaces/$workspaceId/automations/$automationId/edit'
@@ -2123,7 +2087,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
-    | '/console/workspaces/'
     | '/workspaces/$workspaceId/analytics/email/'
     | '/workspaces/$workspaceId/captured-messages/$messageId/'
     | '/workspaces/$workspaceId/contacts/$contactId/'
@@ -2231,7 +2194,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/tags'
     | '/workspaces/$workspaceId/templates'
     | '/workspaces/$workspaceId/transactional-emails'
-    | '/console/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
     | '/workspaces/$workspaceId/automations/$automationId/edit'
@@ -2265,7 +2227,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
-    | '/console/workspaces'
     | '/workspaces/$workspaceId/analytics/email'
     | '/workspaces/$workspaceId/captured-messages/$messageId'
     | '/workspaces/$workspaceId/contacts/$contactId'
@@ -2322,7 +2283,6 @@ export interface FileRouteTypes {
     | '/workspaces/new'
     | '/account/'
     | '/sign-up/'
-    | '/console/_authed/_enterprise'
     | '/workspaces/$workspaceId/analytics'
     | '/workspaces/$workspaceId/settings'
     | '/console/_authed/account'
@@ -2383,7 +2343,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/tags/'
     | '/workspaces/$workspaceId/templates/'
     | '/workspaces/$workspaceId/transactional-emails/'
-    | '/console/_authed/_enterprise/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
     | '/workspaces/$workspaceId/automations_/$automationId/edit'
@@ -2417,7 +2376,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
-    | '/console/_authed/_enterprise/workspaces/'
     | '/workspaces/$workspaceId/analytics/email/'
     | '/workspaces/$workspaceId/captured-messages/$messageId/'
     | '/workspaces/$workspaceId/contacts_/$contactId/'
@@ -2707,13 +2665,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/console/'
       preLoaderRoute: typeof ConsoleAuthedIndexRouteImport
-      parentRoute: typeof ConsoleAuthedRouteRoute
-    }
-    '/console/_authed/_enterprise': {
-      id: '/console/_authed/_enterprise'
-      path: ''
-      fullPath: '/console'
-      preLoaderRoute: typeof ConsoleAuthedEnterpriseRouteRouteImport
       parentRoute: typeof ConsoleAuthedRouteRoute
     }
     '/console/_authed/account': {
@@ -3129,20 +3080,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
-    '/console/_authed/_enterprise/workspaces/': {
-      id: '/console/_authed/_enterprise/workspaces/'
-      path: '/workspaces'
-      fullPath: '/console/workspaces/'
-      preLoaderRoute: typeof ConsoleAuthedEnterpriseWorkspacesIndexRouteImport
-      parentRoute: typeof ConsoleAuthedEnterpriseRouteRoute
-    }
-    '/console/_authed/_enterprise/workspaces/$workspaceId': {
-      id: '/console/_authed/_enterprise/workspaces/$workspaceId'
-      path: '/workspaces/$workspaceId'
-      fullPath: '/console/workspaces/$workspaceId'
-      preLoaderRoute: typeof ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRouteImport
-      parentRoute: typeof ConsoleAuthedEnterpriseRouteRoute
-    }
     '/workspaces/$workspaceId/analytics/email/': {
       id: '/workspaces/$workspaceId/analytics/email/'
       path: '/email'
@@ -3538,24 +3475,6 @@ const AccountRouteRouteWithChildren = AccountRouteRoute._addFileChildren(
   AccountRouteRouteChildren,
 )
 
-interface ConsoleAuthedEnterpriseRouteRouteChildren {
-  ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute: typeof ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute
-  ConsoleAuthedEnterpriseWorkspacesIndexRoute: typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
-}
-
-const ConsoleAuthedEnterpriseRouteRouteChildren: ConsoleAuthedEnterpriseRouteRouteChildren =
-  {
-    ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute:
-      ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute,
-    ConsoleAuthedEnterpriseWorkspacesIndexRoute:
-      ConsoleAuthedEnterpriseWorkspacesIndexRoute,
-  }
-
-const ConsoleAuthedEnterpriseRouteRouteWithChildren =
-  ConsoleAuthedEnterpriseRouteRoute._addFileChildren(
-    ConsoleAuthedEnterpriseRouteRouteChildren,
-  )
-
 interface ConsoleAuthedInvitationsRouteChildren {
   ConsoleAuthedInvitationsNewRoute: typeof ConsoleAuthedInvitationsNewRoute
 }
@@ -3585,7 +3504,6 @@ const ConsoleAuthedSignUpItemsRouteWithChildren =
   )
 
 interface ConsoleAuthedRouteRouteChildren {
-  ConsoleAuthedEnterpriseRouteRoute: typeof ConsoleAuthedEnterpriseRouteRouteWithChildren
   ConsoleAuthedAccountRoute: typeof ConsoleAuthedAccountRoute
   ConsoleAuthedInstanceRoute: typeof ConsoleAuthedInstanceRoute
   ConsoleAuthedInvitationsRoute: typeof ConsoleAuthedInvitationsRouteWithChildren
@@ -3597,8 +3515,6 @@ interface ConsoleAuthedRouteRouteChildren {
 }
 
 const ConsoleAuthedRouteRouteChildren: ConsoleAuthedRouteRouteChildren = {
-  ConsoleAuthedEnterpriseRouteRoute:
-    ConsoleAuthedEnterpriseRouteRouteWithChildren,
   ConsoleAuthedAccountRoute: ConsoleAuthedAccountRoute,
   ConsoleAuthedInstanceRoute: ConsoleAuthedInstanceRoute,
   ConsoleAuthedInvitationsRoute: ConsoleAuthedInvitationsRouteWithChildren,

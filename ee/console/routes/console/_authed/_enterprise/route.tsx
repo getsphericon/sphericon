@@ -1,16 +1,15 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { StaffPermission } from '../../../../generated/staff-orval/models.ts'
-import { Route as consoleHomeRoute } from '../index.tsx'
+import { Route as consoleHomeRoute } from '#core/routes/console/_authed/index.tsx'
+
+import { consoleSection } from '../../../../console.ts'
 
 // The Enterprise sections of the console (ADR 0063): reachable only when the server serves them,
 // otherwise a link or a typed URL lands on the console home.
 export const Route = createFileRoute('/console/_authed/_enterprise')({
   beforeLoad: ({ context }) => {
-    if (
-      !context.enterprise ||
-      !context.staff.permissions.includes(StaffPermission.workspacesread)
-    ) {
+    const { features, staff } = context
+    if (!consoleSection.offered({ features, can: (p) => staff.permissions.includes(p) })) {
       throw redirect({ to: consoleHomeRoute.to })
     }
   },

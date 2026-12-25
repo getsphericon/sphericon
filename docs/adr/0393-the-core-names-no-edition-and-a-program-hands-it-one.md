@@ -41,6 +41,10 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
 - **A program brings the frontend it built.** `EditionParts.Frontend` replaces the SPA the core embeds,
   since an Edition's has screens of its own. The tracker and the changelog are the core's in every
   program, which embeds them from the core's tree with the build tags it is built with.
+- **The frontend has the same seam.** The core reads its route tree, the extra section of the Staff
+  console and the extra texts through `#edition/`, which is `src/edition/` and adds nothing. A build of
+  an Edition points it at a directory of its own, `ee/console/` for the Enterprise one, which may lie
+  outside the core's tree (`docs/architecture/frontend.md`).
 - **The command line is a package, and a binary is a main over it.** `commands.Main` of
   `internal/commandline/commands` takes a `commands.Edition`: the `app.Edition`, the names of its variables, the
   doctor's line on the License key and the Edition's own commands. `cmd/sphericon` is one call with

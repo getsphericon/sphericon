@@ -2,25 +2,23 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { StaffPermission } from '../generated/staff-orval/models.ts'
-import type {
-  StaffWorkspaceResource,
-  StaffSuspendInput,
-} from '../generated/staffee-orval/models.ts'
-import { getStaffWorkspacesListMockHandler } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.msw.ts'
+import { StaffPermission } from '#core/generated/staff-orval/models.ts'
+import { expectAccessible } from '#core/test/expectAccessible.ts'
+import { page } from '#core/test/payloads.ts'
+import { staffProblem as problem } from '#core/test/problem.ts'
+import { renderWithRouter } from '#core/test/renderWithRouter.tsx'
+import { routeMount } from '#core/test/routeMount.ts'
+import { signedInStaff } from '#core/test/staffSession.ts'
+import { worker } from '#core/test/worker.ts'
+
+import type { StaffWorkspaceResource, StaffSuspendInput } from './generated/staffee-orval/models.ts'
+import { getStaffWorkspacesListMockHandler } from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.msw.ts'
 import {
   getStaffWorkspacesListUrl,
   getStaffWorkspacesSuspendUrl,
-} from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
-import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
-import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
-import { expectAccessible } from '../test/expectAccessible.ts'
-import { page } from '../test/payloads.ts'
-import { staffProblem as problem } from '../test/problem.ts'
-import { renderWithRouter } from '../test/renderWithRouter.tsx'
-import { routeMount } from '../test/routeMount.ts'
-import { signedInStaff } from '../test/staffSession.ts'
-import { worker } from '../test/worker.ts'
+} from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
+import { Route as consoleWorkspaceRoute } from './routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
+import { Route as consoleWorkspacesRoute } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { ConsoleWorkspacesPage } from './workspaces.tsx'
 
 const HOME = routeMount(consoleWorkspacesRoute)

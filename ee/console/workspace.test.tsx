@@ -1,19 +1,29 @@
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import { StaffLicenseFeature, StaffPermission } from '../generated/staff-orval/models.ts'
-import { getStaffInstanceGetLicenseMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
+import { StaffLicenseFeature, StaffPermission } from '#core/generated/staff-orval/models.ts'
+import { getStaffInstanceGetLicenseMockHandler } from '#core/generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
+import { expectAccessible } from '#core/test/expectAccessible.ts'
+import { page, staffLicense, testId } from '#core/test/payloads.ts'
+import { staffProblem as problem } from '#core/test/problem.ts'
+import { idle } from '#core/test/queryClients.ts'
+import { recording } from '#core/test/recording.ts'
+import { renderWithRouter } from '#core/test/renderWithRouter.tsx'
+import { routeMount, withSearch } from '#core/test/routeMount.ts'
+import { signedInStaff } from '#core/test/staffSession.ts'
+import { worker } from '#core/test/worker.ts'
+
 import type {
   StaffWorkspaceDetailResource,
   StaffSuspendInput,
   StaffSendCapInput,
-} from '../generated/staffee-orval/models.ts'
+} from './generated/staffee-orval/models.ts'
 import {
   getStaffWorkspacesListMockHandler,
   getStaffWorkspacesGetMockHandler,
   getStaffWorkspaceAuditListMockHandler,
   getStaffWorkspacesUnsuspendMockHandler,
-} from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.msw.ts'
+} from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.msw.ts'
 import {
   getStaffWorkspaceAuditListUrl,
   getStaffWorkspacesGetUrl,
@@ -23,17 +33,8 @@ import {
   getStaffWorkspacesClearSendCapUrl,
   getStaffWorkspacesExemptUrl,
   getStaffWorkspacesUnexemptUrl,
-} from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
-import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
-import { expectAccessible } from '../test/expectAccessible.ts'
-import { page, staffLicense, testId } from '../test/payloads.ts'
-import { staffProblem as problem } from '../test/problem.ts'
-import { idle } from '../test/queryClients.ts'
-import { recording } from '../test/recording.ts'
-import { renderWithRouter } from '../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../test/routeMount.ts'
-import { signedInStaff } from '../test/staffSession.ts'
-import { worker } from '../test/worker.ts'
+} from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
+import { Route as consoleWorkspaceRoute } from './routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { ConsoleWorkspacePage } from './workspace.tsx'
 
 const MOUNT = routeMount(consoleWorkspaceRoute, { workspaceId: '5' })

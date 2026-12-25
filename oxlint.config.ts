@@ -230,22 +230,23 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ['src/**', 'libs/email-editor/editor/**'],
+      files: ['src/**', 'ee/console/**', 'libs/email-editor/editor/**'],
       rules: { 'typescript/consistent-type-assertions': ['error', { assertionStyle: 'never' }] },
     },
     {
-      files: ['libs/**', 'src/**', 'packages/**', 'demo/**'],
+      files: ['libs/**', 'src/**', 'ee/console/**', 'packages/**', 'demo/**'],
       rules: { 'react-hooks/rules-of-hooks': 'error' },
     },
     // Application code has named exports and reads its settings through the config module; the tool
     // configs at the repo root (vite, knip, oxlint, ...) must default-export and read process.env.
     {
-      files: ['libs/**', 'src/**', 'packages/*/src/**', 'demo/*/src/**'],
+      files: ['libs/**', 'src/**', 'ee/console/**', 'packages/*/src/**', 'demo/*/src/**'],
+      excludeFiles: ['ee/console/*.config.ts'],
       rules: { 'import/no-default-export': 'error', 'node/no-process-env': 'error' },
     },
     // Text shown to a person comes from the catalog; the punctuation joining translated pieces is not text.
     {
-      files: ['libs/**', 'src/**'],
+      files: ['libs/**', 'src/**', 'ee/console/**'],
       rules: { 'react/jsx-no-literals': ['error', { allowedStrings: [':', '(', ')'] }] },
     },
     // The files that wrap a restricted import: Mantine's PasswordInput and the data grid's store.
@@ -258,7 +259,9 @@ export default defineConfig({
     'dist',
     'libs/email-editor/editor/src/generated',
     'src/generated',
-    'src/routeTree.gen.ts',
+    'src/edition/routeTree.gen.ts',
+    'ee/console/generated',
+    'ee/console/routeTree.gen.ts',
     'internal/contractcopy/testdata',
     'types/resources.d.ts',
     'packages/*/src/generated',

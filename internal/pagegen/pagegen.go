@@ -21,7 +21,7 @@ import (
 // The route tree read and the Go file written, relative to the repository root, where
 // `mise run generate` runs.
 const (
-	Source = "src/routeTree.gen.ts"
+	Source = "src/edition/routeTree.gen.ts"
 	Out    = "internal/kernel/pagelinks/pages_gen.go"
 )
 
