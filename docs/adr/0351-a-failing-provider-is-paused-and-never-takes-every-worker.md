@@ -32,8 +32,8 @@ of a remote executor however many copies run.
 - **A send that finds no call free at its account waits for one in its worker**, a second at most,
   also beyond the share. It passes the breakers again when a call ends, so it never goes to an account
   paused while it waited, and the wait ends with the job's context. A request of a person or of the
-  API does not wait, and neither does another operation: a check, a read or a quota lookup is put off
-  as before.
+  API does not wait, and neither does another operation: a check, a read, a quota lookup or the answer to a
+  Telegram button is put off as before.
 - **Only an account that answers has sends waiting beyond the share**: one with a call the service
   answered in the last 10 seconds. A timeout, an unavailable service and a send with an unknown outcome
   are no answer. Every other account's waiting sends count in the share, so a service that hangs holds
@@ -69,8 +69,28 @@ second: 331 recipients went at 1.2 a second with 5.8 tries each, and at 7.8 with
 sends waited; 1031 recipients went at 9.1. Waiting inside the share alone reached 4.8, and a
 retry time worked out from how fast places free, 2.0.
 
-Waiting beyond the share costs a bounded hold on the other Providers: the workers of a queue can all be
-on one answering account for up to a second at a time. A service that starts to hang keeps those beyond
-its share for 10 seconds after its last answer. And the
-sends a full share refuses now come back about every poll, so a long backlog of a hanging Provider is
-tried again and again, ahead of or among the jobs of others, until its breaker pauses it.
+### What it costs
+
+- **One answering account holds up its whole queue for as long as its backlog lasts.** Jobs are taken
+  in the order they fall due, every recipient of an unpaced Broadcast is due at once, and each try now
+  holds a worker for up to a second where it was refused in milliseconds. A job that falls due later
+  waits behind the backlog. Measured on one replica, 1031 recipients of an account answering in 200 ms:
+  a job due in the Broadcasts queue 20 seconds after the start ran 65 seconds late, one due after 40
+  seconds 49 seconds late, where without the wait they were 1 and 2 seconds late. It grows with the
+  audience: a model puts it at about 4 minutes for 3000 recipients and 16 for 10,000, and at about
+  2 minutes for 1000 when a call takes 5 seconds. A cap on the workers one account holds, together with
+  a retry time by the send's place in the backlog, did not bound it: every job ahead is still tried once
+  before a later one runs. The backlog itself is dealt with in #3940.
+- **A full share turns away the healthy accounts of the Provider too.** It does so whether the calls
+  that fill it are of a service that hangs or of other healthy accounts: such a send is put off at once.
+- **A Hold or a cancel that lands while a send waits does not stop that send**: the checks were made
+  before the wait.
+- **A process that dies while a send waits leaves it Unconfirmed** though it never left, because the
+  hand-over is recorded before the wait ([[0245-a-send-goes-out-at-most-once-and-an-unanswered-one-is-unconfirmed]],
+  which still holds: a marked claim is never resent). At most as many messages as the queue has workers
+  beyond the two calls: 8 of the Broadcasts queue and 3 of the default one on a replica. A cancelled
+  attempt, as of a shutdown, is not among them: it clears the mark and drops its claim.
+- **A waiting Automation step keeps its transaction open**, a database connection, for that second.
+- A service that starts to hang keeps the sends beyond its share for 10 seconds after its last answer.
+  And the sends a full share refuses come back about every poll, so a long backlog of a hanging
+  Provider is tried again and again, ahead of or among the jobs of others, until its breaker pauses it.

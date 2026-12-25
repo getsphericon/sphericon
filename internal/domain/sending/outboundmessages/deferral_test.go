@@ -1,6 +1,7 @@
 package outboundmessages_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 	"time"
@@ -117,4 +118,40 @@ func TestGenuineProviderFailureStillFailsTheMessage(t *testing.T) {
 	require.NoError(t, err)
 	failed := byKey(t, env, "bc:perm")
 	assert.Equal(t, deliverystate.Failed, failed.DeliveryState)
+}
+
+// A send whose context ends while it waits for a place in its worker (a shutdown) reached no
+// provider: its claim is dropped, so the same Request sends it.
+func TestASendCancelledWhileItWaitsForAPlaceCanBeSentAgain(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.DuringCustomerSend(func() { cancel() }))
+	m := newModule(env)
+	env.CustomerMail.SetErr(messaging.ErrExecutorBusy)
+	// test writes: the send cancelled is the operation under test.
+	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:shutdown", fixtures.ContactAliceID))
+	require.NoError(t, err)
+	env.CustomerMail.SetErr(nil)
+
+	again := send(t, m, env, "bc:shutdown")
+
+	assert.Equal(t, outboundmessages.Sent, again.Outcome)
+	assert.Equal(t, []int64{again.MessageID}, outboundIDs(env.CustomerMail.Messages()))
+}
+
+// A Transactional send never defers: cancelled the same way, it hands its claim back for the retry.
+func TestATransactionalSendCancelledWhileItWaitsForAPlaceCanBeSentAgain(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.DuringCustomerSend(func() { cancel() }))
+	m := newModule(env)
+	env.CustomerMail.SetErr(messaging.ErrExecutorBusy)
+	// test writes: the send cancelled is the operation under test.
+	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:shutdown", "buyer@example.com"))
+	require.ErrorIs(t, err, messaging.ErrExecutorBusy)
+	env.CustomerMail.SetErr(nil)
+
+	// test writes: the retry is the operation under test.
+	again, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), transactional("tx:shutdown", "buyer@example.com"))
+
+	require.NoError(t, err)
+	assert.Equal(t, outboundmessages.Sent, again.Outcome)
 }

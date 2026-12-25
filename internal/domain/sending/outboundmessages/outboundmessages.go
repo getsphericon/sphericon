@@ -664,6 +664,10 @@ func (call *send) settle(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMe
 }
 
 func (call *send) settleRefusal(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, d delivery) (Result, error) {
+	// A refusal may be of a send whose attempt was cancelled while it waited for a place, with its
+	// hand-over marked: a mark left behind would end Unconfirmed a message that never left.
+	ctx, cancel := outliving(ctx)
+	defer cancel()
 	err := d.err
 	if refusal, ok := errors.AsType[smsContentRefusalError](err); ok {
 		return call.m.recordContentRefusal(ctx, s, msg, refusal)

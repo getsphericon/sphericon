@@ -479,7 +479,7 @@ func (r *Router) SendTelegram(ctx context.Context, request *integrationv1.SendTe
 func (r *Router) AcknowledgeTelegram(ctx context.Context, request *integrationv1.AcknowledgeTelegramRequest) (*integrationv1.AcknowledgeTelegramResponse, error) {
 	selected, status := r.resolve(ctx, request.GetProviderId())
 	if executor, ok := selected.(providerexec.TelegramExecutor); ok {
-		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.AcknowledgeTelegram, request)
+		out, err := execute(ctx, &r.guard, acknowledging(request.GetProviderId(), request.GetCredentials()), executor.AcknowledgeTelegram, request)
 		if diagnostic, held := heldBack(err); held {
 			return &integrationv1.AcknowledgeTelegramResponse{
 				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,
@@ -525,6 +525,12 @@ func (r *Router) VerifyCallback(ctx context.Context, request *integrationv1.Veri
 // answer counts against the service.
 func sending(provider string, account any) call {
 	return call{provider: provider, account: account, identity: account, judge: sent, waits: true}
+}
+
+// acknowledging is the answer to a press of a Telegram button: it is judged as a send and, being no
+// message of a queue, waits for no place (ADR 0351).
+func acknowledging(provider string, account any) call {
+	return call{provider: provider, account: account, identity: account, judge: sent}
 }
 
 func asking(provider string, account any) call {

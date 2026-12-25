@@ -17,9 +17,18 @@ import (
 // not a failure and not a hold, just a race to wait out.
 const inProgressWait = 30 * time.Second
 
-// giveUpTimeout bounds the give-up of an attempt whose own time is up. It is shorter than the margin a
-// stopping job client leaves its cancelled jobs (jobs.StopTimeout).
+// giveUpTimeout bounds what an attempt whose own time is up still writes: its give-up, and what it
+// undoes after a refusal. It is shorter than the margin a stopping job client leaves its cancelled jobs
+// (jobs.StopTimeout).
 const giveUpTimeout = 3 * time.Second
+
+// outliving is ctx, or once ctx is over, one that outlives it for giveUpTimeout.
+func outliving(ctx context.Context) (context.Context, context.CancelFunc) {
+	if ctx.Err() == nil {
+		return ctx, func() {}
+	}
+	return context.WithTimeout(context.WithoutCancel(ctx), giveUpTimeout)
+}
 
 // SendQueued is one attempt of a job whose whole work is the send of req. A Hold, a Deferral and a
 // live claim of another attempt wait, spending no attempt; a decided message ends the job; any other
@@ -89,11 +98,8 @@ func (*Module) AfterFailure(ctx context.Context, f FailedAttempt) jobrun.Outcome
 	if out.Err == nil || out.Wait > 0 || !f.Attempt.Final(f.Err) {
 		return out
 	}
-	if ctx.Err() != nil {
-		late, cancel := context.WithTimeout(context.WithoutCancel(ctx), giveUpTimeout)
-		defer cancel()
-		ctx = late
-	}
+	ctx, cancel := outliving(ctx)
+	defer cancel()
 	gerr := f.GiveUp(ctx)
 	if gerr == nil {
 		return out
