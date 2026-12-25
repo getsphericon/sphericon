@@ -36,7 +36,8 @@ function isCatalogLanguage(value: string): value is keyof typeof CATALOGS {
 // is Russian), and English when none is.
 function browserLanguage(): Language {
   for (const tag of navigator.languages) {
-    const { language } = new Intl.Locale(tag)
+    // Not Intl.Locale: it throws on a tag some browsers send (`en-US@posix`), and the page with it.
+    const language = tag.toLowerCase().split('-', 1)[0] ?? ''
     if (language === 'en' || isCatalogLanguage(language)) {
       return language
     }

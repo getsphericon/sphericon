@@ -42,7 +42,8 @@ function isWritten(language: string): language is keyof typeof formPhrases {
 
 export function browserPhrases(): FormPhrases {
   for (const tag of navigator.languages) {
-    const { language } = new Intl.Locale(tag)
+    // Not Intl.Locale: it throws on a tag some browsers send (`en-US@posix`), and the form with it.
+    const language = tag.toLowerCase().split('-', 1)[0] ?? ''
     if (isWritten(language)) {
       return formPhrases[language]
     }

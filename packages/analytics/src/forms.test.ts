@@ -282,6 +282,8 @@ test('shows a final message when the displayed version is closed', async () => {
 test.each([
   ['ru-RU', 'Не удалось отправить форму. Попробуйте ещё раз.', 'Закрыть'],
   ['es-MX', 'No se pudo enviar el formulario. Inténtalo de nuevo.', 'Cerrar'],
+  // No valid language tag, yet a browser may send it.
+  ['en-US@posix', 'The form could not be submitted. Try again.', 'Close'],
 ])(
   'a form says its own phrases in the language of a browser that prefers %s',
   async (preferred, failed, close) => {
