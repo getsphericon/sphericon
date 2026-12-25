@@ -406,7 +406,8 @@ func TestSiteBrandKitRefusesAFooterWhoseLiquidCannotBeRendered(t *testing.T) {
 			_, err := c.SiteBrandKitSave(ctx, in, siteapi.SiteBrandKitSaveParams{WorkspaceID: workspaceID})
 
 			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.ElementsMatch(t, []string{"footer"}, slices.Collect(maps.Keys(problem.Fields)))
+			refused := slices.Collect(maps.Keys(problem.Fields))
+			assert.ElementsMatch(t, []string{"footer"}, refused)
 			assert.Contains(t, problem.Fields["footer"], tc.reason)
 			after := getBrandKit(t, c, workspaceID)
 			assert.Equal(t, before, after, "a refused save stores nothing")

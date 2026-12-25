@@ -318,7 +318,8 @@ func checkFooter(in Input) error {
 	if err := emailblocksrender.CheckDocument(in.Footer, fieldname.Footer); err != nil {
 		return emailrender.DocumentError(err)
 	}
-	_, err := emailrender.Build(emailrender.Written{Style: kitOfInput(in).Style(), Doc: in.Footer})
+	style := kitOfInput(in).Style()
+	_, err := emailrender.Build(emailrender.Written{Style: style, Doc: in.Footer})
 	if errors.Is(err, emailrender.ErrInvalidContent) {
 		refused := &validation.FieldsError{}
 		refused.Add(fieldname.Footer, i18n.ID{}, validation.TextOf(err))
