@@ -15,6 +15,7 @@ import (
 // beside the row (ADR 0168), so only a write of the row itself moves it.
 type RevisionMixin struct {
 	mixin.Schema
+
 	// ColumnDefault gives the column the first revision in the database too, for a table the last
 	// release already inserts into (ADR 0368).
 	ColumnDefault bool
