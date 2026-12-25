@@ -84,11 +84,17 @@ func recordedOf(workspace, destination string, channel channels.Channel, state S
 	consents := sql.Table(engagementtrackingconsent.Table)
 	sameDestination := destkey.Match(channel, func() string { return consents.C(engagementtrackingconsent.FieldDestination) },
 		func(b *sql.Builder) { b.Ident(destination) })
-	return sql.Select(consents.C(engagementtrackingconsent.FieldID)).From(consents).Where(sql.And(
+	recorded := []*sql.Predicate{
 		// Every Workspace-owned table names its Workspace in the same column (WorkspaceMixin).
 		sql.ColumnsEQ(consents.C(engagementtrackingconsent.FieldWorkspaceID), workspace),
 		sameDestination,
 		sql.EQ(consents.C(engagementtrackingconsent.FieldChannel), string(channel)),
 		sql.EQ(consents.C(engagementtrackingconsent.FieldState), string(state)),
-	))
+	}
+	// A grant given through a Captured message's link is none for a read that is no send; a refusal
+	// under one stays.
+	if state == Granted {
+		recorded = append(recorded, sql.EQ(consents.C(engagementtrackingconsent.FieldCapturedGrant), false))
+	}
+	return sql.Select(consents.C(engagementtrackingconsent.FieldID)).From(consents).Where(sql.And(recorded...))
 }

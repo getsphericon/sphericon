@@ -68,6 +68,9 @@ model UnsubscribeResource {
 
   /** Creation timestamp */
   createdAt: Timestamp;
+
+  /** Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other */
+  returnedByCapture: boolean;
 }
 
 /** A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342) */
@@ -128,6 +131,9 @@ model ConfirmationResource {
 
   /** When the consent was recorded */
   createdAt: Timestamp;
+
+  /** Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /** A page of Confirmations, newest first by id, with the exact totals of the list (ADR 0342) */
@@ -466,6 +472,9 @@ model EngagementTrackingConsentResource {
 
   /** When the consent last changed */
   updatedAt: Timestamp;
+
+  /** Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures */
+  capturedGrant: boolean;
 }
 
 /** A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR 0342) */
@@ -630,6 +639,7 @@ const EXAMPLE_UNSUBSCRIBE: UnsubscribeResource = #{
   channel: ConsentChannel.email,
   destination: "ann@example.com",
   sendingSource: #{ kind: SendingSourceKind.broadcasts },
+  returnedByCapture: false,
   createdAt: "2026-03-14T09:30:00Z",
 };
 
@@ -642,6 +652,7 @@ const EXAMPLE_CONFIRMATION: ConfirmationResource = #{
   wording: "I agree to receive text messages from Acme.",
   source: "Checkout page",
   brand: "Acme",
+  captured: false,
   createdAt: "2026-03-14T09:30:00Z",
 };
 
@@ -652,6 +663,7 @@ const EXAMPLE_TRACKING_CONSENT: EngagementTrackingConsent = #{
   state: EngagementTrackingReading.granted,
   provenance: EngagementTrackingProvenance.imported,
   effective: EngagementTrackingDecision.track,
+  capturedGrant: false,
   updatedAt: "2026-03-14T09:30:00Z",
 };
 
@@ -662,6 +674,7 @@ const EXAMPLE_TRACKING_RESOURCE: EngagementTrackingConsentResource = #{
   destination: "ann@example.com",
   state: EngagementTrackingState.granted,
   provenance: EngagementTrackingProvenance.imported,
+  capturedGrant: false,
   createdAt: "2026-03-14T09:30:00Z",
   updatedAt: "2026-03-14T09:30:00Z",
 };

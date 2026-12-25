@@ -75,6 +75,9 @@ type rendering struct {
 	messageID int64
 	dest      string
 	ws        *ent.Workspace
+	// delivers says the message leaves sphericon. Unset, its links are minted as a Captured message's,
+	// whose consent counts for no send that delivers outside: a path that forgets to say grants less.
+	delivers bool
 }
 
 // stopObservation is the provider's response that a target opted out.

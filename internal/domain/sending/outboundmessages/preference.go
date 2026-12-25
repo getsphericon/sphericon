@@ -47,12 +47,13 @@ func Preference(request string, target linktarget.Preference, contact *ent.Conta
 	return req
 }
 
-func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, req Request, dest string) (string, error) {
+func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, in rendering) (string, error) {
+	req, dest := in.req, in.dest
 	tr, err := m.trackerFor(ctx, s)
 	if err != nil {
 		return "", err
 	}
-	target := linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: req.Channel(), Destination: dest}
+	target := linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: req.Channel(), Destination: dest, Captured: !in.delivers}
 	if req.IntegrationID != nil {
 		target.IntegrationID = *req.IntegrationID
 	}
@@ -81,12 +82,12 @@ func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, raw string) (
 	return link, nil
 }
 
-func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, req Request, dest string) (messaging.EmailMessage, error) {
-	content, err := emailContentOf(req.Content)
+func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, in rendering) (messaging.EmailMessage, error) {
+	content, err := emailContentOf(in.req.Content)
 	if err != nil {
 		return messaging.EmailMessage{}, err
 	}
-	url, err := m.preferenceURL(ctx, s, req, dest)
+	url, err := m.preferenceURL(ctx, s, in)
 	if err != nil {
 		return messaging.EmailMessage{}, err
 	}
@@ -98,8 +99,8 @@ func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, req R
 	return renderLinkEmail(ctx, s, content.Subject, frame)
 }
 
-func (m *Module) renderPreferenceTelegram(ctx context.Context, s *ent.Scoped, req Request, dest string) (telegramMessage, error) {
-	url, err := m.preferenceURL(ctx, s, req, dest)
+func (m *Module) renderPreferenceTelegram(ctx context.Context, s *ent.Scoped, in rendering) (telegramMessage, error) {
+	url, err := m.preferenceURL(ctx, s, in)
 	if err != nil {
 		return telegramMessage{}, err
 	}

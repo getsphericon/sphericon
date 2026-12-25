@@ -131,7 +131,7 @@ func (telegramChannel) tracks(req Request) bool { return req.Track }
 func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error) {
 	req, messageID := in.req, in.messageID
 	if req.Kind() == messagekind.Preference {
-		return c.m.renderPreferenceTelegram(ctx, s, req, in.dest)
+		return c.m.renderPreferenceTelegram(ctx, s, in)
 	}
 	content, err := telegramContentOf(req.Content)
 	if err != nil {
@@ -205,7 +205,7 @@ func bindUnsubscribeURL(in rendering, tr *messagetoken.Tracker, text string, var
 	if in.req.source().IsZero() || tr == nil {
 		return nil
 	}
-	url, err := linksOf(in.req, in.messageID, in.dest, in.ws).unsubscribeURL(tr)
+	url, err := linksOf(in).unsubscribeURL(tr)
 	if err != nil {
 		return contentError{fmt.Errorf("unsubscribe url: %w", err)}
 	}

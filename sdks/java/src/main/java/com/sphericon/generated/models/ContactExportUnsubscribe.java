@@ -89,11 +89,12 @@ public class ContactExportUnsubscribe implements AdditionalDataHolder, BackedMod
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getStringValue()); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("destination", (n) -> { this.setDestination(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
+        deserializerMap.put("returnedByCapture", (n) -> { this.setReturnedByCapture(n.getBooleanValue()); });
         deserializerMap.put("sendingSource", (n) -> { this.setSendingSource(n.getObjectValue(SendingSource::createFromDiscriminatorValue)); });
         deserializerMap.put("via", (n) -> { this.setVia(n.getEnumValue(OptOutVia::forValue)); });
         return deserializerMap;
@@ -105,6 +106,14 @@ public class ContactExportUnsubscribe implements AdditionalDataHolder, BackedMod
     @jakarta.annotation.Nullable
     public String getId() {
         return this.backingStore.get("id");
+    }
+    /**
+     * Gets the returnedByCapture property value. Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getReturnedByCapture() {
+        return this.backingStore.get("returnedByCapture");
     }
     /**
      * Gets the sendingSource property value. The sending source (kind of mail) opted out of
@@ -132,6 +141,7 @@ public class ContactExportUnsubscribe implements AdditionalDataHolder, BackedMod
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeStringValue("destination", this.getDestination());
         writer.writeStringValue("id", this.getId());
+        writer.writeBooleanValue("returnedByCapture", this.getReturnedByCapture());
         writer.writeObjectValue("sendingSource", this.getSendingSource());
         writer.writeEnumValue("via", this.getVia());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -178,6 +188,13 @@ public class ContactExportUnsubscribe implements AdditionalDataHolder, BackedMod
      */
     public void setId(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("id", value);
+    }
+    /**
+     * Sets the returnedByCapture property value. Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other
+     * @param value Value to set for the returnedByCapture property.
+     */
+    public void setReturnedByCapture(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("returnedByCapture", value);
     }
     /**
      * Sets the sendingSource property value. The sending source (kind of mail) opted out of

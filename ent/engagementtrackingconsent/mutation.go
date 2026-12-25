@@ -25,6 +25,7 @@ type Mutation struct {
 	destination      *string
 	state            *trackingconsent.State
 	provenance       *provenance.Tracking
+	captured_grant   *bool
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -178,6 +179,25 @@ func (m *Mutation) ResetProvenance() {
 	m.provenance = nil
 }
 
+// SetCapturedGrant sets the "captured_grant" field.
+func (m *Mutation) SetCapturedGrant(b bool) {
+	m.captured_grant = &b
+}
+
+// CapturedGrant returns the value of the "captured_grant" field in the mutation.
+func (m *Mutation) CapturedGrant() (r bool, exists bool) {
+	v := m.captured_grant
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCapturedGrant resets all changes to the "captured_grant" field.
+func (m *Mutation) ResetCapturedGrant() {
+	m.captured_grant = nil
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -239,7 +259,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -260,6 +280,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.provenance != nil {
 		fields = append(fields, FieldProvenance)
+	}
+	if m.captured_grant != nil {
+		fields = append(fields, FieldCapturedGrant)
 	}
 	return fields
 }
@@ -283,6 +306,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.State()
 	case FieldProvenance:
 		return m.Provenance()
+	case FieldCapturedGrant:
+		return m.CapturedGrant()
 	}
 	return nil, false
 }
@@ -347,6 +372,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProvenance(v)
+		return nil
+	case FieldCapturedGrant:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCapturedGrant(v)
 		return nil
 	}
 	return fmt.Errorf("unknown EngagementTrackingConsent field %s", name)
@@ -420,6 +452,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldProvenance:
 		m.ResetProvenance()
+		return nil
+	case FieldCapturedGrant:
+		m.ResetCapturedGrant()
 		return nil
 	}
 	return fmt.Errorf("unknown EngagementTrackingConsent field %s", name)

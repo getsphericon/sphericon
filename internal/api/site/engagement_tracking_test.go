@@ -138,8 +138,8 @@ func destinationsOnCard(t *testing.T, member *siteapi.Client, contactID int64) m
 	read, err := readTracking(t.Context(), member, trackingParams(contactID))
 	require.NoError(t, err)
 	out := map[siteapi.EngagementTrackingChannel]string{}
-	for _, d := range read.Destinations {
-		out[d.Channel] = d.Destination
+	for i := range read.Destinations {
+		out[read.Destinations[i].Channel] = read.Destinations[i].Destination
 	}
 	return out
 }

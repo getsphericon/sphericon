@@ -26,6 +26,9 @@ type EmailReturn struct {
 	// no Audit entry: a page's or a Confirmation's is the person's own, made without an Actor.
 	LiftedID int64
 	Actor    events.Actor
+	// Captured says the return came through a Captured message's link (ADR 0058): its Event is
+	// history.
+	Captured bool
 }
 
 // PublishEmailReturn records email.resubscribed for an opt-out an email lift deleted, and the Audit
@@ -51,8 +54,11 @@ func (m *Module) PublishEmailReturn(ctx context.Context, s *ent.Scoped, r EmailR
 			return err
 		}
 	}
+	if r.Captured {
+		ctx = events.WithCause(ctx, events.Backfill())
+	}
 	return m.bus.PublishIn(ctx, s, &contactevents.EmailResubscribed{
 		WorkspaceID: s.WorkspaceID(), ContactID: r.ContactID, Email: r.Email, Source: r.Source.Kind(),
-		AutomationID: automationID, TopicID: topicID, Via: r.Via, ObservedAt: r.ObservedAt,
+		AutomationID: automationID, TopicID: topicID, Via: r.Via, ObservedAt: r.ObservedAt, Captured: r.Captured,
 	})
 }

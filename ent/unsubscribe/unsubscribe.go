@@ -38,6 +38,8 @@ const (
 	FieldVia = "via"
 	// FieldContactID holds the string denoting the contact_id field in the database.
 	FieldContactID = "contact_id"
+	// FieldReturnedByCapture holds the string denoting the returned_by_capture field in the database.
+	FieldReturnedByCapture = "returned_by_capture"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
@@ -91,6 +93,7 @@ var Columns = []string{
 	FieldTopicID,
 	FieldVia,
 	FieldContactID,
+	FieldReturnedByCapture,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -112,6 +115,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	DestinationValidator func(string) error
+	// DefaultReturnedByCapture holds the default value on creation for the "returned_by_capture" field.
+	DefaultReturnedByCapture bool
 )
 
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
@@ -200,6 +205,11 @@ func ByVia(opts ...sql.OrderTermOption) OrderOption {
 // ByContactID orders the results by the contact_id field.
 func ByContactID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldContactID, opts...).ToFunc()
+}
+
+// ByReturnedByCapture orders the results by the returned_by_capture field.
+func ByReturnedByCapture(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReturnedByCapture, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

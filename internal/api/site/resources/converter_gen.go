@@ -2033,6 +2033,7 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 		siteapiContactExportConfirmation.Source = site.NewNilStringFromPtr((*source).Source)
 		siteapiContactExportConfirmation.Brand = site.NewNilStringFromPtr((*source).Brand)
 		siteapiContactExportConfirmation.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiContactExportConfirmation.Captured = (*source).Captured
 	}
 	return siteapiContactExportConfirmation
 }
@@ -2427,6 +2428,7 @@ func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.Hist
 	siteapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
 	siteapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
 	siteapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)
+	siteapiConsentHistoryEntry.Captured = source.Captured
 	return siteapiConsentHistoryEntry
 }
 func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.HistoryKind) site.ConsentHistoryKind {
@@ -3257,6 +3259,7 @@ func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.Con
 	siteapiDestinationConfirmation.Source = site.NewNilStringFromPtr(source.Source)
 	siteapiDestinationConfirmation.Brand = site.NewNilStringFromPtr(source.Brand)
 	siteapiDestinationConfirmation.ConfirmedAt = timestamp(source.At)
+	siteapiDestinationConfirmation.Captured = source.Captured
 	return siteapiDestinationConfirmation
 }
 func (c *ConverterImpl) DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) site.DestinationConsentHistory {
@@ -3636,6 +3639,7 @@ func (c *ConverterImpl) EngagementTrackingConsentToResource(source engagementtra
 	siteapiEngagementTrackingConsent.Provenance = nilEngagementTrackingProvenance(c, source.Provenance)
 	siteapiEngagementTrackingConsent.Effective = c.EngagementTrackingDecisionToResource(source.Effective)
 	siteapiEngagementTrackingConsent.UpdatedAt = nilTimestamp(source.UpdatedAt)
+	siteapiEngagementTrackingConsent.CapturedGrant = source.Captured
 	return siteapiEngagementTrackingConsent
 }
 func (c *ConverterImpl) EngagementTrackingDecisionToResource(source trackingdecision.Decision) site.EngagementTrackingDecision {
@@ -7653,6 +7657,7 @@ func (c *ConverterImpl) StandingOptOutToResource(source contactconsent.OptOut) s
 	siteapiStandingOptOut.OptedOutAt = timestamp(source.At)
 	siteapiStandingOptOut.Via = nilOptOutVia(c, source.Via)
 	siteapiStandingOptOut.Message = nilOptOutMessage(c, source.Message)
+	siteapiStandingOptOut.ReturnedByCapture = source.ReturnedByCapture
 	return siteapiStandingOptOut
 }
 func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) site.TelegramStartLinkResource {
@@ -8579,6 +8584,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.Contac
 		siteapiContactExportUnsubscribe.SendingSource = unsubscribeSendingSource(c, source)
 		siteapiContactExportUnsubscribe.Via = nilOptOutVia(c, (*source).Via)
 		siteapiContactExportUnsubscribe.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiContactExportUnsubscribe.ReturnedByCapture = (*source).ReturnedByCapture
 	}
 	return siteapiContactExportUnsubscribe
 }

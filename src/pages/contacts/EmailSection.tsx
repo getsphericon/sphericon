@@ -228,6 +228,16 @@ function OptOutTable({
             header: t(($) => $.contacts.emailOptOutAt),
             cell: ({ row: { original: record } }) => formatDateTime(record.optedOutAt),
           },
+          ...(optOuts.some((optOut) => optOut.returnedByCapture)
+            ? [
+                {
+                  id: 'returnedByCapture',
+                  header: t(($) => $.contacts.emailReturned),
+                  cell: ({ row: { original: record } }: { row: { original: StandingOptOut } }) =>
+                    record.returnedByCapture ? t(($) => $.contacts.capturedOnly) : '-',
+                },
+              ]
+            : []),
           {
             id: 'via',
             header: t(($) => $.contacts.emailOptOutVia),

@@ -18215,6 +18215,9 @@ type ConfirmationResource struct {
 	Brand NilString `json:"brand"`
 	// When the consent was recorded.
 	CreatedAt Timestamp `json:"createdAt"`
+	// Whether it was given through a link of a Captured message: it then counts only for sends that a Test
+	// inbox captures.
+	Captured bool `json:"captured"`
 }
 
 // GetID returns the value of ID.
@@ -18257,6 +18260,11 @@ func (s *ConfirmationResource) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
+// GetCaptured returns the value of Captured.
+func (s *ConfirmationResource) GetCaptured() bool {
+	return s.Captured
+}
+
 // SetID sets the value of ID.
 func (s *ConfirmationResource) SetID(val EntityID) {
 	s.ID = val
@@ -18295,6 +18303,11 @@ func (s *ConfirmationResource) SetBrand(val NilString) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ConfirmationResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *ConfirmationResource) SetCaptured(val bool) {
+	s.Captured = val
 }
 
 // ConfirmationResourceHeaders wraps ConfirmationResource with response headers.
@@ -19566,6 +19579,9 @@ type ConsentHistoryEntry struct {
 	SuppressionReason NilSuppressionReason `json:"suppressionReason"`
 	// Who recorded an Engagement tracking consent; null on every other kind.
 	TrackingProvenance NilEngagementTrackingProvenance `json:"trackingProvenance"`
+	// Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it
+	// counts only for sends that a Test inbox captures; false on every other fact.
+	Captured bool `json:"captured"`
 }
 
 // GetKind returns the value of Kind.
@@ -19638,6 +19654,11 @@ func (s *ConsentHistoryEntry) GetTrackingProvenance() NilEngagementTrackingProve
 	return s.TrackingProvenance
 }
 
+// GetCaptured returns the value of Captured.
+func (s *ConsentHistoryEntry) GetCaptured() bool {
+	return s.Captured
+}
+
 // SetKind sets the value of Kind.
 func (s *ConsentHistoryEntry) SetKind(val ConsentHistoryKind) {
 	s.Kind = val
@@ -19706,6 +19727,11 @@ func (s *ConsentHistoryEntry) SetSuppressionReason(val NilSuppressionReason) {
 // SetTrackingProvenance sets the value of TrackingProvenance.
 func (s *ConsentHistoryEntry) SetTrackingProvenance(val NilEngagementTrackingProvenance) {
 	s.TrackingProvenance = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *ConsentHistoryEntry) SetCaptured(val bool) {
+	s.Captured = val
 }
 
 // What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a
@@ -20426,6 +20452,9 @@ type ContactExportConfirmation struct {
 	Brand NilString `json:"brand"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
+	// Whether it was given through a link of a Captured message: it then counts only for sends that a Test
+	// inbox captures.
+	Captured bool `json:"captured"`
 }
 
 // GetID returns the value of ID.
@@ -20468,6 +20497,11 @@ func (s *ContactExportConfirmation) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
+// GetCaptured returns the value of Captured.
+func (s *ContactExportConfirmation) GetCaptured() bool {
+	return s.Captured
+}
+
 // SetID sets the value of ID.
 func (s *ContactExportConfirmation) SetID(val EntityID) {
 	s.ID = val
@@ -20506,6 +20540,11 @@ func (s *ContactExportConfirmation) SetBrand(val NilString) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportConfirmation) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *ContactExportConfirmation) SetCaptured(val bool) {
+	s.Captured = val
 }
 
 // The contact itself.
@@ -21573,6 +21612,9 @@ type ContactExportUnsubscribe struct {
 	Via NilOptOutVia `json:"via"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
+	// Whether the person returned through a link of a Captured message: the opt-out then lets through only
+	// sends that a Test inbox captures, and stands for every other.
+	ReturnedByCapture bool `json:"returnedByCapture"`
 }
 
 // GetID returns the value of ID.
@@ -21605,6 +21647,11 @@ func (s *ContactExportUnsubscribe) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
+// GetReturnedByCapture returns the value of ReturnedByCapture.
+func (s *ContactExportUnsubscribe) GetReturnedByCapture() bool {
+	return s.ReturnedByCapture
+}
+
 // SetID sets the value of ID.
 func (s *ContactExportUnsubscribe) SetID(val EntityID) {
 	s.ID = val
@@ -21633,6 +21680,11 @@ func (s *ContactExportUnsubscribe) SetVia(val NilOptOutVia) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportUnsubscribe) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SetReturnedByCapture sets the value of ReturnedByCapture.
+func (s *ContactExportUnsubscribe) SetReturnedByCapture(val bool) {
+	s.ReturnedByCapture = val
 }
 
 // An anonymous device (visitor) bound to the contact.
@@ -25841,6 +25893,9 @@ type DestinationConfirmation struct {
 	Brand NilString `json:"brand"`
 	// When the person consented.
 	ConfirmedAt Timestamp `json:"confirmedAt"`
+	// Whether it was given through a link of a Captured message: it then counts only for sends that a Test
+	// inbox captures.
+	Captured bool `json:"captured"`
 }
 
 // GetProvenance returns the value of Provenance.
@@ -25868,6 +25923,11 @@ func (s *DestinationConfirmation) GetConfirmedAt() Timestamp {
 	return s.ConfirmedAt
 }
 
+// GetCaptured returns the value of Captured.
+func (s *DestinationConfirmation) GetCaptured() bool {
+	return s.Captured
+}
+
 // SetProvenance sets the value of Provenance.
 func (s *DestinationConfirmation) SetProvenance(val ConfirmationProvenance) {
 	s.Provenance = val
@@ -25891,6 +25951,11 @@ func (s *DestinationConfirmation) SetBrand(val NilString) {
 // SetConfirmedAt sets the value of ConfirmedAt.
 func (s *DestinationConfirmation) SetConfirmedAt(val Timestamp) {
 	s.ConfirmedAt = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *DestinationConfirmation) SetCaptured(val bool) {
+	s.Captured = val
 }
 
 // The Consent history of one Destination of the Contact's on a Channel, current or past.
@@ -27716,6 +27781,9 @@ type EngagementTrackingConsent struct {
 	Effective EngagementTrackingDecision `json:"effective"`
 	// When the consent last changed; null while none is recorded.
 	UpdatedAt NilTimestamp `json:"updatedAt"`
+	// Whether a grant was given through a link of a Captured message: it then holds only for sends that a
+	// Test inbox captures.
+	CapturedGrant bool `json:"capturedGrant"`
 }
 
 // GetChannel returns the value of Channel.
@@ -27748,6 +27816,11 @@ func (s *EngagementTrackingConsent) GetUpdatedAt() NilTimestamp {
 	return s.UpdatedAt
 }
 
+// GetCapturedGrant returns the value of CapturedGrant.
+func (s *EngagementTrackingConsent) GetCapturedGrant() bool {
+	return s.CapturedGrant
+}
+
 // SetChannel sets the value of Channel.
 func (s *EngagementTrackingConsent) SetChannel(val EngagementTrackingChannel) {
 	s.Channel = val
@@ -27776,6 +27849,11 @@ func (s *EngagementTrackingConsent) SetEffective(val EngagementTrackingDecision)
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *EngagementTrackingConsent) SetUpdatedAt(val NilTimestamp) {
 	s.UpdatedAt = val
+}
+
+// SetCapturedGrant sets the value of CapturedGrant.
+func (s *EngagementTrackingConsent) SetCapturedGrant(val bool) {
+	s.CapturedGrant = val
 }
 
 // A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR
@@ -27839,6 +27917,9 @@ type EngagementTrackingConsentResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the consent last changed.
 	UpdatedAt Timestamp `json:"updatedAt"`
+	// Whether a grant was given through a link of a Captured message: it then holds only for sends that a
+	// Test inbox captures.
+	CapturedGrant bool `json:"capturedGrant"`
 }
 
 // GetID returns the value of ID.
@@ -27876,6 +27957,11 @@ func (s *EngagementTrackingConsentResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
+// GetCapturedGrant returns the value of CapturedGrant.
+func (s *EngagementTrackingConsentResource) GetCapturedGrant() bool {
+	return s.CapturedGrant
+}
+
 // SetID sets the value of ID.
 func (s *EngagementTrackingConsentResource) SetID(val EntityID) {
 	s.ID = val
@@ -27909,6 +27995,11 @@ func (s *EngagementTrackingConsentResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *EngagementTrackingConsentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// SetCapturedGrant sets the value of CapturedGrant.
+func (s *EngagementTrackingConsentResource) SetCapturedGrant(val bool) {
+	s.CapturedGrant = val
 }
 
 // Whether a Destination's opens and clicks are tracked.
@@ -65700,6 +65791,9 @@ type StandingOptOut struct {
 	// The message whose link or button the person used; null for an opt-out recorded by hand or imported,
 	// made another way, or whose message is no longer named.
 	Message NilOptOutMessage `json:"message"`
+	// Whether the person returned through a link of a Captured message: the opt-out then lets through only
+	// sends that a Test inbox captures, and stands for every other.
+	ReturnedByCapture bool `json:"returnedByCapture"`
 }
 
 // GetSendingSource returns the value of SendingSource.
@@ -65722,6 +65816,11 @@ func (s *StandingOptOut) GetMessage() NilOptOutMessage {
 	return s.Message
 }
 
+// GetReturnedByCapture returns the value of ReturnedByCapture.
+func (s *StandingOptOut) GetReturnedByCapture() bool {
+	return s.ReturnedByCapture
+}
+
 // SetSendingSource sets the value of SendingSource.
 func (s *StandingOptOut) SetSendingSource(val SendingSource) {
 	s.SendingSource = val
@@ -65740,6 +65839,11 @@ func (s *StandingOptOut) SetVia(val NilOptOutVia) {
 // SetMessage sets the value of Message.
 func (s *StandingOptOut) SetMessage(val NilOptOutMessage) {
 	s.Message = val
+}
+
+// SetReturnedByCapture sets the value of ReturnedByCapture.
+func (s *StandingOptOut) SetReturnedByCapture(val bool) {
+	s.ReturnedByCapture = val
 }
 
 // How a test of a Contact's Engagement tracking consent compares it with a state: it reads as the
@@ -70686,6 +70790,9 @@ type UnsubscribeResource struct {
 	SendingSource SendingSource `json:"sendingSource"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
+	// Whether the person returned through a link of a Captured message: the opt-out then lets through only
+	// sends that a Test inbox captures, and stands for every other.
+	ReturnedByCapture bool `json:"returnedByCapture"`
 }
 
 // GetID returns the value of ID.
@@ -70713,6 +70820,11 @@ func (s *UnsubscribeResource) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
+// GetReturnedByCapture returns the value of ReturnedByCapture.
+func (s *UnsubscribeResource) GetReturnedByCapture() bool {
+	return s.ReturnedByCapture
+}
+
 // SetID sets the value of ID.
 func (s *UnsubscribeResource) SetID(val EntityID) {
 	s.ID = val
@@ -70736,6 +70848,11 @@ func (s *UnsubscribeResource) SetSendingSource(val SendingSource) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *UnsubscribeResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SetReturnedByCapture sets the value of ReturnedByCapture.
+func (s *UnsubscribeResource) SetReturnedByCapture(val bool) {
+	s.ReturnedByCapture = val
 }
 
 // UnsubscribeResourceHeaders wraps UnsubscribeResource with response headers.

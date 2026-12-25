@@ -32,6 +32,9 @@ export function ConfirmationList({
           value: provenances[confirmation.provenance],
         },
         ...evidence,
+        ...(confirmation.captured
+          ? [{ label: t(($) => $.contacts.emailCounts), value: t(($) => $.contacts.capturedOnly) }]
+          : []),
       ]}
     />
   )

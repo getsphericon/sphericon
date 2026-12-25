@@ -33,6 +33,15 @@ module Sphericon
           @backing_store.set("brand", value)
         end
 
+        # Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact
+        def captured
+          @backing_store.get("captured")
+        end
+
+        def captured=(value)
+          @backing_store.set("captured", value)
+        end
+
         # An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect
         def changed_nothing
           @backing_store.get("changedNothing")
@@ -171,6 +180,7 @@ module Sphericon
         def get_field_deserializers
           {
             "brand" => ->(n) { @backing_store.set("brand", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntryBrand.create_from_discriminator_value(pn) })) },
+            "captured" => ->(n) { @backing_store.set("captured", n.get_boolean_value) },
             "changedNothing" => ->(n) { @backing_store.set("changedNothing", n.get_boolean_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::ConsentHistoryKind)) },
             "liftedRefusal" => ->(n) { @backing_store.set("liftedRefusal", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntryLiftedRefusal.create_from_discriminator_value(pn) })) },
@@ -194,6 +204,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_object_value("brand", @backing_store.get("brand"))
+          writer.write_boolean_value("captured", @backing_store.get("captured"))
           writer.write_boolean_value("changedNothing", @backing_store.get("changedNothing"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_object_value("liftedRefusal", @backing_store.get("liftedRefusal"))

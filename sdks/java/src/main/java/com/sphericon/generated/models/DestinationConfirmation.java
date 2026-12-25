@@ -70,6 +70,14 @@ public class DestinationConfirmation implements AdditionalDataHolder, BackedMode
         return this.backingStore.get("brand");
     }
     /**
+     * Gets the captured property value. Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getCaptured() {
+        return this.backingStore.get("captured");
+    }
+    /**
      * Gets the confirmedAt property value. When the person consented
      * @return a {@link OffsetDateTime}
      */
@@ -83,8 +91,9 @@ public class DestinationConfirmation implements AdditionalDataHolder, BackedMode
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("brand", (n) -> { this.setBrand(n.getObjectValue(DestinationConfirmationBrand::createFromDiscriminatorValue)); });
+        deserializerMap.put("captured", (n) -> { this.setCaptured(n.getBooleanValue()); });
         deserializerMap.put("confirmedAt", (n) -> { this.setConfirmedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("provenance", (n) -> { this.setProvenance(n.getEnumValue(ConfirmationProvenance::forValue)); });
         deserializerMap.put("source", (n) -> { this.setSource(n.getObjectValue(DestinationConfirmationSource::createFromDiscriminatorValue)); });
@@ -122,6 +131,7 @@ public class DestinationConfirmation implements AdditionalDataHolder, BackedMode
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeObjectValue("brand", this.getBrand());
+        writer.writeBooleanValue("captured", this.getCaptured());
         writer.writeOffsetDateTimeValue("confirmedAt", this.getConfirmedAt());
         writer.writeEnumValue("provenance", this.getProvenance());
         writer.writeObjectValue("source", this.getSource());
@@ -149,6 +159,13 @@ public class DestinationConfirmation implements AdditionalDataHolder, BackedMode
      */
     public void setBrand(@jakarta.annotation.Nullable final DestinationConfirmationBrand value) {
         this.backingStore.set("brand", value);
+    }
+    /**
+     * Sets the captured property value. Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+     * @param value Value to set for the captured property.
+     */
+    public void setCaptured(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("captured", value);
     }
     /**
      * Sets the confirmedAt property value. When the person consented

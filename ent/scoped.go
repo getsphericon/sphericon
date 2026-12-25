@@ -25009,6 +25009,24 @@ func (x *ConfirmationScopedCreate) SetNillableContactID(v *int64) *ConfirmationS
 
 const RoleOf_ConfirmationScopedCreate_SetNillableContactID = RoleStep
 
+// SetCaptured sets the "captured" field.
+func (x *ConfirmationScopedCreate) SetCaptured(v bool) *ConfirmationScopedCreate {
+	x.set = append(x.set, func(b *ConfirmationCreate) { b.SetCaptured(v) })
+	return x
+}
+
+const RoleOf_ConfirmationScopedCreate_SetCaptured = RoleStep
+
+// SetNillableCaptured sets the "captured" field if the given value is not nil.
+func (x *ConfirmationScopedCreate) SetNillableCaptured(v *bool) *ConfirmationScopedCreate {
+	if v != nil {
+		x.SetCaptured(*v)
+	}
+	return x
+}
+
+const RoleOf_ConfirmationScopedCreate_SetNillableCaptured = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *ConfirmationScopedCreate) SetContact(v *Contact) *ConfirmationScopedCreate {
 	x.set = append(x.set, func(b *ConfirmationCreate) { b.SetContact(v) })
@@ -25273,6 +25291,22 @@ func (u *ConfirmationScopedUpsert) ClearContactID() *ConfirmationScopedUpsert {
 }
 
 const RoleOf_ConfirmationScopedUpsert_ClearContactID = RoleStep
+
+// SetCaptured sets the "captured" field.
+func (u *ConfirmationScopedUpsert) SetCaptured(v bool) *ConfirmationScopedUpsert {
+	u.u.Set(confirmation.FieldCaptured, v)
+	return u
+}
+
+const RoleOf_ConfirmationScopedUpsert_SetCaptured = RoleStep
+
+// UpdateCaptured sets the "captured" field to the value that was provided on create.
+func (u *ConfirmationScopedUpsert) UpdateCaptured() *ConfirmationScopedUpsert {
+	u.u.SetExcluded(confirmation.FieldCaptured)
+	return u
+}
+
+const RoleOf_ConfirmationScopedUpsert_UpdateCaptured = RoleStep
 
 // ConfirmationScopedUpsertOne is the "upsert" of one Confirmation: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -25615,6 +25649,24 @@ func (x *ConfirmationScopedUpdateOne) ClearContactID() *ConfirmationScopedUpdate
 
 const RoleOf_ConfirmationScopedUpdateOne_ClearContactID = RoleStep
 
+// SetCaptured sets the "captured" field.
+func (x *ConfirmationScopedUpdateOne) SetCaptured(v bool) *ConfirmationScopedUpdateOne {
+	x.set = append(x.set, func(b *ConfirmationUpdateOne) { b.SetCaptured(v) })
+	return x
+}
+
+const RoleOf_ConfirmationScopedUpdateOne_SetCaptured = RoleStep
+
+// SetNillableCaptured sets the "captured" field if the given value is not nil.
+func (x *ConfirmationScopedUpdateOne) SetNillableCaptured(v *bool) *ConfirmationScopedUpdateOne {
+	if v != nil {
+		x.SetCaptured(*v)
+	}
+	return x
+}
+
+const RoleOf_ConfirmationScopedUpdateOne_SetNillableCaptured = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *ConfirmationScopedUpdateOne) SetContact(v *Contact) *ConfirmationScopedUpdateOne {
 	x.set = append(x.set, func(b *ConfirmationUpdateOne) { b.SetContact(v) })
@@ -25878,6 +25930,24 @@ func (x *ConfirmationScopedUpdate) ClearContactID() *ConfirmationScopedUpdate {
 }
 
 const RoleOf_ConfirmationScopedUpdate_ClearContactID = RoleStep
+
+// SetCaptured sets the "captured" field.
+func (x *ConfirmationScopedUpdate) SetCaptured(v bool) *ConfirmationScopedUpdate {
+	x.set = append(x.set, func(b *ConfirmationUpdate) { b.SetCaptured(v) })
+	return x
+}
+
+const RoleOf_ConfirmationScopedUpdate_SetCaptured = RoleStep
+
+// SetNillableCaptured sets the "captured" field if the given value is not nil.
+func (x *ConfirmationScopedUpdate) SetNillableCaptured(v *bool) *ConfirmationScopedUpdate {
+	if v != nil {
+		x.SetCaptured(*v)
+	}
+	return x
+}
+
+const RoleOf_ConfirmationScopedUpdate_SetNillableCaptured = RoleStep
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *ConfirmationScopedUpdate) SetContact(v *Contact) *ConfirmationScopedUpdate {
@@ -47628,6 +47698,24 @@ func (x *EngagementTrackingConsentScopedCreate) SetProvenance(v provenance.Track
 
 const RoleOf_EngagementTrackingConsentScopedCreate_SetProvenance = RoleStep
 
+// SetCapturedGrant sets the "captured_grant" field.
+func (x *EngagementTrackingConsentScopedCreate) SetCapturedGrant(v bool) *EngagementTrackingConsentScopedCreate {
+	x.set = append(x.set, func(b *EngagementTrackingConsentCreate) { b.SetCapturedGrant(v) })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedCreate_SetCapturedGrant = RoleStep
+
+// SetNillableCapturedGrant sets the "captured_grant" field if the given value is not nil.
+func (x *EngagementTrackingConsentScopedCreate) SetNillableCapturedGrant(v *bool) *EngagementTrackingConsentScopedCreate {
+	if v != nil {
+		x.SetCapturedGrant(*v)
+	}
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedCreate_SetNillableCapturedGrant = RoleStep
+
 const (
 	TypeOf_EngagementTrackingConsentScopedCreate      = TypeScopedCreate
 	EntityOf_EngagementTrackingConsentScopedCreate    = "EngagementTrackingConsent"
@@ -47804,6 +47892,24 @@ func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableProvenance(v *prov
 
 const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetNillableProvenance = RoleStep
 
+// SetCapturedGrant sets the "captured_grant" field.
+func (x *EngagementTrackingConsentScopedUpdateOne) SetCapturedGrant(v bool) *EngagementTrackingConsentScopedUpdateOne {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdateOne) { b.SetCapturedGrant(v) })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetCapturedGrant = RoleStep
+
+// SetNillableCapturedGrant sets the "captured_grant" field if the given value is not nil.
+func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableCapturedGrant(v *bool) *EngagementTrackingConsentScopedUpdateOne {
+	if v != nil {
+		x.SetCapturedGrant(*v)
+	}
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetNillableCapturedGrant = RoleStep
+
 // Save updates the EngagementTrackingConsent.
 func (x *EngagementTrackingConsentScopedUpdateOne) Save(ctx context.Context) (*EngagementTrackingConsent, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -47947,6 +48053,24 @@ func (x *EngagementTrackingConsentScopedUpdate) SetNillableProvenance(v *provena
 }
 
 const RoleOf_EngagementTrackingConsentScopedUpdate_SetNillableProvenance = RoleStep
+
+// SetCapturedGrant sets the "captured_grant" field.
+func (x *EngagementTrackingConsentScopedUpdate) SetCapturedGrant(v bool) *EngagementTrackingConsentScopedUpdate {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdate) { b.SetCapturedGrant(v) })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdate_SetCapturedGrant = RoleStep
+
+// SetNillableCapturedGrant sets the "captured_grant" field if the given value is not nil.
+func (x *EngagementTrackingConsentScopedUpdate) SetNillableCapturedGrant(v *bool) *EngagementTrackingConsentScopedUpdate {
+	if v != nil {
+		x.SetCapturedGrant(*v)
+	}
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdate_SetNillableCapturedGrant = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *EngagementTrackingConsentScopedUpdate) build(s *Scoped) *EngagementTrackingConsentUpdate {
@@ -106770,6 +106894,24 @@ func (x *UnsubscribeScopedCreate) SetNillableContactID(v *int64) *UnsubscribeSco
 
 const RoleOf_UnsubscribeScopedCreate_SetNillableContactID = RoleStep
 
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (x *UnsubscribeScopedCreate) SetReturnedByCapture(v bool) *UnsubscribeScopedCreate {
+	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetReturnedByCapture(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetReturnedByCapture = RoleStep
+
+// SetNillableReturnedByCapture sets the "returned_by_capture" field if the given value is not nil.
+func (x *UnsubscribeScopedCreate) SetNillableReturnedByCapture(v *bool) *UnsubscribeScopedCreate {
+	if v != nil {
+		x.SetReturnedByCapture(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetNillableReturnedByCapture = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *UnsubscribeScopedCreate) SetContact(v *Contact) *UnsubscribeScopedCreate {
 	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetContact(v) })
@@ -107034,6 +107176,22 @@ func (u *UnsubscribeScopedUpsert) ClearContactID() *UnsubscribeScopedUpsert {
 }
 
 const RoleOf_UnsubscribeScopedUpsert_ClearContactID = RoleStep
+
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (u *UnsubscribeScopedUpsert) SetReturnedByCapture(v bool) *UnsubscribeScopedUpsert {
+	u.u.Set(unsubscribe.FieldReturnedByCapture, v)
+	return u
+}
+
+const RoleOf_UnsubscribeScopedUpsert_SetReturnedByCapture = RoleStep
+
+// UpdateReturnedByCapture sets the "returned_by_capture" field to the value that was provided on create.
+func (u *UnsubscribeScopedUpsert) UpdateReturnedByCapture() *UnsubscribeScopedUpsert {
+	u.u.SetExcluded(unsubscribe.FieldReturnedByCapture)
+	return u
+}
+
+const RoleOf_UnsubscribeScopedUpsert_UpdateReturnedByCapture = RoleStep
 
 // UnsubscribeScopedUpsertOne is the "upsert" of one Unsubscribe: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -107376,6 +107534,24 @@ func (x *UnsubscribeScopedUpdateOne) ClearContactID() *UnsubscribeScopedUpdateOn
 
 const RoleOf_UnsubscribeScopedUpdateOne_ClearContactID = RoleStep
 
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (x *UnsubscribeScopedUpdateOne) SetReturnedByCapture(v bool) *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetReturnedByCapture(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetReturnedByCapture = RoleStep
+
+// SetNillableReturnedByCapture sets the "returned_by_capture" field if the given value is not nil.
+func (x *UnsubscribeScopedUpdateOne) SetNillableReturnedByCapture(v *bool) *UnsubscribeScopedUpdateOne {
+	if v != nil {
+		x.SetReturnedByCapture(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetNillableReturnedByCapture = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *UnsubscribeScopedUpdateOne) SetContact(v *Contact) *UnsubscribeScopedUpdateOne {
 	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetContact(v) })
@@ -107671,6 +107847,24 @@ func (x *UnsubscribeScopedUpdate) ClearContactID() *UnsubscribeScopedUpdate {
 }
 
 const RoleOf_UnsubscribeScopedUpdate_ClearContactID = RoleStep
+
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (x *UnsubscribeScopedUpdate) SetReturnedByCapture(v bool) *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetReturnedByCapture(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetReturnedByCapture = RoleStep
+
+// SetNillableReturnedByCapture sets the "returned_by_capture" field if the given value is not nil.
+func (x *UnsubscribeScopedUpdate) SetNillableReturnedByCapture(v *bool) *UnsubscribeScopedUpdate {
+	if v != nil {
+		x.SetReturnedByCapture(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetNillableReturnedByCapture = RoleStep
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *UnsubscribeScopedUpdate) SetContact(v *Contact) *UnsubscribeScopedUpdate {

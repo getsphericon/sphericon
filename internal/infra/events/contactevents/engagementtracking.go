@@ -26,6 +26,9 @@ type EngagementTracking struct {
 	Destination string              `json:"destination"`
 	Provenance  provenance.Tracking `json:"provenance"`
 	OccurredAt  time.Time           `json:"occurredAt"`
+	// Captured says a grant came through the link of a Captured message (ADR 0058). Published as
+	// history.
+	Captured bool `json:"captured,omitempty"`
 }
 
 // project is the Event row of e under action: the Destination as the row's email or phone, the
@@ -33,7 +36,7 @@ type EngagementTracking struct {
 func (e *EngagementTracking) project(action string) events.Projection {
 	p := events.Projection{
 		Action: action, ContactID: e.ContactID, OccurredAt: e.OccurredAt,
-		Properties: map[string]any{"provenance": e.Provenance},
+		Properties: map[string]any{"provenance": e.Provenance}, Captured: e.Captured,
 	}
 	switch e.Channel {
 	case channels.Email:
@@ -44,6 +47,7 @@ func (e *EngagementTracking) project(action string) events.Projection {
 		// A Telegram Destination is a user id, which the Event row has no column for: the Event
 		// names it by its Contact.
 	}
+	events.SetNonZero(p.Properties, events.CapturedProperty, e.Captured)
 	return p
 }
 

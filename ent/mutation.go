@@ -8602,6 +8602,23 @@ func (m *ConfirmationMutation) OldContactID(ctx context.Context) (v *int64, err 
 	return oldValue.ContactID, nil
 }
 
+// OldCaptured returns the old "captured" field's value of the Confirmation entity.
+// If the Confirmation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConfirmationMutation) OldCaptured(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCaptured is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCaptured requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCaptured: %w", err)
+	}
+	return oldValue.Captured, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -8627,6 +8644,8 @@ func (m *ConfirmationMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldBrand(ctx)
 	case confirmation.FieldContactID:
 		return m.OldContactID(ctx)
+	case confirmation.FieldCaptured:
+		return m.OldCaptured(ctx)
 	}
 	return nil, fmt.Errorf("unknown Confirmation field %s", name)
 }
@@ -16188,6 +16207,23 @@ func (m *EngagementTrackingConsentMutation) OldProvenance(ctx context.Context) (
 	return oldValue.Provenance, nil
 }
 
+// OldCapturedGrant returns the old "captured_grant" field's value of the EngagementTrackingConsent entity.
+// If the EngagementTrackingConsent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EngagementTrackingConsentMutation) OldCapturedGrant(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCapturedGrant is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCapturedGrant requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCapturedGrant: %w", err)
+	}
+	return oldValue.CapturedGrant, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -16207,6 +16243,8 @@ func (m *EngagementTrackingConsentMutation) OldField(ctx context.Context, name s
 		return m.OldState(ctx)
 	case engagementtrackingconsent.FieldProvenance:
 		return m.OldProvenance(ctx)
+	case engagementtrackingconsent.FieldCapturedGrant:
+		return m.OldCapturedGrant(ctx)
 	}
 	return nil, fmt.Errorf("unknown EngagementTrackingConsent field %s", name)
 }
@@ -40298,6 +40336,23 @@ func (m *UnsubscribeMutation) OldContactID(ctx context.Context) (v *int64, err e
 	return oldValue.ContactID, nil
 }
 
+// OldReturnedByCapture returns the old "returned_by_capture" field's value of the Unsubscribe entity.
+// If the Unsubscribe object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnsubscribeMutation) OldReturnedByCapture(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReturnedByCapture is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReturnedByCapture requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReturnedByCapture: %w", err)
+	}
+	return oldValue.ReturnedByCapture, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -40323,6 +40378,8 @@ func (m *UnsubscribeMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldVia(ctx)
 	case unsubscribe.FieldContactID:
 		return m.OldContactID(ctx)
+	case unsubscribe.FieldReturnedByCapture:
+		return m.OldReturnedByCapture(ctx)
 	}
 	return nil, fmt.Errorf("unknown Unsubscribe field %s", name)
 }

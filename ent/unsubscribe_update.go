@@ -163,6 +163,20 @@ func (_u *UnsubscribeUpdate) ClearContactID() *UnsubscribeUpdate {
 	return _u
 }
 
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (_u *UnsubscribeUpdate) SetReturnedByCapture(v bool) *UnsubscribeUpdate {
+	_u.mutation.SetReturnedByCapture(v)
+	return _u
+}
+
+// SetNillableReturnedByCapture sets the "returned_by_capture" field if the given value is not nil.
+func (_u *UnsubscribeUpdate) SetNillableReturnedByCapture(v *bool) *UnsubscribeUpdate {
+	if v != nil {
+		_u.SetReturnedByCapture(*v)
+	}
+	return _u
+}
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *UnsubscribeUpdate) SetContact(v *Contact) *UnsubscribeUpdate {
 	return _u.SetContactID(v.ID)
@@ -300,6 +314,9 @@ func (_u *UnsubscribeUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if _u.mutation.ViaCleared() {
 		_spec.ClearField(unsubscribe.FieldVia, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ReturnedByCapture(); ok {
+		_spec.SetField(unsubscribe.FieldReturnedByCapture, field.TypeBool, value)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -538,6 +555,20 @@ func (_u *UnsubscribeUpdateOne) ClearContactID() *UnsubscribeUpdateOne {
 	return _u
 }
 
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (_u *UnsubscribeUpdateOne) SetReturnedByCapture(v bool) *UnsubscribeUpdateOne {
+	_u.mutation.SetReturnedByCapture(v)
+	return _u
+}
+
+// SetNillableReturnedByCapture sets the "returned_by_capture" field if the given value is not nil.
+func (_u *UnsubscribeUpdateOne) SetNillableReturnedByCapture(v *bool) *UnsubscribeUpdateOne {
+	if v != nil {
+		_u.SetReturnedByCapture(*v)
+	}
+	return _u
+}
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *UnsubscribeUpdateOne) SetContact(v *Contact) *UnsubscribeUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -705,6 +736,9 @@ func (_u *UnsubscribeUpdateOne) sqlSave(ctx context.Context) (_node *Unsubscribe
 	}
 	if _u.mutation.ViaCleared() {
 		_spec.ClearField(unsubscribe.FieldVia, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ReturnedByCapture(); ok {
+		_spec.SetField(unsubscribe.FieldReturnedByCapture, field.TypeBool, value)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

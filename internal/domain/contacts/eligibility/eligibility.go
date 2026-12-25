@@ -21,6 +21,10 @@
 // group, the one layer keyed by the Contact: a check that names no Contact skips it, and so does a
 // marketing message's Destination checked for itself (Reachable, the Channel states).
 //
+// Consent given through the link of a Captured message counts only for a mode that says the message
+// is captured too (Mode.Captured): for every other one its Confirmation is not there and the opt-out
+// it returned from stands. Reads that are no send take the mode as it is made, delivering outside.
+//
 // Which layers apply is the Mode a message is checked in (mode.go): a marketing message all of
 // them under its Sending source, the Control group included; a transactional send (ADR 0005) Suppression only (you cannot opt out
 // of, nor must you confirm, your own password reset); a confirmation email (ADR 0013) Suppression,
@@ -279,9 +283,10 @@ func audience(dest Destination, mode Mode, byContact bool) predicate.Contact {
 // Broadcast's Topic when it has one on email or Telegram (ADR 0276, BroadcastTopic). On email the
 // Contact's address, on SMS its phone, on Telegram its Bindings on the Integration the Broadcast
 // routes through, named by the resolved integrationID; a route with none (0)
-// reaches nobody. topicID is the Broadcast's Topic, 0 for none. It is the audience a Broadcast's plan
+// reaches nobody. topicID is the Broadcast's Topic, 0 for none. captured says the Broadcast's Send route
+// keeps its messages (Mode.Captured). It is the audience a Broadcast's plan
 // takes and the one a Segment preview counts for a Broadcast form, so the two cannot drift.
-func BroadcastAudience(channel channels.Channel, integrationID, topicID int64) (predicate.Contact, error) {
+func BroadcastAudience(channel channels.Channel, integrationID, topicID int64, captured bool) (predicate.Contact, error) {
 	var dest Destination
 	switch channel {
 	case channels.Email:
@@ -294,7 +299,7 @@ func BroadcastAudience(channel channels.Channel, integrationID, topicID int64) (
 	if dest == nil {
 		return nil, fmt.Errorf("channel %q has no destination", channel)
 	}
-	return Audience(dest, BroadcastMode(BroadcastTopic(channel, topicID))), nil
+	return Audience(dest, BroadcastMode(BroadcastTopic(channel, topicID)).Captured(captured)), nil
 }
 
 // BroadcastTopic is the Topic a Broadcast on the channel is sent under (ADR 0276): its own on email
@@ -342,7 +347,7 @@ func UnconfirmedMailable() predicate.Contact {
 				kept = append(kept, sql.Not(l.blocks))
 			}
 		}
-		s.Where(sql.And(append(kept, sql.NotExists(match(r, confirmations, channels.Email)))...))
+		s.Where(sql.And(append(kept, sql.NotExists(match(r, confirmations, channels.Email, Marketing(sendingsource.Everything()).confirms())))...))
 	}
 }
 
@@ -434,7 +439,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 	everything := layer{
 		reason: skipreason.UnsubscribedEverything,
 		state:  StateOptedOut,
-		blocks: sql.Exists(match(r, unsubscribeStore, channel, fromSource(sendingsource.Everything()))),
+		blocks: sql.Exists(match(r, unsubscribeStore, channel, fromSource(sendingsource.Everything()), mode.stands())),
 	}
 	switch mode.Kind() {
 	case ModeTransactional, ModeConfirmationByPerson:
@@ -454,7 +459,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 			reason: skipreason.UnsubscribedSource,
 			state:  StateOptedOut,
 			blocks: sql.Or(lo.Map(mode.Covering(), func(src sendingsource.Source, _ int) *sql.Predicate {
-				return sql.Exists(match(r, unsubscribeStore, channel, fromSource(src)))
+				return sql.Exists(match(r, unsubscribeStore, channel, fromSource(src), mode.stands()))
 			})...),
 		})
 	if r.contact != nil {
@@ -463,7 +468,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		// Contact's and not the Destination's, and the Channel states name no Contact.
 		out = append(out, layer{reason: skipreason.ControlGroup, blocks: inOpenControlGroup(r)})
 	}
-	unconfirmed := sql.NotExists(match(r, confirmations, channel))
+	unconfirmed := sql.NotExists(match(r, confirmations, channel, mode.confirms()))
 	switch channel {
 	case channels.Telegram:
 		// A Binding is the opt-in of a Channel of Bindings: there is no Confirmation to ask for.
@@ -482,6 +487,30 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 	// A Channel that asks for a Confirmation always: sms, and one no case names yet, closed until its
 	// rule is written.
 	return append(out, layer{reason: skipreason.Unconfirmed, state: StateNeedsConfirmation, blocks: unconfirmed})
+}
+
+// stands is the opt-outs that stop a message of the mode: all of them, but a captured message is not
+// stopped by one the person returned from through a Captured message's link.
+func (m Mode) stands() func(sub *sql.Selector) *sql.Predicate {
+	return func(sub *sql.Selector) *sql.Predicate {
+		if !m.captured {
+			// raw sql: ent has no predicate that is true, and this one restricts nothing
+			return sql.P(func(b *sql.Builder) { b.WriteString("TRUE") })
+		}
+		return sql.EQ(sub.C(unsubscribe.FieldReturnedByCapture), false)
+	}
+}
+
+// confirms is the Confirmations that count for a message of the mode: one given through a Captured
+// message's link counts only for a captured message.
+func (m Mode) confirms() func(sub *sql.Selector) *sql.Predicate {
+	return func(sub *sql.Selector) *sql.Predicate {
+		if m.captured {
+			// raw sql: ent has no predicate that is true, and this one restricts nothing
+			return sql.P(func(b *sql.Builder) { b.WriteString("TRUE") })
+		}
+		return sql.EQ(sub.C(confirmation.FieldCaptured), false)
+	}
 }
 
 // match builds SELECT id FROM store WHERE workspace/destination/channel equal the

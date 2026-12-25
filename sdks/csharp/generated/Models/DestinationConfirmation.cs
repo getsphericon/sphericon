@@ -38,6 +38,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("brand", value); }
         }
 #endif
+        /// <summary>Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures</summary>
+        public bool? Captured
+        {
+            get { return BackingStore?.Get<bool?>("captured"); }
+            set { BackingStore?.Set("captured", value); }
+        }
         /// <summary>When the person consented</summary>
         public DateTimeOffset? ConfirmedAt
         {
@@ -109,6 +115,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "brand", n => { Brand = n.GetObjectValue<global::Sphericon.Generated.Models.DestinationConfirmation.DestinationConfirmation_brand>(global::Sphericon.Generated.Models.DestinationConfirmation.DestinationConfirmation_brand.CreateFromDiscriminatorValue); } },
+                { "captured", n => { Captured = n.GetBoolValue(); } },
                 { "confirmedAt", n => { ConfirmedAt = n.GetDateTimeOffsetValue(); } },
                 { "provenance", n => { Provenance = n.GetEnumValue<global::Sphericon.Generated.Models.ConfirmationProvenance>(); } },
                 { "source", n => { Source = n.GetObjectValue<global::Sphericon.Generated.Models.DestinationConfirmation.DestinationConfirmation_source>(global::Sphericon.Generated.Models.DestinationConfirmation.DestinationConfirmation_source.CreateFromDiscriminatorValue); } },
@@ -123,6 +130,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.DestinationConfirmation.DestinationConfirmation_brand>("brand", Brand);
+            writer.WriteBoolValue("captured", Captured);
             writer.WriteDateTimeOffsetValue("confirmedAt", ConfirmedAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConfirmationProvenance>("provenance", Provenance);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.DestinationConfirmation.DestinationConfirmation_source>("source", Source);

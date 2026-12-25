@@ -22,6 +22,9 @@ model DestinationConfirmation {
 
   /** When the person consented */
   confirmedAt: Timestamp;
+
+  /** Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /** The Suppression standing on a Destination: why, and since when */
@@ -55,6 +58,9 @@ model StandingOptOut {
 
   /** The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named */
   message: OptOutMessage | null;
+
+  /** Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other */
+  returnedByCapture: boolean;
 }
 
 /** What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied */
@@ -114,6 +120,9 @@ model ConsentHistoryEntry {
 
   /** Who recorded an Engagement tracking consent; null on every other kind */
   trackingProvenance: EngagementTrackingProvenance | null;
+
+  /** Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact */
+  captured: boolean;
 }
 
 /** The Consent history of one Destination of the Contact's on a Channel, current or past */
@@ -201,6 +210,7 @@ model ConsentBroadcast {
         source: null,
         brand: null,
         confirmedAt: "2026-03-14T09:30:00Z",
+        captured: false,
       },
       suppression: null,
       optOuts: #[],

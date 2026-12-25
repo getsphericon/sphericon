@@ -79,6 +79,20 @@ func (_u *EngagementTrackingConsentUpdate) SetNillableProvenance(v *provenance.T
 	return _u
 }
 
+// SetCapturedGrant sets the "captured_grant" field.
+func (_u *EngagementTrackingConsentUpdate) SetCapturedGrant(v bool) *EngagementTrackingConsentUpdate {
+	_u.mutation.SetCapturedGrant(v)
+	return _u
+}
+
+// SetNillableCapturedGrant sets the "captured_grant" field if the given value is not nil.
+func (_u *EngagementTrackingConsentUpdate) SetNillableCapturedGrant(v *bool) *EngagementTrackingConsentUpdate {
+	if v != nil {
+		_u.SetCapturedGrant(*v)
+	}
+	return _u
+}
+
 // Mutation returns the EngagementTrackingConsentMutation object of the builder.
 func (_u *EngagementTrackingConsentUpdate) Mutation() *EngagementTrackingConsentMutation {
 	return _u.mutation
@@ -173,6 +187,9 @@ func (_u *EngagementTrackingConsentUpdate) sqlSave(ctx context.Context) (_node i
 	if value, ok := _u.mutation.Provenance(); ok {
 		_spec.SetField(engagementtrackingconsent.FieldProvenance, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.CapturedGrant(); ok {
+		_spec.SetField(engagementtrackingconsent.FieldCapturedGrant, field.TypeBool, value)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -239,6 +256,20 @@ func (_u *EngagementTrackingConsentUpdateOne) SetProvenance(v provenance.Trackin
 func (_u *EngagementTrackingConsentUpdateOne) SetNillableProvenance(v *provenance.Tracking) *EngagementTrackingConsentUpdateOne {
 	if v != nil {
 		_u.SetProvenance(*v)
+	}
+	return _u
+}
+
+// SetCapturedGrant sets the "captured_grant" field.
+func (_u *EngagementTrackingConsentUpdateOne) SetCapturedGrant(v bool) *EngagementTrackingConsentUpdateOne {
+	_u.mutation.SetCapturedGrant(v)
+	return _u
+}
+
+// SetNillableCapturedGrant sets the "captured_grant" field if the given value is not nil.
+func (_u *EngagementTrackingConsentUpdateOne) SetNillableCapturedGrant(v *bool) *EngagementTrackingConsentUpdateOne {
+	if v != nil {
+		_u.SetCapturedGrant(*v)
 	}
 	return _u
 }
@@ -366,6 +397,9 @@ func (_u *EngagementTrackingConsentUpdateOne) sqlSave(ctx context.Context) (_nod
 	}
 	if value, ok := _u.mutation.Provenance(); ok {
 		_spec.SetField(engagementtrackingconsent.FieldProvenance, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.CapturedGrant(); ok {
+		_spec.SetField(engagementtrackingconsent.FieldCapturedGrant, field.TypeBool, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &EngagementTrackingConsent{config: _u.config}

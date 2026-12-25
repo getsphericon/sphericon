@@ -53,29 +53,40 @@ func (m *Module) liftFromPreference(ctx context.Context, s *ent.Scoped, in prefe
 	if in.Key.Source == sendingsource.Everything() || !slices.Contains(in.Offered, in.Key.Source) {
 		return ErrPreferenceSourceUnavailable
 	}
-	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{
-		Key: consentstamps.Key(in.Key), Fact: consentstamps.OptOut, Occurred: consentorder.At(in.At),
-	})
-	if err != nil || !admitted {
+	lifted, err := m.liftSource(ctx, s, in, proof)
+	if err != nil || !lifted {
 		return err
-	}
-	deleted, err := s.Unsubscribe().Delete().Where(in.Key.match()...).Exec(ctx)
-	if err != nil {
-		return fmt.Errorf("lift source opt-out: %w", err)
-	}
-	if deleted == 0 {
-		return nil
 	}
 	switch in.Key.Channel {
 	case channels.Email:
 		return m.PublishEmailReturn(ctx, s, EmailReturn{
 			ContactID: in.ContactID, Email: in.Key.Destination, Source: in.Key.Source, Via: events.ResubscribedViaPage, ObservedAt: in.At,
+			Captured: proof.Captured(),
 		})
 	case channels.Telegram:
 		return m.publishTelegramPreferenceReturn(ctx, s, in)
 	case channels.SMS:
 	}
 	return ErrPreferenceSourceUnavailable
+}
+
+// liftSource lifts the opt-out in names once the return is admitted over its state (ADR 0154), and
+// reports whether it lifted one. A captured proof deletes nothing (returnByCapture).
+func (m *Module) liftSource(ctx context.Context, s *ent.Scoped, in preferenceReturn, proof destinationproof.Proof) (bool, error) {
+	if proof.Captured() {
+		return m.returnByCapture(ctx, s, consentstamps.Key(in.Key), in.Key.match())
+	}
+	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{
+		Key: consentstamps.Key(in.Key), Fact: consentstamps.OptOut, Occurred: consentorder.At(in.At),
+	})
+	if err != nil || !admitted {
+		return false, err
+	}
+	deleted, err := s.Unsubscribe().Delete().Where(in.Key.match()...).Exec(ctx)
+	if err != nil {
+		return false, fmt.Errorf("lift source opt-out: %w", err)
+	}
+	return deleted > 0, nil
 }
 
 func (m *Module) publishTelegramPreferenceReturn(ctx context.Context, s *ent.Scoped, in preferenceReturn) error {

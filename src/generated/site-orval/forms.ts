@@ -3605,7 +3605,8 @@ export const DestinationConfirmation = zod.object({
   "wording": zod.union([zod.string(),zod.null()]).describe('The consent wording the person was shown, as an import or the API brought it; null when the Confirmation carries no evidence'),
   "source": zod.union([zod.string(),zod.null()]).describe('Where the consent was collected, as an import or the API brought it; null when the Confirmation carries no evidence'),
   "brand": zod.union([zod.string(),zod.null()]).describe('The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence'),
-  "confirmedAt": Timestamp.describe('When the person consented')
+  "confirmedAt": Timestamp.describe('When the person consented'),
+  "captured": zod.boolean().describe('Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures')
 }).describe('The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries');
 
 export type DestinationConfirmation = zod.input<typeof DestinationConfirmation>;
@@ -3641,7 +3642,8 @@ export const StandingOptOut = zod.object({
   "sendingSource": SendingSource.describe('The Sending source opted out of'),
   "optedOutAt": Timestamp.describe('When the person opted out'),
   "via": zod.union([OptOutVia,zod.null()]).describe('How the person stopped; null on an opt-out recorded before the way was kept'),
-  "message": zod.union([OptOutMessage,zod.null()]).describe('The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named')
+  "message": zod.union([OptOutMessage,zod.null()]).describe('The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named'),
+  "returnedByCapture": zod.boolean().describe('Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other')
 }).describe('An opt-out that stands on a Destination: the Sending source the person left, when, how, and the message it answered');
 
 export type StandingOptOut = zod.input<typeof StandingOptOut>;
@@ -3668,7 +3670,8 @@ export const EngagementTrackingConsent = zod.object({
   "state": EngagementTrackingReading.describe('The consent recorded, or `default` where none is'),
   "provenance": zod.union([EngagementTrackingProvenance,zod.null()]).describe('Who recorded the consent; null while none is recorded'),
   "effective": EngagementTrackingDecision.describe('Whether the Destination\'s opens and clicks are tracked: what the consent says, else the Workspace\'s default'),
-  "updatedAt": zod.union([Timestamp,zod.null()]).describe('When the consent last changed; null while none is recorded')
+  "updatedAt": zod.union([Timestamp,zod.null()]).describe('When the consent last changed; null while none is recorded'),
+  "capturedGrant": zod.boolean().describe('Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures')
 }).describe('The Engagement tracking consent of one Destination on one Channel (ADR 0120)');
 
 export type EngagementTrackingConsent = zod.input<typeof EngagementTrackingConsent>;
@@ -3698,7 +3701,8 @@ export const ConsentHistoryEntry = zod.object({
   "returnVia": zod.union([ConsentReturnVia,zod.null()]).describe('How the opt-out was lifted, if the Event records a return origin'),
   "message": zod.union([OptOutMessage,zod.null()]).describe('The message whose link or button an opt-out used; null when it names none'),
   "suppressionReason": zod.union([SuppressionReason,zod.null()]).describe('Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind'),
-  "trackingProvenance": zod.union([EngagementTrackingProvenance,zod.null()]).describe('Who recorded an Engagement tracking consent; null on every other kind')
+  "trackingProvenance": zod.union([EngagementTrackingProvenance,zod.null()]).describe('Who recorded an Engagement tracking consent; null on every other kind'),
+  "captured": zod.boolean().describe('Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact')
 }).describe('One fact of a Destination\'s Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest');
 
 export type ConsentHistoryEntry = zod.input<typeof ConsentHistoryEntry>;
@@ -4219,7 +4223,8 @@ export const ContactExportConfirmation = zod.object({
   "wording": zod.union([zod.string(),zod.null()]).describe('The consent wording the person was shown, on a confirmation recorded with its evidence'),
   "source": zod.union([zod.string(),zod.null()]).describe('Where the consent was collected, on a confirmation recorded with its evidence'),
   "brand": zod.union([zod.string(),zod.null()]).describe('The brand the person agreed to hear from, on a confirmation recorded with its evidence'),
-  "createdAt": Timestamp.describe('Creation timestamp')
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "captured": zod.boolean().describe('Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures')
 }).describe('A recorded confirmation of a channel destination');
 
 export type ContactExportConfirmation = zod.input<typeof ContactExportConfirmation>;
@@ -4273,7 +4278,8 @@ export const ContactExportUnsubscribe = zod.object({
   "destination": zod.string().describe('Address the opt-out applies to'),
   "sendingSource": SendingSource.describe('The sending source (kind of mail) opted out of'),
   "via": zod.union([OptOutVia,zod.null()]).describe('How the person stopped; null on an opt-out recorded before every opt-out said how'),
-  "createdAt": Timestamp.describe('Creation timestamp')
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "returnedByCapture": zod.boolean().describe('Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other')
 }).describe('An opt-out of a channel destination');
 
 export type ContactExportUnsubscribe = zod.input<typeof ContactExportUnsubscribe>;
@@ -5567,7 +5573,8 @@ export const EmailConfirmationEventProperties = zod.object({
   "source": zod.string().exactOptional(),
   "brand": zod.string().exactOptional(),
   "ip": zod.string().exactOptional(),
-  "via": zod.string().exactOptional()
+  "via": zod.string().exactOptional(),
+  "captured": zod.boolean().exactOptional().describe('Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures')
 });
 
 export type EmailConfirmationEventProperties = zod.input<typeof EmailConfirmationEventProperties>;
@@ -5623,7 +5630,8 @@ export type EmailEngagementEventProperties = zod.input<typeof EmailEngagementEve
 export type EmailEngagementEventPropertiesOutput = zod.output<typeof EmailEngagementEventProperties>;
 
 export const TrackingDecisionEventProperties = zod.object({
-  "provenance": zod.string()
+  "provenance": zod.string(),
+  "captured": zod.boolean().exactOptional().describe('Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures')
 });
 
 export type TrackingDecisionEventProperties = zod.input<typeof TrackingDecisionEventProperties>;
@@ -5676,7 +5684,8 @@ export const EmailReturnEventProperties = zod.object({
   "source": SendingSourceKind,
   "via": ConsentReturnVia,
   "topicId": zod.int().exactOptional(),
-  "automationId": zod.int().exactOptional()
+  "automationId": zod.int().exactOptional(),
+  "captured": zod.boolean().exactOptional().describe('Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures')
 });
 
 export type EmailReturnEventProperties = zod.input<typeof EmailReturnEventProperties>;

@@ -743,17 +743,17 @@ func (m *Recipients) recipients(ctx context.Context, s *ent.Scoped, req Request,
 	if len(targets) == 0 {
 		return nil, skipreason.NoDestination, nil
 	}
-	return m.eligibleTargets(ctx, s, req, targets)
+	return m.eligibleTargets(ctx, s, req, route, targets)
 }
 
 // eligibleTargets is the targets that pass Send-eligibility, each checked on its own at send time
 // for the Request's Contact (its Control group, ADR 0163), fail-closed: an error is a check that
 // could not be made. When none passes, skip is the first
 // one's reason.
-func (m *Recipients) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request, targets []target) (eligible []target, skip skipreason.Reason, err error) {
+func (m *Recipients) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request, route Route, targets []target) (eligible []target, skip skipreason.Reason, err error) {
 	onChannel := req.Channel()
 	for _, t := range targets {
-		dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{Channel: onChannel, Destination: t.dest, ContactID: req.contactID(), Mode: req.Mode()})
+		dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{Channel: onChannel, Destination: t.dest, ContactID: req.contactID(), Mode: req.Mode().Captured(route.Captures())})
 		if err != nil {
 			return nil, "", err
 		}

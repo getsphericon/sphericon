@@ -38,6 +38,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("brand", value); }
         }
 #endif
+        /// <summary>Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact</summary>
+        public bool? Captured
+        {
+            get { return BackingStore?.Get<bool?>("captured"); }
+            set { BackingStore?.Set("captured", value); }
+        }
         /// <summary>An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect</summary>
         public bool? ChangedNothing
         {
@@ -193,6 +199,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "brand", n => { Brand = n.GetObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand>(global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand.CreateFromDiscriminatorValue); } },
+                { "captured", n => { Captured = n.GetBoolValue(); } },
                 { "changedNothing", n => { ChangedNothing = n.GetBoolValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.ConsentHistoryKind>(); } },
                 { "liftedRefusal", n => { LiftedRefusal = n.GetObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_liftedRefusal>(global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_liftedRefusal.CreateFromDiscriminatorValue); } },
@@ -216,6 +223,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand>("brand", Brand);
+            writer.WriteBoolValue("captured", Captured);
             writer.WriteBoolValue("changedNothing", ChangedNothing);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConsentHistoryKind>("kind", Kind);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_liftedRefusal>("liftedRefusal", LiftedRefusal);

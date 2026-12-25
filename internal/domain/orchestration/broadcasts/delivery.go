@@ -59,7 +59,7 @@ type Delivery struct {
 // resolves its audience (ADR 0347: it reads the Event and Order tests from the sets it was made to)
 // and the Segments an audience is kept on.
 func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, conditions *condition.Module, segs *segments.Module, now func() time.Time) *Delivery {
-	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(bus, conditions), segments: segs}
+	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(bus, out, conditions), segments: segs}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if

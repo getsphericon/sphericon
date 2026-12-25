@@ -53,6 +53,9 @@ model EngagementTrackingConsent {
 
   /** When the consent last changed; null while none is recorded */
   updatedAt: Timestamp | null;
+
+  /** Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures */
+  capturedGrant: boolean;
 }
 
 /** What became of an Engagement tracking observation: it set the consent (`applied`), or it occurred before the consent standing and changed nothing (`superseded`, recorded in the contact's history as `contact.consent_superseded`) */

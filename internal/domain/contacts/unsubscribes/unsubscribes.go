@@ -188,6 +188,10 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 	if err != nil || !admitted {
 		return Change{Superseded: err == nil}, err
 	}
+	key := Key{Channel: o.Channel, Destination: o.Destination, Source: o.Source}
+	if o.Via, err = m.reopen(ctx, s, key, o.Via); err != nil {
+		return Change{}, err
+	}
 	create := s.Unsubscribe().Create().
 		SetChannel(o.Channel).
 		SetDestination(o.Destination).
@@ -202,9 +206,29 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 	if contactID != 0 {
 		create.SetContactID(contactID)
 	}
-	key := Key{Channel: o.Channel, Destination: o.Destination, Source: o.Source}
 	id, err := m.insertOrTakeOver(ctx, s, create, o.Via, key.match())
 	return Change{ID: id, ContactID: contactID}, err
+}
+
+// reopen removes the opt-out k names when the person returned from it through a Captured message's
+// link, so the opt-out made now is a new one, which stops captured sends too, and returns the `via`
+// it takes: the removed one's when an API token now says again what the person said themselves
+// (takeOver's rule).
+func (m *Module) reopen(ctx context.Context, s *ent.Scoped, k Key, via unsubscribevia.Via) (unsubscribevia.Via, error) {
+	returned, err := s.Unsubscribe().Query().Where(append(k.match(), unsubscribe.ReturnedByCapture(true))...).Only(ctx)
+	if ent.IsNotFound(err) {
+		return via, nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("find the returned opt-out: %w", err)
+	}
+	if err := s.Unsubscribe().DeleteOneID(returned.ID).Exec(ctx); err != nil {
+		return "", fmt.Errorf("replace the returned opt-out: %w", err)
+	}
+	if via == unsubscribevia.API && returned.Via != nil {
+		return *returned.Via, nil
+	}
+	return via, nil
 }
 
 // takeOver is a later opt-out by another route than an API token's, of a (Channel, Destination,
@@ -441,13 +465,34 @@ type LiftEmailInput struct {
 	At      consentorder.Occurrence
 }
 
+// returnByCapture records a return through the link of a Captured message (ADR 0058) on the
+// opt-out where names, which stays: it is lifted for captured sends alone. The consent stamp of key
+// does not move, so no stop is ordered against this return. It reports whether it marked one now.
+func (m *Module) returnByCapture(ctx context.Context, s *ent.Scoped, key consentstamps.Key, where []predicate.Unsubscribe) (bool, error) {
+	if _, err := m.stamps.Hold(ctx, s, key); err != nil {
+		return false, err
+	}
+	n, err := s.Unsubscribe().Update().
+		Where(append(where, unsubscribe.ReturnedByCapture(false))...).
+		SetReturnedByCapture(true).
+		Save(ctx)
+	if err != nil {
+		return false, fmt.Errorf("record the captured return: %w", err)
+	}
+	return n > 0, nil
+}
+
 // LiftEmail lifts the opt-out of everything of an email address: the person confirmed a fresh
 // confirmation link, which occurred at the given time (ADR 0013). A per-source opt-out stays. It reports whether an opt-out was
 // lifted: none to lift, or a return older than the address's opt-out state (the person left after
-// it, ADR 0154), lifts nothing. The return's Event is the caller's to publish.
+// it, ADR 0154), lifts nothing. A captured proof deletes nothing (returnByCapture). The return's
+// Event is the caller's to publish.
 func (m *Module) LiftEmail(ctx context.Context, s *ent.Scoped, in LiftEmailInput, proof destinationproof.Proof) (bool, error) {
 	if err := proof.Require(s.WorkspaceID(), channels.Email, in.Address); err != nil {
 		return false, err
+	}
+	if proof.Captured() {
+		return m.returnByCapture(ctx, s, consentstamps.Everything(channels.Email, in.Address), everything(channels.Email, in.Address))
 	}
 	lift, err := m.liftEverything(ctx, s, channels.Email, in.Address, in.At)
 	return lift.Lifted, err

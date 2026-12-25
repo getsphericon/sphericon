@@ -93,6 +93,11 @@ func ContactID(v int64) predicate.Unsubscribe {
 	return predicate.Unsubscribe(sql.FieldEQ(FieldContactID, v))
 }
 
+// ReturnedByCapture applies equality check predicate on the "returned_by_capture" field. It's identical to ReturnedByCaptureEQ.
+func ReturnedByCapture(v bool) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldEQ(FieldReturnedByCapture, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Unsubscribe {
 	return predicate.Unsubscribe(sql.FieldEQ(FieldCreatedAt, v))
@@ -446,6 +451,16 @@ func ContactIDIsNil() predicate.Unsubscribe {
 // ContactIDNotNil applies the NotNil predicate on the "contact_id" field.
 func ContactIDNotNil() predicate.Unsubscribe {
 	return predicate.Unsubscribe(sql.FieldNotNull(FieldContactID))
+}
+
+// ReturnedByCaptureEQ applies the EQ predicate on the "returned_by_capture" field.
+func ReturnedByCaptureEQ(v bool) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldEQ(FieldReturnedByCapture, v))
+}
+
+// ReturnedByCaptureNEQ applies the NEQ predicate on the "returned_by_capture" field.
+func ReturnedByCaptureNEQ(v bool) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldNEQ(FieldReturnedByCapture, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

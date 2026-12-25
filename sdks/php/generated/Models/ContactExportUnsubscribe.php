@@ -106,6 +106,7 @@ class ContactExportUnsubscribe implements AdditionalDataHolder, BackedModel, Par
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
+            'returnedByCapture' => fn(ParseNode $n) => $o->setReturnedByCapture($n->getBooleanValue()),
             'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([SendingSource::class, 'createFromDiscriminatorValue'])),
             'via' => fn(ParseNode $n) => $o->setVia($n->getEnumValue(OptOutVia::class)),
         ];
@@ -121,6 +122,18 @@ class ContactExportUnsubscribe implements AdditionalDataHolder, BackedModel, Par
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'id'");
+    }
+
+    /**
+     * Gets the returnedByCapture property value. Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other
+     * @return bool|null
+    */
+    public function getReturnedByCapture(): ?bool {
+        $val = $this->getBackingStore()->get('returnedByCapture');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'returnedByCapture'");
     }
 
     /**
@@ -156,6 +169,7 @@ class ContactExportUnsubscribe implements AdditionalDataHolder, BackedModel, Par
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('destination', $this->getDestination());
         $writer->writeStringValue('id', $this->getId());
+        $writer->writeBooleanValue('returnedByCapture', $this->getReturnedByCapture());
         $writer->writeObjectValue('sendingSource', $this->getSendingSource());
         $writer->writeEnumValue('via', $this->getVia());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -207,6 +221,14 @@ class ContactExportUnsubscribe implements AdditionalDataHolder, BackedModel, Par
     */
     public function setId(?string $value): void {
         $this->getBackingStore()->set('id', $value);
+    }
+
+    /**
+     * Sets the returnedByCapture property value. Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other
+     * @param bool|null $value Value to set for the returnedByCapture property.
+    */
+    public function setReturnedByCapture(?bool $value): void {
+        $this->getBackingStore()->set('returnedByCapture', $value);
     }
 
     /**

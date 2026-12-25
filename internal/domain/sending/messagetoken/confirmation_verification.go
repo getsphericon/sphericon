@@ -18,5 +18,5 @@ func (t *Tracker) VerifyConfirmation(token string) (linktarget.Confirmation, des
 		return linktarget.Confirmation{}, destinationproof.Proof{}, ErrLinkInvalid.With("invalid dest claim")
 	}
 	target.Destination = address.String()
-	return target, destinationproof.IssueFreshDestinationProof(target.WorkspaceID, channels.Email, target.Destination), nil
+	return target, destinationproof.IssueFreshDestinationProof(target.WorkspaceID, channels.Email, target.Destination, target.Captured), nil
 }

@@ -33363,9 +33363,13 @@ func (s *ConfirmationResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("createdAt")
 		s.CreatedAt.Encode(e)
 	}
+	{
+		e.FieldStart("captured")
+		e.Bool(s.Captured)
+	}
 }
 
-var jsonFieldsNameOfConfirmationResource = [8]string{
+var jsonFieldsNameOfConfirmationResource = [9]string{
 	0: "id",
 	1: "channel",
 	2: "destination",
@@ -33374,6 +33378,7 @@ var jsonFieldsNameOfConfirmationResource = [8]string{
 	5: "source",
 	6: "brand",
 	7: "createdAt",
+	8: "captured",
 }
 
 // Decode decodes ConfirmationResource from json.
@@ -33381,7 +33386,7 @@ func (s *ConfirmationResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ConfirmationResource to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -33467,6 +33472,18 @@ func (s *ConfirmationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
+		case "captured":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Bool()
+				s.Captured = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"captured\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -33476,8 +33493,9 @@ func (s *ConfirmationResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -36082,9 +36100,13 @@ func (s *ConsentHistoryEntry) encodeFields(e *jx.Encoder) {
 		e.FieldStart("trackingProvenance")
 		s.TrackingProvenance.Encode(e)
 	}
+	{
+		e.FieldStart("captured")
+		e.Bool(s.Captured)
+	}
 }
 
-var jsonFieldsNameOfConsentHistoryEntry = [14]string{
+var jsonFieldsNameOfConsentHistoryEntry = [15]string{
 	0:  "kind",
 	1:  "occurredAt",
 	2:  "changedNothing",
@@ -36099,6 +36121,7 @@ var jsonFieldsNameOfConsentHistoryEntry = [14]string{
 	11: "message",
 	12: "suppressionReason",
 	13: "trackingProvenance",
+	14: "captured",
 }
 
 // Decode decodes ConsentHistoryEntry from json.
@@ -36252,6 +36275,18 @@ func (s *ConsentHistoryEntry) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"trackingProvenance\"")
 			}
+		case "captured":
+			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				v, err := d.Bool()
+				s.Captured = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"captured\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -36263,7 +36298,7 @@ func (s *ConsentHistoryEntry) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -38720,9 +38755,13 @@ func (s *ContactExportConfirmation) encodeFields(e *jx.Encoder) {
 		e.FieldStart("createdAt")
 		s.CreatedAt.Encode(e)
 	}
+	{
+		e.FieldStart("captured")
+		e.Bool(s.Captured)
+	}
 }
 
-var jsonFieldsNameOfContactExportConfirmation = [8]string{
+var jsonFieldsNameOfContactExportConfirmation = [9]string{
 	0: "id",
 	1: "channel",
 	2: "destination",
@@ -38731,6 +38770,7 @@ var jsonFieldsNameOfContactExportConfirmation = [8]string{
 	5: "source",
 	6: "brand",
 	7: "createdAt",
+	8: "captured",
 }
 
 // Decode decodes ContactExportConfirmation from json.
@@ -38738,7 +38778,7 @@ func (s *ContactExportConfirmation) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ContactExportConfirmation to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -38828,6 +38868,18 @@ func (s *ContactExportConfirmation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
+		case "captured":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Bool()
+				s.Captured = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"captured\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -38837,8 +38889,9 @@ func (s *ContactExportConfirmation) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -40752,15 +40805,20 @@ func (s *ContactExportUnsubscribe) encodeFields(e *jx.Encoder) {
 		e.FieldStart("createdAt")
 		s.CreatedAt.Encode(e)
 	}
+	{
+		e.FieldStart("returnedByCapture")
+		e.Bool(s.ReturnedByCapture)
+	}
 }
 
-var jsonFieldsNameOfContactExportUnsubscribe = [6]string{
+var jsonFieldsNameOfContactExportUnsubscribe = [7]string{
 	0: "id",
 	1: "channel",
 	2: "destination",
 	3: "sendingSource",
 	4: "via",
 	5: "createdAt",
+	6: "returnedByCapture",
 }
 
 // Decode decodes ContactExportUnsubscribe from json.
@@ -40836,6 +40894,18 @@ func (s *ContactExportUnsubscribe) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
+		case "returnedByCapture":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Bool()
+				s.ReturnedByCapture = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"returnedByCapture\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -40846,7 +40916,7 @@ func (s *ContactExportUnsubscribe) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -51427,14 +51497,19 @@ func (s *DestinationConfirmation) encodeFields(e *jx.Encoder) {
 		e.FieldStart("confirmedAt")
 		s.ConfirmedAt.Encode(e)
 	}
+	{
+		e.FieldStart("captured")
+		e.Bool(s.Captured)
+	}
 }
 
-var jsonFieldsNameOfDestinationConfirmation = [5]string{
+var jsonFieldsNameOfDestinationConfirmation = [6]string{
 	0: "provenance",
 	1: "wording",
 	2: "source",
 	3: "brand",
 	4: "confirmedAt",
+	5: "captured",
 }
 
 // Decode decodes DestinationConfirmation from json.
@@ -51496,6 +51571,18 @@ func (s *DestinationConfirmation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"confirmedAt\"")
 			}
+		case "captured":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Bool()
+				s.Captured = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"captured\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -51506,7 +51593,7 @@ func (s *DestinationConfirmation) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -58888,15 +58975,20 @@ func (s *EngagementTrackingConsent) encodeFields(e *jx.Encoder) {
 		e.FieldStart("updatedAt")
 		s.UpdatedAt.Encode(e)
 	}
+	{
+		e.FieldStart("capturedGrant")
+		e.Bool(s.CapturedGrant)
+	}
 }
 
-var jsonFieldsNameOfEngagementTrackingConsent = [6]string{
+var jsonFieldsNameOfEngagementTrackingConsent = [7]string{
 	0: "channel",
 	1: "destination",
 	2: "state",
 	3: "provenance",
 	4: "effective",
 	5: "updatedAt",
+	6: "capturedGrant",
 }
 
 // Decode decodes EngagementTrackingConsent from json.
@@ -58970,6 +59062,18 @@ func (s *EngagementTrackingConsent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
+		case "capturedGrant":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Bool()
+				s.CapturedGrant = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"capturedGrant\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -58980,7 +59084,7 @@ func (s *EngagementTrackingConsent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -59203,9 +59307,13 @@ func (s *EngagementTrackingConsentResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("updatedAt")
 		s.UpdatedAt.Encode(e)
 	}
+	{
+		e.FieldStart("capturedGrant")
+		e.Bool(s.CapturedGrant)
+	}
 }
 
-var jsonFieldsNameOfEngagementTrackingConsentResource = [7]string{
+var jsonFieldsNameOfEngagementTrackingConsentResource = [8]string{
 	0: "id",
 	1: "channel",
 	2: "destination",
@@ -59213,6 +59321,7 @@ var jsonFieldsNameOfEngagementTrackingConsentResource = [7]string{
 	4: "provenance",
 	5: "createdAt",
 	6: "updatedAt",
+	7: "capturedGrant",
 }
 
 // Decode decodes EngagementTrackingConsentResource from json.
@@ -59296,6 +59405,18 @@ func (s *EngagementTrackingConsentResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
+		case "capturedGrant":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Bool()
+				s.CapturedGrant = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"capturedGrant\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -59306,7 +59427,7 @@ func (s *EngagementTrackingConsentResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -122633,13 +122754,18 @@ func (s *StandingOptOut) encodeFields(e *jx.Encoder) {
 		e.FieldStart("message")
 		s.Message.Encode(e)
 	}
+	{
+		e.FieldStart("returnedByCapture")
+		e.Bool(s.ReturnedByCapture)
+	}
 }
 
-var jsonFieldsNameOfStandingOptOut = [4]string{
+var jsonFieldsNameOfStandingOptOut = [5]string{
 	0: "sendingSource",
 	1: "optedOutAt",
 	2: "via",
 	3: "message",
+	4: "returnedByCapture",
 }
 
 // Decode decodes StandingOptOut from json.
@@ -122691,6 +122817,18 @@ func (s *StandingOptOut) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"message\"")
 			}
+		case "returnedByCapture":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Bool()
+				s.ReturnedByCapture = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"returnedByCapture\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -122701,7 +122839,7 @@ func (s *StandingOptOut) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -134500,14 +134638,19 @@ func (s *UnsubscribeResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("createdAt")
 		s.CreatedAt.Encode(e)
 	}
+	{
+		e.FieldStart("returnedByCapture")
+		e.Bool(s.ReturnedByCapture)
+	}
 }
 
-var jsonFieldsNameOfUnsubscribeResource = [5]string{
+var jsonFieldsNameOfUnsubscribeResource = [6]string{
 	0: "id",
 	1: "channel",
 	2: "destination",
 	3: "sendingSource",
 	4: "createdAt",
+	5: "returnedByCapture",
 }
 
 // Decode decodes UnsubscribeResource from json.
@@ -134571,6 +134714,18 @@ func (s *UnsubscribeResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
+		case "returnedByCapture":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Bool()
+				s.ReturnedByCapture = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"returnedByCapture\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -134581,7 +134736,7 @@ func (s *UnsubscribeResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -28,6 +28,8 @@ class UnsubscribeResource(AdditionalDataHolder, BackedModel, Parsable):
     destination: Optional[str] = None
     # Unique identifier
     id: Optional[str] = None
+    # Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other
+    returned_by_capture: Optional[bool] = None
     # The sending source opted out of
     sending_source: Optional[SendingSource] = None
     
@@ -58,6 +60,7 @@ class UnsubscribeResource(AdditionalDataHolder, BackedModel, Parsable):
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
+            "returnedByCapture": lambda n : setattr(self, 'returned_by_capture', n.get_bool_value()),
             "sendingSource": lambda n : setattr(self, 'sending_source', n.get_object_value(SendingSource)),
         }
         return fields
@@ -74,6 +77,7 @@ class UnsubscribeResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_str_value("destination", self.destination)
         writer.write_str_value("id", self.id)
+        writer.write_bool_value("returnedByCapture", self.returned_by_capture)
         writer.write_object_value("sendingSource", self.sending_source)
         writer.write_additional_data_value(self.additional_data)
     

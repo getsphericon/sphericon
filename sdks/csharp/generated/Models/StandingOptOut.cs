@@ -44,6 +44,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("optedOutAt"); }
             set { BackingStore?.Set("optedOutAt", value); }
         }
+        /// <summary>Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other</summary>
+        public bool? ReturnedByCapture
+        {
+            get { return BackingStore?.Get<bool?>("returnedByCapture"); }
+            set { BackingStore?.Set("returnedByCapture", value); }
+        }
         /// <summary>The Sending source opted out of</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -94,6 +100,7 @@ namespace Sphericon.Generated.Models
             {
                 { "message", n => { Message = n.GetObjectValue<global::Sphericon.Generated.Models.OptOutMessage>(global::Sphericon.Generated.Models.OptOutMessage.CreateFromDiscriminatorValue); } },
                 { "optedOutAt", n => { OptedOutAt = n.GetDateTimeOffsetValue(); } },
+                { "returnedByCapture", n => { ReturnedByCapture = n.GetBoolValue(); } },
                 { "sendingSource", n => { SendingSource = n.GetObjectValue<global::Sphericon.Generated.Models.SendingSource>(global::Sphericon.Generated.Models.SendingSource.CreateFromDiscriminatorValue); } },
                 { "via", n => { Via = n.GetEnumValue<global::Sphericon.Generated.Models.OptOutVia>(); } },
             };
@@ -107,6 +114,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.OptOutMessage>("message", Message);
             writer.WriteDateTimeOffsetValue("optedOutAt", OptedOutAt);
+            writer.WriteBoolValue("returnedByCapture", ReturnedByCapture);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingSource>("sendingSource", SendingSource);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.OptOutVia>("via", Via);
             writer.WriteAdditionalData(AdditionalData);

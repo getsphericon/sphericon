@@ -129,12 +129,13 @@ func (f confirmationFrame) html() string {
 	return b.String()
 }
 
-// renderConfirmation renders a confirmation email to dest (ADR 0013): the Workspace's subject and
+// renderConfirmation renders a confirmation email to in's Destination (ADR 0013): the Workspace's subject and
 // intro as text, never Liquid, in the fixed frame, with the Confirm button carrying a link minted now
 // (its 7 days run from the send, not from the request, which a Hold may delay), the line that nothing
 // happens if the person did not ask, and the postal address when the Workspace has one; in the Brand
 // kit as it stands. It carries no unsubscribe link or header, no pixel and no rewritten link.
-func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, req Request, dest string, ws *ent.Workspace) (messaging.EmailMessage, error) {
+func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, in rendering) (messaging.EmailMessage, error) {
+	req, dest, ws := in.req, in.dest, in.ws
 	content, err := emailContentOf(req.Content)
 	if err != nil {
 		return messaging.EmailMessage{}, err
@@ -144,7 +145,7 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, req Requ
 		return messaging.EmailMessage{}, err
 	}
 	ref, _ := req.Ref.(ConfirmationRef)
-	url, err := tr.ConfirmURL(linktarget.Confirmation{Destination: dest, WorkspaceID: ws.ID, ContactID: req.contactID(), FormEngagementConsentAt: ref.FormEngagementConsentAt, Form: ref.Form})
+	url, err := tr.ConfirmURL(linktarget.Confirmation{Destination: dest, WorkspaceID: ws.ID, ContactID: req.contactID(), FormEngagementConsentAt: ref.FormEngagementConsentAt, Form: ref.Form, Captured: !in.delivers})
 	if err != nil {
 		return messaging.EmailMessage{}, fmt.Errorf("outbound: confirmation link: %w", err)
 	}

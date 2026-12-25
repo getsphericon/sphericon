@@ -252,7 +252,7 @@ func (r *Recording) engagedOf(ctx context.Context, ts *ent.Scoped, id int64) (en
 		if err != nil {
 			return engaged{}, false, err
 		}
-		if consent.Effective != engagementtracking.Track {
+		if consent.ForCapture(msg.Captured).Effective != engagementtracking.Track {
 			return engaged{}, false, nil
 		}
 	}

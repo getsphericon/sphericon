@@ -46,6 +46,9 @@ type OptOut struct {
 	Scope sendingsource.Source
 	At    time.Time
 	Via   *unsubscribevia.Via
+	// ReturnedByCapture says the person returned through a Captured message's link (ADR 0058): the
+	// opt-out stands all the same for every send that delivers outside.
+	ReturnedByCapture bool
 }
 
 // SuppressionFact is the Suppression standing on a Destination: its reason and when it was made.
@@ -61,6 +64,9 @@ type ConfirmationFact struct {
 	Provenance             provenance.Confirmation
 	At                     time.Time
 	Wording, Source, Brand *string
+	// Captured says it was given through a Captured message's link (ADR 0058) and counts only for
+	// captured sends: the Channel's State does not count it.
+	Captured bool
 }
 
 // ChannelState is a Contact's standing on one Channel: its Destination there ("" for none, with
@@ -287,9 +293,10 @@ type facts struct {
 
 // optOutRow is an opt-out with its Sending source read back.
 type optOutRow struct {
-	source sendingsource.Source
-	at     time.Time
-	via    *unsubscribevia.Via
+	source   sendingsource.Source
+	at       time.Time
+	via      *unsubscribevia.Via
+	returned bool
 }
 
 // factsOf is the consent rows of the Destinations' states by the key each is kept by.
@@ -308,7 +315,7 @@ func factsOf(rows ConsentRows) (facts, error) {
 			return facts{}, fmt.Errorf("channel states' opt-out %d: %w", u.ID, err)
 		}
 		k := keyOf(u.Channel, u.Destination)
-		f.optOuts[k] = append(f.optOuts[k], optOutRow{source: src, at: u.CreatedAt, via: u.Via})
+		f.optOuts[k] = append(f.optOuts[k], optOutRow{source: src, at: u.CreatedAt, via: u.Via, returned: u.ReturnedByCapture})
 	}
 	for k, stamps := range lo.GroupBy(rows.Stamps, func(st *ent.ConsentStamp) NamedDestination { return keyOf(st.Channel, st.Destination) }) {
 		bySource, err := StampsBySource(stamps)
@@ -339,7 +346,7 @@ func (f facts) state(channel channels.Channel, r stateRow) ChannelState {
 				continue
 			}
 			seen[u.source] = true
-			out.OptOuts = append(out.OptOuts, OptOut{Scope: u.source, At: OptedOutAt(u.source, u.at, stamps), Via: u.via})
+			out.OptOuts = append(out.OptOuts, OptOut{Scope: u.source, At: OptedOutAt(u.source, u.at, stamps), Via: u.via, ReturnedByCapture: u.returned})
 		}
 		if sup := lo.FirstOr(f.suppressions[k], nil); sup != nil && out.Suppression == nil {
 			out.Suppression = &SuppressionFact{Reason: sup.Reason, At: sup.CreatedAt.UTC()}
@@ -347,6 +354,7 @@ func (f facts) state(channel channels.Channel, r stateRow) ChannelState {
 		if c := lo.FirstOr(f.confirmations[k], nil); c != nil && out.Confirmation == nil {
 			out.Confirmation = &ConfirmationFact{
 				Provenance: c.Provenance, At: ConfirmedAt(c.CreatedAt, stamps), Wording: c.Wording, Source: c.Source, Brand: c.Brand,
+				Captured: c.Captured,
 			}
 		}
 	}

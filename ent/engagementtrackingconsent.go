@@ -35,6 +35,8 @@ type EngagementTrackingConsent struct {
 	State trackingconsent.State `json:"state,omitempty"`
 	// Provenance holds the value of the "provenance" field.
 	Provenance provenance.Tracking `json:"provenance,omitempty"`
+	// CapturedGrant holds the value of the "captured_grant" field.
+	CapturedGrant bool `json:"captured_grant,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the EngagementTrackingConsentQuery when eager-loading is set.
 	Edges        EngagementTrackingConsentEdges `json:"edges"`
@@ -66,6 +68,8 @@ func (*EngagementTrackingConsent) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case engagementtrackingconsent.FieldCapturedGrant:
+			values[i] = new(sql.NullBool)
 		case engagementtrackingconsent.FieldID, engagementtrackingconsent.FieldWorkspaceID:
 			values[i] = new(sql.NullInt64)
 		case engagementtrackingconsent.FieldChannel, engagementtrackingconsent.FieldDestination, engagementtrackingconsent.FieldState, engagementtrackingconsent.FieldProvenance:
@@ -135,6 +139,12 @@ func (_m *EngagementTrackingConsent) assignValues(columns []string, values []any
 			} else if value.Valid {
 				_m.Provenance = provenance.Tracking(value.String)
 			}
+		case engagementtrackingconsent.FieldCapturedGrant:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field captured_grant", values[i])
+			} else if value.Valid {
+				_m.CapturedGrant = value.Bool
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -196,6 +206,9 @@ func (_m *EngagementTrackingConsent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("provenance=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Provenance))
+	builder.WriteString(", ")
+	builder.WriteString("captured_grant=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CapturedGrant))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -31,7 +31,8 @@ type CarryInput struct {
 // address is not touched. Its email.confirmed Event is history that names the change of
 // address, so it starts no Automation and reaches no webhook. It reports whether it recorded one.
 func (m *Module) Carry(ctx context.Context, s *ent.Scoped, in CarryInput) (bool, error) {
-	if _, err := standingOf(ctx, s, channels.Email, in.From); err != nil {
+	from, err := standingOf(ctx, s, channels.Email, in.From)
+	if err != nil {
 		if ent.IsNotFound(err) {
 			return false, nil
 		}
@@ -54,6 +55,7 @@ func (m *Module) Carry(ctx context.Context, s *ent.Scoped, in CarryInput) (bool,
 	wrote, err := m.recordIn(history, s, grant{
 		channel: channels.Email, destination: in.To, provenance: provenance.Carried,
 		contactID: in.ContactID, via: contactevents.CarriedByAddressChange, at: consentorder.At(in.At),
+		captured: from.Captured,
 	})
 	switch {
 	case errors.Is(err, ErrSuperseded):

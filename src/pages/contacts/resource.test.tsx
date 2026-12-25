@@ -438,6 +438,7 @@ const CONFIRMATION: DestinationConfirmation = {
   source: 'checkout form',
   brand: 'Acme',
   confirmedAt: TIMESTAMPS.createdAt,
+  captured: false,
 }
 
 // ADR 0274: consent to texts is for a number, so replacing a confirmed one says so before Save.

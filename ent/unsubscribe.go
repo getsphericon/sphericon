@@ -44,6 +44,8 @@ type Unsubscribe struct {
 	Via *unsubscribevia.Via `json:"via,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID *int64 `json:"contact_id,omitempty"`
+	// ReturnedByCapture holds the value of the "returned_by_capture" field.
+	ReturnedByCapture bool `json:"returned_by_capture,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UnsubscribeQuery when eager-loading is set.
 	Edges        UnsubscribeEdges `json:"edges"`
@@ -114,6 +116,8 @@ func (*Unsubscribe) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case unsubscribe.FieldReturnedByCapture:
+			values[i] = new(sql.NullBool)
 		case unsubscribe.FieldID, unsubscribe.FieldWorkspaceID, unsubscribe.FieldAutomationID, unsubscribe.FieldTopicID, unsubscribe.FieldContactID:
 			values[i] = new(sql.NullInt64)
 		case unsubscribe.FieldChannel, unsubscribe.FieldDestination, unsubscribe.FieldSendingSource, unsubscribe.FieldVia:
@@ -204,6 +208,12 @@ func (_m *Unsubscribe) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ContactID = new(int64)
 				*_m.ContactID = value.Int64
+			}
+		case unsubscribe.FieldReturnedByCapture:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field returned_by_capture", values[i])
+			} else if value.Valid {
+				_m.ReturnedByCapture = value.Bool
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -298,6 +308,9 @@ func (_m *Unsubscribe) String() string {
 		builder.WriteString("contact_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("returned_by_capture=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ReturnedByCapture))
 	builder.WriteByte(')')
 	return builder.String()
 }

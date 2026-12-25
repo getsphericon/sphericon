@@ -138,7 +138,7 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, 
 	case stop != nil && stop.Outcome == Skipped:
 		return PreviewSend{Verdict: PreviewSkipped, SkippedReason: &stop.SkippedReason}, nil
 	case stop != nil:
-		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), targets)
+		tracked, err := m.trackingAllowed(ctx, s, trackingCheck{req: req, route: g.route, tracked: ch.tracks(req)}, targets)
 		return PreviewSend{places: destinationsOf(targets), Verdict: PreviewDeferred, DeferralCause: &stop.Cause, DeferredUntil: &stop.Until, Tracked: tracked}, err
 	}
 
@@ -148,7 +148,7 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, 
 	}
 	room := lo.Filter(targets, func(t target, _ int) bool { return !stands.Over(t.dest) })
 	if len(room) != 0 {
-		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), room)
+		tracked, err := m.trackingAllowed(ctx, s, trackingCheck{req: req, route: g.route, tracked: ch.tracks(req)}, room)
 		return PreviewSend{places: destinationsOf(room), Verdict: PreviewSent, Tracked: tracked}, err
 	}
 	over, err := overCap(req, stands, targets, at)
@@ -156,7 +156,7 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, 
 		return PreviewSend{}, err
 	}
 	if !over.Until.IsZero() {
-		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), targets)
+		tracked, err := m.trackingAllowed(ctx, s, trackingCheck{req: req, route: g.route, tracked: ch.tracks(req)}, targets)
 		var places []string
 		for _, candidate := range targets {
 			release := stands[candidate.dest].Release

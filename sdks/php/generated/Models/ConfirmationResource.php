@@ -72,6 +72,18 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
+     * Gets the captured property value. Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+     * @return bool|null
+    */
+    public function getCaptured(): ?bool {
+        $val = $this->getBackingStore()->get('captured');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'captured'");
+    }
+
+    /**
      * Gets the channel property value. The Channel the confirmation is on
      * @return ConsentChannel|null
     */
@@ -115,6 +127,7 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
         $o = $this;
         return  [
             'brand' => fn(ParseNode $n) => $o->setBrand($n->getObjectValue([ConfirmationResource_brand::class, 'createFromDiscriminatorValue'])),
+            'captured' => fn(ParseNode $n) => $o->setCaptured($n->getBooleanValue()),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(ConsentChannel::class)),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
@@ -179,6 +192,7 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('brand', $this->getBrand());
+        $writer->writeBooleanValue('captured', $this->getCaptured());
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('destination', $this->getDestination());
@@ -211,6 +225,14 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
     */
     public function setBrand(?ConfirmationResource_brand $value): void {
         $this->getBackingStore()->set('brand', $value);
+    }
+
+    /**
+     * Sets the captured property value. Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+     * @param bool|null $value Value to set for the captured property.
+    */
+    public function setCaptured(?bool $value): void {
+        $this->getBackingStore()->set('captured', $value);
     }
 
     /**

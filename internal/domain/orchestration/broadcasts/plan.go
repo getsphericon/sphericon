@@ -358,10 +358,12 @@ func uncountable(err error) error {
 type audiences struct {
 	bus        *events.Bus
 	conditions *condition.Module
+	// out tells the Send route, whose sender says whether the message delivers outside.
+	out *outboundmessages.Module
 }
 
-func newAudiences(bus *events.Bus, conditions *condition.Module) audiences {
-	return audiences{bus: bus, conditions: conditions}
+func newAudiences(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Module) audiences {
+	return audiences{bus: bus, out: out, conditions: conditions}
 }
 
 // reading runs fn, which reads an audience through of, in one transaction: the temporary tables
@@ -400,7 +402,7 @@ func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*en
 	if err != nil {
 		return nil, err
 	}
-	audience, err := audiences{bus: a.bus, conditions: conditions}.matching(ctx, s, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), cond)
+	audience, err := audiences{bus: a.bus, out: a.out, conditions: conditions}.matching(ctx, s, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), cond)
 	if err != nil {
 		return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
 	}
@@ -418,7 +420,11 @@ func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Chan
 	if err != nil {
 		return nil, err
 	}
-	reached, err := eligibility.BroadcastAudience(ch, resolvedID, topicID)
+	route, err := a.out.Route(ctx, s, ch, integrationID)
+	if err != nil {
+		return nil, err
+	}
+	reached, err := eligibility.BroadcastAudience(ch, resolvedID, topicID, route.Captures())
 	if err != nil {
 		return nil, err
 	}

@@ -214,7 +214,7 @@ func (s *Module) preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	if in.Channel == nil {
 		return res, nil
 	}
-	reached, err := eligibility.BroadcastAudience(*in.Channel, in.IntegrationID, in.TopicID)
+	reached, err := eligibility.BroadcastAudience(*in.Channel, in.IntegrationID, in.TopicID, false)
 	if err != nil {
 		return Counts{}, err
 	}

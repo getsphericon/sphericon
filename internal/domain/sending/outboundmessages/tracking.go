@@ -40,20 +40,28 @@ func (call *send) decideTracking(ctx context.Context, s *ent.Scoped, c claimed) 
 			return false, ErrInProgress // the claim was taken over while we worked
 		}
 	}
-	return call.m.trackingAllowed(ctx, s, call.req, tracked, targets)
+	return call.m.trackingAllowed(ctx, s, trackingCheck{req: call.req, route: call.g.route, tracked: tracked}, targets)
+}
+
+// trackingCheck is the message whose tracking trackingAllowed decides.
+type trackingCheck struct {
+	req   Request
+	route Route
+	// tracked says the message would be tracked but for its Destinations' consent.
+	tracked bool
 }
 
 // trackingAllowed reads the effective consent of each Destination without changing any rows.
-func (m *Recipients) trackingAllowed(ctx context.Context, s *ent.Scoped, req Request, tracked bool, targets []target) (bool, error) {
-	if !tracked {
+func (m *Recipients) trackingAllowed(ctx context.Context, s *ent.Scoped, in trackingCheck, targets []target) (bool, error) {
+	if !in.tracked {
 		return false, nil
 	}
 	for _, t := range targets {
-		consent, err := m.consents.Of(ctx, s, req.Channel(), t.dest)
+		consent, err := m.consents.Of(ctx, s, in.req.Channel(), t.dest)
 		if err != nil {
 			return false, err
 		}
-		if consent.Effective != engagementtracking.Track {
+		if consent.ForCapture(in.route.Captures()).Effective != engagementtracking.Track {
 			return false, nil
 		}
 	}
@@ -87,7 +95,7 @@ func (m *Module) recordTracking(ctx context.Context, s *ent.Scoped, msg *ent.Out
 // renderDecided renders msg for dest as decided (tracked) and records the decision once the render
 // succeeds: a message whose render failed decides nothing. A content error is the content's own.
 func (call *send) renderDecided(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, dest string, tracked bool) (any, error) {
-	rendered, err := call.ch.render(ctx, s, rendering{req: call.req, messageID: msg.ID, dest: dest, ws: call.ws}, tracked)
+	rendered, err := call.ch.render(ctx, s, rendering{req: call.req, messageID: msg.ID, dest: dest, ws: call.ws, delivers: !call.g.route.Captures()}, tracked)
 	if err != nil {
 		return nil, err
 	}

@@ -24,6 +24,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures
+        def captured_grant
+          @backing_store.get("capturedGrant")
+        end
+
+        def captured_grant=(value)
+          @backing_store.set("capturedGrant", value)
+        end
+
         # The Channel the consent is on
         def channel
           @backing_store.get("channel")
@@ -107,6 +116,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "capturedGrant" => ->(n) { @backing_store.set("capturedGrant", n.get_boolean_value) },
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingChannel)) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "destination" => ->(n) { @backing_store.set("destination", n.get_string_value) },
@@ -123,6 +133,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_boolean_value("capturedGrant", @backing_store.get("capturedGrant"))
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_string_value("destination", @backing_store.get("destination"))

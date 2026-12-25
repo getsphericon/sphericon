@@ -37,6 +37,8 @@ const (
 	FieldBrand = "brand"
 	// FieldContactID holds the string denoting the contact_id field in the database.
 	FieldContactID = "contact_id"
+	// FieldCaptured holds the string denoting the captured field in the database.
+	FieldCaptured = "captured"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
@@ -72,6 +74,7 @@ var Columns = []string{
 	FieldSource,
 	FieldBrand,
 	FieldContactID,
+	FieldCaptured,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -93,6 +96,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	DestinationValidator func(string) error
+	// DefaultCaptured holds the default value on creation for the "captured" field.
+	DefaultCaptured bool
 )
 
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
@@ -171,6 +176,11 @@ func ByBrand(opts ...sql.OrderTermOption) OrderOption {
 // ByContactID orders the results by the contact_id field.
 func ByContactID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldContactID, opts...).ToFunc()
+}
+
+// ByCaptured orders the results by the captured field.
+func ByCaptured(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCaptured, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

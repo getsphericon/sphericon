@@ -25,7 +25,7 @@ func (m *Module) PreferenceProof(ctx context.Context, s *ent.Scoped, link messag
 		return destinationproof.Proof{}, nil
 	}
 	if link.Fresh() {
-		return destinationproof.IssueFreshDestinationProof(target.WorkspaceID, target.Channel, destination), nil
+		return destinationproof.IssueFreshDestinationProof(target.WorkspaceID, target.Channel, destination, target.Captured), nil
 	}
 	if target.OutboundMessageID == 0 {
 		return destinationproof.Proof{}, nil
@@ -37,5 +37,5 @@ func (m *Module) PreferenceProof(ctx context.Context, s *ent.Scoped, link messag
 	if err != nil || !recent {
 		return destinationproof.Proof{}, err
 	}
-	return destinationproof.IssueFreshDestinationProof(target.WorkspaceID, target.Channel, destination), nil
+	return destinationproof.IssueFreshDestinationProof(target.WorkspaceID, target.Channel, destination, target.Captured), nil
 }

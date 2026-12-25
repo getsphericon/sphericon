@@ -72,6 +72,18 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the captured property value. Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact
+     * @return bool|null
+    */
+    public function getCaptured(): ?bool {
+        $val = $this->getBackingStore()->get('captured');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'captured'");
+    }
+
+    /**
      * Gets the changedNothing property value. An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect
      * @return bool|null
     */
@@ -91,6 +103,7 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'brand' => fn(ParseNode $n) => $o->setBrand($n->getObjectValue([ConsentHistoryEntry_brand::class, 'createFromDiscriminatorValue'])),
+            'captured' => fn(ParseNode $n) => $o->setCaptured($n->getBooleanValue()),
             'changedNothing' => fn(ParseNode $n) => $o->setChangedNothing($n->getBooleanValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(ConsentHistoryKind::class)),
             'liftedRefusal' => fn(ParseNode $n) => $o->setLiftedRefusal($n->getObjectValue([ConsentHistoryEntry_liftedRefusal::class, 'createFromDiscriminatorValue'])),
@@ -257,6 +270,7 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('brand', $this->getBrand());
+        $writer->writeBooleanValue('captured', $this->getCaptured());
         $writer->writeBooleanValue('changedNothing', $this->getChangedNothing());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeObjectValue('liftedRefusal', $this->getLiftedRefusal());
@@ -295,6 +309,14 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setBrand(?ConsentHistoryEntry_brand $value): void {
         $this->getBackingStore()->set('brand', $value);
+    }
+
+    /**
+     * Sets the captured property value. Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact
+     * @param bool|null $value Value to set for the captured property.
+    */
+    public function setCaptured(?bool $value): void {
+        $this->getBackingStore()->set('captured', $value);
     }
 
     /**

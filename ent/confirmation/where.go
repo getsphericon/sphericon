@@ -97,6 +97,11 @@ func ContactID(v int64) predicate.Confirmation {
 	return predicate.Confirmation(sql.FieldEQ(FieldContactID, v))
 }
 
+// Captured applies equality check predicate on the "captured" field. It's identical to CapturedEQ.
+func Captured(v bool) predicate.Confirmation {
+	return predicate.Confirmation(sql.FieldEQ(FieldCaptured, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Confirmation {
 	return predicate.Confirmation(sql.FieldEQ(FieldCreatedAt, v))
@@ -575,6 +580,16 @@ func ContactIDIsNil() predicate.Confirmation {
 // ContactIDNotNil applies the NotNil predicate on the "contact_id" field.
 func ContactIDNotNil() predicate.Confirmation {
 	return predicate.Confirmation(sql.FieldNotNull(FieldContactID))
+}
+
+// CapturedEQ applies the EQ predicate on the "captured" field.
+func CapturedEQ(v bool) predicate.Confirmation {
+	return predicate.Confirmation(sql.FieldEQ(FieldCaptured, v))
+}
+
+// CapturedNEQ applies the NEQ predicate on the "captured" field.
+func CapturedNEQ(v bool) predicate.Confirmation {
+	return predicate.Confirmation(sql.FieldNEQ(FieldCaptured, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

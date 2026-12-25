@@ -169,6 +169,9 @@ model ContactExportUnsubscribe {
 
   /** Creation timestamp */
   createdAt: Timestamp;
+
+  /** Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other */
+  returnedByCapture: boolean;
 }
 
 /** A suppression of a channel destination */
@@ -217,6 +220,9 @@ model ContactExportConfirmation {
 
   /** Creation timestamp */
   createdAt: Timestamp;
+
+  /** Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /** Delivery metadata of one outbound message; the rendered message is not included */

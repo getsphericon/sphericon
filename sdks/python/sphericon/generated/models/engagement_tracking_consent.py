@@ -22,6 +22,8 @@ class EngagementTrackingConsent(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures
+    captured_grant: Optional[bool] = None
     # The Channel
     channel: Optional[EngagementTrackingChannel] = None
     # Normalized destination: the lower-cased email address on `email`, the number in E.164 on `sms`, the Telegram user id on `telegram`
@@ -64,6 +66,7 @@ class EngagementTrackingConsent(AdditionalDataHolder, BackedModel, Parsable):
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
+            "capturedGrant": lambda n : setattr(self, 'captured_grant', n.get_bool_value()),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(EngagementTrackingChannel)),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
             "effective": lambda n : setattr(self, 'effective', n.get_enum_value(EngagementTrackingDecision)),
@@ -81,6 +84,7 @@ class EngagementTrackingConsent(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_bool_value("capturedGrant", self.captured_grant)
         writer.write_enum_value("channel", self.channel)
         writer.write_str_value("destination", self.destination)
         writer.write_enum_value("effective", self.effective)

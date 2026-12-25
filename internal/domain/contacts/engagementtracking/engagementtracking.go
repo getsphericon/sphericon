@@ -174,6 +174,9 @@ type RecordInput struct {
 	Provenance  Provenance
 	// OccurredAt is when the person gave or refused the consent; the zero time is now.
 	OccurredAt time.Time
+	// Captured says a grant was given through the link of a Captured message (ADR 0058): it holds only
+	// for a send that is captured too. A refusal is never limited.
+	Captured bool
 }
 
 // Consent is the Engagement tracking consent of one Destination: what it reads as, who recorded
@@ -188,6 +191,18 @@ type Consent struct {
 	Provenance *Provenance
 	Effective  Decision
 	UpdatedAt  *time.Time
+	// Captured says a grant through a Captured message's link sits on the row: State and Effective
+	// are read without it, as for every send that delivers outside (ForCapture reads it).
+	Captured bool
+}
+
+// ForCapture is c as a message reads it that is captured, or not: a grant given through a Captured
+// message's link counts only for a captured one.
+func (c Consent) ForCapture(captured bool) Consent {
+	if captured && c.Captured {
+		c.State, c.Effective = ReadingGranted, Track
+	}
+	return c
 }
 
 // Recorded is what an observation did and the consent that stands after it.
@@ -249,6 +264,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput, proo
 		if err := proof.Require(s.WorkspaceID(), in.Channel, in.Destination); err != nil {
 			return recorded{}, err
 		}
+		in.Captured = proof.Captured()
 	}
 	key := consentstamps.Everything(in.Channel, in.Destination)
 	stamp, err := m.stamps.Hold(ctx, s, key)
@@ -262,6 +278,13 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput, proo
 	if in.State == Granted && standing != nil && standing.State == Denied && proof == nil {
 		return recorded{}, ErrRefusalStands
 	}
+	if in.State == Granted && in.Captured {
+		standing, err = m.recordCaptured(ctx, s, standing, in, proof != nil)
+		if err != nil {
+			return recorded{}, err
+		}
+		return recorded{outcome: Applied, in: in, standing: standing}, nil
+	}
 	admitted, err := m.stamps.AdmitHeld(ctx, s, stamp, consentstamps.Observation{
 		Key: key, Fact: consentstamps.EngagementTracking, Occurred: consentorder.At(in.OccurredAt), Refusal: in.State == Denied,
 	})
@@ -270,12 +293,12 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput, proo
 	}
 	outcome := Applied
 	switch {
-	case !admitted && standing != nil && standing.State == in.State && stamp.SetBy(consentstamps.EngagementTracking, in.OccurredAt):
+	case !admitted && standing != nil && !standing.CapturedGrant && standing.State == in.State && stamp.SetBy(consentstamps.EngagementTracking, in.OccurredAt):
 		// The observation that set the consent, replayed: it changes nothing and is no history.
 	case !admitted:
 		outcome = Superseded
 		err = m.publishSuperseded(ctx, s, in)
-	case standing == nil || standing.State != in.State || standing.Provenance != in.Provenance:
+	case standing == nil || standing.CapturedGrant || standing.State != in.State || standing.Provenance != in.Provenance:
 		holder, holderErr := m.holderOf(ctx, s, in.Channel, in.Destination)
 		if holderErr != nil {
 			return recorded{}, holderErr
@@ -289,6 +312,38 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput, proo
 		return recorded{}, err
 	}
 	return recorded{outcome: outcome, in: in, standing: standing}, nil
+}
+
+// recordCaptured records a grant given through the link of a Captured message beside standing,
+// which it never replaces: a real grant stands as it is, a refusal stays a refusal for every send
+// that delivers outside, and the Destination's consent stamp does not move, so no later decision is
+// ordered against it. proven is the person's own page, without which the Destination needs no holder.
+func (m *Module) recordCaptured(ctx context.Context, s *ent.Scoped, standing *ent.EngagementTrackingConsent, in RecordInput, proven bool) (*ent.EngagementTrackingConsent, error) {
+	if standing != nil && (standing.CapturedGrant || standing.State == Granted) {
+		return standing, nil
+	}
+	holder, err := m.holderOf(ctx, s, in.Channel, in.Destination)
+	if err != nil {
+		return nil, err
+	}
+	if proven && holder == 0 {
+		return nil, ErrContactNotFound
+	}
+	var row *ent.EngagementTrackingConsent
+	if standing == nil {
+		row, err = s.EngagementTrackingConsent().Create().
+			SetChannel(in.Channel).SetDestination(in.Destination).SetState(Granted).SetProvenance(in.Provenance).SetCapturedGrant(true).
+			Save(ctx)
+	} else {
+		row, err = s.EngagementTrackingConsent().UpdateOneID(standing.ID).SetCapturedGrant(true).Save(ctx)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("record captured engagement tracking grant: %w", err)
+	}
+	return row, m.bus.PublishIn(events.WithCause(ctx, events.Backfill()), s, &contactevents.EngagementTrackingGranted{
+		WorkspaceID: s.WorkspaceID(), ContactID: holder, Channel: in.Channel, Destination: in.Destination,
+		Provenance: in.Provenance, OccurredAt: in.OccurredAt, Captured: true,
+	})
 }
 
 // checked is in normalized, or its refusal: an open Channel, the Destination as the Channel's
@@ -354,7 +409,7 @@ func (m *Module) write(ctx context.Context, s *ent.Scoped, standing *ent.Engagem
 			Save(ctx)
 	} else {
 		row, err = s.EngagementTrackingConsent().UpdateOneID(standing.ID).
-			SetState(in.State).SetProvenance(in.Provenance).
+			SetState(in.State).SetProvenance(in.Provenance).SetCapturedGrant(false).
 			Save(ctx)
 	}
 	if err != nil {
@@ -746,10 +801,15 @@ func consentOf(channel channels.Channel, destination string, row *ent.Engagement
 		return out
 	}
 	out.ID = row.ID
-	out.State = readingOf(row.State)
+	out.Captured = row.CapturedGrant
 	out.Provenance = &row.Provenance
-	out.Effective = Effective(&row.State, dflt)
 	out.UpdatedAt = &row.UpdatedAt
+	// A grant that is only a Captured message's reads as nothing recorded; a refusal stays.
+	if row.CapturedGrant && row.State == Granted {
+		return out
+	}
+	out.State = readingOf(row.State)
+	out.Effective = Effective(&row.State, dflt)
 	return out
 }
 

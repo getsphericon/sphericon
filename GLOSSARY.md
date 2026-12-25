@@ -1597,7 +1597,8 @@ Site messages)
 **Captured message**:
 The kept copy of one message sent through a Test inbox: its headers, HTML and text parts and the links
 in it, owned by the Workspace and the Integration. Beside the content of a live **Site message**, it
-is the only rendered content stored (an Outbound message holds none). It expires with the Test inbox's retention and is never a record of a send.
+is the only rendered content stored (an Outbound message holds none). It expires with the Test inbox's retention and is never a record of a send. Its links work, and the consent
+they record counts only for sends that are captured too.
 _Avoid_: Inbox message, email log
 
 **Tracking domain**:

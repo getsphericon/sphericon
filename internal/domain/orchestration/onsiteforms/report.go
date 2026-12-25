@@ -172,7 +172,8 @@ func ConfirmationReportSubscriber(bus *events.Bus) events.Subscriber {
 	return events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
 			confirmed, ok := ev.(*contactevents.EmailConfirmed)
-			return ok && confirmed.Form != nil
+			// A confirmation through a Captured message's link is nobody the form reached.
+			return ok && confirmed.Form != nil && !confirmed.Captured
 		},
 		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, _ events.Envelope, ev events.DomainEvent) error {
 			confirmed, _ := ev.(*contactevents.EmailConfirmed) // Wants established the type.

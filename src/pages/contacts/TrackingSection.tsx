@@ -199,6 +199,9 @@ function TrackingStatus({ consent }: { consent: EngagementTrackingConsent }) {
           : null,
       ]
     : [t(($) => $.contacts.trackingDefaultDetails)]
+  if (consent.capturedGrant) {
+    details.push(t(($) => $.contacts.capturedOnly))
+  }
   return (
     <StatusIndicator type={STATE_TYPES[consent.state]} details={details}>
       {status}

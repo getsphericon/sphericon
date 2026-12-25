@@ -74,6 +74,12 @@ func (Confirmation) Fields() []ent.Field {
 		field.Int64("contact_id").
 			Optional().
 			Nillable(),
+		// Possession of the Destination was shown by the link of a Captured message (ADR 0058): the
+		// Confirmation counts only for a send that is captured too, and a proof from a delivered message
+		// replaces it.
+		field.Bool("captured").
+			Default(false).
+			Annotations(Attribute("how the proof arrived; a later proof replaces the row whole")),
 	}
 }
 

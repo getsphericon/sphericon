@@ -471,6 +471,8 @@ type Inputs interface {
 	// the handler assigns, and so is the state, a grant or a refusal by the operation.
 	// goverter:ignore Provenance
 	// goverter:ignore State
+	// Captured is what a mailed link says, never an observation of the server's.
+	// goverter:ignore Captured
 	EngagementTracking(source *externalapi.RecordEngagementTrackingInput) engagementtracking.RecordInput
 	// goverter:enum:transform value
 	EngagementTrackingChannel(source externalapi.EngagementTrackingChannel) channels.Channel

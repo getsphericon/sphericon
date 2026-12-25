@@ -1448,6 +1448,7 @@ type Converter interface {
 	ConfirmationToResource(source *ent.Confirmation) externalapi.ConfirmationResource
 
 	// The Engagement tracking consent of a Destination (ADR 0120), and what an observation did.
+	// goverter:map Captured CapturedGrant
 	EngagementTrackingConsentToResource(source engagementtracking.Consent) externalapi.EngagementTrackingConsent
 	// goverter:map Consent.ID ID
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) externalapi.RecordedEngagementTrackingConsent

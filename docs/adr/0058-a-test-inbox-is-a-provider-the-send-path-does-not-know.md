@@ -31,6 +31,21 @@ what its descriptor in the catalog says.
 - **It does what a delivery does.** A send through it yields a `delivered` Delivery notice. A message
   opened in the app is a real open and its links are the real tracker's, so open and click tracking can
   be tried end to end. No bounce or complaint is simulated.
+- **The consent it yields stays with it.** The links of a Captured message work, so a double opt-in
+  and a return from an opt-out can be tried end to end, and any member can follow them. What they
+  record counts only for a send that is captured too. The sender's own word that it delivers outside
+  decides, for the message that carried the link (the token says so) and for each send at send time.
+  - A Confirmation given so is no Confirmation for a send that delivers outside, and a proof from a
+    delivered message, or one collected with its evidence, replaces it. It never replaces another.
+  - A return from an opt-out, of everything or of one source, keeps the Unsubscribe: it stands for
+    every send that delivers outside. A new opt-out, made by any link or route, stops captured sends
+    again too: narrowing is never limited.
+  - An Engagement tracking grant given so tracks captured messages alone, and a refusal under it
+    stands for every other.
+  - A read that is no send counts none of it: Segment reach, subscribed counts, the Contact card's
+    state. The Contact card, the Consent history, the export and the Events say that it was captured.
+  - It moves no consent stamp (ADR 0154), and its Events are history: they start no Automation and
+    reach no Webhook endpoint.
 - **It is never chosen for anyone.** It is created by the Workspace on purpose, never becomes the default
   by itself, and every report of a send through it says "captured, not delivered". Any member reads and
   deletes Captured messages.

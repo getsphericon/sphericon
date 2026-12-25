@@ -23,7 +23,8 @@ func IsEngagement(action string) bool {
 func HumanOnly() predicate.Event { return event.Machine(false) }
 
 // CapturedProperty is the key of the Event property that marks an email.* Event of a send
-// through a sender that delivers nowhere outside (a Test inbox): captured, not delivered. The
+// through a sender that delivers nowhere outside (a Test inbox): captured, not delivered, and of a
+// consent Event recorded through a link of such a message. The
 // Event's `captured` column holds the same fact for queries.
 const CapturedProperty = "captured"
 

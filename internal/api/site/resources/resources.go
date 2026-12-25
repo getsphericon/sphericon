@@ -1152,6 +1152,7 @@ type Converter interface {
 	BindingsToResources(source []integrations.Chat) []siteapi.SiteBindingResource
 	SmsConsentToResource(source confirmations.ContactSMS) siteapi.SMSConsent
 	// The Engagement tracking consent of a Destination (ADR 0120), and what an observation did.
+	// goverter:map Captured CapturedGrant
 	EngagementTrackingConsentToResource(source engagementtracking.Consent) siteapi.EngagementTrackingConsent
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) siteapi.EngagementTrackingObservationResult
 	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).

@@ -33,6 +33,15 @@ module Sphericon
           @backing_store.set("brand", value)
         end
 
+        # Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+        def captured
+          @backing_store.get("captured")
+        end
+
+        def captured=(value)
+          @backing_store.set("captured", value)
+        end
+
         # When the person consented
         def confirmed_at
           @backing_store.get("confirmedAt")
@@ -90,6 +99,7 @@ module Sphericon
         def get_field_deserializers
           {
             "brand" => ->(n) { @backing_store.set("brand", n.get_object_value(->(pn) { Sphericon::Generated::Models::DestinationConfirmationBrand.create_from_discriminator_value(pn) })) },
+            "captured" => ->(n) { @backing_store.set("captured", n.get_boolean_value) },
             "confirmedAt" => ->(n) { @backing_store.set("confirmedAt", n.get_date_time_value) },
             "provenance" => ->(n) { @backing_store.set("provenance", n.get_enum_value(Sphericon::Generated::Models::ConfirmationProvenance)) },
             "source" => ->(n) { @backing_store.set("source", n.get_object_value(->(pn) { Sphericon::Generated::Models::DestinationConfirmationSource.create_from_discriminator_value(pn) })) },
@@ -104,6 +114,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_object_value("brand", @backing_store.get("brand"))
+          writer.write_boolean_value("captured", @backing_store.get("captured"))
           writer.write_date_time_value("confirmedAt", @backing_store.get("confirmedAt"))
           writer.write_enum_value("provenance", @backing_store.get("provenance"))
           writer.write_object_value("source", @backing_store.get("source"))

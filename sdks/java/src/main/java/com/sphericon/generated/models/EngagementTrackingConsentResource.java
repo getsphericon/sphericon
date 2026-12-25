@@ -60,6 +60,14 @@ public class EngagementTrackingConsentResource implements AdditionalDataHolder, 
         return this.backingStore;
     }
     /**
+     * Gets the capturedGrant property value. Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getCapturedGrant() {
+        return this.backingStore.get("capturedGrant");
+    }
+    /**
      * Gets the channel property value. The Channel the consent is on
      * @return a {@link EngagementTrackingChannel}
      */
@@ -89,7 +97,8 @@ public class EngagementTrackingConsentResource implements AdditionalDataHolder, 
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        deserializerMap.put("capturedGrant", (n) -> { this.setCapturedGrant(n.getBooleanValue()); });
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(EngagementTrackingChannel::forValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("destination", (n) -> { this.setDestination(n.getStringValue()); });
@@ -137,6 +146,7 @@ public class EngagementTrackingConsentResource implements AdditionalDataHolder, 
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeBooleanValue("capturedGrant", this.getCapturedGrant());
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeStringValue("destination", this.getDestination());
@@ -160,6 +170,13 @@ public class EngagementTrackingConsentResource implements AdditionalDataHolder, 
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the capturedGrant property value. Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures
+     * @param value Value to set for the capturedGrant property.
+     */
+    public void setCapturedGrant(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("capturedGrant", value);
     }
     /**
      * Sets the channel property value. The Channel the consent is on

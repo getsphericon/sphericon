@@ -32,6 +32,8 @@ const (
 	FieldState = "state"
 	// FieldProvenance holds the string denoting the provenance field in the database.
 	FieldProvenance = "provenance"
+	// FieldCapturedGrant holds the string denoting the captured_grant field in the database.
+	FieldCapturedGrant = "captured_grant"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// Table holds the table name of the engagementtrackingconsent in the database.
@@ -55,6 +57,7 @@ var Columns = []string{
 	FieldDestination,
 	FieldState,
 	FieldProvenance,
+	FieldCapturedGrant,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -76,6 +79,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	DestinationValidator func(string) error
+	// DefaultCapturedGrant holds the default value on creation for the "captured_grant" field.
+	DefaultCapturedGrant bool
 )
 
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
@@ -149,6 +154,11 @@ func ByState(opts ...sql.OrderTermOption) OrderOption {
 // ByProvenance orders the results by the provenance field.
 func ByProvenance(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProvenance, opts...).ToFunc()
+}
+
+// ByCapturedGrant orders the results by the captured_grant field.
+func ByCapturedGrant(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCapturedGrant, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

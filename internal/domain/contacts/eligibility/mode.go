@@ -35,6 +35,9 @@ type Mode struct {
 	source sendingsource.Source
 	// alsoCovering are the other sources that cover the message beside source (a Topic, ADR 0276).
 	alsoCovering []sendingsource.Source
+	// captured says the message is kept by its sender and never delivered (ADR 0058), so the consent
+	// given through a Captured message's links counts. Unset, the message delivers outside.
+	captured bool
 }
 
 // Marketing is the mode of a marketing message sent under the Sending source source. An opt-out
@@ -65,6 +68,13 @@ func ConfirmationByPerson() Mode { return Mode{kind: ModeConfirmationByPerson} }
 
 // Preference is the mode of a fresh Preference page link.
 func Preference() Mode { return Mode{kind: ModePreference} }
+
+// Captured is m for a message whose Send route keeps it (captured true): only such a send counts
+// a Confirmation, or a return from an opt-out, given through the link of a Captured message.
+func (m Mode) Captured(captured bool) Mode {
+	m.captured = captured
+	return m
+}
 
 // Kind is the mode's kind, 0 for the zero Mode.
 func (m Mode) Kind() ModeKind { return m.kind }

@@ -54,6 +54,7 @@ type preferenceClaims struct {
 	Channel       channels.Channel `json:"ch"`
 	Destination   string           `json:"dest"`
 	IntegrationID int64            `json:"integration,string,omitempty"`
+	Captured      bool             `json:"captured,omitempty"`
 }
 
 // PreferenceURL seals a fresh link for the recipient's Preference page.
@@ -61,6 +62,7 @@ func (t *Tracker) PreferenceURL(target linktarget.Preference) (string, error) {
 	token, err := t.sealDestination(preferencePurpose, preferenceClaims{
 		ExpiresAt: t.now().Add(preferenceTTL).Unix(), WorkspaceID: target.WorkspaceID,
 		Channel: target.Channel, Destination: target.Destination, IntegrationID: target.IntegrationID,
+		Captured: target.Captured,
 	})
 	if err != nil {
 		return "", err
@@ -85,7 +87,7 @@ func (t *Tracker) ReadPreference(token string) (UnsubLink, error) {
 	}
 	link := UnsubLink{
 		WorkspaceID: c.WorkspaceID, fresh: true, integrationID: c.IntegrationID,
-		target: linktarget.Unsubscribe{WorkspaceID: c.WorkspaceID, Channel: c.Channel, Destination: c.Destination},
+		target: linktarget.Unsubscribe{WorkspaceID: c.WorkspaceID, Channel: c.Channel, Destination: c.Destination, Captured: c.Captured},
 	}
 	if t.now().Unix() >= c.ExpiresAt {
 		return UnsubLink{WorkspaceID: c.WorkspaceID}, ErrLinkExpired
