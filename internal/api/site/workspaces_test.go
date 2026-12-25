@@ -131,9 +131,10 @@ func TestSiteWorkspacesListCarriesNullForWhatTheWorkspaceLacks(t *testing.T) {
 	assert.NotEmpty(t, w.McpURL)
 }
 
-// The tracker snippet is built on the tracker's own host when the instance has one
-// (SPHERICON_TRACKER_URL) and on the app origin otherwise.
+// The code samples and the tracker snippet are built on the API's and the tracker's own hosts when the
+// instance has them (SPHERICON_API_URL, SPHERICON_TRACKER_URL) and on the app origin otherwise.
 func TestSiteWorkspacesListExposesInstallationOrigins(t *testing.T) {
+	const apiURL = "https://api.sphericon.example"
 	const trackerURL = "https://t.sphericon.example"
 	const formURL = "https://forms.sphericon.example"
 	ctx := t.Context()
@@ -143,10 +144,12 @@ func TestSiteWorkspacesListExposesInstallationOrigins(t *testing.T) {
 	require.NoError(t, err)
 	ids := listedWorkspaceIDs(list)
 	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}, ids)
+	assert.Equal(t, env.AppURL+"/api", list[0].APIURL)
 	assert.Equal(t, env.AppURL, list[0].TrackerURL)
 	assert.Equal(t, env.AppURL, list[0].FormURL)
 
 	split := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
+		c.APIURL = apiURL
 		c.TrackerURL = trackerURL
 		c.FormURL = formURL
 	}))
@@ -154,6 +157,7 @@ func TestSiteWorkspacesListExposesInstallationOrigins(t *testing.T) {
 	require.NoError(t, err)
 	ids = listedWorkspaceIDs(list)
 	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}, ids)
+	assert.Equal(t, apiURL, list[0].APIURL)
 	assert.Equal(t, trackerURL, list[0].TrackerURL)
 	assert.Equal(t, formURL, list[0].FormURL)
 }

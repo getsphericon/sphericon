@@ -25,7 +25,7 @@ export function HttpApiSourcePage() {
       logo={<OwnSourceLogo source="httpApi" />}
       title={t(($) => $.settings.dataSources.httpApi)}
     >
-      {() => (
+      {(workspace) => (
         <Stack>
           <Text variant="description">{t(($) => $.settings.dataSources.httpApiDescription)}</Text>
           <ApiEventAuthentication workspaceId={params.workspaceId} />
@@ -33,7 +33,7 @@ export function HttpApiSourcePage() {
             <Title order={2}>{t(($) => $.settings.dataSources.workflowSetup)}</Title>
             <Text>{t(($) => $.settings.dataSources.workflowMapping)}</Text>
           </Stack>
-          <ApiEventSample format="curl" />
+          <ApiEventSample format="curl" apiUrl={workspace.apiUrl} />
           <Anchor href={docsLink('guide-api')}>
             {t(($) => $.settings.dataSources.httpApiGuide)}
           </Anchor>

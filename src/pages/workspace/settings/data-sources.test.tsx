@@ -565,7 +565,7 @@ test('a Member can follow instructions for an unfamiliar workflow and open API a
     .not.toBeInTheDocument()
   const sample = screen.getByRole('region', { name: 'Sample request' })
   await expect.element(sample).toBeVisible()
-  expect(sample.element().textContent).toContain(`POST ${window.location.origin}/api/events`)
+  expect(sample.element().textContent).toContain('POST https://crm.example.com/api/events')
   expect(sample.element().textContent).toContain('Authorization: Bearer WORKSPACE_API_TOKEN')
   expect(sample.element().textContent).toContain('"action": "setup.test"')
   await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()

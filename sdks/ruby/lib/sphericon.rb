@@ -23,7 +23,12 @@ module Sphericon
   end
   private_constant :WorkspaceToken
 
-  def self.connect(api_url, token)
+  # The contract's production server.
+  PRODUCTION_URL = "https://api.sphericon.app"
+  private_constant :PRODUCTION_URL
+
+  # api_url is the API URL of an instance you host yourself, such as https://crm.example.com/api.
+  def self.connect(token, api_url: PRODUCTION_URL)
     uri = URI.parse(api_url)
     raise ArgumentError, "An absolute HTTP(S) API URL is required" unless uri.is_a?(URI::HTTP) && uri.host
 

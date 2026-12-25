@@ -28,6 +28,27 @@ test('every call names the configured token and the API version the SDK was gene
   ])
 })
 
+test('a call goes to api.sphericon.app unless configure names an instance of your own', async () => {
+  const seen: string[] = []
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    seen.push(new Request(input, init).url)
+    return Promise.resolve(Response.json({}))
+  })
+
+  configure({ token: 'secret' })
+  await meGet()
+  configure({ token: 'secret', baseUrl: 'https://crm.example.com/api/' })
+  await meGet()
+  configure({ token: 'secret' })
+  await meGet()
+
+  expect(seen).toEqual([
+    'https://api.sphericon.app/me',
+    'https://crm.example.com/api/me',
+    'https://api.sphericon.app/me',
+  ])
+})
+
 test('conditional writes send If-Match and preserve the returned ETag', async () => {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)

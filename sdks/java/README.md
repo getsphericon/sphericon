@@ -18,15 +18,23 @@ Then add `com.sphericon:sphericon-sdk:0.1.0` as a Maven dependency of your appli
 
 ## Connect
 
-Create an API token in the workspace's **Settings → Developers** and keep it on the server. Pass the
-instance's HTTPS API URL, including `/api`:
+Create an API token in the workspace's **Settings → Developers** and keep it on the server:
 
 ```java
 import com.sphericon.Sphericon;
+
+var client = Sphericon.connect(System.getenv("SPHERICON_API_TOKEN"));
+var token = client.me().get();
+```
+
+The client calls `https://api.sphericon.app`. **If you host Sphericon yourself, give it your
+instance's HTTPS API URL**: `/api` on the app's address, or the root of the API's own host if it has
+one. Without it your requests, with the data in them, go to `api.sphericon.app`:
+
+```java
 import java.net.URI;
 
-var client = Sphericon.connect(URI.create("https://example.com/api"), System.getenv("SPHERICON_API_TOKEN"));
-var token = client.me().get();
+var client = Sphericon.connect(token, URI.create("https://crm.example.com/api"));
 ```
 
 Every request carries `Sphericon-Version`, the API version the client was generated against, so an

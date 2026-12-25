@@ -170099,6 +170099,12 @@ func (s *SiteUpdateWorkspaceInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.APIURL) != 0 {
+			e.FieldStart("apiUrl")
+			e.Raw(s.APIURL)
+		}
+	}
+	{
 		if len(s.McpURL) != 0 {
 			e.FieldStart("mcpUrl")
 			e.Raw(s.McpURL)
@@ -170202,7 +170208,7 @@ func (s *SiteUpdateWorkspaceInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateWorkspaceInput = [35]string{
+var jsonFieldsNameOfSiteUpdateWorkspaceInput = [36]string{
 	0:  "name",
 	1:  "postalAddress",
 	2:  "timezone",
@@ -170221,23 +170227,24 @@ var jsonFieldsNameOfSiteUpdateWorkspaceInput = [35]string{
 	15: "suspendedAt",
 	16: "suspensionReason",
 	17: "supportEmail",
-	18: "mcpUrl",
-	19: "trackerUrl",
-	20: "formUrl",
-	21: "trackingTarget",
-	22: "shortLinkLength",
-	23: "smsMaxLength",
-	24: "holds",
-	25: "secondFactorRequiredAt",
-	26: "marketingEmailArmedAt",
-	27: "secondFactorGraceEndsAt",
-	28: "secondFactorWithheld",
-	29: "secondFactorRequirementGraceEndsAt",
-	30: "sendCap",
-	31: "accountLinkAvailable",
-	32: "imageUploadAvailable",
-	33: "createdAt",
-	34: "revision",
+	18: "apiUrl",
+	19: "mcpUrl",
+	20: "trackerUrl",
+	21: "formUrl",
+	22: "trackingTarget",
+	23: "shortLinkLength",
+	24: "smsMaxLength",
+	25: "holds",
+	26: "secondFactorRequiredAt",
+	27: "marketingEmailArmedAt",
+	28: "secondFactorGraceEndsAt",
+	29: "secondFactorWithheld",
+	30: "secondFactorRequirementGraceEndsAt",
+	31: "sendCap",
+	32: "accountLinkAvailable",
+	33: "imageUploadAvailable",
+	34: "createdAt",
+	35: "revision",
 }
 
 // Decode decodes SiteUpdateWorkspaceInput from json.
@@ -170443,6 +170450,17 @@ func (s *SiteUpdateWorkspaceInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"supportEmail\"")
+			}
+		case "apiUrl":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.APIURL = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"apiUrl\"")
 			}
 		case "mcpUrl":
 			if err := func() error {
@@ -172503,6 +172521,10 @@ func (s *SiteWorkspaceResource) encodeFields(e *jx.Encoder) {
 		s.SupportEmail.Encode(e)
 	}
 	{
+		e.FieldStart("apiUrl")
+		e.Str(s.APIURL)
+	}
+	{
 		e.FieldStart("mcpUrl")
 		e.Str(s.McpURL)
 	}
@@ -172578,7 +172600,7 @@ func (s *SiteWorkspaceResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWorkspaceResource = [35]string{
+var jsonFieldsNameOfSiteWorkspaceResource = [36]string{
 	0:  "id",
 	1:  "name",
 	2:  "collectKey",
@@ -172597,23 +172619,24 @@ var jsonFieldsNameOfSiteWorkspaceResource = [35]string{
 	15: "suspendedAt",
 	16: "suspensionReason",
 	17: "supportEmail",
-	18: "mcpUrl",
-	19: "trackerUrl",
-	20: "formUrl",
-	21: "trackingTarget",
-	22: "shortLinkLength",
-	23: "smsMaxLength",
-	24: "holds",
-	25: "secondFactorRequiredAt",
-	26: "marketingEmailArmedAt",
-	27: "secondFactorGraceEndsAt",
-	28: "secondFactorWithheld",
-	29: "secondFactorRequirementGraceEndsAt",
-	30: "sendCap",
-	31: "accountLinkAvailable",
-	32: "imageUploadAvailable",
-	33: "createdAt",
-	34: "revision",
+	18: "apiUrl",
+	19: "mcpUrl",
+	20: "trackerUrl",
+	21: "formUrl",
+	22: "trackingTarget",
+	23: "shortLinkLength",
+	24: "smsMaxLength",
+	25: "holds",
+	26: "secondFactorRequiredAt",
+	27: "marketingEmailArmedAt",
+	28: "secondFactorGraceEndsAt",
+	29: "secondFactorWithheld",
+	30: "secondFactorRequirementGraceEndsAt",
+	31: "sendCap",
+	32: "accountLinkAvailable",
+	33: "imageUploadAvailable",
+	34: "createdAt",
+	35: "revision",
 }
 
 // Decode decodes SiteWorkspaceResource from json.
@@ -172837,8 +172860,20 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"supportEmail\"")
 			}
-		case "mcpUrl":
+		case "apiUrl":
 			requiredBitSet[2] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.APIURL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"apiUrl\"")
+			}
+		case "mcpUrl":
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.McpURL = string(v)
@@ -172850,7 +172885,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"mcpUrl\"")
 			}
 		case "trackerUrl":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.TrackerURL = string(v)
@@ -172862,7 +172897,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackerUrl\"")
 			}
 		case "formUrl":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.FormURL = string(v)
@@ -172884,7 +172919,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackingTarget\"")
 			}
 		case "shortLinkLength":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				v, err := d.Int32()
 				s.ShortLinkLength = int32(v)
@@ -172896,7 +172931,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"shortLinkLength\"")
 			}
 		case "smsMaxLength":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				if err := s.SMSMaxLength.Decode(d); err != nil {
 					return err
@@ -172906,7 +172941,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"smsMaxLength\"")
 			}
 		case "holds":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				s.Holds = make([]SiteWorkspaceHold, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -172924,7 +172959,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"holds\"")
 			}
 		case "secondFactorRequiredAt":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				if err := s.SecondFactorRequiredAt.Decode(d); err != nil {
 					return err
@@ -172934,7 +172969,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secondFactorRequiredAt\"")
 			}
 		case "marketingEmailArmedAt":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.MarketingEmailArmedAt.Decode(d); err != nil {
 					return err
@@ -172944,7 +172979,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"marketingEmailArmedAt\"")
 			}
 		case "secondFactorGraceEndsAt":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.SecondFactorGraceEndsAt.Decode(d); err != nil {
 					return err
@@ -172954,7 +172989,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secondFactorGraceEndsAt\"")
 			}
 		case "secondFactorWithheld":
-			requiredBitSet[3] |= 1 << 4
+			requiredBitSet[3] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.SecondFactorWithheld = bool(v)
@@ -172966,7 +173001,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secondFactorWithheld\"")
 			}
 		case "secondFactorRequirementGraceEndsAt":
-			requiredBitSet[3] |= 1 << 5
+			requiredBitSet[3] |= 1 << 6
 			if err := func() error {
 				if err := s.SecondFactorRequirementGraceEndsAt.Decode(d); err != nil {
 					return err
@@ -172976,7 +173011,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secondFactorRequirementGraceEndsAt\"")
 			}
 		case "sendCap":
-			requiredBitSet[3] |= 1 << 6
+			requiredBitSet[3] |= 1 << 7
 			if err := func() error {
 				if err := s.SendCap.Decode(d); err != nil {
 					return err
@@ -172986,7 +173021,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sendCap\"")
 			}
 		case "accountLinkAvailable":
-			requiredBitSet[3] |= 1 << 7
+			requiredBitSet[4] |= 1 << 0
 			if err := func() error {
 				v, err := d.Bool()
 				s.AccountLinkAvailable = bool(v)
@@ -172998,7 +173033,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
 			}
 		case "imageUploadAvailable":
-			requiredBitSet[4] |= 1 << 0
+			requiredBitSet[4] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.ImageUploadAvailable = bool(v)
@@ -173010,7 +173045,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"imageUploadAvailable\"")
 			}
 		case "createdAt":
-			requiredBitSet[4] |= 1 << 1
+			requiredBitSet[4] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -173020,7 +173055,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "revision":
-			requiredBitSet[4] |= 1 << 2
+			requiredBitSet[4] |= 1 << 3
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -173041,9 +173076,9 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [5]uint8{
 		0b11111111,
 		0b11111111,
-		0b11011111,
+		0b10111111,
 		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

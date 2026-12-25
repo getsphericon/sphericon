@@ -22,14 +22,13 @@ composer require 'sphericon/sdk:@dev'
 
 ## Connect
 
-Create an API token in the workspace's **Settings → Developers** and keep it on the server. Pass the
-instance's HTTPS API URL, including `/api`. `Client::connect` also takes Guzzle options.
+Create an API token in the workspace's **Settings → Developers** and keep it on the server.
 
 ```php
 use Sphericon\Client;
 use Sphericon\Generated\Models\UpdateContactInput;
 
-$client = Client::connect('https://example.com/api', getenv('SPHERICON_API_TOKEN'));
+$client = Client::connect(getenv('SPHERICON_API_TOKEN'));
 foreach ($client->contacts() as $contact) {
     echo $contact->getId(), PHP_EOL;
 }
@@ -39,6 +38,16 @@ $change = new UpdateContactInput();
 $change->setFirstName(null);
 $updated = $client->updateContact($id, $change, '"' . $contact->getRevision() . '"');
 ```
+
+The client calls `https://api.sphericon.app`. **If you host Sphericon yourself, give it your
+instance's HTTPS API URL**: `/api` on the app's address, or the root of the API's own host if it has
+one. Without it your requests, with the data in them, go to `api.sphericon.app`:
+
+```php
+$client = Client::connect($token, 'https://crm.example.com/api');
+```
+
+The third argument of `Client::connect` takes Guzzle options.
 
 `contacts()` fetches pages as you iterate. Updating a contact requires its current revision. An
 omitted field keeps its value and an explicit null clears it. Other resources are available through

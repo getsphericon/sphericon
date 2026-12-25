@@ -10,9 +10,18 @@ import java.net.URI;
 import java.util.Objects;
 
 public final class Sphericon {
+    /** The contract's production server. */
+    private static final URI PRODUCTION_URL = URI.create("https://api.sphericon.app");
+
     private Sphericon() {}
 
-    public static ApiClient connect(URI apiUrl, String token) {
+    /** Connects to the external API with a workspace token. */
+    public static ApiClient connect(String token) {
+        return connect(token, PRODUCTION_URL);
+    }
+
+    /** Connects to an instance you host yourself: its API URL, such as https://crm.example.com/api. */
+    public static ApiClient connect(String token, URI apiUrl) {
         String host = Objects.requireNonNull(apiUrl.getHost(), "An absolute API URL is required");
         var auth = new ApiKeyAuthenticationProvider("Bearer " + token, "Authorization", ApiKeyLocation.HEADER, host);
         // The API version this SDK was generated against, the contract's latest: sent on every request.
@@ -22,7 +31,7 @@ public final class Sphericon {
                 .addInterceptor(chain -> chain.proceed(chain.request().newBuilder().header("Sphericon-Version", version).build()))
                 .build();
         var adapter = new OkHttpRequestAdapter(auth, null, null, http);
-        adapter.setBaseUrl(apiUrl.toString());
+        adapter.setBaseUrl(apiUrl.toString().replaceFirst("/$", ""));
         return new ApiClient(adapter, null);
     }
 }

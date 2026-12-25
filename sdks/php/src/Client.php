@@ -17,15 +17,19 @@ use Sphericon\Generated\Models\UpdateContactInput;
 
 final class Client
 {
+    /** The contract's production server. */
+    private const PRODUCTION_URL = 'https://api.sphericon.app';
+
     public function __construct(public readonly ApiClient $api)
     {
     }
 
     /**
+     * @param string $baseUrl the API URL of an instance you host yourself, such as https://crm.example.com/api
      * @param array<string, mixed> $guzzleConfig options of the Guzzle client (a proxy, a timeout, a handler);
      *                                           the Sphericon-Version header is kept whatever its `headers` hold
      */
-    public static function connect(string $baseUrl, string $token, array $guzzleConfig = []): self
+    public static function connect(string $token, string $baseUrl = self::PRODUCTION_URL, array $guzzleConfig = []): self
     {
         $origin = new Uri($baseUrl);
         if ($origin->getHost() === '' || !in_array($origin->getScheme(), ['http', 'https'], true)) {

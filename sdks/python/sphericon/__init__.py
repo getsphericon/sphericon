@@ -13,9 +13,16 @@ from .generated.api_client import ApiClient
 from .generated.models.api_version import ApiVersion
 
 
+# The contract's production server.
+_PRODUCTION_URL = "https://api.sphericon.app"
+
+
 @asynccontextmanager
-async def connect(api_url: str, token: str) -> AsyncIterator[ApiClient]:
-    """Open a client for an instance's external API and close its HTTP pool on exit."""
+async def connect(token: str, *, api_url: str = _PRODUCTION_URL) -> AsyncIterator[ApiClient]:
+    """Open a client of the external API and close its HTTP pool on exit.
+
+    api_url is the API URL of an instance you host yourself, such as https://crm.example.com/api.
+    """
     host = urlsplit(api_url).hostname
     if not host:
         raise ValueError("An absolute API URL is required")

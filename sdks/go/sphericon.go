@@ -4,7 +4,6 @@ package sphericon
 import (
 	"context"
 	"net/http"
-	"slices"
 
 	"github.com/ogen-go/ogen/ogenerrors"
 
@@ -32,11 +31,37 @@ func nameVersion(_ context.Context, req *http.Request) error {
 	return nil
 }
 
-// NewClient connects to the external API at baseURL (including /api) with a workspace token. The
-// options are the generated client's: an HTTP client of your own (generated.WithClient), a tracer,
-// a meter, request and response editors. Every request names the API version the SDK was generated
-// against in Sphericon-Version, whatever the options set: its editor runs after theirs.
-func NewClient(baseURL, token string, options ...generated.ClientOption) (*generated.Client, error) {
-	options = append(slices.Clip(options), generated.WithRequestEditor(nameVersion))
-	return generated.NewClient(baseURL, workspaceToken(token), options...)
+// productionURL is the contract's production server, what a client calls unless WithBaseURL names
+// another instance.
+const productionURL = "https://api.sphericon.app"
+
+type settings struct {
+	baseURL string
+	client  []generated.ClientOption
+}
+
+// Option changes how NewClient builds a client.
+type Option func(*settings)
+
+// WithBaseURL connects to an instance you host yourself: its external API's URL, such as
+// "https://crm.example.com/api".
+func WithBaseURL(url string) Option {
+	return func(s *settings) { s.baseURL = url }
+}
+
+// WithClientOptions passes options of the generated client: an HTTP client of your own
+// (generated.WithClient), a tracer, a meter, request and response editors.
+func WithClientOptions(options ...generated.ClientOption) Option {
+	return func(s *settings) { s.client = append(s.client, options...) }
+}
+
+// NewClient connects to the external API with a workspace token: to https://api.sphericon.app, or to
+// the instance WithBaseURL names. Every request names the API version the SDK was generated against
+// in Sphericon-Version, whatever the options set: its editor runs after theirs.
+func NewClient(token string, options ...Option) (*generated.Client, error) {
+	s := settings{baseURL: productionURL}
+	for _, option := range options {
+		option(&s)
+	}
+	return generated.NewClient(s.baseURL, workspaceToken(token), append(s.client, generated.WithRequestEditor(nameVersion))...)
 }

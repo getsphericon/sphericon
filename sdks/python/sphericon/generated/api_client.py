@@ -86,7 +86,7 @@ class ApiClient(BaseRequestBuilder):
         register_default_deserializer(TextParseNodeFactory)
         register_default_deserializer(FormParseNodeFactory)
         if not self.request_adapter.base_url:
-            self.request_adapter.base_url = "http://localhost:3000/api"
+            self.request_adapter.base_url = "https://api.sphericon.app"
         self.path_parameters["base_url"] = self.request_adapter.base_url
         self.request_adapter.enable_backing_store(backing_store)
     

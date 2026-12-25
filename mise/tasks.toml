@@ -820,13 +820,14 @@ run = [
 ]
 
 ["test:sdks"]
-description = "Build the server SDKs, test that each sends Sphericon-Version (Go, PHP) and exercise contact pagination and null updates in PHP (requires PHP and Composer)"
+description = "Build the server SDKs, test that each calls the production API unless given an address, that Go and PHP send Sphericon-Version, and exercise contact pagination and null updates in PHP (requires PHP and Composer)"
 tools = { maven = "3.10.3", dotnet = "10.0.405" }
 run = [
   "cd sdks/go && heavy -- go test ./...",
   "heavy -- mvn -q -f sdks/java/pom.xml package",
   "heavy -- dotnet build sdks/csharp/Sphericon.csproj",
-  "uv run --isolated --no-project --with ./sdks/python python -c 'from sphericon import connect'",
+  "heavy -- dotnet run sdks/csharp/tests/Address.cs",
+  "uv run --isolated --no-project --with ./sdks/python python sdks/python/tests/address.py",
   "composer install --working-dir sdks/php --no-interaction --no-dev",
   "php sdks/php/tests/version.php",
   "php sdks/php/tests/contacts.php",
@@ -834,7 +835,7 @@ run = [
 ]
 
 ["test:ruby-sdk"]
-description = "Load the generated Ruby client and build its gem"
+description = "Load the generated Ruby client, test the address it calls and build its gem"
 dir = "sdks/ruby"
 tools = { ruby = "4.0.10" }
 env = { BUNDLE_PATH = "../../.cache/sdk-gems" }
@@ -843,7 +844,7 @@ set -eu
 # Bundler and RubyGems must run with this Ruby even when the host has a system Ruby.
 export PATH="{{ tools.ruby.path }}/bin:$PATH"
 bundle install
-bundle exec ruby -Ilib -rsphericon -e 'Sphericon.connect("https://example.test/api", "example").me'
+bundle exec ruby -Ilib test/address.rb
 gem build sphericon.gemspec --output ../../.cache/sphericon.gem
 '''
 

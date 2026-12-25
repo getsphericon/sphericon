@@ -127,6 +127,10 @@ model SiteWorkspaceResource {
    * configured none. */
   supportEmail: string | null;
 
+  /** The base URL of the external API, such as `https://app.example.com/api`: SPHERICON_API_URL when
+   * the API has its own host, otherwise `/api` on the app origin. */
+  apiUrl: string;
+
   /** The public origin an AI agent connects to as `<mcpUrl>/mcp`: SPHERICON_MCP_URL when MCP has its
    * own host, otherwise the app origin. */
   mcpUrl: string;

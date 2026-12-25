@@ -18,16 +18,23 @@ Add `ref: "<commit>"` to pin a commit. A local checkout works as a path dependen
 
 ## Connect
 
-Create an API token in the workspace's **Settings → Developers** and keep it on the server. Pass the
-instance's HTTPS API URL, including `/api`. Call `resume` to execute a request and read the typed
-response:
+Create an API token in the workspace's **Settings → Developers** and keep it on the server. Call
+`resume` to execute a request and read the typed response:
 
 ```ruby
 require "sphericon"
 
-client = Sphericon.connect("https://example.com/api", ENV.fetch("SPHERICON_API_TOKEN"))
+client = Sphericon.connect(ENV.fetch("SPHERICON_API_TOKEN"))
 token = client.me.get.resume
 puts token.name
+```
+
+The client calls `https://api.sphericon.app`. **If you host Sphericon yourself, give it your
+instance's HTTPS API URL**: `/api` on the app's address, or the root of the API's own host if it has
+one. Without it your requests, with the data in them, go to `api.sphericon.app`:
+
+```ruby
+client = Sphericon.connect(token, api_url: "https://crm.example.com/api")
 ```
 
 Every request carries `Sphericon-Version`, the API version the client was generated against, so an

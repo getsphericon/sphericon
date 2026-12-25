@@ -28,9 +28,9 @@ func latest() string {
 }
 
 // connect is NewClient, which must not fail.
-func connect(t *testing.T, url string, options ...generated.ClientOption) *generated.Client {
+func connect(t *testing.T, options ...sphericon.Option) *generated.Client {
 	t.Helper()
-	client, err := sphericon.NewClient(url, "token", options...)
+	client, err := sphericon.NewClient("token", options...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func expect(t *testing.T, what, got, want string) {
 
 func TestEveryRequestNamesTheVersionTheSDKWasGeneratedAgainst(t *testing.T) {
 	srv, seen := seenHeaders(t)
-	client := connect(t, srv.URL)
+	client := connect(t, sphericon.WithBaseURL(srv.URL))
 
 	_, _ = client.MeGet(context.Background())
 
@@ -61,7 +61,7 @@ func TestACallersOwnHTTPClientStillSendsTheVersion(t *testing.T) {
 		r.Header.Set("X-Own", "yes")
 		return http.DefaultTransport.RoundTrip(r)
 	})}
-	client := connect(t, srv.URL, generated.WithClient(own))
+	client := connect(t, sphericon.WithBaseURL(srv.URL), sphericon.WithClientOptions(generated.WithClient(own)))
 
 	_, _ = client.MeGet(context.Background())
 
@@ -71,14 +71,29 @@ func TestACallersOwnHTTPClientStillSendsTheVersion(t *testing.T) {
 
 func TestACallersEditorCannotReplaceTheVersion(t *testing.T) {
 	srv, seen := seenHeaders(t)
-	client := connect(t, srv.URL, generated.WithRequestEditor(func(_ context.Context, r *http.Request) error {
+	editor := generated.WithRequestEditor(func(_ context.Context, r *http.Request) error {
 		r.Header.Set("Sphericon-Version", "1999-01-01")
 		return nil
-	}))
+	})
+	client := connect(t, sphericon.WithBaseURL(srv.URL), sphericon.WithClientOptions(editor))
 
 	_, _ = client.MeGet(context.Background())
 
 	expect(t, "Sphericon-Version", seen().Get("Sphericon-Version"), latest())
+}
+
+func TestAClientCallsTheProductionAPIUnlessGivenABaseURL(t *testing.T) {
+	var asked string
+	own := sphericon.WithClientOptions(generated.WithClient(&http.Client{Transport: roundTripper(func(r *http.Request) (*http.Response, error) {
+		asked = r.URL.String()
+		return nil, http.ErrServerClosed // the answer is no matter: only the request is read
+	})}))
+
+	_, _ = connect(t, own).MeGet(context.Background())
+	expect(t, "URL", asked, "https://api.sphericon.app/me")
+
+	_, _ = connect(t, sphericon.WithBaseURL("https://crm.example.com/api"), own).MeGet(context.Background())
+	expect(t, "URL", asked, "https://crm.example.com/api/me")
 }
 
 type roundTripper func(*http.Request) (*http.Response, error)

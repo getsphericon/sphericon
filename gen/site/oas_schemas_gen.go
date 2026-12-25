@@ -98852,6 +98852,8 @@ type SiteUpdateWorkspaceInput struct {
 	SuspensionReason jx.Raw `json:"suspensionReason"`
 	// The resource's `supportEmail` as read: taken and ignored.
 	SupportEmail jx.Raw `json:"supportEmail"`
+	// The resource's `apiUrl` as read: taken and ignored.
+	APIURL jx.Raw `json:"apiUrl"`
 	// The resource's `mcpUrl` as read: taken and ignored.
 	McpURL jx.Raw `json:"mcpUrl"`
 	// The resource's `trackerUrl` as read: taken and ignored.
@@ -98976,6 +98978,11 @@ func (s *SiteUpdateWorkspaceInput) GetSuspensionReason() jx.Raw {
 // GetSupportEmail returns the value of SupportEmail.
 func (s *SiteUpdateWorkspaceInput) GetSupportEmail() jx.Raw {
 	return s.SupportEmail
+}
+
+// GetAPIURL returns the value of APIURL.
+func (s *SiteUpdateWorkspaceInput) GetAPIURL() jx.Raw {
+	return s.APIURL
 }
 
 // GetMcpURL returns the value of McpURL.
@@ -99151,6 +99158,11 @@ func (s *SiteUpdateWorkspaceInput) SetSuspensionReason(val jx.Raw) {
 // SetSupportEmail sets the value of SupportEmail.
 func (s *SiteUpdateWorkspaceInput) SetSupportEmail(val jx.Raw) {
 	s.SupportEmail = val
+}
+
+// SetAPIURL sets the value of APIURL.
+func (s *SiteUpdateWorkspaceInput) SetAPIURL(val jx.Raw) {
+	s.APIURL = val
 }
 
 // SetMcpURL sets the value of McpURL.
@@ -100133,6 +100145,9 @@ type SiteWorkspaceResource struct {
 	// Where to appeal a suspension by email (SPHERICON_SUPPORT_EMAIL); null when the instance configured
 	// none.
 	SupportEmail NilString `json:"supportEmail"`
+	// The base URL of the external API, such as `https://app.example.com/api`: SPHERICON_API_URL when the
+	// API has its own host, otherwise `/api` on the app origin.
+	APIURL string `json:"apiUrl"`
 	// The public origin an AI agent connects to as `<mcpUrl>/mcp`: SPHERICON_MCP_URL when MCP has its own
 	// host, otherwise the app origin.
 	McpURL string `json:"mcpUrl"`
@@ -100281,6 +100296,11 @@ func (s *SiteWorkspaceResource) GetSuspensionReason() NilString {
 // GetSupportEmail returns the value of SupportEmail.
 func (s *SiteWorkspaceResource) GetSupportEmail() NilString {
 	return s.SupportEmail
+}
+
+// GetAPIURL returns the value of APIURL.
+func (s *SiteWorkspaceResource) GetAPIURL() string {
+	return s.APIURL
 }
 
 // GetMcpURL returns the value of McpURL.
@@ -100456,6 +100476,11 @@ func (s *SiteWorkspaceResource) SetSuspensionReason(val NilString) {
 // SetSupportEmail sets the value of SupportEmail.
 func (s *SiteWorkspaceResource) SetSupportEmail(val NilString) {
 	s.SupportEmail = val
+}
+
+// SetAPIURL sets the value of APIURL.
+func (s *SiteWorkspaceResource) SetAPIURL(val string) {
+	s.APIURL = val
 }
 
 // SetMcpURL sets the value of McpURL.

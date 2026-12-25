@@ -13,3 +13,7 @@ license = "MIT"
 
 [tool.setuptools.packages.find]
 include = ["sphericon*"]
+
+# uv builds a local copy of the package again when one of these changes; by default only for this file.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "sphericon/**/*.py" }]

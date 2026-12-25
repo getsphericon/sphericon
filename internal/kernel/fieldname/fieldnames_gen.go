@@ -5,6 +5,7 @@ package fieldname
 // The json names of the contract's request fields: the properties of the request bodies and the
 // parameters of the operations, which a refusal is reported under.
 const (
+	APIURL                                        = "apiUrl"
 	AccentColor                                   = "accentColor"
 	Accepted                                      = "accepted"
 	Account                                       = "account"

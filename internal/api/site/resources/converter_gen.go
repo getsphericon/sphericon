@@ -8981,6 +8981,7 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 	}
 	siteapiSiteWorkspaceResource.SuspensionReason = site.NewNilStringFromPtr(pString4)
 	siteapiSiteWorkspaceResource.SupportEmail = supportEmail(source.Summary.Workspace, context)
+	siteapiSiteWorkspaceResource.APIURL = apiURL(context)
 	siteapiSiteWorkspaceResource.McpURL = mcpURL(context)
 	siteapiSiteWorkspaceResource.TrackerURL = trackerURL(context)
 	siteapiSiteWorkspaceResource.FormURL = formURL(context)
