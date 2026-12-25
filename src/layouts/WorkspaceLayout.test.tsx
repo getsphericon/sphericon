@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
+import { PageHeader } from '../components/PageHeader.tsx'
 import type { SiteWorkspaceHold, SiteWorkspaceResource } from '../generated/site-orval/models.ts'
 import { getSiteAttentionGetMockHandler } from '../generated/site-orval/site-attention/site-attention.msw.ts'
 import { getSiteInstanceGetReleaseUrl } from '../generated/site-orval/site-instance/site-instance.ts'
@@ -19,6 +20,7 @@ import {
   getSiteWorkspacesLiftSecondFactorRequirementUrl,
 } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as securityRoute } from '../routes/account/security.tsx'
+import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
@@ -107,6 +109,27 @@ test('the workspace menu opens the create screen', async () => {
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(newWorkspaceRoute).initialPath)
+})
+
+test('the path starts at the overview, which is alone in it on its own page', async () => {
+  await browserPage.viewport(WIDE_WIDTH, WIDE_HEIGHT)
+  worker.use(list([workspace({})]))
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, {
+    route: workspaceRoute,
+    initialPath: routeMount(contactsRoute, { workspaceId: '1' }).initialPath,
+    destinations: [
+      { route: contactsRoute, ui: <PageHeader title="Contacts" /> },
+      { route: overviewRoute, ui: <PageHeader title="Overview" /> },
+    ],
+  })
+  const path = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+  await expect.element(path).toHaveTextContent('Overview/Contacts')
+
+  await path.getByRole('link', { name: 'Overview' }).click()
+
+  await expect.element(screen.getByRole('heading', { name: 'Overview' })).toBeVisible()
+  await expect.element(path).toHaveTextContent('Overview')
+  await expect.element(path.getByRole('link')).not.toBeInTheDocument()
 })
 
 test('the settings pages replace the workspace sidebar with the settings one', async () => {
@@ -297,7 +320,7 @@ test('during the grace of a Two-factor requirement a banner leads to enrollment'
     .element(screen.getByRole('link', { name: 'Set up two-factor authentication or a Passkey' }))
     .toHaveAttribute('href', securityRoute.to)
   await expect
-    .element(screen.getByText('Two-factor authentication required'))
+    .element(screen.getByRole('heading', { name: 'Two-factor authentication required' }))
     .not.toBeInTheDocument()
 })
 
@@ -305,7 +328,9 @@ test('after the grace the workspace is replaced by the screen that leads to enro
   worker.use(list([workspace(GRACE_OVER)]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
-  await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Two-factor authentication required' }))
+    .toBeInTheDocument()
   await expect
     .element(screen.getByText(/Sign in with a Passkey, or set up two-factor authentication/))
     .toBeInTheDocument()
@@ -331,7 +356,9 @@ test('a 403 second_factor_required reads the workspace list again, whose word sh
     MOUNT,
   )
 
-  await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Two-factor authentication required' }))
+    .toBeInTheDocument()
 })
 
 // Story 35: a member holding second_factor:manage, withheld by the requirement, can still lift it.
@@ -361,7 +388,9 @@ test('a withheld second_factor:manage holder can turn the requirement off from t
     MOUNT,
   )
 
-  await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Two-factor authentication required' }))
+    .toBeInTheDocument()
   await screen.getByRole('button', { name: 'Turn off the requirement' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   expect(lifted).toEqual([])
@@ -369,7 +398,7 @@ test('a withheld second_factor:manage holder can turn the requirement off from t
 
   await expect.poll(() => lifted).toEqual([current.id])
   await expect
-    .element(screen.getByText('Two-factor authentication required'))
+    .element(screen.getByRole('heading', { name: 'Two-factor authentication required' }))
     .not.toBeInTheDocument()
 })
 
@@ -377,7 +406,9 @@ test('a withheld member is not offered to turn the requirement off', async () =>
   worker.use(list([workspace(GRACE_OVER)]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
-  await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Two-factor authentication required' }))
+    .toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Turn off the requirement' }))
     .not.toBeInTheDocument()

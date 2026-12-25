@@ -1,14 +1,14 @@
 import { Alert, Box, Button, Group, Modal, Paper, ScrollArea, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useRef, useState } from 'react'
+import { use, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { MarketingEmailNotices } from '../../components/MarketingEmailNotices.tsx'
-import { PageTrailSlot } from '../../components/pageTrailSlot.ts'
+import { PageTrailContext } from '../../components/pageTrailContext.ts'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -109,6 +109,7 @@ export function AutomationBuilder({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const shell = use(PageTrailContext)
   const path = { workspaceId, automationId: automation.id }
   // The flow the canvas draws and the panel edits: the canvas's own state (a widget's shape, not
   // the API's), started from the read and put back to the Automation each Save or Revert answers.
@@ -385,7 +386,7 @@ export function AutomationBuilder({
       <Stack gap={0} h="100dvh">
         <Box p="md">
           {/* The builder covers the shell's header, so the path stays over the title. */}
-          <PageTrailSlot value={null}>
+          <PageTrailContext value={{ ...shell, slot: null }}>
             <AutomationHeader automation={automation} editing>
               <Group gap="xs">
                 <AutomationSettings
@@ -403,7 +404,7 @@ export function AutomationBuilder({
                 />
               </Group>
             </AutomationHeader>
-          </PageTrailSlot>
+          </PageTrailContext>
         </Box>
         <Box pos="relative" flex={1} mih={0}>
           <FlowCanvas

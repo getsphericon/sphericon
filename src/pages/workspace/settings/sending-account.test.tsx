@@ -189,11 +189,11 @@ test('shows the Provider, the working access and the senders of the account', as
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'Marketing relay' }))
     .toBeVisible()
-  // The trail leads to the list and the provider; the account itself is the title alone.
+  // The trail leads to the list and the provider, and ends with the account itself.
   const trail = screen.getByRole('navigation', { name: 'Breadcrumbs' })
   await expect.element(trail.getByRole('link', { name: 'Sending providers' })).toBeVisible()
   await expect.element(trail.getByRole('link', { name: 'SMTP' })).toBeVisible()
-  await expect.element(trail.getByText('Marketing relay')).not.toBeInTheDocument()
+  await expect.element(trail.getByText('Marketing relay')).toHaveAttribute('aria-current', 'page')
   await expect.element(screen.getByText('Send through any SMTP server.')).toBeVisible()
   await expect.element(screen.getByText('Beta')).toBeVisible()
   await expect.element(screen.getByText('Access works')).toBeVisible()

@@ -23,7 +23,7 @@ import { docsLink } from '../utils/docs.ts'
 import { Icon } from './Icon.tsx'
 import { conceptGuides } from './pageConcepts.ts'
 import type { PageConcept } from './pageConcepts.ts'
-import { PageTrailSlot } from './pageTrailSlot.ts'
+import { PageTrailContext } from './pageTrailContext.ts'
 import { ButtonLink } from './RouterLink.tsx'
 
 // The heading of a page (order 1) or of a section's collection (order 2): its name at the left and
@@ -31,9 +31,9 @@ import { ButtonLink } from './RouterLink.tsx'
 // control is one of AddButton, AddButtonLink or AddSplitButton below, so every collection adds the
 // same way; what acts on the table is in its toolbar. `leftSection` and `rightSection` sit at the
 // sides of the name, centered on its line, as Mantine's own sections do. `trail` is the links to
-// the pages this one is under, its list first, shown in the shell's header (PageTrailSlot); the page
-// itself is not in it, as its name is the title. `description` is the concept the page is
-// about, said in one line under the name with a link to its guide.
+// the pages this one is under, its list first: the shell's header shows them between the shell's
+// home and the page itself (PageTrailContext), so a list passes none. `description` is the concept
+// the page is about, said in one line under the name with a link to its guide.
 export function PageHeader({
   title,
   headingProps,
@@ -53,9 +53,10 @@ export function PageHeader({
   description?: PageConcept | undefined
   children?: ReactNode
 }) {
+  const inShell = use(PageTrailContext) !== null
   return (
     <Stack gap="xs" mb={order === 1 ? 'md' : 'sm'}>
-      {trail ? <Trail>{trail}</Trail> : null}
+      {order === 1 && (inShell || trail) ? <Trail current={title}>{trail}</Trail> : null}
       <Group justify="space-between" align="center" wrap={trail ? 'wrap' : 'nowrap'}>
         <Group gap="sm" wrap="nowrap">
           {leftSection}
@@ -71,18 +72,34 @@ export function PageHeader({
   )
 }
 
-// In the shell's header the path has one line: what does not fit goes into Mantine's menu.
-function Trail({ children }: { children: ReactElement | ReactElement[] }) {
+// The width a long name is cut at in the path: the title right below says it in full.
+const CURRENT_MAX_WIDTH = 200
+
+// In the shell's header the path has one line: what does not fit goes into Mantine's menu, the page
+// itself last.
+function Trail({
+  current,
+  children,
+}: {
+  current: ReactNode
+  children?: ReactElement | ReactElement[] | undefined
+}) {
   const { t } = useTranslation()
-  const slot = use(PageTrailSlot)
+  const shell = use(PageTrailContext)
+  const slot = shell?.slot ?? null
   const path = (
     <MantineThemeProvider theme={trailTheme}>
       <Breadcrumbs
         collapse={slot !== null}
+        minVisibleItems={1}
         aria-label={t(($) => $.nav.breadcrumbs)}
         overflowButtonProps={{ 'aria-label': t(($) => $.nav.breadcrumbsHidden) }}
       >
+        {shell?.home}
         {children}
+        <Text aria-current="page" c="dimmed" fz="inherit" truncate maw={CURRENT_MAX_WIDTH}>
+          {current}
+        </Text>
       </Breadcrumbs>
     </MantineThemeProvider>
   )
