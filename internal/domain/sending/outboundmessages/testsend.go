@@ -147,14 +147,21 @@ func testVariables(email string) map[string]any {
 	}
 }
 
-// SendEmailSetupTest previews the selected email Integration with fixed content and no draft.
+// SendEmailSetupTest tries the selected email Integration: a Test send of fixed content, with no
+// draft, written in the Workspace's Brand kit as it is now.
 func (m *Module) SendEmailSetupTest(ctx context.Context, s *ent.Scoped, integrationID int64, to string) (Result, error) {
+	kit, err := brandkits.New().Get(ctx, s)
+	if err != nil {
+		return Result{}, fmt.Errorf("outbound: the brand of a setup test: %w", err)
+	}
+	written := kit.SenderSetupTest()
+	body, err := emailrender.Build(written)
+	if err != nil {
+		return Result{}, fmt.Errorf("outbound: render the setup test: %w", err)
+	}
 	return m.sendEmailTest(ctx, s, TestRequest{
-		To: to,
-		Content: EmailContent{
-			Subject: TestSubjectPrefix + "Sender setup",
-			Body:    "<p>This is a test from Sphericon's sender setup.</p>",
-		},
+		To:            to,
+		Content:       EmailContent{Subject: TestSubjectPrefix + *written.Subject, Body: body},
 		IntegrationID: &integrationID,
 	})
 }

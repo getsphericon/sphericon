@@ -12103,6 +12103,24 @@ const (
 	IntegrationSqConfirmerEmailIngestKey = "omik_test_integrationsqconfirmeremail"
 	// IntegrationSqConfirmerEmailName is from fixtures/integrations.
 	IntegrationSqConfirmerEmailName = "Sq confirmer SMTP"
+	// IntegrationSqConsentDeniedInboxID is from fixtures/integrations.
+	IntegrationSqConsentDeniedInboxID = 1060030
+	// IntegrationSqConsentDeniedInboxIngestKey is from fixtures/integrations.
+	IntegrationSqConsentDeniedInboxIngestKey = "omik_test_integrationsqconsentdeniedinbox"
+	// IntegrationSqConsentDeniedInboxName is from fixtures/integrations.
+	IntegrationSqConsentDeniedInboxName = "Test inbox"
+	// IntegrationSqConsentDontTrackInboxID is from fixtures/integrations.
+	IntegrationSqConsentDontTrackInboxID = 1060031
+	// IntegrationSqConsentDontTrackInboxIngestKey is from fixtures/integrations.
+	IntegrationSqConsentDontTrackInboxIngestKey = "omik_test_integrationsqconsentdonttrackinbox"
+	// IntegrationSqConsentDontTrackInboxName is from fixtures/integrations.
+	IntegrationSqConsentDontTrackInboxName = "Test inbox"
+	// IntegrationSqConsentGrantedInboxID is from fixtures/integrations.
+	IntegrationSqConsentGrantedInboxID = 1060032
+	// IntegrationSqConsentGrantedInboxIngestKey is from fixtures/integrations.
+	IntegrationSqConsentGrantedInboxIngestKey = "omik_test_integrationsqconsentgrantedinbox"
+	// IntegrationSqConsentGrantedInboxName is from fixtures/integrations.
+	IntegrationSqConsentGrantedInboxName = "Test inbox"
 	// IntegrationSqIdnEmailID is from fixtures/integrations.
 	IntegrationSqIdnEmailID = 1060000
 	// IntegrationSqIdnEmailIngestKey is from fixtures/integrations.
