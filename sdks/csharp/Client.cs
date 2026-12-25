@@ -11,8 +11,15 @@ namespace Sphericon;
 
 public static class Client
 {
-    public static ApiClient Connect(Uri apiUrl, string token)
+    /// <summary>The contract's production server.</summary>
+    private static readonly Uri ProductionUrl = new("https://api.sphericon.app");
+
+    /// <summary>Connects to the external API with a workspace token.</summary>
+    /// <param name="token">The workspace API token.</param>
+    /// <param name="apiUrl">The API URL of an instance you host yourself, such as https://crm.example.com/api.</param>
+    public static ApiClient Connect(string token, Uri? apiUrl = null)
     {
+        apiUrl ??= ProductionUrl;
         var auth = new ApiKeyAuthenticationProvider(
             $"Bearer {token}", "Authorization", ApiKeyAuthenticationProvider.KeyLocation.Header, apiUrl.Host);
         // The API version this SDK was generated against, the contract's latest: sent on every request.

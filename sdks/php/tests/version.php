@@ -23,7 +23,7 @@ function expect(mixed $actual, mixed $expected): void
 $sent = [];
 $stack = HandlerStack::create(new MockHandler([new Response(200, ['Content-Type' => 'application/json'], '{}')]));
 $stack->push(Middleware::history($sent));
-$client = Client::connect('https://example.test/api', 'test-token', ['handler' => $stack, 'headers' => ['X-Own' => 'yes']]);
+$client = Client::connect('test-token', 'https://example.test/api', ['handler' => $stack, 'headers' => ['X-Own' => 'yes']]);
 try {
     $client->api->me()->get()->wait();
 } catch (Throwable) {
@@ -34,3 +34,8 @@ expect(count($sent), 1);
 expect($sent[0]['request']->getHeaderLine('Sphericon-Version'), end($versions));
 expect($sent[0]['request']->getHeaderLine('X-Own'), 'yes');
 expect($sent[0]['request']->getHeaderLine('Authorization'), 'Bearer test-token');
+
+// Without an address a client calls the production API; with one, that instance alone.
+$url = static fn (Client $client): string => $client->api->me()->toGetRequestInformation()->getUri();
+expect($url(Client::connect('test-token')), 'https://api.sphericon.app/me');
+expect($url(Client::connect('test-token', 'https://crm.example.com/api/')), 'https://crm.example.com/api/me');

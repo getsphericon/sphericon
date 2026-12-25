@@ -14,8 +14,9 @@ OpenAPI document. Each README says how to install the client and make the first 
 - [Node](../packages/node/README.md) (`@sphericon/node`), and for the browser,
   [`@sphericon/analytics`](../packages/analytics/README.md)
 
-Every client calls the API with a workspace API token from **Settings → Developers** and the
-instance's HTTPS API URL, including `/api`. The examples read the token from `SPHERICON_API_TOKEN`.
+Every client needs a workspace API token from **Settings → Developers** and calls
+`https://api.sphericon.app`. The address of an instance you host yourself is an option of each. The
+examples read the token from `SPHERICON_API_TOKEN`.
 
 Every request carries `Sphericon-Version`, the API version the SDK was generated against (the latest
 of the contract's `ApiVersion` enum), so a client is answered at that version whatever the

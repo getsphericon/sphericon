@@ -32,6 +32,7 @@ func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspace
 func (h *Handlers) instanceValues() resources.Instance {
 	return resources.Instance{
 		SupportEmail: h.SupportEmail,
+		APIURL:       h.Origins.API,
 		MCPURL:       h.Origins.MCP.String(),
 		TrackerURL:   h.Origins.Tracker.String(),
 		FormURL:      h.Origins.Form.String(),

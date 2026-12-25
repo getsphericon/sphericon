@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 
 import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
 
-export function ApiEventSample({ format }: { format: 'curl' | 'http' }) {
+export function ApiEventSample({ format, apiUrl }: { format: 'curl' | 'http'; apiUrl: string }) {
   const { t } = useTranslation()
   const title = t(($) => $.settings.dataSources.apiSampleRequest)
-  const url = new URL('/api/events', window.location.origin).href
+  const url = `${apiUrl}/events`
   const body = JSON.stringify(
     { events: [{ subjectId: 'test-user', action: 'setup.test' }] },
     null,

@@ -5,7 +5,16 @@ export interface BackendSdk {
   label: string
   docs: DocsLinkId
   language: string
-  sample: (apiUrl: string) => string
+  // apiUrl is the address of an instance the SDK does not call by itself.
+  sample: (apiUrl?: string) => string
+}
+
+// The address every SDK calls when it is given none: the contract's production server.
+const SDK_DEFAULT_API_URL = 'https://api.sphericon.app'
+
+// sdkSample is the SDK's sample for the instance whose API answers at apiUrl.
+export function sdkSample(sdk: BackendSdk, apiUrl: string) {
+  return sdk.sample(apiUrl === SDK_DEFAULT_API_URL ? undefined : apiUrl)
 }
 
 // Each sample sends the event of ApiEventSample through the SDK's own generated call. The names are
@@ -18,7 +27,7 @@ export const BACKEND_SDKS: BackendSdk[] = [
     language: 'typescript',
     sample: (apiUrl) => `import { configure, eventsCreate } from '@sphericon/node'
 
-configure({ baseUrl: '${apiUrl}', token: process.env.SPHERICON_API_TOKEN! })
+configure({ token: process.env.SPHERICON_API_TOKEN!${apiUrl ? `, baseUrl: '${apiUrl}'` : ''} })
 
 const { status } = await eventsCreate({
   events: [{ subjectId: 'test-user', action: 'setup.test' }],
@@ -44,7 +53,7 @@ import (
 )
 
 func main() {
-	client, err := sphericon.NewClient("${apiUrl}", os.Getenv("SPHERICON_API_TOKEN"))
+	client, err := sphericon.NewClient(os.Getenv("SPHERICON_API_TOKEN")${apiUrl ? `, sphericon.WithBaseURL("${apiUrl}")` : ''})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -64,10 +73,9 @@ func main() {
     sample: (apiUrl) => `import com.sphericon.Sphericon;
 import com.sphericon.generated.models.EventInput;
 import com.sphericon.generated.models.RecordEventsInput;
-import java.net.URI;
-import java.util.List;
+${apiUrl ? 'import java.net.URI;\n' : ''}import java.util.List;
 
-var client = Sphericon.connect(URI.create("${apiUrl}"), System.getenv("SPHERICON_API_TOKEN"));
+var client = Sphericon.connect(System.getenv("SPHERICON_API_TOKEN")${apiUrl ? `, URI.create("${apiUrl}")` : ''});
 
 var event = new EventInput();
 event.setSubjectId("test-user");
@@ -84,8 +92,8 @@ client.events().post(body);`,
     sample: (apiUrl) => `using System.Collections.Generic;
 using Sphericon.Generated.Models;
 
-var client = Sphericon.Client.Connect(new Uri("${apiUrl}"),
-    Environment.GetEnvironmentVariable("SPHERICON_API_TOKEN")!);
+var client = Sphericon.Client.Connect(
+    Environment.GetEnvironmentVariable("SPHERICON_API_TOKEN")!${apiUrl ? `,\n    new Uri("${apiUrl}")` : ''});
 
 await client.Events.PostAsync(new RecordEventsInput
 {
@@ -108,7 +116,7 @@ from sphericon.generated.models.event_input import EventInput
 from sphericon.generated.models.record_events_input import RecordEventsInput
 
 async def main():
-    async with connect("${apiUrl}", os.environ["SPHERICON_API_TOKEN"]) as client:
+    async with connect(os.environ["SPHERICON_API_TOKEN"]${apiUrl ? `, api_url="${apiUrl}"` : ''}) as client:
         await client.events.post(
             RecordEventsInput(events=[EventInput(subject_id="test-user", action="setup.test")])
         )
@@ -124,7 +132,7 @@ asyncio.run(main())`,
 use Sphericon\\Generated\\Models\\EventInput;
 use Sphericon\\Generated\\Models\\RecordEventsInput;
 
-$client = Client::connect('${apiUrl}', getenv('SPHERICON_API_TOKEN'));
+$client = Client::connect(getenv('SPHERICON_API_TOKEN')${apiUrl ? `, '${apiUrl}'` : ''});
 
 $event = new EventInput();
 $event->setSubjectId('test-user');
@@ -140,7 +148,7 @@ $client->api->events()->post($body)->wait();`,
     language: 'ruby',
     sample: (apiUrl) => `require "sphericon"
 
-client = Sphericon.connect("${apiUrl}", ENV.fetch("SPHERICON_API_TOKEN"))
+client = Sphericon.connect(ENV.fetch("SPHERICON_API_TOKEN")${apiUrl ? `, api_url: "${apiUrl}"` : ''})
 
 event = Sphericon::Generated::Models::EventInput.new
 event.subject_id = "test-user"

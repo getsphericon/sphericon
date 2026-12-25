@@ -18,26 +18,34 @@ Deno). Node's own type stripping skips files under `node_modules`.
 ## Set it up
 
 Create an API token in the workspace's **Settings → Developers** with the scopes your server needs,
-such as `contacts:write` and `events:write`. Keep it on the server. Then point the client at your
-instance once, at startup:
+such as `contacts:write` and `events:write`. Keep it on the server. Then give it to the client once,
+at startup:
 
 ```ts
 import { configure } from '@sphericon/node'
 
+configure({ token: process.env.SPHERICON_TOKEN! })
+```
+
+The client calls `https://api.sphericon.app`. **If you host Sphericon yourself, give it your
+instance's HTTPS API URL**: `/api` on the app's address, or the root of the API's own host if it has
+one. Without it your requests, with the data in them, go to `api.sphericon.app`:
+
+```ts
 configure({
-  baseUrl: 'https://sphericon.example.com/api',
   token: process.env.SPHERICON_TOKEN!,
+  baseUrl: 'https://crm.example.com/api',
 })
 ```
 
-`configure` also makes every call send `Sphericon-Version`, the API version this package was generated
-against, so an instance that upgrades does not change what your server is answered.
+`configure` also makes every call send `Sphericon-Version`, the API version this package was
+generated against, so an instance that upgrades does not change what your server is answered.
 
 ## Call the API
 
 Each operation of the API is one function named after it: `contactsBatchUpsert`, `eventsCreate`,
-`emailsSend`, `segmentsList` and so on. A call returns `{ data, status, headers }`. For an HTTP refusal, `data`
-contains RFC 9457 Problem Details. The response headers include `Sphericon-Version`
+`emailsSend`, `segmentsList` and so on. A call returns `{ data, status, headers }`. For an HTTP
+refusal, `data` contains RFC 9457 Problem Details. The response headers include `Sphericon-Version`
 and, when the server asks for a retry, `Retry-After`.
 
 ```ts

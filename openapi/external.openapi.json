@@ -69704,13 +69704,13 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3000/api",
-      "description": "Local development API",
+      "url": "https://api.sphericon.app",
+      "description": "Production API",
       "variables": {}
     },
     {
-      "url": "https://api.sphericon.app",
-      "description": "Production API",
+      "url": "http://localhost:3000/api",
+      "description": "Local development API",
       "variables": {}
     }
   ],

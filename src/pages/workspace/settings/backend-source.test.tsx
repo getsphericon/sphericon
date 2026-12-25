@@ -50,8 +50,10 @@ test('a Member can read the scope and find API access above the SDK tabs', async
   await expect.element(screen.getByRole('heading', { name: 'API access' })).toBeVisible()
 })
 
-test.each(SDKS)('the $tab tab sends the setup event with the SDK', async (sdk) => {
-  worker.use(getSiteWorkspacesListMockHandler([workspace()]))
+test.each(SDKS)('the $tab tab sends the setup event to this instance with the SDK', async (sdk) => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ apiUrl: 'https://crm.example.com/api' })]),
+  )
   const { screen } = await renderWithRouter(<BackendSourcePage />, mount)
 
   await screen.getByRole('tab', { name: sdk.tab }).click()
@@ -59,6 +61,7 @@ test.each(SDKS)('the $tab tab sends the setup event with the SDK', async (sdk) =
   await expect.element(panel.getByText(sdk.call, { exact: false }).first()).toBeVisible()
   await expect.element(panel.getByText(/setup\.test/).first()).toBeVisible()
   await expect.element(panel.getByText(/test-user/).first()).toBeVisible()
+  await expect.element(panel).toMatchTextContent('https://crm.example.com/api')
   await expect
     .element(panel.getByRole('link', { name: `${sdk.tab} SDK documentation` }))
     .toHaveAttribute('href', docsLink(sdk.docs))

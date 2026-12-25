@@ -388,6 +388,7 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     accountLinkAvailable: false,
     imageUploadAvailable: true,
     permissions: [],
+    apiUrl: 'https://crm.example.com/api',
     mcpUrl: 'https://sphericon.test',
     trackerUrl: 'https://t.sphericon.test',
     formUrl: 'https://forms.sphericon.test',

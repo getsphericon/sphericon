@@ -7,7 +7,7 @@ import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspace
 import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/backend.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
-import { BACKEND_SDKS } from './backendSdks.ts'
+import { BACKEND_SDKS, sdkSample } from './backendSdks.ts'
 import type { BackendSdk } from './backendSdks.ts'
 import { OwnSourceLogo } from './DataSourceLogo.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -15,7 +15,6 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 export function BackendSourcePage() {
   const { workspaceId } = backendRoute.useParams()
   const { t } = useTranslation()
-  const apiUrl = new URL('/api', window.location.origin).href
 
   return (
     <SettingsFrame
@@ -28,7 +27,7 @@ export function BackendSourcePage() {
       logo={<OwnSourceLogo source="backend" />}
       title={t(($) => $.settings.dataSources.backend)}
     >
-      {() => (
+      {(workspace) => (
         <Stack gap="xl">
           <Text variant="description">{t(($) => $.settings.dataSources.backendDescription)}</Text>
           <ApiEventAuthentication workspaceId={workspaceId} />
@@ -42,7 +41,7 @@ export function BackendSourcePage() {
             </Tabs.List>
             {BACKEND_SDKS.map((sdk) => (
               <Tabs.Panel key={sdk.id} value={sdk.id} pt="md">
-                <SdkGuide sdk={sdk} apiUrl={apiUrl} />
+                <SdkGuide sdk={sdk} apiUrl={workspace.apiUrl} />
               </Tabs.Panel>
             ))}
           </Tabs>
@@ -68,7 +67,7 @@ function SdkGuide({ sdk, apiUrl }: { sdk: BackendSdk; apiUrl: string }) {
         <Title order={2}>{t(($) => $.settings.dataSources.sdkSendEvent)}</Title>
         <Text>{t(($) => $.settings.dataSources.sdkSendEventInstructions)}</Text>
         <HighlightedCode
-          code={sdk.sample(apiUrl)}
+          code={sdkSample(sdk, apiUrl)}
           language={sdk.language}
           copyLabel={t(($) => $.settings.dataSources.copySampleCode)}
         />

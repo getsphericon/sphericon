@@ -116,8 +116,10 @@ using TypeSpec.Versioning;
   """)
 @info(#{ version: "1.0.0" })
 @tagMetadata(referenceTags)
-@server("https://api.sphericon.app", "Production API")
+// The compiler applies the decorators from the last up, and an SDK generator takes the first server
+// of the document as its default: production is written last.
 @server("http://localhost:3000/api", "Local development API")
+@server("https://api.sphericon.app", "Production API")
 @useAuth(BearerAuth)
 @extension("x-version-header", VersionHeader)
 @versioned(Versions)

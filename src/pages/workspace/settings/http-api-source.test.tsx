@@ -35,13 +35,13 @@ test('a Member can read the scope and find API access without managing Workspace
 })
 
 test('the HTTP API guide shows an authenticated sample for this instance', async () => {
-  worker.use(getSiteWorkspacesListMockHandler([workspace()]))
+  worker.use(getSiteWorkspacesListMockHandler([workspace({ apiUrl: 'https://api.example.com' })]))
   const { screen } = await renderWithRouter(<HttpApiSourcePage />, mount)
 
   await expect.element(screen.getByRole('heading', { name: 'HTTP API', level: 1 })).toBeVisible()
   const sample = screen.getByRole('region', { name: 'Sample request' })
   await expect.element(sample).toBeVisible()
-  expect(sample.element().textContent).toContain(`POST "${window.location.origin}/api/events"`)
+  expect(sample.element().textContent).toContain('POST "https://api.example.com/events"')
   expect(sample.element().textContent).toContain('Authorization: Bearer WORKSPACE_API_TOKEN')
   expect(sample.element().textContent).toContain('"action": "setup.test"')
   await expect.element(screen.getByRole('tab')).not.toBeInTheDocument()

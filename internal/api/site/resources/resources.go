@@ -425,6 +425,7 @@ type Converter interface {
 	// goverter:map Membership Permissions | membershipPermissions
 	// goverter:map Membership AccountLinkAvailable | accountLinkAvailable
 	// goverter:map Summary.Workspace SupportEmail | supportEmail
+	// goverter:map APIURL | apiURL
 	// goverter:map McpURL | mcpURL
 	// goverter:map TrackerURL | trackerURL
 	// goverter:map FormURL | formURL
@@ -3501,6 +3502,7 @@ func webhookAttemptOutcome(c Converter, kind *webhookerror.Kind) siteapi.Webhook
 // and the tracker snippet use, and what the installation is configured for.
 type Instance struct {
 	SupportEmail string
+	APIURL       string
 	MCPURL       string
 	TrackerURL   string
 	FormURL      string
@@ -3551,6 +3553,9 @@ func supportEmail(ws *ent.Workspace, instance Instance) siteapi.NilString {
 	}
 	return siteapi.NilString{Null: true}
 }
+
+// goverter:context instance
+func apiURL(instance Instance) string { return instance.APIURL }
 
 // goverter:context instance
 func mcpURL(instance Instance) string { return instance.MCPURL }

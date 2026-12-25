@@ -59047,6 +59047,9 @@
           "supportEmail": {
             "description": "The resource's `supportEmail` as read: taken and ignored"
           },
+          "apiUrl": {
+            "description": "The resource's `apiUrl` as read: taken and ignored"
+          },
           "mcpUrl": {
             "description": "The resource's `mcpUrl` as read: taken and ignored"
           },
@@ -59415,6 +59418,7 @@
           "suspendedAt",
           "suspensionReason",
           "supportEmail",
+          "apiUrl",
           "mcpUrl",
           "trackerUrl",
           "formUrl",
@@ -59545,6 +59549,10 @@
               }
             ],
             "description": "Where to appeal a suspension by email (SPHERICON_SUPPORT_EMAIL); null when the instance\nconfigured none."
+          },
+          "apiUrl": {
+            "type": "string",
+            "description": "The base URL of the external API, such as `https://app.example.com/api`: SPHERICON_API_URL when\nthe API has its own host, otherwise `/api` on the app origin."
           },
           "mcpUrl": {
             "type": "string",

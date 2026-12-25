@@ -20008,6 +20008,8 @@ export interface SiteUpdateWorkspaceInput {
   suspensionReason?: unknown;
   /** The resource's `supportEmail` as read: taken and ignored */
   supportEmail?: unknown;
+  /** The resource's `apiUrl` as read: taken and ignored */
+  apiUrl?: unknown;
   /** The resource's `mcpUrl` as read: taken and ignored */
   mcpUrl?: unknown;
   /** The resource's `trackerUrl` as read: taken and ignored */
@@ -20384,6 +20386,11 @@ export interface SiteWorkspaceResource {
      * configured none.
      */
   supportEmail: string | null;
+  /**
+     * The base URL of the external API, such as `https://app.example.com/api`: SPHERICON_API_URL when
+     * the API has its own host, otherwise `/api` on the app origin.
+     */
+  apiUrl: string;
   /**
      * The public origin an AI agent connects to as `<mcpUrl>/mcp`: SPHERICON_MCP_URL when MCP has its
      * own host, otherwise the app origin.

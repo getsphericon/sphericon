@@ -213,7 +213,7 @@ function PlatformOverview({
       />
       <DataSourceInstructions
         entry={entry}
-        workspaceId={workspaceId}
+        workspace={workspace}
         forwarded={forwarded}
         available={available}
       />
@@ -444,12 +444,12 @@ function RotatedKeyModal({
 
 function DataSourceInstructions({
   entry,
-  workspaceId,
+  workspace,
   forwarded,
   available,
 }: {
   entry: SiteProviderCatalogEntry | undefined
-  workspaceId: string
+  workspace: SiteWorkspaceResource
   forwarded: boolean
   available: boolean
 }) {
@@ -467,8 +467,8 @@ function DataSourceInstructions({
       <ProviderGuide entry={entry} />
       {entry && dataSourceKind(entry) === 'guide' && (
         <>
-          <ApiEventAuthentication workspaceId={workspaceId} />
-          <ApiEventSample format="http" />
+          <ApiEventAuthentication workspaceId={workspace.id} />
+          <ApiEventSample format="http" apiUrl={workspace.apiUrl} />
         </>
       )}
     </>

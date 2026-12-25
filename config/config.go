@@ -26,6 +26,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -78,6 +79,11 @@ type Environment struct {
 	// invalidates every registered Passkey. An Instance served on an IP address cannot use Passkeys.
 	// A value with a path, a query or no http(s) scheme stops the start.
 	AppURL origin.Origin `env:"SPHERICON_APP_URL" envDefault:"http://localhost:3000"`
+	// The public origin of a dedicated host of the external API, such as `https://api.example.com`,
+	// whose proxy passes a request for `/contacts` to this Instance as `/api/contacts`. The console's
+	// code samples name it. Empty names `/api` on `SPHERICON_APP_URL`, which goes on serving the API
+	// either way; a value that is not an origin stops the start.
+	APIURL origin.Origin `env:"SPHERICON_API_URL"`
 	// The public origin of a dedicated MCP host, such as `https://mcp.example.com`: the MCP resource
 	// is then served there while the OAuth issuer and consent screen stay on `SPHERICON_APP_URL`.
 	// Empty serves MCP on `SPHERICON_APP_URL`; a value that is not an origin stops the start.
@@ -561,6 +567,15 @@ func (c *Config) SecureCookies() bool { return c.AppURL.Secure() }
 
 // SystemMailConfigured reports whether the operator selected a System sender (ADR 0041).
 func (c *Config) SystemMailConfigured() bool { return c.SystemEmailProvider != "" }
+
+// APIBaseURL is the public address of the external API: SPHERICON_API_URL when the API has a host
+// of its own, whose paths start at the API's root, otherwise /api on AppURL.
+func (c *Config) APIBaseURL() string {
+	if c.APIURL != "" {
+		return c.APIURL.String()
+	}
+	return c.AppURL.String() + paths.API
+}
 
 // MCPOrigin is the public origin the MCP resource is served from: SPHERICON_MCP_URL when the
 // deployment gives MCP its own host, otherwise AppURL.

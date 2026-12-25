@@ -75,9 +75,10 @@ type Handlers struct {
 	locale string
 }
 
-// Origins are the public origins besides the app's own that a Workspace resource names: where an
-// AI agent connects, where the SDK loads from and where the tracker posts to by default.
+// Origins are the public addresses besides the app's own that a Workspace resource names: the base URL
+// of the external API, where an AI agent connects, where the SDK loads from and where the tracker posts to by default.
 type Origins struct {
+	API     string
 	MCP     origin.Origin
 	Tracker origin.Origin
 	Form    origin.Origin

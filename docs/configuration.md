@@ -176,6 +176,10 @@ on it, and every other public origin defaults to it. An `https://` origin makes 
 Secure, and its host is the Passkey relying party id (ADR 0052), so changing the host
 invalidates every registered Passkey. An Instance served on an IP address cannot use Passkeys.
 A value with a path, a query or no http(s) scheme stops the start.
+ - `SPHERICON_API_URL` - The public origin of a dedicated host of the external API, such as `https://api.example.com`,
+whose proxy passes a request for `/contacts` to this Instance as `/api/contacts`. The console's
+code samples name it. Empty names `/api` on `SPHERICON_APP_URL`, which goes on serving the API
+either way; a value that is not an origin stops the start.
  - `SPHERICON_MCP_URL` - The public origin of a dedicated MCP host, such as `https://mcp.example.com`: the MCP resource
 is then served there while the OAuth issuer and consent screen stay on `SPHERICON_APP_URL`.
 Empty serves MCP on `SPHERICON_APP_URL`; a value that is not an origin stops the start.

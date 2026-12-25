@@ -1136,7 +1136,7 @@ var sendingPackage = do.Package(
 		}
 		return trackingdomains.New(client, do.MustInvoke[*events.Bus](i), trackingdomains.Config{
 			Checker:  checker,
-			OwnHosts: []string{cfg.AppURL.Host(), cfg.TrackerOrigin().Host(), cfg.FormOrigin().Host(), cfg.LinkOrigin().Host(), cfg.IngestOrigin().Host()},
+			OwnHosts: []string{cfg.AppURL.Host(), cfg.APIURL.Host(), cfg.TrackerOrigin().Host(), cfg.FormOrigin().Host(), cfg.LinkOrigin().Host(), cfg.IngestOrigin().Host()},
 			Now:      do.MustInvoke[Clock](i),
 		}), nil
 	}),
@@ -1972,7 +1972,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		SetupChecklist:       do.MustInvoke[*setupchecklist.Module](i),
 		SupportEmail:         cfg.SupportEmail,
 		Locale:               cfg.Locale,
-		Origins:              apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin(), Form: cfg.FormOrigin()},
+		Origins:              apisite.Origins{API: cfg.APIBaseURL(), MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin(), Form: cfg.FormOrigin()},
 		Users:                do.MustInvoke[*users.Module](i),
 		Profile:              do.MustInvoke[*users.Profile](i),
 		InvitedAccounts:      do.MustInvoke[*users.InvitedAccounts](i),

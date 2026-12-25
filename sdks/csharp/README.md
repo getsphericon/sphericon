@@ -23,13 +23,19 @@ Or run `dotnet pack` in `sdks/csharp` to build a NuGet package.
 
 ## Connect
 
-Create an API token in the workspace's **Settings → Developers** and keep it on the server. Pass the
-instance's HTTPS API URL, including `/api`:
+Create an API token in the workspace's **Settings → Developers** and keep it on the server:
 
 ```csharp
-var client = Sphericon.Client.Connect(new Uri("https://example.com/api"),
-    Environment.GetEnvironmentVariable("SPHERICON_API_TOKEN")!);
+var client = Sphericon.Client.Connect(Environment.GetEnvironmentVariable("SPHERICON_API_TOKEN")!);
 var token = await client.Me.GetAsync();
+```
+
+The client calls `https://api.sphericon.app`. **If you host Sphericon yourself, give it your
+instance's HTTPS API URL**: `/api` on the app's address, or the root of the API's own host if it has
+one. Without it your requests, with the data in them, go to `api.sphericon.app`:
+
+```csharp
+var client = Sphericon.Client.Connect(token, new Uri("https://crm.example.com/api"));
 ```
 
 Every request carries `Sphericon-Version`, the API version the client was generated against, so an
