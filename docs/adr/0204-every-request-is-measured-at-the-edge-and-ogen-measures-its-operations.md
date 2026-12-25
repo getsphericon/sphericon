@@ -36,6 +36,12 @@ Those were in the access log and nowhere in metrics or traces.
   paths. A path no operation takes keeps the prefix it fell under (`/site/`), and a request refused
   before a router (a 413, a 429, a host that serves no such path) has no route. A tool call is a
   request to `/mcp`, not to the `/api` operation it runs in-process (`httptelemetry.EntryRoute`).
+- **An MCP request has a span and a metric of its own** by the MCP semantic conventions
+  (`internal/mcpserver`, `measured`): `tools/call contacts_list` under `POST /mcp`, and
+  `mcp.server.operation.duration`, both by `mcp.method.name` and `gen_ai.tool.name`. The names are
+  the server's own; a name it does not have, the arguments, the results and the text of an error are
+  not recorded. The conventions continue the trace a caller names in `params._meta`; here the span
+  stays in the HTTP request's trace, by the rule of the public listener below.
 - **`server.address` and `server.port` are the Instance's** (`SPHERICON_APP_URL`, with the scheme's
   port when it names none), never the request's `Host`. By default `otelhttp` labels with the
   `Host`: a tracking domain is a Workspace's, which ADR 0018 keeps out of labels, and any client may
