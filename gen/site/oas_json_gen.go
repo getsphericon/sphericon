@@ -117763,6 +117763,16 @@ func (s *SiteContactCsvExportInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.ContactIds != nil {
+			e.FieldStart("contactIds")
+			e.ArrStart()
+			for _, elem := range s.ContactIds {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		e.FieldStart("columns")
 		e.ArrStart()
 		for _, elem := range s.Columns {
@@ -117772,9 +117782,10 @@ func (s *SiteContactCsvExportInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteContactCsvExportInput = [2]string{
+var jsonFieldsNameOfSiteContactCsvExportInput = [3]string{
 	0: "segmentId",
-	1: "columns",
+	1: "contactIds",
+	2: "columns",
 }
 
 // Decode decodes SiteContactCsvExportInput from json.
@@ -117796,8 +117807,25 @@ func (s *SiteContactCsvExportInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
+		case "contactIds":
+			if err := func() error {
+				s.ContactIds = make([]EntityID, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EntityID
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ContactIds = append(s.ContactIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"contactIds\"")
+			}
 		case "columns":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				s.Columns = make([]ContactCsvColumn, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -117824,7 +117852,7 @@ func (s *SiteContactCsvExportInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000010,
+		0b00000100,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

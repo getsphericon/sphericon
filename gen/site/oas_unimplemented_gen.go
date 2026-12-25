@@ -1113,10 +1113,11 @@ func (UnimplementedHandler) SiteContactConsentsGet(ctx context.Context, params S
 
 // SiteContactCsvExportsCreate implements SiteContactCsvExports_create operation.
 //
-// Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
-// answer is a one-time link the browser follows to download the file, which is written as it is read:
-// no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
-// segment's when one is named. An unknown segment is a 404, no column a 400. Owners and admins only.
+// Ask for the CSV export of a segment's contacts, of chosen ones, or of all of them, with the columns
+// chosen. The answer is a one-time link the browser follows to download the file, which is written as
+// it is read: no file is kept. The query takes the Contacts list's filter, which narrows the contacts,
+// the segment's when one is named. An unknown segment is a 404, no column a 400. Owners and admins
+// only.
 //
 // POST /workspaces/{workspaceId}/csv-exports
 func (UnimplementedHandler) SiteContactCsvExportsCreate(ctx context.Context, req *SiteContactCsvExportInput, params SiteContactCsvExportsCreateParams) (r *SiteContactCsvExportLink, _ error) {

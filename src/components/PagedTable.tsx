@@ -88,9 +88,22 @@ interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
 
 interface Selection<T> {
   rowId: (record: T) => string
-  // `untick` takes the rows of the ids out of the selection: an action that succeeded unticks the
-  // rows it was sent for, not the ones ticked while it ran.
-  bar: (records: T[], untick: (ids: string[]) => void) => ReactNode
+  bar: (selected: Selected<T>) => ReactNode
+}
+
+// What is selected in a list, and the changes of it its bar offers.
+export interface Selected<T> {
+  // The ticked rows of the page.
+  records: T[]
+  // How many records everything the list's filters match is, once the person extended the selection
+  // to it (`selectAll`); undefined while the selection is the ticked rows.
+  all: number | undefined
+  // Extends the selection to everything the filters match; undefined unless the whole page is
+  // ticked and the list holds more than it.
+  selectAll: { total: number; select: () => void } | undefined
+  // Takes the rows of the ids out of the selection: an action that succeeded unticks the rows it
+  // was sent for, not the ones ticked while it ran.
+  untick: (ids: string[]) => void
 }
 
 // The column a list is sorted by (its accessor) and the direction, with the change of either.
@@ -167,7 +180,11 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
     throwOnError: (_error, query) => query.state.data === undefined,
   })
   const records: TPage['items'][number][] = list.data?.items ?? []
-  const rows = useRowSelection(selection, hashKey(options.queryKey), records)
+  const rows = useRowSelection(selection, {
+    listKey: hashKey(options.queryKey),
+    records,
+    total: list.data?.totalItems ?? 0,
+  })
   const sorting: SortingState = sort ? [{ id: sort.column, desc: sort.direction === 'desc' }] : []
   const navigate = useNavigate()
   // A change of the grid's search, which starts again from the first page.
@@ -260,39 +277,52 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
   )
 }
 
+// The rows ticked in the list `listKey` names, and whether the selection was extended to everything
+// its filters match. Any change of the ticks ends the extension.
+interface Ticked {
+  listKey: string
+  rows: RowSelectionState
+  all: boolean
+}
+
 // useRowSelection holds the rows ticked in the list `listKey` names and hands the grid its part of
 // them. They belong to the list they were ticked in, so another one starts with none.
 function useRowSelection<T extends RowData>(
   selection: Selection<T> | undefined,
-  listKey: string,
-  records: T[],
+  { listKey, records, total }: { listKey: string; records: T[]; total: number },
 ): {
   table: { getRowId?: (record: T) => string }
   options: Pick<UseDataGridOptions<T>, 'withRowSelection' | 'rowSelection' | 'onRowSelectionChange'>
   bar: ReactNode
 } {
-  const [ticked, setTicked] = useState<{ listKey: string; rows: RowSelectionState }>({
-    listKey,
-    rows: {},
-  })
+  const none: Ticked = { listKey, rows: {}, all: false }
+  const [ticked, setTicked] = useState(none)
   if (ticked.listKey !== listKey) {
-    setTicked({ listKey, rows: {} })
+    setTicked(none)
   }
   if (!selection) {
     return { table: {}, options: {}, bar: null }
   }
+  const picked = records.filter((record) => ticked.rows[selection.rowId(record)])
+  const wholePage = picked.length > 0 && picked.length === records.length
   return {
     table: { getRowId: selection.rowId },
     options: {
       withRowSelection: true,
       rowSelection: ticked.rows,
       onRowSelectionChange: (update) =>
-        setTicked({ listKey, rows: functionalUpdate(update, ticked.rows) }),
+        setTicked({ listKey, rows: functionalUpdate(update, ticked.rows), all: false }),
     },
-    bar: selection.bar(
-      records.filter((record) => ticked.rows[selection.rowId(record)]),
-      (ids) => setTicked((now) => ({ ...now, rows: omit(now.rows, ids) })),
-    ),
+    bar: selection.bar({
+      records: picked,
+      // Kept when a refresh brings the page a new row: everything the filters match includes it.
+      all: ticked.all && picked.length > 0 ? total : undefined,
+      selectAll:
+        wholePage && !ticked.all && total > records.length
+          ? { total, select: () => setTicked((now) => ({ ...now, all: true })) }
+          : undefined,
+      untick: (ids) => setTicked((now) => ({ ...now, rows: omit(now.rows, ids), all: false })),
+    }),
   }
 }
 

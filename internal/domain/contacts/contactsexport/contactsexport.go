@@ -1,4 +1,4 @@
-// Package contactsexport is the CSV export of a Segment's Contacts, or of all of them, narrowed by
+// Package contactsexport is the CSV export of a Segment's Contacts, of chosen ones, or of all of them, narrowed by
 // the Contacts list's filter (contacts.Filter), with each Channel's state (ADR 0138): a Member asks for it with the columns chosen and gets a one-time link
 // (downloadlinks); the browser follows it, and the file is written as it is read, a page of
 // Contacts at a time through the Segment cursor (segments.Members) and the Channel-state read
@@ -66,21 +66,33 @@ func New(bus *events.Bus, segs *segments.Module, elig *eligibility.Module, links
 	return &Module{bus: bus, segments: segs, eligibility: elig, links: links, now: now}
 }
 
-// LinkInput is an export to ask for: a Segment's Contacts (nil for all of them) narrowed by the
-// Contacts list's filter, the columns in the order the file has them, and the session token of the
-// request, which alone follows the link.
+// LinkInput is an export to ask for: a Segment's Contacts (nil for all of them) narrowed to the
+// chosen ContactIDs (nil for no choice) and by the Contacts list's filter, the columns in the order
+// the file has them, and the session token of the request, which alone follows the link.
 type LinkInput struct {
-	SegmentID *int64
-	Filter    contacts.Filter
-	Columns   []Column
-	Session   string
+	SegmentID  *int64
+	ContactIDs []int64
+	Filter     contacts.Filter
+	Columns    []Column
+	Session    string
 }
 
 // payload is what a link of the export reads.
 type payload struct {
-	SegmentID *int64          `json:"segmentId,omitempty"`
-	Filter    contacts.Filter `json:"filter,omitzero"`
-	Columns   []Column        `json:"columns"`
+	SegmentID  *int64          `json:"segmentId,omitempty"`
+	ContactIDs []int64         `json:"contactIds,omitempty"`
+	Filter     contacts.Filter `json:"filter,omitzero"`
+	Columns    []Column        `json:"columns"`
+}
+
+// members are the Contacts of the export: the one read of them, which the Audit entry counts and the
+// file writes. A chosen Contact that has left the Workspace is in neither.
+func (p payload) members() segments.MembersInput {
+	where := p.Filter.Where()
+	if len(p.ContactIDs) > 0 {
+		where = append(where, contact.IDIn(p.ContactIDs...))
+	}
+	return segments.MembersInput{SegmentID: p.SegmentID, Where: where}
 }
 
 // Link is the one-time link of an export: its Workspace, the token it carries and when it lapses.
@@ -91,11 +103,17 @@ type Link struct {
 }
 
 // Link checks the export and issues its one-time link: the Segment exists, and the columns are
-// known, each kept once in its first place; no column is ErrNoColumns.
+// known, each kept once in its first place; no column is ErrNoColumns. A choice of no Contact is
+// refused, never read as every Contact.
 func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, error) {
 	cols, err := normalise(in.Columns)
 	if err != nil {
 		return Link{}, err
+	}
+	if in.ContactIDs != nil {
+		if err := validation.Items(fieldname.ContactIDs, len(in.ContactIDs), contactsexportbounds.ContactCsvExportContactsMinItems, contactsexportbounds.ContactCsvExportContactsMaxItems); err != nil {
+			return Link{}, err
+		}
 	}
 	if in.SegmentID != nil {
 		if _, err := m.segments.Get(ctx, s, *in.SegmentID); err != nil {
@@ -105,7 +123,7 @@ func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, e
 	link, err := m.links.Issue(ctx, s, downloadlinks.IssueInput{
 		Purpose: downloadlinks.PurposeContactsExport,
 		Session: in.Session,
-		Payload: payload{SegmentID: in.SegmentID, Filter: in.Filter, Columns: cols},
+		Payload: payload{SegmentID: in.SegmentID, ContactIDs: in.ContactIDs, Filter: in.Filter, Columns: cols},
 	})
 	if err != nil {
 		return Link{}, err
@@ -179,7 +197,7 @@ func (m *Module) auditEntry(ctx context.Context, s *ent.Scoped, p payload) (*eve
 		}
 		entry.TargetType, entry.TargetID, entry.TargetName = segment.Label, strconv.FormatInt(seg.ID, 10), seg.Name
 	}
-	rows, err := m.segments.CountMembers(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, Where: p.Filter.Where()})
+	rows, err := m.segments.CountMembers(ctx, s, p.members())
 	if err != nil {
 		return nil, refusal(err)
 	}
@@ -221,7 +239,9 @@ func (m *Module) chunks(ctx context.Context, s *ent.Scoped, p payload) iter.Seq2
 		if !yield([][]string{layout.header()}, nil) {
 			return
 		}
-		pages, err := m.segments.Members(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, Where: p.Filter.Where(), PageSize: pageSize, WithTags: layout.tags})
+		in := p.members()
+		in.PageSize, in.WithTags = pageSize, layout.tags
+		pages, err := m.segments.Members(ctx, s, in)
 		if err != nil {
 			yield(nil, refusal(err))
 			return

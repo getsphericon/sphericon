@@ -2237,6 +2237,9 @@
   "contactCsvExport": {
     "action": "Exportar CSV",
     "allDescription": "Todos los contactos del espacio de trabajo, una fila por contacto, con las columnas que elijas. El enlace al archivo funciona una sola vez, durante un minuto.",
+    "chosenDescription_one": "El {{count, number}} contacto que has seleccionado, con las columnas que elijas. El enlace al archivo funciona una sola vez, durante un minuto.",
+    "chosenDescription_many": "Los {{count, number}} de contactos que has seleccionado, una fila por contacto, con las columnas que elijas. El enlace al archivo funciona una sola vez, durante un minuto.",
+    "chosenDescription_other": "Los {{count, number}} contactos que has seleccionado, una fila por contacto, con las columnas que elijas. El enlace al archivo funciona una sola vez, durante un minuto.",
     "columns": {
       "avatar": "Foto",
       "birthday": "Cumpleaños",
@@ -2523,8 +2526,10 @@
       "having": "{{having, number}} de {{total, number}}",
       "label": "Acciones de los contactos seleccionados",
       "noTags": "Disponible cuando un contacto seleccionado tiene una etiqueta",
+      "pageOnly": "Disponible para los contactos de una página",
       "removeTag": "Quitar etiqueta",
       "removeTagError": "No se pudo quitar la etiqueta",
+      "selectAll": "Seleccionar los {{n, number}}",
       "tag": "Etiqueta",
       "tagAdded": "Etiqueta añadida",
       "tagRemoved": "Etiqueta quitada"

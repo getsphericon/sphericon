@@ -575,11 +575,17 @@ func (c *InputsImpl) ContactCsvExport(source *site.SiteContactCsvExportInput) co
 	var contactsexportLinkInput contactsexport.LinkInput
 	if source != nil {
 		contactsexportLinkInput.SegmentID = entityIDPtrIn((*source).SegmentID)
+		if (*source).ContactIds != nil {
+			contactsexportLinkInput.ContactIDs = make([]int64, len((*source).ContactIds))
+			for i := 0; i < len((*source).ContactIds); i++ {
+				contactsexportLinkInput.ContactIDs[i] = EntityKey((*source).ContactIds[i])
+			}
+		}
 		// contactsexportLinkInput.Filter: ignore
 		if (*source).Columns != nil {
 			contactsexportLinkInput.Columns = make([]contactsexport.Column, len((*source).Columns))
-			for i := 0; i < len((*source).Columns); i++ {
-				contactsexportLinkInput.Columns[i] = c.ContactCsvColumn((*source).Columns[i])
+			for j := 0; j < len((*source).Columns); j++ {
+				contactsexportLinkInput.Columns[j] = c.ContactCsvColumn((*source).Columns[j])
 			}
 		}
 		// contactsexportLinkInput.Session: ignore

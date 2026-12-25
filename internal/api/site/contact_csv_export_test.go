@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"encoding/csv"
+	"fmt"
 	"io"
 	"net/http"
 	"path"
@@ -233,6 +234,37 @@ func TestContactCsvExportIsAuditedAsItStarts(t *testing.T) {
 	exported := lo.Map(lo.Drop(rows, 1), func(row []string, _ int) string { return row[at] })
 	assert.ElementsMatch(t, proPlanEmails, exported, "the Segment's members")
 	assert.EqualValues(t, 13, e.Diff["rows"], "the rows of the file: the thirteen members")
+}
+
+// An export of Contacts chosen in the list holds those of them the Workspace has, and its Audit entry
+// counts them.
+func TestContactCsvExportOfChosenContactsHoldsThoseAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
+	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
+		ContactIds: contactIDs(fixtures.ContactAliceID, fixtures.ContactBobID, fixtures.ContactGlobexID),
+		Columns:    []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail},
+	})
+
+	res, err := followCSVExport(t, owner, token)
+	require.NoError(t, err)
+	rows := csvExportRows(t, res)
+	counted := lo.Map(exportEntries(t, env), func(e *events.AuditEntry, _ int) string { return fmt.Sprint(e.Diff["rows"]) })
+
+	assert.ElementsMatch(t, [][]string{{"email"}, {fixtures.ContactAliceEmail}, {fixtures.ContactBobEmail}}, rows)
+	assert.Equal(t, []string{"2"}, counted, "the rows of the file")
+}
+
+// A choice of nobody is refused: it is never the export of everybody.
+func TestContactCsvExportRefusesAnEmptyChoice(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	// test writes: starting the CSV export is the operation under test: its refusal is asserted
+	_, err := owner.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{
+		ContactIds: []siteapi.EntityID{}, Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail},
+	}, siteapi.SiteContactCsvExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // proPlanEmails are the addresses of the members of the Segment Pro & team members: Acme's

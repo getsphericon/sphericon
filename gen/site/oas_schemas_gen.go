@@ -75154,13 +75154,16 @@ func (s *SiteConsentStatement) SetStatedBy(val NilEmailAddress) {
 	s.StatedBy = val
 }
 
-// What to export: a segment's contacts, or all of them, with the columns chosen; the request's query
-// narrows them as the Contacts list's does.
+// What to export: a segment's contacts, chosen ones, or all of them, with the columns chosen; the
+// request's query narrows them as the Contacts list's does.
 // Ref: #/components/schemas/SiteContactCsvExportInput
 type SiteContactCsvExportInput struct {
 	// The segment whose contacts are exported, evaluated as the file is read; every contact of the
 	// workspace when absent.
 	SegmentID OptEntityID `json:"segmentId"`
+	// The contacts chosen in the list, a page of it at most; one that is no longer in the workspace is
+	// left out of the file. Without it the export is not limited to chosen contacts.
+	ContactIds []EntityID `json:"contactIds"`
 	// The columns, in the order the file has them; a column named twice comes once. At least one.
 	Columns []ContactCsvColumn `json:"columns"`
 }
@@ -75168,6 +75171,11 @@ type SiteContactCsvExportInput struct {
 // GetSegmentID returns the value of SegmentID.
 func (s *SiteContactCsvExportInput) GetSegmentID() OptEntityID {
 	return s.SegmentID
+}
+
+// GetContactIds returns the value of ContactIds.
+func (s *SiteContactCsvExportInput) GetContactIds() []EntityID {
+	return s.ContactIds
 }
 
 // GetColumns returns the value of Columns.
@@ -75178,6 +75186,11 @@ func (s *SiteContactCsvExportInput) GetColumns() []ContactCsvColumn {
 // SetSegmentID sets the value of SegmentID.
 func (s *SiteContactCsvExportInput) SetSegmentID(val OptEntityID) {
 	s.SegmentID = val
+}
+
+// SetContactIds sets the value of ContactIds.
+func (s *SiteContactCsvExportInput) SetContactIds(val []EntityID) {
+	s.ContactIds = val
 }
 
 // SetColumns sets the value of Columns.

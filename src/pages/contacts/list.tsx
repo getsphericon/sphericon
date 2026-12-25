@@ -18,7 +18,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactCell } from '../../components/ContactCell.tsx'
-import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -26,7 +25,6 @@ import { AddSplitButton, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
-import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
 import {
   ChannelState as zChannelState,
@@ -258,7 +256,6 @@ export function ContactsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = contactsRoute.useParams()
   const search = contactsRoute.useSearch()
-  const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
@@ -266,23 +263,12 @@ export function ContactsListPage() {
   return (
     // The space under the table keeps its last row and the pages clear of the bar of the selection.
     <Stack flex={1} pb={80}>
-      <ContactCsvExportModal
-        workspaceId={workspaceId}
-        filter={contactsFilterQuery(search)}
-        opened={exportOpened}
-        onClose={closeExport}
-      />
       <PagedTable
         onPageChange={(next) => void navigate({ search: withPage(next) })}
         options={getSiteContactsListQueryOptions(workspaceId, contactsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}
-        tableActions={
-          can(workspace, 'contacts:export') && (
-            <TableToolbarAction label={t(($) => $.contactCsvExport.action)} onClick={openExport} />
-          )
-        }
         pageHeader={{
           description: 'contacts',
           add: (
@@ -333,8 +319,12 @@ export function ContactsListPage() {
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         selection={{
           rowId: (record) => record.id,
-          bar: (records, untick) => (
-            <ContactSelectionBar workspaceId={workspaceId} contacts={records} untick={untick} />
+          bar: (selected) => (
+            <ContactSelectionBar
+              workspaceId={workspaceId}
+              selected={selected}
+              filter={contactsFilterQuery(search)}
+            />
           ),
         }}
         columns={[

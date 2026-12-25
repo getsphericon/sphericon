@@ -276,7 +276,8 @@ test('Export CSV is not offered without contacts:export', async () => {
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeVisible()
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Add tag' })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
 })
 
@@ -363,10 +364,10 @@ test('a Channel picked before its states waits for them, and clearing the chip c
   await expect.poll(() => router.state.location.search).toEqual({})
 })
 
-test('the export holds the filtered list: the query of the list as it is', async () => {
+test('Select all exports everything the filters match: the query of the list, and no ids', async () => {
   const sent: { query: URLSearchParams; body: SiteContactCsvExportInput }[] = []
   worker.use(
-    getSiteContactsListMockHandler(page([ALICE])),
+    getSiteContactsListMockHandler(page([ALICE, BOB], 12)),
     http.post<{ workspaceId: string }, SiteContactCsvExportInput>(
       getSiteContactCsvExportsCreateUrl(':workspaceId'),
       async ({ request }) => {
@@ -386,7 +387,20 @@ test('the export holds the filtered list: the query of the list as it is', async
   )
 
   await expect.element(screen.getByText('Telegram: Suppressed', { exact: true })).toBeVisible()
-  await screen.getByRole('button', { name: 'Export CSV' }).click()
+  await screen
+    .getByRole('row', { name: /bob@example\.com/ })
+    .getByRole('checkbox', { name: 'Select row' })
+    .click()
+  const bar = screen.getByRole('group', { name: 'Actions on the selected contacts' })
+  await expect.element(bar.getByText('1 selected')).toBeVisible()
+  await expect.element(bar.getByRole('button', { name: 'Select all 12' })).not.toBeInTheDocument()
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  await bar.getByRole('button', { name: 'Select all 12' }).click()
+  await expect.element(bar.getByText('12 selected')).toBeVisible()
+  await expect
+    .element(bar.getByRole('button', { name: 'Add tag' }))
+    .toHaveAttribute('data-disabled')
+  await bar.getByRole('button', { name: 'Export CSV' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Export contacts as CSV' })
   await expect.element(dialog.getByRole('checkbox', { name: 'Custom fields' })).toBeChecked()
   await expectAccessible()
@@ -398,7 +412,42 @@ test('the export holds the filtered list: the query of the list as it is', async
   await expect
     .poll(() => sent[0] && Object.fromEntries(sent[0].query))
     .toEqual({ tags: 'vip', channel: 'telegram', channelState: 'suppressed' })
-  expect(sent[0]?.body.segmentId).toBeUndefined()
+  expect(sent[0]?.body).not.toHaveProperty('contactIds')
+})
+
+test('Export CSV exports the Contacts ticked on the page, without the filter of the list', async () => {
+  const sent: SiteContactCsvExportInput[] = []
+  const queries: string[] = []
+  worker.use(
+    getSiteContactsListMockHandler(page([ALICE, BOB])),
+    http.post<{ workspaceId: string }, SiteContactCsvExportInput>(
+      getSiteContactCsvExportsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        queries.push(new URL(request.url).search)
+        sent.push(await request.json())
+        // Refused, so the page does not follow a link: the request is what the test reads.
+        return siteRefusal(403, { fields: {}, form: 'not this time' })
+      },
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { country: '["FR"]' }),
+  )
+
+  await screen
+    .getByRole('row', { name: /bob@example\.com/ })
+    .getByRole('checkbox', { name: 'Select row' })
+    .click()
+  await screen.getByRole('button', { name: 'Export CSV' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Export contacts as CSV' })
+  await expect
+    .element(dialog.getByText('The 1 contact you selected', { exact: false }))
+    .toBeVisible()
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+
+  await expect.poll(() => sent[0]?.contactIds).toEqual([testId(2)])
+  expect(queries).toEqual([''])
 })
 
 test('a Tag is added to the Contacts ticked on the page, and the selection is cleared', async () => {

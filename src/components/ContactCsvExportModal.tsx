@@ -50,20 +50,33 @@ interface ContactCsvExportProps {
   workspaceId: string
   // The Segment whose Contacts are exported; every Contact of the Workspace without one.
   segmentId?: string
+  // The Contacts chosen in the list, which alone are exported.
+  contactIds?: string[] | undefined
   // The Contacts list's filter, the list's own query: the file holds the Contacts the list shows.
   filter?: SiteContactCsvExportsCreateParams
   onClose: () => void
+  // The export was asked for and its file is downloading.
+  onExported?: () => void
 }
 
-function ContactCsvExportForm({ workspaceId, segmentId, filter, onClose }: ContactCsvExportProps) {
+function ContactCsvExportForm({
+  workspaceId,
+  segmentId,
+  contactIds,
+  filter,
+  onClose,
+  onExported,
+}: ContactCsvExportProps) {
   const cancel = useModalCloseGuard()
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
   const filtered = Object.keys(filter ?? {}).length > 0
-  // What the file holds: a Segment's Contacts, the Contacts the list shows, or every one.
+  // What the file holds: the chosen Contacts, a Segment's, the Contacts the list shows, or every one.
   let description: string = t(($) => $.contactCsvExport.allDescription)
-  if (filtered) {
+  if (contactIds) {
+    description = t(($) => $.contactCsvExport.chosenDescription, { count: contactIds.length })
+  } else if (filtered) {
     description = t(($) => $.contactCsvExport.filteredDescription)
   } else if (segmentId) {
     description = t(($) => $.contactCsvExport.segmentDescription)
@@ -83,6 +96,7 @@ function ContactCsvExportForm({ workspaceId, segmentId, filter, onClose }: Conta
       meta: { invalidates: false },
       onSuccess: (link) => {
         onClose()
+        onExported?.()
         // The browser follows the link: the file downloads as it is written.
         window.location.assign(link.url)
       },
@@ -97,7 +111,11 @@ function ContactCsvExportForm({ workspaceId, segmentId, filter, onClose }: Conta
   async function exportFile(value: ExportValues) {
     await exportMutation.mutateAsync({
       workspaceId,
-      data: { ...value, ...(segmentId ? { segmentId } : {}) },
+      data: {
+        ...value,
+        ...(segmentId ? { segmentId } : {}),
+        ...(contactIds ? { contactIds } : {}),
+      },
       ...(filtered && filter && { params: filter }),
     })
   }

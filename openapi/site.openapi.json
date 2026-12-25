@@ -13115,7 +13115,7 @@
     "/workspaces/{workspaceId}/csv-exports": {
       "post": {
         "operationId": "SiteContactCsvExports_create",
-        "description": "Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen.\nThe answer is a one-time link the browser follows to download the file, which is written as it\nis read: no file is kept. The query takes the Contacts list's filter, which narrows the\ncontacts, the segment's when one is named. An unknown segment is a 404, no column a 400. Owners\nand admins only.",
+        "description": "Ask for the CSV export of a segment's contacts, of chosen ones, or of all of them, with the columns chosen.\nThe answer is a one-time link the browser follows to download the file, which is written as it\nis read: no file is kept. The query takes the Contacts list's filter, which narrows the\ncontacts, the segment's when one is named. An unknown segment is a 404, no column a 400. Owners\nand admins only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -48511,6 +48511,15 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent"
           },
+          "contactIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "The contacts chosen in the list, a page of it at most; one that is no longer in the workspace is left out of the file. Without it the export is not limited to chosen contacts"
+          },
           "columns": {
             "type": "array",
             "items": {
@@ -48520,7 +48529,7 @@
             "description": "The columns, in the order the file has them; a column named twice comes once. At least one."
           }
         },
-        "description": "What to export: a segment's contacts, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does",
+        "description": "What to export: a segment's contacts, chosen ones, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does",
         "additionalProperties": false
       },
       "SiteContactCsvExportLink": {
