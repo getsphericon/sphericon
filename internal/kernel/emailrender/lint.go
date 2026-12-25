@@ -47,18 +47,21 @@ const (
 	// CodeMissingUnsubscribeURL: the body has no {{ unsubscribe_url }}, so the send adds the
 	// unsubscribe line (ADR 0255).
 	CodeMissingUnsubscribeURL Code = "missing_unsubscribe_url"
-	// CodeMissingPostalAddress: the body has no {{ postal_address }}, so the send adds the Postal
+	// CodeMissingPostalAddress: the body has neither {{ postal_address }} nor {{ postal_address_line }}, so the send adds the Postal
 	// address (ADR 0255).
 	CodeMissingPostalAddress Code = "missing_postal_address"
 )
 
-// The footer's two merge tags (ADR 0255).
+// The footer's merge tags: the unsubscribe link, and the Postal address in its country's layout or
+// on one line (ADR 0255).
 const (
 	UnsubscribeURLTag = "unsubscribe_url"
 	PostalAddressTag  = "postal_address"
+	// PostalAddressLineTag is the address on one line.
+	PostalAddressLineTag = "postal_address_line"
 )
 
-// FooterTags is which of the footer's two merge tags a source uses.
+// FooterTags is which of the footer's two parts a source uses: either address tag is the address.
 type FooterTags struct{ Unsubscribe, Address bool }
 
 // UsedFooterTags is which of the footer's tags a render of the Liquid source reads (liquid.Reads),
@@ -68,7 +71,7 @@ type FooterTags struct{ Unsubscribe, Address bool }
 func UsedFooterTags(source string) FooterTags {
 	return FooterTags{
 		Unsubscribe: liquid.Reads(source, UnsubscribeURLTag),
-		Address:     liquid.Reads(source, PostalAddressTag),
+		Address:     liquid.Reads(source, PostalAddressTag) || liquid.Reads(source, PostalAddressLineTag),
 	}
 }
 
@@ -229,7 +232,7 @@ func (l *linter) sender() {
 	}
 }
 
-// footerTags warns of each of the footer's two merge tags the body does not use: a marketing send
+// footerTags warns of each of the footer's two parts the body does not use: a marketing send
 // appends the line or the address the body lacks (ADR 0255), so neither blocks. A tag counts as used
 // as the send decides it (UsedFooterTags).
 func (l *linter) footerTags() {
@@ -238,7 +241,7 @@ func (l *linter) footerTags() {
 	}
 }
 
-// FooterFindings is the warning for each of the footer's two merge tags the source does not use
+// FooterFindings is the warning for each of the footer's two parts the source does not use
 // (ADR 0255): the footer check alone, without the rest of the lint, which is about a whole message.
 func FooterFindings(source string) []Finding {
 	used := UsedFooterTags(source)
@@ -247,7 +250,7 @@ func FooterFindings(source string) []Finding {
 		found = append(found, Finding{Code: CodeMissingUnsubscribeURL, Message: "the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line", Element: "body"})
 	}
 	if !used.Address {
-		found = append(found, Finding{Code: CodeMissingPostalAddress, Message: "the message has no {{ postal_address }}: the send will add the Postal address", Element: "body"})
+		found = append(found, Finding{Code: CodeMissingPostalAddress, Message: "the message has no {{ postal_address }} or {{ postal_address_line }}: the send will add the Postal address", Element: "body"})
 	}
 	return found
 }

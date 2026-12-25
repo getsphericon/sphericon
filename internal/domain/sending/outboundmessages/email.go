@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -275,10 +276,11 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, in rendering, t
 		bindings[emailrender.UnsubscribeURLTag] = unsubscribeURL
 	}
 	if used.Address {
-		bindings[emailrender.PostalAddressTag] = ""
+		var bound *postaladdress.Address
 		if marketing {
-			bindings[emailrender.PostalAddressTag] = addressBinding(address)
+			bound = address
 		}
+		bindAddress(bindings, bound)
 	}
 	email, err := emailrender.RenderEmail(content.Subject, content.Body, bindings)
 	if err != nil {

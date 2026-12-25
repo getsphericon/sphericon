@@ -2,6 +2,8 @@ package postaladdress
 
 import (
 	"html"
+	"regexp"
+	"strings"
 
 	"github.com/bojanz/address"
 	"golang.org/x/text/language"
@@ -32,6 +34,24 @@ func (a *Address) FooterHTML() string {
 		Region:      a.Region,
 		PostalCode:  a.PostalCode,
 	})
+}
+
+// markup matches a tag of the formatter's output. Every value in it is escaped, so no field holds
+// one.
+var markup = regexp.MustCompile(`<[^>]*>`)
+
+// FooterLineHTML writes FooterHTML's address on one line: the same lines, joined by a comma and a
+// space, as escaped text with no markup, so the text part of an email keeps it on one line too.
+// The library's formatter writes only HTML and separates its lines with <br>, so the lines are read
+// back from that markup.
+func (a *Address) FooterLineHTML() string {
+	var lines []string
+	for line := range strings.SplitSeq(a.FooterHTML(), "<br>") {
+		if text := strings.Join(strings.Fields(markup.ReplaceAllString(line, "")), " "); text != "" {
+			lines = append(lines, text)
+		}
+	}
+	return strings.Join(lines, ", ")
 }
 
 // ownCountryName is the region's name in its primary language. Where the language data has no name

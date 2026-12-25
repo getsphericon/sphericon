@@ -28,6 +28,16 @@ const UNSUBSCRIBE_URL_TAG = 'unsubscribe_url'
 // The Workspace's Postal address, in its country's layout, which an email's footer carries (ADR 0255).
 const POSTAL_ADDRESS_TAG = 'postal_address'
 
+// The same address on one line, its lines joined by a comma and a space.
+const POSTAL_ADDRESS_LINE_TAG = 'postal_address_line'
+
+// The tags of an email's footer, in the order the variable menu lists them.
+const EMAIL_FOOTER_TAGS = [
+  UNSUBSCRIBE_URL_TAG,
+  POSTAL_ADDRESS_TAG,
+  POSTAL_ADDRESS_LINE_TAG,
+] as const
+
 // The Liquid of a block as its render writes it, in order: its texts and addresses, and each
 // variable as its merge tag, so a comment around a variable holds it.
 function liquidOf(block: unknown): string[] {
@@ -49,7 +59,7 @@ function liquidOf(block: unknown): string[] {
 // block would read it (ADR 0255), as the server decides it. The name as text is none.
 export function usesFooterTag(block: unknown): boolean {
   const source = liquidOf(block).join(' ')
-  return [UNSUBSCRIBE_URL_TAG, POSTAL_ADDRESS_TAG].some((tag) => readsVariable(source, tag))
+  return EMAIL_FOOTER_TAGS.some((tag) => readsVariable(source, tag))
 }
 
 // A merge tag a message binds on its Channel, whoever sends it.
@@ -58,6 +68,7 @@ type ChannelTag =
   | typeof TELEGRAM_START_TAG
   | typeof UNSUBSCRIBE_URL_TAG
   | typeof POSTAL_ADDRESS_TAG
+  | typeof POSTAL_ADDRESS_LINE_TAG
 
 // The action of the Event an Automation's Enrollment began on (#752). An Automation's messages bind
 // that Event as `event`, the shape a Rule's HTTP action binds: `event.action` and `event.properties`.
@@ -142,12 +153,12 @@ export function automationTags(awaited: readonly string[], http: readonly string
 // The tags a message binds on its Channel beyond the Contact's, keyed by every Channel as the
 // server's renders bind them (outboundmessages): the Telegram start link where startLinkBinding runs
 // (email, Telegram), listed before the surface's bound tags, and the unsubscribe link where it is
-// bound (email, SMS, Telegram), listed after them, with the email's Postal address.
+// bound (email, SMS, Telegram), listed after them, with the email's Postal address tags.
 const CHANNEL_OWN_TAGS: Record<
   IntegrationChannel,
   { before: readonly ChannelTag[]; after: readonly ChannelTag[] }
 > = {
-  email: { before: [TELEGRAM_START_TAG], after: [UNSUBSCRIBE_URL_TAG, POSTAL_ADDRESS_TAG] },
+  email: { before: [TELEGRAM_START_TAG], after: EMAIL_FOOTER_TAGS },
   sms: { before: [], after: [UNSUBSCRIBE_URL_TAG] },
   telegram: { before: [TELEGRAM_START_TAG], after: [UNSUBSCRIBE_URL_TAG] },
 }

@@ -37,7 +37,7 @@ enum LintCode {
   /** The body has no `{{ unsubscribe_url }}`: the send adds an unsubscribe line after it. A warning, never a block (ADR 0255) */
   missing_unsubscribe_url,
 
-  /** The body has no `{{ postal_address }}`: the send adds the Workspace's Postal address after it. A warning, never a block (ADR 0255) */
+  /** The body has neither `{{ postal_address }}` nor `{{ postal_address_line }}`: the send adds the Workspace's Postal address after it. A warning, never a block (ADR 0255) */
   missing_postal_address,
 }
 

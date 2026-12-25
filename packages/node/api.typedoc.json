@@ -16272,7 +16272,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " and "
+								"text": " and the Postal address, "
 							},
 							{
 								"kind": "code",
@@ -16280,7 +16280,15 @@
 							},
 							{
 								"kind": "text",
-								"text": " as variables. The default footer while the Workspace has set none"
+								"text": " in its country's layout or "
+							},
+							{
+								"kind": "code",
+								"text": "`{{ postal_address_line }}`"
+							},
+							{
+								"kind": "text",
+								"text": " on one line, as variables. The default footer while the Workspace has set none"
 							}
 						]
 					},

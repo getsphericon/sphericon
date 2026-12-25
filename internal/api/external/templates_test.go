@@ -138,7 +138,7 @@ func TestExternalTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testi
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	ctx := t.Context()
 
-	for _, tag := range []string{"{{ unsubscribe_url }}", "{{ postal_address }}"} {
+	for _, tag := range []string{"{{ unsubscribe_url }}", "{{ postal_address }}", "{{ postal_address_line }}"} {
 		_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 			Purpose: externalapi.TemplatePurposeTransactional, Name: externalapi.Name("Receipt " + tag),
 			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Thanks "+tag)),

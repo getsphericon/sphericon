@@ -101,3 +101,41 @@ func TestFooterHTMLOfNoAddressIsEmpty(t *testing.T) {
 	var a *postaladdress.Address
 	assert.Empty(t, a.FooterHTML())
 }
+
+// On one line the address is the same fields in the same order, the layout's lines joined by a
+// comma and a space, with no markup.
+func TestFooterLineHTMLJoinsTheLayoutsLines(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		addr postaladdress.Address
+		want string
+	}{
+		{"United States", postaladdress.Address{Country: "US", Line1: "100 Market Street", Line2: "Suite 4", Locality: "Springfield", Region: "IL", PostalCode: "62701"},
+			"100 Market Street, Suite 4, Springfield, IL 62701, United States"},
+		{"Japan, the country first", postaladdress.Address{Country: "JP", Line1: "1-1 Chiyoda", Locality: "Chiyoda-ku", Region: "Tokyo", PostalCode: "100-0001"},
+			"日本, 〒100-0001, TokyoChiyoda-ku, 1-1 Chiyoda"}, //nolint:gosmopolitan // the test asserts the native-script layout
+		{"markup characters", postaladdress.Address{Country: "US", Line1: `Acme <b>"Inc" & Co</b>`, Locality: "X", Region: "IL", PostalCode: "62701"},
+			"Acme &lt;b&gt;&#34;Inc&#34; &amp; Co&lt;/b&gt;, X, IL 62701, United States"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.want, tc.addr.FooterLineHTML())
+		})
+	}
+}
+
+func TestFooterLineHTMLIsOneLineForEveryCountry(t *testing.T) {
+	for _, code := range address.GetCountryCodes() {
+		a := postaladdress.Address{Country: code, Line1: "x", Locality: "y"}
+		line := a.FooterLineHTML()
+		assert.NotContains(t, line, "<", code)
+		assert.NotContains(t, line, "\n", code)
+		for part := range strings.SplitSeq(line, ", ") {
+			assert.NotEmpty(t, strings.TrimSpace(part), code)
+		}
+	}
+}
+
+func TestFooterLineHTMLOfNoAddressIsEmpty(t *testing.T) {
+	var a *postaladdress.Address
+	assert.Empty(t, a.FooterLineHTML())
+}

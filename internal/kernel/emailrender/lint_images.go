@@ -50,13 +50,13 @@ func (l *linter) imagesOnly(root *html.Node, seen view) {
 }
 
 // markedRoot is the message rendered again with footerMark in place of {{ unsubscribe_url }} and
-// {{ postal_address }}, parsed; false when the body names neither tag (or renders no better, which
+// either address tag, parsed; false when the body names no footer tag (or renders no better, which
 // the first render ruled out). The tags are told by the body's source, as the send tells them.
 func (l *linter) markedRoot() (*html.Node, bool) {
 	if !UsedFooterTags(l.msg.Body).Any() {
 		return nil, false
 	}
-	rendered, err := RenderEmail("", l.msg.Body, map[string]any{UnsubscribeURLTag: footerMark, PostalAddressTag: footerMark})
+	rendered, err := RenderEmail("", l.msg.Body, map[string]any{UnsubscribeURLTag: footerMark, PostalAddressTag: footerMark, PostalAddressLineTag: footerMark})
 	if err != nil {
 		return nil, false
 	}

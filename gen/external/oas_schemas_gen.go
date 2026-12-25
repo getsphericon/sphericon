@@ -14805,7 +14805,8 @@ type BrandKitResource struct {
 	// Corner radius of a button in pixels, 0 to 32.
 	ButtonRadius int32 `json:"buttonRadius"`
 	// The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email
-	// blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as
+	// blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and the Postal address,
+	// `{{ postal_address }}` in its country's layout or `{{ postal_address_line }}` on one line, as
 	// variables. The default footer while the Workspace has set none.
 	Footer []EmailBlock `json:"footer"`
 	// The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a

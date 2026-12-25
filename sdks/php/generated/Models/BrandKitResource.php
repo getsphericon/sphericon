@@ -159,7 +159,7 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+     * Gets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and the Postal address, `{{ postal_address }}` in its country's layout or `{{ postal_address_line }}` on one line, as variables. The default footer while the Workspace has set none
      * @return array<EmailBlock>|null
     */
     public function getFooter(): ?array {
@@ -358,7 +358,7 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+     * Sets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and the Postal address, `{{ postal_address }}` in its country's layout or `{{ postal_address_line }}` on one line, as variables. The default footer while the Workspace has set none
      * @param array<EmailBlock>|null $value Value to set for the footer property.
     */
     public function setFooter(?array $value): void {

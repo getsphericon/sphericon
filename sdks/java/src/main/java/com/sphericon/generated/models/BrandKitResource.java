@@ -131,7 +131,7 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
         return deserializerMap;
     }
     /**
-     * Gets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message&apos;s `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+     * Gets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message&apos;s `doc`, carrying `{{ unsubscribe_url }}` and the Postal address, `{{ postal_address }}` in its country&apos;s layout or `{{ postal_address_line }}` on one line, as variables. The default footer while the Workspace has set none
      * @return a {@link java.util.List<EmailBlock>}
      */
     @jakarta.annotation.Nullable
@@ -283,7 +283,7 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore.set("defaultFooter", value);
     }
     /**
-     * Sets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message&apos;s `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+     * Sets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message&apos;s `doc`, carrying `{{ unsubscribe_url }}` and the Postal address, `{{ postal_address }}` in its country&apos;s layout or `{{ postal_address_line }}` on one line, as variables. The default footer while the Workspace has set none
      * @param value Value to set for the footer property.
      */
     public void setFooter(@jakarta.annotation.Nullable final java.util.List<EmailBlock> value) {
