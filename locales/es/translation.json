@@ -5090,7 +5090,16 @@
         "lastSkipped": {
           "data_invalid": "Se omitió el registro {{id}}: algunos de sus datos no son válidos.",
           "email_invalid": "Se omitió el registro {{id}}: su dirección de correo no es válida.",
-          "phone_invalid": "Se omitió el registro {{id}}: su número de teléfono no es válido."
+          "phone_invalid": "Se omitió el registro {{id}}: su número de teléfono no es válido.",
+          "record_unreadable": "Se omitió el registro {{id}}: algunos de sus datos faltan o no se pueden leer.",
+          "record_unsupported": "Se omitió el registro {{id}}: contiene algo que no se puede importar, como un importe en puntos."
+        },
+        "lastSkippedUnnamed": {
+          "data_invalid": "Se omitió un registro sin ID: algunos de sus datos no son válidos.",
+          "email_invalid": "Se omitió un registro sin ID: su dirección de correo no es válida.",
+          "phone_invalid": "Se omitió un registro sin ID: su número de teléfono no es válido.",
+          "record_unreadable": "Se omitió un registro sin ID: algunos de sus datos faltan o no se pueden leer.",
+          "record_unsupported": "Se omitió un registro sin ID: contiene algo que no se puede importar, como un importe en puntos."
         },
         "loadError": "Error al cargar las ejecuciones",
         "records": "Registros",
