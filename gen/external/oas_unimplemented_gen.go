@@ -979,6 +979,38 @@ func (UnimplementedHandler) HTTPStepPreviewsCreate(ctx context.Context, req *Dry
 	return r, ht.ErrNotImplemented
 }
 
+// ImagesCreate implements Images_create operation.
+//
+// Upload a picture: the file's bytes as the body, stored as they are. Its type is read from the bytes,
+// whatever the request says: a PNG, a JPEG or a GIF (an animated one included); anything else, an SVG
+// or a WebP among them, is refused (400). A file larger than the Instance's image limit, 5 MiB unless
+// its operator set another, is refused (413). An Instance with no storage for uploads answers 409 with
+// the code `image_storage_not_configured`. The address in the answer is public and permanent: whoever
+// has it sees the picture.
+//
+// POST /images
+func (UnimplementedHandler) ImagesCreate(ctx context.Context, req ImagesCreateReq, params ImagesCreateParams) (r *ImageResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ImagesGet implements Images_get operation.
+//
+// Read one Image. An Image of another Workspace answers 404.
+//
+// GET /images/{imageId}
+func (UnimplementedHandler) ImagesGet(ctx context.Context, params ImagesGetParams) (r *ImageResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ImagesList implements Images_list operation.
+//
+// List the Workspace's Images, newest first: the pictures its Members and its API tokens uploaded.
+//
+// GET /images
+func (UnimplementedHandler) ImagesList(ctx context.Context, params ImagesListParams) (r *ImagePage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // InitialTokensCreate implements InitialTokens_create operation.
 //
 // Create the first API token of a Workspace from the Instance's bootstrap token, without any other
@@ -1071,6 +1103,17 @@ func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetP
 	return r, ht.ErrNotImplemented
 }
 
+// MessagesList implements Messages_list operation.
+//
+// List the Workspace's messages of every kind and Channel, newest first: what was sent, and what was
+// skipped or failed and why. No filter takes an address: find the Contact with
+// `POST /contacts/lookups`, then list its messages.
+//
+// GET /messages
+func (UnimplementedHandler) MessagesList(ctx context.Context, params MessagesListParams) (r *MessagePage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // MessagesListForContact implements Messages_listForContact operation.
 //
 // List the messages of a Contact, newest first: what was sent, and what was skipped or failed and why.
@@ -1078,7 +1121,7 @@ func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetP
 // Contact was not in the Broadcast's audience, or the send still waits.
 //
 // GET /contacts/{contactId}/messages
-func (UnimplementedHandler) MessagesListForContact(ctx context.Context, params MessagesListForContactParams) (r *ContactMessagePage, _ error) {
+func (UnimplementedHandler) MessagesListForContact(ctx context.Context, params MessagesListForContactParams) (r *MessagePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

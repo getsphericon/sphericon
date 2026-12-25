@@ -33,10 +33,10 @@ func New(library *images.Module, tracking *trackingdomains.Module, links, media 
 	return &UseCase{images: library, tracking: tracking, links: links, media: media}
 }
 
-// Input is an uploaded file and the Membership of the Member who uploads it.
+// Input is an uploaded file and the Membership of the Member who uploads it, nil for an API token.
 type Input struct {
 	File         io.Reader
-	MembershipID int64
+	MembershipID *int64
 }
 
 // Upload stores the file as a new Image of the Workspace, served at an address on the base the use

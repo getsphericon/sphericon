@@ -118,9 +118,9 @@ the baseline at once, not adapted.
   one `POST /events` taking a list and answering a result per item (`POST /contacts/batch` stays for
   the upsert); `POST /emails` answers `202` with the Message, readable at `GET /messages/{id}`. A
   Message is any Outbound message, whatever asked for it and on whatever Channel, and
-  `GET /contacts/{contactId}/messages` lists a Contact's, the skipped and the failed ones with their
-  reason. A
-  Contact's Tag is applied by name in the body and removed by id; clearing the captured messages is
+  `GET /messages` lists the Workspace's, narrowed by what sent them, their state and time, and
+  `GET /contacts/{contactId}/messages` lists a Contact's, the skipped and the failed ones with
+  their reason. A Contact's Tag is applied by name in the body and removed by id; clearing the captured messages is
   `DELETE /captured-messages`; a Tracking domain is created like any resource.
 - **A batch answers `200`** with a result per item, its error shaped like a problem's; not `207`,
   which HTTP does not define.

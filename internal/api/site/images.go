@@ -11,7 +11,7 @@ import (
 // 0078), the caller its uploader. The body's own cap (SPHERICON_IMAGE_MAX_BYTES) is the server's.
 func (h *Handlers) SiteImagesCreate(ctx context.Context, req siteapi.SiteImagesCreateReq, _ siteapi.SiteImagesCreateParams) (*siteapi.SiteImage, error) {
 	in := inputs.ImageUpload(req)
-	in.MembershipID = callerMembership(ctx).ID
+	in.MembershipID = new(callerMembership(ctx).ID)
 	img, err := h.ImageUpload.Upload(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err

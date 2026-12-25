@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -453,5 +454,53 @@ func TestExternalMessagesListForContactRefusesAnotherWorkspaceAndAnotherScope(t 
 
 	contacts := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 	_, err = contacts.MessagesListForContact(t.Context(), params)
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+}
+
+// messagesBy is the ids of Gotham's messages the filter keeps, newest first.
+func messagesBy(t *testing.T, c *externalapi.Client, filter externalapi.MessagesListParams) []int64 {
+	t.Helper()
+	filter.PageSize = externalapi.NewOptInt32(100)
+	page, err := c.MessagesList(t.Context(), filter)
+	require.NoError(t, err)
+	return lo.Map(page.Items, func(m externalapi.MessageResource, _ int) int64 { return testhelper.Key(m.ID) })
+}
+
+// The Workspace's messages of every kind are one list, newest first, and each filter narrows it.
+// Fixtures: Gotham's Broadcast to a mix of providers, the messages of its Automation, and its
+// Transactional ones of April, one of them undelivered.
+func TestExternalMessagesListIsEveryKindNarrowedByItsFilters(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeMessagesRead))
+	at := func(day int) externalapi.OptTimestamp {
+		return externalapi.NewOptTimestamp(externalapi.Timestamp(time.Date(2026, 4, day, 0, 0, 0, 0, time.UTC)))
+	}
+	mix := externalapi.NewOptEntityID(entityIDString(fixtures.BroadcastGothamProviderMixID))
+
+	all := messagesBy(t, c, externalapi.MessagesListParams{})
+	ofBroadcast := messagesBy(t, c, externalapi.MessagesListParams{BroadcastID: mix})
+	bounced := messagesBy(t, c, externalapi.MessagesListParams{BroadcastID: mix, DeliveryState: externalapi.NewOptMessageDeliveryState(externalapi.MessageDeliveryStateBounced)})
+	ofAutomation := messagesBy(t, c, externalapi.MessagesListParams{AutomationID: externalapi.NewOptEntityID(entityIDString(fixtures.AutomationGothamResultsID))})
+	automated := messagesBy(t, c, externalapi.MessagesListParams{Kind: externalapi.NewOptMessageKind(externalapi.MessageKindAutomation)})
+	undelivered := messagesBy(t, c, externalapi.MessagesListParams{CreatedAfter: at(15), CreatedBefore: at(16), DeliveryState: externalapi.NewOptMessageDeliveryState(externalapi.MessageDeliveryStateUndelivered)})
+	beforeIt := messagesBy(t, c, externalapi.MessagesListParams{CreatedAfter: at(12), CreatedBefore: at(15)})
+
+	assert.True(t, slices.IsSortedFunc(all, func(a, b int64) int { return cmp.Compare(b, a) }), "newest first: %v", all)
+	assert.Subset(t, all, slices.Concat(ofBroadcast, ofAutomation, undelivered))
+	assert.NotContains(t, all, int64(fixtures.OutboundMessageWelcomeID), "a message of another Workspace")
+	assert.Equal(t, []int64{fixtures.OutboundMessageGothamNotLookedUpID, fixtures.OutboundMessageGothamYahooComplainedID, fixtures.OutboundMessageGothamGoogleBouncedID, fixtures.OutboundMessageGothamGoogleClickedID}, ofBroadcast)
+	assert.Equal(t, []int64{fixtures.OutboundMessageGothamGoogleBouncedID}, bounced)
+	assert.NotEmpty(t, ofAutomation)
+	assert.Equal(t, automated, ofAutomation, "its one Automation sent every automated message")
+	assert.Equal(t, []int64{fixtures.OutboundMessageGothamUndeliveredID}, undelivered)
+	assert.NotEmpty(t, beforeIt)
+	assert.NotContains(t, beforeIt, int64(fixtures.OutboundMessageGothamUndeliveredID))
+}
+
+func TestExternalMessagesListRefusesAnotherScope(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).MessagesList(t.Context(), externalapi.MessagesListParams{})
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

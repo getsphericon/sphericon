@@ -4,6 +4,7 @@ package eventlogpage
 
 import (
 	"context"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 
@@ -28,6 +29,9 @@ type LogFilter struct {
 	// IncludeMachine lists the opens and clicks made by software too (ADR 0053); by default
 	// they stay in the log and out of the page.
 	IncludeMachine bool
+	// CreatedAfter and CreatedBefore keep the Events recorded from the one moment up to, and not
+	// including, the other: a zero one is unbounded.
+	CreatedAfter, CreatedBefore time.Time
 }
 
 // ListLog returns one page of the Workspace's Events matching f, newest first by id (ADR 0342).
@@ -44,6 +48,12 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 	}
 	if f.AutomationID != nil {
 		q = q.Where(event.AutomationID(*f.AutomationID))
+	}
+	if !f.CreatedAfter.IsZero() {
+		q = q.Where(event.CreatedAtGTE(f.CreatedAfter))
+	}
+	if !f.CreatedBefore.IsZero() {
+		q = q.Where(event.CreatedAtLT(f.CreatedBefore))
 	}
 	if !f.IncludeMachine {
 		// The machine column is the projection's (Projection.Machine), set by an open or a click

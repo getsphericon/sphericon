@@ -215,6 +215,7 @@
   "errors.permission.contacts_export": "tu rol en este espacio de trabajo no permite exportar contactos",
   "errors.image_storage_not_configured": "esta instancia no tiene almacenamiento para las imágenes que se suben; inserta la imagen por su URL o pide al operador de la instancia que defina SPHERICON_BLOB_URL",
   "errors.image_unsupported_type": "el archivo no es una imagen PNG, JPEG o GIF",
+  "errors.image_not_found": "imagen no encontrada",
   "errors.image_too_large": "la imagen supera el límite de {{.Max}} bytes",
   "errors.connection_in_use": "Traslada o quita todos sus usos antes de eliminar la conexión.",
   "errors.connection_capability_permission": "Esta cuenta no tiene el permiso necesario. Concédelo en la cuenta del proveedor y vuelve a comprobar la conexión.",

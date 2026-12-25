@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -36,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -47,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -247,7 +250,31 @@ type Inputs interface {
 	SegmentsListFilter(source externalapi.SegmentsListParams) segments.ListFilter
 	// goverter:ignore Search
 	TopicsListFilter(source externalapi.TopicsListParams) topics.ListFilter
+	// goverter:map CreatedAfter | optTimestampIn
+	// goverter:map CreatedBefore | optTimestampIn
 	EventsLogFilter(source externalapi.EventsListParams) eventlogpage.LogFilter
+	// goverter:map SegmentID | entityIDPtrIn
+	// goverter:map . Filter
+	// goverter:ignore Page
+	ContactsListInput(source externalapi.ContactsListParams) segments.ContactsListInput
+	// goverter:map Tag Tags | contactTagsIn
+	// goverter:map CreatedAfter | optTimestampIn
+	// goverter:map UpdatedAfter | optTimestampIn
+	// goverter:ignore Search Countries Channel States LeftTopicIDs
+	ContactsListFilter(source externalapi.ContactsListParams) contacts.Filter
+	// goverter:map Kind | messageKindIn
+	// goverter:map DeliveryState | messageDeliveryStateIn
+	// goverter:map CreatedAfter | optTimestampIn
+	// goverter:map CreatedBefore | optTimestampIn
+	MessagesListFilter(source externalapi.MessagesListParams) outboundmessages.ListFilter
+	// goverter:enum:transform value
+	MessageKind(source externalapi.MessageKind) messagekind.Kind
+	// goverter:enum:transform value
+	MessageDeliveryState(source externalapi.MessageDeliveryState) outboundmessages.DeliveryState
+	// An API token is no Member, so the Image names no uploader.
+	// goverter:map Data File | fileIn
+	// goverter:ignore MembershipID
+	ImageUpload(source externalapi.ImagesCreateReq) imageupload.Input
 	// The Audit log's filter: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map ActorKind | auditActorKindIn
 	// goverter:map Action | auditActionIn
@@ -642,6 +669,36 @@ func boolIn(o externalapi.OptBool) bool          { return o.Or(false) }
 func boolPtrIn(o externalapi.OptBool) *bool      { return o.Ptr() }
 func int32ToInt(v int32) int                     { return int(v) }
 func entityIDIn(o externalapi.OptEntityID) int64 { return convert.OptKey[externalapi.EntityID](o) }
+
+// fileIn is the uploaded file, read as it arrives.
+func fileIn(r io.Reader) io.Reader { return r }
+
+// contactTagsIn is the one Tag a list of Contacts is narrowed to, as the filter takes several.
+func contactTagsIn(o externalapi.OptString) []string {
+	name, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return []string{name}
+}
+
+// messageKindIn is the kind a list of messages is narrowed to: empty for every one.
+func messageKindIn(c Inputs, o externalapi.OptMessageKind) messagekind.Kind {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.MessageKind(v)
+}
+
+// messageDeliveryStateIn is the delivery state a list of messages is narrowed to: empty for every one.
+func messageDeliveryStateIn(c Inputs, o externalapi.OptMessageDeliveryState) outboundmessages.DeliveryState {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.MessageDeliveryState(v)
+}
 
 // timeIn is a required time as the module takes it.
 func timeIn(v externalapi.Timestamp) time.Time { return time.Time(v) }

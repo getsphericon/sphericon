@@ -155,13 +155,51 @@ model MessageResource {
   unsubscribedAt: Timestamp | null;
 }
 
-/** A page of the messages of a Contact, newest first, with the exact totals of the Contact's messages (ADR 0342) */
+/** A page of Messages, newest first, with the exact totals of the list (ADR 0342) */
 @example(#{ items: #[ExampleMessage], totalItems: 1, totalPages: 1 })
-model ContactMessagePage is NumberedPage<MessageResource>;
+model MessagePage is NumberedPage<MessageResource>;
+
+/** The filters of the Messages list; every one is optional and they combine with AND */
+model MessagesListFilter {
+  /** Only the messages of this Broadcast */
+  @query broadcastId?: EntityId;
+
+  /** Only the messages of this Automation */
+  @query automationId?: EntityId;
+
+  /** Only the messages this asked for */
+  @query kind?: MessageKind;
+
+  /** Only the messages in this delivery state now */
+  @query deliveryState?: MessageDeliveryState;
+
+  /** Only the messages whose send was decided at or after this time (`createdAt`) */
+  @query createdAfter?: Timestamp;
+
+  /** Only the messages whose send was decided strictly before this time (`createdAt`) */
+  @query createdBefore?: Timestamp;
+}
 
 /** Messages: what the Workspace sent, or decided not to send, on any Channel. Reading needs the `messages:read` scope. */
 @tag("Messages")
 interface Messages {
+  /**
+   * List the Workspace's messages of every kind and Channel, newest first: what was sent, and what was
+   * skipped or failed and why. No filter takes an address: find the Contact with
+   * `POST /contacts/lookups`, then list its messages.
+   */
+  @summary("List Messages")
+  @listsResource(MessageResource)
+  @list
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.messagesRead])
+  list(
+    ...ResourceCollectionParameters<MessageResource>,
+    ...NumberedQuery,
+    ...MessagesListFilter,
+  ): RateLimited<MessagePage> | ApiProblem;
+
   /** Read one Message with its current delivery state. A Message of another Workspace answers 404. */
   @summary("Read a Message")
   @readsResource(MessageResource)
@@ -184,6 +222,6 @@ interface Messages {
   @get
   @requiresScopes(#[ApiTokenScope.messagesRead])
   listForContact(...ResourceParameters<ContactResource>, ...NumberedQuery):
-    | RateLimited<ContactMessagePage>
+    | RateLimited<MessagePage>
     | ApiProblem;
 }

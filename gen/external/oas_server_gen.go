@@ -716,6 +716,29 @@ type Handler interface {
 	//
 	// POST /http-step-previews
 	HTTPStepPreviewsCreate(ctx context.Context, req *DryRunHTTPStepInput) (*DryRunHTTPStepResult, error)
+	// ImagesCreate implements Images_create operation.
+	//
+	// Upload a picture: the file's bytes as the body, stored as they are. Its type is read from the bytes,
+	// whatever the request says: a PNG, a JPEG or a GIF (an animated one included); anything else, an SVG
+	// or a WebP among them, is refused (400). A file larger than the Instance's image limit, 5 MiB unless
+	// its operator set another, is refused (413). An Instance with no storage for uploads answers 409 with
+	// the code `image_storage_not_configured`. The address in the answer is public and permanent: whoever
+	// has it sees the picture.
+	//
+	// POST /images
+	ImagesCreate(ctx context.Context, req ImagesCreateReq, params ImagesCreateParams) (*ImageResourceHeaders, error)
+	// ImagesGet implements Images_get operation.
+	//
+	// Read one Image. An Image of another Workspace answers 404.
+	//
+	// GET /images/{imageId}
+	ImagesGet(ctx context.Context, params ImagesGetParams) (*ImageResource, error)
+	// ImagesList implements Images_list operation.
+	//
+	// List the Workspace's Images, newest first: the pictures its Members and its API tokens uploaded.
+	//
+	// GET /images
+	ImagesList(ctx context.Context, params ImagesListParams) (*ImagePage, error)
 	// InitialTokensCreate implements InitialTokens_create operation.
 	//
 	// Create the first API token of a Workspace from the Instance's bootstrap token, without any other
@@ -781,6 +804,14 @@ type Handler interface {
 	//
 	// GET /messages/{messageId}
 	MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResource, error)
+	// MessagesList implements Messages_list operation.
+	//
+	// List the Workspace's messages of every kind and Channel, newest first: what was sent, and what was
+	// skipped or failed and why. No filter takes an address: find the Contact with
+	// `POST /contacts/lookups`, then list its messages.
+	//
+	// GET /messages
+	MessagesList(ctx context.Context, params MessagesListParams) (*MessagePage, error)
 	// MessagesListForContact implements Messages_listForContact operation.
 	//
 	// List the messages of a Contact, newest first: what was sent, and what was skipped or failed and why.
@@ -788,7 +819,7 @@ type Handler interface {
 	// Contact was not in the Broadcast's audience, or the send still waits.
 	//
 	// GET /contacts/{contactId}/messages
-	MessagesListForContact(ctx context.Context, params MessagesListForContactParams) (*ContactMessagePage, error)
+	MessagesListForContact(ctx context.Context, params MessagesListForContactParams) (*MessagePage, error)
 	// PreferenceLinksCreate implements PreferenceLinks_create operation.
 	//
 	// Make a link to the Preference page of an email address, for the "Email settings" button of your own

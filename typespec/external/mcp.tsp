@@ -30,6 +30,10 @@ namespace Sphericon;
 // person (ADR 0071).
 @@mcp(TrackingDomains.remove, #{ hidden: true });
 
+// A tool's arguments are JSON, which carries no file: an agent lists the Images and reuses one by its
+// address (ADR 0078).
+@@mcp(Images.create, #{ hidden: true });
+
 // Deleting every Captured message in one call needs a person (ADR 0058).
 @@mcp(CapturedMessages.deleteAll, #{ hidden: true });
 

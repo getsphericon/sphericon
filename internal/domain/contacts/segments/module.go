@@ -248,29 +248,26 @@ func (s *Module) Count(ctx context.Context, ws *ent.Scoped, id int64) (Counts, e
 	return s.Preview(ctx, ws, PreviewInput{Condition: &seg.Condition})
 }
 
-// ContactsListInput names a page of a stored Segment's Contacts by number: those whose name or
-// email contains Search, when it is not empty.
+// ContactsListInput names a page of a stored Segment's Contacts by number, every Contact without one,
+// narrowed by Filter.
 type ContactsListInput struct {
-	SegmentID int64
-	Search    string
+	SegmentID *int64
+	Filter    contacts.Filter
 	Page      pagination.Params
 }
 
-// ContactsList is one page of the Contacts a stored Segment matches by number, ascending by id,
-// with the Segment's member count as its total (ADR 0342). Membership is evaluated live, so a
+// ContactsList is one page of the Contacts in names by number, ascending by id, with their count as
+// its total (ADR 0342). Membership is evaluated live, so a
 // Contact that joins or leaves while the pages are read can shift a page; Members, whose keyset
 // does not, is the full and stable read. An unknown Segment is ErrNotFound.
 func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsListInput) (pagination.Page[*ent.Contact], error) {
 	var res pagination.Page[*ent.Contact]
 	err := s.readingSets(ctx, ws, func(ts *ent.Scoped) error {
-		pred, err := s.matchingSets(ctx, ts, &in.SegmentID)
+		pred, err := s.matchingSets(ctx, ts, in.SegmentID)
 		if err != nil {
 			return err
 		}
-		if in.Search != "" {
-			pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
-		}
-		q := ts.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).
+		q := ts.Contact().Query().Where(append(in.Filter.Where(), pred)...).Order(ent.Asc(contact.FieldID)).
 			WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
 		res, err = pagination.List(ctx, in.Page, q)
 		return err

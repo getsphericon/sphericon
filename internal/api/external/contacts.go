@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
@@ -15,9 +14,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
+// ContactsList lists the Workspace's Contacts, or the ones a Segment matches now, ascending by id: the
+// order of the console (ADR 0342).
 func (h *Handlers) ContactsList(ctx context.Context, params externalapi.ContactsListParams) (*externalapi.ContactPage, error) {
-	// The module's one list of Contacts, ascending by id, the one /ui reads, with no filter.
-	page, err := h.Contacts.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), contacts.Filter{})
+	in := inputs.ContactsListInput(params)
+	in.Page = pagination.ParamsOf(params.Page, params.PageSize)
+	page, err := h.Segments.ContactsList(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}

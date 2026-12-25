@@ -77,6 +77,7 @@ import (
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	imagetype "github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	importstream "github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	messagekind "github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
@@ -2196,16 +2197,6 @@ func (c *ConverterImpl) ContactLookupToResource(source contacts.Found) external.
 	externalapiLookupContactResult.Contact = nilContactResource(c, source.Contact)
 	return externalapiLookupContactResult
 }
-func (c *ConverterImpl) ContactMessagePage(source pagination.Page[*ent.OutboundMessage]) *external.ContactMessagePage {
-	var externalapiContactMessagePage external.ContactMessagePage
-	externalapiContactMessagePage.Items = make([]external.MessageResource, len(source.Items))
-	for i := 0; i < len(source.Items); i++ {
-		externalapiContactMessagePage.Items[i] = c.MessageToResource(source.Items[i])
-	}
-	externalapiContactMessagePage.TotalItems = count(source.TotalItems)
-	externalapiContactMessagePage.TotalPages = count(source.TotalPages)
-	return &externalapiContactMessagePage
-}
 func (c *ConverterImpl) ContactPage(source pagination.Page[*ent.Contact]) *external.ContactPage {
 	var externalapiContactPage external.ContactPage
 	externalapiContactPage.Items = c.ContactsToResources(source.Items)
@@ -3123,6 +3114,49 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external
 	externalapiHTTPStep.HasSecret = source.HasSecret
 	return externalapiHTTPStep
 }
+func (c *ConverterImpl) ImageCreated(source *ent.Image) external.ImageResourceHeaders {
+	var externalapiImageResourceHeaders external.ImageResourceHeaders
+	if source != nil {
+		externalapiImageResourceHeaders.Location = imageLocation((*source).ID)
+		externalapiImageResourceHeaders.Response = imageResource(c, source)
+	}
+	return externalapiImageResourceHeaders
+}
+func (c *ConverterImpl) ImagePage(source pagination.Page[*ent.Image]) *external.ImagePage {
+	var externalapiImagePage external.ImagePage
+	externalapiImagePage.Items = make([]external.ImageResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiImagePage.Items[i] = c.ImageToResource(source.Items[i])
+	}
+	externalapiImagePage.TotalItems = count(source.TotalItems)
+	externalapiImagePage.TotalPages = count(source.TotalPages)
+	return &externalapiImagePage
+}
+func (c *ConverterImpl) ImageToResource(source *ent.Image) external.ImageResource {
+	var externalapiImageResource external.ImageResource
+	if source != nil {
+		externalapiImageResource.ID = EntityID((*source).ID)
+		externalapiImageResource.URL = (*source).URL
+		externalapiImageResource.Type = c.ImageType((*source).Type)
+		externalapiImageResource.Size = (*source).Size
+		externalapiImageResource.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return externalapiImageResource
+}
+func (c *ConverterImpl) ImageType(source imagetype.Type) external.ImageType {
+	var externalapiImageType external.ImageType
+	switch source {
+	case imagetype.GIF:
+		externalapiImageType = external.ImageTypeGIF
+	case imagetype.JPEG:
+		externalapiImageType = external.ImageTypeJpeg
+	case imagetype.PNG:
+		externalapiImageType = external.ImageTypePNG
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiImageType
+}
 func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) external.IntegrationChannel {
 	var externalapiIntegrationChannel external.IntegrationChannel
 	switch source {
@@ -3426,6 +3460,16 @@ func (c *ConverterImpl) MessageKindToResource(source messagekind.Kind) external.
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiMessageKind
+}
+func (c *ConverterImpl) MessagePage(source pagination.Page[*ent.OutboundMessage]) *external.MessagePage {
+	var externalapiMessagePage external.MessagePage
+	externalapiMessagePage.Items = make([]external.MessageResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiMessagePage.Items[i] = c.MessageToResource(source.Items[i])
+	}
+	externalapiMessagePage.TotalItems = count(source.TotalItems)
+	externalapiMessagePage.TotalPages = count(source.TotalPages)
+	return &externalapiMessagePage
 }
 func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) external.MessageRevenue {
 	var externalapiMessageRevenue external.MessageRevenue

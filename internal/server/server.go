@@ -481,9 +481,14 @@ var fileBodies = map[siteapi.OperationName]fileBody{
 	siteapi.SiteImagesCreateOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }},
 }
 
-// Uploads tells which operation of fileBodies a request is, through the site router, and what its
-// cap and timeout are under the Instance's limits. The zero value knows none: a listener that
-// serves no /ui (the internal one) has no upload.
+// apiImages is the one upload of the external API: a picture to the image library (ADR 0078), under
+// the same cap as the console's.
+const apiImages = paths.API + "/images"
+
+// Uploads tells which operation of fileBodies a request is, through the site router, or that it is
+// the external API's upload (apiImages), and what its cap and timeout are under the Instance's
+// limits. The zero value knows none: a listener that serves neither surface (the internal one) has
+// no upload.
 type Uploads struct {
 	routes siteRoutes
 	limits config.BodyLimits
@@ -505,6 +510,9 @@ func (u Uploads) of(r *http.Request) (upload, bool) {
 	if u.routes == nil {
 		return upload{}, false
 	}
+	if r.Method == http.MethodPost && r.URL.Path == apiImages {
+		return uploadOf(u.limits.Image), true
+	}
 	route, ok := u.routes.FindPath(r.Method, r.URL)
 	if !ok {
 		return upload{}, false
@@ -513,8 +521,11 @@ func (u Uploads) of(r *http.Request) (upload, bool) {
 	if !ok {
 		return upload{}, false
 	}
-	limit := body.limit(u.limits)
-	return upload{limit: limit, timeout: uploadTimeout(limit)}, true
+	return uploadOf(body.limit(u.limits)), true
+}
+
+func uploadOf(limit int64) upload {
+	return upload{limit: limit, timeout: uploadTimeout(limit)}
 }
 
 // requestID names every request with an id of the server's own, whatever X-Request-ID the client
@@ -645,24 +656,27 @@ func uploadTimeout(limit int64) time.Duration {
 	return requestTimeout + time.Duration(limit/slowestUpload)*time.Second
 }
 
-// Timeouts answers 504 to a request that runs longer than it may: an upload (Uploads, /ui
-// operations all) the time its own cap takes, every other request the request timeout. The server's
+// Timeouts answers 504 to a request that runs longer than it may: an upload (Uploads) the time its own cap takes, every other request the request timeout. The server's
 // ReadTimeout bounds the reading of the body too, so an upload also moves its read deadline, from
 // now, the Instance clock; a writer that cannot (a test's recorder) leaves it.
 func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		standard := middleware.Timeout(requestTimeout)(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if !siteRequest(r) {
-				standard.ServeHTTP(w, r)
-				return
-			}
 			timeout := requestTimeout
-			if upload, ok := files.of(r); ok {
+			upload, isUpload := files.of(r)
+			if isUpload {
 				timeout = upload.timeout
 				extendRead(w, r, now().Add(timeout))
 			}
-			serveSiteTimeout(w, r, next, timeout)
+			switch {
+			case siteRequest(r):
+				serveSiteTimeout(w, r, next, timeout)
+			case isUpload:
+				middleware.Timeout(timeout)(next).ServeHTTP(w, r)
+			default:
+				standard.ServeHTTP(w, r)
+			}
 		})
 	}
 }

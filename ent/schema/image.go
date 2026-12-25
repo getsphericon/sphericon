@@ -29,8 +29,9 @@ func (Image) Mixin() []ent.Mixin {
 
 func (Image) Fields() []ent.Field {
 	return []ent.Field{
-		// The Membership of the Member who uploaded the file. Null once the Member left the
-		// Workspace (SET NULL): the picture stays, it may be in mail already sent.
+		// The Membership of the Member who uploaded the file. Null when an API token uploaded it, and
+		// once the Member left the Workspace (SET NULL): the picture stays, it may be in mail already
+		// sent.
 		field.Int64("membership_id").
 			Optional().
 			Nillable(),

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -36,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
+	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
@@ -101,7 +103,11 @@ type Shared struct {
 	// Consent reads a Contact's consent on every Channel with what it names (ADR 0141, ADR 0213).
 	Consent   *consentview.UseCase
 	Templates *emailtemplates.Module
-	Webhooks  *webhookendpoints.Module
+	// ImageUpload uploads a picture to a Workspace's image library, and Images reads the library (ADR
+	// 0078).
+	ImageUpload *imageupload.UseCase
+	Images      *images.Module
+	Webhooks    *webhookendpoints.Module
 	// WebhookEditing creates and edits a Webhook endpoint (a use case, ADR 0187).
 	WebhookEditing *webhookendpointediting.UseCase
 	Outbound       *outboundmessages.Module

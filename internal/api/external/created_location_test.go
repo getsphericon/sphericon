@@ -1,6 +1,7 @@
 package external_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -129,6 +130,10 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
+		"POST /images": func(t *testing.T) created {
+			t.Helper()
+			return createLocatedImage(t, env.ExternalVia(t, bearer, externalapi.WithRequestEditor(testhelper.BufferedBody())))
+		},
 		"POST /topics": func(t *testing.T) created {
 			t.Helper()
 			res, err := c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: "Located"}, externalapi.TopicsCreateParams{})
@@ -216,6 +221,14 @@ func TestExternalAuthTokensGetReadsATokenOfTheWorkspaceOnly(t *testing.T) {
 	foreign := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeTokensRead))
 	_, err = foreign.TokensGet(t.Context(), externalapi.TokensGetParams{TokenID: entityIDString(fixtures.AnchorTokenID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}
+
+func createLocatedImage(t *testing.T, c *externalapi.Client) created {
+	t.Helper()
+	// test writes: verify the Location returned by this upload resolves to the stored Image.
+	res, err := c.ImagesCreate(t.Context(), externalapi.ImagesCreateReq{Data: bytes.NewReader(pngFile(t, 2))}, externalapi.ImagesCreateParams{})
+	require.NoError(t, err)
+	return created{res.Location, res.Response.ID}
 }
 
 func createLocatedConnection(t *testing.T, c *externalapi.Client) created {

@@ -92,6 +92,26 @@ model ContactResource {
 @example(#{ items: #[ExampleContact], totalItems: 1, totalPages: 1 })
 model ContactPage is NumberedPage<ContactResource>;
 
+/**
+ * The filters of the Contacts list; every one is optional and they combine with AND. To read what
+ * changed since the last read, ask for `updatedAfter` a few minutes before it and match the Contacts
+ * by `id`: a write that was still running then shows up in the overlap. A deleted Contact is in no
+ * list; the `contact.erased` Event of a Webhook endpoint reports it.
+ */
+model ContactsListFilter {
+  /** Only the Contacts this Segment matches now. An unknown Segment answers 404 */
+  @query segmentId?: EntityId;
+
+  /** Only the Contacts that carry the Tag of this name, whatever its case */
+  @query tag?: string;
+
+  /** Only the Contacts created at or after this time */
+  @query createdAfter?: Timestamp;
+
+  /** Only the Contacts whose `updatedAt` is at or after this time */
+  @query updatedAfter?: Timestamp;
+}
+
 @tag("Contacts")
 interface Contacts
   extends ExternalCrudConditional<
@@ -103,7 +123,7 @@ interface Contacts
       ApiTokenScope.contactsRead,
       ApiTokenScope.contactsWrite,
       ApiTokenScope.contactsErase,
-      {},
+      ContactsListFilter,
       ContactPage
     > {}
 

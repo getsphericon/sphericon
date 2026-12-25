@@ -91,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -1212,6 +1213,14 @@ type Converter interface {
 	// goverter:map UndeliveredCode UndeliveredCode | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	MessageToResource(source *ent.OutboundMessage) externalapi.MessageResource
 
+	ImageToResource(source *ent.Image) externalapi.ImageResource
+	// An Image an upload answers: where it is read.
+	// goverter:map ID Location | imageLocation
+	// goverter:map . Response | imageResource
+	ImageCreated(source *ent.Image) externalapi.ImageResourceHeaders
+	// goverter:enum:transform value
+	ImageType(source imagetype.Type) externalapi.ImageType
+
 	// A Captured message names its From as the contract does, and the nullable parts as null.
 	// goverter:map FromEmail From
 	// goverter:map OutboundMessageID OutboundMessageID | nilEntityID
@@ -1542,7 +1551,8 @@ type Converter interface {
 	// items and the totals share their names with the named NumberedPage of the resource.
 	TagPage(source pagination.Page[*ent.Tag]) *externalapi.TagPage
 	ContactTagPage(source pagination.Page[*ent.Tag]) *externalapi.ContactTagPage
-	ContactMessagePage(source pagination.Page[*ent.OutboundMessage]) *externalapi.ContactMessagePage
+	MessagePage(source pagination.Page[*ent.OutboundMessage]) *externalapi.MessagePage
+	ImagePage(source pagination.Page[*ent.Image]) *externalapi.ImagePage
 	SuppressionPage(source pagination.Page[*ent.Suppression]) *externalapi.SuppressionPage
 	UnsubscribePage(source pagination.Page[*ent.Unsubscribe]) *externalapi.UnsubscribePage
 	ConfirmationPage(source pagination.Page[*ent.Confirmation]) *externalapi.ConfirmationPage
@@ -2538,6 +2548,13 @@ func segmentLocation(id int64) string { return apilinks.SegmentsGet(convert.ID[s
 
 // templateLocation is where the Template is read.
 func templateLocation(id int64) string { return apilinks.TemplatesGet(convert.ID[string](id)).String() }
+
+// imageLocation is where the Image is read.
+func imageLocation(id int64) string { return apilinks.ImagesGet(convert.ID[string](id)).String() }
+
+func imageResource(c Converter, img *ent.Image) externalapi.ImageResource {
+	return c.ImageToResource(img)
+}
 
 // suppressionLocation is where the Suppression is read.
 func suppressionLocation(id int64) string {

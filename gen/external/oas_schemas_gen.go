@@ -21753,48 +21753,6 @@ func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// A page of the messages of a Contact, newest first, with the exact totals of the Contact's messages
-// (ADR 0342).
-// Ref: #/components/schemas/ContactMessagePage
-type ContactMessagePage struct {
-	// The items of the page, in the order of the list.
-	Items []MessageResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *ContactMessagePage) GetItems() []MessageResource {
-	return s.Items
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *ContactMessagePage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *ContactMessagePage) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *ContactMessagePage) SetItems(val []MessageResource) {
-	s.Items = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *ContactMessagePage) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *ContactMessagePage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
-
 type ContactName string
 
 // A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342).
@@ -34109,7 +34067,204 @@ func (s *HostUse) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of the Workspace's Images, newest first, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/ImagePage
+type ImagePage struct {
+	// The items of the page, in the order of the list.
+	Items []ImageResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *ImagePage) GetItems() []ImageResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *ImagePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ImagePage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *ImagePage) SetItems(val []ImageResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *ImagePage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ImagePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// A picture in the Workspace's image library and the permanent public address it is served at. An
+// email shows it by that address.
+// Ref: #/components/schemas/ImageResource
+type ImageResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The public address the picture is served at, chosen at upload and never changed.
+	URL string `json:"url"`
+	// The type of the file.
+	Type ImageType `json:"type"`
+	// The file's size in bytes.
+	Size int64 `json:"size"`
+	// Upload timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *ImageResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *ImageResource) GetURL() string {
+	return s.URL
+}
+
+// GetType returns the value of Type.
+func (s *ImageResource) GetType() ImageType {
+	return s.Type
+}
+
+// GetSize returns the value of Size.
+func (s *ImageResource) GetSize() int64 {
+	return s.Size
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *ImageResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *ImageResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *ImageResource) SetURL(val string) {
+	s.URL = val
+}
+
+// SetType sets the value of Type.
+func (s *ImageResource) SetType(val ImageType) {
+	s.Type = val
+}
+
+// SetSize sets the value of Size.
+func (s *ImageResource) SetSize(val int64) {
+	s.Size = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *ImageResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// ImageResourceHeaders wraps ImageResource with response headers.
+type ImageResourceHeaders struct {
+	Location string
+	Response ImageResource
+}
+
+// GetLocation returns the value of Location.
+func (s *ImageResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *ImageResourceHeaders) GetResponse() ImageResource {
+	return s.Response
+}
+
+// SetLocation sets the value of Location.
+func (s *ImageResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ImageResourceHeaders) SetResponse(val ImageResource) {
+	s.Response = val
+}
+
+// The type of an Image's file, read from its bytes. Open: a client accepts a value it does not know.
+// Ref: #/components/schemas/ImageType
+type ImageType string
+
+const (
+	ImageTypePNG  ImageType = "png"
+	ImageTypeJpeg ImageType = "jpeg"
+	ImageTypeGIF  ImageType = "gif"
+)
+
+// AllValues returns all ImageType values.
+func (ImageType) AllValues() []ImageType {
+	return []ImageType{
+		ImageTypePNG,
+		ImageTypeJpeg,
+		ImageTypeGIF,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ImageType) MarshalText() ([]byte, error) {
+	switch s {
+	case ImageTypePNG:
+		return []byte(s), nil
+	case ImageTypeJpeg:
+		return []byte(s), nil
+	case ImageTypeGIF:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ImageType) UnmarshalText(data []byte) error {
+	switch ImageType(data) {
+	case ImageTypePNG:
+		*s = ImageTypePNG
+		return nil
+	case ImageTypeJpeg:
+		*s = ImageTypeJpeg
+		return nil
+	case ImageTypeGIF:
+		*s = ImageTypeGIF
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type ImageURL string
+
+type ImagesCreateReq struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s ImagesCreateReq) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
 
 // Named string values declared by the Import stream.
 // Ref: #/components/schemas/ImportStreamParameters
@@ -37079,6 +37234,47 @@ func (s *MessageKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// A page of Messages, newest first, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/MessagePage
+type MessagePage struct {
+	// The items of the page, in the order of the list.
+	Items []MessageResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *MessagePage) GetItems() []MessageResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *MessagePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *MessagePage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *MessagePage) SetItems(val []MessageResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *MessagePage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *MessagePage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // One message the Workspace sent or decided not to send, on any Channel: what asked for it, where its
@@ -46319,6 +46515,136 @@ func NewOptLintFindingFromPtr(v *LintFinding) OptLintFinding {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptLintFinding) Ptr() *LintFinding {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptMessageDeliveryState returns new OptMessageDeliveryState with value set to v.
+func NewOptMessageDeliveryState(v MessageDeliveryState) OptMessageDeliveryState {
+	return OptMessageDeliveryState{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMessageDeliveryState is optional MessageDeliveryState.
+type OptMessageDeliveryState struct {
+	Value MessageDeliveryState
+	Set   bool
+}
+
+// IsSet returns true if OptMessageDeliveryState was set.
+func (o OptMessageDeliveryState) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMessageDeliveryState) Reset() {
+	var v MessageDeliveryState
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMessageDeliveryState) SetTo(v MessageDeliveryState) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMessageDeliveryState) Get() (v MessageDeliveryState, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMessageDeliveryState) Or(d MessageDeliveryState) MessageDeliveryState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptMessageDeliveryStateFromPtr returns new OptMessageDeliveryState with value set to *v.
+//
+// A nil v is not set.
+func NewOptMessageDeliveryStateFromPtr(v *MessageDeliveryState) OptMessageDeliveryState {
+	if v == nil {
+		return OptMessageDeliveryState{}
+	}
+	return NewOptMessageDeliveryState(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptMessageDeliveryState) Ptr() *MessageDeliveryState {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptMessageKind returns new OptMessageKind with value set to v.
+func NewOptMessageKind(v MessageKind) OptMessageKind {
+	return OptMessageKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMessageKind is optional MessageKind.
+type OptMessageKind struct {
+	Value MessageKind
+	Set   bool
+}
+
+// IsSet returns true if OptMessageKind was set.
+func (o OptMessageKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMessageKind) Reset() {
+	var v MessageKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMessageKind) SetTo(v MessageKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMessageKind) Get() (v MessageKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMessageKind) Or(d MessageKind) MessageKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptMessageKindFromPtr returns new OptMessageKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptMessageKindFromPtr(v *MessageKind) OptMessageKind {
+	if v == nil {
+		return OptMessageKind{}
+	}
+	return NewOptMessageKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptMessageKind) Ptr() *MessageKind {
 	v, ok := o.Get()
 	if !ok {
 		return nil
