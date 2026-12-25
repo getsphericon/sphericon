@@ -40010,11 +40010,12 @@ type EventInput struct {
 	OccurredAt OptNilTimestamp `json:"occurredAt"`
 	// Generate one ID per Event and reuse it on retries to this intake in the same Workspace. A repeat of
 	// an Order Completed also matches by originating system, store and order_id. An Order Refunded with a
-	// refund_id also matches that refund within its order, even without a clientEventId. A repeated
-	// financial identity must agree on the Order, action, amount, currency, any refund_id and, when both
-	// send a products list, the products (a repeat without products agrees with any). An explicit
-	// occurredAt must match the accepted time. Omitting it on a retry reuses that time. Conflicting
-	// financial input is refused. Other Events without an ID are recorded individually.
+	// refund_id also matches that refund within its order, even without a clientEventId. An order is
+	// cancelled once: a further Order Cancelled of it is a repeat, whatever its time. A repeated financial
+	// identity must agree on the Order, action, amount, currency, any refund_id and, when both send a
+	// products list, the products (a repeat without products agrees with any). An explicit occurredAt must
+	// match the accepted time. Omitting it on a retry reuses that time. Conflicting financial input is
+	// refused. Other Events without an ID are recorded individually.
 	ClientEventID OptNilClientEventID `json:"clientEventId"`
 }
 
@@ -41129,7 +41130,9 @@ func (s *EventPropertyType) UnmarshalText(data []byte) error {
 // One Event of the Event log: what happened, to whom and when. What happened never changes. An
 // anonymous Event is linked to its Contact once the person is identified, and an Erasure of the
 // Contact deletes the Event or, for most System events, keeps it without the Contact, the addresses,
-// the references and the personal properties.
+// the references and the personal properties. A Connection records a store's order as the order Events
+// too: `Order Completed`, `Order Updated` for a change of the purchase, `Order Refunded` for each
+// refund and `Order Cancelled`.
 // Ref: #/components/schemas/EventResource
 type EventResource struct {
 	// Unique identifier.

@@ -182,6 +182,7 @@ var owners = map[string]string{
 	"Order":                         ordersPath,
 	"OrderFact":                     ordersPath,
 	"OrderFactIdentity":             ordersPath,
+	"OrderReport":                   ordersPath,
 	"OrderMovement":                 ordersPath,
 	"OutboundMessage":               "internal/domain/sending/outboundmessages",
 	"Passkey":                       "internal/domain/identity/passkeys",

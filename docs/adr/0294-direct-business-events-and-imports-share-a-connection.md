@@ -10,6 +10,9 @@ terms: [Data sync, Business event]
 
 # Direct business events and imports share a Connection
 
+> **Amended by [[0386-a-stores-order-report-is-compared-with-what-is-known-of-the-order]]:** the financial conflict checks no longer meet a
+> store's own changes of an order.
+
 > **Amended by [[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]]:**
 > each subscription and Import stream has a row of its own, an import runs in the background, and its
 > runs are recorded.

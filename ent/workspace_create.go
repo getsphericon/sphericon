@@ -82,6 +82,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
@@ -942,6 +943,21 @@ func (_c *WorkspaceCreate) AddOrderFactIdentities(v ...*OrderFactIdentity) *Work
 		ids[i] = v[i].ID
 	}
 	return _c.AddOrderFactIdentityIDs(ids...)
+}
+
+// AddOrderReportIDs adds the "order_reports" edge to the OrderReport entity by IDs.
+func (_c *WorkspaceCreate) AddOrderReportIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddOrderReportIDs(ids...)
+	return _c
+}
+
+// AddOrderReports adds the "order_reports" edges to the OrderReport entity.
+func (_c *WorkspaceCreate) AddOrderReports(v ...*OrderReport) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOrderReportIDs(ids...)
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
@@ -2964,6 +2980,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(orderfactidentity.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OrderReportsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OrderReportsTable,
+			Columns: []string{workspace.OrderReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

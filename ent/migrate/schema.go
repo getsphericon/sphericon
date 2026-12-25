@@ -4430,6 +4430,41 @@ var (
 			},
 		},
 	}
+	// OrderReportsColumns holds the columns for the "order_reports" table.
+	OrderReportsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "order_key", Type: field.TypeString},
+		{Name: "currency", Type: field.TypeString},
+		{Name: "total", Type: field.TypeString},
+		{Name: "lines", Type: field.TypeJSON},
+		{Name: "purchase_updated_at", Type: field.TypeTime},
+		{Name: "purchase_stated_at", Type: field.TypeTime},
+		{Name: "reported_digests", Type: field.TypeJSON},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// OrderReportsTable holds the schema information for the "order_reports" table.
+	OrderReportsTable = &schema.Table{
+		Name:       "order_reports",
+		Columns:    OrderReportsColumns,
+		PrimaryKey: []*schema.Column{OrderReportsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "order_reports_workspaces_order_reports",
+				Columns:    []*schema.Column{OrderReportsColumns[10]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "orderreport_workspace_id_order_key",
+				Unique:  true,
+				Columns: []*schema.Column{OrderReportsColumns[10], OrderReportsColumns[3]},
+			},
+		},
+	}
 	// OutboundMessagesColumns holds the columns for the "outbound_messages" table.
 	OutboundMessagesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6835,6 +6870,7 @@ var (
 		OrderFactsTable,
 		OrderFactIdentitiesTable,
 		OrderMovementsTable,
+		OrderReportsTable,
 		OutboundMessagesTable,
 		PasskeysTable,
 		PasskeyChallengesTable,
@@ -7308,6 +7344,10 @@ func init() {
 	OrderMovementsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	OrderMovementsTable.Annotation = &entsql.Annotation{
 		Table: "order_movements",
+	}
+	OrderReportsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	OrderReportsTable.Annotation = &entsql.Annotation{
+		Table: "order_reports",
 	}
 	OutboundMessagesTable.ForeignKeys[0].RefTable = BroadcastsTable
 	OutboundMessagesTable.ForeignKeys[1].RefTable = AutomationsTable

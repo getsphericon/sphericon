@@ -25,16 +25,25 @@ func acceptedOrigin(ctx context.Context, s *ent.Scoped, ev *events.CollectedEven
 	if origin.System == "" {
 		return "", false, nil
 	}
-	w, err := s.Workspace(ctx)
-	if err != nil {
-		return "", false, fmt.Errorf("read the Workspace's authoritative order feeds: %w", err)
-	}
-	for _, rule := range w.AuthoritativeOrderFeeds {
-		if rule.Origin() == origin && rule.Feed != ev.OrderFeed {
-			return "", true, nil
-		}
+	accepted, err := feedAccepted(ctx, s, origin, ev.OrderFeed)
+	if err != nil || !accepted {
+		return "", err == nil, err
 	}
 	return originKey(s.WorkspaceID(), origin), false, nil
+}
+
+// feedAccepted reports whether the Workspace takes new facts about origin from feed.
+func feedAccepted(ctx context.Context, s *ent.Scoped, origin orderorigin.Origin, feed orderorigin.Feed) (bool, error) {
+	w, err := s.Workspace(ctx)
+	if err != nil {
+		return false, fmt.Errorf("read the Workspace's authoritative order feeds: %w", err)
+	}
+	for _, rule := range w.AuthoritativeOrderFeeds {
+		if rule.Origin() == origin && rule.Feed != feed {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 func originOf(props map[string]any) (orderorigin.Origin, error) {
@@ -62,6 +71,12 @@ func originKey(ws int64, origin orderorigin.Origin) string {
 // eventIdentityKey is the financial identity of the Event with the client's or the bus's id.
 func eventIdentityKey(ws int64, id string) string {
 	return financialKey(ws, "event", id)
+}
+
+// cancellationKey is the financial identity of an order's cancellation: an order is cancelled once,
+// whoever reports it.
+func cancellationKey(ws int64, orderID, origin string) string {
+	return financialKey(ws, "cancellation", orderKey(ws, orderID, origin))
 }
 
 func orderKey(ws int64, orderID, origin string) string {

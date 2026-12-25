@@ -87,6 +87,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
@@ -79323,6 +79324,686 @@ const (
 	RoleOf_OrderMovementScopedUpdate_Modify = RoleStep
 	RoleOf_OrderMovementScopedUpdate_Save   = RoleStep
 	RoleOf_OrderMovementScopedUpdate_Exec   = RoleStep
+)
+
+// OrderReportScoped reaches OrderReport entities of one Workspace.
+type OrderReportScoped struct{ s *Scoped }
+
+// OrderReport returns the OrderReport entities of the Workspace.
+func (s *Scoped) OrderReport() *OrderReportScoped { return &OrderReportScoped{s: s} }
+
+const (
+	TypeOf_OrderReportScoped             = TypeWrapper
+	EntityOf_OrderReportScoped           = "OrderReport"
+	RoleOf_Scoped_OrderReport            = RoleNone
+	RoleOf_OrderReportScoped_Query       = RoleRead
+	RoleOf_OrderReportScoped_Get         = RoleRead
+	RoleOf_OrderReportScoped_DeleteOneID = RoleStart
+	RoleOf_OrderReportScoped_UpdateOneID = RoleStart
+	RoleOf_OrderReportScoped_Delete      = RoleStart
+	RoleOf_OrderReportScoped_Create      = RoleStart
+	RoleOf_OrderReportScoped_CreateBulk  = RoleStart
+	RoleOf_OrderReportScoped_Update      = RoleStart
+)
+
+// inOrderReport confines predicates of OrderReport rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inOrderReport(ps ...predicate.OrderReport) []predicate.OrderReport {
+	return append([]predicate.OrderReport{orderreport.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a OrderReport query already confined to the Workspace.
+func (t *OrderReportScoped) Query() *OrderReportQuery {
+	return t.s.c.OrderReport.Query().Where(t.s.inOrderReport()...)
+}
+
+// Get returns the OrderReport with the id; a row of another Workspace is not found.
+func (t *OrderReportScoped) Get(ctx context.Context, id int64) (*OrderReport, error) {
+	return t.Query().Where(orderreport.ID(id)).Only(ctx)
+}
+
+// writeOrderReport runs a write of OrderReport rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeOrderReport(ctx context.Context, verb string, where []predicate.OrderReport, unchanged unchangedRows, run func(s *Scoped) (wrote[OrderReport], error)) error {
+	return refusedReference(s.unrefusedWriteOrderReport(ctx, verb, where, unchanged, run), "OrderReport")
+}
+
+// refusedParentsOrderReport is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// OrderReport rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsOrderReport(ctx context.Context, err error, ms ...*OrderReportMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteOrderReport is writeOrderReport before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteOrderReport(ctx context.Context, verb string, where []predicate.OrderReport, unchanged unchangedRows, run func(s *Scoped) (wrote[OrderReport], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// OrderReportScopedDeleteOne deletes one OrderReport: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type OrderReportScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OrderReport
+}
+
+// DeleteOneID deletes the OrderReport with the id; a row of another Workspace is not found.
+func (t *OrderReportScoped) DeleteOneID(id int64) *OrderReportScopedDeleteOne {
+	return &OrderReportScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OrderReportScopedDeleteOne) Where(ps ...predicate.OrderReport) *OrderReportScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OrderReportScopedDeleteOne       = TypeScopedDelete
+	EntityOf_OrderReportScopedDeleteOne     = "OrderReport"
+	RoleOf_OrderReportScopedDeleteOne_Where = RoleStep
+	RoleOf_OrderReportScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *OrderReportScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inOrderReport(x.where...)
+	return x.s.writeOrderReport(ctx, "delete", append([]predicate.OrderReport{orderreport.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OrderReport], error) {
+		return wrote[OrderReport]{gone: true}, s.c.OrderReport.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// OrderReportScopedDelete deletes the OrderReport rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type OrderReportScopedDelete struct {
+	s     *Scoped
+	where []predicate.OrderReport
+}
+
+// Delete deletes the OrderReport entities of the Workspace that match the predicates.
+func (t *OrderReportScoped) Delete() *OrderReportScopedDelete {
+	return &OrderReportScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OrderReportScopedDelete) Where(ps ...predicate.OrderReport) *OrderReportScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OrderReportScopedDelete       = TypeScopedDelete
+	EntityOf_OrderReportScopedDelete     = "OrderReport"
+	RoleOf_OrderReportScopedDelete_Where = RoleStep
+	RoleOf_OrderReportScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *OrderReportScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inOrderReport(x.where...)
+	var n int
+	err := x.s.writeOrderReport(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OrderReport], error) {
+		var err error
+		n, err = s.c.OrderReport.Delete().Where(where...).Exec(ctx)
+		return wrote[OrderReport]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// OrderReportScopedCreate creates a OrderReport of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type OrderReportScopedCreate struct {
+	s   *Scoped
+	set []func(*OrderReportCreate)
+}
+
+// Create starts a OrderReport in the Workspace.
+func (t *OrderReportScoped) Create() *OrderReportScopedCreate {
+	return &OrderReportScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *OrderReportScopedCreate) raw(s *Scoped) *OrderReportCreate {
+	b := s.c.OrderReport.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *OrderReportScopedCreate) build(s *Scoped) *OrderReportCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *OrderReportScopedCreate) SetCreatedAt(v time.Time) *OrderReportScopedCreate {
+	x.set = append(x.set, func(b *OrderReportCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *OrderReportScopedCreate) SetNillableCreatedAt(v *time.Time) *OrderReportScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OrderReportScopedCreate) SetUpdatedAt(v time.Time) *OrderReportScopedCreate {
+	x.set = append(x.set, func(b *OrderReportCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *OrderReportScopedCreate) SetNillableUpdatedAt(v *time.Time) *OrderReportScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetOrderKey sets the "order_key" field.
+func (x *OrderReportScopedCreate) SetOrderKey(v string) *OrderReportScopedCreate {
+	x.set = append(x.set, func(b *OrderReportCreate) { b.SetOrderKey(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetOrderKey = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (x *OrderReportScopedCreate) SetCurrency(v string) *OrderReportScopedCreate {
+	x.set = append(x.set, func(b *OrderReportCreate) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetCurrency = RoleStep
+
+// SetTotal sets the "total" field.
+func (x *OrderReportScopedCreate) SetTotal(v string) *OrderReportScopedCreate {
+	x.set = append(x.set, func(b *OrderReportCreate) { b.SetTotal(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetTotal = RoleStep
+
+// SetLines sets the "lines" field.
+func (x *OrderReportScopedCreate) SetLines(v []map[string]string) *OrderReportScopedCreate {
+	x.set = append(x.set, func(b *OrderReportCreate) { b.SetLines(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetLines = RoleStep
+
+// SetPurchaseUpdatedAt sets the "purchase_updated_at" field.
+func (x *OrderReportScopedCreate) SetPurchaseUpdatedAt(v time.Time) *OrderReportScopedCreate {
+	x.set = append(x.set, func(b *OrderReportCreate) { b.SetPurchaseUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetPurchaseUpdatedAt = RoleStep
+
+// SetPurchaseStatedAt sets the "purchase_stated_at" field.
+func (x *OrderReportScopedCreate) SetPurchaseStatedAt(v time.Time) *OrderReportScopedCreate {
+	x.set = append(x.set, func(b *OrderReportCreate) { b.SetPurchaseStatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetPurchaseStatedAt = RoleStep
+
+// SetReportedDigests sets the "reported_digests" field.
+func (x *OrderReportScopedCreate) SetReportedDigests(v []string) *OrderReportScopedCreate {
+	x.set = append(x.set, func(b *OrderReportCreate) { b.SetReportedDigests(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedCreate_SetReportedDigests = RoleStep
+
+const (
+	TypeOf_OrderReportScopedCreate      = TypeScopedCreate
+	EntityOf_OrderReportScopedCreate    = "OrderReport"
+	RoleOf_OrderReportScopedCreate_Save = RoleStep
+	RoleOf_OrderReportScopedCreate_Exec = RoleStep
+)
+
+// Save creates the OrderReport.
+func (x *OrderReportScopedCreate) Save(ctx context.Context) (*OrderReport, error) {
+	var created *OrderReport
+	err := x.s.writeOrderReport(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderReport], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsOrderReport(ctx, err, b.Mutation())
+			return wrote[OrderReport]{}, err
+		}
+		return wrote[OrderReport]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OrderReportScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// OrderReportScopedCreateBulk creates several OrderReport entities of one Workspace at once.
+type OrderReportScopedCreateBulk struct {
+	s  *Scoped
+	xs []*OrderReportScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *OrderReportScoped) CreateBulk(xs ...*OrderReportScopedCreate) *OrderReportScopedCreateBulk {
+	return &OrderReportScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *OrderReportScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("OrderReport: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *OrderReportScopedCreateBulk) build(s *Scoped) *OrderReportCreateBulk {
+	builders := make([]*OrderReportCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.OrderReport.CreateBulk(builders...)
+}
+
+// Save creates the OrderReport entities.
+func (b *OrderReportScopedCreateBulk) Save(ctx context.Context) ([]*OrderReport, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*OrderReport
+	err := b.s.writeOrderReport(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderReport], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsOrderReport(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[OrderReport]{}, err
+		}
+		return wrote[OrderReport]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *OrderReportScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OrderReportScopedCreateBulk      = TypeScopedCreate
+	EntityOf_OrderReportScopedCreateBulk    = "OrderReport"
+	RoleOf_OrderReportScopedCreateBulk_Save = RoleStep
+	RoleOf_OrderReportScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// OrderReportScopedUpdateOne updates one OrderReport. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type OrderReportScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OrderReport
+	set   []func(*OrderReportUpdateOne)
+}
+
+// UpdateOneID updates the OrderReport with the id; a row of another Workspace is not found.
+func (t *OrderReportScoped) UpdateOneID(id int64) *OrderReportScopedUpdateOne {
+	return &OrderReportScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OrderReportScopedUpdateOne) Where(ps ...predicate.OrderReport) *OrderReportScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OrderReportScopedUpdateOne) SetUpdatedAt(v time.Time) *OrderReportScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderReportUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetTotal sets the "total" field.
+func (x *OrderReportScopedUpdateOne) SetTotal(v string) *OrderReportScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderReportUpdateOne) { b.SetTotal(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_SetTotal = RoleStep
+
+// SetNillableTotal sets the "total" field if the given value is not nil.
+func (x *OrderReportScopedUpdateOne) SetNillableTotal(v *string) *OrderReportScopedUpdateOne {
+	if v != nil {
+		x.SetTotal(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_SetNillableTotal = RoleStep
+
+// SetLines sets the "lines" field.
+func (x *OrderReportScopedUpdateOne) SetLines(v []map[string]string) *OrderReportScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderReportUpdateOne) { b.SetLines(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_SetLines = RoleStep
+
+// AppendLines appends value to the "lines" field.
+func (x *OrderReportScopedUpdateOne) AppendLines(v []map[string]string) *OrderReportScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderReportUpdateOne) { b.AppendLines(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_AppendLines = RoleStep
+
+// SetPurchaseUpdatedAt sets the "purchase_updated_at" field.
+func (x *OrderReportScopedUpdateOne) SetPurchaseUpdatedAt(v time.Time) *OrderReportScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderReportUpdateOne) { b.SetPurchaseUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_SetPurchaseUpdatedAt = RoleStep
+
+// SetNillablePurchaseUpdatedAt sets the "purchase_updated_at" field if the given value is not nil.
+func (x *OrderReportScopedUpdateOne) SetNillablePurchaseUpdatedAt(v *time.Time) *OrderReportScopedUpdateOne {
+	if v != nil {
+		x.SetPurchaseUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_SetNillablePurchaseUpdatedAt = RoleStep
+
+// SetPurchaseStatedAt sets the "purchase_stated_at" field.
+func (x *OrderReportScopedUpdateOne) SetPurchaseStatedAt(v time.Time) *OrderReportScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderReportUpdateOne) { b.SetPurchaseStatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_SetPurchaseStatedAt = RoleStep
+
+// SetNillablePurchaseStatedAt sets the "purchase_stated_at" field if the given value is not nil.
+func (x *OrderReportScopedUpdateOne) SetNillablePurchaseStatedAt(v *time.Time) *OrderReportScopedUpdateOne {
+	if v != nil {
+		x.SetPurchaseStatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_SetNillablePurchaseStatedAt = RoleStep
+
+// SetReportedDigests sets the "reported_digests" field.
+func (x *OrderReportScopedUpdateOne) SetReportedDigests(v []string) *OrderReportScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderReportUpdateOne) { b.SetReportedDigests(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_SetReportedDigests = RoleStep
+
+// AppendReportedDigests appends value to the "reported_digests" field.
+func (x *OrderReportScopedUpdateOne) AppendReportedDigests(v []string) *OrderReportScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderReportUpdateOne) { b.AppendReportedDigests(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdateOne_AppendReportedDigests = RoleStep
+
+// Save updates the OrderReport.
+func (x *OrderReportScopedUpdateOne) Save(ctx context.Context) (*OrderReport, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *OrderReportScopedUpdateOne) build(s *Scoped) *OrderReportUpdateOne {
+	b := s.c.OrderReport.UpdateOneID(x.id).Where(s.inOrderReport(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *OrderReportScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OrderReport, error) {
+	where := x.s.inOrderReport(x.where...)
+	var updated *OrderReport
+	err := x.s.writeOrderReport(ctx, verb, append([]predicate.OrderReport{orderreport.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OrderReport], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsOrderReport(ctx, err, b.Mutation())
+		return wrote[OrderReport]{rows: []*OrderReport{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OrderReportScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OrderReportScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_OrderReportScopedUpdateOne     = "OrderReport"
+	RoleOf_OrderReportScopedUpdateOne_Where = RoleStep
+	RoleOf_OrderReportScopedUpdateOne_Save  = RoleStep
+	RoleOf_OrderReportScopedUpdateOne_Exec  = RoleStep
+)
+
+// OrderReportScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type OrderReportScopedUpdate struct {
+	s     *Scoped
+	where []predicate.OrderReport
+	set   []func(*OrderReportUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the OrderReport entities of the Workspace that match the predicates.
+func (t *OrderReportScoped) Update() *OrderReportScopedUpdate {
+	return &OrderReportScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OrderReportScopedUpdate) Where(ps ...predicate.OrderReport) *OrderReportScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *OrderReportScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *OrderReportScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(orderreport.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *OrderReportUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OrderReportScopedUpdate) SetUpdatedAt(v time.Time) *OrderReportScopedUpdate {
+	x.set = append(x.set, func(b *OrderReportUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetTotal sets the "total" field.
+func (x *OrderReportScopedUpdate) SetTotal(v string) *OrderReportScopedUpdate {
+	x.set = append(x.set, func(b *OrderReportUpdate) { b.SetTotal(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_SetTotal = RoleStep
+
+// SetNillableTotal sets the "total" field if the given value is not nil.
+func (x *OrderReportScopedUpdate) SetNillableTotal(v *string) *OrderReportScopedUpdate {
+	if v != nil {
+		x.SetTotal(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_SetNillableTotal = RoleStep
+
+// SetLines sets the "lines" field.
+func (x *OrderReportScopedUpdate) SetLines(v []map[string]string) *OrderReportScopedUpdate {
+	x.set = append(x.set, func(b *OrderReportUpdate) { b.SetLines(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_SetLines = RoleStep
+
+// AppendLines appends value to the "lines" field.
+func (x *OrderReportScopedUpdate) AppendLines(v []map[string]string) *OrderReportScopedUpdate {
+	x.set = append(x.set, func(b *OrderReportUpdate) { b.AppendLines(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_AppendLines = RoleStep
+
+// SetPurchaseUpdatedAt sets the "purchase_updated_at" field.
+func (x *OrderReportScopedUpdate) SetPurchaseUpdatedAt(v time.Time) *OrderReportScopedUpdate {
+	x.set = append(x.set, func(b *OrderReportUpdate) { b.SetPurchaseUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_SetPurchaseUpdatedAt = RoleStep
+
+// SetNillablePurchaseUpdatedAt sets the "purchase_updated_at" field if the given value is not nil.
+func (x *OrderReportScopedUpdate) SetNillablePurchaseUpdatedAt(v *time.Time) *OrderReportScopedUpdate {
+	if v != nil {
+		x.SetPurchaseUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_SetNillablePurchaseUpdatedAt = RoleStep
+
+// SetPurchaseStatedAt sets the "purchase_stated_at" field.
+func (x *OrderReportScopedUpdate) SetPurchaseStatedAt(v time.Time) *OrderReportScopedUpdate {
+	x.set = append(x.set, func(b *OrderReportUpdate) { b.SetPurchaseStatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_SetPurchaseStatedAt = RoleStep
+
+// SetNillablePurchaseStatedAt sets the "purchase_stated_at" field if the given value is not nil.
+func (x *OrderReportScopedUpdate) SetNillablePurchaseStatedAt(v *time.Time) *OrderReportScopedUpdate {
+	if v != nil {
+		x.SetPurchaseStatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_SetNillablePurchaseStatedAt = RoleStep
+
+// SetReportedDigests sets the "reported_digests" field.
+func (x *OrderReportScopedUpdate) SetReportedDigests(v []string) *OrderReportScopedUpdate {
+	x.set = append(x.set, func(b *OrderReportUpdate) { b.SetReportedDigests(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_SetReportedDigests = RoleStep
+
+// AppendReportedDigests appends value to the "reported_digests" field.
+func (x *OrderReportScopedUpdate) AppendReportedDigests(v []string) *OrderReportScopedUpdate {
+	x.set = append(x.set, func(b *OrderReportUpdate) { b.AppendReportedDigests(v) })
+	return x
+}
+
+const RoleOf_OrderReportScopedUpdate_AppendReportedDigests = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *OrderReportScopedUpdate) build(s *Scoped) *OrderReportUpdate {
+	b := s.c.OrderReport.Update().Where(s.inOrderReport(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *OrderReportScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inOrderReport(x.where...)
+	var n int
+	err := x.s.writeOrderReport(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OrderReport], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsOrderReport(ctx, err, b.Mutation())
+		return wrote[OrderReport]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *OrderReportScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OrderReportScopedUpdate        = TypeScopedUpdate
+	EntityOf_OrderReportScopedUpdate      = "OrderReport"
+	RoleOf_OrderReportScopedUpdate_Where  = RoleStep
+	RoleOf_OrderReportScopedUpdate_Modify = RoleStep
+	RoleOf_OrderReportScopedUpdate_Save   = RoleStep
+	RoleOf_OrderReportScopedUpdate_Exec   = RoleStep
 )
 
 // OutboundMessageScoped reaches OutboundMessage entities of one Workspace.

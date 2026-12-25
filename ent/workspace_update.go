@@ -84,6 +84,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
@@ -1170,6 +1171,21 @@ func (_u *WorkspaceUpdate) AddOrderFactIdentities(v ...*OrderFactIdentity) *Work
 		ids[i] = v[i].ID
 	}
 	return _u.AddOrderFactIdentityIDs(ids...)
+}
+
+// AddOrderReportIDs adds the "order_reports" edge to the OrderReport entity by IDs.
+func (_u *WorkspaceUpdate) AddOrderReportIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddOrderReportIDs(ids...)
+	return _u
+}
+
+// AddOrderReports adds the "order_reports" edges to the OrderReport entity.
+func (_u *WorkspaceUpdate) AddOrderReports(v ...*OrderReport) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOrderReportIDs(ids...)
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
@@ -2865,6 +2881,27 @@ func (_u *WorkspaceUpdate) RemoveOrderFactIdentities(v ...*OrderFactIdentity) *W
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveOrderFactIdentityIDs(ids...)
+}
+
+// ClearOrderReports clears all "order_reports" edges to the OrderReport entity.
+func (_u *WorkspaceUpdate) ClearOrderReports() *WorkspaceUpdate {
+	_u.mutation.ClearOrderReports()
+	return _u
+}
+
+// RemoveOrderReportIDs removes the "order_reports" edge to OrderReport entities by IDs.
+func (_u *WorkspaceUpdate) RemoveOrderReportIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveOrderReportIDs(ids...)
+	return _u
+}
+
+// RemoveOrderReports removes "order_reports" edges to OrderReport entities.
+func (_u *WorkspaceUpdate) RemoveOrderReports(v ...*OrderReport) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOrderReportIDs(ids...)
 }
 
 // ClearHeldOrderEvents clears all "held_order_events" edges to the HeldOrderEvent entity.
@@ -5836,6 +5873,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(orderfactidentity.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OrderReportsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OrderReportsTable,
+			Columns: []string{workspace.OrderReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOrderReportsIDs(); len(nodes) > 0 && !_u.mutation.OrderReportsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OrderReportsTable,
+			Columns: []string{workspace.OrderReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrderReportsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OrderReportsTable,
+			Columns: []string{workspace.OrderReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -10855,6 +10937,21 @@ func (_u *WorkspaceUpdateOne) AddOrderFactIdentities(v ...*OrderFactIdentity) *W
 	return _u.AddOrderFactIdentityIDs(ids...)
 }
 
+// AddOrderReportIDs adds the "order_reports" edge to the OrderReport entity by IDs.
+func (_u *WorkspaceUpdateOne) AddOrderReportIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddOrderReportIDs(ids...)
+	return _u
+}
+
+// AddOrderReports adds the "order_reports" edges to the OrderReport entity.
+func (_u *WorkspaceUpdateOne) AddOrderReports(v ...*OrderReport) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOrderReportIDs(ids...)
+}
+
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
 func (_u *WorkspaceUpdateOne) AddHeldOrderEventIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddHeldOrderEventIDs(ids...)
@@ -12548,6 +12645,27 @@ func (_u *WorkspaceUpdateOne) RemoveOrderFactIdentities(v ...*OrderFactIdentity)
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveOrderFactIdentityIDs(ids...)
+}
+
+// ClearOrderReports clears all "order_reports" edges to the OrderReport entity.
+func (_u *WorkspaceUpdateOne) ClearOrderReports() *WorkspaceUpdateOne {
+	_u.mutation.ClearOrderReports()
+	return _u
+}
+
+// RemoveOrderReportIDs removes the "order_reports" edge to OrderReport entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveOrderReportIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveOrderReportIDs(ids...)
+	return _u
+}
+
+// RemoveOrderReports removes "order_reports" edges to OrderReport entities.
+func (_u *WorkspaceUpdateOne) RemoveOrderReports(v ...*OrderReport) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOrderReportIDs(ids...)
 }
 
 // ClearHeldOrderEvents clears all "held_order_events" edges to the HeldOrderEvent entity.
@@ -15549,6 +15667,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(orderfactidentity.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OrderReportsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OrderReportsTable,
+			Columns: []string{workspace.OrderReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOrderReportsIDs(); len(nodes) > 0 && !_u.mutation.OrderReportsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OrderReportsTable,
+			Columns: []string{workspace.OrderReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrderReportsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OrderReportsTable,
+			Columns: []string{workspace.OrderReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

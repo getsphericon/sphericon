@@ -186,6 +186,8 @@ type Tx struct {
 	OrderFactIdentity *OrderFactIdentityClient
 	// OrderMovement is the client for interacting with the OrderMovement builders.
 	OrderMovement *OrderMovementClient
+	// OrderReport is the client for interacting with the OrderReport builders.
+	OrderReport *OrderReportClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
 	OutboundMessage *OutboundMessageClient
 	// Passkey is the client for interacting with the Passkey builders.
@@ -517,6 +519,7 @@ func (tx *Tx) init() {
 	tx.OrderFact = NewOrderFactClient(tx.config)
 	tx.OrderFactIdentity = NewOrderFactIdentityClient(tx.config)
 	tx.OrderMovement = NewOrderMovementClient(tx.config)
+	tx.OrderReport = NewOrderReportClient(tx.config)
 	tx.OutboundMessage = NewOutboundMessageClient(tx.config)
 	tx.Passkey = NewPasskeyClient(tx.config)
 	tx.PasskeyChallenge = NewPasskeyChallengeClient(tx.config)

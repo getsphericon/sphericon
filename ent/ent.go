@@ -98,6 +98,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/passkeychallenge"
@@ -295,6 +296,7 @@ func checkColumn(t, c string) error {
 			orderfact.Table:                     orderfact.ValidColumn,
 			orderfactidentity.Table:             orderfactidentity.ValidColumn,
 			ordermovement.Table:                 ordermovement.ValidColumn,
+			orderreport.Table:                   orderreport.ValidColumn,
 			outboundmessage.Table:               outboundmessage.ValidColumn,
 			passkey.Table:                       passkey.ValidColumn,
 			passkeychallenge.Table:              passkeychallenge.ValidColumn,

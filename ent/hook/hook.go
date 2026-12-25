@@ -1041,6 +1041,18 @@ func (f OrderMovementFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrderMovementMutation", m)
 }
 
+// The OrderReportFunc type is an adapter to allow the use of ordinary
+// function as OrderReport mutator.
+type OrderReportFunc func(context.Context, *ent.OrderReportMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrderReportFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrderReportMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrderReportMutation", m)
+}
+
 // The OutboundMessageFunc type is an adapter to allow the use of ordinary
 // function as OutboundMessage mutator.
 type OutboundMessageFunc func(context.Context, *ent.OutboundMessageMutation) (ent.Value, error)

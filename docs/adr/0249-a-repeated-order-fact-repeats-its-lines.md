@@ -5,6 +5,9 @@ build: [2610, 2631]
 
 # A repeated Order fact repeats its lines
 
+> **Amended by [[0386-a-stores-order-report-is-compared-with-what-is-known-of-the-order]]:** a Connection's later report with other lines is a
+> correction of the purchase, not a repeat. The rule below still holds for a repeated Event.
+
 > **Amended by [[0294-direct-business-events-and-imports-share-a-connection]]:** an Order's
 > external ID is scoped to its originating system and stable store or account when supplied. A
 > Workspace can select the authoritative feed for new facts about that origin.

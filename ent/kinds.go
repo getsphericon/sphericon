@@ -109,6 +109,7 @@ var Kinds = map[string]Kind{
 	"OrderFact":                     {Table: "order_facts", Kind: schema.Kind{WorkspaceOwned: true}},
 	"OrderFactIdentity":             {Table: "order_fact_identities", Kind: schema.Kind{WorkspaceOwned: true}},
 	"OrderMovement":                 {Table: "order_movements", Kind: schema.Kind{WorkspaceOwned: true, Streamed: true}},
+	"OrderReport":                   {Table: "order_reports", Kind: schema.Kind{WorkspaceOwned: true}},
 	"OutboundMessage":               {Table: "outbound_messages", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Passkey":                       {Table: "passkeys", Kind: schema.Kind{}},
 	"PasskeyChallenge":              {Table: "passkey_challenges", Kind: schema.Kind{}},

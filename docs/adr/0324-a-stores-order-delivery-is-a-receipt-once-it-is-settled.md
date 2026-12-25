@@ -5,6 +5,9 @@ build: [3368, 3369, 3370]
 
 # A store's order delivery is a receipt once it is settled
 
+> **Amended by [[0386-a-stores-order-report-is-compared-with-what-is-known-of-the-order]]:** a Conflict is a report that disagrees with a completion
+> another reporter accepted, or is in another currency than its Order.
+
 > **Amended by [[0357-what-a-connection-receives-is-a-business-event-delivery]]:** the delivery is a Business event
 > delivery, whatever it carries.
 

@@ -51,9 +51,14 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 	}
 	orderKey := orderKey(ws, p.OrderID, originID)
 	refundKey := p.refundKey(ws, originID)
-	if ev.Action == ActionCompleted {
+	var cancellation string
+	switch {
+	case ev.Action == ActionCompleted:
 		input.keys = append(input.keys, orderKey)
-	} else if refundKey != "" {
+	case ev.Action == ActionCancelled:
+		cancellation = cancellationKey(ws, p.OrderID, originID)
+		input.keys = append(input.keys, cancellation)
+	case refundKey != "":
 		input.keys = append(input.keys, refundKey)
 	}
 	if ev.DedupID != "" {
@@ -96,6 +101,11 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 	input.boundLinesDigest = input.claimedLinesDigest
 	input.seen = make(map[string]bool, len(known))
 	for _, binding := range known {
+		// The first time known of a cancellation stands: a further one is a repeat whatever it says.
+		if binding.IdentityKey == cancellation {
+			input.seen[binding.IdentityKey] = true
+			continue
+		}
 		switch {
 		case binding.Fingerprint != input.fingerprint || cmp.Or(binding.Currency, fallback) != input.currency ||
 			(input.occurred != "" && input.occurred != binding.OccurrenceTime):

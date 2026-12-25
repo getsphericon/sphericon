@@ -264,6 +264,9 @@ type OrderFactIdentity func(*sql.Selector)
 // OrderMovement is the predicate function for ordermovement builders.
 type OrderMovement func(*sql.Selector)
 
+// OrderReport is the predicate function for orderreport builders.
+type OrderReport func(*sql.Selector)
+
 // OutboundMessage is the predicate function for outboundmessage builders.
 type OutboundMessage func(*sql.Selector)
 
