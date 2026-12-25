@@ -1,5 +1,65 @@
 # Changelog
 
+## [0.21.0](https://github.com/getsphericon/sphericon/compare/v0.20.2...v0.21.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sdks:** the order of the SDKs' connect arguments changed, and Go's NewClient takes the generated client's options through WithClientOptions.
+* **identity:** minting a Personal token and approving an Agent connection are refused without the proof of identity. Upgrade: send currentPassword with both /site requests, or make them on a session with a fresh provider sign-in or Passkey check.
+* **api:** listing and reading Enrollments and their timeline needs enrollments:read and contacts:read. Upgrade: give the API tokens that read Enrollments both scopes.
+* **api:** the X-Request-ID response header is the server's own id, not the one the request sent. Upgrade: read the id from the response; the client's own value is client_request_id in the access log.
+* **sending:** a read of an Integration leaves out the values its Provider's schema marks writeOnly. Upgrade: save each sender that holds such a value once, so that it is no longer read back.
+* **identity:** a client's metadata document on an internal host is no longer fetched. Upgrade: connect such a client by dynamic registration, which fetches nothing.
+* **api:** PATCH of a Connection over /api and MCP requires the ETag of a read in If-Match, and the Audit action connection.authorization_update is replaced by connection.update. Upgrade: none
+
+### Features
+
+* **analytics:** read the console's reports over any dates ([#3868](https://github.com/getsphericon/sphericon/issues/3868)) ([00b81d5](https://github.com/getsphericon/sphericon/commit/00b81d582196cd548675a2d955ea9c45cfc5ab33))
+* **api:** name a Connection's revision on its edits and audit them ([#3872](https://github.com/getsphericon/sphericon/issues/3872)) ([2c6a590](https://github.com/getsphericon/sphericon/commit/2c6a5903a621a9b7288cd543609669bf1c864fa1))
+* **compose:** start with no settings, and attach the file to each release ([#3867](https://github.com/getsphericon/sphericon/issues/3867)) ([1572582](https://github.com/getsphericon/sphericon/commit/1572582998cc3c504edb7c53c0a73d6b8e01d5fb))
+* **config:** let a new Instance make its own encryption key and JWT secret ([#3865](https://github.com/getsphericon/sphericon/issues/3865)) ([8a577cb](https://github.com/getsphericon/sphericon/commit/8a577cbce302d899fd79931ad4ff0d911e5853ad))
+* **config:** start an Instance from one data directory and a database ([#3869](https://github.com/getsphericon/sphericon/issues/3869)) ([258bfb5](https://github.com/getsphericon/sphericon/commit/258bfb525ba8d7a7cff0b59eebe0c6fc6f140ff3))
+* **identity:** ask for proof of identity before a personal token or an agent connection, and mail the owner ([#3890](https://github.com/getsphericon/sphericon/issues/3890)) ([e1b4331](https://github.com/getsphericon/sphericon/commit/e1b4331400d683fd5fb60a9828a1b2930e2835a9))
+* **mcp:** tell tool calls apart in traces and metrics ([#3891](https://github.com/getsphericon/sphericon/issues/3891)) ([6939e2d](https://github.com/getsphericon/sphericon/commit/6939e2d169aa9cd2e44f9f13d6b9a6565fed3af1))
+* **orders:** record a store's refunds, cancellations and edits of an order once ([#3906](https://github.com/getsphericon/sphericon/issues/3906)) ([7eea7cd](https://github.com/getsphericon/sphericon/commit/7eea7cdfe916f85b4db098cc59218eab220b4808))
+* **providers:** accept every Provider's signed callbacks over the new adapter contract ([#3896](https://github.com/getsphericon/sphericon/issues/3896)) ([5dd6bfb](https://github.com/getsphericon/sphericon/commit/5dd6bfbf3cb6605f9fa8776b224e5b7cfe8b865e))
+* **providers:** count the records an import cannot read and keep a large callback part by part ([#3912](https://github.com/getsphericon/sphericon/issues/3912)) ([9a8e72f](https://github.com/getsphericon/sphericon/commit/9a8e72ff493fc7567369dde88e083cf180739837))
+* **providers:** keep the facts of a Notification reference sealed and erase them with its person ([#3905](https://github.com/getsphericon/sphericon/issues/3905)) ([817a528](https://github.com/getsphericon/sphericon/commit/817a5287cf60825dfbe92027449dce062ba1be87))
+* **providers:** keep the secret a topic subscription made and apply subscriptions again ([#3904](https://github.com/getsphericon/sphericon/issues/3904)) ([3ffe1a8](https://github.com/getsphericon/sphericon/commit/3ffe1a8e85d0b66e845b8921299ee6d96820e149))
+* **release:** attach a .deb and an .rpm with the systemd service ([#3873](https://github.com/getsphericon/sphericon/issues/3873)) ([9d596ff](https://github.com/getsphericon/sphericon/commit/9d596ffd5a610a3ea85a84ec0fa6ff63bafca026))
+* **sdks:** connect with a token alone and name the API's own address in the console ([#3907](https://github.com/getsphericon/sphericon/issues/3907)) ([03bd0b4](https://github.com/getsphericon/sphericon/commit/03bd0b487a9e732dbf65aa9e4c8d2c3d6310cd41)), refs [#3899](https://github.com/getsphericon/sphericon/issues/3899)
+* **server:** name a request's span and metrics by its route ([#3888](https://github.com/getsphericon/sphericon/issues/3888)) ([d518577](https://github.com/getsphericon/sphericon/commit/d518577a07997f3814fc845ab5703c862ebe8415))
+* word the recipient pages, form phrases and refusals in the browser's language ([#3897](https://github.com/getsphericon/sphericon/issues/3897)) ([cf812ab](https://github.com/getsphericon/sphericon/commit/cf812ab7b7f5b722f04f1cfe69fab32be19efa65))
+
+
+### Bug Fixes
+
+* **api:** list every host a message reaches, and keep an HTTP call's secrets to their destination ([#3857](https://github.com/getsphericon/sphericon/issues/3857)) ([174a29b](https://github.com/getsphericon/sphericon/commit/174a29bd312adf6eed124ed09c9de68c820c85c1))
+* **api:** read an Enrollment only with the right to read Contacts ([#3880](https://github.com/getsphericon/sphericon/issues/3880)) ([9286a75](https://github.com/getsphericon/sphericon/commit/9286a751e1d3390c0a486251f5cd3f468edcce54))
+* **auth:** show a refused passkey sign-in chosen from autofill ([#3876](https://github.com/getsphericon/sphericon/issues/3876)) ([f9434a9](https://github.com/getsphericon/sphericon/commit/f9434a95aac43760ef2193ccebf46c7f1eb6a343))
+* bound the date filter and idle outbound connections, and mark an attempt's event type untrusted ([#3883](https://github.com/getsphericon/sphericon/issues/3883)) ([fb32569](https://github.com/getsphericon/sphericon/commit/fb32569937d4296adbb37a820e2f54c0e7b8cc30))
+* bring the checks on main back to green ([#3881](https://github.com/getsphericon/sphericon/issues/3881)) ([c62210a](https://github.com/getsphericon/sphericon/commit/c62210a309927c573115ff33368ed80cf86131df))
+* **charts:** read the API operation from the label the metrics carry ([#3879](https://github.com/getsphericon/sphericon/issues/3879)) ([aa1193d](https://github.com/getsphericon/sphericon/commit/aa1193df18a30c8b04adda28295af243a7fae676))
+* **connections:** verify an OAuth callback before answering anything about its account ([#3900](https://github.com/getsphericon/sphericon/issues/3900)) ([fb76225](https://github.com/getsphericon/sphericon/commit/fb7622588411d0f5992641f2071a030f13a28c17))
+* **consent:** count consent given through a Captured message only for Test inbox sends ([#3892](https://github.com/getsphericon/sphericon/issues/3892)) ([0740316](https://github.com/getsphericon/sphericon/commit/07403165c7d92912090ed22a123f4eb019b60007))
+* **console:** keep the saved draft of an on-site form in its editor ([#3871](https://github.com/getsphericon/sphericon/issues/3871)) ([5b6a552](https://github.com/getsphericon/sphericon/commit/5b6a552b1f7022f12233c0e4a4d699b3b46d5226))
+* **console:** say that Revoke all revokes your own tokens and connections ([#3898](https://github.com/getsphericon/sphericon/issues/3898)) ([36ca403](https://github.com/getsphericon/sphericon/commit/36ca40373632b2e71d7572b61df924c7520967da))
+* count a footer tag as used only where a render reads it ([#3894](https://github.com/getsphericon/sphericon/issues/3894)) ([7c9120d](https://github.com/getsphericon/sphericon/commit/7c9120daa07a58d31b3506432575cad85e86556f)), refs [#3885](https://github.com/getsphericon/sphericon/issues/3885)
+* **identity:** ask the sign-up items when a sign-up is completed from another browser ([#3875](https://github.com/getsphericon/sphericon/issues/3875)) ([a2db69f](https://github.com/getsphericon/sphericon/commit/a2db69f1f99479a0e5aec463008cd38d45680397))
+* **identity:** complete a sign-up, an acceptance and a link on what is stored when they land ([#3851](https://github.com/getsphericon/sphericon/issues/3851)) ([4798b3f](https://github.com/getsphericon/sphericon/commit/4798b3f3d2a5df8fc88a6683364d63e95a04e327))
+* **identity:** confirm a GitHub address by mail before it links or joins ([#3870](https://github.com/getsphericon/sphericon/issues/3870)) ([ab3219b](https://github.com/getsphericon/sphericon/commit/ab3219b01f9f0a6cd609e75b0903789c9b517662))
+* **identity:** read a member's, a Staff member's and a session's right again where it is used ([#3856](https://github.com/getsphericon/sphericon/issues/3856)) ([b8c85da](https://github.com/getsphericon/sphericon/commit/b8c85dad77841f72392767132260751ffb40d847))
+* **identity:** recheck every domain in turn, and end what a changed session or Role no longer allows ([#3889](https://github.com/getsphericon/sphericon/issues/3889)) ([fbfd697](https://github.com/getsphericon/sphericon/commit/fbfd69744c58d092a8082b74d788a92c0fbc94f0))
+* **lint:** bring main back to green ([#3911](https://github.com/getsphericon/sphericon/issues/3911)) ([9063c91](https://github.com/getsphericon/sphericon/commit/9063c91af2d877914ca2365c31b9d6b92b66c1e5))
+* **lint:** weigh a cached template without an unchecked conversion ([#3895](https://github.com/getsphericon/sphericon/issues/3895)) ([22f677b](https://github.com/getsphericon/sphericon/commit/22f677bb875bce8f1fc625572348869b3294f928))
+* **logging:** write the logs to stdout ([#3877](https://github.com/getsphericon/sphericon/issues/3877)) ([ef2badf](https://github.com/getsphericon/sphericon/commit/ef2badfd2b4e3569d15aedd1ce477eb2419847db))
+* **mcp:** time a request by the Instance's clock ([#3901](https://github.com/getsphericon/sphericon/issues/3901)) ([0f435aa](https://github.com/getsphericon/sphericon/commit/0f435aadbaa19eb67387fc4e13796f1f5d1e12ab))
+* **providerguard:** read "resend" as the English word outside a Provider's context ([#3902](https://github.com/getsphericon/sphericon/issues/3902)) ([c4b677c](https://github.com/getsphericon/sphericon/commit/c4b677c2473388bab6d021661c0028a1733881ff))
+* **providers:** bring the fixtures and the analytics store's module to the new adapter contract ([#3903](https://github.com/getsphericon/sphericon/issues/3903)) ([9c541e2](https://github.com/getsphericon/sphericon/commit/9c541e2aee090d0c2946a76424c3a9a08242cd3a))
+* report delivery callbacks on the sender, not as unavailable on the account ([#3909](https://github.com/getsphericon/sphericon/issues/3909)) ([7dd2a74](https://github.com/getsphericon/sphericon/commit/7dd2a74dcba5f4ff4ebfc41278e2e1040c19a74a))
+* **sending:** never read back a sender secret, and check a send, an erasure and a form where they act ([#3858](https://github.com/getsphericon/sphericon/issues/3858)) ([c9c7ce3](https://github.com/getsphericon/sphericon/commit/c9c7ce383420980a190233e19204c880fe2ad177))
+
 ## [0.20.2](https://github.com/getsphericon/sphericon/compare/v0.20.1...v0.20.2) (2026-12-24)
 
 
