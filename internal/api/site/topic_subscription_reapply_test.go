@@ -16,7 +16,9 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -284,5 +286,168 @@ func TestSiteAMadeSecretVerifiesAfterAKeyRotation(t *testing.T) {
 
 	d.env = testhelper.Setup(t, subscriptionExecution(t, desk, "embedded"), testhelper.CommittedOn(database),
 		testhelper.WithConfig(func(cfg *config.Config) { cfg.EncryptionKey = retired }))
+	assert.Equal(t, http.StatusNoContent, d.deliver("", "ticket-1"))
+}
+
+// scriptedDesk answers a change of a subscription by script, when one is set, in place of the desk.
+type scriptedDesk struct {
+	*integrationstest.ManagedSupportDesk
+
+	next func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error)
+}
+
+func (d *scriptedDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+	if next := d.next; next != nil {
+		d.next = nil
+		return next(ctx, req)
+	}
+	return d.ManagedSupportDesk.SetTopicSubscription(ctx, req)
+}
+
+func newScriptedDesk(t *testing.T) (*madeSecretDesk, *scriptedDesk) {
+	t.Helper()
+	desk := &scriptedDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}}
+	return newMadeSecretDesk(t, desk, desk.ManagedSupportDesk), desk
+}
+
+func answering(issue v1.CheckIssue) func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+	return func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+		return &v1.TopicSubscriptionResponse{Issue: issue}, nil
+	}
+}
+
+// reapplyNow applies the subscription again outside a job, so that the desk can call the app back
+// while it is asked.
+func (d *madeSecretDesk) reapplyNow() {
+	d.t.Helper()
+	d.clock.Advance(7 * time.Hour)
+	require.NoError(d.t, testhelper.Module[*connections.Module](d.env).ReapplyTopicSubscription(
+		d.t.Context(), d.env.DB.Scoped(fixtures.AcmeID), resources.EntityKey(d.connection), "ticket-closed"))
+}
+
+// needsAttention is whether the desk's one Connection is counted as needing the Member.
+func (d *madeSecretDesk) needsAttention() bool {
+	d.t.Helper()
+	rows, err := d.owner.SiteDataSourcesList(d.t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: acme()})
+	require.NoError(d.t, err)
+	for _, source := range rows {
+		if source.ProviderID == integrationstest.SupportDeskProviderID {
+			require.EqualValues(d.t, 1, source.ConnectionCount)
+			return source.AttentionCount == 1
+		}
+	}
+	require.FailNow(d.t, "the desk is no Data source")
+	return false
+}
+
+func TestSiteARefusedReapplyFailsTheSubscriptionAndNeedsAttention(t *testing.T) {
+	d, desk := newScriptedDesk(t)
+	d.set("general")
+
+	desk.next = func(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+		assert.False(t, d.needsAttention(), "a subscription asked again is still in effect")
+		return desk.ManagedSupportDesk.SetTopicSubscription(ctx, req)
+	}
+	d.reapplyNow()
+	assert.False(t, d.needsAttention())
+
+	desk.next = answering(v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED)
+	d.reapply(7 * time.Hour)
+
+	topic := d.topic()
+	assert.Equal(t, siteapi.TopicSubscriptionStateFailed, topic.State)
+	assert.Equal(t, siteapi.ConnectionCheckIssuePermissionDenied, topic.Issue.Value)
+	assert.True(t, d.needsAttention())
+}
+
+func TestSiteAThrottledReapplyWaitsForTheRetry(t *testing.T) {
+	d, desk := newScriptedDesk(t)
+	d.set("general")
+	d.remove()
+
+	desk.next = answering(v1.CheckIssue_CHECK_ISSUE_THROTTLED)
+	d.reapply(7 * time.Hour)
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, d.topic().State)
+	d.reapply(time.Minute)
+	assert.Nil(t, d.desk.Subscription("ticket-closed"), "not asked again so soon")
+	d.reapply(15 * time.Minute)
+
+	assert.NotNil(t, d.desk.Subscription("ticket-closed"))
+}
+
+// The removal reached the service and its answer was lost.
+func TestSiteATopicSwitchedOffStaysOff(t *testing.T) {
+	d := newPlainDesk(t)
+	d.set("general")
+	d.desk.LoseNextSubscriptionResponse()
+	// test writes: switching the topic off is the operation under test.
+	result, err := d.owner.SiteConnectionsPutTopicSubscription(t.Context(), &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}},
+		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: acme(), ConnectionID: d.connection, TopicID: "ticket-closed"})
+	require.NoError(t, err)
+	require.Equal(t, siteapi.TopicSubscriptionStateFailed, result.State)
+
+	d.reapply(7 * time.Hour)
+
+	assert.Nil(t, d.desk.Subscription("ticket-closed"))
+}
+
+func TestSiteALateAnswerToAReapplyLeavesTheLaterChange(t *testing.T) {
+	d, desk := newScriptedDesk(t)
+	d.set("general")
+
+	desk.next = func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+		d.clock.Advance(2 * time.Minute)
+		d.set("priority")
+		return &v1.TopicSubscriptionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED}, nil
+	}
+	d.reapplyNow()
+
+	topic := d.topic()
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, topic.State)
+	assert.Equal(t, "priority", topic.Parameters["queue"])
+}
+
+// A process that stopped while the desk was asked leaves the change unanswered: asking for what the
+// subscription already holds changes nothing.
+func TestSiteAskingForTheSameAfterAStoppedReapplyAsksNothing(t *testing.T) {
+	d, desk := newScriptedDesk(t)
+	d.set("general")
+	desk.next = func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+		panic("the process stopped")
+	}
+	assert.Panics(t, d.reapplyNow)
+	d.clock.Advance(2 * time.Minute)
+	d.remove()
+
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, d.set("general").State)
+
+	assert.Nil(t, d.desk.Subscription("ticket-closed"))
+}
+
+func TestSiteAChangeTheServiceDidNotAnswerIsAppliedAgainSoon(t *testing.T) {
+	d := newPlainDesk(t)
+	d.set("general")
+	d.desk.LoseNextSubscriptionResponse()
+	require.Equal(t, siteapi.TopicSubscriptionStateFailed, d.set("priority").State)
+
+	d.reapply(16 * time.Minute)
+
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, d.topic().State)
+}
+
+// The subscription whose last change failed still receives, so a new secret reaches it too.
+func TestSiteANewSecretReachesASubscriptionWhoseChangeFailed(t *testing.T) {
+	d := newPlainDesk(t)
+	d.set("general")
+	d.desk.LoseNextSubscriptionResponse()
+	require.Equal(t, siteapi.TopicSubscriptionStateFailed, d.set("priority").State)
+
+	_, err := d.owner.SiteConnectionsPutReception(t.Context(),
+		&siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": "entered-secret"}, ConsentQuestions: siteapi.ConnectionSettings{}},
+		siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: d.connection})
+	require.NoError(t, err)
+
+	assert.Equal(t, "entered-secret", d.secret())
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, d.topic().State)
 	assert.Equal(t, http.StatusNoContent, d.deliver("", "ticket-1"))
 }

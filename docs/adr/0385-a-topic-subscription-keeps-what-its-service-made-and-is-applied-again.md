@@ -26,11 +26,16 @@ left behind, and a credential that reaches several accounts does not say which o
   secret verifies until the answer with the new one is recorded, and nothing signed with it verifies after.
 - **The row keeps each distinct set of parameters asked for since the last confirmed change**, that one's
   included, and sends them. They take at most half of a request; past it the oldest unconfirmed sets are dropped,
-  and what only they named stays at the service until the subscription is removed.
+  and the newest is always kept. An adapter that removes by the sets it is told leaves at the service what only a
+  dropped one named, also when the subscription is removed.
 - **A confirmed subscription is applied again every six hours** by a periodic job that spreads the calls, under
   the share of workers and the breakers of [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]].
   Paused, removed and unauthorized Connections are left alone. It keeps its state while it is asked, fails only
-  when the service says why, and is asked again in 15 minutes when the service could not answer. The interval
+  when the service says why, and is asked again in 15 minutes when the service could not answer or throttles. A
+  change the Member asked for that got no answer is applied again as soon, where the subscription was in effect.
+  A job killed while it runs counts as queued until the job runner rescues it, about an hour later: the runner
+  does not let unique work leave running jobs out. The interval
   bounds how long a removed registration stays silent against four checks and changes a day of each subscription.
-- **Every check of a Connection names the account it is bound to**, so that a credential reaching several accounts
-  answers for that one.
+- **Every check of a credential-based Connection names the account it is bound to**, so that a credential reaching
+  several accounts answers for that one. A check of an OAuth Connection names none: the grant already names its
+  account, and no check of it ever returned an `account_id` to repeat.

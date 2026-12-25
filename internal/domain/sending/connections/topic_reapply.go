@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -83,6 +84,11 @@ func (m *Module) ReapplyTopicSubscription(ctx context.Context, s *ent.Scoped, id
 		return m.postponeReapply(ctx, s, row, topicReapplyInterval)
 	}
 	inspection := m.inspectBinding(ctx, account)
+	// A throttle of the service is waited out as long as no answer is, so that it is not asked every
+	// few seconds without end; a pause or a full pool ends by itself.
+	if errors.Is(inspection.Held, providerexecutor.ErrThrottled) {
+		return m.postponeReapply(ctx, s, row, topicReapplyRetry)
+	}
 	if inspection.Held != nil {
 		return inspection.Held
 	}
@@ -148,6 +154,10 @@ func (m *Module) claimReapply(ctx context.Context, s *ent.Scoped, id int64, topi
 func (m *Module) recordReapply(ctx context.Context, s *ent.Scoped, account AccountBinding, sent *ent.ConnectionTopicSubscription, answer topicAnswer) error {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
+	// A throttle waits for the retry, as no answer does: the job does not wait it out.
+	if errors.Is(answer.held, providerexecutor.ErrThrottled) {
+		answer.held = nil
+	}
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		if answer.held == nil && answer.issue != IssueTemporarilyUnavailable {

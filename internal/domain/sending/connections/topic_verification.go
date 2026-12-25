@@ -3,12 +3,12 @@ package connections
 import (
 	"context"
 	"maps"
-	"slices"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/askedparameters"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
@@ -20,27 +20,15 @@ import (
 // most 256 KiB: the other half is left to the rest of it.
 const previousParametersBudget = 128 << 10
 
-// askedWith is asked with parameters, listed once. At the budget the sets after the first are dropped,
-// the oldest first: the first is the one last confirmed, so the one a service most likely holds, and
-// the newest are the ones just asked. A registration of a dropped set stays at the service until
-// the Member removes the subscription.
+// askedWith is askedparameters.With within the budget of a request.
 func askedWith(asked []map[string]string, parameters map[string]string) []map[string]string {
-	result := slices.Clone(asked)
-	if !slices.ContainsFunc(result, func(set map[string]string) bool { return maps.Equal(set, parameters) }) {
-		result = append(result, parameters)
-	}
-	for len(result) > 1 && previousParametersSize(result) > previousParametersBudget {
-		result = slices.Delete(result, 1, 2)
-	}
-	return result
-}
-
-func previousParametersSize(sets []map[string]string) int {
-	request := &v1.TopicSubscriptionRequest{}
-	for _, values := range sets {
-		request.PreviousParameters = append(request.PreviousParameters, &v1.TopicParameters{Values: values})
-	}
-	return proto.Size(request)
+	return askedparameters.With(asked, parameters, func(sets []map[string]string) bool {
+		request := &v1.TopicSubscriptionRequest{}
+		for _, values := range sets {
+			request.PreviousParameters = append(request.PreviousParameters, &v1.TopicParameters{Values: values})
+		}
+		return proto.Size(request) <= previousParametersBudget
+	})
 }
 
 // madeSettings are the verification settings the service made for the subscription row.
