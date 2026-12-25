@@ -3,6 +3,7 @@ package site_test
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"slices"
 	"strconv"
@@ -372,6 +373,73 @@ func TestSiteBrandKitRefusesAnInvalidFooterOnItsOwnField(t *testing.T) {
 	require.NotEmpty(t, problem.Fields)
 	for field := range problem.Fields {
 		assert.Truef(t, strings.HasPrefix(field, "footer"), "refused under %q, not a message's doc", field)
+	}
+}
+
+// A footer whose Liquid cannot be rendered is refused where it is written, under the footer's field
+// with the reason, on the first save of a kit (Vandelay has none) and on a later one (Initech). The
+// refused save stores nothing and makes no starter Template.
+func TestSiteBrandKitRefusesAFooterWhoseLiquidCannotBeRendered(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	for name, tc := range map[string]struct {
+		owner     string
+		workspace int64
+		footer    string
+		reason    string
+	}{
+		"unclosed tag, first save":   {fixtures.VandelayOwnerArtEmail, fixtures.VandelayID, "Bye {% if x %}", `unterminated "if" block`},
+		"unclosed tag, later save":   {fixtures.InitechOwnerOlgaEmail, fixtures.InitechID, "Bye {% if x %}", `unterminated "if" block`},
+		"unknown filter, first save": {fixtures.VandelayOwnerArtEmail, fixtures.VandelayID, "{{ unsubscribe_url | nofilter }}", `undefined filter "nofilter"`},
+		"unknown filter, later save": {fixtures.InitechOwnerOlgaEmail, fixtures.InitechID, "{{ unsubscribe_url | nofilter }}", `undefined filter "nofilter"`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ctx := t.Context()
+			c := env.SiteActor(t, tc.owner)
+			workspaceID := testhelper.EID[siteapi.EntityID](tc.workspace)
+			s := env.DB.Scoped(tc.workspace)
+			before := getBrandKit(t, c, workspaceID)
+			templatesBefore := s.EmailTemplate().Query().IDsX(ctx)
+			in := brandKitInput()
+			in.Footer = testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks(tc.footer))
+
+			_, err := c.SiteBrandKitSave(ctx, in, siteapi.SiteBrandKitSaveParams{WorkspaceID: workspaceID})
+
+			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.ElementsMatch(t, []string{"footer"}, slices.Collect(maps.Keys(problem.Fields)))
+			assert.Contains(t, problem.Fields["footer"], tc.reason)
+			after := getBrandKit(t, c, workspaceID)
+			assert.Equal(t, before, after, "a refused save stores nothing")
+			templatesAfter := s.EmailTemplate().Query().IDsX(ctx)
+			assert.ElementsMatch(t, templatesBefore, templatesAfter, "a refused save makes no starter Template")
+		})
+	}
+}
+
+// Liquid that renders saves: the default footer, both footer tags, and a condition around a tag.
+func TestSiteBrandKitSavesAFooterWhoseLiquidRenders(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	initech := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
+	defaults := getBrandKit(t, c, initech)
+
+	for name, footer := range map[string][]siteapi.EmailBlock{
+		"default footer": defaults.DefaultFooter,
+		"both footer tags": testhelper.Blocks[[]siteapi.EmailBlock](t,
+			testhelper.ParagraphBlocks("{{ unsubscribe_url }} {{ postal_address_line }}")),
+		"condition around a tag": testhelper.Blocks[[]siteapi.EmailBlock](t,
+			testhelper.ParagraphBlocks("{% if first_name %}{{ unsubscribe_url }}{% endif %} {{ postal_address }}")),
+	} {
+		t.Run(name, func(t *testing.T) {
+			in := brandKitInput()
+			in.Footer = footer
+
+			saved := saveBrandKit(t, c, initech, in)
+
+			want := blocksJSON(t, footer)
+			got := blocksJSON(t, saved.Footer)
+			assert.JSONEq(t, want, got)
+		})
 	}
 }
 

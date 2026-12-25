@@ -246,35 +246,38 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
             >
               <form.AppField name="footer">
                 {(field) => (
-                  <EmailMessageEditor
-                    // The editor reads its document once: a restore mounts it again.
-                    key={restores}
-                    footer
-                    // No footer set shows the default one: the kit follows it again.
-                    doc={field.state.value.length === 0 ? kit.defaultFooter : field.state.value}
-                    onChange={field.handleChange}
-                    messageStyle={style}
-                    bound={NOTHING_BOUND}
-                    actions={
-                      <>
-                        <LintWarnings warnings={kit.footerWarnings} compact />
-                        {canChange && (
-                          <Button
-                            size="compact-sm"
-                            variant="default"
-                            onClick={() => {
-                              // None set: the save stores no footer, so the kit follows the default
-                              // as it changes (ADR 0255).
-                              field.handleChange([])
-                              setRestores((n) => n + 1)
-                            }}
-                          >
-                            {t(($) => $.brandKit.footerRestore)}
-                          </Button>
-                        )}
-                      </>
-                    }
-                  />
+                  <>
+                    <EmailMessageEditor
+                      // The editor reads its document once: a restore mounts it again.
+                      key={restores}
+                      footer
+                      // No footer set shows the default one: the kit follows it again.
+                      doc={field.state.value.length === 0 ? kit.defaultFooter : field.state.value}
+                      onChange={field.handleChange}
+                      messageStyle={style}
+                      bound={NOTHING_BOUND}
+                      actions={
+                        <>
+                          <LintWarnings warnings={kit.footerWarnings} compact />
+                          {canChange && (
+                            <Button
+                              size="compact-sm"
+                              variant="default"
+                              onClick={() => {
+                                // None set: the save stores no footer, so the kit follows the default
+                                // as it changes (ADR 0255).
+                                field.handleChange([])
+                                setRestores((n) => n + 1)
+                              }}
+                            >
+                              {t(($) => $.brandKit.footerRestore)}
+                            </Button>
+                          )}
+                        </>
+                      }
+                    />
+                    <field.ErrorText />
+                  </>
                 )}
               </form.AppField>
               <Text size="sm" c="dimmed">
