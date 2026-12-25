@@ -57,4 +57,7 @@ nothing at all but set the new password.
 - The drop covers what is stored when the proof commits. A Personal token, Passkey or Linked
   identity whose own transaction commits during the proof's can outlive it, only from a request already
   in flight when the proof ended its session. An OAuth code approved before the proof goes with the
-  tokens ([[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]).
+  tokens ([[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]), and one still
+  being approved is not stored: the code is written in a transaction that reads the User's session
+  epoch and the Membership again, locked, since the client's metadata document is fetched between the
+  admission and the write.

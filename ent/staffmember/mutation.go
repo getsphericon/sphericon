@@ -16,23 +16,26 @@ import (
 
 // Mutation represents an operation that mutates the StaffMember nodes in the graph.
 type Mutation struct {
-	op                    ent.Op
-	typ                   string
-	created_at            *time.Time
-	updated_at            *time.Time
-	email                 *emailaddress.Address
-	permissions           *[]staffpermission.Permission
-	appendpermissions     []staffpermission.Permission
-	disabled_at           *time.Time
-	password_hash         *string
-	totp_secret_encrypted *string
-	totp_confirmed_at     *time.Time
-	totp_last_step        *int64
-	addtotp_last_step     *int64
-	session_epoch         *int64
-	addsession_epoch      *int64
-	clearedFields         map[string]struct{}
-	predicates            []predicate.StaffMember
+	op                      ent.Op
+	typ                     string
+	created_at              *time.Time
+	updated_at              *time.Time
+	email                   *emailaddress.Address
+	permissions             *[]staffpermission.Permission
+	appendpermissions       []staffpermission.Permission
+	disabled_at             *time.Time
+	password_hash           *string
+	totp_secret_encrypted   *string
+	totp_confirmed_at       *time.Time
+	totp_last_step          *int64
+	addtotp_last_step       *int64
+	session_epoch           *int64
+	addsession_epoch        *int64
+	clearedFields           map[string]struct{}
+	sent_invitations        map[int64]struct{}
+	removedsent_invitations map[int64]struct{}
+	clearedsent_invitations bool
+	predicates              []predicate.StaffMember
 }
 
 // NewMutation creates a new Mutation for the StaffMember entity.
@@ -345,6 +348,60 @@ func (m *Mutation) AddedSessionEpoch() (r int64, exists bool) {
 func (m *Mutation) ResetSessionEpoch() {
 	m.session_epoch = nil
 	m.addsession_epoch = nil
+}
+
+// AddSentInvitationIDs adds the "sent_invitations" edge to the StaffInvitation entity by ids.
+func (m *Mutation) AddSentInvitationIDs(ids ...int64) {
+	if m.sent_invitations == nil {
+		m.sent_invitations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.sent_invitations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSentInvitations clears the "sent_invitations" edge to the StaffInvitation entity.
+func (m *Mutation) ClearSentInvitations() {
+	m.clearedsent_invitations = true
+}
+
+// SentInvitationsCleared reports if the "sent_invitations" edge to the StaffInvitation entity was cleared.
+func (m *Mutation) SentInvitationsCleared() bool {
+	return m.clearedsent_invitations
+}
+
+// RemoveSentInvitationIDs removes the "sent_invitations" edge to the StaffInvitation entity by IDs.
+func (m *Mutation) RemoveSentInvitationIDs(ids ...int64) {
+	if m.removedsent_invitations == nil {
+		m.removedsent_invitations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.sent_invitations, ids[i])
+		m.removedsent_invitations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSentInvitations returns the removed IDs of the "sent_invitations" edge to the StaffInvitation entity.
+func (m *Mutation) RemovedSentInvitationsIDs() (ids []int64) {
+	for id := range m.removedsent_invitations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SentInvitationsIDs returns the "sent_invitations" edge IDs in the mutation.
+func (m *Mutation) SentInvitationsIDs() (ids []int64) {
+	for id := range m.sent_invitations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSentInvitations resets all changes to the "sent_invitations" edge.
+func (m *Mutation) ResetSentInvitations() {
+	m.sent_invitations = nil
+	m.clearedsent_invitations = false
+	m.removedsent_invitations = nil
 }
 
 // Where appends a list predicates to the Mutation builder.
@@ -665,48 +722,84 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.sent_invitations != nil {
+		edges = append(edges, EdgeSentInvitations)
+	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
 func (m *Mutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case EdgeSentInvitations:
+		ids := make([]ent.Value, 0, len(m.sent_invitations))
+		for id := range m.sent_invitations {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.removedsent_invitations != nil {
+		edges = append(edges, EdgeSentInvitations)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case EdgeSentInvitations:
+		ids := make([]ent.Value, 0, len(m.removedsent_invitations))
+		for id := range m.removedsent_invitations {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.clearedsent_invitations {
+		edges = append(edges, EdgeSentInvitations)
+	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
 func (m *Mutation) EdgeCleared(name string) bool {
+	switch name {
+	case EdgeSentInvitations:
+		return m.clearedsent_invitations
+	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
+	switch name {
+	}
 	return fmt.Errorf("unknown StaffMember unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
 func (m *Mutation) ResetEdge(name string) error {
+	switch name {
+	case EdgeSentInvitations:
+		m.ResetSentInvitations()
+		return nil
+	}
 	return fmt.Errorf("unknown StaffMember edge %s", name)
 }

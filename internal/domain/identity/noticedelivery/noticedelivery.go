@@ -507,11 +507,15 @@ func secondFactorReset(e *identityevents.SecondFactorReset) Notice {
 }
 
 // invitation is the mail of an Invitation, with its one-time link. The Workspace and the inviter
-// are named as they are now; an inviter gone since is "Someone".
+// are named as they are now; an inviter gone since is "Someone". A Workspace that admits nobody by
+// now (suspended, or in its deletion window) mails no one: the link would be refused.
 func (u *Module) invitation(ctx context.Context, e *identityevents.InvitationCreated) ([]Notice, error) {
 	ws, err := u.workspace(ctx, e.WorkspaceID)
 	if err != nil {
 		return nil, err
+	}
+	if suspension.AdmitsNobody(ws) {
+		return nil, nil
 	}
 	who := "Someone"
 	if e.InvitedBy != 0 {

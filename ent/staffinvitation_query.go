@@ -14,16 +14,18 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
+	"github.com/getsphericon/sphericon/ent/staffmember"
 )
 
 // StaffInvitationQuery is the builder for querying StaffInvitation entities.
 type StaffInvitationQuery struct {
 	config
-	ctx        *QueryContext
-	order      []staffinvitation.OrderOption
-	inters     []Interceptor
-	predicates []predicate.StaffInvitation
-	modifiers  []func(*sql.Selector)
+	ctx         *QueryContext
+	order       []staffinvitation.OrderOption
+	inters      []Interceptor
+	predicates  []predicate.StaffInvitation
+	withInviter *StaffMemberQuery
+	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -58,6 +60,28 @@ func (_q *StaffInvitationQuery) Unique(unique bool) *StaffInvitationQuery {
 func (_q *StaffInvitationQuery) Order(o ...staffinvitation.OrderOption) *StaffInvitationQuery {
 	_q.order = append(_q.order, o...)
 	return _q
+}
+
+// QueryInviter chains the current query on the "inviter" edge.
+func (_q *StaffInvitationQuery) QueryInviter() *StaffMemberQuery {
+	query := (&StaffMemberClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(staffinvitation.Table, staffinvitation.FieldID, selector),
+			sqlgraph.To(staffmember.Table, staffmember.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, staffinvitation.InviterTable, staffinvitation.InviterColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
 }
 
 // First returns the first StaffInvitation entity from the query.
@@ -247,16 +271,28 @@ func (_q *StaffInvitationQuery) Clone() *StaffInvitationQuery {
 		return nil
 	}
 	return &StaffInvitationQuery{
-		config:     _q.config,
-		ctx:        _q.ctx.Clone(),
-		order:      append([]staffinvitation.OrderOption{}, _q.order...),
-		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.StaffInvitation{}, _q.predicates...),
+		config:      _q.config,
+		ctx:         _q.ctx.Clone(),
+		order:       append([]staffinvitation.OrderOption{}, _q.order...),
+		inters:      append([]Interceptor{}, _q.inters...),
+		predicates:  append([]predicate.StaffInvitation{}, _q.predicates...),
+		withInviter: _q.withInviter.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
 		modifiers: append([]func(*sql.Selector){}, _q.modifiers...),
 	}
+}
+
+// WithInviter tells the query-builder to eager-load the nodes that are connected to
+// the "inviter" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *StaffInvitationQuery) WithInviter(opts ...func(*StaffMemberQuery)) *StaffInvitationQuery {
+	query := (&StaffMemberClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withInviter = query
+	return _q
 }
 
 // GroupBy is used to group vertices by one or more fields/columns.
@@ -335,8 +371,11 @@ func (_q *StaffInvitationQuery) prepareQuery(ctx context.Context) error {
 
 func (_q *StaffInvitationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*StaffInvitation, error) {
 	var (
-		nodes = []*StaffInvitation{}
-		_spec = _q.querySpec()
+		nodes       = []*StaffInvitation{}
+		_spec       = _q.querySpec()
+		loadedTypes = [1]bool{
+			_q.withInviter != nil,
+		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*StaffInvitation).scanValues(nil, columns)
@@ -344,6 +383,7 @@ func (_q *StaffInvitationQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	_spec.Assign = func(columns []string, values []any) error {
 		node := &StaffInvitation{config: _q.config}
 		nodes = append(nodes, node)
+		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
 	if len(_q.modifiers) > 0 {
@@ -358,7 +398,46 @@ func (_q *StaffInvitationQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
+	if query := _q.withInviter; query != nil {
+		if err := _q.loadInviter(ctx, query, nodes, nil,
+			func(n *StaffInvitation, e *StaffMember) { n.Edges.Inviter = e }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
+}
+
+func (_q *StaffInvitationQuery) loadInviter(ctx context.Context, query *StaffMemberQuery, nodes []*StaffInvitation, init func(*StaffInvitation), assign func(*StaffInvitation, *StaffMember)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*StaffInvitation)
+	for i := range nodes {
+		if nodes[i].InvitedBy == nil {
+			continue
+		}
+		fk := *nodes[i].InvitedBy
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(staffmember.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "invited_by" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
 }
 
 func (_q *StaffInvitationQuery) sqlCount(ctx context.Context) (int, error) {
@@ -388,6 +467,9 @@ func (_q *StaffInvitationQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != staffinvitation.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withInviter != nil {
+			_spec.Node.AddColumnOnce(staffinvitation.FieldInvitedBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

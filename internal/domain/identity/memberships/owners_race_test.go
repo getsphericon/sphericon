@@ -22,17 +22,21 @@ import (
 // Owners and leaving the Workspace ownerless. The writers queue behind a transaction that holds
 // those locks, and meet in their order once it lets go.
 func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}
-	demote := func(env *testhelper.TestEnv, _ *memberships.Module, s *ent.Scoped, id int64) func() error {
+	// Each Owner changes their own Membership: a change by the other would be refused as the caller's
+	// once the first took their Role away.
+	self := func(userID int64) memberships.Caller {
+		return memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Membership: &ent.Membership{UserID: userID, Role: memberrole.Owner}}
+	}
+	demote := func(env *testhelper.TestEnv, _ *memberships.Module, s *ent.Scoped, userID, id int64) func() error {
 		return func() error {
-			_, err := changeRole(t, env, s, owner, memberships.ChangeRoleInput{ID: id, Role: memberrole.Member})
+			_, err := changeRole(t, env, s, self(userID), memberships.ChangeRoleInput{ID: id, Role: memberrole.Member})
 			return err
 		}
 	}
-	remove := func(env *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, id int64) func() error {
-		return func() error { return deactivate(t, env, ms, s, owner, id) }
+	remove := func(env *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, userID, id int64) func() error {
+		return func() error { return deactivate(t, env, ms, s, self(userID), id) }
 	}
-	type change func(env *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, id int64) func() error
+	type change func(env *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, userID, id int64) func() error
 
 	for name, changes := range map[string][2]change{
 		"two demotions":                 {demote, demote},
@@ -49,8 +53,8 @@ func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
 			})
 
 			errs := env.QueueBehind(t, release,
-				testhelper.Writer{Name: "first", Run: changes[0](env, ms, s, fixtures.InitechOwnerMembershipID)},
-				testhelper.Writer{Name: "second", Run: changes[1](env, ms, s, fixtures.InitechCoOwnerMembershipID)},
+				testhelper.Writer{Name: "first", Run: changes[0](env, ms, s, fixtures.InitechOwnerOlgaID, fixtures.InitechOwnerMembershipID)},
+				testhelper.Writer{Name: "second", Run: changes[1](env, ms, s, fixtures.InitechCoOwnerOwenID, fixtures.InitechCoOwnerMembershipID)},
 			)
 
 			require.NoError(t, errs["first"])
@@ -87,6 +91,14 @@ func leave(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, userID int64) e
 	t.Helper()
 	// test writes: Leaving is the operation under test; each caller asserts its outcome
 	return testhelper.Module[*teammembers.UseCase](env).Leave(t.Context(), s, userID)
+}
+
+// reactivate gives the Deactivated Membership id of Workspace s its access back.
+func reactivate(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, caller memberships.Caller, id int64) (*ent.Membership, error) {
+	t.Helper()
+	// test writes: the Reactivation is the operation under test; each caller asserts its outcome
+	m, err := testhelper.Module[*teammembers.UseCase](env).Reactivate(t.Context(), s, caller, id)
+	return m.Membership, err
 }
 
 // deleteForGood deletes the Membership id of a Deactivated member of Workspace s.

@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
@@ -64,9 +65,14 @@ func resetEntries(t *testing.T, env *testhelper.TestEnv) []*ent.AuditEntry {
 func TestResetOfTheCallersOwnSecondFactorIsRefused(t *testing.T) {
 	env, _ := setup(t)
 	ctx := t.Context()
+	jane := janeResets(events.Actor{Kind: events.ActorUser, ID: "2"})
+	jane.Membership.UserID = fixtures.OwnerJaneID
+	// test writes: Sam becomes an Owner, so that the refusal is for the reset of their own factor
+	_, err := testhelper.Module[*teammembers.UseCase](env).ChangeRole(ctx, env.DB.Scoped(fixtures.GlobexID), jane, memberships.ChangeRoleInput{ID: fixtures.GlobexSamMembershipID, Role: memberrole.Owner})
+	require.NoError(t, err)
 	sam := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "9"}, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.SecondFactorSamID}}}}
 
-	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, sam)
+	err = testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, sam)
 
 	require.ErrorIs(t, err, memberships.ErrResetOwnSecondFactor)
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, fixtures.SecondFactorSamID)
@@ -193,13 +199,15 @@ func TestResetIsRefusedWhenTheMemberIsAnOwnerOfAnotherWorkspaceTheCallerOnlyAdmi
 func TestResetWithoutASecondFactorChangesNothing(t *testing.T) {
 	env, _ := setup(t)
 	ctx := t.Context()
-	before, err := env.DB.User.Get(ctx, fixtures.OwnerJohnID)
+	const admin = fixtures.AdminAliceID
+	before, err := env.DB.User.Get(ctx, admin)
 	require.NoError(t, err)
+	john := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "1"}, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnerJohnID}}}}
 
-	err = testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AcmeOwnerMembershipID, janeResets(events.Actor{Kind: events.ActorUser, ID: "2"}))
+	err = testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AcmeAdminMembershipID, john)
 	require.ErrorIs(t, err, secondfactors.ErrNothingToReset)
 
-	after, err := env.DB.User.Get(ctx, fixtures.OwnerJohnID)
+	after, err := env.DB.User.Get(ctx, admin)
 	require.NoError(t, err)
 	assert.Equal(t, before.SessionEpoch, after.SessionEpoch, "no session ends")
 }
@@ -327,7 +335,7 @@ func TestLifecycleConfirmationCannotUndoAReset(t *testing.T) {
 }
 
 // A regeneration spends its code with the User row locked, so it runs before a reset or after it: after
-// it, on the User as loaded before, there is no factor to issue codes for.
+// it, on the User as loaded before, the session it was checked for has ended.
 func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 	r := newFactorRace(t)
 	before := r.client.User.GetX(t.Context(), fixtures.SecondFactorSamID)
@@ -336,7 +344,7 @@ func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 
 	_, stale := r.self.RegenerateRecoveryCodes(t.Context(), before, secondfactors.CodeInput{Proof: users.IdentityProof{Password: fixtures.SecondFactorSamPassword}, Code: fixtures.SecondFactorSamRecoveryCode})
 
-	require.ErrorIs(t, stale, secondfactors.ErrNotActive)
+	require.ErrorIs(t, stale, users.ErrIdentityProofRequired)
 	f, err := r.client.SecondFactor.Query().Where(secondfactor.UserID(fixtures.SecondFactorSamID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, f.SecretEncrypted)

@@ -21,7 +21,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -60,22 +62,26 @@ var (
 	// ErrDeactivatedMember means the invited address belongs to a Deactivated member of the
 	// Workspace: only a Reactivation brings them back (ADR 0318).
 	ErrDeactivatedMember = validation.Conflict("invitations: invited email is a deactivated member", i18n.ErrorsDeactivatedMember)
+	// ErrWorkspaceAdmitsNobody refuses inviting into a Workspace that takes no new member: it is
+	// suspended or in its deletion window.
+	ErrWorkspaceAdmitsNobody = validation.Conflict("invitations: the workspace takes no new members", i18n.ErrorsInvitationWorkspaceFrozen)
 )
 
 // Module reads and writes Invitations.
 type Module struct {
 	unscoped *ent.Unscoped
 	bus      *events.Bus
+	members  *memberships.Module
 	now      func() time.Time
 	// perDay is how many Invitations a Workspace may create or renew in 24 hours.
 	perDay int
 }
 
 // New builds the module over the ent client; the bus opens the transactions of an issue and a
-// revocation, which record their Audit entries. now is the Instance clock a link expires by, and
+// revocation, which record their Audit entries, and members reads the inviter's right. now is the Instance clock a link expires by, and
 // perDay the number of Invitations a Workspace may create or renew in 24 hours.
-func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time, perDay int) *Module {
-	return &Module{unscoped: unscoped, bus: bus, now: now, perDay: perDay}
+func New(unscoped *ent.Unscoped, bus *events.Bus, members *memberships.Module, now func() time.Time, perDay int) *Module {
+	return &Module{unscoped: unscoped, bus: bus, members: members, now: now, perDay: perDay}
 }
 
 // AcceptableOver refuses with ErrDeactivatedMember an acceptance over the Membership existing, when
@@ -100,14 +106,21 @@ func (m *Module) PendingInvitations(ctx context.Context, s *ent.Scoped) ([]*ent.
 
 // PendingInvitation looks up a pending, unexpired Invitation by its raw token, with
 // its Workspace edge. The token is the authorization, so no Workspace is known up
-// front. ErrInvitationLinkNotFound when there is none. The module that accepts the Invitation
+// front. ErrInvitationLinkNotFound when there is none, and for a Workspace that admits nobody
+// (suspended, or in its deletion window). The module that accepts the Invitation
 // (users.InvitedAccounts.AcceptInvitationLink) looks it up here too.
 func (m *Module) PendingInvitation(ctx context.Context, token string) (*ent.Invitation, error) {
 	inv, err := m.unscoped.Invitation.Query().
 		Where(invitation.TokenHash(credentials.HashSecret(token)), PendingAt(m.now())).
 		WithWorkspace().
 		Only(ctx)
-	return inv, db.NotFoundAs(err, ErrInvitationLinkNotFound)
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrInvitationLinkNotFound)
+	}
+	if suspension.AdmitsNobody(inv.Edges.Workspace) {
+		return nil, ErrInvitationLinkNotFound
+	}
+	return inv, nil
 }
 
 // LockPendingIn reads the Invitation inv of the scoped Workspace again, on the transaction of the
@@ -130,8 +143,16 @@ func PendingAt(now time.Time) predicate.Invitation {
 // MarkAcceptedIn marks the Invitation id of the scoped Workspace accepted, on the transaction of
 // the acceptance that made its Membership, at the module's now, and clears its address: an accepted
 // Invitation is only the latch, and the address would outlive a User who deletes themself
-// (ADR 0050).
+// (ADR 0050). The Workspace is read again here: one suspended or deleted since the link was looked up
+// admits nobody (ErrInvitationLinkNotFound), so the acceptance rolls back.
 func (m *Module) MarkAcceptedIn(ctx context.Context, ts *ent.Scoped, id int64) error {
+	ws, err := ts.Workspace(ctx)
+	if err != nil {
+		return err
+	}
+	if suspension.AdmitsNobody(ws) {
+		return ErrInvitationLinkNotFound
+	}
 	at := m.now()
 	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := ts.Invitation().Update().
@@ -196,6 +217,8 @@ type Invited struct {
 // refused whole: nothing is invited. An address of a Deactivated member is skipped too, for only a
 // Reactivation brings them back (ADR 0318).
 // An accepted Invitation stays accepted: inviting its address again creates a new row.
+// The inviter's right to invite is read again under the Workspace's lock (requireInviterIn), and a
+// Workspace that admits nobody is ErrWorkspaceAdmitsNobody.
 func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, in InviteInput) (Invited, error) {
 	emails, err := normalizeEmails(in.Emails)
 	if err != nil {
@@ -204,6 +227,9 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	var out Invited
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
+		if err := m.requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
+			return err
+		}
 		members, err := ts.Membership().Query().
 			Where(membership.HasUserWith(user.EmailIn(emails...))).
 			WithUser().
@@ -256,10 +282,14 @@ type ResendInput struct {
 // `invitation.create` and mailed. It becomes the Invitation of whoever resends it, who holds the new
 // link (ADR 0354). It counts against the Workspace's daily number of invitations
 // (ErrInvitationLimit). ErrInvitationNotFound when the Invitation is not pending in the Workspace.
+// It asks of whoever resends what Invite asks.
 func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, in ResendInput) (Issued, error) {
 	var out Issued
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
+		if err := m.requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
+			return err
+		}
 		inv, err := ts.Invitation().Query().Where(invitation.ID(in.ID), invitation.AcceptedAtIsNil()).Only(ctx)
 		if err != nil {
 			return db.NotFoundAs(err, ErrInvitationNotFound)
@@ -275,6 +305,22 @@ func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		return Issued{}, err
 	}
 	return out, nil
+}
+
+// requireInviterIn refuses an invite, on the transaction ts is bound to, by a member who may no
+// longer invite (ADR 0354), and one into a Workspace that admits nobody.
+func (m *Module) requireInviterIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
+	if _, err := m.members.RequireMemberIn(ctx, ts, userID, memberships.PermMembersManage); err != nil {
+		return err
+	}
+	ws, err := ts.Workspace(ctx)
+	if err != nil {
+		return err
+	}
+	if suspension.AdmitsNobody(ws) {
+		return ErrWorkspaceAdmitsNobody
+	}
+	return nil
 }
 
 // normalizeEmails puts each address in its account email case, refusing the first that is none on

@@ -34,10 +34,14 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -63,6 +67,9 @@ var (
 	// 5.2, invalid_grant). A refresh token's refusal (internal/domain/identity/apitokens) is one too.
 	ErrInvalidGrant = validation.InvalidReference("oauthclients: invalid grant", i18n.ErrorsOauthGrantInvalid)
 )
+
+// ErrSessionEnded refuses an approval made on a session that ended before its code was stored.
+var ErrSessionEnded = validation.Unauthorized("oauthclients: the session ended", i18n.ErrorsUnauthorized)
 
 var errUnknownCode = InvalidGrant("unknown or expired code")
 
@@ -90,6 +97,8 @@ type Module struct {
 	ent *ent.Client
 	// fetcher downloads Client ID Metadata Documents; it must be an SSRF-hardened client.
 	fetcher webhook.Doer
+	// bus opens the transaction that stores a code.
+	bus *events.Bus
 	// admit admits the User deciding to the Workspace their decision names.
 	admit *admission.Module
 	// issuer is this authorization server's issuer, the app's public origin.
@@ -98,12 +107,12 @@ type Module struct {
 	now func() time.Time
 }
 
-// New builds the module over the ent client; fetcher downloads Client ID Metadata Documents and
-// must come from webhook.NewClient or NewClientAllowing; admit is the admission module, which
-// admits the User whose decision Decide records; issuer is the app's public origin, which the
-// authorization responses name; now is the Instance clock.
-func New(client *ent.Client, fetcher webhook.Doer, admit *admission.Module, issuer origin.Origin, now func() time.Time) *Module {
-	return &Module{ent: client, fetcher: fetcher, admit: admit, issuer: issuer, now: now}
+// New builds the module over the ent client; bus opens the transaction of a code; fetcher downloads
+// Client ID Metadata Documents and must come from webhook.NewClient (NewFetcher); admit is the
+// admission module, which admits the User whose decision Decide records; issuer is the app's public
+// origin, which the authorization responses name; now is the Instance clock.
+func New(client *ent.Client, bus *events.Bus, fetcher webhook.Doer, admit *admission.Module, issuer origin.Origin, now func() time.Time) *Module {
+	return &Module{ent: client, bus: bus, fetcher: fetcher, admit: admit, issuer: issuer, now: now}
 }
 
 // Request is a validated authorization request, ready for the consent screen.
@@ -170,20 +179,23 @@ func (s *Module) Describe(ctx context.Context, a Authorization) (*Request, error
 
 // Decide records the user's decision and returns the URL to send their browser
 // to: back to the client with a one-time code, or with access_denied. The User is admitted to the
-// Workspace the decision names before anything else, as Access admits the Membership of any
+// Workspace the decision names, as Access admits the Membership of any
 // operation of a Workspace: workspaces.ErrNotFound for a Workspace the User is no member of (or
 // none named), then the refusals of the admission. Any member may consent, but only the scopes
 // their Role may grant (memberships.MayGrant).
+//
+// The client is loaded first, since a metadata client is fetched from a server of its own, so
+// nothing is checked about the User before a wait of its choosing. The code is stored in a
+// transaction that reads the User and the Membership again (storeCode).
 func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if d.Admission.WorkspaceID == 0 {
 		return "", workspaces.ErrNotFound
 	}
-	admitted, err := s.admit.Admit(ctx, d.Admission)
+	client, err := s.Client(ctx, d.ClientID, d.RedirectURI)
 	if err != nil {
 		return "", err
 	}
-	member := admitted.Caller.Membership
-	client, err := s.Client(ctx, d.ClientID, d.RedirectURI)
+	admitted, err := s.admit.Admit(ctx, d.Admission)
 	if err != nil {
 		return "", err
 	}
@@ -206,26 +218,56 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if d.AllowSetup {
 		granted = append(granted, setup...)
 	}
-	// Any member may consent, but only the scopes their Role may grant (ADR 0061): the consent
-	// screen offers no other, and the first one beyond the Role refuses the whole decision.
-	if err := memberships.MayGrant(member.Role, granted); err != nil {
-		return "", err
-	}
-
 	code := credentials.GenerateTokenSecret()
-	_, err = admitted.Scoped.OAuthCode().Create().
-		SetCodeHash(credentials.HashSecret(code)).
-		SetClientID(client.ID).
-		SetMembershipID(member.ID).
-		SetRedirectURI(d.RedirectURI).
-		SetCodeChallenge(d.CodeChallenge).
-		SetScopes(granted).
-		SetExpiresAt(s.now().Add(codeTTL)).
-		Save(ctx)
+	err = s.storeCode(ctx, admitted, d.Admission.User, func(ts *ent.Scoped, member *ent.Membership) error {
+		// Any member may consent, but only the scopes their Role may grant (ADR 0061): the consent
+		// screen offers no other, and the first one beyond the Role refuses the whole decision.
+		if err := memberships.MayGrant(member.Role, granted); err != nil {
+			return err
+		}
+		return ts.OAuthCode().Create().
+			SetCodeHash(credentials.HashSecret(code)).
+			SetClientID(client.ID).
+			SetMembershipID(member.ID).
+			SetRedirectURI(d.RedirectURI).
+			SetCodeChallenge(d.CodeChallenge).
+			SetScopes(granted).
+			SetExpiresAt(s.now().Add(codeTTL)).
+			Exec(ctx)
+	})
 	if err != nil {
 		return "", err
 	}
 	return s.RedirectWith(d.RedirectURI, url.Values{"code": {code}}, d.State)
+}
+
+// storeCode runs write, the insert of a code approved by the User u, in one transaction with the
+// check of who approved it. It reads the User's row and then the Membership, both locked for share,
+// and refuses a session that has ended since u was loaded (ErrSessionEnded) and a Membership that no
+// longer has access (workspaces.ErrNotFound). A first proof of the address (ADR 0170) or a
+// Deactivation either commits first, and no code is stored, or waits and then deletes it.
+func (s *Module) storeCode(ctx context.Context, admitted admission.Admitted, u *ent.User, write func(ts *ent.Scoped, member *ent.Membership) error) error {
+	return s.bus.WithinScopedTx(ctx, admitted.Scoped, func(ts *ent.Scoped, _ events.Publisher) error {
+		unscoped, err := s.bus.UnscopedIn(ts)
+		if err != nil {
+			return err
+		}
+		held, err := unscoped.User.Query().Where(user.ID(u.ID)).ForShare().Only(ctx)
+		if err != nil {
+			return db.NotFoundAs(err, ErrSessionEnded)
+		}
+		if !sessions.Current(held, u.SessionEpoch) {
+			return ErrSessionEnded
+		}
+		member, err := ts.Membership().Query().
+			Where(membership.ID(admitted.Caller.Membership.ID), access.Active()).
+			ForShare().
+			Only(ctx)
+		if err != nil {
+			return db.NotFoundAs(err, workspaces.ErrNotFound)
+		}
+		return write(ts, member)
+	})
 }
 
 // Client loads a registered client, or the client a metadata client_id names, and checks

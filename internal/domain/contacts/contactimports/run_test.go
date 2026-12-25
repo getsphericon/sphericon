@@ -301,7 +301,7 @@ func TestARunWhoseMemberLostContactsImportEndsCancelled(t *testing.T) {
 	id := pausedAfterABatch(t, env, fixtures.AcmeAdminMembershipID)
 	// test writes: the role change while the run goes on is the operation under test: the run must end cancelled
 	_, err := testhelper.Module[*teammembers.UseCase](env).ChangeRole(ctx, acme,
-		memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}},
+		memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{UserID: fixtures.OwnerJohnID, Role: memberrole.Owner}},
 		memberships.ChangeRoleInput{ID: fixtures.AcmeAdminMembershipID, Role: memberrole.Member})
 	require.NoError(t, err)
 

@@ -889,11 +889,11 @@ var identityPackage = do.Package(
 	}),
 	// The Join link (ADR 0317): its lookup by token takes the Unscoped, its token the cipher.
 	do.Lazy(func(i do.Injector) (*joinlinks.Module, error) {
-		return joinlinks.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
+		return joinlinks.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Invitations (ADR 0102): their lookup by token takes the Unscoped.
 	do.Lazy(func(i do.Injector) (*invitations.Module, error) {
-		return invitations.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i),
+		return invitations.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[Clock](i),
 			do.MustInvoke[*config.Config](i).InvitationsPerWorkspacePerDay), nil
 	}),
 	do.Lazy(func(i do.Injector) (*secondfactors.Module, error) {
@@ -948,7 +948,7 @@ var identityPackage = do.Package(
 	}),
 	// OAuth 2.1 for MCP connectors (ADR 0016).
 	do.Lazy(func(i do.Injector) (*oauthclients.Module, error) {
-		return oauthclients.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[OAuthFetcher](i).Doer, do.MustInvoke[*admission.Module](i), do.MustInvoke[*config.Config](i).AppURL, do.MustInvoke[Clock](i)), nil
+		return oauthclients.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[OAuthFetcher](i).Doer, do.MustInvoke[*admission.Module](i), do.MustInvoke[*config.Config](i).AppURL, do.MustInvoke[Clock](i)), nil
 	}),
 	// The tokens whose request names no Workspace yet: an Agent connection the token endpoint exchanges a
 	// code or a refresh token for.
@@ -1713,8 +1713,8 @@ var surfacesPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		return apiauth.NewSessions(cfg.JWTSecret, cfg.SessionTTL, cfg.SecureCookies(), do.MustInvoke[Clock](i), cfg.JWTVerifySecrets()...), nil
 	}),
-	do.Lazy(func(i do.Injector) (OAuthFetcher, error) {
-		return OAuthFetcher{oauthclients.NewFetcher(do.MustInvoke[*config.Config](i).OutboundAllow)}, nil
+	do.Lazy(func(do.Injector) (OAuthFetcher, error) {
+		return OAuthFetcher{oauthclients.NewFetcher()}, nil
 	}),
 	// The OAuth server's protocol endpoints (internal/api/oauth), which the router mounts.
 	do.Lazy(func(i do.Injector) (*oauth.Server, error) {

@@ -21151,6 +21151,22 @@ func (c *StaffInvitationClient) GetX(ctx context.Context, id int64) *StaffInvita
 	return obj
 }
 
+// QueryInviter queries the inviter edge of a StaffInvitation.
+func (c *StaffInvitationClient) QueryInviter(_m *StaffInvitation) *StaffMemberQuery {
+	query := (&StaffMemberClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(staffinvitation.Table, staffinvitation.FieldID, id),
+			sqlgraph.To(staffmember.Table, staffmember.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, staffinvitation.InviterTable, staffinvitation.InviterColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *StaffInvitationClient) Hooks() []Hook {
 	return c.hooks.StaffInvitation
@@ -21282,6 +21298,22 @@ func (c *StaffMemberClient) GetX(ctx context.Context, id int64) *StaffMember {
 		panic(err)
 	}
 	return obj
+}
+
+// QuerySentInvitations queries the sent_invitations edge of a StaffMember.
+func (c *StaffMemberClient) QuerySentInvitations(_m *StaffMember) *StaffInvitationQuery {
+	query := (&StaffInvitationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(staffmember.Table, staffmember.FieldID, id),
+			sqlgraph.To(staffinvitation.Table, staffinvitation.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, staffmember.SentInvitationsTable, staffmember.SentInvitationsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
 }
 
 // Hooks returns the client hooks.

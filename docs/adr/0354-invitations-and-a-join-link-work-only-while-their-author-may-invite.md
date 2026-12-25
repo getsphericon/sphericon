@@ -31,6 +31,13 @@ access, but not when their Role was lowered, and kept admitting people for up to
   revoked it, and the Deactivation deletes the authorization codes that were still to become an Agent
   connection.
 
+- **The right is read again where it is used.** The Admission decides a Role before the operation's
+  transaction. Every change of a Membership takes the Workspace's lock, as inviting and creating a
+  Join link do; Invite, Resend and the creation of a Join link then read the author's Membership again,
+  locked for share, and every change of another member reads its caller's. So the two sides take
+  turns: what the author made is there for the change to end, or the author is refused. User deletion
+  takes no Workspace lock and is held by the row lock alone.
+
 ## Considered options
 
 - **Keep the Invitations and let an Owner revoke them by hand.** Rejected: nothing tells the Owner which

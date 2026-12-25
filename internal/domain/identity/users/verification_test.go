@@ -127,13 +127,13 @@ func TestAnAcceptedInvitationKeepsNoAddress(t *testing.T) {
 func TestAnInvitationReissuedSinceItWasReadIsNotAccepted(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.InvitedAccounts](env)
-	read := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationInvitedOscarMemberID)
+	read := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationAcmeOscarID)
 	// test writes: the resend is what ends the link the acceptance below was read with
 	_, err := testhelper.Module[*invitations.Module](env).Resend(t.Context(), env.DB.Scoped(read.WorkspaceID), events.Actor{Kind: events.ActorSystem},
 		invitations.ResendInput{ID: read.ID, InvitedBy: fixtures.OwnerJohnID})
 	require.NoError(t, err)
 
-	err = acc.AcceptInvitation(t.Context(), read, users.InvitationAcceptance{SessionEmail: fixtures.InvitedVeraEmail})
+	err = acc.AcceptInvitation(t.Context(), read, users.InvitationAcceptance{SessionEmail: fixtures.OutsiderOscarEmail})
 
 	require.ErrorIs(t, err, invitations.ErrInvitationLinkNotFound)
 }

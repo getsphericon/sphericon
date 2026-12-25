@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
+	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
@@ -60,6 +61,20 @@ func (_c *StaffInvitationCreate) SetEmail(v emailaddress.Address) *StaffInvitati
 // SetPermissions sets the "permissions" field.
 func (_c *StaffInvitationCreate) SetPermissions(v []staffpermission.Permission) *StaffInvitationCreate {
 	_c.mutation.SetPermissions(v)
+	return _c
+}
+
+// SetInvitedBy sets the "invited_by" field.
+func (_c *StaffInvitationCreate) SetInvitedBy(v int64) *StaffInvitationCreate {
+	_c.mutation.SetInvitedBy(v)
+	return _c
+}
+
+// SetNillableInvitedBy sets the "invited_by" field if the given value is not nil.
+func (_c *StaffInvitationCreate) SetNillableInvitedBy(v *int64) *StaffInvitationCreate {
+	if v != nil {
+		_c.SetInvitedBy(*v)
+	}
 	return _c
 }
 
@@ -155,6 +170,25 @@ func (_c *StaffInvitationCreate) SetNillableChallengeExpiresAt(v *time.Time) *St
 func (_c *StaffInvitationCreate) SetID(v int64) *StaffInvitationCreate {
 	_c.mutation.SetID(v)
 	return _c
+}
+
+// SetInviterID sets the "inviter" edge to the StaffMember entity by ID.
+func (_c *StaffInvitationCreate) SetInviterID(id int64) *StaffInvitationCreate {
+	_c.mutation.SetInviterID(id)
+	return _c
+}
+
+// SetNillableInviterID sets the "inviter" edge to the StaffMember entity by ID if the given value is not nil.
+func (_c *StaffInvitationCreate) SetNillableInviterID(id *int64) *StaffInvitationCreate {
+	if id != nil {
+		_c = _c.SetInviterID(*id)
+	}
+	return _c
+}
+
+// SetInviter sets the "inviter" edge to the StaffMember entity.
+func (_c *StaffInvitationCreate) SetInviter(v *StaffMember) *StaffInvitationCreate {
+	return _c.SetInviterID(v.ID)
 }
 
 // Mutation returns the StaffInvitationMutation object of the builder.
@@ -319,6 +353,23 @@ func (_c *StaffInvitationCreate) createSpec() (*StaffInvitation, *sqlgraph.Creat
 	if value, ok := _c.mutation.ChallengeExpiresAt(); ok {
 		_spec.SetField(staffinvitation.FieldChallengeExpiresAt, field.TypeTime, value)
 		_node.ChallengeExpiresAt = value
+	}
+	if nodes := _c.mutation.InviterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   staffinvitation.InviterTable,
+			Columns: []string{staffinvitation.InviterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(staffmember.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.InvitedBy = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

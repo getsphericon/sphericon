@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
@@ -70,6 +71,11 @@ func UpdatedAt(v time.Time) predicate.StaffInvitation {
 func Email(v emailaddress.Address) predicate.StaffInvitation {
 	vc := string(v)
 	return predicate.StaffInvitation(sql.FieldEQ(FieldEmail, vc))
+}
+
+// InvitedBy applies equality check predicate on the "invited_by" field. It's identical to InvitedByEQ.
+func InvitedBy(v int64) predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldEQ(FieldInvitedBy, v))
 }
 
 // TokenHash applies equality check predicate on the "token_hash" field. It's identical to TokenHashEQ.
@@ -269,6 +275,36 @@ func EmailEqualFold(v emailaddress.Address) predicate.StaffInvitation {
 func EmailContainsFold(v emailaddress.Address) predicate.StaffInvitation {
 	vc := string(v)
 	return predicate.StaffInvitation(sql.FieldContainsFold(FieldEmail, vc))
+}
+
+// InvitedByEQ applies the EQ predicate on the "invited_by" field.
+func InvitedByEQ(v int64) predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldEQ(FieldInvitedBy, v))
+}
+
+// InvitedByNEQ applies the NEQ predicate on the "invited_by" field.
+func InvitedByNEQ(v int64) predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldNEQ(FieldInvitedBy, v))
+}
+
+// InvitedByIn applies the In predicate on the "invited_by" field.
+func InvitedByIn(vs ...int64) predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldIn(FieldInvitedBy, vs...))
+}
+
+// InvitedByNotIn applies the NotIn predicate on the "invited_by" field.
+func InvitedByNotIn(vs ...int64) predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldNotIn(FieldInvitedBy, vs...))
+}
+
+// InvitedByIsNil applies the IsNil predicate on the "invited_by" field.
+func InvitedByIsNil() predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldIsNull(FieldInvitedBy))
+}
+
+// InvitedByNotNil applies the NotNil predicate on the "invited_by" field.
+func InvitedByNotNil() predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldNotNull(FieldInvitedBy))
 }
 
 // TokenHashEQ applies the EQ predicate on the "token_hash" field.
@@ -754,6 +790,29 @@ func ChallengeExpiresAtIsNil() predicate.StaffInvitation {
 // ChallengeExpiresAtNotNil applies the NotNil predicate on the "challenge_expires_at" field.
 func ChallengeExpiresAtNotNil() predicate.StaffInvitation {
 	return predicate.StaffInvitation(sql.FieldNotNull(FieldChallengeExpiresAt))
+}
+
+// HasInviter applies the HasEdge predicate on the "inviter" edge.
+func HasInviter() predicate.StaffInvitation {
+	return predicate.StaffInvitation(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, InviterTable, InviterColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasInviterWith applies the HasEdge predicate on the "inviter" edge with a given conditions (other predicates).
+func HasInviterWith(preds ...predicate.StaffMember) predicate.StaffInvitation {
+	return predicate.StaffInvitation(func(s *sql.Selector) {
+		step := newInviterStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
 }
 
 // And groups predicates with the AND operator between them.

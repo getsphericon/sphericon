@@ -30,10 +30,11 @@ const (
 	metadataFetchTimeout = 5 * time.Second
 )
 
-// NewFetcher is the client that downloads metadata documents: SSRF-hardened, honouring the
-// Instance's internal allowlist (ADR 0039), never following redirects.
-func NewFetcher(allow webhook.Allowlist) webhook.Doer {
-	return webhook.NewClientAllowing(metadataFetchTimeout, allow)
+// NewFetcher is the client that downloads metadata documents: SSRF-hardened, never following
+// redirects. It takes no internal allowlist (ADR 0016): the address it fetches is the client_id of an
+// anonymous request, not one the Instance's operator or a Workspace configured.
+func NewFetcher() webhook.Doer {
+	return webhook.NewClient(metadataFetchTimeout)
 }
 
 // metadataDocument is the part of a Client ID Metadata Document that sphericon reads.

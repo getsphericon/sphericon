@@ -4,7 +4,9 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
@@ -25,10 +27,28 @@ func (StaffInvitation) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}}
 }
 
+func (StaffInvitation) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("inviter", StaffMember.Type).
+			Ref("sent_invitations").
+			Field("invited_by").
+			Unique(),
+	}
+}
+
+func (StaffInvitation) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("invited_by")}
+}
+
 func (StaffInvitation) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("email").GoType(emailaddress.Address("")).NotEmpty().Unique().Immutable(),
 		field.JSON("permissions", []staffpermission.Permission{}),
+		// The Staff member who is shown the link: they issued the invitation, or reissued it last. It
+		// ends when they can no longer issue it.
+		field.Int64("invited_by").
+			Optional().
+			Nillable(),
 		field.String("token_hash").NotEmpty().Sensitive().Unique(),
 		field.String("activation_url_encrypted").Sensitive().Optional(),
 		field.Enum("delivery_state").

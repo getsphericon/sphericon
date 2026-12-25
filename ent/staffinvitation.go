@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
+	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
@@ -29,6 +30,8 @@ type StaffInvitation struct {
 	Email emailaddress.Address `json:"email,omitempty"`
 	// Permissions holds the value of the "permissions" field.
 	Permissions []staffpermission.Permission `json:"permissions,omitempty"`
+	// InvitedBy holds the value of the "invited_by" field.
+	InvitedBy *int64 `json:"invited_by,omitempty"`
 	// TokenHash holds the value of the "token_hash" field.
 	TokenHash string `json:"-"`
 	// ActivationURLEncrypted holds the value of the "activation_url_encrypted" field.
@@ -45,7 +48,30 @@ type StaffInvitation struct {
 	TotpSecretEncrypted string `json:"-"`
 	// ChallengeExpiresAt holds the value of the "challenge_expires_at" field.
 	ChallengeExpiresAt time.Time `json:"challenge_expires_at,omitempty"`
-	selectValues       sql.SelectValues
+	// Edges holds the relations/edges for other nodes in the graph.
+	// The values are being populated by the StaffInvitationQuery when eager-loading is set.
+	Edges        StaffInvitationEdges `json:"edges"`
+	selectValues sql.SelectValues
+}
+
+// StaffInvitationEdges holds the relations/edges for other nodes in the graph.
+type StaffInvitationEdges struct {
+	// Inviter holds the value of the inviter edge.
+	Inviter *StaffMember `json:"inviter,omitempty"`
+	// loadedTypes holds the information for reporting if a
+	// type was loaded (or requested) in eager-loading or not.
+	loadedTypes [1]bool
+}
+
+// InviterOrErr returns the Inviter value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e StaffInvitationEdges) InviterOrErr() (*StaffMember, error) {
+	if e.Inviter != nil {
+		return e.Inviter, nil
+	} else if e.loadedTypes[0] {
+		return nil, &NotFoundError{label: staffmember.Label}
+	}
+	return nil, &NotLoadedError{edge: "inviter"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -55,7 +81,7 @@ func (*StaffInvitation) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case staffinvitation.FieldPermissions:
 			values[i] = new([]byte)
-		case staffinvitation.FieldID:
+		case staffinvitation.FieldID, staffinvitation.FieldInvitedBy:
 			values[i] = new(sql.NullInt64)
 		case staffinvitation.FieldEmail, staffinvitation.FieldTokenHash, staffinvitation.FieldActivationURLEncrypted, staffinvitation.FieldDeliveryState, staffinvitation.FieldChallengeHash, staffinvitation.FieldPasswordHash, staffinvitation.FieldTotpSecretEncrypted:
 			values[i] = new(sql.NullString)
@@ -107,6 +133,13 @@ func (_m *StaffInvitation) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Permissions); err != nil {
 					return fmt.Errorf("unmarshal field permissions: %w", err)
 				}
+			}
+		case staffinvitation.FieldInvitedBy:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field invited_by", values[i])
+			} else if value.Valid {
+				_m.InvitedBy = new(int64)
+				*_m.InvitedBy = value.Int64
 			}
 		case staffinvitation.FieldTokenHash:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -169,6 +202,11 @@ func (_m *StaffInvitation) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
+// QueryInviter queries the "inviter" edge of the StaffInvitation entity.
+func (_m *StaffInvitation) QueryInviter() *StaffMemberQuery {
+	return NewStaffInvitationClient(_m.config).QueryInviter(_m)
+}
+
 // Update returns a builder for updating this StaffInvitation.
 // Note that you need to call StaffInvitation.Unwrap() before calling this method if this StaffInvitation
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -203,6 +241,11 @@ func (_m *StaffInvitation) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("permissions=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Permissions))
+	builder.WriteString(", ")
+	if v := _m.InvitedBy; v != nil {
+		builder.WriteString("invited_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("token_hash=<sensitive>")
 	builder.WriteString(", ")

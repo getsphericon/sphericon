@@ -49,7 +49,7 @@ func NewWorkspaceFactors(factors *Module, members *memberships.Module) *Workspac
 func (m *WorkspaceFactors) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, caller memberships.Caller) error {
 	return m.factors.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		target, err := m.members.SecondFactorResetTarget(ctx, tx.Scoped(s.WorkspaceID()), memberships.SecondFactorResetTargetInput{
-			CallerID: caller.User().ID, CallerRole: caller.Role(), TargetID: membershipID,
+			CallerID: caller.User().ID, TargetID: membershipID,
 		})
 		if err != nil {
 			return err

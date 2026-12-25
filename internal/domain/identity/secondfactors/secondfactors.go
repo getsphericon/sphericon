@@ -112,6 +112,14 @@ func snapshotIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, er
 	return snapshot{User: u, Factor: f}, err
 }
 
+// provenBy refuses a change the User u asked for whose stored row, as before read it, has moved off
+// the session epoch or password of u, the ones the session and the proof of identity were checked
+// against (ADR 0020): users.ErrIdentityProofRequired. A change that writes the User row (move) then
+// takes it only as before read it.
+func provenBy(before snapshot, u *ent.User) error {
+	return users.RequireStillProven(before.User, u)
+}
+
 // lockedIn locks the User row, then reads its factor (the lock order every change keeps).
 func (m *Module) lockedIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, error) {
 	u, err := m.users.LockIn(ctx, tx, userID)
@@ -184,11 +192,13 @@ func (m *SelfService) StartEnrollment(ctx context.Context, u *ent.User, proof us
 	if err := m.profile.ProveIdentity(ctx, u, proof); err != nil {
 		return nil, err
 	}
-	userID := u.ID
 	var enrollment *Enrollment
 	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		before, err := snapshotIn(ctx, tx, userID)
+		before, err := snapshotIn(ctx, tx, u.ID)
 		if err != nil {
+			return err
+		}
+		if err := provenBy(before, u); err != nil {
 			return err
 		}
 		key, err := totp.New(users.Issuer, before.User.Email.String())
@@ -227,11 +237,13 @@ func (m *SelfService) ConfirmEnrollment(ctx context.Context, u *ent.User, in Con
 	if err := m.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return nil, err
 	}
-	userID := u.ID
 	var issued *CodesIssued
 	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		before, err := snapshotIn(ctx, tx, userID)
+		before, err := snapshotIn(ctx, tx, u.ID)
 		if err != nil {
+			return err
+		}
+		if err := provenBy(before, u); err != nil {
 			return err
 		}
 		c := change{trigger: factorConfirm, stale: before.Factor != nil && before.Factor.Generation != in.EnrollmentID, at: m.factors.now()}
@@ -277,6 +289,9 @@ func (m *SelfService) confirmed(ctx context.Context, u *ent.User, in CodeInput, 
 		return m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 			before, err := m.factors.lockedIn(ctx, tx, u.ID)
 			if err != nil {
+				return err
+			}
+			if err := provenBy(before, u); err != nil {
 				return err
 			}
 			if err := decide(ctx, before.Factor, change{trigger: t}); err != nil {

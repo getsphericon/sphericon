@@ -22,7 +22,9 @@ art for marketing tools (Drip addresses an account by its id) agrees.
 - **Deletion is soft.** Only an Owner deletes, confirming by typing the name. For 30 days the
   Workspace is frozen (a Hold, as in ADR 0007) and hidden, and restorable; then a river job erases
   its data (heavy work is a job, never a migration, ADR 0033). The last Workspace may be deleted:
-  a User with none is sent to create one.
+  a User with none is sent to create one. The row that stays holds none of the Workspace's text or
+  settings: each column is cleared or set back to a new Workspace's value, but for the moments of what
+  happened to it and what Staff set on it (the reason of a suspension is text, and goes).
 
 ## Considered Options
 

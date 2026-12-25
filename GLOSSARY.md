@@ -1874,13 +1874,15 @@ _Avoid_: Operator (the former name), Admin (that is a workspace Role), superuser
 An authorization granted to a Staff member to perform an action on a resource type through the Staff surface.
 
 **Staff invitation**:
-An offer of Staff access to a specific email address with a set of initial Staff permissions.
+An offer of Staff access to a specific email address with a set of initial Staff permissions. It ends
+when the Staff member who is shown its link may no longer issue it.
 
 **Workspace deletion**:
 An Owner's removal of a Workspace, confirmed by typing its name. It is **soft**: for 30 days the
 Workspace is hidden from every Member's list and frozen like a suspension (nothing is sent), and
 the Owner can restore it; after that a background job erases its data (its jobs in the queue
-included), its Memberships go and its tracking hosts are released. Users are never deleted with it. Any Workspace can be deleted,
+included), its Memberships go and its tracking hosts are released, and the row that stays holds none
+of its text or settings. Users are never deleted with it. Any Workspace can be deleted,
 the last one included: a User with no Workspace is taken to create one.
 _Avoid_: archive, close
 
@@ -1893,7 +1895,9 @@ still see the suspension and appeal. Enforced in the **core** send path (the app
 the only reliable choke point). It records **attribution**: the actor that set it (an
 automated abuse detector — actor `system` — or a platform Staff member) and a reason. The
 automated path only fires above a minimum send volume (a rate is noise at low volume),
-notifies the workspace owner, and is one-click reversible by a Staff member. Suspension is the
+notifies the workspace owner, and is one-click reversible by a Staff member. A suspended Workspace
+also admits no new member: it sends no Invitation, and its Invitation links, Join link and Domain join
+admit nobody while it lasts. Suspension is the
 _reputation_ freeze; a Staff hold is a separate freeze set from outside for another reason,
 on the same core send chokepoint — the two are independent reasons, never merged.
 _Avoid_: Ban, lockout, disable, quota (suspension is not an entitlement state — see Staff hold)
