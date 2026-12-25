@@ -23,7 +23,7 @@ for the Go interfaces. The browser imports private workspace packages.
 **Package boundaries are checked by easement (`easement.yml`, `mise run check:arch`).** A surface
 package (`internal/api/{site,external,collect,forms,staff}`) never imports another surface, the core (`internal/{kernel,infra,domain,usecase}`)
 imports neither a surface nor `ee/`, and only the wiring packages (`internal/app`,
-`internal/server`, `internal/testhelper`, `internal/doctor`, `internal/healthcheck`) assemble them; only they import `ee/`, and the command line its Service credentials. Inside `ee/`, the Enterprise surfaces (`ee/api/**`,
+`internal/server`, `internal/testhelper`, `internal/doctor`, `internal/healthcheck`) assemble them. The core's wiring names no Edition: `ee/wiring` (component `ee-wiring`) adds the Enterprise Edition to its container, and only the program (`cmd/sphericon`) and the test harness import it (ADR 0393). The command line also imports the Service credentials. Inside `ee/`, the Enterprise surfaces (`ee/api/**`,
 component `ee-api`) call an Enterprise use case or domain module and hold neither the raw client
 nor the container, and only the Edition (`ee/ee.go`, component `ee-edition`) builds them: no
 Enterprise module imports a handler (see [Enterprise Edition layout](enterprise.md#enterprise-edition-layout)). The drivers (ADR 0102) are the API surfaces, their shared security
@@ -56,7 +56,7 @@ Enterprise runner's jobs to the core's job client as a `jobextension.Extension`;
 (`ee/ee.go`) schedules nothing and imports no river. A domain module or a use case does the work as a function
 and may queue a job (its args, river's insert), but declares no worker and no periodic job: a
 runner calls the function, and easement forbids river's `WorkerDefaults`,
-`AddWorker` and `NewPeriodicJob` below them. A new wiring package is added to the `wiring` component, never to a
+`AddWorker` and `NewPeriodicJob` below them. A new wiring package of the core is added to the `wiring` component, never to a
 baseline. The vocabulary (`internal/vocabulary`, component `vocabulary`, ADR 0253) is the bottom
 application tier: the types a table stores and the packages they are built from, such as `channels`,
 `providers`, `mailboxprovider`, `holdreason`, `skipreason`, `deferralcause`, `systemevent`,

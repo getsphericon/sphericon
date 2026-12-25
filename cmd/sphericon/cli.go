@@ -15,6 +15,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
+	"github.com/getsphericon/sphericon/ee/wiring"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
@@ -29,8 +30,7 @@ import (
 )
 
 // core is what the staff member commands call: the domain modules and use cases of the program
-// the command app builds, each built only when a command asks for it. The app implements it
-// (internal/app).
+// the command app builds, each built only when a command asks for it. The program implements it.
 type core interface {
 	ConnectionWithdrawal() (*connections.Withdrawal, error)
 	ProvisionManaged(ctx context.Context, workspaceID int64, input integrations.ManagedInput) (integrations.View, error)
@@ -43,6 +43,18 @@ type core interface {
 	EncryptionKey() (*instancestates.EncryptionKey, error)
 	Workspaces() (*workspaces.Module, error)
 	Bus() (*events.Bus, error)
+}
+
+// edition is the Edition this program is built with; the doctor, which builds no program, takes its
+// check of the License key apart (doctorCommand).
+var edition = app.WithEdition(wiring.Edition)
+
+// program is the command app with the modules of the Edition its commands call.
+type program struct{ *app.App }
+
+// ServiceCredentials is the Edition's Service credentials module.
+func (p program) ServiceCredentials() (*servicecredentials.Module, error) {
+	return wiring.ServiceCredentials(p.App)
 }
 
 // newRoot builds the `sphericon` command tree for the environment env. Without a subcommand it
@@ -60,7 +72,7 @@ func newRoot(env string) *cli.Command {
 		// not through urfave's os.Exit inside Run.
 		ExitErrHandler: func(context.Context, *cli.Command, error) {},
 		Action: func(ctx context.Context, _ *cli.Command) error {
-			return app.Serve(ctx, env)
+			return app.Serve(ctx, env, edition)
 		},
 		Commands: []*cli.Command{
 			versionCommand(),
@@ -141,12 +153,12 @@ func withCoreWithin(env string, timeout time.Duration, run func(ctx context.Cont
 	return func(ctx context.Context, cmd *cli.Command) error {
 		ctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
-		a, err := app.NewCommandApp(env)
+		a, err := app.NewCommandApp(env, edition)
 		if err != nil {
 			return err
 		}
 		defer func() { app.ReportShutdown(a.Shutdown(ctx)) }()
-		return run(ctx, cmd, a)
+		return run(ctx, cmd, program{a})
 	}
 }
 

@@ -61,7 +61,6 @@ type Edition struct {
 	staffSessions *staffmembers.Sessions
 	suspend       *suspension.Suspender
 	workspaces    *workspaces.Module
-	holds         *holds.Holds
 }
 
 // Deps are the core services the Edition is built over, each the one the composition root
@@ -90,6 +89,9 @@ type Deps struct {
 	Memberships *memberships.Module
 	// ConsentRecords is the Users' consent to the operator's mailings in the service feed.
 	ConsentRecords *consentrecords.Module
+	// Holds are the freezes of the send path, whose Staff holds the console and the service endpoints
+	// set and clear.
+	Holds *holds.Holds
 	// ProviderLimits reads a Workspace's 24-hour sends, which the console shows against its Send
 	// cap.
 	ProviderLimits *providerlimit.Module
@@ -116,13 +118,9 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 
 		ServiceCredentials: servicecredentials.New(deps.Client, lic, now),
 	}
-	e.eventSets = condition.CoreSets
 	if lic.Has(licensekey.FeatureAnalyticsStore) && deps.AnalyticsStore.URL != "" {
 		e.eventSets = analyticsclient.New(deps.AnalyticsStore, now, httptelemetry.New())
 	}
-	// One Holds for the send path and the console's Enterprise sections: Staff holds count under
-	// the `staff` license, which the console checks before every call.
-	e.holds = holds.New(deps.Unscoped, e.HoldsHonoured, now)
 	e.Staff = workspaceoversight.New(deps.Client, deps.Unscoped, deps.Bus, lic, workspaceoversight.OversightServices{
 		AuditLog:       auditLog,
 		Usage:          usage,
@@ -131,7 +129,7 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 		Reputation:     deps.Reputation,
 		Memberships:    deps.Memberships,
 		ConsentRecords: deps.ConsentRecords,
-		Holds:          e.holds,
+		Holds:          deps.Holds,
 		ProviderLimits: deps.ProviderLimits,
 	}, staffCfg)
 	if lic.Has(licensekey.FeatureStaff) {
@@ -173,39 +171,15 @@ func (e *Edition) Service() *service.ServiceSurface {
 	return service.NewServiceSurface(e.Staff, e.ServiceCredentials)
 }
 
-// Holds is the read side of a Workspace's freezes on the send chokepoint (ADR 0009, 0015).
-// It honours Staff holds only with the `staff` license: without one, or once the license has
-// expired at a restart (ADR 0035), the rows stay and freeze nothing. Deletion and suspension
-// always count.
-func (e *Edition) Holds() *holds.Holds { return e.holds }
-
-// HoldsHonoured reports whether Staff holds are honoured at all (the `staff`
-// license): the send path and every read of a hold shown to a Workspace
-// agree on it.
-func (e *Edition) HoldsHonoured() bool { return e.lic.Has(licensekey.FeatureStaff) }
-
 // EventSets is the Condition compiler's Event set port (ADR 0347): the Analytics store's client when
-// `analytics_store` is licensed and the store's address is configured, else the core's, which answers
-// none and leaves every read on Postgres. Whether the store answers a given call is the client's to
+// `analytics_store` is licensed and the store's address is configured, else nil: the core answers
+// every read from Postgres. Whether the store answers a given call is the client's to
 // decide, falling back to Postgres with its reason logged.
 func (e *Edition) EventSets() condition.EventSets { return e.eventSets }
-
-// StaffLicensed reports whether the `staff` license is held: what the Sign-up survey needs,
-// since only the Staff console reads its answers.
-func (e *Edition) StaffLicensed() bool { return e.lic.Has(licensekey.FeatureStaff) }
-
-// LicenseLapsedAt is when the license key expired, false unless it has lapsed (ADR 0035).
-func (e *Edition) LicenseLapsedAt() (time.Time, bool) { return e.lic.LapsedAt() }
 
 // Abuse is the abuse detector (ADR 0026): the pass the hourly job runs, and the read of
 // a Workspace's standing. It suspends through the core Suspender and tells owners through
 // the system (platform) sender. Unlicensed it does nothing.
 func (e *Edition) Abuse() *abusedetector.Detector {
 	return abusedetector.NewDetector(e.client, e.Staff.Watch(), e.suspend, e.workspaces)
-}
-
-// Webhooks gates the webhook dispatcher by license: `audit.entry` is forwarded to
-// Webhook endpoints only when the Audit feature is licensed.
-func (e *Edition) Webhooks(next events.WebhookDispatcher) events.WebhookDispatcher {
-	return auditentries.Forwarder(next, e.lic)
 }

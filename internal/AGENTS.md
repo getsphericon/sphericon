@@ -12,8 +12,8 @@ a transaction that rolls back on cleanup (`dbcleaner`'s `Transaction` strategy, 
 full isolation, DB stays at fixture state). Tests drive the real server in-memory through **actors** (typed ogen clients, see
 below) — no sockets. See `internal/api/site/contacts_test.go`.
 
-`Setup` builds the Instance from the production container (`app.Container`), replacing only the
-seams it names (clock, database, License, senders, DNS, …) with `do.Override`. A module
+`Setup` builds the Instance from the production container (`app.Container` with the Edition of
+`ee/wiring`), replacing only the seams they name (clock, database, License, senders, DNS, …) with `do.Override`. A module
 or a surface gets no wiring of its own in the harness: add its provider to `internal/app/container.go`,
 and a test reads it with `testhelper.Module[*automations.Module](env)`, not through a new `TestEnv`
 field. A difference a test needs (no System sender, a volume floor) is configuration, set on the

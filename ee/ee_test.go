@@ -54,7 +54,7 @@ func TestTheEventSetsAreTheStoreOnlyWhenLicensedAndConfigured(t *testing.T) {
 	unconfigured := build(testhelper.License(t, licensekey.FeatureAnalyticsStore), analyticsclient.Config{})
 	filled := build(testhelper.License(t, licensekey.FeatureAnalyticsStore), cfg)
 
-	assert.Equal(t, condition.CoreSets, unlicensed)
-	assert.Equal(t, condition.CoreSets, unconfigured)
+	assert.Nil(t, unlicensed)
+	assert.Nil(t, unconfigured)
 	assert.IsType(t, &analyticsclient.Client{}, filled)
 }

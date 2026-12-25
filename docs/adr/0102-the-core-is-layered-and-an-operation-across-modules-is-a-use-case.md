@@ -13,6 +13,9 @@ build: [2768]
 > its report; a protocol's or a console's endpoints are not a use case. See "Names follow one rule"
 > and "A use case is an operation that spans several domain modules".
 >
+> Refined by [[0393-the-core-names-no-edition-and-a-program-hands-it-one]]: the core's wiring imports
+> nothing of `ee/`; a program hands it the Edition.
+>
 > Refined by [[0107-a-domain-module-checks-every-input-to-its-writes]]: no caller holds a rule of a
 > module's rows for it.
 >

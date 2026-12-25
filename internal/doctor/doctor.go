@@ -9,7 +9,6 @@ package doctor
 
 import (
 	"context"
-	"crypto/ed25519"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -102,8 +101,8 @@ type Input struct {
 	ProbeSystemMail func(ctx context.Context, cfg *config.Config) error
 	// HTTP fetches the Instance's own public URL.
 	HTTP *http.Client
-	// LicensePublicKey verifies SPHERICON_LICENSE_KEY: licensekey.ProductionKey outside tests.
-	LicensePublicKey ed25519.PublicKey
+	// License is the line on the License key of the Edition the program is built with; nil is none.
+	License func(cfg *config.Config, now time.Time) Check
 	// LookupTXT resolves DNS, always the real resolver outside tests (never the dev stub).
 	LookupTXT domainname.TXTLookup
 }

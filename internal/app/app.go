@@ -17,7 +17,6 @@ import (
 	"github.com/samber/do/v2"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -75,6 +74,7 @@ type Option func(*options)
 type options struct {
 	listener net.Listener
 	clock    Clock
+	edition  Edition
 }
 
 // WithListener makes the App serve on a listener the caller already opened (a free
@@ -91,12 +91,29 @@ func WithClock(clock Clock) Option {
 	return func(o *options) { o.clock = clock }
 }
 
-// New loads the configuration of env and builds the App on it.
-func New(env string, opts ...Option) (*App, error) {
+func optionsOf(opts []Option) options {
 	var o options
 	for _, opt := range opts {
 		opt(&o)
 	}
+	return o
+}
+
+// container is the container of cfg with the program's Edition and clock.
+func (o options) container(cfg *config.Config) *do.RootScope {
+	injector := Container(cfg)
+	if o.edition != nil {
+		o.edition(injector)
+	}
+	if o.clock != nil {
+		do.OverrideValue(injector, o.clock)
+	}
+	return injector
+}
+
+// New loads the configuration of env and builds the App on it.
+func New(env string, opts ...Option) (*App, error) {
+	o := optionsOf(opts)
 	cfg, err := config.Load(env)
 	if err != nil {
 		return nil, errors.Join(err, closeListener(o.listener))
@@ -128,10 +145,7 @@ func newApp(cfg *config.Config, o options) (*App, error) {
 		own.UseListener(o.listener.Addr())
 		cfg = &own
 	}
-	injector := Container(cfg)
-	if o.clock != nil {
-		do.OverrideValue(injector, o.clock)
-	}
+	injector := o.container(cfg)
 	a, err := buildApp(injector, cfg, o)
 	if err != nil {
 		return nil, abort(injector, err)
@@ -210,13 +224,13 @@ var ErrAlreadyStarted = errors.New("app: already started")
 // ent client, system sender) without the HTTP server or the job
 // workers. Providers are lazy, so only what a command invokes is ever constructed;
 // that keeps `sphericon workspace …` quick to start and to shut down.
-func NewCommandApp(env string) (*App, error) {
+func NewCommandApp(env string, opts ...Option) (*App, error) {
 	cfg, err := config.Load(env)
 	if err != nil {
 		return nil, err
 	}
 	i18n.Configure(cfg.Locale)
-	return &App{Config: cfg, injector: Container(cfg)}, nil
+	return &App{Config: cfg, injector: optionsOf(opts).container(cfg)}, nil
 }
 
 // abort shuts a container down after a start that failed, and returns the error that failed it.
@@ -538,11 +552,6 @@ func (a *App) SignUp() (*signup.OwnerCreation, error) {
 // StaffMembers is the platform Staff members module from the DI container.
 func (a *App) StaffMembers() (*staffmembers.Module, error) {
 	return do.Invoke[*staffmembers.Module](a.injector)
-}
-
-// ServiceCredentials is the Enterprise Edition's Service credentials module from the DI container.
-func (a *App) ServiceCredentials() (*servicecredentials.Module, error) {
-	return do.Invoke[*servicecredentials.Module](a.injector)
 }
 
 // SecretReencryption is the re-encryption of every stored secret from the DI container.

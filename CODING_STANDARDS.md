@@ -366,7 +366,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 - **Rule 5, `driverops`.** A driver function calls one operation of the core (ADR 0111). The drivers
   are those of `tools/analyzers/tier`: the packages under `internal/api` and `ee/api`, `internal/mcpserver`,
   `internal/jobs`, `ee/jobs`, `internal/commandline` and `cmd/sphericon`, not the wiring (`internal/server`,
-  `internal/app`, `ee/ee.go`); an operation is a call into a package of the domain or the use case tier
+  `internal/app`, `ee/wiring`, `ee/ee.go`); an operation is a call into a package of the domain or the use case tier
   that takes a `context.Context`, so reading the actor or the scope and mapping to and from the contract
   are none. The count follows the
   function's control flow: one operation on each branch of a `switch` is one per run, while two on

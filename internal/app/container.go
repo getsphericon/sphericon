@@ -17,18 +17,9 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
-	"github.com/samber/lo"
 	"gocloud.dev/blob"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ee"
-	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
-	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
-	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
-	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
-	eejobs "github.com/getsphericon/sphericon/ee/jobs"
-	"github.com/getsphericon/sphericon/ee/licensekey"
-	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
@@ -203,7 +194,7 @@ import (
 // The seams below are the services a test harness replaces with do.Override or
 // do.OverrideValue before it invokes anything (an override does not reach a dependent that is
 // already built): Clock, Version, Database, SystemSender, SigninEndpoints, TurnstileVerifyURL,
-// OAuthFetcher, *JobsUI, and the plain types *licensekey.License,
+// OAuthFetcher, *JobsUI, and the plain types
 // *credentials.Hasher, *messaging.Catalog, outboundmessages.Senders, domainname.TXTLookup, privaterelayranges.Source,
 // integrations.Confirmer, *db.SchemaWatch and
 // apisite.Migrations. Every other
@@ -417,10 +408,14 @@ var infraPackage = do.Package(
 	}),
 	// The one builder of the Instance's ent client, with the core's hooks and the Edition's
 	// (ADR 0107): the long-lived client, whose transactions the event bus opens, and the test
-	// harness's clients are all built through it. It needs only the License and the clock, so
+	// harness's clients are all built through it. It needs only the EditionGrant, so
 	// the bus, which the Edition is built over, can take it.
 	do.Lazy(func(i do.Injector) (entclient.Clients, error) {
-		return entclient.WithEdition(ee.Hooks(do.MustInvoke[*licensekey.License](i), do.MustInvoke[Clock](i))...), nil
+		grant, err := do.Invoke[EditionGrant](i)
+		if err != nil {
+			return entclient.Clients{}, err
+		}
+		return entclient.WithEdition(grant.Hooks...), nil
 	}),
 	// Closing the long-lived client would close the pool under Database, which shuts down after
 	// it, so it needs no Shutdown of its own.
@@ -517,7 +512,7 @@ var infraPackage = do.Package(
 		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
 		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
 		// The consumers of the domain events: a publish inserts a job for each that wants it.
-		bus.UseConsumers(append(jobs.EventConsumers(), eejobs.EventConsumers()...)...)
+		bus.UseConsumers(append(jobs.EventConsumers(), do.MustInvoke[EditionGrant](i).Consumers...)...)
 		// A provider's bounce or complaint counts on the send-outcome counter once it is stored.
 		bus.OnStored(jobs.RecordSendOutcome)
 		return &consentBus{bus: bus, workspaces: spaces, unsubscribes: unsubs, confirmations: confs, stops: stops}, nil
@@ -557,7 +552,7 @@ var infraPackage = do.Package(
 			return nil, err
 		}
 		// A License lapses only at load, so whether it has is read once.
-		_, lapsed := do.MustInvoke[*licensekey.License](i).LapsedAt()
+		lapsed := !do.MustInvoke[EditionGrant](i).LapsedAt.IsZero()
 		license, err := telemetry.ObserveLicenseExpired(func() bool { return lapsed })
 		if err != nil {
 			cleanup.Report("unregister the release gauge", release())
@@ -567,7 +562,7 @@ var infraPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*jobsClient, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		edition := do.MustInvoke[*ee.Edition](i)
+		audit := do.MustInvoke[*auditlog.Log](i)
 		pool := do.MustInvoke[*riverPool](i)
 		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
 			Ent:                   do.MustInvoke[*ent.Client](i),
@@ -623,13 +618,8 @@ var infraPackage = do.Package(
 			MailboxProviders:      do.MustInvoke[*mailboxproviders.Module](i),
 			Clock:                 do.MustInvoke[Clock](i),
 			Retention:             jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
-			Webhooks:              edition.Webhooks,
-		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Releases](i), do.MustInvoke[*instancestates.Telemetry](i)), eejobs.Extension(eejobs.Deps{
-			Retention: do.MustInvoke[*auditlogretention.UseCase](i),
-			Detector:  do.MustInvoke[*abusedetector.Detector](i),
-			Audit:     edition.Audit,
-			Usage:     edition.Usage,
-		}))
+			Webhooks:              func(next events.WebhookDispatcher) events.WebhookDispatcher { return auditlog.Forwarder(next, audit) },
+		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Releases](i), do.MustInvoke[*instancestates.Telemetry](i)), do.MustInvoke[EditionParts](i).Jobs)
 		if err != nil {
 			return nil, err
 		}
@@ -668,61 +658,6 @@ var infraPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*authtoken.Signer, error) {
 		return authtoken.New(do.MustInvoke[*config.Config](i).JWTSecret, do.MustInvoke[Clock](i)), nil
-	}),
-)
-
-// editionPackage provides the License and the Enterprise Edition it switches on (ADR 0014), and
-// the Edition's operations its jobs run.
-var editionPackage = do.Package(
-	// The runtime license key (ADR 0014). An empty or expired key is the plain core
-	// (ADR 0035); a malformed or forged one fails boot.
-	do.Lazy(func(i do.Injector) (*licensekey.License, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		lic, err := licensekey.Load(cfg.LicenseKey, licensekey.VerifyingKey(cfg.TrustsDevLicense()), do.MustInvoke[Clock](i)(), slog.Default())
-		if err != nil {
-			return nil, err
-		}
-		if err := requireStaffLicenseForSaaS(cfg.Mode, lic); err != nil {
-			return nil, err
-		}
-		return lic, nil
-	}),
-	// The Enterprise Edition (ADR 0014): what the license key switches on.
-	do.Lazy(func(i do.Injector) (*ee.Edition, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		members := do.MustInvoke[*staffmembers.Module](i)
-		abuse := abusedetector.DefaultLimits()
-		abuse.VolumeFloor = cfg.AbuseVolumeFloor
-		return ee.New(ee.Deps{
-			Client:         do.MustInvoke[*ent.Client](i),
-			Unscoped:       do.MustInvoke[*ent.Unscoped](i),
-			Bus:            do.MustInvoke[*events.Bus](i),
-			License:        do.MustInvoke[*licensekey.License](i),
-			StaffSessions:  members.Sessions(),
-			Suspender:      do.MustInvoke[*suspension.Suspender](i),
-			Workspaces:     do.MustInvoke[*workspaces.Module](i),
-			Reputation:     do.MustInvoke[*reputation.Module](i),
-			Memberships:    do.MustInvoke[*memberships.Module](i),
-			ConsentRecords: do.MustInvoke[*consentrecords.Module](i),
-			ProviderLimits: do.MustInvoke[*providerlimit.Module](i),
-			AnalyticsStore: analyticsclient.Config{URL: cfg.AnalyticsStoreURL, Token: cfg.AnalyticsStoreToken, Lag: cfg.AnalyticsStoreLag, Timeout: cfg.AnalyticsStoreTimeout},
-		}, workspaceoversight.Config{
-			Abuse:    abuse,
-			Clock:    do.MustInvoke[Clock](i),
-			SendCaps: do.MustInvoke[providerlimit.SendCaps](i),
-		})
-	}),
-	// The service endpoints' Service credentials (ADR 0026), which refuse every call unlicensed.
-	do.Lazy(func(i do.Injector) (*servicecredentials.Module, error) {
-		return do.MustInvoke[*ee.Edition](i).ServiceCredentials, nil
-	}),
-	// The Enterprise jobs' operations (ee/jobs): the abuse detector's hourly pass (ADR 0026) and
-	// the advanced-retention prune (ADR 0014), each of which does nothing unlicensed.
-	do.Lazy(func(i do.Injector) (*abusedetector.Detector, error) {
-		return do.MustInvoke[*ee.Edition](i).Abuse(), nil
-	}),
-	do.Lazy(func(i do.Injector) (*auditlogretention.UseCase, error) {
-		return auditlogretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[*licensekey.License](i), do.MustInvoke[Clock](i)), nil
 	}),
 )
 
@@ -889,7 +824,7 @@ var identityPackage = do.Package(
 	// a switch without the license is logged here, once, at start.
 	do.Lazy(func(i do.Injector) (*signupsurveyresponses.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		enabled := signupsurveyresponses.Enabled(cfg.SignupSurvey, do.MustInvoke[*ee.Edition](i).StaffLicensed(), slog.Default())
+		enabled := signupsurveyresponses.Enabled(cfg.SignupSurvey, do.MustInvoke[EditionGrant](i).Has(instancestates.LicenseStaff), slog.Default())
 		return signupsurveyresponses.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), enabled), nil
 	}),
 	// The Join link (ADR 0317): its lookup by token takes the Unscoped, its token the cipher.
@@ -1121,10 +1056,13 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (outboundmessages.Senders, error) {
 		return do.MustInvoke[*messaging.Resolver](i), nil
 	}),
-	// A Workspace's freezes on the send chokepoint (ADR 0009, 0015), gated by the license: one
-	// module for the send path and every read of a hold shown to a Workspace.
+	// A Workspace's freezes on the send chokepoint (ADR 0009, 0015): one module for the send path and
+	// every read of a hold. Staff holds count only with the `staff` license: without one, or once it
+	// has expired at a restart (ADR 0035), the rows stay and freeze nothing. Deletion and suspension
+	// always count.
 	do.Lazy(func(i do.Injector) (*holds.Holds, error) {
-		return do.MustInvoke[*ee.Edition](i).Holds(), nil
+		staff := do.MustInvoke[EditionGrant](i).Has(instancestates.LicenseStaff)
+		return holds.New(do.MustInvoke[*ent.Unscoped](i), func() bool { return staff }, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspaces' Tracking domains (ADR 0071): their CNAMEs are checked against the configured
 	// edge host, and the feature is off while SPHERICON_TRACKING_CNAME_TARGET is unset (ADR 0038).
@@ -1376,7 +1314,7 @@ var orchestrationPackage = do.Package(
 		return webhookendpointediting.New(do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
-		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[EditionParts](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Known hosts (ADR 0132): every Workspace knows the Instance's host, the host of its links and
 	// pictures, and the media host, when the operator set one.
@@ -1403,8 +1341,11 @@ var orchestrationPackage = do.Package(
 			do.MustInvoke[*automations.DefinitionChecks](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*condition.Module, error) {
-		// The Edition's port: the Analytics store's client when licensed and configured (ADR 0347).
-		return condition.NewReadingSets(do.MustInvoke[Clock](i), do.MustInvoke[*ee.Edition](i).EventSets()), nil
+		sets := do.MustInvoke[EditionParts](i).EventSets
+		if sets == nil {
+			sets = condition.CoreSets
+		}
+		return condition.NewReadingSets(do.MustInvoke[Clock](i), sets), nil
 	}),
 	do.Lazy(func(i do.Injector) (*automations.DefinitionChecks, error) {
 		return automations.NewDefinitionChecks(do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*condition.Module](i)), nil
@@ -1469,7 +1410,7 @@ var insightsPackage = do.Package(
 	// The Audit log the surfaces read (ADR 0022), over the Enterprise Edition's reader: refused as
 	// unlicensed when the License lacks it.
 	do.Lazy(func(i do.Injector) (*auditlog.Log, error) {
-		return auditlog.New(do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[*workspaces.Module](i)), nil
+		return auditlog.New(do.MustInvoke[EditionParts](i).Audit, do.MustInvoke[*workspaces.Module](i)), nil
 	}),
 	// The Analytics store's removals and their pruning (ADR 0347).
 	do.Lazy(func(i do.Injector) (*analyticsstore.Pruner, error) {
@@ -1492,9 +1433,8 @@ var instancePackage = do.Package(
 	// and its Telemetry report (previewed in the Staff console and sent by a periodic job).
 	do.Lazy(func(i do.Injector) (instancestates.Environment, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		lic := do.MustInvoke[*licensekey.License](i)
-		lapsedAt, _ := lic.LapsedAt()
-		return instancestates.EnvironmentOf(cfg, string(do.MustInvoke[Version](i)), lapsedAt, licenseFeatures(lic)), nil
+		grant := do.MustInvoke[EditionGrant](i)
+		return instancestates.EnvironmentOf(cfg, string(do.MustInvoke[Version](i)), grant.LapsedAt, grant.Features), nil
 	}),
 	do.Lazy(func(i do.Injector) (*instancestates.Settings, error) {
 		return instancestates.NewSettings(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i), do.MustInvoke[Clock](i),
@@ -1516,7 +1456,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		host := instancestates.HostOf(string(do.MustInvoke[Version](i)), do.MustInvoke[*licensekey.License](i).Active())
+		host := instancestates.HostOf(string(do.MustInvoke[Version](i)), do.MustInvoke[EditionGrant](i).Licensed)
 		return instancestates.NewTelemetry(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i),
 			do.MustInvoke[Clock](i), host, receiver, slog.Default()), nil
 	}),
@@ -1660,7 +1600,7 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*marketingarmingupgrade.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		evidence := marketingarmingupgrade.NewArmingEvidence(do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*ee.Edition](i).Audit)
+			do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[EditionParts](i).Audit)
 		return marketingarmingupgrade.New(cfg.Mode, do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
 			do.MustInvoke[*workspaces.Module](i), evidence), nil
 	}),
@@ -1778,14 +1718,9 @@ var surfacesPackage = do.Package(
 	// The handler of the internal listener (ADR 0026): the service endpoints of the
 	// Staff surface (with the `staff` license) and the edge's TLS ask (always).
 	do.Lazy(func(i do.Injector) (InternalHandler, error) {
-		// Keep the interface nil when the Edition has no Service listener.
-		var surface server.ServiceSurface
-		if s := do.MustInvoke[*ee.Edition](i).Service(); s != nil {
-			surface = s
-		}
 		// The edge's on-demand TLS question (ADR 0038, internal/api/tlsask).
 		ask := tlsask.New(do.MustInvoke[*trackingdomains.Module](i))
-		h, err := server.NewInternal(do.MustInvoke[*config.Config](i), ask, do.MustInvoke[*ratelimit.Limiter](i), surface)
+		h, err := server.NewInternal(do.MustInvoke[*config.Config](i), ask, do.MustInvoke[*ratelimit.Limiter](i), do.MustInvoke[EditionParts](i).Service)
 		if err != nil {
 			return InternalHandler{}, err
 		}
@@ -1829,15 +1764,6 @@ var surfacesPackage = do.Package(
 	}),
 )
 
-// requireStaffLicenseForSaaS refuses a saas Instance without the `staff` license (ADR 0060): the
-// Mode unlocks nothing, so without the key the Instance would run with no Staff surface at all.
-func requireStaffLicenseForSaaS(mode config.Mode, lic *licensekey.License) error {
-	if mode.SaaS() && !lic.Has(licensekey.FeatureStaff) {
-		return errors.New("SPHERICON_MODE=saas needs a license key with the `staff` feature in SPHERICON_LICENSE_KEY")
-	}
-	return nil
-}
-
 // trackingProbeTimeout bounds one HTTPS probe of a Tracking domain.
 const trackingProbeTimeout = 10 * time.Second
 
@@ -1868,7 +1794,7 @@ func staffSurface(i do.Injector) (http.Handler, error) {
 	core := apistaff.NewSurface(members, do.MustInvoke[*signupitems.Module](i), do.MustInvoke[*instancestates.Settings](i),
 		do.MustInvoke[*instancestates.Telemetry](i), do.MustInvoke[*instancestates.Activity](i), jobqueue.New(do.MustInvoke[*river.Client[*sql.Tx]](i)))
 	return server.NewStaffAPI(core, members.Sessions(),
-		do.MustInvoke[*ee.Edition](i).StaffSections(), func() (http.Handler, error) { return do.Invoke[*JobsUI](i) })
+		do.MustInvoke[EditionParts](i).StaffSections, func() (http.Handler, error) { return do.Invoke[*JobsUI](i) })
 }
 
 // linksSurface serves the tracked links of the messages sent (`/e/`, `/c/`, internal/api/tracking).
@@ -2044,28 +1970,6 @@ func dnsResolver(addr string) *net.Resolver {
 			return (&net.Dialer{}).DialContext(ctx, network, addr)
 		},
 	}
-}
-
-// licenseFeatures is the License features in effect, as the Staff module carries them.
-func licenseFeatures(lic *licensekey.License) []instancestates.LicenseFeature {
-	return lo.Map(lic.Features(), func(f licensekey.Feature, _ int) instancestates.LicenseFeature {
-		return licenseFeatureOf(f)
-	})
-}
-
-// licenseFeatureOf is the Staff module's name for a License key's Feature.
-func licenseFeatureOf(f licensekey.Feature) instancestates.LicenseFeature {
-	switch f {
-	case licensekey.FeatureAudit:
-		return instancestates.LicenseAudit
-	case licensekey.FeatureRetention:
-		return instancestates.LicenseRetention
-	case licensekey.FeatureStaff:
-		return instancestates.LicenseStaff
-	case licensekey.FeatureAnalyticsStore:
-		return instancestates.LicenseAnalyticsStore
-	}
-	panic("app: unknown License feature " + string(f))
 }
 
 // executorAs is the Provider executor as one of its capabilities. Every executor the app runs has them

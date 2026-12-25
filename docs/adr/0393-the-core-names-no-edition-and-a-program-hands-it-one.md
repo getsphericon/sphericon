@@ -1,0 +1,50 @@
+---
+status: accepted
+build: done
+---
+
+# The core names no Edition, and a program hands it one
+
+Refines [[0014-open-core-boundary]] and
+[[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]: the core's domain modules
+never imported `ee/`, but its composition root did.
+
+## Context
+
+`internal/app` built the Enterprise Edition itself: it loaded the License key, registered the
+Edition's modules and called them in a dozen providers. `internal/doctor` parsed the key. So the core
+did not compile without `ee/`, and what the Edition adds was spread over the container.
+
+## Decisions
+
+- **A program hands the core its Edition.** `app.WithEdition` takes an `app.Edition`, a function that
+  registers services in the container. `cmd/sphericon` passes `wiring.Edition` of `ee/wiring` in one
+  line. `internal/app`, `internal/server` and `internal/doctor` import nothing of `ee/`.
+- **The Edition fills two values.** `EditionGrant` is what is switched on: the License features in
+  effect, when the key lapsed, the ent hooks and the event consumers. It is read before any module is
+  built, because the ent client carries the hooks and the bus the consumers. `EditionParts` is what is
+  built over the core's modules: the Audit log, the Condition's event sets, the Staff console's
+  sections, the service endpoints and the jobs. One value could not hold both: the parts need the
+  client that the grant's hooks go into.
+- **The defaults add nothing.** A program with no Edition is the whole core. It refuses the `saas`
+  Mode, which needs the `staff` feature (ADR 0060): the core states that rule once
+  (`app.RequireStaffForSaaS`), and the provider of each grant asks it.
+- **A rule of the core stays in the core, whoever licenses it.** The Holds and the gate that keeps
+  `audit.entry` from Webhook endpoints (ADR 0022) are built by the core from the grant and the
+  Audit log, not by the Edition.
+- **The doctor takes the License key's line from the program** (`doctor.Seams.License`); the core alone
+  has none.
+
+## Considered options
+
+- **An interface with a method per part.** Every new part would add a method that each implementation
+  and each test stub writes. A struct's field left empty already says the part is absent.
+- **Registration from `init` by a blank import.** What a program is built with would depend on its
+  import list, and a test could not choose.
+
+## Consequences
+
+- `samber/do` is imported by `ee/wiring` too, which easement allows.
+- The `core` rule of depguard keeps `ee/` out of the core's production code, with two packages
+  exempt: the test harness, which builds its Instance with the Enterprise Edition, and
+  `internal/commandline`, which prints the Service credentials.

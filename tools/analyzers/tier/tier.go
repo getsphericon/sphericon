@@ -7,8 +7,8 @@
 // endpoint with the security handlers, the Problem mapping and the modules the surfaces share (which
 // easement puts in a row below the other drivers so that they can import them), MCP, the job runners
 // and the command line. The wiring builds the program and handles no input: the composition root, the
-// router with its middleware (internal/server) and the Enterprise Edition (ee/ee.go), which easement
-// lists beside the drivers only to fence what it imports.
+// router with its middleware (internal/server), the Enterprise Edition's wiring (ee/wiring) and the
+// Edition itself (ee/ee.go), which easement lists beside the drivers only to fence what it imports.
 //
 // It also names the packages of the module that hold no code an analyzer checks as the product's:
 // the generated ent package and the test code outside `_test.go` files.
@@ -67,14 +67,15 @@ var drivers = append([]string{
 	"internal/commandline",
 }, handlers...)
 
-// wiring builds the program: the composition root, the router, the test harness, the doctor and the
-// health check. The Edition is the package ee alone (edition), not the tree under it.
+// wiring builds the program: the composition root, the router, the test harness, the doctor, the
+// health check and the Enterprise Edition's wiring. The Edition is the package ee alone (edition), not the tree under it.
 var wiring = []string{
 	"internal/app",
 	"internal/server",
 	"internal/testhelper",
 	"internal/doctor",
 	"internal/healthcheck",
+	"ee/wiring",
 }
 
 // edition is the Enterprise Edition's assembly, ee/ee.go.

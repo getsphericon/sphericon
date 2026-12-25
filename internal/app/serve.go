@@ -30,7 +30,7 @@ const telemetryFlushTimeout = 10 * time.Second
 
 // Serve is `sphericon` without a subcommand: it runs the server of env until ctx ends or the
 // server stops by itself. An error means the server could not start.
-func Serve(ctx context.Context, env string) error {
+func Serve(ctx context.Context, env string, opts ...Option) error {
 	made, err := makeKeys(ctx)
 	if err != nil {
 		return fmt.Errorf("make the keys: %w", err)
@@ -72,7 +72,7 @@ func Serve(ctx context.Context, env string) error {
 		return err
 	}
 
-	application, err := newApp(cfg, options{})
+	application, err := newApp(cfg, optionsOf(opts))
 	if err != nil {
 		return fmt.Errorf("init app: %w", err)
 	}

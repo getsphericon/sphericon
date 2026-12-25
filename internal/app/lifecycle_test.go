@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/licensekey"
+	"github.com/getsphericon/sphericon/ee/wiring"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
@@ -58,7 +59,7 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 func TestStartAppliesTheMarketingEmailArmingUpgrade(t *testing.T) {
 	saas(t)
 	licenseWith(t, licensekey.FeatureStaff)
-	a, _ := lifecycleApp(t)
+	a, _ := lifecycleApp(t, app.WithEdition(wiring.Edition))
 	// test writes: startup applies the arming policy using the retained Unschedule Audit entry
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
 	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })

@@ -183,7 +183,7 @@ type Deps struct {
 	Clock     func() time.Time
 	Retention Retention
 	// Webhooks, when set, wraps the dispatcher the webhooks consumer fans an event out with (the
-	// Edition's license gate on Audit entries, ADR 0022).
+	// Audit log's license gate on its entries, auditlog.Forwarder, ADR 0022).
 	Webhooks func(next events.WebhookDispatcher) events.WebhookDispatcher
 }
 
