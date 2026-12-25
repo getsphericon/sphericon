@@ -221,8 +221,6 @@ linters:
           files:
             - '**/internal/**'
             - '!**/internal/testhelper/**'
-            # it prints the Service credentials, which only the command line issues (ADR 0026)
-            - '!**/internal/commandline/**'
             - '!$test'
           deny:
             - pkg: github.com/getsphericon/sphericon/ee
@@ -381,7 +379,7 @@ linters:
       # from it; the access log measures a duration on it; httprate's
       # windows run on it, so its reset header counts from it; the doctor and a CLI command run
       # outside the container and default to it.
-      - path: ^(internal/app/container\.go|internal/server/accesslog\.go|internal/infra/ratelimit/ratelimit\.go|internal/doctor/diagnose\.go|cmd/sphericon/cli\.go)$
+      - path: ^(internal/app/container\.go|internal/server/accesslog\.go|internal/infra/ratelimit/ratelimit\.go|internal/doctor/diagnose\.go|internal/commandline/commands/cli\.go)$
         linters:
           - forbidigo
         text: the Instance reads one clock

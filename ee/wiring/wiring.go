@@ -1,6 +1,6 @@
 // Package wiring plugs the Enterprise Edition into the core's container (app.Edition): it loads the
 // License key, builds the Edition over the core's modules and hands its parts to the seams the core
-// names. Only a program (cmd/sphericon) and the test harness import it.
+// names. Only the Edition's command line (ee/commandline) and the test harness import it.
 //
 // Governed by ee/LICENSE.
 package wiring

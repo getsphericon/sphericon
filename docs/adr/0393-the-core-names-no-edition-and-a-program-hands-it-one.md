@@ -18,8 +18,8 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
 ## Decisions
 
 - **A program hands the core its Edition.** `app.WithEdition` takes an `app.Edition`, a function that
-  registers services in the container. `cmd/sphericon` passes `wiring.Edition` of `ee/wiring` in one
-  line. `internal/app`, `internal/server` and `internal/doctor` import nothing of `ee/`.
+  registers services in the container; the Enterprise Edition's is `wiring.Edition` of `ee/wiring`.
+  `internal/app`, `internal/server` and `internal/doctor` import nothing of `ee/`.
 - **The Edition fills two values.** `EditionGrant` is what is switched on: the License features in
   effect, when the key lapsed, the ent hooks and the event consumers. It is read before any module is
   built, because the ent client carries the hooks and the bus the consumers. `EditionParts` is what is
@@ -32,8 +32,11 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
 - **A rule of the core stays in the core, whoever licenses it.** The Holds and the gate that keeps
   `audit.entry` from Webhook endpoints (ADR 0022) are built by the core from the grant and the
   Audit log, not by the Edition.
-- **The doctor takes the License key's line from the program** (`doctor.Seams.License`); the core alone
-  has none.
+- **The command line is a package, and a binary is a main over it.** `commands.Main` of
+  `internal/commandline/commands` takes a `commands.Edition`: the `app.Edition`, the doctor's line on
+  the License key and the Edition's own commands. `cmd/sphericon` is one call with
+  `commandline.Edition` of `ee/commandline`, which adds `service-credential`. The zero value is the
+  core's command line.
 
 ## Considered options
 
@@ -45,6 +48,5 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
 ## Consequences
 
 - `samber/do` is imported by `ee/wiring` too, which easement allows.
-- The `core` rule of depguard keeps `ee/` out of the core's production code, with two packages
-  exempt: the test harness, which builds its Instance with the Enterprise Edition, and
-  `internal/commandline`, which prints the Service credentials.
+- The `core` rule of depguard keeps `ee/` out of the core's production code. The test harness is exempt: it
+  builds its Instance with the Enterprise Edition.

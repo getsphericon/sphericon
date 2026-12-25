@@ -15,9 +15,9 @@ import (
 func ReportStaffCreated(w io.Writer, email, password string, err error) error {
 	switch {
 	case errors.Is(err, staffmembers.ErrAlreadyBootstrapped):
-		return refuse("staff access is already bootstrapped")
+		return Refuse("staff access is already bootstrapped")
 	case errors.Is(err, staffmembers.ErrSignInOff):
-		return refuse("staff sign-in is off: set SPHERICON_STAFF_JWT_SECRET (e.g. `openssl rand -hex 32`, distinct from SPHERICON_JWT_SECRET) and restart; nothing changed")
+		return Refuse("staff sign-in is off: set SPHERICON_STAFF_JWT_SECRET (e.g. `openssl rand -hex 32`, distinct from SPHERICON_JWT_SECRET) and restart; nothing changed")
 	case err != nil:
 		return err
 	}
@@ -45,7 +45,7 @@ func ReportTOTPReset(w io.Writer, email string, err error) error {
 
 func reportStaffRecoveryError(email string, err error) error {
 	if errors.Is(err, staffmembers.ErrNotFound) {
-		return refuse("no staff with email %q; nothing changed", email)
+		return Refuse("no staff with email %q; nothing changed", email)
 	}
 	return err
 }

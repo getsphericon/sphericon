@@ -18,7 +18,7 @@ const ExitNewerRelease = 10
 
 // ExitCode is the exit status of a command that ended with err, which scripts read (ADR 0034): 0
 // on success, ExitNewerRelease when `upgrade --check` found a newer release, the status of a
-// refusal the command line words itself (cli.Exit, see refuse), 1 on any other failure. It writes
+// refusal the command line words itself (cli.Exit, see Refuse), 1 on any other failure. It writes
 // to stderr what the person still has to be told; only a fault is logged.
 func ExitCode(err error, stderr io.Writer) int {
 	switch {
@@ -47,8 +47,8 @@ func ExitCode(err error, stderr io.Writer) int {
 	return 1
 }
 
-// refuse is a refusal the command line words itself, for the person who typed the command:
+// Refuse is a refusal the command line words itself, for the person who typed the command:
 // ExitCode prints it as it is and exits 1, where a fault would be logged.
-func refuse(format string, args ...any) error {
+func Refuse(format string, args ...any) error {
 	return cli.Exit(fmt.Sprintf(format, args...), 1)
 }

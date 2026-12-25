@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 // printVersion makes the root `--version` flag print the same line as `sphericon version`
 // (ADR 0034), where urfave's default would print only the version.
 func printVersion(cmd *cli.Command) {
-	_, _ = fmt.Fprintln(out(cmd), buildinfo.Current().Line())
+	_, _ = fmt.Fprintln(Out(cmd), buildinfo.Current().Line())
 }
 
 // versionCommand prints the build on one line (ADR 0034); --json prints the same as an object.
@@ -24,7 +24,7 @@ func versionCommand() *cli.Command {
 		Flags: []cli.Flag{&cli.BoolFlag{Name: flagJSON, Usage: "print the build as a JSON object"}},
 		Action: func(_ context.Context, cmd *cli.Command) error {
 			if cmd.Bool(flagJSON) {
-				return json.NewEncoder(out(cmd)).Encode(buildinfo.Current())
+				return json.NewEncoder(Out(cmd)).Encode(buildinfo.Current())
 			}
 			printVersion(cmd)
 			return nil

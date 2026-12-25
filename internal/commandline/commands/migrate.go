@@ -1,4 +1,4 @@
-package main
+package commands
 
 import (
 	"context"
@@ -32,10 +32,10 @@ func migrateCommand() *cli.Command {
 				return err
 			}
 			if status && asJSON {
-				return app.WriteSchemaBoundaries(ctx, url, out(cmd))
+				return app.WriteSchemaBoundaries(ctx, url, Out(cmd))
 			}
 			if status {
-				return appdb.WriteStatus(ctx, url, out(cmd))
+				return appdb.WriteStatus(ctx, url, Out(cmd))
 			}
 			applied, err := appdb.ApplyMigrations(ctx, url)
 			if err != nil {

@@ -31,7 +31,7 @@ func TestEntityAccess(t *testing.T) {
 		"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition",
 		"github.com/getsphericon/sphericon/ee/api/staff",
 		"github.com/getsphericon/sphericon/ee/jobs",
-		"github.com/getsphericon/sphericon/cmd/sphericon",
+		"github.com/getsphericon/sphericon/internal/commandline/commands",
 		"github.com/getsphericon/sphericon/internal/commandline",
 		"github.com/getsphericon/sphericon/internal/server")
 }
