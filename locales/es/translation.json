@@ -2432,10 +2432,11 @@
     "actions": "Acciones del contacto",
     "addContact": "Añadir contacto",
     "capturedOnly": "Dado a través de un mensaje capturado: solo vale para envíos al buzón de prueba",
-    "channelStateFilters": {
-      "email": "Estado del correo",
-      "sms": "Estado de SMS",
-      "telegram": "Estado de Telegram"
+    "channelFilter": {
+      "any": "Cualquier canal",
+      "channel": "Canal",
+      "state": "Estado",
+      "value": "{{channel}}: {{states}}"
     },
     "channelsTitle": "Canales",
     "confirmationRequest": "Enviar solicitud de confirmación",

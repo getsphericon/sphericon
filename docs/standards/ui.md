@@ -502,6 +502,10 @@ is ADR 0068: the User's, or the browser's while they chose none.
   search comes first at the left edge of the toolbar, then the chips. A filter
   that matches nothing is zero results, not an empty list ("Empty states"). A small catalogue the
   server returns whole (Custom fields) is searched by the grid itself, its text in the route.
+- A list shows only the Channels a Contact has a Destination on, and filters them all with one chip:
+  a Channel, or any, and the states on it, as Contacts does (`src/pages/contacts/list.tsx`). Neither
+  a row nor the toolbar grows with the Channels of the app. The Channel alone narrows nothing, so the
+  route holds it once a state is picked.
 - A sortable column sorts the whole collection on the server. A column picked anew starts in its
   own direction (a name A to Z, a date the newest first); a second click turns it round. The
   default order is the absent search param, so the plain URL is the list as it first shows.

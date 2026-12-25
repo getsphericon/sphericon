@@ -2318,10 +2318,11 @@ export default interface Resources {
       "actions": "Contact actions",
       "addContact": "Add contact",
       "capturedOnly": "Given through a Captured message: counts only for Test inbox sends",
-      "channelStateFilters": {
-        "email": "Email state",
-        "sms": "SMS state",
-        "telegram": "Telegram state"
+      "channelFilter": {
+        "any": "Any channel",
+        "channel": "Channel",
+        "state": "State",
+        "value": "{{channel}}: {{states}}"
       },
       "channelsTitle": "Channels",
       "confirmationRequest": "Send confirmation request",

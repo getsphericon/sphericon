@@ -206,9 +206,8 @@ model SiteHeldTrackingRefusal {
 }
 
 /**
- * Narrows the Contacts list. Each parameter is named after the field of a listed contact it
- * narrows by, and takes the values the list's filter of that column picks: the list's state is its
- * query as it is.
+ * Narrows the Contacts list. Each parameter takes the values the list's filter of that name picks:
+ * the list's state is its query as it is.
  */
 model SiteContactsListFilter {
   /** Keeps the contacts whose email address, first name or last name contains this text, ignoring case */
@@ -220,14 +219,11 @@ model SiteContactsListFilter {
   /** Keeps the contacts in any of these countries */
   @query(#{ explode: true }) country?: CountryCode[];
 
-  /** Keeps the contacts whose `emailState` is one of these; every state when absent */
-  @query(#{ explode: true }) emailState?: ChannelState[];
+  /** The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself */
+  @query channel?: ChannelStateChannel;
 
-  /** Keeps the contacts whose `smsState` is one of these; every state when absent */
-  @query(#{ explode: true }) smsState?: ChannelState[];
-
-  /** Keeps the contacts whose `telegramState` is one of these; every state when absent */
-  @query(#{ explode: true }) telegramState?: ChannelState[];
+  /** Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel */
+  @query(#{ explode: true }) channelState?: ChannelState[];
 
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   @query(#{ explode: true }) leftTopic?: EntityId[];

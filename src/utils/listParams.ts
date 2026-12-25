@@ -53,7 +53,7 @@ const searched = (search: Pick<TextSearch, 'search'>) =>
 export type ContactsSearch = Filters<
   Pick<
     SiteContactsListParams,
-    'search' | 'tags' | 'country' | 'emailState' | 'smsState' | 'telegramState' | 'leftTopic'
+    'search' | 'tags' | 'country' | 'channel' | 'channelState' | 'leftTopic'
   >
 >
 
@@ -63,9 +63,8 @@ export const contactsFilterQuery = (search: ContactsSearch) => ({
   ...searched(search),
   ...(search.tags && { tags: search.tags }),
   ...(search.country && { country: search.country }),
-  ...(search.emailState && { emailState: search.emailState }),
-  ...(search.smsState && { smsState: search.smsState }),
-  ...(search.telegramState && { telegramState: search.telegramState }),
+  ...(search.channel && { channel: search.channel }),
+  ...(search.channelState && { channelState: search.channelState }),
   ...(search.leftTopic && { leftTopic: search.leftTopic }),
 })
 

@@ -15996,12 +15996,12 @@ type SiteContactCsvExportsCreateParams struct {
 	Tags []string `json:",omitempty"`
 	// Keeps the contacts in any of these countries.
 	Country []CountryCode `json:",omitempty"`
-	// Keeps the contacts whose `emailState` is one of these; every state when absent.
-	EmailState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose `smsState` is one of these; every state when absent.
-	SMSState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose `telegramState` is one of these; every state when absent.
-	TelegramState []ChannelState `json:",omitempty"`
+	// The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself.
+	Channel OptChannelStateChannel `json:",omitempty,omitzero"`
+	// Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent.
+	// Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has
+	// no Destination on any Channel.
+	ChannelState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of
 	// exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not
 	// kept. A Topic of another Workspace keeps nobody; every contact when absent.
@@ -16045,29 +16045,20 @@ func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (para
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "emailState",
+			Name: "channel",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.EmailState = v.([]ChannelState)
+			params.Channel = v.(OptChannelStateChannel)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "smsState",
+			Name: "channelState",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.SMSState = v.([]ChannelState)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "telegramState",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.TelegramState = v.([]ChannelState)
+			params.ChannelState = v.([]ChannelState)
 		}
 	}
 	{
@@ -16302,58 +16293,48 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 			Err:  err,
 		}
 	}
-	// Decode query: emailState.
+	// Decode query: channel.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "emailState",
+			Name:    "channel",
 			Style:   uri.QueryStyleForm,
-			Explode: true,
+			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.EmailState = nil
-				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotEmailStateVal ChannelState
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToString(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotEmailStateVal = ChannelState(c)
-						return nil
-					}(); err != nil {
+				var paramsDotChannelVal ChannelStateChannel
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
 						return err
 					}
-					params.EmailState = append(params.EmailState, paramsDotEmailStateVal)
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotChannelVal = ChannelStateChannel(c)
 					return nil
-				})
+				}(); err != nil {
+					return err
+				}
+				params.Channel.SetTo(paramsDotChannelVal)
+				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				var failures []validate.FieldError
-				for i, elem := range params.EmailState {
+				if value, ok := params.Channel.Get(); ok {
 					if err := func() error {
-						if err := elem.Validate(); err != nil {
+						if err := value.Validate(); err != nil {
 							return err
 						}
 						return nil
 					}(); err != nil {
-						failures = append(failures, validate.FieldError{
-							Name:  fmt.Sprintf("[%d]", i),
-							Error: err,
-						})
+						return err
 					}
-				}
-				if len(failures) > 0 {
-					return &validate.Error{Fields: failures}
 				}
 				return nil
 			}(); err != nil {
@@ -16363,24 +16344,24 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "emailState",
+			Name: "channel",
 			In:   "query",
 			Err:  err,
 		}
 	}
-	// Decode query: smsState.
+	// Decode query: channelState.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "smsState",
+			Name:    "channelState",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.SMSState = nil
+				params.ChannelState = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotSMSStateVal ChannelState
+					var paramsDotChannelStateVal ChannelState
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -16392,12 +16373,12 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 							return err
 						}
 
-						paramsDotSMSStateVal = ChannelState(c)
+						paramsDotChannelStateVal = ChannelState(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
-					params.SMSState = append(params.SMSState, paramsDotSMSStateVal)
+					params.ChannelState = append(params.ChannelState, paramsDotChannelStateVal)
 					return nil
 				})
 			}); err != nil {
@@ -16405,7 +16386,7 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 			}
 			if err := func() error {
 				var failures []validate.FieldError
-				for i, elem := range params.SMSState {
+				for i, elem := range params.ChannelState {
 					if err := func() error {
 						if err := elem.Validate(); err != nil {
 							return err
@@ -16429,73 +16410,7 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "smsState",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: telegramState.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "telegramState",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.TelegramState = nil
-				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotTelegramStateVal ChannelState
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToString(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotTelegramStateVal = ChannelState(c)
-						return nil
-					}(); err != nil {
-						return err
-					}
-					params.TelegramState = append(params.TelegramState, paramsDotTelegramStateVal)
-					return nil
-				})
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				var failures []validate.FieldError
-				for i, elem := range params.TelegramState {
-					if err := func() error {
-						if err := elem.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						failures = append(failures, validate.FieldError{
-							Name:  fmt.Sprintf("[%d]", i),
-							Error: err,
-						})
-					}
-				}
-				if len(failures) > 0 {
-					return &validate.Error{Fields: failures}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "telegramState",
+			Name: "channelState",
 			In:   "query",
 			Err:  err,
 		}
@@ -18785,12 +18700,12 @@ type SiteContactsListParams struct {
 	Tags []string `json:",omitempty"`
 	// Keeps the contacts in any of these countries.
 	Country []CountryCode `json:",omitempty"`
-	// Keeps the contacts whose `emailState` is one of these; every state when absent.
-	EmailState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose `smsState` is one of these; every state when absent.
-	SMSState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose `telegramState` is one of these; every state when absent.
-	TelegramState []ChannelState `json:",omitempty"`
+	// The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself.
+	Channel OptChannelStateChannel `json:",omitempty,omitzero"`
+	// Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent.
+	// Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has
+	// no Destination on any Channel.
+	ChannelState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of
 	// exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not
 	// kept. A Topic of another Workspace keeps nobody; every contact when absent.
@@ -18852,29 +18767,20 @@ func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteCont
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "emailState",
+			Name: "channel",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.EmailState = v.([]ChannelState)
+			params.Channel = v.(OptChannelStateChannel)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "smsState",
+			Name: "channelState",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.SMSState = v.([]ChannelState)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "telegramState",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.TelegramState = v.([]ChannelState)
+			params.ChannelState = v.([]ChannelState)
 		}
 	}
 	{
@@ -19251,58 +19157,48 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 			Err:  err,
 		}
 	}
-	// Decode query: emailState.
+	// Decode query: channel.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "emailState",
+			Name:    "channel",
 			Style:   uri.QueryStyleForm,
-			Explode: true,
+			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.EmailState = nil
-				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotEmailStateVal ChannelState
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToString(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotEmailStateVal = ChannelState(c)
-						return nil
-					}(); err != nil {
+				var paramsDotChannelVal ChannelStateChannel
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
 						return err
 					}
-					params.EmailState = append(params.EmailState, paramsDotEmailStateVal)
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotChannelVal = ChannelStateChannel(c)
 					return nil
-				})
+				}(); err != nil {
+					return err
+				}
+				params.Channel.SetTo(paramsDotChannelVal)
+				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				var failures []validate.FieldError
-				for i, elem := range params.EmailState {
+				if value, ok := params.Channel.Get(); ok {
 					if err := func() error {
-						if err := elem.Validate(); err != nil {
+						if err := value.Validate(); err != nil {
 							return err
 						}
 						return nil
 					}(); err != nil {
-						failures = append(failures, validate.FieldError{
-							Name:  fmt.Sprintf("[%d]", i),
-							Error: err,
-						})
+						return err
 					}
-				}
-				if len(failures) > 0 {
-					return &validate.Error{Fields: failures}
 				}
 				return nil
 			}(); err != nil {
@@ -19312,24 +19208,24 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "emailState",
+			Name: "channel",
 			In:   "query",
 			Err:  err,
 		}
 	}
-	// Decode query: smsState.
+	// Decode query: channelState.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "smsState",
+			Name:    "channelState",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.SMSState = nil
+				params.ChannelState = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotSMSStateVal ChannelState
+					var paramsDotChannelStateVal ChannelState
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -19341,12 +19237,12 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 							return err
 						}
 
-						paramsDotSMSStateVal = ChannelState(c)
+						paramsDotChannelStateVal = ChannelState(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
-					params.SMSState = append(params.SMSState, paramsDotSMSStateVal)
+					params.ChannelState = append(params.ChannelState, paramsDotChannelStateVal)
 					return nil
 				})
 			}); err != nil {
@@ -19354,7 +19250,7 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 			}
 			if err := func() error {
 				var failures []validate.FieldError
-				for i, elem := range params.SMSState {
+				for i, elem := range params.ChannelState {
 					if err := func() error {
 						if err := elem.Validate(); err != nil {
 							return err
@@ -19378,73 +19274,7 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "smsState",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: telegramState.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "telegramState",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.TelegramState = nil
-				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotTelegramStateVal ChannelState
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToString(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotTelegramStateVal = ChannelState(c)
-						return nil
-					}(); err != nil {
-						return err
-					}
-					params.TelegramState = append(params.TelegramState, paramsDotTelegramStateVal)
-					return nil
-				})
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				var failures []validate.FieldError
-				for i, elem := range params.TelegramState {
-					if err := func() error {
-						if err := elem.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						failures = append(failures, validate.FieldError{
-							Name:  fmt.Sprintf("[%d]", i),
-							Error: err,
-						})
-					}
-				}
-				if len(failures) > 0 {
-					return &validate.Error{Fields: failures}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "telegramState",
+			Name: "channelState",
 			In:   "query",
 			Err:  err,
 		}

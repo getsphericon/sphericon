@@ -272,10 +272,14 @@ test('Export CSV is not offered without contacts:export', async () => {
   await expect.element(screen.getByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
 })
 
-test("a row shows the Contact's state on each Channel in one Channels column", async () => {
+test('a row shows the state on each Channel the Contact has, and a dash for a Contact with none', async () => {
   worker.use(
     getSiteContactsListMockHandler(
-      page([{ ...ALICE, emailState: 'may_receive', smsState: 'opted_out' }]),
+      page([
+        { ...ALICE, emailState: 'may_receive', smsState: 'opted_out' },
+        // With a country, so the row's one dash is that of its Channels.
+        { ...BOB, country: 'US' },
+      ]),
     ),
   )
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
@@ -284,36 +288,71 @@ test("a row shows the Contact's state on each Channel in one Channels column", a
   const row = screen.getByRole('row', { name: /Alice Smith/ })
   await expect.element(row.getByText('Email: Can receive', { exact: true })).toBeInTheDocument()
   await expect.element(row.getByText('SMS: Opted out', { exact: true })).toBeInTheDocument()
+  await expect.element(row.getByText(/^Telegram:/)).not.toBeInTheDocument()
   await expect
-    .element(row.getByText('Telegram: No destination', { exact: true }))
-    .toBeInTheDocument()
+    .element(screen.getByRole('row', { name: /bob@example\.com/ }).getByText('-', { exact: true }))
+    .toBeVisible()
   // The name is hidden text inside the icon: the pointer rests on the icon.
   const icon = row.getByText('Email: Can receive', { exact: true }).element().parentElement
   await userEvent.hover(icon ?? document.body)
   await expect.element(screen.getByRole('tooltip', { name: 'Email: Can receive' })).toBeVisible()
 })
 
-test('a Channel state chip takes any of several states, the URL and the request holding them as a list', async () => {
-  const requested: string[][] = []
+test('the Channel chip filters by any of several states, on any Channel or on the one picked', async () => {
+  const requested: Record<string, string[]>[] = []
   worker.use(
     http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
-      requested.push(new URL(request.url).searchParams.getAll('smsState'))
+      const query = new URL(request.url).searchParams
+      requested.push({ channel: query.getAll('channel'), states: query.getAll('channelState') })
       return HttpResponse.json(page([]))
     }),
   )
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: /^SMS state/ }).click()
+  await screen.getByRole('button', { name: 'Channel', exact: true }).click()
   await screen.getByRole('checkbox', { name: 'Opted out' }).click()
   await screen.getByRole('checkbox', { name: 'Suppressed' }).click()
 
   await expect
     .poll(() => router.state.location.search)
-    .toEqual({ smsState: ['opted_out', 'suppressed'] })
-  await expect.poll(() => requested.at(-1)).toEqual(['opted_out', 'suppressed'])
+    .toEqual({ channelState: ['opted_out', 'suppressed'] })
+  await expect
+    .poll(() => requested.at(-1))
+    .toEqual({ channel: [], states: ['opted_out', 'suppressed'] })
+  await expect
+    .element(screen.getByText('Any channel: Opted out, Suppressed', { exact: true }))
+    .toBeVisible()
+
+  await screen.getByRole('combobox', { name: 'Channel' }).click()
+  await screen.getByRole('option', { name: 'SMS' }).click()
+
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ channel: 'sms', channelState: ['opted_out', 'suppressed'] })
+  await expect
+    .poll(() => requested.at(-1))
+    .toEqual({ channel: ['sms'], states: ['opted_out', 'suppressed'] })
   // A filter that matches nothing offers to clear it, not to add a contact.
   await expect.element(screen.getByText('No matching records')).toBeVisible()
   await expectAccessible()
+})
+
+test('a Channel picked before its states waits for them, and clearing the chip clears both', async () => {
+  worker.use(getSiteContactsListMockHandler(page([ALICE])))
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('button', { name: 'Channel', exact: true }).click()
+  await screen.getByRole('combobox', { name: 'Channel' }).click()
+  await screen.getByRole('option', { name: 'Telegram' }).click()
+  await screen.getByRole('checkbox', { name: 'Opted out' }).click()
+
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ channel: 'telegram', channelState: ['opted_out'] })
+
+  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
+
+  await expect.poll(() => router.state.location.search).toEqual({})
 })
 
 test('the export holds the filtered list: the query of the list as it is', async () => {
@@ -333,17 +372,12 @@ test('the export holds the filtered list: the query of the list as it is', async
     <ContactsListPage />,
     withSearch(LIST_ROUTE, {
       tags: JSON.stringify(['vip']),
-      telegramState: JSON.stringify(['suppressed']),
+      channel: 'telegram',
+      channelState: JSON.stringify(['suppressed']),
     }),
   )
 
-  await expect
-    .element(
-      screen
-        .getByRole('button', { name: /^Telegram state/ })
-        .getByText('Suppressed', { exact: true }),
-    )
-    .toBeVisible()
+  await expect.element(screen.getByText('Telegram: Suppressed', { exact: true })).toBeVisible()
   await screen.getByRole('button', { name: 'Export CSV' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Export contacts as CSV' })
   await expect.element(dialog.getByRole('checkbox', { name: 'Custom fields' })).toBeChecked()
@@ -355,6 +389,6 @@ test('the export holds the filtered list: the query of the list as it is', async
 
   await expect
     .poll(() => sent[0] && Object.fromEntries(sent[0].query))
-    .toEqual({ tags: 'vip', telegramState: 'suppressed' })
+    .toEqual({ tags: 'vip', channel: 'telegram', channelState: 'suppressed' })
   expect(sent[0]?.body.segmentId).toBeUndefined()
 })

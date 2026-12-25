@@ -15319,9 +15319,8 @@ export const SiteContactsListQueryParams = zod.object({
   "search": zod.string().exactOptional().describe('Keeps the contacts whose email address, first name or last name contains this text, ignoring case'),
   "tags": zod.array(zod.string()).exactOptional().describe('Keeps the contacts that carry any of these Tags, by exact name'),
   "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
-  "emailState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `emailState` is one of these; every state when absent'),
-  "smsState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `smsState` is one of these; every state when absent'),
-  "telegramState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `telegramState` is one of these; every state when absent'),
+  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
   "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
 })
 
@@ -15638,9 +15637,8 @@ export const SiteContactCsvExportsCreateQueryParams = zod.object({
   "search": zod.string().exactOptional().describe('Keeps the contacts whose email address, first name or last name contains this text, ignoring case'),
   "tags": zod.array(zod.string()).exactOptional().describe('Keeps the contacts that carry any of these Tags, by exact name'),
   "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
-  "emailState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `emailState` is one of these; every state when absent'),
-  "smsState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `smsState` is one of these; every state when absent'),
-  "telegramState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `telegramState` is one of these; every state when absent'),
+  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
   "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
 })
 

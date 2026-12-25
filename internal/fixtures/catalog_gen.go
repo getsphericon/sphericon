@@ -6309,6 +6309,8 @@ const (
 	ContactGothamEdgeSecondID = 20050
 	// ContactGothamEventSourceID is from fixtures/contacts.
 	ContactGothamEventSourceID = 20106
+	// ContactGothamImportedID is from fixtures/contacts.
+	ContactGothamImportedID = 20105
 	// ContactGuestOrdersAvaEmail is from fixtures/contacts.
 	ContactGuestOrdersAvaEmail = "ava@guestorders.test"
 	// ContactGuestOrdersAvaID is from fixtures/contacts.

@@ -21280,17 +21280,13 @@ func (s *Server) handleSiteContactCsvExportsCreateRequest(args [1]string, argsEs
 					In:   "query",
 				}: params.Country,
 				{
-					Name: "emailState",
+					Name: "channel",
 					In:   "query",
-				}: params.EmailState,
+				}: params.Channel,
 				{
-					Name: "smsState",
+					Name: "channelState",
 					In:   "query",
-				}: params.SMSState,
-				{
-					Name: "telegramState",
-					In:   "query",
-				}: params.TelegramState,
+				}: params.ChannelState,
 				{
 					Name: "leftTopic",
 					In:   "query",
@@ -24745,17 +24741,13 @@ func (s *Server) handleSiteContactsListRequest(args [1]string, argsEscaped bool,
 					In:   "query",
 				}: params.Country,
 				{
-					Name: "emailState",
+					Name: "channel",
 					In:   "query",
-				}: params.EmailState,
+				}: params.Channel,
 				{
-					Name: "smsState",
+					Name: "channelState",
 					In:   "query",
-				}: params.SMSState,
-				{
-					Name: "telegramState",
-					In:   "query",
-				}: params.TelegramState,
+				}: params.ChannelState,
 				{
 					Name: "leftTopic",
 					In:   "query",

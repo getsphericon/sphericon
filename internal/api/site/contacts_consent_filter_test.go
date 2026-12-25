@@ -25,15 +25,16 @@ func vantageListed(t *testing.T, c *siteapi.Client, params siteapi.SiteContactsL
 
 // stateFilter is the list's filter of one Channel's states.
 func stateFilter(ch siteapi.ChannelStateChannel, states ...siteapi.ChannelState) siteapi.SiteContactsListParams {
-	switch ch {
-	case siteapi.ChannelStateChannelEmail:
-		return siteapi.SiteContactsListParams{EmailState: states}
-	case siteapi.ChannelStateChannelSMS:
-		return siteapi.SiteContactsListParams{SMSState: states}
-	case siteapi.ChannelStateChannelTelegram:
-		return siteapi.SiteContactsListParams{TelegramState: states}
-	}
-	return siteapi.SiteContactsListParams{}
+	return siteapi.SiteContactsListParams{Channel: siteapi.NewOptChannelStateChannel(ch), ChannelState: states}
+}
+
+// listedIDs is the Contacts of the Workspace the list keeps under the filter, in the list's order.
+func listedIDs(t *testing.T, c *siteapi.Client, ws int64, params siteapi.SiteContactsListParams) []siteapi.EntityID {
+	t.Helper()
+	params.WorkspaceID = testhelper.EID[siteapi.EntityID](ws)
+	res, err := c.SiteContactsList(t.Context(), params)
+	require.NoError(t, err)
+	return lo.Map(res.Items, func(item siteapi.SiteContactListItem, _ int) siteapi.EntityID { return item.ID })
 }
 
 var (
@@ -105,21 +106,69 @@ func TestTheContactsListFiltersByEachChannelState(t *testing.T) {
 	assert.Equal(t, []string{vantageBroadcasts, vantageEverything, vantageSuppressed}, blocked, "any of several states")
 }
 
-// The consent filters narrow with each other and with the list's search.
-func TestTheContactsListConsentFiltersCombine(t *testing.T) {
+// The consent filter narrows with the list's search, and a Channel without a state narrows nothing.
+func TestTheContactsListConsentFilterCombines(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
 
-	textable := stateFilter(siteapi.ChannelStateChannelSMS, siteapi.ChannelStateMayReceive, siteapi.ChannelStateNeedsConfirmation)
-	textable.TelegramState = []siteapi.ChannelState{siteapi.ChannelStateNone}
 	searched := stateFilter(siteapi.ChannelStateChannelEmail, siteapi.ChannelStateMayReceive)
 	searched.Search = siteapi.NewOptString("reach")
 
-	textables := vantageListed(t, c, textable)
 	searchedOnes := vantageListed(t, c, searched)
+	channelAlone := vantageListed(t, c, stateFilter(siteapi.ChannelStateChannelSMS))
 
-	assert.Equal(t, []string{vantageUnconfirmed}, textables)
 	assert.Equal(t, []string{vantageReachable}, searchedOnes)
+	assert.Equal(t, []string{vantageAutomation, vantageBroadcasts, vantageEverything, vantageReachable, vantageSuppressed, vantageUnconfirmed}, channelAlone)
+}
+
+// Without a Channel a state on any one of them keeps a Contact: Lacuna's Contacts have a phone or a
+// Telegram chat and no email address, Sal's phone suppressed and three people's chats opted out.
+func TestTheContactsListFiltersByAStateOnAnyChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	anywhere := func(states ...siteapi.ChannelState) []siteapi.EntityID {
+		return listedIDs(t, c, fixtures.LacunaID, siteapi.SiteContactsListParams{ChannelState: states})
+	}
+
+	optedOut := anywhere(siteapi.ChannelStateOptedOut)
+	blocked := anywhere(siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed)
+
+	sal := testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaSuppressedID)
+	stopped := []siteapi.EntityID{
+		testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaStoppedID),
+		testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaTwoBotsID),
+		testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaBotlessStopID),
+	}
+	salAndStopped := append([]siteapi.EntityID{sal}, stopped...)
+	assert.Equal(t, stopped, optedOut)
+	assert.Equal(t, salAndStopped, blocked, "any of several states")
+}
+
+// Without a Channel an opt-out on any of a Contact's several Channels keeps it, and one who may receive
+// on every Channel is left out.
+func TestTheContactsListLeavesOutWhoMayReceiveEverywhere(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+
+	optedOut := vantageListed(t, c, siteapi.SiteContactsListParams{ChannelState: []siteapi.ChannelState{siteapi.ChannelStateOptedOut}})
+
+	assert.Equal(t, []string{vantageBroadcasts, vantageEverything}, optedOut)
+}
+
+// Without a Channel, none is a Contact nothing can be sent to: not one that lacks a Channel, as three
+// of Vantage's do, but Gotham's two that came with an id alone.
+func TestTheContactsListFindsTheContactsWithNoDestinationAnywhere(t *testing.T) {
+	env := testhelper.Setup(t)
+	nowhere := siteapi.SiteContactsListParams{ChannelState: []siteapi.ChannelState{siteapi.ChannelStateNone}}
+
+	vantage := listedIDs(t, env.SiteActor(t, fixtures.VantageOwnerVeraEmail), fixtures.VantageID, nowhere)
+	gotham := listedIDs(t, env.SiteActor(t, fixtures.GothamOwnerGusEmail), fixtures.GothamID, nowhere)
+
+	assert.Empty(t, vantage)
+	assert.Equal(t, []siteapi.EntityID{
+		testhelper.EID[siteapi.EntityID](fixtures.ContactGothamImportedID),
+		testhelper.EID[siteapi.EntityID](fixtures.ContactGothamEventSourceID),
+	}, gotham)
 }
 
 // exportRowsIn asks for a CSV export of the Workspace's Contacts the list's filter keeps, follows
@@ -139,7 +188,7 @@ func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, filter siteapi.Site
 func exportFilter(ws int64, list siteapi.SiteContactsListParams) siteapi.SiteContactCsvExportsCreateParams {
 	return siteapi.SiteContactCsvExportsCreateParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](ws), Search: list.Search, Tags: list.Tags, Country: list.Country,
-		EmailState: list.EmailState, SMSState: list.SMSState, TelegramState: list.TelegramState,
+		Channel: list.Channel, ChannelState: list.ChannelState,
 	}
 }
 

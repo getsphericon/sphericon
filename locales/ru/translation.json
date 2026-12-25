@@ -2490,10 +2490,11 @@
     "actions": "Действия с контактом",
     "addContact": "Добавить контакт",
     "capturedOnly": "Дано через перехваченное сообщение: действует только для отправок в тестовый ящик",
-    "channelStateFilters": {
-      "email": "Состояние email",
-      "sms": "Состояние SMS",
-      "telegram": "Состояние Telegram"
+    "channelFilter": {
+      "any": "Любой канал",
+      "channel": "Канал",
+      "state": "Состояние",
+      "value": "{{channel}}: {{states}}"
     },
     "channelsTitle": "Каналы",
     "confirmationRequest": "Отправить запрос подтверждения",

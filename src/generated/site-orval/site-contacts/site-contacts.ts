@@ -97,7 +97,7 @@ export const getSiteContactsListUrl = (workspaceId: string,
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["tags","country","emailState","smsState","telegramState","leftTopic"];
+    const explodeParameters = ["tags","country","channelState","leftTopic"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
@@ -975,7 +975,7 @@ export const useSiteContactDataExportsCreate = <TError = globalThis.Error & { in
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["tags","country","emailState","smsState","telegramState","leftTopic"];
+    const explodeParameters = ["tags","country","channelState","leftTopic"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
