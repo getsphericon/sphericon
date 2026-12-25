@@ -69,3 +69,27 @@ func Headers(from http.Header, declared []string) []*v1.CallbackHeader {
 	}
 	return headers
 }
+
+// maxAnswerBytes caps the body an adapter may ask the hook to answer with.
+const maxAnswerBytes = 4 << 10
+
+// AnswerOf is the answer an adapter asks for: to a verification challenge, or to the facts it was handed. Active
+// content stays off the app's origin, so the body is plain text or JSON.
+func AnswerOf(reply *v1.CallbackChallenge) (inboundfacts.Answer, error) {
+	code, body := reply.GetStatusCode(), reply.GetBody()
+	if (code != 0 && (code < 200 || code > 299)) || len(body) > maxAnswerBytes ||
+		((code == http.StatusNoContent || code == http.StatusResetContent) && len(body) != 0) {
+		return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
+	}
+	contentType := reply.GetContentType()
+	switch contentType {
+	case "":
+		if len(body) > 0 {
+			contentType = "text/plain"
+		}
+	case "text/plain", "application/json":
+	default:
+		return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
+	}
+	return inboundfacts.Answer{StatusCode: int(code), ContentType: contentType, Body: body}, nil
+}

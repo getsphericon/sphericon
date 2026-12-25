@@ -67,6 +67,9 @@ SES transform.
   validates every fact (a closed type, a parsed address, bounded strings). One request yields at
   most 5,000 facts, and its body is at most 1 MiB. A callback the adapter answers `UNSUPPORTED` is
   acknowledged with a 200 and records nothing: a retry would get the same answer.
+- **The adapter judges the request's method.** The hook passes on any method, since a Provider may check the
+  address with a GET before it saves the webhook. The adapter answers such a check with a challenge, whose
+  small text or JSON body the hook serves and which records nothing.
 - **SES is one adapter, `ses`, with a form chosen on the Integration** (`sns` or `eventPublishing`; the contract's `inbound` is a union on the adapter and, for SES, a nested one on the form, each arm declaring only its own settings). SNS notifications: the signature and the one
   configured topic, as now. Or the Amazon EventBridge event that carries the SES event as its `detail`,
   posted over HTTP (by an EventBridge API destination, or the operator's forwarder), verified by HTTP basic auth with a secret the

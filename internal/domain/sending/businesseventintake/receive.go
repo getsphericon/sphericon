@@ -7,7 +7,6 @@ package businesseventintake
 import (
 	"context"
 	"errors"
-	"net/http"
 	"slices"
 	"strings"
 
@@ -117,9 +116,9 @@ func (m *Module) verifyBusinessEvents(ctx context.Context, row *ent.Connection, 
 			return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
 		}
 		if challenge := reply.GetChallenge(); challenge != nil {
-			return businessCallbackAnswer(challenge)
+			return inbound.AnswerOf(challenge)
 		}
-		answer, err := businessCallbackAnswer(reply.GetAcknowledgement())
+		answer, err := inbound.AnswerOf(reply.GetAcknowledgement())
 		if err != nil {
 			return inboundfacts.Answer{}, err
 		}
@@ -133,27 +132,6 @@ func (m *Module) verifyBusinessEvents(ctx context.Context, row *ent.Connection, 
 	default:
 		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
 	}
-}
-
-// The adapter can request a small data response. Keep active content off the app origin.
-func businessCallbackAnswer(reply *v1.CallbackChallenge) (inboundfacts.Answer, error) {
-	code := reply.GetStatusCode()
-	body := reply.GetBody()
-	if (code != 0 && (code < 200 || code > 299)) || len(body) > 4096 ||
-		((code == http.StatusNoContent || code == http.StatusResetContent) && len(body) != 0) {
-		return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
-	}
-	contentType := reply.GetContentType()
-	switch contentType {
-	case "":
-		if len(body) > 0 {
-			contentType = "text/plain"
-		}
-	case "text/plain", "application/json":
-	default:
-		return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
-	}
-	return inboundfacts.Answer{StatusCode: int(code), ContentType: contentType, Body: body}, nil
 }
 
 func (m *Module) accept(ctx context.Context, row *ent.Connection, delivery *v1.BusinessEvents, receivingKey string, allowOrder bool) error {
