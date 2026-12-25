@@ -1,15 +1,17 @@
 import { Alert, Button, Stack, Text } from '@mantine/core'
 import { IconPlayerPause } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
-import { useMatches } from '@tanstack/react-router'
+import { useMatch, useMatches } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
+import { AnchorLink } from '../components/RouterLink.tsx'
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
 import { UserMenu } from '../components/UserMenu.tsx'
 import type { SiteWorkspaceResource } from '../generated/site-orval/models.ts'
 import { getSiteWorkspacesListQueryOptions } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useAttentionCount } from '../hooks/useAttentionRows.ts'
+import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { can } from '../utils/permissions.ts'
 import { secondFactorStanding } from '../utils/secondFactorStanding.ts'
@@ -94,11 +96,18 @@ function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
 // Under a Two-factor requirement it shows the grace banner, and once the grace is over it replaces
 // the page with the screen that leads to enrollment.
 export function WorkspaceLayout() {
+  const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   // An area that declares its own sidebar (the settings) swaps the workspace one for it. The boolean
   // is selected, so a search param or a page change inside an area does not re-render the shell.
   const inSettings = useMatches({
     select: (matches) => matches.some(({ staticData }) => staticData.settingsSidebar),
+  })
+  // The overview is the page itself there, not a link over it.
+  const onOverview = useMatch({
+    from: overviewRoute.id,
+    shouldThrow: false,
+    select: () => true,
   })
   const { data: workspaces = [] } = useQuery(getSiteWorkspacesListQueryOptions())
   const current = workspaces.find((w) => w.id === workspaceId)
@@ -110,6 +119,13 @@ export function WorkspaceLayout() {
       // The settings' own sidebar has no entry of Needs attention to lead to.
       attentionCount={inSettings ? 0 : attentionCount}
       context={<WorkspaceMenu workspaceId={workspaceId} workspaces={workspaces} />}
+      home={
+        onOverview ? undefined : (
+          <AnchorLink to={overviewRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.overview)}
+          </AnchorLink>
+        )
+      }
       sidebar={
         inSettings ? (
           <SettingsNavbar workspaceId={workspaceId} />

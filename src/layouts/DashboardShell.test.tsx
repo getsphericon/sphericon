@@ -17,12 +17,15 @@ import { DashboardShell } from './DashboardShell.tsx'
 
 const MOBILE_WIDTH = 500
 const MOBILE_HEIGHT = 800
+// The path to the second page is wider than the header here.
+const NARROW_WIDTH = 240
 const DESKTOP_WIDTH = 1280
 const DESKTOP_HEIGHT = 800
 const FIRST_PATH = '/'
 const SECOND_PATH = loginRoute.to
 const PERSON_SLOT = 'Person slot'
 const BANNER_SLOT = 'Banner slot'
+const HOME = 'Home'
 const FIRST_PAGE = 'First page'
 const SECOND_PAGE = 'Second page'
 
@@ -35,6 +38,7 @@ async function mountShell() {
     id: 'shell',
     component: () => (
       <DashboardShell
+        home={<Link to={FIRST_PATH}>{HOME}</Link>}
         sidebar={<Link to={SECOND_PATH}>{'Go second'}</Link>}
         person={<span>{PERSON_SLOT}</span>}
         banner={<span>{BANNER_SLOT}</span>}
@@ -44,7 +48,7 @@ async function mountShell() {
   const firstRoute = createRoute({
     getParentRoute: () => shellRoute,
     path: FIRST_PATH,
-    component: () => <p>{FIRST_PAGE}</p>,
+    component: () => <PageHeader title={FIRST_PAGE} />,
   })
   const secondRoute = createRoute({
     getParentRoute: () => shellRoute,
@@ -66,7 +70,8 @@ const toggleOf = (screen: Screen) =>
   screen.getByRole('banner').getByRole('button', { name: 'Toggle navigation' })
 
 const widthOf = (screen: Screen) =>
-  screen.getByRole('navigation').element().getBoundingClientRect().width
+  screen.getByRole('navigation').filter({ hasText: 'Go second' }).element().getBoundingClientRect()
+    .width
 
 test('on a narrow viewport navigating closes the opened sidebar', async () => {
   await page.viewport(MOBILE_WIDTH, MOBILE_HEIGHT)
@@ -78,7 +83,7 @@ test('on a narrow viewport navigating closes the opened sidebar', async () => {
 
   await screen.getByText('Go second').click()
 
-  await expect.element(screen.getByText(SECOND_PAGE)).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: SECOND_PAGE })).toBeInTheDocument()
   await expect.element(screen.getByText('Go second')).not.toBeInViewport()
 })
 
@@ -133,17 +138,30 @@ test('a double click on the edge puts the default width back, for the next visit
   await expect.poll(() => widthOf(again)).toBe(before)
 })
 
-test('the header shows the path to the page, and its link leads there', async () => {
+test('the header shows the path from the home to the page itself, and its links lead there', async () => {
   await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
   const screen = await mountShell()
   const path = screen.getByRole('banner').getByRole('navigation', { name: 'Breadcrumbs' })
-  await expect.element(path).not.toBeInTheDocument()
+  await expect.element(path).toHaveTextContent(`${HOME}/${FIRST_PAGE}`)
 
   await screen.getByText('Go second').click()
-  await expect.element(screen.getByRole('heading', { name: SECOND_PAGE })).toBeVisible()
-  await expect.element(path.getByText(SECOND_PAGE)).not.toBeInTheDocument()
+  await expect.element(path).toHaveTextContent(`${HOME}/${FIRST_PAGE}/${SECOND_PAGE}`)
+  await expect.element(path.getByText(SECOND_PAGE)).toHaveAttribute('aria-current', 'page')
 
   await path.getByRole('link', { name: FIRST_PAGE }).click()
-  await expect.element(path).not.toBeInTheDocument()
-  await expect.element(screen.getByText(FIRST_PAGE)).toBeVisible()
+  await expect.element(path).toHaveTextContent(`${HOME}/${FIRST_PAGE}`)
+  await expect.element(screen.getByRole('heading', { name: FIRST_PAGE })).toBeVisible()
+})
+
+test('on a narrow viewport the path keeps the page itself and puts what does not fit in a menu', async () => {
+  await page.viewport(NARROW_WIDTH, MOBILE_HEIGHT)
+  const screen = await mountShell()
+  const path = screen.getByRole('banner').getByRole('navigation', { name: 'Breadcrumbs' })
+  await toggleOf(screen).click()
+  await screen.getByText('Go second').click()
+
+  await expect.element(path.getByText(SECOND_PAGE)).toBeInViewport()
+  await path.getByRole('button', { name: 'Show the rest of the path' }).click()
+
+  await expect.element(screen.getByRole('menuitem', { name: HOME })).toBeVisible()
 })

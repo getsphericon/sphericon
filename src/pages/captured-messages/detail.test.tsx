@@ -45,7 +45,7 @@ test('renders the message in a frame with no same-origin allowance and no script
   serve()
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 
-  await expect.element(screen.getByText('Welcome aboard')).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Welcome aboard' })).toBeInTheDocument()
   await expectAccessible()
   const frame = screen.getByTitle('Rendered message')
   await expect.element(frame).toHaveAttribute('sandbox', '')

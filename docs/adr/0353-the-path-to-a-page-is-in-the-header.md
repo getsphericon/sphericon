@@ -6,6 +6,9 @@ build: done
 # The path to a page is in the header
 
 > Amends [[0352-the-sidebar-reads-from-the-workspace-to-the-person]] (what the header keeps).
+>
+> **Amended by [[0395-the-path-starts-at-the-overview-and-ends-at-the-page]]:** the path starts at the
+> overview and ends with the page itself, and a list has one too.
 
 ## Context
 

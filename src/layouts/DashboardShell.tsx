@@ -13,10 +13,10 @@ import type { AppShellResizeSizes } from '@mantine/core'
 import { useDisclosure, useLocalStorage } from '@mantine/hooks'
 import { Outlet, useLocation } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PageTrailSlot } from '../components/pageTrailSlot.ts'
+import { PageTrailContext } from '../components/pageTrailContext.ts'
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
 
 const HEADER_HEIGHT = 48
@@ -51,14 +51,15 @@ function SidebarToggle({
 // (workspace-independent) and console layouts (ADR 0352). The sidebar is as high as the window and
 // reads from the top: what its pages are of (`context`, the Workspace's menu; the app's name where
 // there is none), their navigation, which scrolls, and at the foot the person (`person`, their
-// menu). It is set apart by its surface, with no lines. The header, beside it, keeps the path to the
-// page (PageHeader's `trail`, ADR 0353) and the color scheme, both muted: they serve the page and
-// never compete with it. On a narrow viewport the sidebar covers the page behind a burger in the
+// menu). It is set apart by its surface, with no lines. The header, beside it, keeps the path from
+// `home` to the page (PageHeader's `trail`, ADR 0395) and the color scheme, both muted: they serve
+// the page and never compete with it. On a narrow viewport the sidebar covers the page behind a burger in the
 // header, so it holds one of its own to close it (Mantine's alt layout); it also closes whenever the
 // route changes. On a wider one it is always shown, and its edge drags to another width (Mantine's
 // resizable AppShell), which stays in the browser's storage from visit to visit, as Mantine documents.
 export function DashboardShell({
   context,
+  home,
   sidebar,
   person,
   banner,
@@ -67,6 +68,8 @@ export function DashboardShell({
 }: {
   /** What the pages apply to (the Workspace's menu), at the top of the sidebar. */
   context?: ReactNode
+  /** The link to the page the others are under, first in the path to each of them (ADR 0395). */
+  home?: ReactElement | undefined
   sidebar: ReactNode
   /** The signed-in person's menu, at the foot of the sidebar. */
   person: ReactNode
@@ -177,7 +180,9 @@ export function DashboardShell({
           mih="calc(100dvh - var(--app-shell-header-offset, 0rem) - var(--mantine-spacing-xs) - var(--app-shell-padding))"
         >
           {banner}
-          <PageTrailSlot value={trailSlot}>{content ?? <Outlet />}</PageTrailSlot>
+          <PageTrailContext value={{ slot: trailSlot, home }}>
+            {content ?? <Outlet />}
+          </PageTrailContext>
         </Stack>
       </AppShell.Main>
     </AppShell>

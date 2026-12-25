@@ -147,12 +147,13 @@ tables and controls use the width their layout provides.
   the menu then holds it alone.
   Publish opens its review; Revert, Deactivate and the menu's destructive items ask first as
   "Deleting" says; only a move (Edit, View, the report) and a read (an export) act on the click.
-- **A page under a list** (a resource's page, its edit page and report, a create page, a page of
-  Settings under another) gives its path, links to the pages it is under, the list first
-  (`PageHeader`'s `trail`), which the shell's header shows (ADR 0353), so the way back to the list is in
-  view and the path says what the resource is. The page itself is not in it: a departure from
-  Cloudscape, whose last breadcrumb is the page, as its name is the title right below. It is small and its
-  links are muted (`trailTheme`), so the title stays what is read first. A list page has no path. A type with sub-kinds says the sub-kind among its facts (a Broadcast its Channel, a
+- **The path to a page** is in the shell's header on every page (ADR 0353, ADR 0395): the overview
+  first in a Workspace, then the pages this one is under, then the page itself, as in Cloudscape. The
+  shell gives the first and `PageHeader` the last, from its title. A page under a list (a resource's
+  page, its edit page and report, a create page, a page of Settings under another) passes the links
+  between them, the list first (`PageHeader`'s `trail`), so the way back to the list is in view and the
+  path says what the resource is; a list passes none. The path is small and its links are muted
+  (`trailTheme`), so the title stays what is read first. A type with sub-kinds says the sub-kind among its facts (a Broadcast its Channel, a
   sign-up item its kind). An edit page's title is "Edit <name>", as Cloudscape's page edit has it.
 - **The status of a resource** stands beside its name, in the header of every page of it, its edit
   page and report included: the same `StatusIndicator` as in its list's Status column, in

@@ -586,7 +586,7 @@ test('an instance without Send caps shows no Send cap', async () => {
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Sending' }).click()
 
-  await expect.element(screen.getByText('Hooli')).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Hooli' })).toBeInTheDocument()
   await expect.element(screen.getByText('Send cap', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Set Send cap' })).not.toBeInTheDocument()
 })

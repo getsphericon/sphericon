@@ -21,6 +21,10 @@ shows that the page uses the logic, and the logic test holds the cases.
 A `*.test.ts` file runs in Node. One that needs the DOM, the MSW worker or `src/i18n.ts` (every
 `renderHook` does) is listed in `BROWSER_LOGIC` in `vite.config.ts`.
 
+Chromium does not start in a macOS command sandbox (`MachPortRendezvousServer: Permission denied`).
+There, run the UI tests with `SPHERICON_TEST_SINGLE_PROCESS=1` (`vite.config.ts`): one browser process
+and one test file at a time, so pass the paths of the files the change touches.
+
 ## 2. Mount and answer
 
 - A page: `renderWithRouter(<Page />, routeMount(Route, params))`, which mirrors the route's ancestry;
