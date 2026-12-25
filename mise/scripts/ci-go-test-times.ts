@@ -31,8 +31,8 @@ const jobList = z.object({
 const old = z.record(z.string(), z.number()).parse(JSON.parse(readFileSync(file, 'utf8')))
 const packages = execFileSync('go', ['list', './...'], { encoding: 'utf8' }).trim().split('\n')
 const fresh = new Map<string, number>()
-// `ok  \t<package>\t12.345s`, after mise's task prefix; a cached result reads `(cached)`.
-const okLine = /\bok\s+(\S+)\s+(\d+(?:\.\d+)?)s\b/
+// `ok  \t<package>\t12.345s`, after mise's task prefix; a cached result reads `(cached)`, no time.
+const okLine = /\bok\s+(\S+)\s+(?:(\d+(?:\.\d+)?)s\b|\(cached\))/
 
 const { workflow_runs } = runList.parse(
   JSON.parse(
@@ -56,15 +56,19 @@ for (const run of workflow_runs) {
       '--allow-escape-sequences',
       `repos/{owner}/{repo}/actions/jobs/${job.id}/logs`,
     ])
-    for (const line of log.split('\n')) {
+    const results = log.split('\n').flatMap((line) => {
       const m = okLine.exec(line)
-      if (!m?.[1] || !m[2]) {
-        continue
-      }
-      if (m[1] === split.pkg) {
-        parts.push(Number(m[2]))
-      } else if (!fresh.has(m[1])) {
-        fresh.set(m[1], Number(m[2]))
+      return m?.[1] ? [{ pkg: m[1], time: m[2] === undefined ? undefined : Number(m[2]) }] : []
+    })
+    // Only the job's first line of the split package is its part: the proof of an installed Provider
+    // runs one test of that package again, after the suite.
+    const part = results.find((r) => r.pkg === split.pkg)
+    if (part?.time !== undefined) {
+      parts.push(part.time)
+    }
+    for (const { pkg, time } of results) {
+      if (pkg !== split.pkg && time !== undefined && !fresh.has(pkg)) {
+        fresh.set(pkg, time)
       }
     }
   }
