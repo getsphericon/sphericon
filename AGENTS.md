@@ -109,6 +109,8 @@ CI run.
   `mise run check:be -- <packages>` for the Go packages changed, `check:ast`, `check:copies`,
   `check:generated`, `check:arch`, `check:i18n`, `check:schema` and `check:schema:last-release` when
   their inputs changed (the task list is in `mise/tasks.toml`).
+- CI runs `test:e2e` and `check:arch` after the merge, on `main`: a pull request runs them only when it
+  changes `e2e/` or `easement.yml`. `check:diff` runs `check:arch` when an import changed.
 - Say in the report what was run and that the full suite is left to CI. A red CI check is fixed on
   the branch; it is not a reason to run the whole suite locally first.
 
