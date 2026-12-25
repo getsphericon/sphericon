@@ -43,9 +43,12 @@ external service have different lifecycles, and the two are not unified into one
   that is not reputation. Each hold is stored separately under an opaque key chosen by whoever
   sets it, with a machine reason code, a message shown to the Workspace Owner, an optional **action
   URL** (an absolute https address where an Owner or Admin can resolve the hold, shown as a link
-  beside the message) and an **expiry that the setter must renew**, so an unavailable service cannot freeze Workspaces for good. A hold is
-  cleared by its own setter or by its expiry; any active hold freezes sending. Every change
-  records the Staff member that made it. It reuses the **same core send chokepoint** as suspension
+  beside the message) and an **expiry that the setter must renew**, so an unavailable service cannot freeze Workspaces for good. A Staff
+  member's hold is cleared by that Staff member or by its expiry. Service holds share one key space
+  across Service credentials, so that a rotated credential still renews and clears what the old one
+  set: any credential with `holds:write` can change or clear a Service hold, and services that set
+  holds choose keys that do not collide. Any active hold freezes sending. Every change records the
+  setter that made it. It reuses the **same core send chokepoint** as suspension
   (ADR 0007, 0015) but is a distinct cause, never a repurposing of it. It freezes all three send
   surfaces, and messages are **held, not failed**: they wait and go out when the hold lifts. The
   core has no grace period or retry logic of its own. The core attaches no meaning to a reason code:

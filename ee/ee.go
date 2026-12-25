@@ -174,8 +174,9 @@ func (e *Edition) Service() *service.ServiceSurface {
 }
 
 // Holds is the read side of a Workspace's freezes on the send chokepoint (ADR 0009, 0015).
-// It honours Staff holds only with the `staff` license, so an unlicensed instance never
-// freezes on a row it could not have written; deletion and suspension always count.
+// It honours Staff holds only with the `staff` license: without one, or once the license has
+// expired at a restart (ADR 0035), the rows stay and freeze nothing. Deletion and suspension
+// always count.
 func (e *Edition) Holds() *holds.Holds { return e.holds }
 
 // HoldsHonoured reports whether Staff holds are honoured at all (the `staff`
