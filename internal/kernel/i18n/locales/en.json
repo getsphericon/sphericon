@@ -19,7 +19,7 @@
   "email.user_deletion.subject": "Confirm deleting your Sphericon user",
   "email.user_deletion.intro": "You asked to delete your Sphericon user. Open this link while signed in and finish the deletion; it works once and expires in an hour. If you did not ask for this, ignore this email: nothing is deleted.",
   "email.passkey_added.subject": "A passkey was added to your Sphericon account",
-  "email.passkey_added.intro": "The passkey \"{{.Name}}\" was added to your Sphericon account. You can now sign in with it, and every other session of yours has ended.",
+  "email.passkey_added.intro": "The passkey \"{{.Name}}\" was added to your Sphericon account. You can now sign in with it.",
   "email.passkey_removed.subject": "A passkey was removed from your Sphericon account",
   "email.passkey_removed.intro": "The passkey \"{{.Name}}\" was removed from your Sphericon account. It can no longer sign anyone in, and every other session of yours has ended.",
   "email.passkey_changed.not_me": "If you did not do this, someone has access to your account. Reset your password and contact the administrator of your Sphericon instance.",
