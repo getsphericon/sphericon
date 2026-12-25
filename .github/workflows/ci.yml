@@ -37,7 +37,9 @@ jobs:
   # side changed; lint and checks run on every change: they guard both sides, the contract between
   # them and the docs. A filter that keeps a file is a file outside the paths listed after it: each
   # changed file is tested against every pattern (predicate-quantifier: every). The sdks job
-  # runs only for a change to the external contract or to what its generators run with.
+  # runs only for a change to the external contract or to what its generators run with, and
+  # test-analytics-store only for a change to the store or to what it answers from: the nightly
+  # workflow runs it on every other change.
   #
   # A push to main is filtered the same way against the head of the last successful push run on
   # main (mise/scripts/ci-push-base.sh), not the commit before the push: the concurrency group
@@ -65,7 +67,8 @@ jobs:
       backend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.backend == 'true') }}
       frontend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.frontend == 'true' && (github.event_name == 'pull_request' || steps.push.outputs.direct == 'true')) }}
       code: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.backend == 'true' || steps.filter.outputs.frontend == 'true')) }}
-      sdks: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.sdks.outputs.sdks == 'true') }}
+      sdks: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.sdks == 'true') }}
+      store: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.store == 'true') }}
       # Pull requests only: the mutation job mutates the lines a pull request changes, and a push
       # to main has none against origin/main.
       mutation: ${{ steps.mutation.outputs.mutation == 'true' }}
@@ -115,8 +118,8 @@ jobs:
               - 'internal/domain/*/stateless/**'
 
       # A step of its own: the filter below needs every pattern to match, this one any.
-      - name: Find a change to what the server SDKs are generated from
-        id: sdks
+      - name: Find a change to what the server SDKs or the Analytics store are built from
+        id: parts
         if: steps.push.outputs.all != 'true'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
@@ -129,6 +132,25 @@ jobs:
               - 'mise.lock'
               - 'mise/tasks.toml'
               - '.github/**'
+            store:
+              - 'ee/analyticsstore/**'
+              - 'ee/domain/insights/analyticsclient/**'
+              - 'ee/licensekey/**'
+              - 'internal/domain/insights/analyticsstore/**'
+              - 'internal/domain/contacts/condition/**'
+              - 'internal/domain/contacts/orders/**'
+              - 'internal/fixtures/conditioncorpus/**'
+              - 'internal/vocabulary/analyticsremovalkind/**'
+              - 'internal/vocabulary/conditiontree/**'
+              - 'internal/vocabulary/orderfactkind/**'
+              - 'ent/schema/analytics_removal.go'
+              - 'ent/schema/event.go'
+              - 'ent/schema/order*.go'
+              - 'go.mod'
+              - 'go.sum'
+              - 'mise.lock'
+              - '.github/workflows/ci.yml'
+              - '.github/actions/go-cache/**'
 
       - name: Find the changed sides
         id: filter
@@ -593,10 +615,13 @@ jobs:
         uses: $/.github/actions/go-cache-save
 
   # The Analytics store (ADR 0347) is the one module that links DuckDB, so it builds with cgo, in its
-  # own module (ee/analyticsstore); the main module's jobs stay cgo-free and never build it.
+  # own module (ee/analyticsstore); the main module's jobs stay cgo-free and never build it. With its
+  # tests it takes 10 to 19 minutes, longer than any other job, so it runs here only for a change to
+  # the store or to what it answers from (the changes job); the nightly workflow runs it on every
+  # other change, and the release pull request's full run before a release.
   test-analytics-store:
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: needs.changes.outputs.store == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -613,6 +638,8 @@ jobs:
           min_version: 2026.12.11
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
+      # Read, never saved (no go-cache-save step): what cgo builds is 900 MB packed that no other job
+      # uses, and in the shared entry every Go job would download it.
       - name: Cache Go
         uses: $/.github/actions/go-cache
 
@@ -621,9 +648,6 @@ jobs:
         run: |
           (cd ee/analyticsstore && CGO_ENABLED=1 go vet ./...)
           mise run test:analyticsstore
-
-      - name: Save the Go build cache
-        uses: $/.github/actions/go-cache-save
 
   # The whole frontend suite, the logic tests (*.test.ts) with the UI ones (*.test.tsx), so a page a
   # change breaks fails its pull request rather than the next night. It is CPU-bound (a real
