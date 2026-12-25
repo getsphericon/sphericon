@@ -224,6 +224,21 @@ func deactivateReactivateAndDeleteAcmeAdmin(t *testing.T, owner *siteapi.Client)
 	require.NoError(t, owner.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams(admin)))
 }
 
+// eraseSegmentAndSelection runs the erasure of a Segment's Contacts and of ones selected in the list.
+func eraseSegmentAndSelection(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	ctx := t.Context()
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	// test writes: the two erasures are explicit audit paths the test walks
+	_, err := olga.SiteSegmentErasuresCreate(ctx, &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	_, err = olga.SiteContactErasuresCreate(ctx,
+		&siteapi.SiteStartContactErasureInput{ContactIds: contactIDs(fixtures.ContactRefuserID), ConfirmedCount: 1}, selectionParams)
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+}
+
 // Every explicit path is driven here and the actions that reached the log are compared
 // with events.ExplicitAuditActions, so a new explicit path cannot be forgotten: either
 // it is added to the list (and driven below) or this test fails. An explicit entry is
@@ -362,15 +377,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = owner.SiteUserSessionsDelete(ctx) // user.sign_out_everywhere
 	require.NoError(t, err)
 
-	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	_, err = olga.SiteSegmentErasuresCreate(ctx, // segment.erasure
-		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
-	_, err = olga.SiteContactErasuresCreate(ctx, // contact.erasure
-		&siteapi.SiteStartContactErasureInput{ContactIds: contactIDs(fixtures.ContactRefuserID), ConfirmedCount: 1}, selectionParams)
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	eraseSegmentAndSelection(t, env) // segment.erasure, contact.erasure
 
 	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry
 	scheduleConfirmingEmail(t, env, time.Now())
