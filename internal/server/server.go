@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -73,6 +74,8 @@ type Surfaces struct {
 	MCP http.Handler
 	// Staff is the Staff member API (`/ui-staff`, NewStaffAPI); nil without the Staff sign-in.
 	Staff http.Handler
+	// Frontend is the built SPA an Edition serves in place of the embedded one; nil leaves that.
+	Frontend fs.FS
 }
 
 // PublicRoutes holds the public listener's mounted routes and the request policies that
@@ -196,9 +199,9 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	// client loads them.
 	mux.Handle(paths.Media, surfaces.Media)
 
-	// Catch-all: the embedded SPA (release builds with -tags embed_spa). Most
+	// Catch-all: the SPA, an Edition's or the embedded one (release builds with -tags embed_spa). Most
 	// specific pattern wins, so this never shadows the API prefixes above.
-	mux.Handle("/", spaHandler(spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification, SentryDSN: cfg.SentryDSN}))
+	mux.Handle("/", spaHandler(surfaces.Frontend, spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification, SentryDSN: cfg.SentryDSN}))
 
 	return &PublicRoutes{mux: mux, files: NewUploads(siteSrv, cfg.BodyLimits), now: site.Clock, links: surfaces.Links}, nil
 }

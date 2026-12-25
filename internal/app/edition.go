@@ -2,6 +2,7 @@ package app
 
 import (
 	"errors"
+	"io/fs"
 	"slices"
 	"time"
 
@@ -73,6 +74,9 @@ type EditionParts struct {
 	Service server.ServiceSurface
 	// Jobs are worked beside the core's (ADR 0111).
 	Jobs jobextension.Extension
+	// Frontend is the built SPA with the Edition's own screens, served in place of the one the core
+	// embeds; nil leaves that.
+	Frontend fs.FS
 }
 
 // editionPackage provides the Edition of the core alone, which adds nothing.

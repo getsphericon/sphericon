@@ -38,6 +38,9 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
   doctor` redacts the secret ones; a core given none names a leftover `SPHERICON_LICENSE_KEY`.
 - **A surface of the Edition is an `http.Handler` to the core.** `internal/server` mounts the Staff
   sections and the service endpoints, and imports no client or server generated from their contracts.
+- **A program brings the frontend it built.** `EditionParts.Frontend` replaces the SPA the core embeds,
+  since an Edition's has screens of its own. The tracker and the changelog are the core's in every
+  program, which embeds them from the core's tree with the build tags it is built with.
 - **The command line is a package, and a binary is a main over it.** `commands.Main` of
   `internal/commandline/commands` takes a `commands.Edition`: the `app.Edition`, the names of its variables, the
   doctor's line on the License key and the Edition's own commands. `cmd/sphericon` is one call with

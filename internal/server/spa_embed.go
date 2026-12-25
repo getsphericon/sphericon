@@ -16,10 +16,11 @@ import (
 //go:embed all:assets/spa
 var embeddedSPA embed.FS
 
-func spaFS() (fs.FS, bool) {
+func spaFS() fs.FS {
 	sub, err := fs.Sub(embeddedSPA, "assets/spa")
 	if err != nil {
-		return nil, false
+		// The path is fixed above; fs.Sub refuses only a malformed one.
+		panic("server: the embedded frontend: " + err.Error())
 	}
-	return sub, true
+	return sub
 }
