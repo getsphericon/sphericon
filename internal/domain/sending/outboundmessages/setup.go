@@ -34,19 +34,20 @@ type SetupSender struct {
 	TransactionalReady bool
 }
 
-// SetupSenders checks the current routes with their configured sender identities.
+// SetupSenders checks the current routes with their configured sender identities. Each sender that can
+// send reads its account's authorization and its Sending domain; the rest is read once for all.
 func (m *Module) SetupSenders(ctx context.Context, s *ent.Scoped) ([]SetupSender, error) {
 	rows, err := m.integrations.ExternalSenders(ctx, s)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
-	ws, err := workspace(ctx, s)
+	ws, hold, err := m.setupWorkspace(ctx, s)
 	if err != nil {
 		return nil, err
 	}
 	out := make([]SetupSender, 0, len(rows))
 	for _, row := range rows {
-		sender, err := m.setupSender(ctx, s, ws, row)
+		sender, err := m.setupSender(ctx, s, ws, hold, row)
 		if err != nil {
 			return nil, fmt.Errorf("check sending setup: %w", err)
 		}
@@ -57,21 +58,23 @@ func (m *Module) SetupSenders(ctx context.Context, s *ent.Scoped) ([]SetupSender
 
 // MarkSetupAttention marks the enabled senders among views, in place, that have a setup step not
 // done: the Sending domain of their From not verified, or the Workspace's business details missing
-// from marketing email (ADR 0305). A sender of a Built-in provider has no setup to do.
+// from marketing email (ADR 0305). Both are steps of email, so a sender of another Channel has none, and
+// a sender of a Built-in provider has no setup to do.
 func (m *Module) MarkSetupAttention(ctx context.Context, s *ent.Scoped, views []integrations.View) error {
 	var ws *ent.Workspace
+	var hold holdreason.Reason
 	for i := range views {
 		row := views[i].Row
-		if row.ConnectionID == nil || !row.Enabled {
+		if row.ConnectionID == nil || !row.Enabled || !hasSetupSteps(row.Channel) {
 			continue
 		}
 		if ws == nil {
 			var err error
-			if ws, err = workspace(ctx, s); err != nil {
+			if ws, hold, err = m.setupWorkspace(ctx, s); err != nil {
 				return err
 			}
 		}
-		sender, err := m.setupSender(ctx, s, ws, row)
+		sender, err := m.setupSender(ctx, s, ws, hold, row)
 		if err != nil {
 			return fmt.Errorf("check the setup of sender %d: %w", row.ID, err)
 		}
@@ -82,7 +85,47 @@ func (m *Module) MarkSetupAttention(ctx context.Context, s *ent.Scoped, views []
 	return nil
 }
 
-func (m *Module) setupSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, row *ent.Integration) (SetupSender, error) {
+// hasSetupSteps reports whether a sender of ch has a step MarkSetupAttention looks for.
+func hasSetupSteps(ch channels.Channel) bool {
+	switch ch {
+	case channels.Email:
+		return true
+	case channels.SMS, channels.Telegram:
+	}
+	return false
+}
+
+// setupWorkspace reads what every sender's setup shares: the Workspace and what freezes it, "" for
+// nothing.
+func (m *Module) setupWorkspace(ctx context.Context, s *ent.Scoped) (*ent.Workspace, holdreason.Reason, error) {
+	ws, err := workspace(ctx, s)
+	if err != nil {
+		return nil, "", err
+	}
+	hold, err := m.holds.ReasonOf(ctx, s, ws)
+	return ws, hold, err
+}
+
+// setupGate is gate for a sender already read with its Connection, in a Workspace whose freeze is hold.
+func (m *Module) setupGate(ctx context.Context, s *ent.Scoped, hold holdreason.Reason, row *ent.Integration, content Content) (gateResult, error) {
+	if hold != "" {
+		return gateResult{hold: hold}, nil
+	}
+	if !integrations.CanSend(row) {
+		return gateResult{hold: holdreason.NoIntegration}, nil
+	}
+	part, err := m.channel(row.Channel)
+	if err != nil {
+		return gateResult{}, err
+	}
+	route, err := m.routeOf(ctx, s, row, part)
+	if err != nil {
+		return gateResult{}, err
+	}
+	return m.through(ctx, s, route, content)
+}
+
+func (m *Module) setupSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, hold holdreason.Reason, row *ent.Integration) (SetupSender, error) {
 	sender := SetupSender{ID: row.ID, Name: row.Name, Channel: row.Channel, Status: SetupUnavailable}
 	var content Content
 	switch row.Channel {
@@ -93,7 +136,7 @@ func (m *Module) setupSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 	case channels.Telegram:
 		content = TelegramContent{}
 	}
-	g, err := m.gate(ctx, s, ws, content, &row.ID)
+	g, err := m.setupGate(ctx, s, hold, row, content)
 	if err != nil {
 		return SetupSender{}, err
 	}

@@ -346,6 +346,32 @@
   workspace_id: 938200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# OrScenarios: Rules whose Trigger event has a filter on its status, one alone on its action
+# (rule_filter_alone) and two that share theirs (rule_filter_shared).
+- id: 938211 # fixture: RuleOrScenariosFilteredAlone
+  revision: 1
+  name: Tag a paid order, alone on its action
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938212 # fixture: RuleOrScenariosFilteredPaid
+  revision: 1
+  name: Tag a paid order
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938213 # fixture: RuleOrScenariosFilteredRefunded
+  revision: 1
+  name: Tag a refunded order
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Acme: a live Rule with an http Action to hooks.example.com whose draft adds one to crm.shopfront.io, a
 # host Acme has not used, with a secret in its path and query (mcpserver draft_review_test.go).
 - id: 1070001 # fixture: RuleHTTPDraftReview

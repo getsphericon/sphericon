@@ -107,6 +107,12 @@ func (m *Routing) resolve(ctx context.Context, s *ent.Scoped, ch channels.Channe
 	if integ == nil {
 		return Route{Hold: holdreason.NoIntegration}, nil
 	}
+	return m.routeOf(ctx, s, integ, part)
+}
+
+// routeOf is the Send route through integ, an Integration that can send (integrations.CanSend), read
+// with its Connection and the provider state of that.
+func (m *Routing) routeOf(ctx context.Context, s *ent.Scoped, integ *ent.Integration, part channel) (Route, error) {
 	r := Route{Integration: integ, Limits: providerlimit.EffectiveOf(integ).Limits()}
 	// The account's standing is its Connection's (ADR 0327): a stopped account or refused
 	// credentials hold every Integration through it at once.

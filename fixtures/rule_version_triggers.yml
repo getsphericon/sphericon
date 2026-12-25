@@ -262,6 +262,28 @@
   workspace_id: 938200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# OrScenarios: the Trigger events with a filter.
+- id: 938211
+  version_id: 938211
+  action: rule_filter_alone
+  filter: '{"kind":"group","combinator":"and","entries":[{"key":"status","kind":"property","test":{"kind":"text","value":"paid","operator":"eq"}}]}'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938212
+  version_id: 938212
+  action: rule_filter_shared
+  filter: '{"kind":"group","combinator":"and","entries":[{"key":"status","kind":"property","test":{"kind":"text","value":"paid","operator":"eq"}}]}'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938213
+  version_id: 938213
+  action: rule_filter_shared
+  filter: '{"kind":"group","combinator":"and","entries":[{"key":"status","kind":"property","test":{"kind":"text","value":"refunded","operator":"eq"}}]}'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Definitions: the Trigger of RuleDefinitionsSetsField.
 - id: 930100
   version_id: 930100

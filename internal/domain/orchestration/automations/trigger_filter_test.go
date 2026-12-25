@@ -42,12 +42,18 @@ func handStoredAs(t *testing.T, env *testhelper.TestEnv, contactID int64, action
 	t.Helper()
 	// test writes: the Event is the operation under test: every caller hands the Event whose arrival (an entry, an exit, a goal) it asserts
 	require.NoError(t, env.Publisher().Publish(events.WithCause(t.Context(), cause), ev))
+	in := lastStored(t, env, contactID, action)
+	// test writes: OnEvent is the operation under test: every caller asserts whether the Event entered, exited or reached the goal
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
+}
+
+// lastStored is the last stored Event of the action, as its trigger job hands it to the Automations.
+func lastStored(t *testing.T, env *testhelper.TestEnv, contactID int64, action string) automations.OnEventInput {
+	t.Helper()
 	stored := env.StoredEvents(t, action)
 	require.NotEmpty(t, stored)
 	last := stored[len(stored)-1]
-	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt}}
-	// test writes: OnEvent is the operation under test: every caller asserts whether the Event entered, exited or reached the goal
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
+	return automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt}}
 }
 
 // tagged is contact.tagged of the Tag for the Contact.
@@ -100,6 +106,33 @@ func TestATriggerFilterOnAPropertyEnrollsOnAMatchingEventOnly(t *testing.T) {
 	paidRuns := runsOf(t, env, id, paid.ID)
 	statuses := lo.Map(paidRuns, func(r *ent.AutomationRun, _ int) any { return r.EventProperties["status"] })
 	assert.Equal(t, []any{"paid"}, statuses)
+}
+
+// Fixtures: one Automation starts on filtered_order_completed and two on list_filter_order_completed,
+// each with a filter that an order with no properties fails.
+func TestAnEventRunsTheSameQueriesForOneTriggerFilterAndSeveral(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
+	const buyer = fixtures.ContactOrScenariosBeaID
+	const sharedAction = "list_filter_order_completed"
+	order := func(action string) automations.OnEventInput {
+		// test writes: a Trigger filter runs on the stored Event
+		require.NoError(t, env.Publisher().Publish(t.Context(), &events.CollectedEvent{
+			WorkspaceID: fixtures.OrScenariosID, ContactID: buyer, Action: action, OccurredAt: time.Now(),
+		}))
+		return lastStored(t, env, buyer, action)
+	}
+	one, several := order(filteredOrderCompleted), order(sharedAction)
+	steps := testhelper.Module[*automations.StepExecution](env)
+	n := testhelper.CountQueries(env)
+
+	require.NoError(t, steps.OnEvent(t.Context(), s, one))
+	oneQueries := n.Swap(0)
+	require.NoError(t, steps.OnEvent(t.Context(), s, several))
+	severalQueries := n.Load()
+
+	assert.Positive(t, oneQueries)
+	assert.Equal(t, oneQueries, severalQueries)
 }
 
 func TestAListFilterOnlyEnrollsOnTheArrivingEvent(t *testing.T) {

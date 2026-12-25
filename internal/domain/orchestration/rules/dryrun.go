@@ -81,11 +81,14 @@ func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, ruleID, eventID int6
 	if v == nil {
 		return DryRun{Outcome: NotTriggered}, nil
 	}
-	triggered, err := matchesTrigger(ctx, s, v, ev)
+	triggered, err := matchTriggers(ctx, s, []*ent.RuleVersion{v}, ev)
 	if err != nil {
 		return DryRun{}, err
 	}
-	if !triggered {
+	if err := triggered[0].err; err != nil {
+		return DryRun{}, err
+	}
+	if !triggered[0].matched {
 		return DryRun{Outcome: NotTriggered}, nil
 	}
 	holds, err := m.holds(ctx, s, v.Condition, ev)

@@ -21,15 +21,31 @@ func compileSelectedFilter(m eventmatcher.Matcher, filter conditiontree.EventFil
 	return condition.CompileSelectedEventFilter(m.Action, m.Channels, filter)
 }
 
-func startsFrom(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, action, sourceID string, contactID int64) (bool, error) {
-	if m.Action != action {
-		return false, nil
+// startsFrom reports, for each of matchers in their order, whether the stored Event of the action and
+// the source id starts an Enrollment of the Contact. The Event is read once for all of them.
+func startsFrom(ctx context.Context, s *ent.Scoped, matchers []eventmatcher.Matcher, action, sourceID string, contactID int64) ([]bool, error) {
+	starts := make([]bool, len(matchers))
+	var tests []predicate.Event
+	var at []int
+	for i, m := range matchers {
+		if m.Action != action || !m.Selection().Valid(systemevent.UseStart) {
+			continue
+		}
+		p, err := matching(s.WorkspaceID(), m)
+		if err != nil {
+			return nil, err
+		}
+		tests, at = append(tests, p), append(at, i)
 	}
-	if !m.Selection().Valid(systemevent.UseStart) {
-		return false, nil
+	row := event.And(event.SourceID(sourceID), event.ContactID(contactID), startingOccurrence())
+	matched, err := events.MatchEach(ctx, s, row, tests)
+	if err != nil {
+		return nil, err
 	}
-	extra := []predicate.Event{event.ContactID(contactID), startingOccurrence()}
-	return matchesEvent(ctx, s, m, action, event.SourceID(sourceID), extra...)
+	for k, i := range at {
+		starts[i] = matched[k]
+	}
+	return starts, nil
 }
 
 // liveOccurrence narrows reactions to human, live Events linked when first recorded.

@@ -176,13 +176,18 @@ func finished(c *compiler, err error) error {
 // Condition is never a silent "nobody". A relative date (in the last N days) counts back from the
 // Instance clock's time.
 func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+	c := &compiler{s: s, now: m.now(), sets: m.sets()}
+	p, err := segmentGroup(ctx, c, g)
+	return p, invalid(finished(c, err))
+}
+
+// segmentGroup compiles the Segment Condition g with read.
+func segmentGroup(ctx context.Context, read *compiler, g conditiontree.Segment) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
-		return nil, invalid(err)
+		return nil, err
 	}
-	c := &compiler{s: s, now: m.now(), sets: m.sets()}
-	p, err := c.group(ctx, tree)
-	return p, invalid(finished(c, err))
+	return read.group(ctx, tree)
 }
 
 // RulePredicate compiles a Rule's Condition for the Workspace of s, with tests of the triggering
