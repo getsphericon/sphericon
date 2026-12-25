@@ -92,6 +92,7 @@ model WebhookAttemptResource {
   deliveryId: string;
 
   /** The type of the event the request carried */
+  @untrusted
   eventType: string;
 
   /** `delivered` when the receiver answered 2xx, `failed` otherwise */

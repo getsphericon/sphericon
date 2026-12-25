@@ -25,6 +25,7 @@ func TestARenderThatDoesTooMuchWorkFails(t *testing.T) {
 		"a replace that multiplies":   `{% capture a %}{% for i in (1..500) %}aaaaaaaaaa{% endfor %}{% endcapture %}{{ a | replace: "a", a }}`,
 		"a join with a large separator": `{% capture sep %}{% for i in (1..500) %}0123456789{% endfor %}{% endcapture %}` +
 			`{{ (1..1000) | join: sep }}`,
+		"a date with many wide directives": `{% capture f %}{% for i in (1..1000) %}%1048576B{% endfor %}{% endcapture %}{{ "2026-01-02" | date: f }}`,
 		"output past the bound": `{% capture a %}{% for i in (1..500) %}0123456789{% endfor %}{% endcapture %}` +
 			`{% for i in (1..1000) %}{{ a }}{% endfor %}`,
 		"a range wider than an array may be":      `{% for i in (1..1000000000) %}{% endfor %}`,

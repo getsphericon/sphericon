@@ -1,14 +1,15 @@
 package liquid
 
 import (
+	"strings"
+
 	"github.com/maypok86/otter/v2"
 	"github.com/osteele/liquid/parser"
 	"github.com/osteele/liquid/render"
 )
 
 const (
-	// maxCachedWeight is how much the compiled trees kept may weigh together (entryWeight): a tree
-	// takes a few times its source.
+	// maxCachedWeight is how much the compiled trees kept may weigh together (entryWeight).
 	maxCachedWeight = 8 << 20
 	// maxCachedSource is the largest source whose tree is kept; a larger one is compiled on every
 	// render rather than push out the trees of many ordinary messages.
@@ -16,6 +17,9 @@ const (
 	// entryOverhead is what an entry weighs besides its source, so that many short sources (the
 	// subjects of many Broadcasts) are bounded too.
 	entryOverhead = 256
+	// markWeight is what an output or a tag weighs besides its source: its node, its token, its
+	// compiled expression and the text node after it take many times the few bytes it is written in.
+	markWeight = 512
 )
 
 // compiledKey is a source as one engine compiled it: the engines register the same tags but
@@ -25,10 +29,12 @@ type compiledKey struct {
 	source string
 }
 
-// entryWeight is what a kept tree weighs: its source and the entry's overhead. A kept source is at
-// most maxCachedSource long.
+// entryWeight is what a kept tree weighs: its source, its outputs and tags, and the entry's
+// overhead. A kept source is at most maxCachedSource long, so the sum fits.
 func entryWeight(k compiledKey, _ render.Node) uint32 {
-	return uint32(min(len(k.source), maxCachedSource) + entryOverhead)
+	source := k.source[:min(len(k.source), maxCachedSource)]
+	marks := strings.Count(source, "{{") + strings.Count(source, "{%")
+	return uint32(len(source) + marks*markWeight + entryOverhead)
 }
 
 // compiledTrees are the trees the engines compiled. A Broadcast renders its subject and body once

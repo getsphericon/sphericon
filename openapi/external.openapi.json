@@ -68849,7 +68849,8 @@
           },
           "eventType": {
             "type": "string",
-            "description": "The type of the event the request carried"
+            "description": "The type of the event the request carried",
+            "x-untrusted": true
           },
           "outcome": {
             "$ref": "#/components/schemas/WebhookAttemptOutcome",

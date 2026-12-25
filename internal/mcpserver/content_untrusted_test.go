@@ -241,3 +241,19 @@ func TestMCPWrapsTheSubjectOfAContactsMessages(t *testing.T) {
 	wrappedSubject := object(t, row, "subject")
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedSubject))
 }
+
+// The type of a Webhook delivery is the action of its Event, which a visitor can write (ADR 0132):
+// an agent reads it wrapped.
+func TestMCPWrapsTheEventTypeOfAWebhookAttempt(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeWebhooksRead))
+
+	res := call(t, s, "webhook_attempts_list", map[string]any{"webhookId": testhelper.ID(fixtures.WebhookCodebasicsDisabledID)})
+
+	require.False(t, res.IsError, res.Text)
+	var types []any
+	for _, attempt := range decode(t, res.Text)["items"].([]any) {
+		types = append(types, attempt.(map[string]any)["eventType"])
+	}
+	assert.Equal(t, []any{wrapped("email.opened")}, types)
+}
