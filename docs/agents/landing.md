@@ -51,9 +51,11 @@ release-please reads it.
 
 ## After the work is on `main`
 
-1. **Remove the worktree** with `mise run worktrees:rm <path>` right away, without asking: it also drops
-   the worktree's databases, which `git worktree remove` leaves on the shared Postgres, and deletes the
-   local branch once it is merged. Only the worktree made for that change.
+1. **The worktree is removed**, with its daemons, its databases and its local branch. `pr:merge` does it
+   after the merge and says so; it keeps, and names, a worktree with uncommitted changes or with commits
+   the pull request does not hold. After a push straight to `main`, run `mise run worktrees:rm <path>`
+   right away, without asking. A prototype's worktree that you made for the change goes the same way,
+   and its branch with `git branch -D`: it is never merged, so `worktrees:rm` keeps it.
 2. **Update the primary checkout**, which stays on a clean `main`: `git fetch origin && git rebase
    origin/main` (never `git merge`), so the next worktree starts from the merged state.
 3. **Close the ticket.** The issue the work was for goes into the pull request as `Closes #<n>` (one per

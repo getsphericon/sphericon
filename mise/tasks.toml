@@ -257,7 +257,7 @@ arg "[pr]" help="the pull request number (the current branch's by default)"
 run = "node mise/scripts/pr-wait.ts"
 
 ["pr:merge"]
-description = "Wait for a pull request's CI as pr:wait does and squash it once green, rebasing it first when it is behind main, red or green; --now merges it without CI and prints the merge commit for ci:wait. Exits 1 on a red check: run it in the background and wait for it to exit"
+description = "Wait for a pull request's CI as pr:wait does and squash it once green, rebasing it first when it is behind main, red or green, then remove its worktree (worktrees:rm); --now merges it without CI and prints the merge commit for ci:wait. Exits 1 on a red check: run it in the background and wait for it to exit"
 usage = '''
 flag "--now" help="the merge the user decided without CI: rebase when behind, squash with --admin (retried while GitHub computes mergeability) and print the merge commit for ci:wait"
 flag "--fail-fast" help="report at the first red check instead of waiting for the pending ones"
@@ -334,10 +334,11 @@ if [ -z "$names" ]; then
   echo "worktrees:rm: cannot read SPHERICON_DB_NAMES of $path, its databases are left for worktrees:gc" >&2
 elif nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
   psql="psql -X -Atq -d postgres"
-  # Exactly this checkout's names, each with the test workers' clones (`<name>_w<i>`) and
-  # templates (`<name>_tpl_<hash>`): never a prefix match, which would take another worktree's.
+  # Exactly this checkout's names, each with the test workers' clones (`<name>_w<i>`), a baseline
+  # test's copies of them (`<name>_w<i>_c<n>`) and templates (`<name>_tpl_<hash>`): never a prefix
+  # match, which would take another worktree's.
   re=$(printf '%s\n' $names | paste -sd'|' -)
-  for d in $($psql -c "select datname from pg_database where datname ~ '^($re)(_w[0-9]+|_tpl_[0-9a-f]+)?\$'"); do
+  for d in $($psql -c "select datname from pg_database where datname ~ '^($re)(_w[0-9]+(_c[0-9]+)?|_tpl_[0-9a-f]+)?\$'"); do
     if $psql -c "drop database \"$d\" with (force)" >/dev/null; then echo "dropped database $d"; else echo "worktrees:rm: could not drop $d, worktrees:gc will retry" >&2; fi
   done
 else

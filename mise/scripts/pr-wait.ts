@@ -6,7 +6,8 @@
 // after `gh pr update-branch --rebase` (and another wait) when GitHub reports it behind main, which
 // also comes before a red check is final (the fix may have landed on main meanwhile). `gh` calls that
 // fail on a connection error or a 5xx are retried. Run it in the background and wait for it to exit:
-// 0 green (and merged, for pr:merge), 1 red or timed out.
+// 0 green (and merged, for pr:merge), 1 red or timed out. After the merge pr:merge removes the worktree
+// of the pull request's branch with worktrees:rm, unless it holds work the pull request does not.
 //
 //   mise run pr:wait -- [--fail-fast] [<pr>]
 //   mise run pr:merge -- [--now | --fail-fast] [<pr>]
@@ -533,6 +534,68 @@ export function ciWait(sha: string): never {
   }
 }
 
+interface Worktree {
+  path: string
+  branch: string
+}
+
+// The entries of `git worktree list --porcelain`, the primary checkout first.
+export function parseWorktrees(porcelain: string): Worktree[] {
+  return porcelain
+    .split('\n\n')
+    .map((entry) => ({
+      path: /^worktree (.+)$/m.exec(entry)?.[1] ?? '',
+      branch: /^branch refs\/heads\/(.+)$/m.exec(entry)?.[1] ?? '',
+    }))
+    .filter((w) => w.path !== '')
+}
+
+// Whether `git cherry` names a commit whose change is not in the upstream it was given.
+export function hasUnmergedCommits(cherry: string): boolean {
+  return cherry.split('\n').some((line) => line.startsWith('+'))
+}
+
+function git(args: string[]): { status: number; out: string; err: string } {
+  const r = spawnSync('git', args, { encoding: 'utf8' })
+  return { status: r.status ?? 1, out: r.stdout.trim(), err: r.stderr.trim() }
+}
+
+// Removes the merged branch's worktree, with its daemons and databases. The merge stands whatever
+// happens here, so a worktree that has to stay is said and never fails the run.
+function removeMergedWorktree(): void {
+  const branch = view('headRefName')
+  const [primary, ...others] = parseWorktrees(git(['worktree', 'list', '--porcelain']).out)
+  const worktree = others.find((w) => w.branch === branch)
+  if (primary === undefined || worktree === undefined) {
+    return
+  }
+  const keep = (why: string): void => {
+    process.stdout.write(`kept the worktree ${worktree.path}: ${why}\n`)
+  }
+  // worktrees:rm deletes the branch too, so a commit made after the push would be lost with it. The
+  // changes are compared and not the SHAs: pr:merge rebases the pull request on GitHub.
+  const fetched = git(['fetch', '-q', '--no-write-fetch-head', 'origin', `refs/pull/${pr}/head`])
+  const cherry = git(['cherry', view('headRefOid'), branch])
+  if (fetched.status !== 0 || cherry.status !== 0) {
+    keep(`cannot compare it with #${pr}: ${fetched.err || cherry.err}`)
+    return
+  }
+  if (hasUnmergedCommits(cherry.out)) {
+    keep(`it has commits that #${pr} does not`)
+    return
+  }
+  // From the primary checkout: the directory this runs in is usually the one going away.
+  const removed = spawnSync('mise', ['-C', primary.path, 'run', 'worktrees:rm', worktree.path], {
+    cwd: primary.path,
+    encoding: 'utf8',
+  })
+  if (removed.status !== 0) {
+    keep(`worktrees:rm failed: ${removed.stderr.trim()}`)
+    return
+  }
+  process.stdout.write(`removed the worktree ${worktree.path}\n`)
+}
+
 // The merge the user decided to make without CI.
 function mergeNow(): never {
   for (let rebases = 0; ; rebases++) {
@@ -577,6 +640,7 @@ function mergeNow(): never {
   process.stdout.write(
     `#${pr}: merged without CI as ${sha}; \`mise run ci:wait -- ${sha}\` waits for CI on main\n`,
   )
+  removeMergedWorktree()
   process.exit(0)
 }
 
@@ -644,6 +708,7 @@ function main(): void {
       process.stdout.write(
         `#${pr}: merged as ${gh(['pr', 'view', pr, '--json', 'mergeCommit', '--jq', '.mergeCommit.oid']).out}\n`,
       )
+      removeMergedWorktree()
       process.exit(0)
     }
     process.stdout.write(
