@@ -63,6 +63,17 @@ func New(tools *Projection, api http.Handler, auth Authenticator, resourceMetada
 	if err != nil {
 		return nil, fmt.Errorf("load prompts: %w", err)
 	}
+	toolNames, promptNames := map[string]bool{toolSchemaName: true}, make(map[string]bool, len(books))
+	for _, op := range tools.ops {
+		toolNames[op.tool.Name] = true
+	}
+	for _, book := range books {
+		promptNames[book.name] = true
+	}
+	measure, err := measured(toolNames, promptNames)
+	if err != nil {
+		return nil, err
+	}
 	// The server is built at the first request: adding a tool encodes its whole input schema
 	// (go-sdk), a cost an Instance pays once and one that serves no MCP request needs never pay.
 	server := sync.OnceValue(func() *mcp.Server {
@@ -85,7 +96,8 @@ func New(tools *Projection, api http.Handler, auth Authenticator, resourceMetada
 		for _, book := range books {
 			srv.AddPrompt(book.prompt(), book.handler)
 		}
-		srv.AddReceivingMiddleware(tools.access())
+		// Measured first, so that a call the access check refuses is measured too.
+		srv.AddReceivingMiddleware(measure, tools.access())
 		return srv
 	})
 	streamable := mcp.NewStreamableHTTPHandler(

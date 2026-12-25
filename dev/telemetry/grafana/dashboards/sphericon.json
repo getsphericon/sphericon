@@ -773,13 +773,190 @@
     },
     {
       "type": "row",
+      "title": "MCP tools",
+      "collapsed": false,
+      "panels": [],
+      "id": 30,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Tool calls per minute",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "metrics"
+          },
+          "expr": "60 * sum by (gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_count{service_instance_id=~\"$checkout\",mcp_method_name=\"tools/call\"}[$__rate_interval]))",
+          "legendFormat": "{{gen_ai_tool_name}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 30,
+            "showPoints": "never",
+            "spanNulls": 60000,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 31,
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Failed tool calls per minute",
+      "description": "A call the API refused counts as failed too.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "metrics"
+          },
+          "expr": "60 * sum by (gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_count{service_instance_id=~\"$checkout\",mcp_method_name=\"tools/call\",error_type!=\"\"}[$__rate_interval]))",
+          "legendFormat": "{{gen_ai_tool_name}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 30,
+            "showPoints": "never",
+            "spanNulls": 60000,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 32,
+      "gridPos": {
+        "x": 8,
+        "y": 25,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Slowest tools",
+      "description": "p95 of the five slowest tools over the selected time.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "metrics"
+          },
+          "expr": "topk(5, histogram_quantile(0.95, sum by (le, gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_bucket{service_instance_id=~\"$checkout\",mcp_method_name=\"tools/call\"}[$__range]))))",
+          "legendFormat": "{{gen_ai_tool_name}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": false,
+        "namePlacement": "top",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 33,
+      "gridPos": {
+        "x": 16,
+        "y": 25,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
       "title": "Jobs",
       "collapsed": false,
       "panels": [],
       "id": 14,
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 33,
         "w": 24,
         "h": 1
       }
@@ -835,7 +1012,7 @@
       "id": 15,
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 34,
         "w": 6,
         "h": 8
       }
@@ -891,7 +1068,7 @@
       "id": 16,
       "gridPos": {
         "x": 6,
-        "y": 25,
+        "y": 34,
         "w": 6,
         "h": 8
       }
@@ -993,7 +1170,7 @@
       "id": 17,
       "gridPos": {
         "x": 12,
-        "y": 25,
+        "y": 34,
         "w": 6,
         "h": 8
       }
@@ -1045,7 +1222,7 @@
       "id": 18,
       "gridPos": {
         "x": 18,
-        "y": 25,
+        "y": 34,
         "w": 6,
         "h": 8
       }
@@ -1058,7 +1235,7 @@
       "id": 19,
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 42,
         "w": 24,
         "h": 1
       }
@@ -1114,7 +1291,7 @@
       "id": 20,
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 43,
         "w": 6,
         "h": 8
       }
@@ -1170,7 +1347,7 @@
       "id": 21,
       "gridPos": {
         "x": 6,
-        "y": 34,
+        "y": 43,
         "w": 6,
         "h": 8
       }
@@ -1226,7 +1403,7 @@
       "id": 22,
       "gridPos": {
         "x": 12,
-        "y": 34,
+        "y": 43,
         "w": 6,
         "h": 8
       }
@@ -1282,7 +1459,7 @@
       "id": 23,
       "gridPos": {
         "x": 18,
-        "y": 34,
+        "y": 43,
         "w": 6,
         "h": 8
       }
@@ -1295,7 +1472,7 @@
       "id": 24,
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 51,
         "w": 24,
         "h": 1
       }
@@ -1351,7 +1528,7 @@
       "id": 25,
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 52,
         "w": 6,
         "h": 8
       }
@@ -1407,7 +1584,7 @@
       "id": 26,
       "gridPos": {
         "x": 6,
-        "y": 43,
+        "y": 52,
         "w": 6,
         "h": 8
       }
@@ -1463,7 +1640,7 @@
       "id": 27,
       "gridPos": {
         "x": 12,
-        "y": 43,
+        "y": 52,
         "w": 6,
         "h": 8
       }
@@ -1519,7 +1696,7 @@
       "id": 28,
       "gridPos": {
         "x": 18,
-        "y": 43,
+        "y": 52,
         "w": 6,
         "h": 8
       }
