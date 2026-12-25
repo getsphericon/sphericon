@@ -27,10 +27,15 @@ Those were in the access log and nowhere in metrics or traces.
   request and response body sizes, from the global providers like every other instrument.
 - **ogen keeps its own instrumentation**, as it generates it. Its span becomes a child of the
   edge's, and `ogen.server.*` stays the measure of an operation, by `operation_id`. The alerts read
-  it as before. ogen sets `r.Pattern` for an `otelhttp` outside it, but the layers between copy the
-  request (`WithContext`), so the edge's metrics carry no `http.route`: the route is what ogen's
-  carry, and a request outside the APIs is told apart by its status. A route at the edge, if one is
-  needed, goes through `otelhttp.LabelerFromContext`, not through a copy of the request.
+  it as before.
+- **A request is named by its route** (`GET /site/workspaces/{workspaceId}/contacts`), as the semantic
+  conventions name a server span, and `http.route` is on the edge's span and metrics. The layers
+  between copy the request, so the route goes through otelhttp's own `WithRouteTracking` and
+  `RouteMiddleware`, placed directly around each router; for an ogen server that is
+  `httptelemetry.APIRoute`, which adds the prefix ogen leaves out, since `/site` and `/api` share
+  paths. A path no operation takes keeps the prefix it fell under (`/site/`), and a request refused
+  before a router (a 413, a 429, a host that serves no such path) has no route. A tool call is a
+  request to `/mcp`, not to the `/api` operation it runs in-process (`httptelemetry.EntryRoute`).
 - **`server.address` and `server.port` are the Instance's** (`SPHERICON_APP_URL`, with the scheme's
   port when it names none), never the request's `Host`. By default `otelhttp` labels with the
   `Host`: a tracking domain is a Workspace's, which ADR 0018 keeps out of labels, and any client may
@@ -57,5 +62,6 @@ Those were in the access log and nowhere in metrics or traces.
 
 A self-hoster who scrapes `/metrics` or exports over OTLP gets
 `http_server_request_duration_seconds` and the body size histograms for every request, labelled by
-method, status, scheme, protocol and the Instance's address. A trace of an API request has two
+method, route, status, scheme, protocol and the Instance's address. A route is a template of the
+contract, so the series are bounded by the operations, as those of `ogen.server.*` are. A trace of an API request has two
 server spans, the edge's and the operation's below it.

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,6 +18,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -121,4 +123,71 @@ func TestSpansHoldNoCredentialOfTheRequestURL(t *testing.T) {
 		"/preferences",
 	}, recordedPaths)
 	assert.Contains(t, values, "url.query={redacted}")
+}
+
+// A request is named by the route that answered it, with the prefix of the API and never with a value
+// of the path, so two APIs that share a path stay apart. A path no route takes keeps the prefix it
+// fell under.
+func TestTheEdgeNamesARequestByItsRoute(t *testing.T) {
+	spans := testhelper.RecordSpans(t)
+	env := testhelper.Setup(t)
+	requests := []struct{ method, target, name string }{
+		{http.MethodGet, paths.Site + "/workspaces/1/contacts", "GET /site/workspaces/{workspaceId}/contacts"},
+		{http.MethodGet, paths.API + "/contacts", "GET /api/contacts"},
+		{http.MethodPost, paths.Collect + "/events", "POST /collect/events"},
+		{http.MethodGet, env.AppURL + paths.Forms + "/config", "GET /forms/config"},
+		{http.MethodGet, paths.Staff + "/me", "GET /staff/me"},
+		{http.MethodGet, paths.Hooks + "missing", "GET /hooks/{key}"},
+		{http.MethodGet, paths.Media + "missing", "GET /media/{key}"},
+		{http.MethodGet, paths.LinkUnsubscribe + "missing", "GET /e/u/{token}"},
+		{http.MethodGet, paths.Site + "/no-such-route", "GET /site/"},
+		{http.MethodGet, paths.Staff + "/no-such-route", "GET /staff/"},
+		{http.MethodGet, "/preferences", "GET /"},
+	}
+	for _, request := range requests {
+		env.Serve(httptest.NewRequestWithContext(t.Context(), request.method, request.target, nil))
+	}
+	// A Workspace's own Tracking host serves the links beside the router of the Instance's host.
+	onTrackingHost := httptest.NewRequestWithContext(t.Context(), http.MethodGet, paths.LinkClick+"missing", nil)
+	onTrackingHost.Host = fixtures.TrackingDomainServingHost
+	env.Serve(onTrackingHost)
+
+	want := lo.Map(requests, func(request struct{ method, target, name string }, _ int) string { return request.name })
+	assert.ElementsMatch(t, append(want, "GET /e/c/{token}"), lo.Map(edgeSpans(spans), func(span sdktrace.ReadOnlySpan, _ int) string { return span.Name() }))
+}
+
+// The request metrics carry the same route.
+func TestTheEdgeMeasuresARequestUnderItsRoute(t *testing.T) {
+	metricstest.StartMetrics(t)
+	env := testhelper.Setup(t)
+
+	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, paths.API+"/contacts", nil))
+
+	require.Equal(t, http.StatusUnauthorized, rec.Code)
+	measured := metricstest.ScrapeMetrics(t).Value(t, "http_server_request_duration_seconds", map[string]string{
+		"http_route":                "/api/contacts",
+		"http_response_status_code": "401",
+	})
+	assert.InDelta(t, 1, measured, 0)
+}
+
+// A tool call runs an operation of /api inside the request to /mcp, whose route stays its own.
+func TestTheEdgeNamesAToolCallByTheMCPRoute(t *testing.T) {
+	spans := testhelper.RecordSpans(t)
+	env := testhelper.Setup(t)
+	session := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsRead))
+
+	_, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "contacts_list"})
+	require.NoError(t, err)
+
+	names := lo.Uniq(lo.Map(edgeSpans(spans), func(span sdktrace.ReadOnlySpan, _ int) string { return span.Name() }))
+	assert.Contains(t, names, "POST "+paths.MCP)
+	assert.Empty(t, lo.Filter(names, func(name string, _ int) bool { return strings.Contains(name, paths.API+"/") }))
+}
+
+// edgeSpans are the spans of the requests themselves, not those of the operations below them.
+func edgeSpans(spans *tracetest.SpanRecorder) []sdktrace.ReadOnlySpan {
+	return lo.Filter(spans.Ended(), func(span sdktrace.ReadOnlySpan, _ int) bool {
+		return !span.Parent().IsValid() && span.SpanKind() == trace.SpanKindServer
+	})
 }
