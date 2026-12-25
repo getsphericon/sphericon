@@ -5352,6 +5352,58 @@ const (
 	RoleOf_OrderMovement_Update               = RoleStart
 )
 
+// The types ent generates for OrderReport.
+const (
+	TypeOf_OrderReport             = TypeEntity
+	TypeOf_OrderReports            = TypeOther
+	TypeOf_OrderReportEdges        = TypeOther
+	EntityOf_OrderReportEdges      = "OrderReport"
+	TypeOf_OrderReportMutation     = TypeOther
+	TypeOf_OrderReportClient       = TypeClient
+	TypeOf_OrderReportQuery        = TypeQuery
+	TypeOf_OrderReportSelect       = TypeQuery
+	TypeOf_OrderReportGroupBy      = TypeQuery
+	TypeOf_OrderReportCreate       = TypeCreate
+	TypeOf_OrderReportCreateBulk   = TypeCreate
+	TypeOf_OrderReportUpdate       = TypeUpdate
+	TypeOf_OrderReportUpdateOne    = TypeUpdate
+	TypeOf_OrderReportDelete       = TypeDelete
+	TypeOf_OrderReportDeleteOne    = TypeDelete
+	EntityOf_OrderReports          = "OrderReport"
+	EntityOf_OrderReport           = "OrderReport"
+	EntityOf_OrderReportMutation   = "OrderReport"
+	EntityOf_OrderReportClient     = "OrderReport"
+	EntityOf_OrderReportQuery      = "OrderReport"
+	EntityOf_OrderReportSelect     = "OrderReport"
+	EntityOf_OrderReportGroupBy    = "OrderReport"
+	EntityOf_OrderReportCreate     = "OrderReport"
+	EntityOf_OrderReportCreateBulk = "OrderReport"
+	EntityOf_OrderReportUpdate     = "OrderReport"
+	EntityOf_OrderReportUpdateOne  = "OrderReport"
+	EntityOf_OrderReportDelete     = "OrderReport"
+	EntityOf_OrderReportDeleteOne  = "OrderReport"
+)
+
+// The reads and the writes ent's methods for OrderReport start.
+const (
+	RoleOf_OrderReportClient_Create         = RoleStart
+	RoleOf_OrderReportClient_CreateBulk     = RoleStart
+	RoleOf_OrderReportClient_MapCreateBulk  = RoleStart
+	RoleOf_OrderReportClient_Update         = RoleStart
+	RoleOf_OrderReportClient_UpdateOne      = RoleStart
+	RoleOf_OrderReportClient_Delete         = RoleStart
+	RoleOf_OrderReportClient_Query          = RoleRead
+	RoleOf_OrderReportClient_UpdateOneID    = RoleStart
+	RoleOf_OrderReportClient_DeleteOne      = RoleStart
+	RoleOf_OrderReportClient_DeleteOneID    = RoleStart
+	RoleOf_OrderReportClient_Get            = RoleRead
+	RoleOf_OrderReportClient_GetX           = RoleRead
+	RoleOf_OrderReportClient_QueryWorkspace = RoleRead
+	RoleOf_OrderReport_QueryWorkspace       = RoleRead
+	RoleOf_OrderReportQuery_QueryWorkspace  = RoleRead
+	RoleOf_OrderReport_Update               = RoleStart
+)
+
 // The types ent generates for OutboundMessage.
 const (
 	TypeOf_OutboundMessage             = TypeEntity
@@ -8362,6 +8414,9 @@ const (
 	RoleOf_WorkspaceClient_QueryOrderFactIdentities            = RoleRead
 	RoleOf_Workspace_QueryOrderFactIdentities                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryOrderFactIdentities             = RoleRead
+	RoleOf_WorkspaceClient_QueryOrderReports                   = RoleRead
+	RoleOf_Workspace_QueryOrderReports                         = RoleRead
+	RoleOf_WorkspaceQuery_QueryOrderReports                    = RoleRead
 	RoleOf_WorkspaceClient_QueryHeldOrderEvents                = RoleRead
 	RoleOf_Workspace_QueryHeldOrderEvents                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryHeldOrderEvents                 = RoleRead

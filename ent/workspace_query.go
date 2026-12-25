@@ -86,6 +86,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
@@ -148,6 +149,7 @@ type WorkspaceQuery struct {
 	withOrderMovements                 *OrderMovementQuery
 	withOrderFacts                     *OrderFactQuery
 	withOrderFactIdentities            *OrderFactIdentityQuery
+	withOrderReports                   *OrderReportQuery
 	withHeldOrderEvents                *HeldOrderEventQuery
 	withVisitors                       *VisitorQuery
 	withBindings                       *BindingQuery
@@ -663,6 +665,28 @@ func (_q *WorkspaceQuery) QueryOrderFactIdentities() *OrderFactIdentityQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(orderfactidentity.Table, orderfactidentity.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OrderFactIdentitiesTable, workspace.OrderFactIdentitiesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOrderReports chains the current query on the "order_reports" edge.
+func (_q *WorkspaceQuery) QueryOrderReports() *OrderReportQuery {
+	query := (&OrderReportClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(orderreport.Table, orderreport.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OrderReportsTable, workspace.OrderReportsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2838,6 +2862,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withOrderMovements:                 _q.withOrderMovements.Clone(),
 		withOrderFacts:                     _q.withOrderFacts.Clone(),
 		withOrderFactIdentities:            _q.withOrderFactIdentities.Clone(),
+		withOrderReports:                   _q.withOrderReports.Clone(),
 		withHeldOrderEvents:                _q.withHeldOrderEvents.Clone(),
 		withVisitors:                       _q.withVisitors.Clone(),
 		withBindings:                       _q.withBindings.Clone(),
@@ -3129,6 +3154,17 @@ func (_q *WorkspaceQuery) WithOrderFactIdentities(opts ...func(*OrderFactIdentit
 		opt(query)
 	}
 	_q.withOrderFactIdentities = query
+	return _q
+}
+
+// WithOrderReports tells the query-builder to eager-load the nodes that are connected to
+// the "order_reports" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithOrderReports(opts ...func(*OrderReportQuery)) *WorkspaceQuery {
+	query := (&OrderReportClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOrderReports = query
 	return _q
 }
 
@@ -4189,7 +4225,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [107]bool{
+		loadedTypes = [108]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4208,6 +4244,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withOrderMovements != nil,
 			_q.withOrderFacts != nil,
 			_q.withOrderFactIdentities != nil,
+			_q.withOrderReports != nil,
 			_q.withHeldOrderEvents != nil,
 			_q.withVisitors != nil,
 			_q.withBindings != nil,
@@ -4449,6 +4486,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace, e *OrderFactIdentity) {
 				n.Edges.OrderFactIdentities = append(n.Edges.OrderFactIdentities, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOrderReports; query != nil {
+		if err := _q.loadOrderReports(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.OrderReports = []*OrderReport{} },
+			func(n *Workspace, e *OrderReport) { n.Edges.OrderReports = append(n.Edges.OrderReports, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -5669,6 +5713,36 @@ func (_q *WorkspaceQuery) loadOrderFactIdentities(ctx context.Context, query *Or
 	}
 	query.Where(predicate.OrderFactIdentity(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.OrderFactIdentitiesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadOrderReports(ctx context.Context, query *OrderReportQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *OrderReport)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(orderreport.FieldWorkspaceID)
+	}
+	query.Where(predicate.OrderReport(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.OrderReportsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

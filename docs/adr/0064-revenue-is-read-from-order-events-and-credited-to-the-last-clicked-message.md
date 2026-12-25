@@ -18,6 +18,10 @@ status: accepted
 
 # Revenue is read from order Events and credited to the last clicked Broadcast or Automation
 
+> **Amended by [[0386-a-stores-order-report-is-compared-with-what-is-known-of-the-order]]:** a Connection reports an order as it stands, and
+> the app records what is new of it as these order Events, so a changed total is an `Order Updated`,
+> not a conflict.
+
 > **Amended by [[0294-direct-business-events-and-imports-share-a-connection]]:** an Order's
 > external ID is scoped to its originating system and stable store or account when supplied. A
 > Workspace can select the authoritative feed for new facts about that origin.

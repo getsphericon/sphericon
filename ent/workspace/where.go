@@ -2827,6 +2827,29 @@ func HasOrderFactIdentitiesWith(preds ...predicate.OrderFactIdentity) predicate.
 	})
 }
 
+// HasOrderReports applies the HasEdge predicate on the "order_reports" edge.
+func HasOrderReports() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OrderReportsTable, OrderReportsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrderReportsWith applies the HasEdge predicate on the "order_reports" edge with a given conditions (other predicates).
+func HasOrderReportsWith(preds ...predicate.OrderReport) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newOrderReportsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasHeldOrderEvents applies the HasEdge predicate on the "held_order_events" edge.
 func HasHeldOrderEvents() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

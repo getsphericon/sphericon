@@ -97,6 +97,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/passkeychallenge"
@@ -314,6 +315,7 @@ const (
 	TypeOrderFact                     = "OrderFact"
 	TypeOrderFactIdentity             = "OrderFactIdentity"
 	TypeOrderMovement                 = "OrderMovement"
+	TypeOrderReport                   = "OrderReport"
 	TypeOutboundMessage               = "OutboundMessage"
 	TypePasskey                       = "Passkey"
 	TypePasskeyChallenge              = "PasskeyChallenge"
@@ -27982,6 +27984,316 @@ func (m *OrderMovementMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldOccurredAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown OrderMovement field %s", name)
+}
+
+// OrderReportMutation represents an operation that mutates the OrderReport nodes in the graph.
+type OrderReportMutation struct {
+	orderreport.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*OrderReport, error)
+}
+
+var _ ent.Mutation = (*OrderReportMutation)(nil)
+
+// orderreportOption allows management of the mutation configuration using functional options.
+type orderreportOption func(*OrderReportMutation)
+
+// newOrderReportMutation creates new mutation for the OrderReport entity.
+func newOrderReportMutation(c config, op Op, opts ...orderreportOption) *OrderReportMutation {
+	m := &OrderReportMutation{
+		Mutation: *orderreport.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OrderReport entities.
+func (m *OrderReportMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OrderReportMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withOrderReportID sets the ID field of the mutation.
+func withOrderReportID(id int64) orderreportOption {
+	return func(m *OrderReportMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OrderReport
+		)
+		m.oldValue = func(ctx context.Context) (*OrderReport, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OrderReport.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOrderReport sets the old OrderReport of the mutation.
+func withOrderReport(node *OrderReport) orderreportOption {
+	return func(m *OrderReportMutation) {
+		m.oldValue = func(context.Context) (*OrderReport, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OrderReportMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OrderReportMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OrderReportMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().OrderReport.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldOrderKey returns the old "order_key" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldOrderKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderKey: %w", err)
+	}
+	return oldValue.OrderKey, nil
+}
+
+// OldCurrency returns the old "currency" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldCurrency(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCurrency is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCurrency requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrency: %w", err)
+	}
+	return oldValue.Currency, nil
+}
+
+// OldTotal returns the old "total" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldTotal(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTotal is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotal: %w", err)
+	}
+	return oldValue.Total, nil
+}
+
+// OldLines returns the old "lines" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldLines(ctx context.Context) (v []map[string]string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLines is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLines requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLines: %w", err)
+	}
+	return oldValue.Lines, nil
+}
+
+// OldPurchaseUpdatedAt returns the old "purchase_updated_at" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldPurchaseUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPurchaseUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPurchaseUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPurchaseUpdatedAt: %w", err)
+	}
+	return oldValue.PurchaseUpdatedAt, nil
+}
+
+// OldPurchaseStatedAt returns the old "purchase_stated_at" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldPurchaseStatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPurchaseStatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPurchaseStatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPurchaseStatedAt: %w", err)
+	}
+	return oldValue.PurchaseStatedAt, nil
+}
+
+// OldReportedDigests returns the old "reported_digests" field's value of the OrderReport entity.
+// If the OrderReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderReportMutation) OldReportedDigests(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReportedDigests is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReportedDigests requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportedDigests: %w", err)
+	}
+	return oldValue.ReportedDigests, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OrderReportMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case orderreport.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case orderreport.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case orderreport.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case orderreport.FieldOrderKey:
+		return m.OldOrderKey(ctx)
+	case orderreport.FieldCurrency:
+		return m.OldCurrency(ctx)
+	case orderreport.FieldTotal:
+		return m.OldTotal(ctx)
+	case orderreport.FieldLines:
+		return m.OldLines(ctx)
+	case orderreport.FieldPurchaseUpdatedAt:
+		return m.OldPurchaseUpdatedAt(ctx)
+	case orderreport.FieldPurchaseStatedAt:
+		return m.OldPurchaseStatedAt(ctx)
+	case orderreport.FieldReportedDigests:
+		return m.OldReportedDigests(ctx)
+	}
+	return nil, fmt.Errorf("unknown OrderReport field %s", name)
 }
 
 // OutboundMessageMutation represents an operation that mutates the OutboundMessage nodes in the graph.

@@ -188,6 +188,8 @@ type Unscoped struct {
 	OrderFactIdentity *OrderFactIdentityClient
 	// OrderMovement is the client for interacting with the OrderMovement builders.
 	OrderMovement *OrderMovementClient
+	// OrderReport is the client for interacting with the OrderReport builders.
+	OrderReport *OrderReportClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
 	OutboundMessage *OutboundMessageClient
 	// Passkey is the client for interacting with the Passkey builders.
@@ -383,6 +385,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		OrderFact:                     c.OrderFact,
 		OrderFactIdentity:             c.OrderFactIdentity,
 		OrderMovement:                 c.OrderMovement,
+		OrderReport:                   c.OrderReport,
 		OutboundMessage:               c.OutboundMessage,
 		Passkey:                       c.Passkey,
 		PasskeyChallenge:              c.PasskeyChallenge,

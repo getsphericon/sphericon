@@ -90,6 +90,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/passkeychallenge"
@@ -2136,6 +2137,29 @@ func init() {
 	ordermovementDescCurrency := ordermovementFields[2].Descriptor()
 	// ordermovement.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	ordermovement.CurrencyValidator = ordermovementDescCurrency.Validators[0].(func(string) error)
+	orderreportMixin := schema.OrderReport{}.Mixin()
+	orderreportMixinFields0 := orderreportMixin[0].Fields()
+	_ = orderreportMixinFields0
+	orderreportFields := schema.OrderReport{}.Fields()
+	_ = orderreportFields
+	// orderreportDescCreatedAt is the schema descriptor for created_at field.
+	orderreportDescCreatedAt := orderreportMixinFields0[0].Descriptor()
+	// orderreport.DefaultCreatedAt holds the default value on creation for the created_at field.
+	orderreport.DefaultCreatedAt = orderreportDescCreatedAt.Default.(func() time.Time)
+	// orderreportDescUpdatedAt is the schema descriptor for updated_at field.
+	orderreportDescUpdatedAt := orderreportMixinFields0[1].Descriptor()
+	// orderreport.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	orderreport.DefaultUpdatedAt = orderreportDescUpdatedAt.Default.(func() time.Time)
+	// orderreport.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	orderreport.UpdateDefaultUpdatedAt = orderreportDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// orderreportDescOrderKey is the schema descriptor for order_key field.
+	orderreportDescOrderKey := orderreportFields[0].Descriptor()
+	// orderreport.OrderKeyValidator is a validator for the "order_key" field. It is called by the builders before save.
+	orderreport.OrderKeyValidator = orderreportDescOrderKey.Validators[0].(func(string) error)
+	// orderreportDescCurrency is the schema descriptor for currency field.
+	orderreportDescCurrency := orderreportFields[1].Descriptor()
+	// orderreport.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
+	orderreport.CurrencyValidator = orderreportDescCurrency.Validators[0].(func(string) error)
 	outboundmessageMixin := schema.OutboundMessage{}.Mixin()
 	outboundmessageMixinFields0 := outboundmessageMixin[0].Fields()
 	_ = outboundmessageMixinFields0

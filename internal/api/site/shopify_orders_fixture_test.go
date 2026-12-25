@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"cmp"
 	"fmt"
 	"net/http/httptest"
 	"slices"
@@ -22,6 +23,8 @@ import (
 type shopifyOrders struct {
 	mu    sync.Mutex
 	nodes map[string]string
+	// currency is the currency the store's webhooks report next, USD when empty.
+	currency string
 }
 
 // shopifyOrderNode is a paid order as the Admin API answers it.
@@ -61,7 +64,8 @@ func (o *shopifyOrders) post(t *testing.T, env *testhelper.TestEnv, path, orderI
 		if o.nodes == nil {
 			o.nodes = map[string]string{}
 		}
-		o.nodes["gid://shopify/Order/"+orderID] = shopifyOrderNode(orderID, at, updatedAt, customer, total)
+		node := shopifyOrderNode(orderID, at, updatedAt, customer, total)
+		o.nodes["gid://shopify/Order/"+orderID] = strings.ReplaceAll(node, `"USD"`, strconv.Quote(cmp.Or(o.currency, "USD")))
 		o.mu.Unlock()
 	}
 	req := integrationstest.ShopifyPaidOrder(t.Context(), path, secret, shop, orderID, updatedAt)

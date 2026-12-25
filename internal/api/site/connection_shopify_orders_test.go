@@ -227,7 +227,10 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "19.00", true))
 	// An order is read when its delivery is processed, so the first is processed before the order changes.
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
+	// An order keeps the currency it was paid in: a report in another one is a Conflict a Member settles.
+	orders.currency = "EUR"
 	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "50.00", true))
+	orders.currency = ""
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	enrolled := shopifyEnrollments(t, owner, workspace)
 	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID)}, enrolled)
@@ -261,7 +264,7 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 	afterRecovery := shopifyEnrollments(t, owner, workspace)
 	assert.Equal(t, append(enrolled, enrolled...), afterRecovery)
 
-	assertSettledStoreOrdersEndAfterThirtyDays(t, env, owner, clock, post, historyParams)
+	assertSettledStoreOrdersEndAfterThirtyDays(t, env, owner, clock, orders, post, historyParams)
 
 	assertAuthoritativeForwardedFeed(t, env, owner, workspace, post)
 
@@ -495,11 +498,13 @@ func shopifyEnrollments(t *testing.T, owner *siteapi.Client, workspace siteapi.E
 // deliveries go 30 days after they settled, a younger one, a failed one and an unacknowledged Conflict stay, and the
 // Data sources page keeps its failed state and last delivery.
 func assertSettledStoreOrdersEndAfterThirtyDays(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, clock *testhelper.Clock,
-	post func(orderID, shop, total string, authentic bool) int, historyParams siteapi.SiteConnectionsListBusinessEventDeliveriesParams) {
+	orders *shopifyOrders, post func(orderID, shop, total string, authentic bool) int, historyParams siteapi.SiteConnectionsListBusinessEventDeliveriesParams) {
 	t.Helper()
 	ctx := t.Context()
 	// test writes: a second Conflict and a delivery that fails stay unsettled for as long as it takes.
+	orders.currency = "EUR"
 	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "60.00", true))
+	orders.currency = ""
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	assert.Equal(t, http.StatusOK, post("47", shopifyFixtureShop, "3.00", true))
 	exhaustDeliveryProcessing(t, env)

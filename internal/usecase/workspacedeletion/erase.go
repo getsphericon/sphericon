@@ -70,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
@@ -323,6 +324,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).OrderFact, orderfact.IDIn),
 		stepOf((*ent.Scoped).OrderFactIdentity, orderfactidentity.IDIn),
 		stepOf((*ent.Scoped).OrderMovement, ordermovement.IDIn),
+		stepOf((*ent.Scoped).OrderReport, orderreport.IDIn),
 		stepOf((*ent.Scoped).Order, order.IDIn),
 		stepOf((*ent.Scoped).CapturedMessage, capturedmessage.IDIn),
 		stepOf((*ent.Scoped).TestSendReceipt, testsendreceipt.IDIn),

@@ -1,0 +1,36 @@
+# What the reports of a Connection made known of an order (ADR 0386): a row for
+# the isolation tests of Acme and Globex, and one of InRazedAll (workspacedeletion erase_test, one row of every
+# entity).
+- id: 1
+  workspace_id: 1
+  order_key: 'fixture-reported-order-1'
+  currency: 'USD'
+  total: '10'
+  lines: [{ 'sku': 'STP-1', 'quantity': '1' }]
+  purchase_updated_at: '{{daysAgo 3}}'
+  purchase_stated_at: '{{daysAgo 3}}'
+  reported_digests: ['fixture-digest']
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 2
+  workspace_id: 2
+  order_key: 'fixture-reported-order-2'
+  currency: 'EUR'
+  total: '10'
+  lines: [{ 'sku': 'STP-1', 'quantity': '1' }]
+  purchase_updated_at: '{{daysAgo 3}}'
+  purchase_stated_at: '{{daysAgo 3}}'
+  reported_digests: ['fixture-digest']
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985000
+  workspace_id: 985000
+  order_key: 'fixture-reported-order-985000'
+  currency: 'USD'
+  total: '10'
+  lines: [{ 'sku': 'STP-1', 'quantity': '1' }]
+  purchase_updated_at: '{{daysAgo 3}}'
+  purchase_stated_at: '{{daysAgo 3}}'
+  reported_digests: ['fixture-digest']
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

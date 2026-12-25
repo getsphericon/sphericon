@@ -139,6 +139,8 @@ const (
 	EdgeOrderFacts = "order_facts"
 	// EdgeOrderFactIdentities holds the string denoting the order_fact_identities edge name in mutations.
 	EdgeOrderFactIdentities = "order_fact_identities"
+	// EdgeOrderReports holds the string denoting the order_reports edge name in mutations.
+	EdgeOrderReports = "order_reports"
 	// EdgeHeldOrderEvents holds the string denoting the held_order_events edge name in mutations.
 	EdgeHeldOrderEvents = "held_order_events"
 	// EdgeVisitors holds the string denoting the visitors edge name in mutations.
@@ -445,6 +447,13 @@ const (
 	OrderFactIdentitiesInverseTable = "order_fact_identities"
 	// OrderFactIdentitiesColumn is the table column denoting the order_fact_identities relation/edge.
 	OrderFactIdentitiesColumn = "workspace_id"
+	// OrderReportsTable is the table that holds the order_reports relation/edge.
+	OrderReportsTable = "order_reports"
+	// OrderReportsInverseTable is the table name for the OrderReport entity.
+	// It exists in this package in order to avoid circular dependency with the "orderreport" package.
+	OrderReportsInverseTable = "order_reports"
+	// OrderReportsColumn is the table column denoting the order_reports relation/edge.
+	OrderReportsColumn = "workspace_id"
 	// HeldOrderEventsTable is the table that holds the held_order_events relation/edge.
 	HeldOrderEventsTable = "held_order_events"
 	// HeldOrderEventsInverseTable is the table name for the HeldOrderEvent entity.
@@ -1673,6 +1682,20 @@ func ByOrderFactIdentitiesCount(opts ...sql.OrderTermOption) OrderOption {
 func ByOrderFactIdentities(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newOrderFactIdentitiesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByOrderReportsCount orders the results by order_reports count.
+func ByOrderReportsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOrderReportsStep(), opts...)
+	}
+}
+
+// ByOrderReports orders the results by order_reports terms.
+func ByOrderReports(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrderReportsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3026,6 +3049,13 @@ func newOrderFactIdentitiesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, OrderFactIdentitiesTable, OrderFactIdentitiesColumn),
 	)
 }
+func newOrderReportsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrderReportsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OrderReportsTable, OrderReportsColumn),
+	)
+}
 func newHeldOrderEventsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3725,6 +3755,10 @@ const (
 	ReadsOf_HasOrderFactIdentitiesWith            = "OrderFactIdentity"
 	ReadsOf_ByOrderFactIdentitiesCount            = "OrderFactIdentity"
 	ReadsOf_ByOrderFactIdentities                 = "OrderFactIdentity"
+	ReadsOf_HasOrderReports                       = "OrderReport"
+	ReadsOf_HasOrderReportsWith                   = "OrderReport"
+	ReadsOf_ByOrderReportsCount                   = "OrderReport"
+	ReadsOf_ByOrderReports                        = "OrderReport"
 	ReadsOf_HasHeldOrderEvents                    = "HeldOrderEvent"
 	ReadsOf_HasHeldOrderEventsWith                = "HeldOrderEvent"
 	ReadsOf_ByHeldOrderEventsCount                = "HeldOrderEvent"

@@ -433,7 +433,8 @@ One purchase a Workspace's shop reported from its server through order Events (t
 Event source or a Connection, never the tracker), identified by its `order_id` within
 its originating system and stable store or account when the sender names them. An Order records its
 purchase amount before refunds, currency, refunds, cancellation and its lines (the products of its
-latest Completed or Updated Event). A Condition tests a Contact's Orders: how many, how much, how
+latest Completed or Updated Event). A Connection reports an order as it stands, and what is new of it
+is recorded as those same Events (ADR 0386). A Condition tests a Contact's Orders: how many, how much, how
 recent, and which products. It holds no catalogue or payment state.
 _Avoid_: Purchase, transaction, sale
 

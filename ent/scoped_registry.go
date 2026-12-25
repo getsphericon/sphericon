@@ -78,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
@@ -5703,6 +5704,62 @@ func ScopedEntities() []*ScopedEntity {
 				switch via {
 				case ReplantBulk:
 					created, err := s.OrderMovement().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["OrderReport"],
+			Name:           "OrderReport",
+			Wrapper:        reflect.TypeFor[*OrderReportScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderReportUpdate](), reflect.TypeFor[*OrderReportUpdateOne](), reflect.TypeFor[*OrderReportScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.OrderReport.Query().Where(orderreport.WorkspaceID(ws)).Order(Asc(orderreport.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.OrderReport().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OrderReport().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OrderReport().Update().Where(orderreport.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OrderReport().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OrderReport().Delete().Where(orderreport.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.OrderReport.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.OrderReport().Create()
+				b.SetOrderKey(src.OrderKey)
+				b.SetCurrency(src.Currency)
+				b.SetTotal(src.Total)
+				b.SetLines(src.Lines)
+				b.SetPurchaseUpdatedAt(src.PurchaseUpdatedAt)
+				b.SetPurchaseStatedAt(src.PurchaseStatedAt)
+				b.SetReportedDigests(src.ReportedDigests)
+				switch via {
+				case ReplantBulk:
+					created, err := s.OrderReport().CreateBulk(b).Save(ctx)
 					if err != nil {
 						return 0, err
 					}

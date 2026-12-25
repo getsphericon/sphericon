@@ -3,8 +3,12 @@ package eventrecording
 import (
 	"cmp"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"maps"
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -18,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
-// ProviderOrder is the normalized order of a directly connected store.
+// ProviderOrder is one report of a paid order of a directly connected store, as it stands now.
 type ProviderOrder struct {
 	Origin     orderorigin.Origin
 	Order      *v1.Order
@@ -27,55 +31,269 @@ type ProviderOrder struct {
 	Delivery   BusinessEvent
 }
 
-// RecordProviderOrderIn accepts a completed order and enqueues its effects in the caller's
-// collection transaction. Live deliveries and backfills share financial identity and properties.
+// RecordProviderOrderIn compares a report with what is known of the order and records what is new as
+// the order Events of the external API (ADR 0386): its completion, a change of the purchase, each
+// refund and the cancellation, once each. It reports false when nothing of the order is taken: a past
+// order of someone the Workspace does not know. A report refused leaves nothing behind. One that
+// disagrees with an accepted fact returns orders.ErrConflictingFact beside what it added all the same.
 func (m *Module) RecordProviderOrderIn(ctx context.Context, ts *ent.Scoped, fact ProviderOrder) (bool, error) {
-	at, err := time.Parse(time.RFC3339Nano, fact.Order.GetOccurredAt())
+	report, err := readReport(fact.Order)
 	if err != nil {
-		return false, eventintake.Reject("order requires a valid occurrence time")
-	}
-	products := make([]any, 0, len(fact.Order.GetLines()))
-	for _, line := range fact.Order.GetLines() {
-		products = append(products, map[string]any{
-			string(conditiontree.LineKeyProductID): line.GetProductId(), string(conditiontree.LineKeyVariant): line.GetVariantId(),
-			string(conditiontree.LineKeyName): line.GetName(), string(conditiontree.LineKeySku): line.GetSku(),
-			string(conditiontree.LineKeyQuantity): json.Number(line.GetQuantity()), string(conditiontree.LineKeyPrice): json.Number(line.GetUnitPrice()),
-		})
-	}
-	in := m.settled(Input{
-		Action: orders.ActionCompleted, OccurredAt: at, Backfill: fact.Historical || (fact.LiveSince != nil && at.Before(*fact.LiveSince)), ClientEventID: fact.Order.GetExternalId(),
-		Door: &Door{Namespace: fmt.Sprintf("orders:%q:%q", fact.Origin.System, fact.Origin.Store), LateAsBackfill: true, ReceivedAt: fact.Delivery.ReceivedAt},
-		Properties: map[string]any{
-			"order_system": fact.Origin.System, "order_store": fact.Origin.Store, "order_id": fact.Order.GetExternalId(),
-			"currency": fact.Order.GetCurrency(), "total": json.Number(fact.Order.GetTotal()), "products": products,
-		},
-	})
-	if err := m.validateEvent(in); err != nil {
 		return false, err
 	}
-	// Hold the order intake lock before referencing a Contact, as the other order intake paths do.
+	// Hold the order intake lock before reading what is known of the order and before referencing a
+	// Contact, as the other order intake paths do.
 	if err := m.orders.LockIntake(ctx, ts); err != nil {
 		return false, err
 	}
-	collected := m.collected(ts, in, in.Door.namespace())
-	collected.OrderFeed = orderorigin.Direct
-	keys := contacts.AliasKeys{
+	accepts, err := m.orders.AcceptsFeed(ctx, ts, fact.Origin, orderorigin.Direct)
+	if err != nil || !accepts {
+		return err == nil, err
+	}
+	var worked bool
+	var conflict error
+	err = ts.Savepoint(ctx, func() error {
+		worked, conflict, err = m.recordReport(ctx, ts, fact, report)
+		return err
+	})
+	if err != nil {
+		return false, err
+	}
+	return worked, conflict
+}
+
+// orderReport is a report with its values read.
+type orderReport struct {
+	purchase                           orders.Purchase
+	occurredAt, updatedAt, cancelledAt time.Time
+	refundedAt                         []time.Time
+}
+
+func readReport(order *v1.Order) (orderReport, error) {
+	var failed error
+	at := func(value, what string) time.Time {
+		parsed, err := time.Parse(time.RFC3339Nano, value)
+		if err != nil {
+			failed = eventintake.Reject("order requires a valid " + what + " time")
+		}
+		return parsed
+	}
+	report := orderReport{
+		purchase:   orders.Purchase{Currency: order.GetCurrency(), Total: order.GetTotal()},
+		occurredAt: at(order.GetOccurredAt(), "occurrence"), updatedAt: at(order.GetUpdatedAt(), "update"),
+	}
+	if order.GetCancelledAt() != "" {
+		report.cancelledAt = at(order.GetCancelledAt(), "cancellation")
+	}
+	for _, refund := range order.GetRefunds() {
+		// Without an id a refund could not be told from the same one reported again.
+		if refund.GetExternalId() == "" {
+			failed = eventintake.Reject("order requires an id for each refund")
+		}
+		report.refundedAt = append(report.refundedAt, at(refund.GetOccurredAt(), "refund"))
+	}
+	for _, line := range order.GetLines() {
+		report.purchase.Lines = append(report.purchase.Lines, map[string]string{
+			string(conditiontree.LineKeyProductID): line.GetProductId(), string(conditiontree.LineKeyVariant): line.GetVariantId(),
+			string(conditiontree.LineKeyName): line.GetName(), string(conditiontree.LineKeySku): line.GetSku(),
+			string(conditiontree.LineKeyQuantity): line.GetQuantity(), string(conditiontree.LineKeyPrice): line.GetUnitPrice(),
+		})
+	}
+	return report, failed
+}
+
+func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport) (worked bool, conflict, err error) {
+	id := fact.Order.GetExternalId()
+	known, err := m.orders.Reported(ctx, ts, fact.Origin, id)
+	if err != nil {
+		return false, nil, err
+	}
+	// pastOrder is a first report of an order whose completion is history. A service that keeps no time
+	// of a refund or a cancellation gives updatedAt, which would make one of long ago look new.
+	var pastOrder bool
+	if !known.Known() {
+		accepted, err := known.Completion(ctx)
+		if err != nil {
+			return false, nil, err
+		}
+		// The currency of an Order is fixed at its completion (ADR 0064).
+		if accepted != nil && accepted.Currency != report.purchase.Currency {
+			return true, errOrderCurrency(), nil
+		}
+		completion, err := m.recordCompletion(ctx, ts, fact, report, accepted != nil)
+		switch {
+		case errors.Is(err, orders.ErrConflictingFact):
+			// Another reporter's completion stands. What this report adds to it is taken all the same.
+			conflict = err
+		case err != nil || !completion.taken:
+			return false, nil, err
+		}
+		pastOrder = completion.backfill
+		first := orders.KeepInput{UpdatedAt: report.updatedAt, CompletedAt: completion.at}
+		if conflict != nil && accepted != nil {
+			first.CompletedAt, first.Disputed = accepted.At, true
+		}
+		err = known.Keep(ctx, report.purchase, first)
+		if err != nil {
+			return false, nil, err
+		}
+	} else {
+		if report.purchase.Currency != known.Currency() {
+			return true, errOrderCurrency(), nil
+		}
+		correction, err := known.Correct(ctx, report.purchase, report.updatedAt)
+		if err != nil {
+			return false, nil, err
+		}
+		if correction != nil {
+			err = m.recordFollowUp(ctx, ts, fact, orderFact{
+				action: orders.ActionUpdated, at: correction.At, clientID: orderEventID("updated", id, correction.At.Format(time.RFC3339Nano)),
+				properties: map[string]any{"total": json.Number(correction.Purchase.Total), "products": correction.Purchase.Products()},
+			})
+			if err != nil {
+				return false, nil, err
+			}
+		}
+	}
+	for i, refund := range fact.Order.GetRefunds() {
+		refunded, err := known.Refunded(ctx, refund.GetExternalId())
+		if err != nil {
+			return false, nil, err
+		}
+		if refunded {
+			continue
+		}
+		err = m.recordFollowUp(ctx, ts, fact, orderFact{
+			action: orders.ActionRefunded, at: report.refundedAt[i], clientID: orderEventID("refunded", id, refund.GetExternalId()),
+			past:       pastOrder && report.refundedAt[i].Equal(report.updatedAt),
+			properties: map[string]any{"total": json.Number(refund.GetTotal()), "refund_id": refund.GetExternalId()},
+		})
+		if err != nil {
+			return false, nil, err
+		}
+	}
+	if !report.cancelledAt.IsZero() {
+		cancelled, err := known.Cancelled(ctx)
+		if err != nil {
+			return false, nil, err
+		}
+		if !cancelled {
+			err = m.recordFollowUp(ctx, ts, fact, orderFact{
+				action: orders.ActionCancelled, at: report.cancelledAt, clientID: orderEventID("cancelled", id),
+				past: pastOrder && report.cancelledAt.Equal(report.updatedAt),
+			})
+			if err != nil {
+				return false, nil, err
+			}
+		}
+	}
+	return true, conflict, nil
+}
+
+// errOrderCurrency is a report in another currency than its Order: a Conflict that adds nothing.
+func errOrderCurrency() error {
+	return errors.Join(eventintake.Reject("order currency differs from the accepted one"), orders.ErrConflictingFact)
+}
+
+// orderEventID is the client event id of a fact an order's reports add, unique in its store.
+func orderEventID(what, orderID string, parts ...string) string {
+	sum := sha256.Sum256(fmt.Appendf(nil, "%q:%q", orderID, parts))
+	return what + ":" + hex.EncodeToString(sum[:])
+}
+
+// orderFact is one fact of a report as the order Event that states it.
+type orderFact struct {
+	action   string
+	at       time.Time
+	clientID string
+	// past marks a fact as history whatever its time says.
+	past       bool
+	properties map[string]any
+}
+
+// orderInput is the order Event of a fact, with the properties every one of them has beside its own.
+// What a read of the past brings is a Backfill, which starts nothing (ADR 0044). A time ahead of ours,
+// by the store's clock, is read as now.
+func (m *Module) orderInput(fact ProviderOrder, stated orderFact) Input {
+	properties := map[string]any{
+		"order_system": fact.Origin.System, "order_store": fact.Origin.Store, "order_id": fact.Order.GetExternalId(),
+		"currency": fact.Order.GetCurrency(),
+	}
+	maps.Copy(properties, stated.properties)
+	at := stated.at
+	if now := m.live.Now(); at.After(now) {
+		at = now
+	}
+	return m.settled(Input{
+		Action: stated.action, OccurredAt: at, ClientEventID: stated.clientID,
+		Backfill:   fact.Historical || stated.past || (fact.LiveSince != nil && at.Before(*fact.LiveSince)),
+		Door:       &Door{Namespace: fmt.Sprintf("orders:%q:%q", fact.Origin.System, fact.Origin.Store), LateAsBackfill: true, ReceivedAt: fact.Delivery.ReceivedAt},
+		Properties: properties,
+	})
+}
+
+func orderPerson(fact ProviderOrder) contacts.AliasKeys {
+	return contacts.AliasKeys{
 		SubjectID: lo.EmptyableToPtr(fact.Delivery.Operation.GetUserId()),
 		Email:     lo.EmptyableToPtr(cmp.Or(fact.Order.GetEmail(), fact.Delivery.Operation.GetEmail())),
 		Phone:     lo.EmptyableToPtr(fact.Delivery.Operation.GetPhone()),
 	}
+}
+
+// recordedCompletion is what became of the completion of a report: whether the order is taken, and
+// whether as history and of what time.
+type recordedCompletion struct {
+	taken, backfill bool
+	at              time.Time
+}
+
+// recordCompletion records the completion of an order not reported before. accepted says another
+// reporter's completion of it is accepted: the report is then of an order the Workspace holds, and
+// taken also when its person is unknown, without creating one.
+func (m *Module) recordCompletion(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport, accepted bool) (recordedCompletion, error) {
+	in := m.orderInput(fact, orderFact{
+		action: orders.ActionCompleted, at: report.occurredAt, clientID: fact.Order.GetExternalId(),
+		properties: map[string]any{"total": json.Number(fact.Order.GetTotal()), "products": report.purchase.Products()},
+	})
+	done := recordedCompletion{taken: true, backfill: in.Backfill, at: in.OccurredAt}
+	if err := m.validateEvent(in); err != nil {
+		return done, err
+	}
+	collected := m.collected(ts, in, in.Door.namespace())
+	collected.OrderFeed = orderorigin.Direct
+	keys := orderPerson(fact)
+	var err error
 	collected.ContactID, err = m.businessContactReference(ctx, ts, keys, fact.Delivery)
 	if err != nil {
-		return false, err
+		return done, err
 	}
 	if collected.ContactID == 0 {
-		if !namesBusinessPerson(keys) && fact.Delivery.Operation != nil {
-			// Erasure strips the customer from a durable delivery. Its financial fact still applies.
-			return true, m.accept(ctx, ts, in, collected, nil)
+		// Erasure strips the customer from a durable delivery. Its financial fact still applies.
+		if accepted || (!namesBusinessPerson(keys) && fact.Delivery.Operation != nil) {
+			return done, m.accept(ctx, ts, in, collected, nil)
 		}
 		if in.Backfill || !namesBusinessPerson(keys) {
-			return false, nil
+			done.taken = false
+			return done, nil
 		}
 	}
-	return true, m.acceptBusinessClaim(ctx, ts, in, collected, keys, nil)
+	return done, m.acceptBusinessClaim(ctx, ts, in, collected, keys, nil)
+}
+
+// recordFollowUp records a later fact of an accepted order. It is of the Contact the report names, if
+// the Workspace holds them, and never creates one: the order was taken already, and a person erased
+// since stays erased.
+func (m *Module) recordFollowUp(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, stated orderFact) error {
+	in := m.orderInput(fact, stated)
+	if err := m.validateEvent(in); err != nil {
+		return err
+	}
+	collected := m.collected(ts, in, in.Door.namespace())
+	collected.OrderFeed = orderorigin.Direct
+	var err error
+	collected.ContactID, err = m.businessContactReference(ctx, ts, orderPerson(fact), fact.Delivery)
+	if err != nil {
+		return err
+	}
+	return m.accept(ctx, ts, in, collected, nil)
 }

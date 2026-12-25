@@ -9,6 +9,9 @@ terms: [Sync run]
 > **Amended by [[0388-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]]:** a subscription
 > keeps the secret its service made and the parameters it was asked for, and is applied again periodically.
 
+> **Amended by [[0386-a-stores-order-report-is-compared-with-what-is-known-of-the-order]]:** an order record is compared with what is known of the
+> order rather than written over it.
+
 Amends [[0294-direct-business-events-and-imports-share-a-connection]] and
 [[0336-data-sources-receive-events-independently-of-imports]] (where the state is kept and what
 drives an import).

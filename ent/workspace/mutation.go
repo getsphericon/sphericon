@@ -119,6 +119,9 @@ type Mutation struct {
 	order_fact_identities                    map[int64]struct{}
 	removedorder_fact_identities             map[int64]struct{}
 	clearedorder_fact_identities             bool
+	order_reports                            map[int64]struct{}
+	removedorder_reports                     map[int64]struct{}
+	clearedorder_reports                     bool
 	held_order_events                        map[int64]struct{}
 	removedheld_order_events                 map[int64]struct{}
 	clearedheld_order_events                 bool
@@ -2623,6 +2626,60 @@ func (m *Mutation) ResetOrderFactIdentities() {
 	m.order_fact_identities = nil
 	m.clearedorder_fact_identities = false
 	m.removedorder_fact_identities = nil
+}
+
+// AddOrderReportIDs adds the "order_reports" edge to the OrderReport entity by ids.
+func (m *Mutation) AddOrderReportIDs(ids ...int64) {
+	if m.order_reports == nil {
+		m.order_reports = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.order_reports[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOrderReports clears the "order_reports" edge to the OrderReport entity.
+func (m *Mutation) ClearOrderReports() {
+	m.clearedorder_reports = true
+}
+
+// OrderReportsCleared reports if the "order_reports" edge to the OrderReport entity was cleared.
+func (m *Mutation) OrderReportsCleared() bool {
+	return m.clearedorder_reports
+}
+
+// RemoveOrderReportIDs removes the "order_reports" edge to the OrderReport entity by IDs.
+func (m *Mutation) RemoveOrderReportIDs(ids ...int64) {
+	if m.removedorder_reports == nil {
+		m.removedorder_reports = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.order_reports, ids[i])
+		m.removedorder_reports[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOrderReports returns the removed IDs of the "order_reports" edge to the OrderReport entity.
+func (m *Mutation) RemovedOrderReportsIDs() (ids []int64) {
+	for id := range m.removedorder_reports {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OrderReportsIDs returns the "order_reports" edge IDs in the mutation.
+func (m *Mutation) OrderReportsIDs() (ids []int64) {
+	for id := range m.order_reports {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOrderReports resets all changes to the "order_reports" edge.
+func (m *Mutation) ResetOrderReports() {
+	m.order_reports = nil
+	m.clearedorder_reports = false
+	m.removedorder_reports = nil
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by ids.
@@ -8362,7 +8419,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 106)
+	edges := make([]string, 0, 107)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8413,6 +8470,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.order_fact_identities != nil {
 		edges = append(edges, EdgeOrderFactIdentities)
+	}
+	if m.order_reports != nil {
+		edges = append(edges, EdgeOrderReports)
 	}
 	if m.held_order_events != nil {
 		edges = append(edges, EdgeHeldOrderEvents)
@@ -8787,6 +8847,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeOrderFactIdentities:
 		ids := make([]ent.Value, 0, len(m.order_fact_identities))
 		for id := range m.order_fact_identities {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOrderReports:
+		ids := make([]ent.Value, 0, len(m.order_reports))
+		for id := range m.order_reports {
 			ids = append(ids, id)
 		}
 		return ids
@@ -9324,7 +9390,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 106)
+	edges := make([]string, 0, 107)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9375,6 +9441,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedorder_fact_identities != nil {
 		edges = append(edges, EdgeOrderFactIdentities)
+	}
+	if m.removedorder_reports != nil {
+		edges = append(edges, EdgeOrderReports)
 	}
 	if m.removedheld_order_events != nil {
 		edges = append(edges, EdgeHeldOrderEvents)
@@ -9740,6 +9809,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeOrderFactIdentities:
 		ids := make([]ent.Value, 0, len(m.removedorder_fact_identities))
 		for id := range m.removedorder_fact_identities {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOrderReports:
+		ids := make([]ent.Value, 0, len(m.removedorder_reports))
+		for id := range m.removedorder_reports {
 			ids = append(ids, id)
 		}
 		return ids
@@ -10265,7 +10340,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 106)
+	edges := make([]string, 0, 107)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10316,6 +10391,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedorder_fact_identities {
 		edges = append(edges, EdgeOrderFactIdentities)
+	}
+	if m.clearedorder_reports {
+		edges = append(edges, EdgeOrderReports)
 	}
 	if m.clearedheld_order_events {
 		edges = append(edges, EdgeHeldOrderEvents)
@@ -10625,6 +10703,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedorder_facts
 	case EdgeOrderFactIdentities:
 		return m.clearedorder_fact_identities
+	case EdgeOrderReports:
+		return m.clearedorder_reports
 	case EdgeHeldOrderEvents:
 		return m.clearedheld_order_events
 	case EdgeVisitors:
@@ -10878,6 +10958,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeOrderFactIdentities:
 		m.ResetOrderFactIdentities()
+		return nil
+	case EdgeOrderReports:
+		m.ResetOrderReports()
 		return nil
 	case EdgeHeldOrderEvents:
 		m.ResetHeldOrderEvents()

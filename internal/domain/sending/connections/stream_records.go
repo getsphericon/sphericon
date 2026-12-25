@@ -75,7 +75,8 @@ func (m *Module) applyOrders(source recordsSource, page *v1.ReadImportPageRespon
 					Delivery: eventrecording.BusinessEvent{Operation: operation.GetEvent(), ReceivedAt: m.now()},
 				})
 				if errors.Is(err, orders.ErrConflictingFact) {
-					// Each read converges on the existing financial fact. A conflicting direct delivery is settled by a Member.
+					// A read does not stop at a Conflict: what the store says of the purchase is stated by a later
+					// report as a correction (ADR 0386), and a webhook's Conflict is settled by a Member.
 					return nil
 				}
 				return err
