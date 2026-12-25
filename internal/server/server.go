@@ -465,11 +465,9 @@ type siteRoutes interface {
 }
 
 // fileBody is what an operation whose body is a file does differently from the rest: the cap of its
-// body, read from the limits, and whether the file is binary, which noNUL leaves unread (it holds
-// NUL bytes as data and never reaches a text column).
+// body, read from the limits. noNUL leaves such a body unread.
 type fileBody struct {
-	limit  func(config.BodyLimits) int64
-	binary bool
+	limit func(config.BodyLimits) int64
 }
 
 // fileBodies are the /site operations whose body is a file, by the contract's operation name: the
@@ -477,7 +475,7 @@ type fileBody struct {
 // 0078). Each has its own cap and a timeout that fits it (Timeouts).
 var fileBodies = map[siteapi.OperationName]fileBody{
 	siteapi.SiteContactImportsCreateOperation: {limit: func(l config.BodyLimits) int64 { return l.CSVImport }},
-	siteapi.SiteImagesCreateOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }, binary: true},
+	siteapi.SiteImagesCreateOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }},
 }
 
 // Uploads tells which operation of fileBodies a request is, through the site router, and what its
@@ -493,11 +491,10 @@ func NewUploads(routes siteRoutes, limits config.BodyLimits) Uploads {
 	return Uploads{routes: routes, limits: limits}
 }
 
-// upload is a request whose body is a file: its cap, its timeout and whether it is binary.
+// upload is a request whose body is a file: its cap and its timeout.
 type upload struct {
 	limit   int64
 	timeout time.Duration
-	binary  bool
 }
 
 // of is the upload r is, if it is one.
@@ -514,15 +511,15 @@ func (u Uploads) of(r *http.Request) (upload, bool) {
 		return upload{}, false
 	}
 	limit := body.limit(u.limits)
-	return upload{limit: limit, timeout: uploadTimeout(limit), binary: body.binary}, true
+	return upload{limit: limit, timeout: uploadTimeout(limit)}, true
 }
 
+// requestID names every request with an id of the server's own, whatever X-Request-ID the client
+// sent: the id is stored as evidence (the Audit log) and correlates an event chain. The client's
+// value is only logged (accessLog).
 func requestID(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id := r.Header.Get("X-Request-ID")
-		if id == "" {
-			id = ulid.Make().String()
-		}
+		id := ulid.Make().String()
 		w.Header().Set("X-Request-ID", id)
 		// Carry the id in context so every line logged with it (slog.*Context) correlates
 		// back to this request.

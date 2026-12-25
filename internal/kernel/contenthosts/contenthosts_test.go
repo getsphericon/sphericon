@@ -266,3 +266,119 @@ func TestAQuotedClosingDelimiterDoesNotEndAMergeTag(t *testing.T) {
 		perRecipient(`https://{{ "}} x" }}/a.png`, contenthosts.Image),
 	}, got)
 }
+
+// A merge tag is set aside before the markup is read, so a quote inside one ends no attribute, and
+// markup a merge tag writes is listed as decided per recipient.
+func TestAMergeTagDoesNotHideALink(t *testing.T) {
+	cases := []struct {
+		name, body string
+		want       contenthosts.Host
+	}{
+		{"a quoted literal in an href", `<a href="{{ "https://quoted.example/x" }}">a</a>`, perRecipient(`{{ "https://quoted.example/x" }}`, contenthosts.Link)},
+		{"a tag inside an attribute name", `<a hr{% if true %}ef{% endif %}="https://split.example">a</a>`, host("split.example", contenthosts.Link)},
+		{"a tag right after the opening bracket", `<{% if true %}a href="https://opened.example">a</a>`, host("opened.example", contenthosts.Link)},
+		{"a whitespace-trimming tag", `<a hr {%- if true -%} ef="https://trimmed.example">a</a>`, host("trimmed.example", contenthosts.Link)},
+		{"a second branch of an attribute", `<a {% if x %} href="/a" {% else %} href="https://branch.example" {% endif %}>a</a>`, host("branch.example", contenthosts.Link)},
+		{"a comment block around a comment opener", `{% comment %}<!--{% endcomment %}<a href="https://commented.example">a</a>`, host("commented.example", contenthosts.Link)},
+		{"a branch opening a comment", `{% if x %}<!--{% endif %}<a href="https://opener.example">a</a>`, host("opener.example", contenthosts.Link)},
+		{"a branch opening a raw text element", `{% if x %}<textarea>{% endif %}<a href="https://textarea.example">a</a>`, host("textarea.example", contenthosts.Link)},
+		{"markup in a literal", `{{ '<a href="https://literal.example">a</a>' | append: "" }}`, host("literal.example", contenthosts.Link)},
+		{"a raw output", `{{ variables.block | safe }}`, perRecipient(`{{ variables.block | safe }}`, contenthosts.Link)},
+		{"an attribute an output writes", `<a {{ contact.attrs }}>a</a>`, perRecipient(`<a {{ contact.attrs }}>`, contenthosts.Link)},
+		{"a tag after a leading slash", `<a href="/{% if x %}{% endif %}/slash.example">a</a>`, perRecipient(`/{% if x %}{% endif %}/slash.example`, contenthosts.Link)},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := hostsOfEmail(c.body)
+
+			assert.Contains(t, got, c.want)
+		})
+	}
+}
+
+// Every element and CSS url() that links or loads is read, Outlook's conditional comments too.
+func TestEveryElementThatLinksOrLoadsIsListed(t *testing.T) {
+	got := hostsOfEmail(`<head><base href="https://base.example/"><link rel="stylesheet" href="https://sheet.example/a.css">
+		<meta http-equiv="refresh" content="0; url=https://refresh.example">
+		<style>@import "https://import.example/a.css"; body { background: u\72l(https://escaped.example/a.png) }</style></head>
+		<map name="m"><area href="https://area.example"></map><form action="https://form.example"><input type="image" src="https://input.example/a.png">
+		<button formaction="https://button.example">b</button></form><table background="https://background.example/a.png"></table>
+		<div style="background-image:url('https://style.example/a.png')"></div><video poster="https://poster.example/a.png"></video>
+		<svg><a xlink:href="https://xlink.example">x</a></svg><object data="https://object.example/a"></object>
+		<!--[if mso]><v:rect href="https://outlook.example"><v:fill src="https://vml.example/a.png"/></v:rect><![endif]-->`)
+
+	assert.Equal(t, []contenthosts.Host{
+		host("area.example", contenthosts.Link),
+		host("background.example", contenthosts.Image),
+		host("base.example", contenthosts.Link),
+		host("button.example", contenthosts.Link),
+		host("escaped.example", contenthosts.Image),
+		host("form.example", contenthosts.Link),
+		host("import.example", contenthosts.Image),
+		host("input.example", contenthosts.Image),
+		host("object.example", contenthosts.Image),
+		host("outlook.example", contenthosts.Link),
+		host("poster.example", contenthosts.Image),
+		host("refresh.example", contenthosts.Link),
+		host("sheet.example", contenthosts.Image),
+		host("style.example", contenthosts.Image),
+		host("vml.example", contenthosts.Image),
+		host("xlink.example", contenthosts.Link),
+	}, got)
+}
+
+// A style sheet is read as CSS reads it: what is markup to HTML hides no URL in it, and a
+// `</style>` only a branch writes does not end it.
+func TestAURLInAStyleElementIsListed(t *testing.T) {
+	cases := []struct{ name, body string }{
+		{"an HTML comment", `<style><!-- body{background:url(https://hidden.example/a.png)} --></style>`},
+		{"a string shaped like a tag", `<style>a:after{content:"<b"}body{background:url(https://hidden.example/a.png)}</style>`},
+		{"an end a branch writes", `<style>{% if false %}</style>{% endif %}@import url(https://hidden.example/a.css);</style>`},
+		{"a comment opener in a string", `<style>a{content:"/*"}b{background:url(https://hidden.example/a.png)}/**/</style>`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := hostsOfEmail(c.body)
+
+			assert.Equal(t, []contenthosts.Host{host("hidden.example", contenthosts.Image)}, got)
+		})
+	}
+}
+
+// A text of the author shaped like the placeholder of a merge tag stands for none.
+func TestATextShapedLikeAPlaceholderIsNoMergeTag(t *testing.T) {
+	got := hostsOfEmail(`{{ contact.email }}<a href="https://zzlq0qlzz.hidden.example/">a</a><a href="https://zzlq&#48;qlzz.read.example/">b</a>`)
+
+	assert.Equal(t, []contenthosts.Host{
+		host("zzlq0qlzz.hidden.example", contenthosts.Link),
+		host("zzlq0qlzz.read.example", contenthosts.Link),
+	}, got)
+}
+
+// Markup nested deeper than a tree parser takes is read all the same.
+func TestDeeplyNestedMarkupIsRead(t *testing.T) {
+	body := `<a href="https://deep.example">a</a>{% if false %}` + strings.Repeat("<div>", 600) + `{% endif %}`
+
+	got := hostsOfEmail(body)
+
+	assert.Equal(t, []contenthosts.Host{host("deep.example", contenthosts.Link)}, got)
+}
+
+// A Telegram text's links are read as the renderer sends them.
+func TestATelegramLinkTheRendererSendsIsListed(t *testing.T) {
+	cases := []struct{ name, text, host string }{
+		{"a comment block around a comment opener", `{% comment %}<!--{% endcomment %}<a href="https://commented.example">x</a>`, "commented.example"},
+		{"a namespaced href", `<svg><a xlink:href="https://xlink.example">x</a></svg>`, "xlink.example"},
+		{"an anchor the renderer drops", `<a>https://bare.example</a>`, "bare.example"},
+		{"a branch opening code", `{% if x %}<code>{% endif %}https://branch.example`, "branch.example"},
+		{"a second branch of a bare URL", `{% if x %}https://a.example{% else %}https://other.example{% endif %}`, "other.example"},
+		{"markup the renderer cannot parse", strings.Repeat("<b>", 600) + `<a href="https://deep.example">x</a>`, "deep.example"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := contenthosts.List(contenthosts.Of(contenthosts.Message{Channel: channels.Telegram, Text: c.text}))
+
+			assert.Contains(t, got, host(c.host, contenthosts.Link))
+		})
+	}
+}

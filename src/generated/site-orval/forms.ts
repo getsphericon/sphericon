@@ -2248,7 +2248,7 @@ export const HttpStepInput = zod.object({
   "headers": zod.array(AutomationHttpHeaderInput).max(httpStepInputHeadersMax).exactOptional().describe('Up to 5 request headers'),
   "secret": zod.string().exactOptional().describe('Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret.'),
   "clearSecret": zod.boolean().exactOptional().describe('Remove the signing secret on save')
-}).describe('A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id.');
+}).describe('A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id; a URL with another scheme, host or port asks for the header values and the signing secret again.');
 
 export type HttpStepInput = zod.input<typeof HttpStepInput>;
 export type HttpStepInputOutput = zod.output<typeof HttpStepInput>;
@@ -5142,10 +5142,10 @@ export const httpActionInputHeadersMax = 5;
 export const HttpActionInput = zod.object({
   "type": zod.enum(['http']),
   "id": zod.string().exactOptional().describe('Action id. Assigned on save; send it back on edit so the Action keeps its secrets.'),
-  "url": zod.string().exactOptional().describe('URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.'),
+  "url": zod.string().exactOptional().describe('URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again.'),
   "headers": zod.array(AutomationHttpHeaderInput).max(httpActionInputHeadersMax).exactOptional().describe('Up to 5 request headers'),
   "body": zod.string().exactOptional().describe('Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON'),
-  "secret": SigningSecret.exactOptional().describe('Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.'),
+  "secret": SigningSecret.exactOptional().describe('Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL\'s scheme, host or port changes.'),
   "clearSecret": zod.boolean().exactOptional().describe('Remove the signing secret on save')
 }).describe('An Action that POSTs a JSON body to a URL, as a request writes it');
 
@@ -11086,7 +11086,7 @@ export const SiteRuleActionFields = zod.object({
   "secret": zod.string().default(siteRuleActionFieldsSecretDefault).describe('Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.'),
   "clearSecret": zod.boolean().default(siteRuleActionFieldsClearSecretDefault).describe('Remove the signing secret on save (http); false on a read'),
   "hasSecret": zod.boolean().default(siteRuleActionFieldsHasSecretDefault).describe('Whether a signing secret is stored (http); taken and ignored on a write')
-}).describe('One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`. Besides its kind, they are a\nnew Action\'s defaults.');
+}).describe('One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`; a URL with another scheme, host or\nport asks for the header values and the signing secret again. Besides its kind, they are a\nnew Action\'s defaults.');
 
 export type SiteRuleActionFields = zod.input<typeof SiteRuleActionFields>;
 export type SiteRuleActionFieldsOutput = zod.output<typeof SiteRuleActionFields>;

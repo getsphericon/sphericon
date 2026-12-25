@@ -49,7 +49,7 @@ module Sphericon
           @backing_store.set("id", value)
         end
 
-        # Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
+        # Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL's scheme, host or port changes.
         def secret
           @backing_store.get("secret")
         end
@@ -67,7 +67,7 @@ module Sphericon
           @backing_store.set("type", value)
         end
 
-        # URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
+        # URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again.
         def url
           @backing_store.get("url")
         end

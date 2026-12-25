@@ -94,7 +94,11 @@ func Of(m Message) []Ref {
 // telegramRefs is the extraction of a Telegram message: the links of its text and its buttons, and its
 // image.
 func telegramRefs(m Message) []Ref {
-	refs := read(telegramrender.Links(m.Text), Link)
+	links, written := telegramrender.Links(m.Text)
+	refs := read(links, Link)
+	for _, w := range written {
+		refs = append(refs, Ref{Use: Link, PerRecipient: true, URL: w})
+	}
 	refs = append(refs, read([]string{m.ImageURL}, Image)...)
 	urls := make([]string, len(m.Buttons))
 	for i, b := range m.Buttons {
@@ -205,7 +209,8 @@ func Read(raw string, use Use) (Ref, bool) {
 	} else if !strings.HasPrefix(u, "//") {
 		// A relative URL reaches the page's own host, unless a merge tag before its path may make it
 		// a whole URL.
-		if tag < len(u) && tag <= strings.IndexAny(u+"/", "/?#") {
+		// So may one right after a single leading slash, which may render empty or as a second one.
+		if tag < len(u) && (tag <= strings.IndexAny(u+"/", "/?#") || (tag == 1 && u[0] == '/')) {
 			return perRecipient, true
 		}
 		return Ref{}, false

@@ -137,6 +137,15 @@ decision is about agents that connect to it.
   is a secret that no surface returns, since it may carry a credential. A host the Workspace has
   never used is marked new; a link whose host comes from a merge tag is marked as decided per
   recipient.
+- **The list is read from the message as written, every branch of it.** Liquid tags are set aside
+  before the markup is read, so what a tag holds ends no element. A link is the `href`, `action` or
+  `formaction` of any element or a `meta` refresh; a load is a `src`, `srcset`, `background` or
+  `poster`, an `object`'s `data`, a `link`'s `href` and a CSS `url()`; Outlook's conditional comments
+  are read too. Markup a merge tag writes (a `safe` output, an element or attribute name it decides)
+  is listed as written, decided per recipient. A Telegram text is read by the anchor rules its
+  renderer sends by, and loosely, every branch's links, once it holds a `{% %}` tag. The reading
+  lists more rather than fewer, and content it cannot parse as a tree is still read. A `style` element's content
+  is read as CSS as well as markup, and no comment of CSS is left out.
 - **A host becomes known only by a send a person confirmed**: a Schedule or a Publish by a User, and
   the Workspace's own hosts: its Sending and Tracking domains, the media host and the Instance host.
   A Test send, a Transactional send and anything a Connection or token did make nothing known, so an

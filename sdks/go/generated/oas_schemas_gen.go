@@ -42546,7 +42546,8 @@ type HTTPActionInput struct {
 	// Action id. Assigned on save; send it back on edit so the Action keeps its secrets.
 	ID OptString `json:"id"`
 	// URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB,
-	// http or https.
+	// http or https. A URL with another scheme, host or port asks for the header values and the signing
+	// secret again.
 	URL OptString `json:"url"`
 	// Up to 5 request headers.
 	Headers []AutomationHTTPHeaderInput `json:"headers"`
@@ -42554,7 +42555,7 @@ type HTTPActionInput struct {
 	// JSON-escaped, up to 64 KiB, must render to valid JSON.
 	Body OptString `json:"body"`
 	// Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when
-	// editing to keep the stored secret.
+	// editing to keep the stored secret, unless the URL's scheme, host or port changes.
 	Secret OptSigningSecret `json:"secret"`
 	// Remove the signing secret on save.
 	ClearSecret OptBool `json:"clearSecret"`
@@ -42983,7 +42984,8 @@ func (s *HTTPStep) SetHasSecret(val bool) {
 }
 
 // A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps
-// the stored value of the Step with the same id.
+// the stored value of the Step with the same id; a URL with another scheme, host or port asks for the
+// header values and the signing secret again.
 // Ref: #/components/schemas/HttpStepInput
 type HTTPStepInput struct {
 	// The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its

@@ -112,7 +112,7 @@ class HttpActionInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the secret property value. Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
+     * Gets the secret property value. Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL's scheme, host or port changes.
      * @return string|null
     */
     public function getSecret(): ?string {
@@ -136,7 +136,7 @@ class HttpActionInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the url property value. URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
+     * Gets the url property value. URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again.
      * @return string|null
     */
     public function getUrl(): ?string {
@@ -202,7 +202,7 @@ class HttpActionInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the secret property value. Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
+     * Sets the secret property value. Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL's scheme, host or port changes.
      * @param string|null $value Value to set for the secret property.
     */
     public function setSecret(?string $value): void {
@@ -218,7 +218,7 @@ class HttpActionInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the url property value. URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
+     * Sets the url property value. URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again.
      * @param string|null $value Value to set for the url property.
     */
     public function setUrl(?string $value): void {

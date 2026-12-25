@@ -251,6 +251,7 @@ var (
 	ErrorsContactImportNotFound                           = ID{key: "errors.contact_import_not_found"}
 	ErrorsContactImportNotRunning                         = ID{key: "errors.contact_import_not_running"}
 	ErrorsContactImportNotUtf8                            = ID{key: "errors.contact_import_not_utf8"}
+	ErrorsContactImportNul                                = ID{key: "errors.contact_import_nul"}
 	ErrorsContactImportReportPending                      = ID{key: "errors.contact_import_report_pending"}
 	ErrorsContactImportRunning                            = ID{key: "errors.contact_import_running"}
 	ErrorsContactImportStarted                            = ID{key: "errors.contact_import_started"}

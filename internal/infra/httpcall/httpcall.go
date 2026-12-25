@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"regexp"
 	"slices"
@@ -158,10 +159,43 @@ func ValidURL(raw string) bool {
 	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
+// sameOrigin reports whether two URLs of calls name one destination: the scheme, the host and the
+// port, a port left out being the scheme's own.
+func sameOrigin(a, b string) bool {
+	return originOf(a) == originOf(b)
+}
+
+// originOf is the scheme, host and port of a URL ValidURL takes.
+func originOf(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return raw
+	}
+	port := u.Port()
+	if port == "" {
+		port = map[string]string{"http": "80", "https": "443"}[u.Scheme]
+	}
+	return u.Scheme + "://" + net.JoinHostPort(strings.ToLower(strings.TrimSuffix(u.Hostname(), ".")), port)
+}
+
+// movedFrom reports whether the URL next has another origin than the stored, sealed URL of the call it
+// replaces; a new call replaces none.
+func movedFrom(c *secrets.Cipher, stored, next string) (bool, error) {
+	if stored == "" {
+		return false, nil
+	}
+	was, err := open(c, stored)
+	if err != nil {
+		return false, err
+	}
+	return !sameOrigin(was, next), nil
+}
+
 // Seal validates a call being saved and returns its stored form: URL, header values and secret
 // encrypted per field. What the author did not resend (an empty URL, header value or secret) is
 // copied, as stored ciphertext, from prev, the stored call it replaces (the zero Call for a new
-// one). what names the call in the errors ("http step", "http action"); a refusal is an InvalidError.
+// one). Header values and a secret are kept only for the destination they were entered for: a URL
+// with another scheme, host or port than prev's asks for them again. what names the call in the errors ("http step", "http action"); a refusal is an InvalidError.
 func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call, error) {
 	invalid := func(field, format string, a ...any) error {
 		return InvalidError{Field: field, Reason: what + " " + fmt.Sprintf(format, a...)}
@@ -170,6 +204,8 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 	// A URL and a header name are taken as typed: trimmed here, and a blank URL is one not resent.
 	in.URL = strings.TrimSpace(in.URL)
 	var err error
+	// moved is a URL that sends the call somewhere else than prev did.
+	moved := false
 	if in.URL != "" {
 		if len(in.URL) > MaxURLBytes {
 			return out, invalid("url", "url is over %d bytes", MaxURLBytes)
@@ -178,6 +214,9 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 			return out, invalid("url", "url must be an http(s) url")
 		}
 		if out.URL, err = seal(c, in.URL); err != nil {
+			return out, err
+		}
+		if moved, err = movedFrom(c, prev.URL, in.URL); err != nil {
 			return out, err
 		}
 	}
@@ -197,6 +236,9 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 	for _, h := range prev.Headers {
 		kept[strings.ToLower(h.Name)] = h.Value
 	}
+	if moved {
+		out.Secret = ""
+	}
 	names := map[string]bool{}
 	for i, h := range in.Headers {
 		h.Name = strings.TrimSpace(h.Name)
@@ -206,6 +248,9 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 		}
 		names[key] = true
 		value := kept[key]
+		if moved && h.Value == "" && value != "" {
+			return out, invalid(fmt.Sprintf("headers[%d].value", i), "header %q needs its value again: the URL has another scheme, host or port", h.Name)
+		}
 		if h.Value != "" {
 			if value, err = seal(c, h.Value); err != nil {
 				return out, err
@@ -217,6 +262,8 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 		out.Headers = append(out.Headers, httpspec.Header{Name: h.Name, Value: value})
 	}
 	switch {
+	case moved && prev.Secret != "" && in.Secret == "" && !in.ClearSecret:
+		return out, invalid("secret", "needs its signing secret again: the URL has another scheme, host or port")
 	case in.ClearSecret:
 		out.Secret = ""
 	case in.Secret != "":

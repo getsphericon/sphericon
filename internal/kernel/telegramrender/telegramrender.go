@@ -267,9 +267,19 @@ func children(b *strings.Builder, n *html.Node, state renderState) {
 
 // safeHref is the href of an `a` when it is an absolute http or https URL (webURL).
 func safeHref(n *html.Node) (string, bool) {
+	href, ok := hrefOf(n)
+	if !ok {
+		return "", false
+	}
+	return webURL(href)
+}
+
+// hrefOf is the href an `a` carries, an SVG anchor's namespaced one included: what Sanitize sends
+// and what Links reads.
+func hrefOf(n *html.Node) (string, bool) {
 	for _, a := range n.Attr {
 		if a.Key == "href" {
-			return webURL(a.Val)
+			return a.Val, true
 		}
 	}
 	return "", false

@@ -1,7 +1,10 @@
 // Package csvfile is the one way the app writes CSV (ADR 0138): a file a spreadsheet opens
-// without running any of its cells. It begins with a UTF-8 BOM, is comma-delimited, and a cell
-// beginning with =, +, -, @, a tab or a carriage return is written with a leading apostrophe, since
+// without running any of its cells. It begins with a UTF-8 BOM, is comma-delimited, and =, +, -,
+// @, a tab or a carriage return that begins a cell is written with a leading apostrophe, since
 // a spreadsheet evaluates such a cell and most cells the app writes are untrusted text (ADR 0132).
+// A spreadsheet of a locale whose list separator is a semicolon cuts a line there and at a tab, not
+// at the comma, so the same characters after a semicolon, a tab or a line end inside a cell are
+// written the same way.
 // No other package constructs the standard library's CSV writer (ast-grep rule
 // one-csv-writer).
 package csvfile
@@ -54,12 +57,33 @@ func (w *Writer) Flush() error {
 	return w.csv.Error()
 }
 
-// neutralise prefixes a cell a spreadsheet would run with an apostrophe.
+// separators are the characters after which a spreadsheet may begin a new cell inside one of the
+// file's: another locale's list separator, a tab, and a line end, which it does not read as quoted
+// once a line is cut elsewhere than the file was written.
+const separators = ";\t\n\r"
+
+// neutralise puts an apostrophe before each character a spreadsheet would run, at the start of a
+// cell and after a separator inside it.
 func neutralise(cell string) string {
-	if cell != "" && strings.IndexByte(formulaStarts, cell[0]) >= 0 {
-		return "'" + cell
+	var b strings.Builder
+	from := 0
+	for i := range len(cell) {
+		if startsCell(cell, i) && strings.IndexByte(formulaStarts, cell[i]) >= 0 {
+			b.WriteString(cell[from:i])
+			b.WriteByte('\'')
+			from = i
+		}
 	}
-	return cell
+	if from == 0 && b.Len() == 0 {
+		return cell
+	}
+	b.WriteString(cell[from:])
+	return b.String()
+}
+
+// startsCell reports whether a spreadsheet may read a cell as beginning at i.
+func startsCell(cell string, i int) bool {
+	return i == 0 || strings.IndexByte(separators, cell[i-1]) >= 0
 }
 
 // guardedStarts are the characters a guarded cell read back has after its apostrophe: the
@@ -67,15 +91,21 @@ func neutralise(cell string) string {
 // in a cell back as LF.
 const guardedStarts = formulaStarts + "\n"
 
-// Unguarded is a cell read from a file as the writer was given it: the apostrophe neutralise puts
-// before a character a spreadsheet would run is taken off, once. An apostrophe before anything
-// else is the cell's own and stays, so only a cell that began with an apostrophe and such a
-// character or a line end before it was written reads back otherwise.
+// Unguarded is a cell read from a file as the writer was given it: each apostrophe neutralise puts
+// before a character a spreadsheet would run is taken off, once. An apostrophe anywhere else is
+// the cell's own and stays, so only a cell that held an apostrophe and such a character or a line
+// end, at its start or after a separator, before it was written reads back otherwise.
 func Unguarded(cell string) string {
-	if len(cell) >= 2 && cell[0] == '\'' && strings.IndexByte(guardedStarts, cell[1]) >= 0 {
-		return cell[1:]
+	var b strings.Builder
+	from := 0
+	for i := 0; i+1 < len(cell); i++ {
+		if cell[i] == '\'' && startsCell(cell, i) && strings.IndexByte(guardedStarts, cell[i+1]) >= 0 {
+			b.WriteString(cell[from:i])
+			from = i + 1
+		}
 	}
-	return cell
+	b.WriteString(cell[from:])
+	return b.String()
 }
 
 // Chunks writes each page of records as one chunk of a CSV file, the BOM in the first, for a

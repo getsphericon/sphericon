@@ -95,12 +95,12 @@ func TestAJSONBodyNestedTooDeepNeverReachesTheHandler(t *testing.T) {
 	assert.Equal(t, http.StatusNoContent, passed.Code)
 }
 
-// The brackets of an uploaded CSV file are text, however many its rows hold: the request goes on to the
-// session check.
-func TestTheBracketsOfAnUploadedFileAreNotNesting(t *testing.T) {
+// An uploaded CSV file is not read before the session check, whatever it holds: its brackets are
+// text, and the module that reads it refuses a NUL.
+func TestAnUploadedFileIsNotReadBeforeTheSessionCheck(t *testing.T) {
 	env := testhelper.Setup(t)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost,
-		"/site/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-imports", strings.NewReader("name\n"+strings.Repeat("Ann :[\n", 201)))
+		"/site/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-imports", strings.NewReader("name\n\x00"+strings.Repeat("Ann :[\n", 201)))
 	req.Header.Set("Content-Type", "text/csv")
 
 	rec := env.Serve(req)

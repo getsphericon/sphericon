@@ -92,7 +92,7 @@ public class HttpActionInput implements BackedModel, Parsable {
         return this.backingStore.get("id");
     }
     /**
-     * Gets the secret property value. Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
+     * Gets the secret property value. Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL&apos;s scheme, host or port changes.
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -108,7 +108,7 @@ public class HttpActionInput implements BackedModel, Parsable {
         return this.backingStore.get("type");
     }
     /**
-     * Gets the url property value. URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
+     * Gets the url property value. URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again.
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -166,7 +166,7 @@ public class HttpActionInput implements BackedModel, Parsable {
         this.backingStore.set("id", value);
     }
     /**
-     * Sets the secret property value. Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
+     * Sets the secret property value. Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret, unless the URL&apos;s scheme, host or port changes.
      * @param value Value to set for the secret property.
      */
     public void setSecret(@jakarta.annotation.Nullable final String value) {
@@ -180,7 +180,7 @@ public class HttpActionInput implements BackedModel, Parsable {
         this.backingStore.set("type", value);
     }
     /**
-     * Sets the url property value. URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
+     * Sets the url property value. URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again.
      * @param value Value to set for the url property.
      */
     public void setUrl(@jakarta.annotation.Nullable final String value) {

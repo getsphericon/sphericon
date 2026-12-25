@@ -763,7 +763,7 @@ export default interface Resources {
       "httpNameHint": "Later steps read the response it gets by this name, as http.<name>. Lower-case letters, digits and underscores, starting with a letter.",
       "httpNameLabel": "Name",
       "httpNameLocked": "The name is fixed once the step is saved, so that later steps reading its response by it keep working",
-      "httpSecretHint": "Optional. Signs the request; leave empty to keep the saved one.",
+      "httpSecretHint": "Optional. Signs the request; leave empty to keep the saved one, unless the URL moves to another host.",
       "httpSecretLabel": "Signing secret",
       "httpUrlHint": "https://hooks.example.com/... (leave empty to keep the saved URL)",
       "httpUrlLabel": "URL",
@@ -2693,7 +2693,7 @@ export default interface Resources {
     },
     "httpHeaders": {
       "add": "Add header",
-      "keepHint": "Stored. Leave empty to keep it.",
+      "keepHint": "Stored. Leave empty to keep it, unless the URL moves to another host.",
       "limitReached": "You have reached the limit of {{limit, number}} headers",
       "nameLabel": "Header name",
       "remove": "Remove header",

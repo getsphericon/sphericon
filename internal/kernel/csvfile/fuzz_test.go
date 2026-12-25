@@ -33,7 +33,8 @@ func FuzzNoWrittenCellStartsAFormula(f *testing.F) {
 	})
 }
 
-// firstCharacters reads a CSV file and returns the first character of each of its non-empty cells.
+// firstCharacters reads a CSV file and returns the first character of each non-empty cell a
+// spreadsheet may read in it, whatever its list separator.
 func firstCharacters(t *testing.T, body string) string {
 	t.Helper()
 	records, err := csv.NewReader(strings.NewReader(body)).ReadAll()
@@ -41,8 +42,8 @@ func firstCharacters(t *testing.T, body string) string {
 	var firsts strings.Builder
 	for _, record := range records {
 		for _, cell := range record {
-			if cell != "" {
-				firsts.WriteByte(cell[0])
+			for _, part := range strings.FieldsFunc(cell, func(r rune) bool { return strings.ContainsRune(";\t\r\n", r) }) {
+				firsts.WriteByte(part[0])
 			}
 		}
 	}
