@@ -50,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/server/spa"
@@ -219,7 +220,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 	// sits inside CORS so preflights are answered before the check. The instrumentation
 	// (ADR 0204) wraps them all, so it measures what the client got, a recovered panic too.
 	failures := requestFailures{}
-	outer := chi.Middlewares{recipientLanguage, failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
+	outer := chi.Middlewares{requestLanguage, failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
 	if cfg.IsDev {
 		// Development only: a 500 carries what failed, for the page to show (devdebug.go).
 		outer = append(chi.Middlewares{response.DevDebug}, outer...)
@@ -620,7 +621,7 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if siteRequest(r) {
 				if err := cop.Check(r); err != nil || crossSiteJoin(r) {
-					siteerror.Write(r.Context(), w, response.Body(http.StatusForbidden, "cross-origin request denied"))
+					siteerror.Write(r.Context(), w, response.Body(http.StatusForbidden, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemCrossOrigin, nil)))
 					return
 				}
 				next.ServeHTTP(w, r)

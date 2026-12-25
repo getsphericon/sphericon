@@ -256,7 +256,8 @@ type Environment struct {
 	// followed; a malformed value stops the start. The fetch of an OAuth client's metadata document
 	// does not take it. Leave it empty on a multi-tenant host.
 	OutboundAllow webhook.Allowlist `env:"SPHERICON_OUTBOUND_ALLOW"`
-	// The Instance's language for the UI and its own mail. `en` is the only one.
+	// The Instance's language, for the console and the app's own mail: `en`, `ru` or `es`, and
+	// any other value is `en`. The external API and MCP answer in English whatever it is.
 	Locale string `env:"SPHERICON_APP_LOCALE" envDefault:"en"`
 	// `true` (or `1`) turns off the Telemetry report and automatic Release checks. It also
 	// locks the Telemetry setting in the Staff console (ADR 0032).

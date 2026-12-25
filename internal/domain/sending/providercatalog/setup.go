@@ -322,13 +322,13 @@ func (s *Schema) ValidateDependencies(values map[string]string, selectedField st
 			if name == selectedField {
 				message = i18n.ErrorsProviderSettingLookedUp
 			}
-			form.Add(name, i18n.ID{}, i18n.T(message, s.field(name)))
+			form.Add(name, i18n.ID{}, i18n.Msg(message, s.field(name)))
 		}
 	}
 	for _, name := range source.DependsOn {
 		value := strings.TrimSpace(values[name])
 		if value == "" {
-			form.Add(name, i18n.ID{}, i18n.T(i18n.ErrorsIntegrationFieldRequired, nil))
+			form.Add(name, i18n.ID{}, i18n.Msg(i18n.ErrorsIntegrationFieldRequired, nil))
 			continue
 		}
 		dependencies[name] = value
@@ -364,11 +364,11 @@ func (s *Schema) Unknown(values map[string]string) map[string]string {
 
 // Validate checks a complete set of settings and names each refused field without its value.
 func (s *Schema) Validate(values map[string]string) error {
-	refused := map[string][]string{}
+	refused := map[string][]i18n.Text{}
 	instance := make(map[string]any, len(values))
 	for name, value := range values {
 		if _, exists := s.Properties[name]; !exists {
-			refused[name] = append(refused[name], i18n.T(i18n.ErrorsProviderSettingNotOffered, s.field(name)))
+			refused[name] = append(refused[name], i18n.Msg(i18n.ErrorsProviderSettingNotOffered, s.field(name)))
 			continue
 		}
 		// A blank value is a value not given, as the console's form leaves it out.
@@ -388,7 +388,7 @@ func (s *Schema) Validate(values map[string]string) error {
 	// A refusal of the whole is reported under the empty name, which Under places at its parent.
 	form := &validation.FieldsError{}
 	for _, name := range slices.Sorted(maps.Keys(refused)) {
-		form.Add(name, i18n.ID{}, lo.Uniq(refused[name])...)
+		form.Add(name, i18n.ID{}, lo.UniqBy(refused[name], func(t i18n.Text) string { return t.In(i18n.English) })...)
 	}
 	return form
 }
@@ -397,7 +397,7 @@ func (s *Schema) Validate(values map[string]string) error {
 // at that field, for a rule the schema cannot state.
 func (s *Schema) Refuse(name string, id i18n.ID) *validation.FieldsError {
 	form := &validation.FieldsError{}
-	form.Add(name, i18n.ID{}, i18n.T(id, s.field(name)))
+	form.Add(name, i18n.ID{}, i18n.Msg(id, s.field(name)))
 	return form
 }
 
@@ -414,7 +414,7 @@ func (s *Schema) field(name string) map[string]any {
 // collectRefusals words each leaf of the validator's errors for the field it is at, from its kind
 // alone: the validator's own text names the value, which an error never carries. A leaf at no field
 // refuses the settings as a whole, whatever its kind.
-func (s *Schema) collectRefusals(err *jsonschema.ValidationError, refused map[string][]string) {
+func (s *Schema) collectRefusals(err *jsonschema.ValidationError, refused map[string][]i18n.Text) {
 	if len(err.Causes) > 0 {
 		for _, cause := range err.Causes {
 			s.collectRefusals(cause, refused)
@@ -423,33 +423,33 @@ func (s *Schema) collectRefusals(err *jsonschema.ValidationError, refused map[st
 	}
 	if missing, ok := err.ErrorKind.(*kind.Required); ok {
 		for _, name := range missing.Missing {
-			refused[name] = append(refused[name], i18n.T(i18n.ErrorsIntegrationFieldRequired, nil))
+			refused[name] = append(refused[name], i18n.Msg(i18n.ErrorsIntegrationFieldRequired, nil))
 		}
 		return
 	}
 	if len(err.InstanceLocation) == 0 {
-		refused[""] = append(refused[""], i18n.T(i18n.ErrorsProviderSettingsDoNotFit, nil))
+		refused[""] = append(refused[""], i18n.Msg(i18n.ErrorsProviderSettingsDoNotFit, nil))
 		return
 	}
 	name := err.InstanceLocation[0]
 	args := s.field(name)
-	var message string
+	var message i18n.Text
 	switch k := err.ErrorKind.(type) {
 	case *kind.MinLength:
 		args["Min"] = k.Want
-		message = i18n.T(i18n.ErrorsTooShort, args)
+		message = i18n.Msg(i18n.ErrorsTooShort, args)
 	case *kind.MaxLength:
 		args["Max"] = k.Want
-		message = i18n.T(i18n.ErrorsTooLong, args)
+		message = i18n.Msg(i18n.ErrorsTooLong, args)
 	case *kind.Pattern:
-		message = i18n.T(i18n.ErrorsPatternMismatch, args)
+		message = i18n.Msg(i18n.ErrorsPatternMismatch, args)
 	case *kind.Format:
 		args["Format"] = k.Want
-		message = i18n.T(i18n.ErrorsProviderSettingFormat, args)
+		message = i18n.Msg(i18n.ErrorsProviderSettingFormat, args)
 	case *kind.Const, *kind.Enum:
-		message = i18n.T(i18n.ErrorsProviderSettingNotOffered, args)
+		message = i18n.Msg(i18n.ErrorsProviderSettingNotOffered, args)
 	default:
-		message = i18n.T(i18n.ErrorsProviderSettingInvalid, args)
+		message = i18n.Msg(i18n.ErrorsProviderSettingInvalid, args)
 	}
 	refused[name] = append(refused[name], message)
 }

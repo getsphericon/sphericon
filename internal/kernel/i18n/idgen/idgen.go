@@ -30,9 +30,10 @@ func Write(catalogPath, outPath string) error {
 	return nil
 }
 
-// Generate is the Go source of the ids of the catalog raw (a flat JSON object of key to text).
+// Generate is the Go source of the ids of the catalog raw (a flat JSON object of key to text, or of
+// key to the text's plural forms).
 func Generate(raw []byte) ([]byte, error) {
-	var catalog map[string]string
+	var catalog map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &catalog); err != nil {
 		return nil, fmt.Errorf("parse the catalog: %w", err)
 	}

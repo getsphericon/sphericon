@@ -405,7 +405,7 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 // whose Automation is gone.
 func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, _ *ent.Rule, ver *ent.RuleVersion) error {
 	if len(ver.Actions) == 0 {
-		return ErrInvalid.Reason("actions", "a rule needs at least one action to be published", "")
+		return ErrInvalid.Reason("actions", i18n.Msg(i18n.ReasonsRuleNeedsAction, nil), nil)
 	}
 	if err := requireAutomations(ctx, v.m.senders, l, ver.Actions); err != nil {
 		return err
@@ -469,11 +469,11 @@ func byAction(q *ent.RuleVersionTriggerQuery) { q.Order(ent.Asc(ruleversiontrigg
 func (m *Module) validateCondition(ctx context.Context, s *ent.Scoped, cond conditiontree.Rule) error {
 	size := cond.Size()
 	if size > MaxConditionNodes {
-		return ErrInvalid.With(fmt.Sprintf("a Condition has at most %d groups and tests, this one has %d", MaxConditionNodes, size))
+		return ErrInvalid.With(i18n.Msg(i18n.ReasonsConditionTooBig, map[string]any{i18n.ArgCount: MaxConditionNodes, "Got": size}))
 	}
 	_, err := m.conditions.RulePredicate(ctx, s, cond, nil)
 	if errors.Is(err, condition.ErrInvalid) {
-		return ErrInvalid.With(err.Error())
+		return ErrInvalid.With(validation.TextOf(err))
 	}
 	if err != nil {
 		return err
@@ -493,7 +493,7 @@ func (m *Module) validateCondition(ctx context.Context, s *ent.Scoped, cond cond
 // http Action that names one of them by ID keeps the secrets it does not resend.
 func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleaction.Action, error) {
 	if len(actions) > MaxActions {
-		return nil, ErrInvalid.With(fmt.Sprintf("a Rule runs at most %d Actions, this one has %d", MaxActions, len(actions)))
+		return nil, ErrInvalid.With(i18n.Msg(i18n.ReasonsMaxActions, map[string]any{i18n.ArgCount: MaxActions, "Got": len(actions)}))
 	}
 	prev := map[string]ruleaction.Action{}
 	for i := range stored {
@@ -535,7 +535,7 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 			out = append(out, ruleaction.Action{Type: a.Type, OptOutMember: a.OptOutMember})
 		case ruleaction.HTTP:
 			if len(seen) >= MaxHTTPActionsPerRule {
-				return nil, ErrInvalid.With(fmt.Sprintf("a Rule has at most %d http Actions", MaxHTTPActionsPerRule))
+				return nil, ErrInvalid.With(i18n.Msg(i18n.ReasonsMaxHttpActions, map[string]any{i18n.ArgCount: MaxHTTPActionsPerRule}))
 			}
 			sealed, err := m.sealHTTP(*a, prev)
 			if bad, ok := errors.AsType[httpcall.InvalidError](err); ok {
@@ -545,12 +545,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 				return nil, err
 			}
 			if seen[sealed.ID] {
-				return nil, ErrInvalid.With(fmt.Sprintf("action %d: duplicate http Action id", i+1))
+				return nil, ErrInvalid.With(i18n.Msg(i18n.ReasonsAction, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: i18n.Msg(i18n.ReasonsDuplicateHttpAction, nil)}))
 			}
 			seen[sealed.ID] = true
 			out = append(out, sealed)
 		default:
-			return nil, ErrInvalid.With(fmt.Sprintf("action %d: unknown action type %q", i+1, a.Type))
+			return nil, ErrInvalid.With(i18n.Msg(i18n.ReasonsAction, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: i18n.Msg(i18n.ReasonsUnknownActionType, map[string]any{"Type": a.Type})}))
 		}
 	}
 	return out, nil
@@ -559,7 +559,7 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 // checkOptOut refuses a Record opt-out of the Action at index i that no Unsubscribe can be recorded
 // for (ruleaction.OptOutMember.Problem).
 func checkOptOut(i int, a ruleaction.OptOutMember) error {
-	if field, why := a.Problem(); field != "" {
+	if field, why := validation.OptOutProblem(a); field != "" {
 		return refuseAction(i, field, why)
 	}
 	return nil
@@ -590,11 +590,11 @@ type UnknownSource struct {
 }
 
 // Reason says which record the Workspace does not have.
-func (u UnknownSource) Reason() string {
+func (u UnknownSource) Reason() i18n.Text {
 	if u.TopicID != 0 {
-		return fmt.Sprintf("topic %d not found", u.TopicID)
+		return i18n.Msg(i18n.ReasonsTopicNotFound, map[string]any{"ID": u.TopicID})
 	}
-	return fmt.Sprintf("automation %d not found", u.AutomationID)
+	return i18n.Msg(i18n.ReasonsAutomationNotFound, map[string]any{"ID": u.AutomationID})
 }
 
 // UnknownOptOutSource finds the first of the Sending sources that is an Automation or a Topic the
@@ -631,14 +631,14 @@ func checkSetFieldValue(i int, v ruleaction.Value) error {
 		return nil
 	case ruleaction.Property:
 		if !slices.Contains(conditiontree.RuleSources, v.Source) {
-			return ErrInvalid.On(actionField(i, "value.subject")).With(fmt.Sprintf("action %d: a Rule copies a property of the Event it fired on only", i+1))
+			return ErrInvalid.On(actionField(i, "value.subject")).With(i18n.Msg(i18n.ReasonsAction, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: i18n.Msg(i18n.ReasonsCopyTriggerOnly, nil)}))
 		}
 		if strings.TrimSpace(v.Key) == "" {
-			return ErrInvalid.On(actionField(i, "value.key")).With(fmt.Sprintf("action %d: a set field action needs the property's key", i+1))
+			return ErrInvalid.On(actionField(i, "value.key")).With(i18n.Msg(i18n.ReasonsAction, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: i18n.Msg(i18n.ReasonsSetFieldActionNeedsKey, nil)}))
 		}
 		return nil
 	}
-	return ErrInvalid.On(actionField(i, "value.kind")).With(fmt.Sprintf("action %d: unknown set field value %q", i+1, v.Kind))
+	return ErrInvalid.On(actionField(i, "value.kind")).With(i18n.Msg(i18n.ReasonsAction, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: i18n.Msg(i18n.ReasonsSetFieldUnknownValue, map[string]any{"Kind": v.Kind})}))
 }
 
 // checkSetFields refuses a Set field the Workspace's catalogue cannot take (contacts.CheckFieldWrite,
@@ -657,7 +657,7 @@ func (m *Module) checkSetFields(ctx context.Context, s *ent.Scoped, actions []ru
 		if err := contacts.CheckFieldWrite(fields[a.Field], a.SetFieldMember); err != nil {
 			// Named by the field: a literal is a different member of the contract on each surface,
 			// while the Custom field the value does not fit is the same on both.
-			return ErrInvalid.On(actionField(i, fieldname.Field)).With(fmt.Sprintf("action %d: %s", i+1, validation.Message(err)))
+			return ErrInvalid.On(actionField(i, fieldname.Field)).With(i18n.Msg(i18n.ReasonsAction, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: validation.TextOf(err)}))
 		}
 	}
 	return nil
@@ -665,8 +665,8 @@ func (m *Module) checkSetFields(ctx context.Context, s *ent.Scoped, actions []ru
 
 // refuseAction is ErrInvalid of field of the Action at index i for reason: under the field it says
 // reason alone, and as a whole it names the Action by its place.
-func refuseAction(i int, field, reason string) error {
-	return ErrInvalid.Reason(actionField(i, field), reason, validation.Message(ErrInvalid.With(fmt.Sprintf("action %d: %s", i+1, reason))))
+func refuseAction(i int, field string, reason i18n.Text) error {
+	return ErrInvalid.Reason(actionField(i, field), reason, validation.TextOf(ErrInvalid.With(i18n.Msg(i18n.ReasonsAction, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: reason}))))
 }
 
 // actionField is the request field of the Action at index i that a refusal is about: field is the
@@ -684,7 +684,7 @@ func (m *Module) sealHTTP(a ruleaction.Action, prev map[string]ruleaction.Action
 		p, out.ID = ruleaction.Action{}, ulid.Make().String()
 	}
 	var err error
-	out.Call, err = httpcall.Seal(m.cipher, a.Call, p.Call, "http action")
+	out.Call, err = httpcall.Seal(m.cipher, a.Call, p.Call, i18n.ReasonsHttpAction)
 	return out, err
 }
 
@@ -1015,7 +1015,7 @@ func actionResult(err error) (ruleaction.Result, error) {
 	if err == nil {
 		return ruleaction.Result{Status: ruleaction.Succeeded}, nil
 	}
-	detail, ok := validation.Shown(err)
+	words, ok := validation.WordsOf(err)
 	if !ok {
 		return ruleaction.Result{}, err
 	}
@@ -1023,7 +1023,8 @@ func actionResult(err error) (ruleaction.Result, error) {
 	if r, ok := errors.AsType[*validation.RefusalError](err); ok && r.Kind() == validation.KindConflict {
 		status = ruleaction.Skipped
 	}
-	return ruleaction.Result{Status: status, Detail: detail}, nil
+	// The detail is stored, and the external API answers it: in English (ADR 0381).
+	return ruleaction.Result{Status: status, Detail: words.In(i18n.English)}, nil
 }
 
 type firingAction struct {
@@ -1081,7 +1082,7 @@ func (m *Module) checkNotifies(ctx context.Context, s *ent.Scoped, actions []rul
 			if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Field() != "" {
 				field = refused.Field()
 			}
-			return ErrInvalid.On(actionField(i, field)).With(fmt.Sprintf("action %d: %s", i+1, validation.Message(err)))
+			return ErrInvalid.On(actionField(i, field)).With(i18n.Msg(i18n.ReasonsAction, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: validation.TextOf(err)}))
 		}
 		if err != nil {
 			return err
@@ -1110,15 +1111,15 @@ func requireAutomations(ctx context.Context, senders *messagesenders.Module, l *
 		}
 		target, ok := targets[a.AutomationID]
 		if !ok {
-			return refuseAction(i, "automationId", fmt.Sprintf("automation %d not found", a.AutomationID))
+			return refuseAction(i, "automationId", i18n.Msg(i18n.ReasonsAutomationNotFound, map[string]any{"ID": a.AutomationID}))
 		}
 		switch enrollmenttarget.Unavailable(target, 0) {
 		case enrollmenttarget.Self:
-			return refuseAction(i, "automationId", "an automation cannot enroll into itself")
+			return refuseAction(i, "automationId", i18n.Msg(i18n.ReasonsRuleEnrollItself, nil))
 		case enrollmenttarget.Archived:
-			return refuseAction(i, "automationId", fmt.Sprintf("automation %q is archived", target.Name))
+			return refuseAction(i, "automationId", i18n.Msg(i18n.ReasonsAutomationNameArchived, map[string]any{i18n.ArgName: target.Name}))
 		case enrollmenttarget.DateTrigger:
-			return refuseAction(i, "automationId", fmt.Sprintf("automation %q starts on a date, and a rule cannot enroll into it", target.Name))
+			return refuseAction(i, "automationId", i18n.Msg(i18n.ReasonsRuleDateTarget, map[string]any{i18n.ArgName: target.Name}))
 		}
 	}
 	return nil

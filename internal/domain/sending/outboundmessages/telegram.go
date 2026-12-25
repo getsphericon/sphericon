@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -312,7 +314,7 @@ func (m *Module) PreviewTelegram(text string) (TelegramPreview, error) {
 	vars[StartLinkTag] = PreviewStartLink
 	rendered, err := telegramrender.Render(text, vars)
 	if err != nil {
-		return TelegramPreview{}, emailrender.InvalidContent("text", err.Error())
+		return TelegramPreview{}, emailrender.InvalidContent("text", validation.TextOf(err))
 	}
 	return TelegramPreview{Text: rendered}, nil
 }

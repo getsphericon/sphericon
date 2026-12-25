@@ -23,3 +23,5 @@ ignores:
   - src/console/**
   # The profile names the Regional format options in the language of the UI.
   - src/pages/account/profile.tsx
+  # Country names are words of the interface, in the Instance's language.
+  - src/utils/countries.ts

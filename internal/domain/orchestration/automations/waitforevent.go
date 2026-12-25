@@ -7,6 +7,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 
 	"entgo.io/ent/dialect/sql"
@@ -50,7 +52,7 @@ import (
 // stepcheck.Messages', and its unknown path is Publish's (stepcheck.UnknownPaths).
 func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent) error {
 	if w.TimeoutSeconds < automationversionbounds.WaitForEventTimeoutMin {
-		return refuseAt(st, fieldname.TimeoutSeconds, fmt.Sprintf("the timeout is %d seconds, and a wait for event waits at least %d", w.TimeoutSeconds, automationversionbounds.WaitForEventTimeoutMin))
+		return refuseAt(st, fieldname.TimeoutSeconds, i18n.Msg(i18n.ReasonsWaitEventMinTimeout, map[string]any{"Got": w.TimeoutSeconds, i18n.ArgCount: automationversionbounds.WaitForEventTimeoutMin}))
 	}
 	if err := refuseRule(stepcheck.Name(st, stepBounds, w.Name)); err != nil {
 		return err
@@ -58,7 +60,7 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 	switch a := w.Awaits.(type) {
 	case automationstep.AwaitedEvent:
 		if w.Unknown != nil {
-			return refuse(st, "a wait for an event is never unknown, so it takes no unknown path")
+			return refuse(st, i18n.Msg(i18n.ReasonsWaitEventNoUnknown, nil))
 		}
 		err := validation.MinItems(fieldname.Matchers, len(a.Matchers), automationversionbounds.AwaitedMatchersMinItems)
 		if bound, ok := boundRefusal(err); ok {
@@ -68,28 +70,28 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		for i, matcher := range a.Matchers {
 			matcher = normalizeMatcher(matcher)
 			if wrong := matcher.Selection().Check(systemevent.UseWait); wrong != nil {
-				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, selectionField(wrong.Field))), "an awaited event: "+wrong.Reason)
+				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, selectionField(wrong.Field))), i18n.Msg(i18n.ReasonsAwaitedEvent, map[string]any{i18n.ArgWhy: validation.SelectionReason(wrong)}))
 			}
 			if matcher.Filter != nil {
 				if size := matcher.Filter.Size(); size > rules.MaxConditionNodes {
-					return refuseAt(st, matcherField(i, fieldname.Filter), fmt.Sprintf("a filter has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size))
+					return refuseAt(st, matcherField(i, fieldname.Filter), i18n.Msg(i18n.ReasonsFilterTooBig, map[string]any{i18n.ArgCount: rules.MaxConditionNodes, "Got": size}))
 				}
 				if _, err := compileSelectedFilter(matcher, *matcher.Filter); err != nil {
 					at := matcherField(i, fieldname.Filter)
 					if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
 						return refuseContent(st, fields.Under(at))
 					}
-					return refuseAt(st, at, "an awaited event filter: "+err.Error())
+					return refuseAt(st, at, i18n.Msg(i18n.ReasonsAwaitedEventFilter, map[string]any{i18n.ArgWhy: validation.TextOf(err)}))
 				}
 			}
 			if slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return sameMatcher(o, matcher) }) {
-				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), fmt.Sprintf("it awaits %q with the same filter twice", matcher.Action))
+				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), i18n.Msg(i18n.ReasonsAwaitedTwice, map[string]any{"Action": matcher.Action}))
 			}
 			seen = append(seen, matcher)
 		}
 	case automationstep.AwaitedMessage:
 	case nil:
-		return refuse(st, "a wait for event needs what it waits for")
+		return refuse(st, i18n.Msg(i18n.ReasonsWaitEventNeedsAwaited, nil))
 	}
 	return nil
 }
@@ -108,10 +110,10 @@ func matcherField(i int, key string) string {
 func (m *DefinitionChecks) checkWaits(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	for st, w := range automationstep.WaitsForEvents(steps) {
 		for i, matcher := range w.Matchers() {
-			refusal := func(why string) error {
-				return refuseAt(st, matcherField(i, fieldname.Filter), "an awaited event: "+why)
+			refusal := func(why i18n.Text) error {
+				return refuseAt(st, matcherField(i, fieldname.Filter), i18n.Msg(i18n.ReasonsAwaitedEvent, map[string]any{i18n.ArgWhy: why}))
 			}
-			at := fmt.Sprintf("step %s (%s): an awaited event: ", st.ID, st.Kind())
+			at := i18n.Msg(i18n.ReasonsStep, map[string]any{i18n.ArgStep: st.ID, "Kind": st.Kind(), i18n.ArgWhy: i18n.Msg(i18n.ReasonsAwaitedEvent, map[string]any{i18n.ArgWhy: i18n.Raw("")})})
 			if err := m.checkNamed(ctx, s, matcher, at, refusal); err != nil {
 				return err
 			}
@@ -121,10 +123,11 @@ func (m *DefinitionChecks) checkWaits(ctx context.Context, s *ent.Scoped, steps 
 			continue
 		}
 		check := func(ctx context.Context, s *ent.Scoped) error { return m.conditions.CheckWaitForEvent(ctx, s, *cond) }
-		refusal := func(why string) error {
+		refusal := func(why i18n.Text) error {
 			return refuseAt(st, validation.Nested(fieldname.Awaits, fieldname.Condition), why)
 		}
-		c := conditionCheck{step: st, group: cond.Group, check: check, refusal: refusal, at: "the condition: "}
+		at := i18n.Msg(i18n.ReasonsCondition, map[string]any{i18n.ArgWhy: i18n.Raw("")})
+		c := conditionCheck{step: st, group: cond.Group, check: check, refusal: refusal, at: at, sizeAt: i18n.Raw("")}
 		if err := c.validate(ctx, s, m.senders); err != nil {
 			return err
 		}
@@ -156,10 +159,10 @@ func checkStepNamesHeld(ctx context.Context, s *ent.Scoped, automationID int64, 
 	for st, n := range automationstep.NamedSteps(steps) {
 		name := n.StepName()
 		if was, ok := nameOf[st.ID]; ok && was != name {
-			return refuseAt(st, fieldname.Name, fmt.Sprintf("its name is %q, fixed when it was created", was))
+			return refuseAt(st, fieldname.Name, i18n.Msg(i18n.ReasonsStepNameFixed, map[string]any{i18n.ArgName: was}))
 		}
 		if holder, ok := holderOf[name]; ok && holder != st.ID {
-			return refuseAt(st, fieldname.Name, fmt.Sprintf("the name %q is step %s's, in a version of the automation", name, holder))
+			return refuseAt(st, fieldname.Name, i18n.Msg(i18n.ReasonsNameTakenInVersion, map[string]any{i18n.ArgName: name, i18n.ArgStep: holder}))
 		}
 	}
 	return nil
@@ -181,7 +184,7 @@ func checkAwaitedEndings(def definition) error {
 					lo.Every(selectedChannels(m), selectedChannels(matcher))
 			})
 			if covered {
-				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), fmt.Sprintf("it awaits %q, which an exit or the goal ends the enrollment on with no filter, so it would never arrive", matcher.Action))
+				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), i18n.Msg(i18n.ReasonsAwaitsEndedAction, map[string]any{"Action": matcher.Action}))
 			}
 		}
 	}

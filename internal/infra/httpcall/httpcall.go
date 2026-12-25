@@ -16,6 +16,10 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"golang.org/x/net/http/httpguts"
 
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
@@ -48,10 +52,10 @@ var ErrInvalidBody = errors.New("automations: body does not render to valid JSON
 // name the refused field.
 type InvalidError struct {
 	Field  string
-	Reason string
+	Reason i18n.Text
 }
 
-func (e InvalidError) Error() string { return e.Reason }
+func (e InvalidError) Error() string { return e.Reason.In(i18n.English) }
 
 // Opened is a call's secrets in the clear, for the executor.
 type Opened struct {
@@ -196,9 +200,9 @@ func movedFrom(c *secrets.Cipher, stored, next string) (bool, error) {
 // copied, as stored ciphertext, from prev, the stored call it replaces (the zero Call for a new
 // one). Header values and a secret are kept only for the destination they were entered for: a URL
 // with another scheme, host or port than prev's asks for them again. what names the call in the errors ("http step", "http action"); a refusal is an InvalidError.
-func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call, error) {
-	invalid := func(field, format string, a ...any) error {
-		return InvalidError{Field: field, Reason: what + " " + fmt.Sprintf(format, a...)}
+func Seal(c *secrets.Cipher, in, prev httpspec.Call, what i18n.ID) (httpspec.Call, error) {
+	invalid := func(field string, id i18n.ID, args map[string]any) error {
+		return InvalidError{Field: field, Reason: i18n.Msg(id, lo.Assign(args, map[string]any{"What": i18n.Msg(what, nil)}))}
 	}
 	out := httpspec.Call{Body: in.Body, URL: prev.URL, Secret: prev.Secret}
 	// A URL and a header name are taken as typed: trimmed here, and a blank URL is one not resent.
@@ -208,10 +212,10 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 	moved := false
 	if in.URL != "" {
 		if len(in.URL) > MaxURLBytes {
-			return out, invalid("url", "url is over %d bytes", MaxURLBytes)
+			return out, invalid("url", i18n.ReasonsHttpUrlTooLong, map[string]any{"Count": MaxURLBytes})
 		}
 		if !ValidURL(in.URL) {
-			return out, invalid("url", "url must be an http(s) url")
+			return out, invalid("url", i18n.ReasonsHttpUrlScheme, nil)
 		}
 		if out.URL, err = seal(c, in.URL); err != nil {
 			return out, err
@@ -221,16 +225,16 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 		}
 	}
 	if out.URL == "" {
-		return out, invalid("url", "needs a url")
+		return out, invalid("url", i18n.ReasonsHttpNeedsUrl, nil)
 	}
 	if len(in.Body) > MaxBodyBytes {
-		return out, invalid("body", "body is over %d bytes", MaxBodyBytes)
+		return out, invalid("body", i18n.ReasonsHttpBodyTooLong, map[string]any{"Count": MaxBodyBytes})
 	}
 	if _, err := RenderBody(in.Body, nil); err != nil {
-		return out, invalid("body", "body: %s", BodyDetail(err))
+		return out, invalid("body", i18n.ReasonsHttpBodyInvalid, map[string]any{"Detail": BodyDetail(err)})
 	}
 	if len(in.Headers) > httpcallbounds.HeadersMaxItems {
-		return out, invalid("headers", "has at most %d headers", httpcallbounds.HeadersMaxItems)
+		return out, invalid("headers", i18n.ReasonsHttpMaxHeaders, map[string]any{"Count": httpcallbounds.HeadersMaxItems})
 	}
 	kept := map[string]string{}
 	for _, h := range prev.Headers {
@@ -244,12 +248,12 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 		h.Name = strings.TrimSpace(h.Name)
 		key := strings.ToLower(h.Name)
 		if !httpguts.ValidHeaderFieldName(h.Name) || reservedHeaders[key] || names[key] {
-			return out, invalid(fmt.Sprintf("headers[%d].name", i), "header %q is not allowed", h.Name)
+			return out, invalid(fmt.Sprintf("headers[%d].name", i), i18n.ReasonsHttpHeaderNotAllowed, map[string]any{"Name": h.Name})
 		}
 		names[key] = true
 		value := kept[key]
 		if moved && h.Value == "" && value != "" {
-			return out, invalid(fmt.Sprintf("headers[%d].value", i), "header %q needs its value again: the URL has another scheme, host or port", h.Name)
+			return out, invalid(fmt.Sprintf("headers[%d].value", i), i18n.ReasonsHttpHeaderValueAgain, map[string]any{"Name": h.Name})
 		}
 		if h.Value != "" {
 			if value, err = seal(c, h.Value); err != nil {
@@ -257,20 +261,20 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 			}
 		}
 		if value == "" {
-			return out, invalid(fmt.Sprintf("headers[%d].value", i), "header %q needs a value", h.Name)
+			return out, invalid(fmt.Sprintf("headers[%d].value", i), i18n.ReasonsHttpHeaderNeedsValue, map[string]any{"Name": h.Name})
 		}
 		out.Headers = append(out.Headers, httpspec.Header{Name: h.Name, Value: value})
 	}
 	switch {
 	case moved && prev.Secret != "" && in.Secret == "" && !in.ClearSecret:
-		return out, invalid("secret", "needs its signing secret again: the URL has another scheme, host or port")
+		return out, invalid("secret", i18n.ReasonsHttpSecretAgain, nil)
 	case in.ClearSecret:
 		out.Secret = ""
 	case in.Secret != "":
 		// The secret signs every call (internal/infra/webhook): one the library cannot sign with is
 		// refused here rather than at each send.
 		if !signingSecret.MatchString(in.Secret) {
-			return out, invalid("secret", "secret must be a non-empty base64 key, optionally prefixed whsec_")
+			return out, invalid("secret", i18n.ReasonsHttpSecretFormat, nil)
 		}
 		if out.Secret, err = seal(c, in.Secret); err != nil {
 			return out, err

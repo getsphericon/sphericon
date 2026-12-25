@@ -123,9 +123,9 @@ func TestTwoFailuresOfOneFieldAreListedUnderIt(t *testing.T) {
 func TestAddListsTheFailuresOfAFieldRefusedAgainUnderItsFirstPlace(t *testing.T) {
 	var form validation.FieldsError
 
-	form.Add("doc[0].type", i18n.ID{}, "unknown type")
-	form.Add("style.textColor", i18n.ID{}, "not a color")
-	form.Add("doc[0].type", i18n.ID{}, "still unknown")
+	form.Add("doc[0].type", i18n.ID{}, i18n.Raw("unknown type"))
+	form.Add("style.textColor", i18n.ID{}, i18n.Raw("not a color"))
+	form.Add("doc[0].type", i18n.ID{}, i18n.Raw("still unknown"))
 
 	assert.Equal(t, []string{"doc[0].type", "style.textColor"}, namesOf(&form))
 	assert.Equal(t, map[string][]string{
@@ -138,13 +138,13 @@ func TestAddListsTheFailuresOfAFieldRefusedAgainUnderItsFirstPlace(t *testing.T)
 // its failures: what a report shows a person who has no form to point at.
 func TestReasonsListEveryFieldWithItsFailures(t *testing.T) {
 	var form validation.FieldsError
-	form.Add("doc[0].type", i18n.ID{}, "Unknown type.")
-	form.Add("style.textColor", i18n.ID{}, "Not a color.")
-	form.Add("doc[0].type", i18n.ID{}, "Still unknown.")
+	form.Add("doc[0].type", i18n.ID{}, i18n.Raw("Unknown type."))
+	form.Add("style.textColor", i18n.ID{}, i18n.Raw("Not a color."))
+	form.Add("doc[0].type", i18n.ID{}, i18n.Raw("Still unknown."))
 
 	reasons := form.Reasons()
 
-	assert.Equal(t, "doc[0].type: Unknown type.; Still unknown.\nstyle.textColor: Not a color.", reasons)
+	assert.Equal(t, "doc[0].type: Unknown type.; Still unknown.\nstyle.textColor: Not a color.", reasons.In(i18n.English))
 }
 
 // A form placed under a request field names each of its fields within it, keeps their labels and
@@ -163,8 +163,8 @@ func TestUnderNamesEveryFieldWithinTheParent(t *testing.T) {
 // A refusal of the whole part has no name of its own, and is reported at the request field itself.
 func TestUnderPlacesARefusalOfTheWholeAtTheParent(t *testing.T) {
 	inner := &validation.FieldsError{}
-	inner.Add("", i18n.ID{}, "these do not fit")
-	inner.Add(fieldname.Name, i18n.ID{}, "too long")
+	inner.Add("", i18n.ID{}, i18n.Raw("these do not fit"))
+	inner.Add(fieldname.Name, i18n.ID{}, i18n.Raw("too long"))
 
 	assert.Equal(t, []string{"content", "content.name"}, namesOf(inner.Under(fieldname.Content)))
 }
@@ -185,7 +185,7 @@ func namesOf(form *validation.FieldsError) []string {
 }
 
 func TestAReasonIsWordedUnderItsFieldByItselfAndAsAWholeWithItsSentinel(t *testing.T) {
-	err := errTooLong.Reason("actions[1].url", "url must be an http(s) url", "")
+	err := errTooLong.Reason("actions[1].url", i18n.Raw("url must be an http(s) url"), nil)
 
 	require.ErrorIs(t, err, errTooLong)
 	form, ok := errors.AsType[*validation.FieldsError](err)
@@ -197,7 +197,7 @@ func TestAReasonIsWordedUnderItsFieldByItselfAndAsAWholeWithItsSentinel(t *testi
 }
 
 func TestAReasonSaysAsAWholeWhatItIsGiven(t *testing.T) {
-	err := errTooLong.Reason("steps.steps[0]", "a tag step needs a tag name", "invalid step: step s1 (apply_tag): a tag step needs a tag name")
+	err := errTooLong.Reason("steps.steps[0]", i18n.Raw("a tag step needs a tag name"), i18n.Raw("invalid step: step s1 (apply_tag): a tag step needs a tag name"))
 
 	form, ok := errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok)

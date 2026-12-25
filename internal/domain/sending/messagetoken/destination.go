@@ -32,7 +32,7 @@ func (t *Tracker) openDestination(purpose, token string, claims any) error {
 		return fmt.Errorf("%w: %w", ErrLinkInvalid, err)
 	}
 	if err := json.Unmarshal(plain, claims); err != nil {
-		return ErrLinkInvalid.With("invalid Destination claims")
+		return ErrLinkInvalid.With(i18n.Raw("invalid Destination claims"))
 	}
 	return nil
 }
@@ -72,9 +72,9 @@ type confirmClaims struct {
 func (c confirmClaims) target() (linktarget.Confirmation, error) {
 	switch {
 	case c.Destination == "":
-		return linktarget.Confirmation{}, ErrLinkInvalid.With("missing dest claim")
+		return linktarget.Confirmation{}, ErrLinkInvalid.With(i18n.Raw("missing dest claim"))
 	case c.WorkspaceID == 0:
-		return linktarget.Confirmation{}, ErrLinkInvalid.With("missing ws claim")
+		return linktarget.Confirmation{}, ErrLinkInvalid.With(i18n.Raw("missing ws claim"))
 	}
 	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, FormEngagementConsentAt: c.FormEngagementConsentAt, Form: c.Form, Captured: c.Captured}, nil
 }
@@ -111,14 +111,14 @@ func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
 	// The claim uses the Sending source's text form.
 	source, err := validation.ParseSendingSource(c.Source)
 	if err != nil {
-		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing or invalid src claim")
+		return linktarget.Unsubscribe{}, ErrLinkInvalid.With(i18n.Raw("missing or invalid src claim"))
 	}
 	channel, ok := channels.Parse(c.Channel)
 	if !ok {
-		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing or unknown ch claim")
+		return linktarget.Unsubscribe{}, ErrLinkInvalid.With(i18n.Raw("missing or unknown ch claim"))
 	}
 	if c.WorkspaceID == 0 {
-		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing ws claim")
+		return linktarget.Unsubscribe{}, ErrLinkInvalid.With(i18n.Raw("missing ws claim"))
 	}
 	return linktarget.Unsubscribe{
 		Channel: channel, Source: source, Destination: c.Destination,
@@ -157,7 +157,7 @@ func (t *Tracker) DecodeConfirmLink(token string) (linktarget.Confirmation, bool
 		return linktarget.Confirmation{}, false, err
 	}
 	if c.ExpiresAt == 0 {
-		return linktarget.Confirmation{}, false, ErrLinkInvalid.With("missing exp claim")
+		return linktarget.Confirmation{}, false, ErrLinkInvalid.With(i18n.Raw("missing exp claim"))
 	}
 	target, err := c.target()
 	if err != nil {

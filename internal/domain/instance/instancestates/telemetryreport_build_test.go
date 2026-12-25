@@ -24,7 +24,7 @@ var testHost = instancestates.TelemetryHost{
 	DeployShape: telemetryapi.TelemetryDeployShapeContainer,
 	OS:          "linux",
 	Arch:        "arm64",
-	Locale:      telemetryapi.TelemetryLocaleEn,
+	Locale:      "en",
 }
 
 func buildReport(t *testing.T, env *testhelper.TestEnv, now time.Time) telemetryapi.TelemetryReport {
@@ -46,7 +46,7 @@ func TestReportFromFixturesIsValidAndBucketed(t *testing.T) {
 	require.NoError(t, telemetryschema.Validate(body))
 	assert.Equal(t, "1.4.2", report.AppVersion)
 	assert.Equal(t, telemetryapi.TelemetryDeployShapeContainer, report.DeployShape)
-	assert.Equal(t, telemetryapi.TelemetryLocaleEn, report.Locale)
+	assert.Equal(t, telemetryapi.TelemetryLocale("en"), report.Locale)
 	assert.True(t, report.UsedBroadcasts30d)
 	assert.True(t, report.AutomationsActive)
 	assert.True(t, report.UsedTracker30d)

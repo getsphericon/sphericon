@@ -11,7 +11,7 @@ import { numberFormat } from './utils/intlFormats.ts'
 // detection. The backend substitutes window.__APP_LOCALE__ into index.html at
 // serve time (see internal/server/spa/spa.go); Vite does the same in dev. We read it
 // synchronously here, so no extra request is needed at boot.
-const INSTANCE_LOCALES = ['en'] as const
+const INSTANCE_LOCALES = ['en', 'ru', 'es'] as const
 export type Locale = (typeof INSTANCE_LOCALES)[number]
 
 function isLocale(value: unknown): value is Locale {
@@ -19,12 +19,16 @@ function isLocale(value: unknown): value is Locale {
 }
 
 // The pages a recipient opens from a message are in the browser's language instead (ADR 0381). The
-// catalog of a language other than English is fetched when a page first needs it.
+// catalog of a language other than English is fetched when a page first needs it, so an Instance
+// loads its own alone. English is in the bundle: the fallback, and the type of every key.
 const CATALOGS = {
   ru: async () => import('../locales/ru/translation.json'),
   es: async () => import('../locales/es/translation.json'),
 }
 type Language = 'en' | keyof typeof CATALOGS
+
+// Zod's own words for the issues the app does not word itself.
+const ZOD_LOCALES = { en: z.locales.en, ru: z.locales.ru, es: z.locales.es }
 
 function isCatalogLanguage(value: string): value is keyof typeof CATALOGS {
   return Object.hasOwn(CATALOGS, value)
@@ -82,13 +86,17 @@ void i18n.use(initReactI18next).init({
 // navigation: the browser's for a page a recipient opens, the Instance's for every other one.
 export async function showPage({ recipient }: { recipient: boolean }): Promise<void> {
   const language = recipient ? browserLanguage() : resolveLocale()
-  if (isCatalogLanguage(language) && !i18n.hasResourceBundle(language, 'translation')) {
+  const fetched = isCatalogLanguage(language) && !i18n.hasResourceBundle(language, 'translation')
+  if (fetched) {
     const catalog = await CATALOGS[language]()
     i18n.addResourceBundle(language, 'translation', catalog.default)
   }
-  if (i18n.language !== language) {
+  // The Instance's language is the one i18next starts in, so its catalog arrives with no change of
+  // language: what was rendered before it, the theme's words, hears of it only from this.
+  if (fetched || i18n.language !== language) {
     await i18n.changeLanguage(language)
   }
+  z.config(ZOD_LOCALES[language]())
 }
 
 // The Regional format (#1010) the numbers inside strings are written in, or undefined for the
@@ -126,6 +134,7 @@ export function setRegionalFormat(tag: string | undefined): void {
 // when it is absent (resource forms drop blank fields), null (a Select with nothing chosen) or
 // an empty string (a trimmed text input left blank) or an empty required collection.
 z.config({
+  ...ZOD_LOCALES[resolveLocale()](),
   customError: (issue) =>
     issue.input === undefined ||
     issue.input === null ||

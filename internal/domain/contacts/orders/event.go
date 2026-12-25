@@ -78,7 +78,7 @@ type Parsed struct {
 var ErrInvalidEvent = validation.Refuse("orders: invalid order event", i18n.ErrorsOrderEventInvalid)
 
 func refuse(format string, args ...any) error {
-	return ErrInvalidEvent.With(fmt.Sprintf(format, args...))
+	return ErrInvalidEvent.With(i18n.Raw(fmt.Sprintf(format, args...)))
 }
 
 // IsRefusal reports whether err refuses an order Event's properties (ErrInvalidEvent).

@@ -121,26 +121,37 @@ type OptOutMember struct {
 	SendingSource sendingsource.Source `json:"sendingSource,omitzero"`
 }
 
+// OptOutProblem is why no Unsubscribe can be recorded for an opt-out, and OptOutRecordable when one
+// can; the kernel's validation words it.
+type OptOutProblem int
+
+const (
+	OptOutRecordable OptOutProblem = iota
+	OptOutUnknownChannel
+	OptOutNeedsSource
+	OptOutForEverythingOnly
+)
+
 // Problem is what keeps an Unsubscribe from being recorded for the member, by the rules the API's
 // create of one has, for a Rule's Action and an Automation's Step alike (ADR 0277): the request
-// field it is about (`channel`, `sendingSource`) and why, in words; "" for none. A known Channel and
+// field it is about (`channel`, `sendingSource`) and why; "" and OptOutRecordable for none. A known Channel and
 // a Sending source are required, and SMS and Telegram take `everything` only. That an Automation or a Topic it
 // names is the Workspace's is the caller's to check against the Workspace.
-func (m OptOutMember) Problem() (field, why string) {
+func (m OptOutMember) Problem() (field string, why OptOutProblem) {
 	if !m.Channel.Valid() {
-		return "channel", fmt.Sprintf("unknown channel %q", m.Channel)
+		return "channel", OptOutUnknownChannel
 	}
 	if sendingsource.Required(m.SendingSource) != nil {
-		return "sendingSource", "name a Sending source: everything, broadcasts, an automation or a topic"
+		return "sendingSource", OptOutNeedsSource
 	}
 	switch m.Channel {
 	case channels.SMS, channels.Telegram:
 		if m.SendingSource != sendingsource.Everything() {
-			return "sendingSource", fmt.Sprintf("a %s opt-out is for everything", m.Channel)
+			return "sendingSource", OptOutForEverythingOnly
 		}
 	case channels.Email:
 	}
-	return "", ""
+	return "", OptOutRecordable
 }
 
 // Action is one Action of a Rule as stored: its type and the parameters of that type.

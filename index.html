@@ -31,7 +31,20 @@
         (event) => {
           const root = document.getElementById('root')
           if (event.target instanceof HTMLScriptElement && root && !root.hasChildNodes()) {
-            document.getElementById('load-failed').hidden = false
+            const notice = document.getElementById('load-failed')
+            // The notice is written in English below, and reworded here for the other two
+            // languages of an Instance: no catalog can be read when the app did not load.
+            const words = {
+              ru: ['Что-то пошло не так', 'Не удалось загрузить страницу.', 'Перезагрузить'],
+              es: ['Algo ha salido mal', 'No se ha podido cargar la página.', 'Recargar'],
+            }[window.__APP_LOCALE__]
+            if (words) {
+              document.documentElement.lang = window.__APP_LOCALE__
+              ;[...notice.children].forEach((part, index) => {
+                part.textContent = words[index]
+              })
+            }
+            notice.hidden = false
           }
         },
         true,

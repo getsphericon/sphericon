@@ -3,6 +3,8 @@ package httpcall_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -19,7 +21,7 @@ func storedCall(t *testing.T) httpspec.Call {
 		Headers: []httpspec.Header{{Name: "Authorization", Value: "Bearer token"}},
 		Secret:  "whsec_c2VjcmV0",
 		Body:    `{}`,
-	}, httpspec.Call{}, "http step")
+	}, httpspec.Call{}, i18n.ReasonsHttpStep)
 	require.NoError(t, err)
 	return stored
 }
@@ -33,7 +35,7 @@ func edit(t *testing.T, url, header, secret string) (httpcall.Opened, error) {
 		Headers: []httpspec.Header{{Name: "Authorization", Value: header}},
 		Secret:  secret,
 		Body:    `{}`,
-	}, storedCall(t), "http step")
+	}, storedCall(t), i18n.ReasonsHttpStep)
 	if err != nil {
 		return httpcall.Opened{}, err
 	}

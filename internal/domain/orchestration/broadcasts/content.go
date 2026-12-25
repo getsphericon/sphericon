@@ -338,5 +338,5 @@ func invalidContent(field string, err error) error {
 	if bound, ok := errors.AsType[*validation.RefusalError](err); ok && bound.Field() != "" {
 		return bound.On(validation.Nested(fieldname.Content, bound.Field()))
 	}
-	return emailrender.InvalidContent(validation.Nested(fieldname.Content, field), err.Error())
+	return emailrender.InvalidContent(validation.Nested(fieldname.Content, field), validation.TextOf(err))
 }

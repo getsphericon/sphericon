@@ -98,7 +98,7 @@ func DocumentError(err error) error {
 	if invalid, ok := errors.AsType[*emailblocksrender.ValidationError](err); ok {
 		refused := &validation.FieldsError{}
 		for _, field := range invalid.Fields {
-			refused.Add(field.Path, i18n.ID{}, field.Reason)
+			refused.Add(field.Path, i18n.ID{}, violationWords(field))
 		}
 		return refused
 	}

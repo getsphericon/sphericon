@@ -44,6 +44,7 @@
     "report": "Report",
     "retry": "Try again",
     "save": "Save",
+    "toggleVisibility": "Toggle password visibility",
     "unarchive": "Restore",
     "view": "View"
   },
@@ -2029,7 +2030,7 @@
       },
       "actors": {
         "cli": "Command line",
-        "staff": "console.workspace.actors.staff",
+        "staff": "Staff member",
         "system": "Automated detector"
       },
       "actorStaff": "Staff member {{id}}",
@@ -2514,6 +2515,15 @@
     "unreadCount_one": "{{count, number}} contact has a stored value this type does not read",
     "unreadCount_other": "{{count, number}} contacts have a stored value this type does not read",
     "updateError": "Could not update the custom field"
+  },
+  "dataGrid": {
+    "collapseRow": "Collapse row",
+    "expandRow": "Expand row",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "range": "{from}–{to} of {total}",
+    "rows": "{count} rows",
+    "rowsOne": "{count} row"
   },
   "deletedWorkspaces": {
     "erasedOn": "erased {{date}}",
@@ -3477,6 +3487,11 @@
       "image": "Image",
       "link": "Link"
     }
+  },
+  "roles": {
+    "admin": "admin",
+    "member": "member",
+    "owner": "owner"
   },
   "rules": {
     "actionAutomationLabel": "Automation",

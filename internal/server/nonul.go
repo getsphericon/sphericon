@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
 )
 
@@ -28,7 +29,7 @@ func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Han
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.ContainsRune(r.URL.Path, 0) || strings.Contains(r.URL.RawQuery, "%00") {
 				countRefusedRequest(r.Context(), r, nil)
-				failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
+				failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemNul, nil)))
 				return
 			}
 			_, isUpload := files.of(r)
@@ -42,12 +43,12 @@ func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Han
 				}
 				if jsonvalue.HoldsNUL(body) {
 					countRefusedRequest(r.Context(), r, body)
-					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
+					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemNul, nil)))
 					return
 				}
 				if jsonvalue.DeeperThan(body, maxJSONDepth) {
 					countRefusedRequest(r.Context(), r, nil)
-					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "the request body is nested too deep"))
+					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemTooDeep, nil)))
 					return
 				}
 				r.Body = io.NopCloser(bytes.NewReader(body))

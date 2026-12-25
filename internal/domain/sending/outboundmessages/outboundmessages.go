@@ -41,6 +41,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
@@ -153,39 +155,39 @@ const (
 
 // HoldDetail words a Hold reason for a human (an API problem detail). The single place the wording
 // lives, so every surface that reports a Held outcome agrees.
-func HoldDetail(reason holdreason.Reason) string {
+func HoldDetail(reason holdreason.Reason) i18n.Text {
 	switch reason {
 	case holdreason.WorkspaceSuspended, holdreason.WorkspacePendingDeletion, holdreason.StaffHold:
 		return holds.Message(reason)
 	case holdreason.NoIntegration:
-		return "no integration of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default"
+		return i18n.Msg(i18n.ReasonsHoldNoIntegration, nil)
 	case holdreason.NoConnection:
-		return "the integration has no connection and its provider is not a built-in provider: attach a connection to it"
+		return i18n.Msg(i18n.ReasonsHoldNoConnection, nil)
 	case holdreason.UnverifiedDomain:
-		return "the sending domain of the From is not verified"
+		return i18n.Msg(i18n.ReasonsHoldUnverifiedDomain, nil)
 	case holdreason.SettingsUnusable:
-		return "the connection's stored settings cannot be used: authorize the connection again"
+		return i18n.Msg(i18n.ReasonsHoldSettingsUnusable, nil)
 	case holdreason.ProviderStopped:
-		return "the email provider has stopped sending from this account"
+		return i18n.Msg(i18n.ReasonsHoldProviderStopped, nil)
 	case holdreason.ProviderRefused:
-		return "the provider refused the connection's credentials or account: save the connection again with working credentials"
+		return i18n.Msg(i18n.ReasonsHoldProviderRefused, nil)
 	case holdreason.ContentRefused:
-		return "the broadcast is held for SMS content refusals until a member continues it or cancels it"
+		return i18n.Msg(i18n.ReasonsHoldContentRefused, nil)
 	case holdreason.HighBounces:
-		return "the broadcast is held for its hard bounces until a member continues it or cancels it"
+		return i18n.Msg(i18n.ReasonsHoldHighBounces, nil)
 	}
-	return "sending is currently on hold for this workspace: " + string(reason)
+	return i18n.Msg(i18n.ReasonsHoldUnknown, map[string]any{"Reason": string(reason)})
 }
 
 // RefuseDetail words the reason a Test send was Refused for a human, as HoldDetail does a Hold's.
-func RefuseDetail(reason string) string {
+func RefuseDetail(reason string) i18n.Text {
 	switch reason {
 	case RefuseOtherRecipient:
-		return "until a sending domain is verified, a test send can only go to your own address"
+		return i18n.Msg(i18n.ReasonsTestOwnAddress, nil)
 	case RefuseNoSystemSender:
-		return "outbound mail is not configured on this instance, so a test send needs a verified sending domain"
+		return i18n.Msg(i18n.ReasonsTestNoSystemSender, nil)
 	default:
-		return "a test send was refused: " + reason
+		return i18n.Msg(i18n.ReasonsTestRefused, map[string]any{"Reason": reason})
 	}
 }
 

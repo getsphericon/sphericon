@@ -289,7 +289,7 @@ func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRe
 	update := edit(s, in.Revision).SetNillableReportingCurrency(code).SetNillableAttributionWindowDays(windowDays)
 	if in.AuthoritativeOrderFeeds != nil {
 		if err := orderorigin.ValidateRules(in.AuthoritativeOrderFeeds); err != nil {
-			return nil, validation.RefuseField(fieldname.AuthoritativeOrderFeeds, "workspaces: invalid authoritative order feeds", i18n.ErrorsOrderEventInvalid).With(err.Error())
+			return nil, validation.RefuseField(fieldname.AuthoritativeOrderFeeds, "workspaces: invalid authoritative order feeds", i18n.ErrorsOrderEventInvalid).With(validation.TextOf(err))
 		}
 		update.SetAuthoritativeOrderFeeds(in.AuthoritativeOrderFeeds)
 	}

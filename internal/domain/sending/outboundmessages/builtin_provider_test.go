@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -60,5 +62,5 @@ func TestSenderOfAProviderThatIsNotBuiltInWithNoConnectionIsHeld(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
 	assert.Equal(t, holdreason.NoConnection, res.Hold)
-	assert.Contains(t, outboundmessages.HoldDetail(res.Hold), "no connection")
+	assert.Contains(t, outboundmessages.HoldDetail(res.Hold).In(i18n.English), "no connection")
 }

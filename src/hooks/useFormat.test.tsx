@@ -1,7 +1,7 @@
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { StrictMode } from 'react'
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 import { render } from 'vitest-browser-react'
 
 import type { SiteUserResource } from '../generated/site-orval/models.ts'
@@ -113,6 +113,21 @@ test('writes dates and numbers in the cached Regional format', async () => {
   await screen.getByRole('button', { name: LOAD }).click()
 
   await expect.poll(shown).toBe('08.03.2026 | 1.234,5')
+})
+
+// An empty Regional format follows the Instance's language (ADR 0096, ADR 0381): on a Russian
+// Instance a User who chose none reads dates and numbers as Russian writes them.
+test('writes dates and numbers as the Instance language does while no Regional format is chosen', async () => {
+  Reflect.set(window, '__APP_LOCALE__', 'ru')
+  onTestFinished(() => {
+    Reflect.deleteProperty(window, '__APP_LOCALE__')
+  })
+
+  const screen = await renderWithProviders(<Figures />)
+
+  await expect
+    .poll(() => screen.getByRole('status').element().textContent)
+    .toBe('08.03.2026 | 1\u{a0}234,5')
 })
 
 function ProfileReaders() {

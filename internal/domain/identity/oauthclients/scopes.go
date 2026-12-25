@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -59,7 +61,7 @@ func requestedScopes(scope string) (granted, send, setup []string, err error) {
 		}
 	}
 	if len(granted)+len(send)+len(setup) == 0 {
-		return nil, nil, nil, ErrInvalidRequest.With("no supported scope requested")
+		return nil, nil, nil, ErrInvalidRequest.With(i18n.Raw("no supported scope requested"))
 	}
 	// Only the send class brings mcp:send: a setup scope is not listed behind it.
 	mcpSend := string(tokenscope.SendScopeMcpSend)

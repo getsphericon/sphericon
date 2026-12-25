@@ -35,7 +35,7 @@ var ErrInvalidContent = validation.Refuse("emailrender: message content cannot b
 // InvalidContent is ErrInvalidContent for reason, what the author is shown after its message,
 // reported against the request field named field ("" for none): the refusal of content that
 // cannot render, whichever renderer found the reason.
-func InvalidContent(field, reason string) error {
+func InvalidContent(field string, reason i18n.Text) error {
 	if field == "" {
 		return ErrInvalidContent.With(reason)
 	}

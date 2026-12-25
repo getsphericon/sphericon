@@ -11,7 +11,7 @@ import { RegionalDates } from './components/RegionalDates.tsx'
 import { RegionalNumberInputs } from './components/RegionalNumberInputs.tsx'
 import { i18n } from './i18n.ts'
 import type { AppRouter } from './router.ts'
-import { cssVariablesResolver, theme } from './theme.tsx'
+import { cssVariablesResolver, useAppTheme } from './theme.tsx'
 
 const Devtools = import.meta.env.DEV
   ? lazy(async () => import('./Devtools.tsx').then((module) => ({ default: module.Devtools })))
@@ -20,6 +20,7 @@ const Devtools = import.meta.env.DEV
 // The app's providers around the router. It lives apart from main.tsx so an edit here hot-reloads:
 // main.tsx is the entry and owns the long-lived queryClient and router, which a refresh must keep.
 export function App({ queryClient, router }: { queryClient: QueryClient; router: AppRouter }) {
+  const theme = useAppTheme({ i18n })
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>

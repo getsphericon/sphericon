@@ -3,16 +3,15 @@ import {
   Anchor,
   Breadcrumbs,
   createTheme,
+  mergeThemeOverrides,
   Drawer,
   EmptyState,
-  InputClearButton,
   InputDescription,
   InputWrapper,
   List,
   Menu,
   Modal,
   NavLink,
-  Notification,
   TableScrollContainer,
   Text,
   Title,
@@ -20,14 +19,14 @@ import {
 import type { CSSVariablesResolver } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconInbox } from '@tabler/icons-react'
+import type { TFunction } from 'i18next'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Icon } from './components/Icon.tsx'
-import { i18n } from './i18n.ts'
 import { queryBuilderVariables } from './queryBuilderCssVariables.ts'
 
 const descriptionWidth = '72ch'
-const closeButtonName = { 'aria-label': i18n.t(($) => $.actions.close) }
-
 // The path to a page (PageHeader's `trail`), within the app's theme: the page's title is what the
 // person reads first, so the path is small and its links are the color of a link muted halfway to
 // secondary text, in both color schemes. They are underlined on hover, Mantine's default: the app
@@ -76,8 +75,6 @@ export const theme = createTheme({
     // `variant="wrap"` wraps the code instead, for a value without spaces or a text to copy.
     CodeHighlight: CodeHighlight.extend({
       defaultProps: {
-        copyLabel: i18n.t(($) => $.settings.copy),
-        copiedLabel: i18n.t(($) => $.settings.copied),
         attributes: { scrollarea: { viewportProps: { tabIndex: 0 } } },
       },
       styles: (_theme, props) =>
@@ -93,14 +90,12 @@ export const theme = createTheme({
       defaultProps: { underline: 'always' },
       vars: (_theme, props) => ({ root: props.size === undefined ? { '--text-fz': '1em' } : {} }),
     }),
-    // A close button shows only an icon, so a modal's, a drawer's and a toast's carry its name.
-    // A modal's and a drawer's take the md size, so the button keeps the 24px target WCAG 2.2 asks.
-    Drawer: Drawer.extend({
-      defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } },
-    }),
+    // A modal's and a drawer's close button takes the md size, so it keeps the 24px target WCAG 2.2
+    // asks.
+    Drawer: Drawer.extend({ defaultProps: { closeButtonProps: { size: 'md' } } }),
     // A dialog names a record (a confirmation) or quotes a host: one without spaces wraps inside it.
     Modal: Modal.extend({
-      defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } },
+      defaultProps: { closeButtonProps: { size: 'md' } },
       styles: { body: { overflowWrap: 'break-word' } },
     }),
     // An item breaks anywhere when it has to: a finding quotes a URL or a tag without spaces.
@@ -115,13 +110,8 @@ export const theme = createTheme({
     // Every NavLink is an entry of a sidebar: the current one is marked by Mantine's rail, and the
     // pages of a group hang on its guideline, so a long navigation reads as its tree.
     NavLink: NavLink.extend({ defaultProps: { variant: 'rail', withGuideline: true } }),
-    Notification: Notification.extend({ defaultProps: { closeButtonProps: closeButtonName } }),
     // Our own component (src/components/Icon.tsx): Cloudscape's normal size, for every icon.
     Icon: { defaultProps: { size: 16 } },
-    // An input's clear button shows only an icon.
-    InputClearButton: InputClearButton.extend({
-      defaultProps: { 'aria-label': i18n.t(($) => $.actions.clear) },
-    }),
     // A field's description sits under its input, not between the label and the input as Mantine
     // puts it: fields side by side in a row, one with a description and one without, keep their
     // inputs on one line. The error stays under the description, in Mantine's order.
@@ -179,6 +169,47 @@ export const theme = createTheme({
     }),
   },
 })
+
+// What the theme says in the interface's language: the names of the buttons that show only an icon
+// and Mantine's own words. A catalog other than English is fetched when a page first needs it, so
+// these are read while rendering, never as the module loads.
+function themeWords(t: TFunction) {
+  const closeButtonProps = { 'aria-label': t(($) => $.actions.close) }
+  return createTheme({
+    components: {
+      CodeHighlight: {
+        defaultProps: {
+          copyLabel: t(($) => $.settings.copy),
+          copiedLabel: t(($) => $.settings.copied),
+        },
+      },
+      Drawer: { defaultProps: { closeButtonProps } },
+      Modal: { defaultProps: { closeButtonProps } },
+      Notification: { defaultProps: { closeButtonProps } },
+      InputClearButton: { defaultProps: { 'aria-label': t(($) => $.actions.clear) } },
+      DataGrid: {
+        defaultProps: {
+          // Mantine fills the single braces itself.
+          labels: {
+            footerRange: t(($) => $.dataGrid.range),
+            footerRows: t(($) => $.dataGrid.rows),
+            footerRowsOne: t(($) => $.dataGrid.rowsOne),
+            paginationPrevious: t(($) => $.dataGrid.previousPage),
+            paginationNext: t(($) => $.dataGrid.nextPage),
+            expandRow: t(($) => $.dataGrid.expandRow),
+            collapseRow: t(($) => $.dataGrid.collapseRow),
+          },
+        },
+      },
+    },
+  })
+}
+
+// The app's theme, its words in the language the interface is in now.
+export function useAppTheme(options?: Parameters<typeof useTranslation>[1]) {
+  const { t } = useTranslation(undefined, options)
+  return useMemo(() => mergeThemeOverrides(theme, themeWords(t)), [t])
+}
 
 // The CSS variables the app sets over Mantine's, for the third-party components that style
 // themselves from variables of their own: both App.tsx and the test providers mount it with the theme.

@@ -10,14 +10,14 @@ import (
 )
 
 // FieldsError is a form a domain module refused: every refused field in the order the module
-// reported them, each with the failures worded for a person in the instance locale; Fields makes
+// reported them, each with its failures, worded when they are shown; Fields makes
 // it. A handler returns it as it is: the server's error handler answers it with a 400 that lists
 // every field (review rule 15).
 type FieldsError struct {
 	Fields []FieldRefusal
 	// Summary is what the refusal says as a whole, where no field shows it (a problem's detail, a
-	// toast), when that says more than its fields' messages: "" for Detail's own wording.
-	Summary string
+	// toast), when that says more than its fields' messages: nil for Detail's own wording.
+	Summary i18n.Text
 }
 
 // FieldRefusal is one refused field of a form: its json name, the label the form words it with for
@@ -26,7 +26,7 @@ type FieldsError struct {
 type FieldRefusal struct {
 	Name     string
 	Label    i18n.ID
-	Messages []string
+	Messages []i18n.Text
 	Code     Code
 }
 
@@ -38,47 +38,61 @@ func (e *FieldsError) Error() string {
 	return "validation: refused fields " + strings.Join(names, ", ")
 }
 
-// Messages is the failures by the json name of the field.
+// Messages is the failures by the json name of the field, in the Instance's language.
 func (e *FieldsError) Messages() map[string][]string {
 	byName := make(map[string][]string, len(e.Fields))
 	for _, f := range e.Fields {
-		byName[f.Name] = f.Messages
+		byName[f.Name] = f.MessagesIn(i18n.Instance())
 	}
 	return byName
 }
 
-// Detail is what a person is shown of the refusal: the one failure when there is one, and
+// MessagesIn is the field's failures in l.
+func (f FieldRefusal) MessagesIn(l i18n.Language) []string {
+	words := make([]string, len(f.Messages))
+	for i, message := range f.Messages {
+		words[i] = message.In(l)
+	}
+	return words
+}
+
+// Detail is DetailIn in the Instance's language.
+func (e *FieldsError) Detail() string { return e.DetailIn(i18n.Instance()) }
+
+// DetailIn is what a person is shown of the refusal: the one failure when there is one, and
 // otherwise the failed fields, each once, in the order the module reported them, each by its label
 // or, for a field its form gives no label, by its json name.
-func (e *FieldsError) Detail() string {
-	if e.Summary != "" {
-		return e.Summary
+func (e *FieldsError) DetailIn(l i18n.Language) string {
+	if e.Summary != nil {
+		return e.Summary.In(l)
 	}
 	if len(e.Fields) == 1 && len(e.Fields[0].Messages) == 1 {
-		return e.Fields[0].Messages[0]
+		return e.Fields[0].Messages[0].In(l)
 	}
-	var words []string
+	var words []i18n.Text
+	var seen []string
 	for _, f := range e.Fields {
-		word := f.Name
+		word := i18n.Raw(f.Name)
 		if f.Label.Key() != "" {
-			word = i18n.T(f.Label, nil)
+			word = i18n.Msg(f.Label, nil)
 		}
-		if !slices.Contains(words, word) {
+		if said := word.In(l); !slices.Contains(seen, said) {
+			seen = append(seen, said)
 			words = append(words, word)
 		}
 	}
-	return i18n.T(i18n.ErrorsCheckFields, map[string]any{"Fields": joinWords(words)})
+	return i18n.Msg(i18n.ErrorsCheckFields, map[string]any{"Fields": i18n.List(words...)}).In(l)
 }
 
 // Reasons is every refused field on a line of its own, in the order the module reported them, as
 // its json name and its failures ("doc[0].props.level: Must be one of 1, 2, 3, got 4."): what a
 // report shows a person who has no form the fields could be pointed at in (a lint).
-func (e *FieldsError) Reasons() string {
-	lines := make([]string, len(e.Fields))
+func (e *FieldsError) Reasons() i18n.Text {
+	lines := make([]i18n.Text, len(e.Fields))
 	for i, f := range e.Fields {
-		lines[i] = f.Name + ": " + strings.Join(f.Messages, "; ")
+		lines[i] = i18n.Concat(i18n.Raw(f.Name+": "), i18n.Joined("; ", f.Messages...))
 	}
-	return strings.Join(lines, "\n")
+	return i18n.Joined("\n", lines...)
 }
 
 // Labels words the fields of one form for a person, by their json names: the module that owns the
@@ -107,7 +121,7 @@ func (l Labels) Fields(refusals ...error) error {
 		if !ok || refused.Kind() != KindRefused || refused.Field() == "" {
 			return err
 		}
-		form.add(refused.Field(), l.of(refused.Field()), refused.Code(), []string{Message(err)})
+		form.add(refused.Field(), l.of(refused.Field()), refused.Code(), []i18n.Text{TextOf(err)})
 	}
 	if len(form.Fields) == 0 {
 		return nil
@@ -122,13 +136,13 @@ func Fields(refusals ...error) error { return Labels(nil).Fields(refusals...) }
 // Add records messages against the field named name, worded by label (zero for none), after its
 // earlier ones when it was refused already: a field is listed once, in the place of its first
 // refusal.
-func (e *FieldsError) Add(name string, label i18n.ID, messages ...string) {
+func (e *FieldsError) Add(name string, label i18n.ID, messages ...i18n.Text) {
 	e.add(name, label, "", messages)
 }
 
 // add is Add for a refusal marked with code, which the field keeps from its first refusal that has
 // one.
-func (e *FieldsError) add(name string, label i18n.ID, code Code, messages []string) {
+func (e *FieldsError) add(name string, label i18n.ID, code Code, messages []i18n.Text) {
 	if i := slices.IndexFunc(e.Fields, func(f FieldRefusal) bool { return f.Name == name }); i >= 0 {
 		e.Fields[i].Messages = append(e.Fields[i].Messages, messages...)
 		if e.Fields[i].Code == "" {
@@ -177,12 +191,4 @@ func parentOf(name string) string {
 		return name[:end]
 	}
 	return name
-}
-
-// joinWords lists words the English way, "a, b and c" (field errors are worded in the Instance's language, English).
-func joinWords(words []string) string {
-	if len(words) < 2 {
-		return strings.Join(words, "")
-	}
-	return strings.Join(words[:len(words)-1], ", ") + " and " + words[len(words)-1]
 }

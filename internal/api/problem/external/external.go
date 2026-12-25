@@ -30,7 +30,7 @@ func Item(ctx context.Context, err error, at string) externalapi.ProblemDetails 
 
 // ReviewRefusal is the refusal as a Broadcast review lists it (ADR 0272).
 func ReviewRefusal(err error) externalapi.ReviewRefusal {
-	f, _ := response.Refusal(i18n.Instance(), err)
+	f, _ := response.Refusal(i18n.English, err)
 	out := externalapi.ReviewRefusal{Code: mapper.Code(f.Code), Message: *f.Detail}
 	if len(f.Fields) > 0 {
 		out.Field = externalapi.NewOptString(f.Fields[0].Path.Pointer())

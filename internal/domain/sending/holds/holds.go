@@ -12,6 +12,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -24,18 +26,18 @@ import (
 
 // Message words a Workspace-level reason for a human, "" for any other reason. Outbound
 // send's Detail reads it, so every surface that reports a Held outcome agrees.
-func Message(reason holdreason.Reason) string {
+func Message(reason holdreason.Reason) i18n.Text {
 	switch reason {
 	case holdreason.WorkspaceSuspended:
-		return "sending is suspended for this workspace"
+		return i18n.Msg(i18n.ReasonsHoldSuspended, nil)
 	case holdreason.WorkspacePendingDeletion:
-		return "this workspace is deleted and pending erasure"
+		return i18n.Msg(i18n.ReasonsHoldDeleted, nil)
 	case holdreason.StaffHold:
-		return "sending is on hold for this workspace"
+		return i18n.Msg(i18n.ReasonsHoldStaff, nil)
 	case holdreason.NoIntegration, holdreason.NoConnection, holdreason.UnverifiedDomain, holdreason.SettingsUnusable, holdreason.ProviderStopped, holdreason.ProviderRefused, holdreason.HighBounces, holdreason.ContentRefused:
 		// A source-level reason: Outbound send words it (outboundmessages.HoldDetail).
 	}
-	return ""
+	return i18n.Raw("")
 }
 
 // ActiveAt is the one rule for an active hold: its expiry is after now. It exists only as
@@ -110,7 +112,7 @@ func standingOf(ws *ent.Workspace, staff []*ent.Hold, staffHonoured bool) Standi
 		st.Deletion = &ent.Hold{
 			Key:        KeyPendingDeletion,
 			ReasonCode: string(holdreason.WorkspacePendingDeletion),
-			Message:    Message(holdreason.WorkspacePendingDeletion),
+			Message:    Message(holdreason.WorkspacePendingDeletion).In(i18n.English),
 			SetBy:      "system",
 			CreatedAt:  d.DiscardedAt,
 			ExpiresAt:  d.EraseAt,

@@ -82,7 +82,7 @@ func TestFullCataloguesAnswerARefusalAlike(t *testing.T) {
 		"a refusal with a code":         {errForbidden, answer{http.StatusForbidden, string(validation.CodePermissionRequired), "contact not found"}},
 		"a coded refusal on a field":    {errForbidden.On(fieldname.Name), answer{http.StatusForbidden, string(validation.CodePermissionRequired), "contact not found"}},
 		"a coded refusal with args":     {errForbidden.Args(map[string]any{"Max": 1}), answer{http.StatusForbidden, string(validation.CodePermissionRequired), "contact not found"}},
-		"a coded refusal with a detail": {errForbidden.With("why"), answer{http.StatusForbidden, string(validation.CodePermissionRequired), "contact not found: why"}},
+		"a coded refusal with a detail": {errForbidden.With(i18n.Raw("why")), answer{http.StatusForbidden, string(validation.CodePermissionRequired), "contact not found: why"}},
 		"a gone refusal":                {errGone, answer{http.StatusGone, string(validation.CodeGone), "contact not found"}},
 		"an unlicensed refusal":         {errUnlicensed, answer{http.StatusPaymentRequired, string(validation.CodeLicenseRequired), "contact not found"}},
 		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, string(validation.CodeRateLimited), "rate limit exceeded, retry later"}},

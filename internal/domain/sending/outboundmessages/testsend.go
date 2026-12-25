@@ -177,7 +177,7 @@ func (m *Module) sendEmailTest(ctx context.Context, s *ent.Scoped, req TestReque
 	case Refused:
 		return Result{}, ErrTestRefused.With(RefuseDetail(res.Refusal))
 	case Failed: // the content did not render
-		return Result{}, emailrender.InvalidContent("", res.Failure)
+		return Result{}, emailrender.InvalidContent("", i18n.Raw(res.Failure))
 	case Sent, Skipped, Deferral, Withdrawn, Unconfirmed:
 	}
 	return res, nil
@@ -295,7 +295,7 @@ func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content Email
 	}
 	msg, err := m.renderForShow(ctx, s, ws, content, testVariables(testSampleEmail), destination(testSampleEmail))
 	if isContentError(err) {
-		return messaging.EmailMessage{}, emailrender.InvalidContent("", err.Error())
+		return messaging.EmailMessage{}, emailrender.InvalidContent("", validation.TextOf(err))
 	}
 	return msg, err
 }
@@ -337,7 +337,7 @@ func (m *TestDelivery) sendTestMessage(ctx context.Context, s *ent.Scoped, route
 }
 
 // testNotTaken is what the author is told when the Integration's provider did not take a Test send.
-const testNotTaken = "the integration's provider did not accept it: check the integration's settings and try again"
+var testNotTaken = i18n.Msg(i18n.ReasonsTestNotTaken, nil)
 
 // askingUser is the User a Test send is asked for by: the scope's actor when it is a User. Any other
 // actor (an API token, MCP's Agent connection) is no User a Test send from the System sender may go to.

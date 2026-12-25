@@ -4,7 +4,6 @@ package response
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -156,7 +155,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	// A write that requires If-Match and has none: the contract declares the header, so ogen refuses
 	// the request before a handler runs (ADR 0222).
 	if missingIfMatch(err) {
-		p := Body(http.StatusPreconditionRequired, "this write is conditional: send the ETag of the resource as you read it in If-Match")
+		p := Body(http.StatusPreconditionRequired, i18n.TIn(i18n.Of(ctx), i18n.ProblemIfMatchRequired, nil))
 		p.Code = validation.CodePreconditionRequired
 		return p
 	}
@@ -184,12 +183,12 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	// that ogen's own status would answer as a 401 with the fault's text.
 	if _, ok := errors.AsType[*ogenerrors.SecurityError](err); ok {
 		if errors.Is(err, ogenerrors.ErrSecurityRequirementIsNotSatisfied) {
-			return Body(http.StatusUnauthorized, "authentication is required")
+			return Body(http.StatusUnauthorized, i18n.TIn(i18n.Of(ctx), i18n.ProblemAuthenticationRequired, nil))
 		}
 		return fault(ctx, ex, http.StatusInternalServerError, err)
 	}
 	code := http.StatusInternalServerError
-	mbe, tooBig := errors.AsType[*http.MaxBytesError](err)
+	_, tooBig := errors.AsType[*http.MaxBytesError](err)
 	_, fromOgen := errors.AsType[ogenerrors.Error](err)
 	outsideWorkspace := errors.Is(err, ent.ErrNotInWorkspace)
 	switch {
@@ -214,15 +213,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	}
 	p := Failure{Status: code, Code: StatusCode(code)}
 	// The client gets this text as the problem's detail; the log keeps it beside the access line.
-	p.Detail = new(err.Error())
-	if outsideWorkspace {
-		p.Detail = new("A referenced resource is unavailable in this Workspace.")
-	}
-	if tooBig {
-		// A body over its cap says the cap, so the client knows how much to send at most (a
-		// CSV import's file, which it may split).
-		p.Detail = new(fmt.Sprintf("the request body is larger than the limit of %d bytes", mbe.Limit))
-	}
+	p.Detail = new(unnamedDetail(i18n.Of(ctx), err))
 	// A body that does not decode names the property it fails at (ADR 0148).
 	if bad := undecodedProperty(ctx, err); bad != nil && code == http.StatusBadRequest {
 		p.Fields = []FieldFailure{*bad}
@@ -234,11 +225,35 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	return p
 }
 
+// unnamedDetail is the detail of a refusal no module words, in l.
+func unnamedDetail(l i18n.Language, err error) string {
+	// A body over its cap says the cap, so the client knows how much to send at most (a CSV
+	// import's file, which it may split).
+	if tooBig, ok := errors.AsType[*http.MaxBytesError](err); ok {
+		return i18n.TIn(l, i18n.ProblemBodyTooLarge, map[string]any{"Limit": tooBig.Limit})
+	}
+	if errors.Is(err, ent.ErrNotInWorkspace) {
+		return i18n.TIn(l, i18n.ProblemResourceUnavailable, nil)
+	}
+	// The words of a library or of a move the lifecycle refuses are English alone: another
+	// language's reader is told in the catalog's words what failed.
+	if l == i18n.English {
+		return err.Error()
+	}
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return i18n.TIn(l, i18n.ProblemTransition, nil)
+	}
+	if _, decoding := errors.AsType[ogenerrors.Error](err); decoding {
+		return i18n.TIn(l, i18n.ProblemUnreadable, nil)
+	}
+	return err.Error()
+}
+
 // withoutDetail leaves a recipient who reads another language the sentinel's message alone: what a
 // refusal adds to it is written in English, for whoever builds the request.
 func withoutDetail(ctx context.Context, err error, body *Failure) {
-	l := i18n.Of(ctx)
-	if refused, ok := errors.AsType[*validation.RefusalError](err); ok && l != i18n.English {
+	l, recipient := i18n.Requested(ctx)
+	if refused, ok := errors.AsType[*validation.RefusalError](err); ok && recipient && l != i18n.English {
 		body.Detail = new(refused.MessageIn(l))
 	}
 }

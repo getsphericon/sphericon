@@ -193,7 +193,7 @@ func decode(g conditiontree.Group, p place) (group, error) {
 	for i, raw := range g.Entries {
 		n, err := decodeEntry(raw, p, func(sub conditiontree.Group) (node, error) { return decode(sub, p) })
 		if err != nil {
-			return group{}, under(err, fieldpath.Index(fieldname.Entries, i), fmt.Sprintf("entry %d", i))
+			return group{}, under(err, fieldpath.Index(fieldname.Entries, i), i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}))
 		}
 		d.entries = append(d.entries, n)
 	}
@@ -345,7 +345,7 @@ func decodeEntry(raw json.RawMessage, p place, sub func(conditiontree.Group) (no
 		}
 		name := strings.TrimSpace(e.Name)
 		if name == "" {
-			return nil, errors.New("tag name is required")
+			return nil, i18n.Error(i18n.ConditionsTagNameRequired, nil)
 		}
 		return tagLeaf{name: name, test: has}, nil
 	case conditiontree.KindChannelState:
@@ -354,7 +354,7 @@ func decodeEntry(raw json.RawMessage, p place, sub func(conditiontree.Group) (no
 		return decodeEngagementTracking(e)
 	case conditiontree.KindCustomField:
 		if e.Key == nil || *e.Key == "" {
-			return nil, errors.New("custom field key is required")
+			return nil, i18n.Error(i18n.ConditionsCustomFieldKeyRequired, nil)
 		}
 		t, err := decodeTest(e.Test, conditiontree.CustomFieldTests)
 		if err != nil {
@@ -380,7 +380,7 @@ func decodeEntry(raw json.RawMessage, p place, sub func(conditiontree.Group) (no
 // is the save's check, which knows the version's Steps.
 func decodeStepMessage(e entry) (node, error) {
 	if e.Step.IsZero() {
-		return nil, errors.New("the send step a message test names is required")
+		return nil, i18n.Error(i18n.ConditionsSendStepRequired, nil)
 	}
 	if !slices.Contains(conditiontree.Engagements, e.Engagement) {
 		return nil, fmt.Errorf("unknown engagement %q", e.Engagement)
@@ -393,17 +393,17 @@ func decodeStepMessage(e entry) (node, error) {
 // holding the test is the save's check, which knows the version's Steps.
 func decodeProperty(e entry, sources []conditiontree.Source) (node, error) {
 	if e.Of == nil || !slices.Contains(sources, e.Of.Kind) {
-		return nil, errors.New("a property test reads an Event this place does not hold")
+		return nil, i18n.Error(i18n.ConditionsPropertyNoEvent, nil)
 	}
 	var name string
 	switch e.Of.Kind {
 	case conditiontree.SourceAwaited:
 		if name = e.Of.Name; name == "" {
-			return nil, errors.New("a test of the awaited event names no wait for event")
+			return nil, i18n.Error(i18n.ConditionsAwaitedNoWait, nil)
 		}
 	case conditiontree.SourceHttp:
 		if name = e.Of.Name; name == "" {
-			return nil, errors.New("a test of an http step's response names no http step")
+			return nil, i18n.Error(i18n.ConditionsHttpNoStep, nil)
 		}
 	case conditiontree.SourceTrigger:
 	}
@@ -427,7 +427,7 @@ func decodeProperty(e entry, sources []conditiontree.Source) (node, error) {
 // Automation's Enrollment key (ADR 0165) alike.
 func CheckPropertyKey(key string) error {
 	if key == "" {
-		return errors.New("property key is required")
+		return i18n.Error(i18n.ConditionsPropertyKeyRequired, nil)
 	}
 	return nil
 }
@@ -497,11 +497,11 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 	switch t.Kind {
 	case conditiontree.TestList:
 		if t.Filter == nil {
-			return nil, errors.New("a list test requires an element filter")
+			return nil, i18n.Error(i18n.ConditionsListNeedsFilter, nil)
 		}
 		group, err := decodeFilterOf(*t.Filter, elementFilter)
 		if err != nil {
-			return nil, under(err, fieldname.Filter, "filter")
+			return nil, under(err, fieldname.Filter, i18n.Msg(i18n.ConditionsFilter, nil))
 		}
 		return listTest{filter: group}, nil
 	case conditiontree.TestText:
@@ -554,17 +554,17 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 			return nil, err
 		}
 		if t.Day == nil {
-			return nil, errors.New("moment test day is required")
+			return nil, i18n.Error(i18n.ConditionsDayRequired, nil)
 		}
 		day, err := time.Parse(time.DateOnly, *t.Day)
 		if err != nil {
-			return nil, fmt.Errorf("moment test day %q is no calendar date", *t.Day)
+			return nil, i18n.Error(i18n.ConditionsDayInvalid, map[string]any{"Day": *t.Day})
 		}
 		bound := localcalendar.DateOf(day).AddDays(s.daysToBound)
 		return momentTest{op: op, side: s, bound: bound}, nil
 	case conditiontree.TestWithinLast:
 		if t.Days == nil {
-			return nil, errors.New("withinLast test days is required")
+			return nil, i18n.Error(i18n.ConditionsDaysRequired, nil)
 		}
 		if err := validation.Min(fieldname.Days, *t.Days, conditionbounds.WithinDaysMin); err != nil {
 			return nil, boundError{err}
@@ -578,14 +578,27 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 
 // under is err as the refusal of what field holds: a refusal of fields is nested under field, and the
 // text of any other is prefixed with label.
-func under(err error, field, label string) error {
+func under(err error, field string, label i18n.Text) error {
 	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
 		return fields.Under(field)
 	}
-	return fmt.Errorf("%s: %w", label, err)
+	return &labeledError{label: label, err: err}
 }
 
-func eventFieldError(path, message string) *validation.FieldsError {
+// labeledError is an error prefixed with the place it is about, which its words keep in the reader's
+// language.
+type labeledError struct {
+	label i18n.Text
+	err   error
+}
+
+func (e *labeledError) Error() string { return e.label.In(i18n.English) + ": " + e.err.Error() }
+func (e *labeledError) Unwrap() error { return e.err }
+func (e *labeledError) MessageIn(l i18n.Language) string {
+	return e.label.In(l) + ": " + validation.MessageIn(l, e.err)
+}
+
+func eventFieldError(path string, message i18n.Text) *validation.FieldsError {
 	refusal := &validation.FieldsError{Summary: message}
 	refusal.Add(path, i18n.ID{}, message)
 	return refusal
@@ -599,17 +612,17 @@ type eventCountSelection struct {
 
 func (s eventCountSelection) validate() error {
 	if strings.TrimSpace(s.Action) == "" {
-		return errors.New("event action is required")
+		return i18n.Error(i18n.ConditionsActionRequired, nil)
 	}
 	// Channels is nil unless the selection is a System one: an empty set is no absent one.
 	if s.Channels != nil && s.Kind != eventmatcher.SelectionSystem || !eventmatcher.Selection(s).Valid(systemevent.UseCount) {
 		switch s.Kind {
 		case eventmatcher.SelectionCustomer:
-			return errors.New("a customer action must use a customer namespace and has no Channels")
+			return i18n.Error(i18n.ConditionsCustomerAction, nil)
 		case eventmatcher.SelectionInstanceActivity:
-			return errors.New("an Instance activity count requires a declared action and no Channels")
+			return i18n.Error(i18n.ConditionsInstanceActivity, nil)
 		case eventmatcher.SelectionSystem:
-			return fmt.Errorf("action %q does not permit Count on the selected Channels", s.Action)
+			return i18n.Error(i18n.ConditionsActionNoCount, map[string]any{"Action": s.Action})
 		default:
 			return fmt.Errorf("unknown event selection kind %q", s.Kind)
 		}
@@ -617,11 +630,11 @@ func (s eventCountSelection) validate() error {
 	if s.Kind == eventmatcher.SelectionSystem {
 		capability, _ := systemevent.ForAction(s.Action)
 		if s.Channels == nil || (len(s.Channels) == 0 && len(capability.ChannelUses) != 0) {
-			return errors.New("a System count requires an explicit Channel set")
+			return i18n.Error(i18n.ConditionsChannelSetRequired, nil)
 		}
 		for i, channel := range s.Channels {
 			if slices.Contains(s.Channels[:i], channel) {
-				return fmt.Errorf("duplicate Channel %q", channel)
+				return i18n.Error(i18n.ConditionsDuplicateChannel, map[string]any{i18n.ArgName: channel})
 			}
 		}
 	}
@@ -631,7 +644,7 @@ func (s eventCountSelection) validate() error {
 // decodeEvent reads an `event` leaf: a count of the Contact's Events of one action.
 func decodeEvent(l entry) (node, error) {
 	if err := l.Selection.validate(); err != nil {
-		return nil, eventFieldError(fieldname.Selection, err.Error())
+		return nil, eventFieldError(fieldname.Selection, validation.TextOf(err))
 	}
 	action := strings.TrimSpace(l.Selection.Action)
 	count, err := eventCountOf(l.Operator)
@@ -639,14 +652,14 @@ func decodeEvent(l entry) (node, error) {
 		return nil, err
 	}
 	if l.Times == nil {
-		return nil, errors.New("event leaf times is required")
+		return nil, i18n.Error(i18n.ConditionsTimesRequired, nil)
 	}
 	times := *l.Times
 	if err := validation.Min(fieldname.Times, times, conditionbounds.EventTimesMin); err != nil {
 		return nil, boundError{err}
 	}
 	if times < count.least {
-		return nil, fmt.Errorf("%s takes times of %d or more, got %d", l.Operator, count.least, times)
+		return nil, i18n.Error(i18n.ConditionsTimesLeast, map[string]any{"Operator": l.Operator, "Least": count.least, "Times": times})
 	}
 	if err := checkWindow(l.WithinDays); err != nil {
 		return nil, err
@@ -655,7 +668,7 @@ func decodeEvent(l entry) (node, error) {
 	if l.Filter != nil {
 		path, err := CompileSelectedEventFilter(action, l.Selection.Channels, *l.Filter)
 		if err != nil {
-			return nil, under(err, fieldname.Filter, "filter")
+			return nil, under(err, fieldname.Filter, i18n.Msg(i18n.ConditionsFilter, nil))
 		}
 		leaf.filter, leaf.path = l.Filter, &path
 	}

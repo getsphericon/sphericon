@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -364,7 +366,7 @@ func TestPendingDeletionWorkspaceIsHeldNotConsumed(t *testing.T) {
 	reasons := lo.Map(owner, func(h *ent.Hold, _ int) string { return h.ReasonCode })
 	require.Equal(t, []string{string(res.Hold)}, reasons)
 	assert.Equal(t, string(res.Hold), owner[0].ReasonCode)
-	assert.Equal(t, outboundmessages.HoldDetail(res.Hold), owner[0].Message)
+	assert.Equal(t, outboundmessages.HoldDetail(res.Hold).In(i18n.English), owner[0].Message)
 
 	tx, err := m.Send(ctx, env.DB.Scoped(fixtures.DoomedID), transactional("tx:deleted", "a@example.com"))
 	require.NoError(t, err)

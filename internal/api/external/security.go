@@ -71,7 +71,7 @@ var ErrClosedToTokens = validation.Denied("external: the operation is not open t
 func permitted(ctx context.Context, op externalapi.OperationName) error {
 	required, declared := ExternalOperationScopes[op]
 	if !declared {
-		return ErrClosedToTokens.With(op)
+		return ErrClosedToTokens.With(i18n.Raw(op))
 	}
 	return auth.RequireAccess(ctx, required, ExternalOperationPermissions[op])
 }

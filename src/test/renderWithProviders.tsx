@@ -6,8 +6,9 @@ import { render } from 'vitest-browser-react'
 
 import { NotificationsProvider } from '../components/NotificationsProvider.tsx'
 import { RegionalNumberInputs } from '../components/RegionalNumberInputs.tsx'
+import { i18n } from '../i18n.ts'
 import { createQueryClient } from '../queryClient.ts'
-import { cssVariablesResolver, theme } from '../theme.tsx'
+import { cssVariablesResolver, useAppTheme } from '../theme.tsx'
 import { trackQueryClient } from './queryClients.ts'
 
 // Mirrors the provider stack from src/main.tsx so components render the same way
@@ -27,20 +28,18 @@ export function makeQueryClient() {
 
 const PORTALS = 'data-test-portals'
 
-const testTheme = mergeThemeOverrides(
-  theme,
-  createTheme({
-    components: { Portal: Portal.extend({ defaultProps: { target: `[${PORTALS}]` } }) },
-  }),
-)
+const testPortals = createTheme({
+  components: { Portal: Portal.extend({ defaultProps: { target: `[${PORTALS}]` } }) },
+})
 
 export async function renderWithProviders(ui: ReactNode, queryClient = makeQueryClient()) {
   trackQueryClient(queryClient)
 
   function Wrapper({ children }: { children: ReactNode }) {
+    const theme = mergeThemeOverrides(useAppTheme({ i18n }), testPortals)
     return (
       <QueryClientProvider client={queryClient}>
-        <MantineProvider theme={testTheme} cssVariablesResolver={cssVariablesResolver}>
+        <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
           <div {...{ [PORTALS]: true }} />
           <RegionalNumberInputs>
             <Modal.Stack withStackTransform={false}>

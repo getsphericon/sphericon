@@ -62,7 +62,7 @@ func (m *DefinitionChecks) checkEffects(ctx context.Context, s *ent.Scoped, step
 				if errors.Is(err, contacts.ErrCustomFieldType) {
 					at = validation.Nested(fieldname.Value, fieldname.Value)
 				}
-				return refuseAt(st, at, validation.Message(err))
+				return refuseAt(st, at, validation.TextOf(err))
 			}
 		case automationstep.Notify:
 			err := m.notify.Check(ctx, s, notifies.CheckInput{MembershipIDs: p.MembershipIDs, Text: p.Text, Publish: publish})

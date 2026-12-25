@@ -1,7 +1,9 @@
 import { defineConfig } from 'i18next-cli'
 
 export default defineConfig({
-  locales: ['en'],
+  // Every language: a key no code reads leaves all three catalogs, and check-translations.ts wants
+  // each of them complete.
+  locales: ['en', 'ru', 'es'],
   extract: {
     input: ['src/**/*.{ts,tsx}'],
     output: 'locales/{{language}}/{{namespace}}.json',

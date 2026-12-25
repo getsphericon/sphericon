@@ -52,7 +52,7 @@ const (
 type blockSchema struct {
 	single bool
 	// missing refuses a form without this block; empty for a block a form may lack.
-	missing    string
+	missing    Reason
 	target     targetKind
 	name       string
 	properties map[string]*spec.Schema
@@ -67,10 +67,10 @@ func blocks() []blockSchema {
 	return []blockSchema{
 		{name: headingBlock, properties: map[string]*spec.Schema{"text": label}, capture: true, success: true},
 		{name: textBlock, properties: map[string]*spec.Schema{"text": text}, capture: true, success: true},
-		{name: emailBlock, single: true, missing: "Add an email field.", properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
+		{name: emailBlock, single: true, missing: ReasonEmailField, properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
 		{name: firstNameBlock, single: true, properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
 		{name: permissionBlock, single: true, properties: map[string]*spec.Schema{labelProperty: text}, capture: true},
-		{name: buttonBlock, single: true, missing: "Add a submit button.", properties: map[string]*spec.Schema{
+		{name: buttonBlock, single: true, missing: ReasonSubmitButton, properties: map[string]*spec.Schema{
 			labelProperty: label, "action": {Const: new(any("submit"))},
 		}, capture: true},
 		{name: imageBlock, target: imageTarget, properties: map[string]*spec.Schema{"url": url, "alt": label}, capture: true, success: true},
@@ -165,17 +165,33 @@ var compiled = sync.OnceValue(func() *jsonschema.Schema {
 
 var markup = regexp.MustCompile(`<[A-Za-z/!?][^>]*>`)
 
+// Reason is what is wrong with a form's document: the module that refuses it words it.
+type Reason string
+
+// The reasons Check gives.
+const (
+	ReasonDocument     Reason = "document"
+	ReasonBlock        Reason = "block"
+	ReasonBlockIDs     Reason = "block_ids"
+	ReasonPlainText    Reason = "plain_text"
+	ReasonURL          Reason = "url"
+	ReasonOnce         Reason = "once"
+	ReasonEmailField   Reason = "email_field"
+	ReasonSubmitButton Reason = "submit_button"
+	ReasonSuccess      Reason = "success"
+)
+
 // Issue points to a document field an author needs to fix before publishing.
 type Issue struct {
 	Path   string
-	Reason string
+	Reason Reason
 }
 
 // Check checks the block shape, controls, and text of the saved Puck document.
 func (c Content) Check(requireSignup bool) (*Issue, error) {
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(c.raw))
 	if err != nil {
-		return &Issue{Reason: "Enter a form document."}, nil //nolint:nilerr // Malformed draft JSON is an author validation issue.
+		return &Issue{Reason: ReasonDocument}, nil //nolint:nilerr // Malformed draft JSON is an author validation issue.
 	}
 	if err := compiled().Validate(value); err != nil {
 		failure, ok := errors.AsType[*jsonschema.ValidationError](err)
@@ -186,7 +202,7 @@ func (c Content) Check(requireSignup bool) (*Issue, error) {
 		for len(failure.Causes) > 0 {
 			failure = failure.Causes[0]
 		}
-		return &Issue{Path: fieldPath(failure.InstanceLocation), Reason: "Check this block's type and fields."}, nil
+		return &Issue{Path: fieldPath(failure.InstanceLocation), Reason: ReasonBlock}, nil
 	}
 	var doc document
 	if err := json.Unmarshal(c.raw, &doc); err != nil {
@@ -210,19 +226,19 @@ func checkBlocks(doc document, requireSignup bool) *Issue {
 		for i, block := range step.blocks {
 			path := fieldpath.Index(step.path, i)
 			if ids[block.Props.ID] {
-				return &Issue{Path: path + ".props.id", Reason: "Give each block a unique ID."}
+				return &Issue{Path: path + ".props.id", Reason: ReasonBlockIDs}
 			}
 			ids[block.Props.ID] = true
 			if markup.MatchString(block.Props.Label) || markup.MatchString(block.Props.Text) || markup.MatchString(block.Props.Alt) {
-				return &Issue{Path: path + ".props", Reason: "Use plain text in this block."}
+				return &Issue{Path: path + ".props", Reason: ReasonPlainText}
 			}
 			def := byName[block.Type]
 			if def.target != noTarget && targetHost(block.Props.URL) == "" {
-				return &Issue{Path: path + ".props.url", Reason: "Enter an absolute HTTP or HTTPS URL without credentials."}
+				return &Issue{Path: path + ".props.url", Reason: ReasonURL}
 			}
 			if def.single {
 				if controls[block.Type] {
-					return &Issue{Path: path, Reason: "Use this control only once."}
+					return &Issue{Path: path, Reason: ReasonOnce}
 				}
 				controls[block.Type] = true
 			}
@@ -238,7 +254,7 @@ func checkBlocks(doc document, requireSignup bool) *Issue {
 		}
 	}
 	if len(success) == 0 {
-		return &Issue{Path: successPath, Reason: "Add content to the success step."}
+		return &Issue{Path: successPath, Reason: ReasonSuccess}
 	}
 	return nil
 }

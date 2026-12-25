@@ -3,7 +3,6 @@ package condition
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"time"
 
@@ -16,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/conditionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
@@ -85,7 +85,7 @@ func decodeOrder(l entry) (node, error) {
 			return nil, err
 		}
 		if t.Times == nil {
-			return nil, errors.New("order count times is required")
+			return nil, i18n.Error(i18n.ConditionsOrderTimesRequired, nil)
 		}
 		if err := validation.Min(fieldname.Times, *t.Times, conditionbounds.EventTimesMin); err != nil {
 			return nil, boundError{err}
@@ -103,7 +103,7 @@ func decodeOrder(l entry) (node, error) {
 	case conditiontree.MeasureLast:
 		when, err := decodeTest(t.When, orderTestKinds)
 		if err != nil {
-			return nil, fmt.Errorf("order last: %w", err)
+			return nil, &labeledError{label: i18n.Msg(i18n.ConditionsOrderLast, nil), err: err}
 		}
 		line, err := decodeLine(t.Line)
 		if err != nil {
@@ -122,13 +122,13 @@ func decodeOrderRevenue(t storedOrder) (node, error) {
 		return nil, err
 	}
 	if t.Amount == nil {
-		return nil, errors.New("order revenue amount is required")
+		return nil, i18n.Error(i18n.ConditionsRevenueAmountRequired, nil)
 	}
 	if err := validation.Min(fieldname.Amount, int(*t.Amount), conditionbounds.RevenueAmountMin); err != nil {
 		return nil, boundError{err}
 	}
 	if t.Currency == nil {
-		return nil, errors.New("order revenue currency is required")
+		return nil, i18n.Error(i18n.ConditionsRevenueCurrencyRequired, nil)
 	}
 	if err := validation.Pattern(fieldname.Currency, *t.Currency, workspacebounds.CurrencyCodePattern); err != nil {
 		return nil, boundError{err}
@@ -164,7 +164,7 @@ func decodeLine(f *conditiontree.LineFilter) (*Path, error) {
 	}
 	path, err := CompileLineFilter(*f)
 	if err != nil {
-		return nil, fmt.Errorf("line: %w", err)
+		return nil, &labeledError{label: i18n.Msg(i18n.ConditionsLine, nil), err: err}
 	}
 	return &path, nil
 }

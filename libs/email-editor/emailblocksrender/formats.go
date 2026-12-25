@@ -1,7 +1,6 @@
 package emailblocksrender
 
 import (
-	"fmt"
 	"net/url"
 	"regexp"
 	"slices"
@@ -20,12 +19,6 @@ var formats = []*jsonschema.Format{
 	{Name: formatImageURL, Validate: onString(func(v string) error { return checkURL(v, formatImageURL) })},
 	{Name: formatVariableName, Validate: onString(checkVariableName)},
 }
-
-// formatError is why a format refuses a value: a sentence a person reads, which the refusal
-// carries as it is.
-type formatError string
-
-func (r formatError) Error() string { return string(r) }
 
 func onString(check func(string) error) func(any) error {
 	return func(v any) error {
@@ -47,7 +40,7 @@ func checkVariableName(name string) error {
 	if variableNamePattern.MatchString(name) {
 		return nil
 	}
-	return formatError(fmt.Sprintf("The variable's name %s is not a Liquid name: write a name such as first_name or a dotted path such as event.action, letters, digits, _ and - only.", show(name)))
+	return refuse(KindVariableName, map[string]any{ArgGot: show(name)})
 }
 
 var (
@@ -65,22 +58,22 @@ var (
 // scheme, or to one that begins with a Liquid output tag. An image's may be empty: an image not
 // chosen yet.
 func checkURL(value, format string) error {
-	schemes, what := linkSchemes, "The address"
+	schemes, unsafe, relative := linkSchemes, KindAddressUnsafe, KindAddressNotAbsolute
 	if format == formatImageURL {
-		schemes, what = imageSchemes, "The image's address"
+		schemes, unsafe, relative = imageSchemes, KindImageAddressUnsafe, KindImageAddressNotAbsolute
 		if value == "" {
 			return nil
 		}
 	}
 	if value == "" {
-		return formatError("The address is empty: write the absolute URL it opens.")
+		return refuse(KindAddressEmpty, nil)
 	}
 	plain, inside := splitTags(value)
 	if unsafeInURL.MatchString(plain) || unsafeInLiquid.MatchString(inside) {
-		return formatError(fmt.Sprintf("%s %s holds a space, a control character, a quote or an angle bracket; write the URL without any.", what, show(value)))
+		return refuse(unsafe, map[string]any{ArgGot: show(value)})
 	}
 	if !allowedAddress(value, plain, schemes) {
-		return formatError(fmt.Sprintf("%s %s must be an absolute URL starting with %s, or begin with a {{ variable }}.", what, show(value), quoted(prefixed(schemes))))
+		return refuse(relative, map[string]any{ArgGot: show(value), "Schemes": quoted(prefixed(schemes))})
 	}
 	return nil
 }

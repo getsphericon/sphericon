@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -106,11 +108,11 @@ func validMetadataURL(raw string) error {
 	u, err := url.Parse(raw)
 	switch {
 	case err != nil || u.Host == "":
-		return ErrInvalidRequest.With("client_id is not a valid URL")
+		return ErrInvalidRequest.With(i18n.Raw("client_id is not a valid URL"))
 	case u.Scheme != "https":
-		return ErrInvalidRequest.With("a client_id URL must use https")
+		return ErrInvalidRequest.With(i18n.Raw("a client_id URL must use https"))
 	case u.Fragment != "" || u.User != nil || u.Path == "" || u.Path == "/":
-		return ErrInvalidRequest.With("client_id must be an https URL with a path, and no fragment or credentials")
+		return ErrInvalidRequest.With(i18n.Raw("client_id must be an https URL with a path, and no fragment or credentials"))
 	}
 	return nil
 }
@@ -122,24 +124,24 @@ func (s *Module) fetchMetadata(ctx context.Context, clientID string) (*metadataD
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, clientID, http.NoBody)
 	if err != nil {
-		return nil, 0, ErrInvalidRequest.With("client_id is not a valid URL")
+		return nil, 0, ErrInvalidRequest.With(i18n.Raw("client_id is not a valid URL"))
 	}
 	req.Header.Set("Accept", "application/json")
 	resp, err := s.fetcher.Do(req)
 	if err != nil {
-		return nil, 0, ErrInvalidRequest.With("the client metadata document could not be fetched")
+		return nil, 0, ErrInvalidRequest.With(i18n.Raw("the client metadata document could not be fetched"))
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
-		return nil, 0, ErrInvalidRequest.With("the client metadata document could not be fetched")
+		return nil, 0, ErrInvalidRequest.With(i18n.Raw("the client metadata document could not be fetched"))
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxMetadataBytes+1))
 	if err != nil || len(body) > maxMetadataBytes {
-		return nil, 0, ErrInvalidRequest.With(fmt.Sprintf("the client metadata document is unreadable or larger than %d bytes", maxMetadataBytes))
+		return nil, 0, ErrInvalidRequest.With(i18n.Raw(fmt.Sprintf("the client metadata document is unreadable or larger than %d bytes", maxMetadataBytes)))
 	}
 	var doc metadataDocument
 	if err := json.Unmarshal(body, &doc); err != nil {
-		return nil, 0, ErrInvalidRequest.With("the client metadata document is not a JSON object")
+		return nil, 0, ErrInvalidRequest.With(i18n.Raw("the client metadata document is not a JSON object"))
 	}
 	if err := doc.validate(clientID); err != nil {
 		return nil, 0, err
@@ -156,15 +158,15 @@ func (d *metadataDocument) validate(clientID string) error {
 	}
 	switch {
 	case d.ClientID != clientID:
-		return ErrInvalidRequest.With("client_id in the metadata document does not match its URL")
+		return ErrInvalidRequest.With(i18n.Raw("client_id in the metadata document does not match its URL"))
 	case len(d.RedirectURIs) == 0 || len(d.RedirectURIs) > MaxRedirectURIs:
-		return ErrInvalidRequest.With(fmt.Sprintf("the metadata document needs between 1 and %d redirect_uris", MaxRedirectURIs))
+		return ErrInvalidRequest.With(i18n.Raw(fmt.Sprintf("the metadata document needs between 1 and %d redirect_uris", MaxRedirectURIs)))
 	case len(methods) > 0 && !slices.Contains(methods, AuthMethodNone):
-		return ErrInvalidRequest.With("only token_endpoint_auth_method none is supported")
+		return ErrInvalidRequest.With(i18n.Raw("only token_endpoint_auth_method none is supported"))
 	}
 	d.RedirectURIs = acceptedRedirectURIs(d.RedirectURIs)
 	if len(d.RedirectURIs) == 0 {
-		return ErrInvalidRequest.With("redirect_uris must be https URLs (or http on a loopback host) without a fragment")
+		return ErrInvalidRequest.With(i18n.Raw("redirect_uris must be https URLs (or http on a loopback host) without a fragment"))
 	}
 	return nil
 }

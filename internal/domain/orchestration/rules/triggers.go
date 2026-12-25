@@ -3,10 +3,11 @@ package rules
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
@@ -91,12 +92,12 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 					field = at + ".selection.channels"
 				}
 			}
-			return nil, ErrInvalid.Reason(field, "this action does not permit Rules on the selected Channels", "")
+			return nil, ErrInvalid.Reason(field, i18n.Msg(i18n.ReasonsTriggerNotPermitted, nil), nil)
 		}
 		t.Channels = slices.Clone(t.Channels)
 		slices.Sort(t.Channels)
 		if len(t.Channels) != len(slices.Compact(slices.Clone(t.Channels))) {
-			return nil, ErrInvalid.Reason(at+".selection.channels", "select each Channel once", "")
+			return nil, ErrInvalid.Reason(at+".selection.channels", i18n.Msg(i18n.ReasonsChannelOnce, nil), nil)
 		}
 		if err := m.checkTriggerFilter(ctx, s, t, at+".filter"); err != nil {
 			return nil, err
@@ -105,7 +106,7 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 		t.Kind = ""
 		if previous := slices.IndexFunc(out, func(other eventmatcher.Matcher) bool { return other.Action == t.Action }); previous >= 0 {
 			if !jsonvalue.Same(out[previous], t) {
-				return nil, ErrInvalid.Reason(at+".selection.action", "select each action once", "")
+				return nil, ErrInvalid.Reason(at+".selection.action", i18n.Msg(i18n.ReasonsActionOnce, nil), nil)
 			}
 			continue
 		}
@@ -122,21 +123,21 @@ func (m *Module) checkTriggerFilter(ctx context.Context, s *ent.Scoped, t eventm
 		return nil
 	}
 	if t.Filter.Size() > MaxConditionNodes {
-		return ErrInvalid.Reason(at, fmt.Sprintf("a filter has at most %d groups and tests", MaxConditionNodes), "")
+		return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsFilterMax, map[string]any{i18n.ArgCount: MaxConditionNodes}), nil)
 	}
 	_, err := condition.CompileSelectedEventFilter(t.Action, t.Channels, *t.Filter)
 	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
 		return errors.Join(fields.Under(at), ErrInvalid)
 	}
 	if err != nil {
-		return ErrInvalid.Reason(at, err.Error(), "")
+		return ErrInvalid.Reason(at, validation.TextOf(err), nil)
 	}
 	unknown, err := m.senders.Unknown(ctx, s, condition.FilterSenders(*t.Filter))
 	if err != nil {
 		return err
 	}
 	if unknown != nil {
-		return ErrInvalid.Reason(at, unknown.Missing(), "")
+		return ErrInvalid.Reason(at, unknown.Missing(), nil)
 	}
 	named := condition.NamedDefinitions(t.Action, *t.Filter)
 	for _, tag := range named.Tags {
@@ -145,7 +146,7 @@ func (m *Module) checkTriggerFilter(ctx context.Context, s *ent.Scoped, t eventm
 			return err
 		}
 		if !ok {
-			return ErrInvalid.Reason(at, fmt.Sprintf("the Workspace does not have the Tag %q", tag), "")
+			return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsNoTag, map[string]any{i18n.ArgName: tag}), nil)
 		}
 	}
 	for _, key := range named.CustomFields {
@@ -154,20 +155,20 @@ func (m *Module) checkTriggerFilter(ctx context.Context, s *ent.Scoped, t eventm
 			return err
 		}
 		if !ok {
-			return ErrInvalid.Reason(at, fmt.Sprintf("the Workspace does not have the Custom field %q", key), "")
+			return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsNoRuleCustomField, map[string]any{i18n.ArgName: key}), nil)
 		}
 	}
 	for _, form := range named.Forms {
 		id, err := strconv.ParseInt(form, 10, 64)
 		if err != nil || id <= 0 || strconv.FormatInt(id, 10) != form {
-			return ErrInvalid.Reason(at, "formId must be the id of an On-site form in this Workspace", "")
+			return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsFormId, nil), nil)
 		}
 		ok, err := s.OnsiteForm().Query().Where(onsiteform.ID(id)).Exist(ctx)
 		if err != nil {
 			return err
 		}
 		if !ok {
-			return ErrInvalid.Reason(at, fmt.Sprintf("the Workspace does not have the On-site form %q", form), "")
+			return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsNoForm, map[string]any{i18n.ArgName: form}), nil)
 		}
 	}
 	return nil

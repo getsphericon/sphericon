@@ -29,12 +29,6 @@ func TestPreferredIsTheFirstLanguageOfTheBrowsersThatIsWritten(t *testing.T) {
 	}
 }
 
-func TestAMessageACatalogLacksComesThroughInEnglish(t *testing.T) {
-	got := i18n.TIn(i18n.Russian, i18n.EmailFooterUnsubscribeLink, nil)
-
-	assert.Equal(t, "unsubscribe or change your preferences", got)
-}
-
 func FuzzPreferred(f *testing.F) {
 	for _, header := range []string{"", "ru-RU,ru;q=0.9", "de, es;q=0.1", ";q=;,,*"} {
 		f.Add(header)
@@ -44,4 +38,12 @@ func FuzzPreferred(f *testing.F) {
 
 		assert.Contains(t, []i18n.Language{i18n.English, i18n.Russian, i18n.Spanish}, got)
 	})
+}
+
+func TestASpanishListSaysEBeforeTheSoundI(t *testing.T) {
+	cases := map[string]string{"Importar": "a e Importar", "«Hijos»": "a e «Hijos»", "hielo": "a y hielo", "Nombre": "a y Nombre"}
+
+	for last, want := range cases {
+		assert.Equal(t, want, i18n.List(i18n.Raw("a"), i18n.Raw(last)).In(i18n.Spanish), last)
+	}
 }

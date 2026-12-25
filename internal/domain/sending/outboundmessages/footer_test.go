@@ -29,22 +29,19 @@ import (
 // footerAddress is Acme's address line as the footer writes it.
 const footerAddress = "100 Market Street"
 
-// footerSentence is the fallback unsubscribe sentence in the Instance's language, up to its link:
+// footerSentence is the fallback unsubscribe sentence in English, up to its link:
 // read from the catalog the send reads it from, not written out here.
 var footerSentence = func() string {
 	const link = "\x00"
-	sentence, _, _ := strings.Cut(i18n.T(i18n.EmailFooterUnsubscribe, map[string]any{"Link": link}), link)
+	sentence, _, _ := strings.Cut(i18n.TIn(i18n.English, i18n.EmailFooterUnsubscribe, map[string]any{"Link": link}), link)
 	return strings.TrimSpace(sentence)
 }()
 
-// footerLinkText is the text of the fallback's link in the same catalog.
-var footerLinkText = i18n.T(i18n.EmailFooterUnsubscribeLink, nil)
-
 // sendFooter sends body as a marketing email of the source (the Broadcasts or the hold demo
 // Automation) and returns what reached the provider.
-func sendFooter(t *testing.T, source sendingsource.Source, track bool, body string) messaging.EmailMessage {
+func sendFooter(t *testing.T, source sendingsource.Source, track bool, body string, options ...testhelper.Option) messaging.EmailMessage {
 	t.Helper()
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, options...)
 	key := fmt.Sprintf("footer:%s:%v", source.Kind(), track)
 	req := marketing(t, env, key, fixtures.ContactAliceID)
 	if source.Kind() == sendingsource.KindAutomation {
@@ -214,15 +211,12 @@ func TestTheFooterLinkOptsOutOfTheMessagesSendingSource(t *testing.T) {
 	}
 }
 
-// The line the send adds is the catalog's sentence of the Instance's language around its link.
-func TestTheAppendedLineIsTheCatalogsSentenceWithItsLink(t *testing.T) {
-	eachSend(t, `<p>Hi</p>`, func(t *testing.T, msg messaging.EmailMessage) {
-		t.Helper()
-		require.NotEmpty(t, footerSentence, "the catalog has the sentence")
-		assert.Contains(t, msg.HTML, footerSentence+` <a href="`+msg.ListUnsubscribeURL+`">`+footerLinkText+`</a>.`)
-		assert.Contains(t, msg.Text, footerSentence)
-		assert.Contains(t, msg.Text, footerLinkText)
-	})
+// The line the send adds is the app's words in English around its link, whatever the Instance's
+// language is (ADR 0381).
+func TestTheAppendedLineIsEnglishOnARussianInstance(t *testing.T) {
+	msg := sendFooter(t, sendingsource.Broadcasts(), false, `<p>Hi</p>`, testhelper.WithLocale(t, "ru"))
+
+	assert.Contains(t, msg.HTML, `If you no longer wish to receive these emails, <a href="`+msg.ListUnsubscribeURL+`">unsubscribe or change your preferences</a>.`)
 }
 
 // What the send adds is written in the message's own style: its body font and text color, as an

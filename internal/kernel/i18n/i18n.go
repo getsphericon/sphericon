@@ -4,8 +4,9 @@
 //
 // A caller names the language (ADR 0381). The interface, its refusals and the mail to Users are in
 // the Instance's (SPHERICON_APP_LOCALE, fixed at start: T); what a person opens in a browser is in
-// the browser's (TIn, with Preferred); and what the app puts into a message is in English (TIn with
-// English). en.json holds every message; ru.json and es.json hold the ones a recipient reads.
+// the browser's (TIn, with Preferred); what answers a program and what the app puts into a message
+// are in English (WithEnglish, TIn with English). en.json, ru.json and es.json each hold every
+// message.
 package i18n
 
 import (
@@ -38,10 +39,6 @@ const (
 // (packages/analytics/src/formPhrases.ts).
 var catalogs = []Language{English, Russian, Spanish}
 
-// instanceLocales are the languages the Instance can be in: the interface is written in English only.
-// Kept in lockstep with the frontend's INSTANCE_LOCALES (src/i18n.ts) and the Vite dev plugin.
-var instanceLocales = []string{string(English)}
-
 var (
 	localizers = newLocalizers()
 	// configured is the Instance's language Configure set, nil until it runs: English. This keeps
@@ -70,9 +67,10 @@ func newLocalizers() map[Language]*goi18n.Localizer {
 
 // Normalize coerces an arbitrary locale string to one the Instance can be in, falling back
 // to "en" for anything unknown. Used by config and the SPA locale injection so
-// there is a single definition of "which locales are valid".
+// there is a single definition of "which locales are valid". The Instance can be in any language
+// a catalog is written in; the console (src/i18n.ts) and the Vite dev plugin list the same.
 func Normalize(locale string) string {
-	if slices.Contains(instanceLocales, locale) {
+	if slices.Contains(catalogs, Language(locale)) {
 		return locale
 	}
 	return string(English)
@@ -104,24 +102,36 @@ func Preferred(acceptLanguage string) Language {
 	return English
 }
 
-type requestedKey struct{}
+type languageKey struct{}
+
+type answered struct {
+	language  Language
+	recipient bool
+}
 
 // WithRequested marks ctx as a request of a page or a form a recipient opens, answered in l.
 func WithRequested(ctx context.Context, l Language) context.Context {
-	return context.WithValue(ctx, requestedKey{}, l)
+	return context.WithValue(ctx, languageKey{}, answered{language: l, recipient: true})
 }
 
-// Requested is the language WithRequested marked ctx with, and false for any other request, whose
-// answer is in the Instance's.
+// WithEnglish marks ctx as a request whose reader is a program or an agent, the external API's and
+// MCP's among them, answered in English on every Instance (ADR 0381).
+func WithEnglish(ctx context.Context) context.Context {
+	return context.WithValue(ctx, languageKey{}, answered{language: English})
+}
+
+// Requested is the language WithRequested marked ctx with, and false for any request but a
+// recipient's.
 func Requested(ctx context.Context) (Language, bool) {
-	l, ok := ctx.Value(requestedKey{}).(Language)
-	return l, ok
+	a, ok := ctx.Value(languageKey{}).(answered)
+	return a.language, ok && a.recipient
 }
 
-// Of is the language ctx is answered in: the recipient's browser's, or else the Instance's.
+// Of is the language ctx is answered in: the recipient's browser's, English for a program, and
+// otherwise the Instance's.
 func Of(ctx context.Context) Language {
-	if l, ok := Requested(ctx); ok {
-		return l
+	if a, ok := ctx.Value(languageKey{}).(answered); ok {
+		return a.language
 	}
 	return Instance()
 }
@@ -138,7 +148,7 @@ func (id ID) Key() string { return id.key }
 func T(id ID, data map[string]any) string { return TIn(Instance(), id, data) }
 
 // TIn localizes a message into l, interpolating data (Go text/template syntax, e.g. {{.Name}}) when
-// provided. A message the catalog of l lacks, or of a language there is no catalog of, comes
+// provided. A message with plural forms takes the one data's Count calls for. A message the catalog of l lacks, or of a language there is no catalog of, comes
 // through in English.
 func TIn(l Language, id ID, data map[string]any) string {
 	localizer, ok := localizers[l]
@@ -146,7 +156,11 @@ func TIn(l Language, id ID, data map[string]any) string {
 		localizer = localizers[English]
 	}
 	// Localize returns the English text together with an error when l lacks the message.
-	msg, err := localizer.Localize(&goi18n.LocalizeConfig{MessageID: id.key, TemplateData: data})
+	config := &goi18n.LocalizeConfig{MessageID: id.key, TemplateData: data}
+	if count, ok := data["Count"]; ok {
+		config.PluralCount = count
+	}
+	msg, err := localizer.Localize(config)
 	if msg == "" && err != nil {
 		return id.key
 	}
