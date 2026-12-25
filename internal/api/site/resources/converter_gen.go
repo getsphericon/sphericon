@@ -4213,7 +4213,7 @@ func (c *ConverterImpl) HoldToResource(source *ent.Hold) site.SiteWorkspaceHold 
 		siteapiSiteWorkspaceHold.ReasonCode = (*source).ReasonCode
 		siteapiSiteWorkspaceHold.Message = (*source).Message
 		siteapiSiteWorkspaceHold.Since = timestamp((*source).CreatedAt)
-		siteapiSiteWorkspaceHold.ActionURL = site.NewNilStringFromPtr((*source).ActionURL)
+		siteapiSiteWorkspaceHold.ActionURL = nilHoldActionURL((*source).ActionURL)
 	}
 	return siteapiSiteWorkspaceHold
 }

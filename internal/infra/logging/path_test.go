@@ -54,10 +54,10 @@ func TestRedactedPathHidesEveryCredentialParameter(t *testing.T) {
 	}
 	routes := make([]string, 0, 1024)
 	for contract, prefix := range map[string]string{
-		"collect": paths.Collect, "external": paths.API, "forms": paths.Forms, "service": paths.Service,
-		"site": paths.Site, "staff": paths.Staff, "staffee": paths.Staff,
+		"openapi/collect": paths.Collect, "openapi/external": paths.API, "openapi/forms": paths.Forms, "openapi/site": paths.Site,
+		"openapi/staff": paths.Staff, "ee/openapi/service": paths.Service, "ee/openapi/staffee": paths.Staff,
 	} {
-		raw, err := os.ReadFile("../../../openapi/" + contract + ".openapi.json")
+		raw, err := os.ReadFile("../../../" + contract + ".openapi.json")
 		require.NoError(t, err)
 		var spec struct {
 			Paths map[string]json.RawMessage `json:"paths"`

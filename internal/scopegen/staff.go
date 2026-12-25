@@ -2,24 +2,18 @@ package scopegen
 
 import "fmt"
 
-// The OpenAPI documents of the Staff surfaces.
-const (
-	staffSpec   = "openapi/staff.openapi.json"
-	staffeeSpec = "openapi/staffee.openapi.json"
-)
+const staffSpec = "openapi/staff.openapi.json"
 
 // StaffPermissionsMap is the operation-to-permissions map of the core Staff surface (ADR 0230).
-var StaffPermissionsMap = staffPermissionTable(staffSpec, "internal/api/staff/permissions_gen.go", "staffapi", "gen/staff")
+var StaffPermissionsMap = StaffPermissionTable(staffSpec, "internal/api/staff/permissions_gen.go", "staffapi", "gen/staff")
 
-// StaffeePermissionsMap is the same map for the Enterprise sections of the Staff console.
-var StaffeePermissionsMap = staffPermissionTable(staffeeSpec, "ee/api/staff/permissions_gen.go", "staffeeapi", "gen/staffee")
-
-// staffPermissionTable is the map of a Staff surface: every operation that takes the Staff cookie
+// StaffPermissionTable is the map of a Staff surface, the core's or an Edition's, whose generated
+// package is gen, relative to the module: every operation that takes the Staff cookie
 // declares `x-required-permissions` (`#[]`: any signed-in Staff member), and an operation that
 // takes no sign-in declares none and has no entry. `tsp compile` refuses a missing or misplaced
 // declaration first (`@everyOperationDeclares("staffPermissions")`); the row is the last guard on
 // the document, since an operation with no entry is refused to everyone.
-func staffPermissionTable(spec, out, alias, gen string) Table {
+func StaffPermissionTable(spec, out, alias, gen string) Table {
 	return Table{
 		Spec:    spec,
 		Out:     out,
@@ -50,7 +44,7 @@ func staffPermissionTable(spec, out, alias, gen string) Table {
 				case !declared:
 					return nil, fmt.Errorf("%s declares no %s: declare its Staff permissions in TypeSpec, an empty list for any signed-in Staff member", op, permissionsExtension)
 				}
-				rows = append(rows, fmt.Sprintf("%s.%sOperation: %s", alias, op.Name(), names("staffpermission.", perms)))
+				rows = append(rows, fmt.Sprintf("%s.%sOperation: %s", alias, op.Name(), Names("staffpermission.", perms)))
 			}
 			return rows, nil
 		},

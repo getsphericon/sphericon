@@ -1,5 +1,5 @@
 import "@typespec/openapi";
-import "../../lib/main.tsp";
+import "../../../../typespec/lib/main.tsp";
 
 namespace Sphericon;
 

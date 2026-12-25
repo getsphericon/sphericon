@@ -84,7 +84,7 @@ func siteAccess(op Operation) (string, error) {
 		}
 		fields = append(fields, "workspace: true")
 		if len(perms) > 0 {
-			fields = append(fields, "permissions: []memberships.Permission"+names("memberships.Perm", perms))
+			fields = append(fields, "permissions: []memberships.Permission"+Names("memberships.Perm", perms))
 		}
 		if withheld {
 			fields = append(fields, "whileWithheld: true")

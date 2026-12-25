@@ -20,21 +20,27 @@ function declarationPath(node: Node): string {
   return names.join('.')
 }
 
+// The path of a file inside the one of roots that holds it; its first element is the surface.
+function withinRoots(roots: string[], path: string): string {
+  const paths = roots.map((root) => relative(root, path))
+  return paths.find((inside) => !inside.startsWith('..')) ?? path
+}
+
 function contractDependencies(
   program: Program,
-  root: string,
+  roots: string[],
   surfaces: ReadonlySet<string>,
 ): string[] {
   const findings = new Set<string>()
   for (const script of program.sourceFiles.values()) {
-    const file = relative(root, script.file.path)
+    const file = withinRoots(roots, script.file.path)
     const owner = file.split('/')[0] ?? ''
     if (!surfaces.has(owner) && owner !== 'common' && owner !== 'lib') {
       continue
     }
     function visit(node: Node): void {
       if (node.kind === SyntaxKind.ImportStatement && node.path.value.startsWith('.')) {
-        const imported = relative(root, resolve(script.file.path, '..', node.path.value))
+        const imported = withinRoots(roots, resolve(script.file.path, '..', node.path.value))
         const importedOwner = imported.split('/')[0] ?? ''
         if (surfaces.has(importedOwner) && importedOwner !== owner) {
           findings.add(`${file} -> ${imported}`)
@@ -45,7 +51,7 @@ function contractDependencies(
         const target = getNodeForTarget(type)
         const location = getSourceLocation(target)
         if (target !== undefined && location !== undefined) {
-          const targetFile = relative(root, location.file.path)
+          const targetFile = withinRoots(roots, location.file.path)
           const targetOwner = targetFile.split('/')[0] ?? ''
           const foreignSurface = surfaces.has(targetOwner) && targetOwner !== owner
           const sharedTransportType =
@@ -69,17 +75,19 @@ function contractDependencies(
   return [...findings]
 }
 
-/** Compare identities of references, so equally shaped declarations remain independent. */
-export async function findContractSurfaceDependencies(root: string): Promise<string[]> {
-  const surfaces = new Set(
+/**
+ * Compare identities of references, so equally shaped declarations remain independent. The surfaces
+ * are the directories of every root, so one of an Edition may not use one of the core either.
+ */
+export async function findContractSurfaceDependencies(...roots: string[]): Promise<string[]> {
+  const projects = roots.flatMap((root) =>
     readdirSync(root, { withFileTypes: true })
       .filter((dir) => dir.isDirectory() && dir.name !== 'common' && dir.name !== 'lib')
-      .map((dir) => dir.name),
+      .map((dir) => ({ surface: dir.name, main: join(root, dir.name, 'main.tsp') })),
   )
+  const surfaces = new Set(projects.map(({ surface }) => surface))
   const programs = await Promise.all(
-    [...surfaces].map(async (surface) =>
-      compile(NodeHost, join(root, surface, 'main.tsp'), { noEmit: true }),
-    ),
+    projects.map(async ({ main }) => compile(NodeHost, main, { noEmit: true })),
   )
   const dependencies = new Set<string>()
   for (const program of programs) {
@@ -88,7 +96,7 @@ export async function findContractSurfaceDependencies(root: string): Promise<str
         program.diagnostics.map((diagnostic) => formatDiagnostic(diagnostic)).join('\n'),
       )
     }
-    for (const dependency of contractDependencies(program, root, surfaces)) {
+    for (const dependency of contractDependencies(program, roots, surfaces)) {
       dependencies.add(dependency)
     }
   }

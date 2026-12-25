@@ -9,7 +9,7 @@ interface Operation {
 
 function contractOperations(surface: string) {
   const { paths }: { paths: Record<string, Record<string, Operation>> } = JSON.parse(
-    readFileSync(`openapi/${surface}.openapi.json`, 'utf8'),
+    readFileSync(`${surface === 'staffee' ? 'ee/' : ''}openapi/${surface}.openapi.json`, 'utf8'),
   )
   return Object.values(paths)
     .flatMap((path) => Object.values(path))

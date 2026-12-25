@@ -33,4 +33,5 @@ The same tiers as the core (ADR 0102, `docs/architecture/enterprise.md`, "Enterp
 modules in `ee/domain/<context>/<module>`, in the core's contexts, use cases in `ee/usecase/<name>`,
 the Enterprise surfaces in `ee/api`, the Edition that assembles them in `ee/ee.go`, and the License
 key's gate in `ee/licensekey`. The Enterprise screens of the Staff console are in `ee/console`
-(`docs/architecture/frontend.md`, "An Edition's screens"). `easement.yml` checks the boundaries: the core never imports `ee/`.
+(`docs/architecture/frontend.md`, "An Edition's screens"). The contracts of the Enterprise surfaces
+are in `ee/typespec` and `ee/openapi`, their servers in `ee/gen`, and `ee/codegen` says what the core's generators write from them. `easement.yml` checks the boundaries: the core never imports `ee/`.

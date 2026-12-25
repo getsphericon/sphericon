@@ -1,7 +1,7 @@
 // Package scopegen writes the access tables of the API surfaces (ADR 0026, ADR 0061) from what
 // the TypeSpec contract declares on each operation of an OpenAPI document, and the Go types of
-// the contract's access vocabularies (Permission, API token scope, the scopes a User may give, the
-// Service credential scope) in the packages that read them, with the other contract vocabulary the
+// the contract's access vocabularies (Permission, API token scope, the scopes a User may give)
+// in the packages that read them, with the other contract vocabulary the
 // core shares (the System event actions, the problem codes a refusal carries). A Table is one generated Go file; Tables lists every file `tools/scopegen` writes. Every
 // operation of a table's document must carry the declaration the table reads, and a missing one,
 // or one its row would not enforce, fails generation, so an operation is never open by omission: a
@@ -202,24 +202,24 @@ const (
 	coreSpec     = "tmp/core.openapi.json"
 	siteSpec     = "openapi/site.openapi.json"
 	externalSpec = "openapi/external.openapi.json"
-	serviceSpec  = "openapi/service.openapi.json"
 )
 
-// Tables are the files `tools/scopegen` writes.
+// Tables are the files `tools/scopegen` writes: the core's. An Edition writes those of its own
+// contracts with Write.
 var Tables = []Table{
-	ServiceScopes, ExternalScopes, ExternalPermissions, SitePermissions, GrantPermissions,
-	Permissions, StaffPermissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, SystemEventCatalogue, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, ProblemCodes, ProblemStatuses, CollectStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
+	ExternalScopes, ExternalPermissions, SitePermissions, GrantPermissions,
+	Permissions, StaffPermissions, TokenScopes, UserScopes, SystemEventActions, SystemEventCatalogue, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, ProblemCodes, ProblemStatuses, CollectStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
 	AutomationWarnings, FormObservations, OnsiteFormRules, TrackingOutcomes, AttentionReportKinds, AttentionWebhookKinds, ErasureKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
-	StaffRateLimits, StaffPermissionsMap, StaffeePermissionsMap, SiteLinks, APILinks,
+	StaffRateLimits, StaffPermissionsMap, SiteLinks, APILinks,
 	sendingWebhookData, contactWebhookData, orchestrationWebhookData,
 }
 
-// WriteAll writes the Go file of every table of Tables, reading and parsing each document once.
-func WriteAll() error {
+// Write writes the Go file of every table, reading and parsing each document once.
+func Write(tables []Table) error {
 	docs := map[string]Document{}
-	for i := range Tables {
-		t := &Tables[i]
+	for i := range tables {
+		t := &tables[i]
 		doc, ok := docs[t.Spec]
 		if !ok {
 			spec, err := os.ReadFile(t.Spec)
@@ -417,8 +417,8 @@ func valueName(v string) string {
 	return Pascal(v, func(r rune) bool { return r == ':' || r == '.' || r == '_' })
 }
 
-// names renders values as a Go slice literal of the identifiers prefix+valueName, or nil.
-func names(prefix string, values []string) string {
+// Names renders values as a Go slice literal of the identifiers prefix+valueName, or nil.
+func Names(prefix string, values []string) string {
 	if len(values) == 0 {
 		return "nil"
 	}

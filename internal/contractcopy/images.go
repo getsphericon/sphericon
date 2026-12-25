@@ -18,9 +18,9 @@ import (
 // Member clicks. Its names are a copy of what the contract says, so CheckImages holds them to it.
 const ImageRule = "ast-grep/rules/remote-image-loads-on-click.yml"
 
-// consoleSpecs are the contracts whose resources the frontend renders: the app's and the Staff
-// console's.
-var consoleSpecs = []string{"site.openapi.json", "staff.openapi.json", "staffee.openapi.json"}
+// ConsoleSpecs are the contracts whose resources the frontend renders: the app's and the Staff
+// console's, with the Edition's sections of it.
+var ConsoleSpecs = []string{"openapi/site.openapi.json", "openapi/staff.openapi.json", "ee/openapi/staffee.openapi.json"}
 
 // imageName is a field name that says it holds an image's URL.
 var imageName = regexp.MustCompile(`(?i)image|avatar|logo|photo|icon`)
@@ -28,20 +28,20 @@ var imageName = regexp.MustCompile(`(?i)image|avatar|logo|photo|icon`)
 // imageURLRef is the contract's scalar of an image's https URL.
 const imageURLRef = "#/components/schemas/ImageUrl"
 
-// CheckImages reports every untrusted image field of a contract the console renders that the
+// CheckImages reports every untrusted image field of specs, the contracts the console renders, that the
 // click-to-load rule does not account for. An image field is a property the contract marks
 // x-untrusted whose schema is the ImageUrl scalar or whose name names an image. The rule accounts
 // for it when every list of names it matches against holds the field's name, or when its
 // metadata.memberWritten names the field (`<Schema>.<field>`): ADR 0132 holds back only what a
 // non-Member wrote.
-func CheckImages(root, specDir string) ([]string, error) {
+func CheckImages(root string, specs []string) ([]string, error) {
 	rule, err := readImageRule(filepath.Join(root, ImageRule))
 	if err != nil {
 		return nil, err
 	}
 	var out []string
-	for _, spec := range consoleSpecs {
-		fields, err := untrustedImages(filepath.Join(root, specDir, spec))
+	for _, spec := range specs {
+		fields, err := untrustedImages(filepath.Join(root, spec))
 		if err != nil {
 			return nil, err
 		}

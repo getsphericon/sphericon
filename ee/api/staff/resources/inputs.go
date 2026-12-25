@@ -6,7 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"

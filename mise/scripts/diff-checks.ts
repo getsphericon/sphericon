@@ -53,7 +53,7 @@ export function planFor(files: string[]): Plan {
         isGoSource(file) ||
         isTypeScript(file) ||
         (file.startsWith('fixtures/') && file.endsWith('.yml')) ||
-        (file.startsWith('openapi/') && file.endsWith('.openapi.json')) ||
+        /^(ee\/)?openapi\/.*\.openapi\.json$/.test(file) ||
         file.startsWith('ast-grep/rules/'),
     ),
     frontend: files.some(
@@ -94,7 +94,10 @@ export const maxLintPackages = 40
 // The generated trees, which check:be leaves out of a whole run too (mise/tasks.toml): golangci-lint
 // drops every finding there, after half an hour on a cold gen/external.
 function isHandwritten(modulePath: string, path: string): boolean {
-  const [tree, sub] = path.slice(modulePath.length + 1).split('/')
+  const [tree, sub] = path
+    .slice(modulePath.length + 1)
+    .replace(/^ee\/gen\b/, 'gen')
+    .split('/')
   return tree !== 'gen' && (tree !== 'ent' || sub === 'schema')
 }
 

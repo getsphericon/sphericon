@@ -4,7 +4,7 @@
 package holdbounds
 
 // ReasonCode is the machine code of a Hold's reason.
-// From service HoldInput.reasonCode.
+// From site SiteWorkspaceHold.reasonCode.
 const (
 	ReasonCodeMinLength = 1
 	ReasonCodeMaxLength = 64
@@ -12,14 +12,14 @@ const (
 )
 
 // Message is the message a Hold shows the Workspace's Owner.
-// From service HoldInput.message.
+// From site SiteWorkspaceHold.message.
 const (
 	MessageMinLength = 1
 	MessageMaxLength = 1000
 )
 
 // ActionURL is where an Owner or Admin can resolve a Hold.
-// From service HoldActionUrl.
+// From site SiteHoldActionUrl.
 const (
 	ActionURLMaxLength = 2048
 	ActionURLPattern   = `^https://`

@@ -5,7 +5,7 @@ package resources
 
 import (
 	workspaceoversight "github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
-	staffee "github.com/getsphericon/sphericon/gen/staffee"
+	staffee "github.com/getsphericon/sphericon/ee/gen/staffee"
 	holds "github.com/getsphericon/sphericon/internal/domain/sending/holds"
 )
 

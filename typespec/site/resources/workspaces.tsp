@@ -14,18 +14,28 @@ model SiteWorkspaceHold {
   /** The setter's key, unique per Workspace */
   key: string;
 
-  /** Machine reason code the setter gave */
+  /** Machine reason code the setter gave: lowercase letters, digits and underscores */
+  @minLength(1)
+  @maxLength(64)
+  @pattern("^[a-z0-9_]+$")
   reasonCode: string;
 
   /** The setter's message for the Owner, to show as given */
+  @minLength(1)
+  @maxLength(1000)
   message: string;
 
   /** When the hold was set */
   since: Timestamp;
 
   /** Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given */
-  actionUrl: string | null;
+  actionUrl: SiteHoldActionUrl | null;
 }
+
+// A bound of a value that may be null sits on a scalar of its own (ADR 0222).
+@maxLength(2048)
+@pattern("^https://")
+scalar SiteHoldActionUrl extends string;
 
 /** The saved Workspace and any advice about the submitted settings. */
 model SiteWorkspaceUpdateResult {

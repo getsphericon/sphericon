@@ -1,4 +1,4 @@
-import "../../lib/main.tsp";
+import "../../../../typespec/lib/main.tsp";
 
 // The actions, targets and entries of a Workspace's Audit log: /ui, /ui-staff and /api show the
 // same, and filter by action. An entry is a template, as the Staff console names one more kind of

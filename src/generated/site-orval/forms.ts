@@ -9836,6 +9836,17 @@ export const SiteGenericConfig = zod.object({
 export type SiteGenericConfig = zod.input<typeof SiteGenericConfig>;
 export type SiteGenericConfigOutput = zod.output<typeof SiteGenericConfig>;
 
+export const SiteHoldActionUrlMax = 2048;
+
+
+export const SiteHoldActionUrlRegExp = new RegExp('^https:/');
+
+
+export const SiteHoldActionUrl = zod.string().max(SiteHoldActionUrlMax).regex(SiteHoldActionUrlRegExp);
+
+export type SiteHoldActionUrl = zod.input<typeof SiteHoldActionUrl>;
+export type SiteHoldActionUrlOutput = zod.output<typeof SiteHoldActionUrl>;
+
 export const SiteIdentityLinkInput = zod.object({
   "provider": zod.string().describe('The registry name of the Sign-in provider to link'),
   "currentPassword": zod.string().exactOptional().describe('Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048).')
@@ -12585,13 +12596,23 @@ export const SiteWebhookSecretRotationResponse = zod.object({
 export type SiteWebhookSecretRotationResponse = zod.input<typeof SiteWebhookSecretRotationResponse>;
 export type SiteWebhookSecretRotationResponseOutput = zod.output<typeof SiteWebhookSecretRotationResponse>;
 
+export const siteWorkspaceHoldReasonCodeMin = 1;
+export const siteWorkspaceHoldReasonCodeMax = 64;
+
+
+export const siteWorkspaceHoldReasonCodeRegExp = new RegExp('^[a-z0-9_]+$');
+export const siteWorkspaceHoldMessageMin = 1;
+export const siteWorkspaceHoldMessageMax = 1000;
+
+
+
 export const SiteWorkspaceHold = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "key": zod.string().describe('The setter\'s key, unique per Workspace'),
-  "reasonCode": zod.string().describe('Machine reason code the setter gave'),
-  "message": zod.string().describe('The setter\'s message for the Owner, to show as given'),
+  "reasonCode": zod.string().min(siteWorkspaceHoldReasonCodeMin).max(siteWorkspaceHoldReasonCodeMax).regex(siteWorkspaceHoldReasonCodeRegExp).describe('Machine reason code the setter gave: lowercase letters, digits and underscores'),
+  "message": zod.string().min(siteWorkspaceHoldMessageMin).max(siteWorkspaceHoldMessageMax).describe('The setter\'s message for the Owner, to show as given'),
   "since": Timestamp.describe('When the hold was set'),
-  "actionUrl": zod.union([zod.string(),zod.null()]).describe('Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given')
+  "actionUrl": zod.union([SiteHoldActionUrl,zod.null()]).describe('Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given')
 }).describe('A Staff hold on the Workspace\'s outbound sending (ADR 0009), as the Workspace\'s\nmembers see it. It is not a suspension: it is set from outside, carries its own\nmessage, and lifts by itself at its expiry.');
 
 export type SiteWorkspaceHold = zod.input<typeof SiteWorkspaceHold>;

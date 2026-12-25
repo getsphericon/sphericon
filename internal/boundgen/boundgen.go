@@ -23,6 +23,9 @@ import (
 	"strings"
 )
 
+// SpecDir holds the OpenAPI documents of the core.
+const SpecDir = "openapi"
+
 // Dir holds application bounds. Each library holds its own bounds. Paths are relative to the repository
 // root: a package <owner>bounds in a directory of its own, a file bounds_gen.go in it.
 const Dir = "internal/kernel/bounds"
@@ -79,9 +82,10 @@ type TransportBound struct {
 	Doc string
 }
 
-// ReadSpecs reads every OpenAPI document of the repository at root, by its path relative to root.
-func ReadSpecs(root string) (map[string][]byte, error) {
-	paths, err := filepath.Glob(filepath.Join(root, "openapi", "*.openapi.json"))
+// ReadSpecs reads every OpenAPI document of dir, a directory of the repository at root, by its path
+// relative to root: the core's are in SpecDir.
+func ReadSpecs(root, dir string) (map[string][]byte, error) {
+	paths, err := filepath.Glob(filepath.Join(root, dir, "*.openapi.json"))
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +95,7 @@ func ReadSpecs(root string) (map[string][]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		specs[filepath.ToSlash(filepath.Join("openapi", filepath.Base(path)))] = raw
+		specs[filepath.ToSlash(filepath.Join(dir, filepath.Base(path)))] = raw
 	}
 	return specs, nil
 }
@@ -115,7 +119,7 @@ var TSTargets = []TSTarget{
 // every TSTarget, from the repository root. A package a previous run wrote and this one does not
 // is removed.
 func Write() error {
-	specs, err := ReadSpecs(".")
+	specs, err := ReadSpecs(".", SpecDir)
 	if err != nil {
 		return err
 	}

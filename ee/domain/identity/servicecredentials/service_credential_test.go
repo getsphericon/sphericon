@@ -13,9 +13,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/eetest"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 	"github.com/getsphericon/sphericon/ent"
 	entcredential "github.com/getsphericon/sphericon/ent/servicecredential"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"

@@ -18,7 +18,7 @@ import (
 // (validation.RefuseField), and the app shows it under the field of that name, so a module names
 // the field by its constant and a name the contract does not have fails to compile.
 var FieldNames = fieldNames{
-	Specs: []string{siteSpec, externalSpec, serviceSpec, "openapi/collect.openapi.json", "openapi/staff.openapi.json", "openapi/staffee.openapi.json"},
+	Specs: []string{siteSpec, externalSpec, "openapi/collect.openapi.json", staffSpec},
 	Out:   "internal/kernel/fieldname/fieldnames_gen.go",
 }
 
@@ -46,11 +46,9 @@ func (f fieldNames) Write() error {
 
 // Generate renders the file from the documents, by name.
 func (f fieldNames) Generate(docs map[string][]byte) ([]byte, error) {
-	names := map[string]bool{}
-	for spec, raw := range docs {
-		if err := requestFields(raw, names); err != nil {
-			return nil, fmt.Errorf("scopegen: %s: %w", spec, err)
-		}
+	names, err := RequestFields(docs)
+	if err != nil {
+		return nil, err
 	}
 	byGo := map[string]string{}
 	for name := range names {
@@ -69,6 +67,17 @@ func (f fieldNames) Generate(docs map[string][]byte) ([]byte, error) {
 	}
 	b.WriteString(")\n")
 	return format.Source(b.Bytes())
+}
+
+// RequestFields are the json names of the request fields of the documents.
+func RequestFields(docs map[string][]byte) (map[string]bool, error) {
+	names := map[string]bool{}
+	for spec, raw := range docs {
+		if err := requestFields(raw, names); err != nil {
+			return nil, fmt.Errorf("scopegen: %s: %w", spec, err)
+		}
+	}
+	return names, nil
 }
 
 // requestFields adds to names the request fields of one document.

@@ -770,7 +770,7 @@ components:
   # Enterprise Edition imports one (ADR 0102): a vocabulary shared with a contract is generated into
   # the kernel, as the user scope vocabulary is into internal/kernel/tokenscope, or into the module
   # that owns it, as the Service credential scopes are into ee/domain/identity/servicecredentials.
-  gen-surfaces: { in: gen }
+  gen-surfaces: { in: [gen, ee/gen] }
   gen-telemetry: { in: gen/telemetry }
 
   # The repository's own commands under tools/, which are not the application: the generators, the CI
@@ -779,6 +779,14 @@ components:
   commands:
     in: 'tools/*'
     isolated: true
+  # The generator of the Enterprise contracts (ee/codegen), over the core's, and its command.
+  ee-commands:
+    in: 'ee/tools/*'
+    isolated: true
+  ee-codegen:
+    in: ee/codegen
+    allow_importers: [ee-commands]
+    because: a tool package serves a command of the repository, never the application
   # The packages behind the repository's own commands under tools/: the generators (scopegen,
   # boundgen, pagegen, entgen, the fixture catalog, goverter's enum transformer) and the CI checks (contractcopy, providerguard, ticketcheck, upgradecheck). No tier, no driver and no wiring imports one.
   tools:
@@ -796,8 +804,8 @@ components:
         internal/ticketcheck,
         internal/upgradecheck,
       ]
-    allow_importers: [commands]
-    because: a tool package serves a command of the repository under tools/ (a generator or a CI check), never the application
+    allow_importers: [commands, ee-commands, ee-codegen]
+    because: a tool package serves a command of the repository under tools/ or the Edition's generator (a generator or a CI check), never the application
   # What tests share below the harness: the committed fixtures' loader and catalog (fixtures, which
   # tools/seed also loads into the development database), an in-process DNS server (dnstest) and the
   # check of a Telemetry report against its contract (telemetryschema), the search for enums
@@ -1097,6 +1105,12 @@ rules:
       - name: gen-telemetry
         because: the check of a Telemetry report (telemetryschema) reads the contract ogen embeds in the Telemetry client's package (telemetryapi.SpecJSON), which stays outside `layers`
     because: test support loads the committed fixtures with the kernel's own functions (a secret's hash) and knows no driver
+  ee-codegen:
+    may_depend_on: [tools]
+    because: the Edition's generator runs the core's generators over its own contracts, never the application
+  ee-commands:
+    may_depend_on: [tools, ee-codegen]
+    because: a command of the repository runs a generator, never the application
   commands:
     may_depend_on: [tools, testsupport]
     because: a command of the repository runs a generator, a CI check or the development database, never the application
@@ -1423,6 +1437,7 @@ unowned:
   - e2e/**
   # The TypeSpec contract's decorators (ADR 0069), loaded by the TypeSpec compiler.
   - typespec/**
+  - ee/typespec/**
   # The frontend's ambient type declarations (the i18next resources), read by tsc, imported by none.
   - types/**
   # Tool configs and the embed file at the repository root. A glob without a directory

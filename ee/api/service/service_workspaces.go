@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 )
 
 // ServiceWorkspaceFeedList is the Workspaces created or changed since a cursor, each

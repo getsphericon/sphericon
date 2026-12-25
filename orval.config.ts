@@ -62,11 +62,12 @@ function browserClient(
   operations: NonNullable<OverrideOutput['operations']>,
 ) {
   const baseUrl = name === 'site' ? '/ui' : '/ui-staff'
+  const edition = name === 'staffee'
   const input = {
-    target: `./openapi/${name}.openapi.json`,
+    target: `./${edition ? 'ee/' : ''}openapi/${name}.openapi.json`,
     override: { transformer: browserInput },
   }
-  const directory = `./${name === 'staffee' ? 'ee/console' : 'src'}/generated/${name}-orval`
+  const directory = `./${edition ? 'ee/console' : 'src'}/generated/${name}-orval`
   return {
     [name]: {
       input,

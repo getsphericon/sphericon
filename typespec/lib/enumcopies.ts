@@ -93,15 +93,15 @@ export function findEnumCopies(program: Program, root: string): string[] {
   return out
 }
 
-/** The findings of every contract of `root`: each `typespec/<project>/main.tsp` but the libraries. */
-export async function findContractEnumCopies(root: string): Promise<string[]> {
-  const projects = readdirSync(join(root, 'typespec'), { withFileTypes: true }).filter(
-    (dir) => dir.isDirectory() && dir.name !== 'lib' && dir.name !== 'common',
+/** The findings of every contract of `root`: each `<dir>/<project>/main.tsp` but the libraries. */
+export async function findContractEnumCopies(root: string, dirs: string[]): Promise<string[]> {
+  const projects = dirs.flatMap((dir) =>
+    readdirSync(join(root, dir), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name !== 'lib' && entry.name !== 'common')
+      .map((entry) => join(root, dir, entry.name, 'main.tsp')),
   )
   const programs = await Promise.all(
-    projects.map(async (dir) =>
-      compile(NodeHost, join(root, 'typespec', dir.name, 'main.tsp'), { noEmit: true }),
-    ),
+    projects.map(async (main) => compile(NodeHost, main, { noEmit: true })),
   )
   const found = new Set(programs.flatMap((program) => findEnumCopies(program, root)))
   return [...found].toSorted()

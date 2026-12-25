@@ -136,11 +136,11 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   | Squawk        | `-- squawk-ignore <rule>` on the line before, under a comment why | not checked (`ent/schema/AGENTS.md`)       |
   | check:copies  | `// contractcopy-ignore-next-line -- <why>`                       | the check itself                           |
 
-- **Rule 1, `handmapper`.** A function that takes an ent entity and returns a type of a `gen/*` package
+- **Rule 1, `handmapper`.** A function that takes an ent entity and returns a type of a `gen/*` or `ee/gen/*` package
   must map through a goverter converter (it calls a `...Converter`/`...ConverterImpl` method, directly or
   through a package function that does) or be registered in the converter (`goverter:extend`, or named in
   a `goverter:map ... | helper` line). Add the mapping to the surface's `Converter` instead; test files are not checked.
-  Whatever a function takes, a composite literal of a `gen/*` type whose elements copy a field of an ent entity
+  Whatever a function takes, a composite literal of a type of these packages whose elements copy a field of an ent entity
   (directly, through a conversion or a helper call, or through a loaded edge: a handler that loops over the rows a
   module returned) is a finding in the handler packages (`/collect` and `ee/api/staff` too) and `internal/server`; a
   value handed to a converter method, and a fact decided from a field (`u.PasswordHash != ""`), are not. Make it a
@@ -156,7 +156,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   method (ADR 0239): goverter's check that every field is mapped then covers every resource; map the field with
   `goverter:map` (a helper, or a `goverter:context` argument for a value the row lacks). Only the input converters
   (`Inputs`, `StaffInputs`, `ServiceInputs`) keep it.
-- **Rule 6, `check:copies` (`tools/contractcopy`, in `check`).** It reads the generated `openapi/*.openapi.json`
+- **Rule 6, `check:copies` (`tools/contractcopy`, in `check`).** It reads the generated `*.openapi.json` of `openapi/` and `ee/openapi/`
   and fails on a hand-written copy of its values: a Go list, `case` list or TypeScript array (its
   spreads aside) or union of literals, or a TypeScript file's top-level string constants together, that
   restates an enum (all of its values, or three or more that are a quarter of a larger one),
@@ -195,7 +195,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `check:copies` reads no Go constant. `TestEveryBoundIsCheckedByItsOwner` (`tools/analyzers/entityaccess`)
   refuses a listed bound that no non-test code of its owner uses. Every bound of every OpenAPI document on
   what a client sends (a request body, a parameter, the schemas they reach) is accounted for: a line of
-  `boundgen.Bounds` (lines that share a name are one bound declared in several places, such as a field
+  `boundgen.Bounds` or, for the Enterprise contracts, of `ee/codegen` (lines that share a name are one bound declared in several places, such as a field
   of the site and the external input) or of `boundgen.TransportOnly`, which names a bound no write meets
   (a parameter of a read, the form of an identifier ogen parses, a report the Instance only sends) and
   says why. `mise run generate` fails and names every bound neither list accounts for, and every
@@ -206,7 +206,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   the change, or by `Bus.RecordAuditIn(ctx, in, entry)`, which calls it with the publisher of the bus
   transaction `in` is bound to (a domain operation that took the bus in its constructor): a call of
   `RecordAudit` on any other receiver is a finding. Package `events` calls it
-  unqualified for the generated wrappers; `ent/` and `gen/` are not read.
+  unqualified for the generated wrappers; `ent/`, `gen/` and `ee/gen/` are not read.
 - **Rule 6, `one-csv-writer` (ast-grep).** Every CSV the app writes goes through
   `internal/kernel/csvfile` (ADR 0138), which begins the file with a UTF-8 BOM and writes a cell a
   spreadsheet would run (beginning with `=`, `+`, `-`, `@`, a tab or a carriage return) with a leading
@@ -245,7 +245,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   its line; an empty reason is still a finding, there is no baseline file, and generated files (moq's mocks) are skipped.
   So does a write by any other path a test does not exercise as its own: a function of a domain or use case
   package other than the test's own that writes rows, an API operation other than a GET of a generated client
-  (`gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`; a client of a
+  (`gen/`, `ee/gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`; a client of a
   server outside this repository, `Outside` there, is no API of ours), and a
   helper of the harness that writes rows. Whether a function writes is a fact the analyzer derives: its body
   starts an ent write, carries one on through an interface of ent (a method of `ent.VersionedStore` the

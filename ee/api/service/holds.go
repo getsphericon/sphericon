@@ -5,7 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/api/service/resources"
 
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )

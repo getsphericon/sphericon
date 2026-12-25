@@ -3,6 +3,7 @@ package modulewrites_test
 import (
 	"testing"
 
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
@@ -55,4 +56,9 @@ func TestHarnessHelper(t *testing.T) {
 	c := &ent.Client{}
 	testhelper.Seed(c) // want `^rule 10: a test writes rows through a helper of the test harness`
 	testhelper.Read(c)
+}
+
+func TestThroughAnEnterpriseAPI(t *testing.T) {
+	c := &serviceapi.Client{}
+	_ = c.ServiceHoldsSet(t.Context()) // want `^rule 10: a test writes rows through an API operation another handler serves`
 }

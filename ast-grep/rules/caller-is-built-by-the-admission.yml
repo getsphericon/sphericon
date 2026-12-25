@@ -24,6 +24,7 @@ files:
 ignores:
   - ent/**
   - gen/**
+  - ee/gen/**
   - '**/*_test.go'
   - internal/domain/identity/admission/**
   - internal/testhelper/**

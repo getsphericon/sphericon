@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ee/api/staff/resources"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 )
 

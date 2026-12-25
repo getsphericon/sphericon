@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/samber/lo"
 
@@ -13,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/suspensionbounds"
 )
 
 // Suspender suspends a Workspace (ADR 0007), the one operation the command line, the Staff console
@@ -45,7 +43,7 @@ func (s *Suspender) Suspend(ctx context.Context, workspaceID int64, in SuspendIn
 	if err := by.validate(); err != nil {
 		return false, fmt.Errorf("suspend workspace %d: %w", workspaceID, err)
 	}
-	if utf8.RuneCountInString(reason) < suspensionbounds.ReasonMinLength {
+	if reason == "" {
 		return false, fmt.Errorf("suspend workspace %d: %w", workspaceID, ErrReasonRequired)
 	}
 	changed := false

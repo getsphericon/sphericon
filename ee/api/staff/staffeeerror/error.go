@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/getsphericon/sphericon/ee/api/staff/staffeeerror/mapping"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 )
 

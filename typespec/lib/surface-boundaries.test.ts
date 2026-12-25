@@ -25,3 +25,13 @@ await test('spreading a model declared by another surface is a cross-surface dep
     'external/main.tsp#ContactView -> site/main.tsp#Contact',
   ])
 })
+
+await test('a surface of one root may not use a surface of another root', async () => {
+  assert.deepEqual(
+    await findContractSurfaceDependencies(
+      join(fixtures, 'roots', 'core'),
+      join(fixtures, 'roots', 'edition'),
+    ),
+    ['service/main.tsp -> staff/main.tsp', 'service/main.tsp#MemberView -> staff/main.tsp#Member'],
+  )
+})

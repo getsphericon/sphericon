@@ -61,7 +61,7 @@ and auth scheme:
   handler in `internal/api/staff` over the Staff member module `internal/domain/identity/staffmembers` (store, login adapter,
   sessions, `Current`) and the Sign-up items module `internal/domain/identity/signupitems` (ADR 0062), whose two anonymous reads
   `/ui` serves for the sign-up form and the public Legal document pages; and the Enterprise
-  sections (`typespec/staffee`: Workspaces, holds, audit, Sign-up survey readout), handlers in `ee/api/staff`
+  sections (`ee/typespec/staffee`: Workspaces, holds, audit, Sign-up survey readout), handlers in `ee/api/staff`
   over the Enterprise module `ee/domain/insights/workspaceoversight`, served
   only with the license feature `staff` and otherwise 404. `server.NewStaffAPI` mounts the core ogen server
   with the Enterprise one as its not-found handler, so each contract routes its own paths.

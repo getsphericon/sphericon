@@ -24,9 +24,9 @@ func TestGenerateStaffPermissionsEmitsTheOperationsOfASignedInStaffMember(t *tes
 }
 
 func TestGenerateStaffPermissionsRefusesAnOperationThatDeclaresNone(t *testing.T) {
-	_, err := scopegen.StaffeePermissionsMap.Generate([]byte(`{"paths":{"/workspaces":{"get":{"operationId":"StaffWorkspaces_list"}}}}`))
+	_, err := scopegen.StaffPermissionsMap.Generate([]byte(`{"paths":{"/jobs":{"get":{"operationId":"StaffJobs_list"}}}}`))
 
-	require.ErrorContains(t, err, "StaffWorkspaces_list")
+	require.ErrorContains(t, err, "StaffJobs_list")
 	require.ErrorContains(t, err, "declares no x-required-permissions")
 }
 

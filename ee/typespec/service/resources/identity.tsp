@@ -1,4 +1,4 @@
-import "../../lib/main.tsp";
+import "../../../../typespec/lib/main.tsp";
 
 using TypeSpec.Http;
 

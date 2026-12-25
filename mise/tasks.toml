@@ -702,20 +702,20 @@ run = [
 
 ["generate:typespec:project"]
 hide = true
-usage = 'arg "<project>" help="the directory under typespec/"'
-run = 'pnpm exec tsp compile "typespec/${usage_project}"'
+usage = 'arg "<project>" help="the directory of the contract"'
+run = 'pnpm exec tsp compile "${usage_project}"'
 
 ["generate:typespec"]
 description = "TypeSpec -> OpenAPI"
 depends = [
-  "generate:typespec:project external",
-  "generate:typespec:project site",
-  "generate:typespec:project collect",
-  "generate:typespec:project forms",
-  "generate:typespec:project staff",
-  "generate:typespec:project staffee",
-  "generate:typespec:project service",
-  "generate:typespec:project telemetry",
+  "generate:typespec:project typespec/external",
+  "generate:typespec:project typespec/site",
+  "generate:typespec:project typespec/collect",
+  "generate:typespec:project typespec/forms",
+  "generate:typespec:project typespec/staff",
+  "generate:typespec:project ee/typespec/staffee",
+  "generate:typespec:project ee/typespec/service",
+  "generate:typespec:project typespec/telemetry",
 ]
 
 ["generate:openapi"]
@@ -767,14 +767,15 @@ find . -mindepth 1 -type d -empty -not -path './schema*' -not -path './template*
 '''
 
 ["generate:ogen"]
-description = "openapi/*.openapi.json -> Go (gen/<api>, ogen)"
+description = "openapi/*.openapi.json -> Go (gen/<api>, ogen), and ee/openapi -> ee/gen"
 env = { GOEXPERIMENT = "nojsonv2" }
 run = [
   # The external server is built from the contract without the headers only the server writes (openapi/ogen-server.jq).
   "mkdir -p tmp/ogen && jq -f openapi/ogen-server.jq openapi/external.openapi.json | jq -f openapi/ogen-data-export.jq > tmp/ogen/external.openapi.json",
   # A Data export streams on both surfaces (openapi/ogen-data-export.jq).
   "jq -f openapi/ogen-data-export.jq openapi/site.openapi.json > tmp/ogen/site.openapi.json",
-  "for api in site collect forms staff staffee service; do spec=openapi/$api.openapi.json; [ $api = site ] && spec=tmp/ogen/site.openapi.json; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
+  "for api in site collect forms staff; do spec=openapi/$api.openapi.json; [ $api = site ] && spec=tmp/ogen/site.openapi.json; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
+  "for api in staffee service; do heavy -- go tool ogen --config ogen.yml --target ee/gen/$api --package ${api}api --clean ee/openapi/$api.openapi.json || exit 1; done",
   "heavy -- go tool ogen --config ogen.external.yml --target gen/external --package externalapi --clean tmp/ogen/external.openapi.json",
   "heavy -- go tool ogen --config ogen.telemetry.yml --target gen/telemetry --package telemetryapi --clean openapi/telemetry.openapi.json",
 ]
@@ -814,12 +815,16 @@ description = "config and ee/wiring (the env tags and doc comments of each Envir
 run = "go generate ./config ./ee/wiring"
 
 ["generate:scopes"]
-description = "Core vocabulary and openapi/{service,external,site,staff} (x-required-scopes, x-required-permissions, x-grant-permissions, the Permission, ApiTokenScope, ServiceScope, user scope, SystemEventAction and ProblemCode enums, x-rate-limit; the request field names of every document) -> Go (scopegen.Tables, scopegen.FieldNames)"
-run = [{ task = "generate:typespec:project core" }, "go run ./tools/scopegen"]
+description = "Core vocabulary and openapi/{external,site,staff} (x-required-scopes, x-required-permissions, x-grant-permissions, the Permission, ApiTokenScope, user scope, SystemEventAction and ProblemCode enums, x-rate-limit; the request field names of every document) -> Go (scopegen.Tables, scopegen.FieldNames)"
+run = [{ task = "generate:typespec:project typespec/core" }, "go run ./tools/scopegen"]
 
 ["generate:bounds"]
 description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner under internal/kernel/bounds or libs, ADR 0264) and the tracker's bounds.gen.ts"
 run = "go run ./tools/boundgen"
+
+["generate:edition"]
+description = "ee/openapi/{service,staffee} (x-required-scopes, x-required-permissions, the ServiceScope enum) -> Go in ee/; fails when they disagree with the core on a bound or a field (ee/codegen)"
+run = "go run ./ee/tools/codegen"
 
 ["check:sdks"]
 description = "The generators of the server SDKs read the external contract (ADR 0385); their output is thrown away, since each SDK is generated in its own repository"
@@ -855,7 +860,7 @@ run = [
   { task = "generate:typespec" },
   # TypeSpec writes the documents unformatted, and fix:fe's oxfmt, in the other branch below, would
   # rewrite them while ogen reads them: formatted here, oxfmt finds nothing to write.
-  "pnpm exec oxfmt openapi",
+  "pnpm exec oxfmt openapi ee/openapi",
   # TypeSpec emits no `webhooks` object: this writes it into the external document, which the steps
   # below read.
   "node mise/scripts/generate-webhooks.ts",
@@ -866,6 +871,7 @@ run = [
   # packages of scopegen), and entc and goverter load it.
   { task = "generate:scopes" },
   { task = "generate:bounds" },
+  { task = "generate:edition" },
   # Side by side, about half a minute of each: the Go branch writes only Go files and
   # the configuration references, which oxfmt ignores, and the other reads none of them. The heavy steps
   # take turns (heavy has one slot on a four-core runner), so the server SDKs build ogen's last.
@@ -1047,7 +1053,7 @@ description = "go vet, the quick compile check, outside the heavy queue: of the 
 run = "node mise/scripts/check-vet.ts"
 
 ["check:be"]
-description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its handwritten packages: not gen/, not ent/ but ent/schema), also the analyzers' own lint and tests and go.mod tidiness; pass packages after `--` to lint only them"
+description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its handwritten packages: not gen/ and ee/gen/, not ent/ but ent/schema), also the analyzers' own lint and tests and go.mod tidiness; pass packages after `--` to lint only them"
 depends = ["build:lint", "check:lint-pins"]
 usage = 'arg "[packages]" var=#true default="./..." help="packages to lint"'
 run = '''
@@ -1068,12 +1074,12 @@ if [ "$*" != "./..." ]; then
   exit 0
 fi
 # The whole module is linted as its handwritten packages: everything but the generated trees, ogen's
-# gen/ and ent/ beside its input ent/schema. They are four fifths of the module's lines, and
+# gen/ and ee/gen/, and ent/ beside its input ent/schema. They are four fifths of the module's lines, and
 # golangci-lint drops every finding in a generated file yet still runs each linter over it
 # (whitespace alone is quadratic in a file's comments): a cold run on four cores takes 3 minutes
 # instead of 11. They are still loaded, as the dependencies of the rest.
 heavy -- .bin/custom-gcl run --allow-serial-runners \
-  $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
+  $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ee/gen|ent)(/|$)') ./ent/schema/...
 (cd tools/analyzers && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./...)
 go mod tidy -diff
 (cd tools/analyzers && go mod tidy -diff)
@@ -1162,7 +1168,7 @@ run = [
 ]
 
 ["check:copies"]
-description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads openapi/*.openapi.json; a Go bound is generated instead, tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field"
+description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads the *.openapi.json of openapi and ee/openapi; a Go bound is generated instead, tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field"
 run = ["go run ./tools/contractcopy", "node typespec/lib/check-enum-copies.ts"]
 
 ["check:generated"]
@@ -1257,11 +1263,11 @@ run = '''
 set -euo pipefail
 # --lookup-timeout: vacuum's default of 500 ms per JSONPath query can run out on a loaded machine, which skips a rule instead of failing it.
 # @sharedRoute lets two operations share one URL (ADR 0330): a URL names one operation per method.
-if grep -rn --include='*.tsp' '@sharedRoute' typespec; then
+if grep -rn --include='*.tsp' '@sharedRoute' typespec ee/typespec; then
   echo "check:openapi: @sharedRoute is refused in the TypeSpec contracts (ADR 0330)" >&2
   exit 1
 fi
-docs=$(ls openapi/*.openapi.json | grep -v external)
+docs=$(ls openapi/*.openapi.json ee/openapi/*.openapi.json | grep -v external)
 vacuum lint --no-banner --silent --no-style --fail-severity error $docs
 vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severity error -f vacuum-functions -r vacuum.urls.yaml $docs openapi/external.openapi.json
 vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severity error -f vacuum-functions -r vacuum.external.yaml openapi/external.openapi.json

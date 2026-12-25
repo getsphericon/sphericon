@@ -21,9 +21,9 @@ var holdDoc = []byte(`{"components":{"schemas":{
  "RetentionDays":{"type":"integer","minimum":1,"maximum":3650}}}}`)
 
 func TestGenerateWritesAConstantPerBoundOfAPropertyAndItsOwner(t *testing.T) {
-	pkgs, err := boundgen.Generate(map[string][]byte{"openapi/service.openapi.json": holdDoc}, []boundgen.Bound{{
+	pkgs, err := boundgen.Generate(map[string][]byte{"openapi/site.openapi.json": holdDoc}, []boundgen.Bound{{
 		Name: "HoldReasonCode", Doc: "is the machine code of a Hold's reason.",
-		Spec: "openapi/service.openapi.json", Schema: "HoldInput", Property: "reasonCode",
+		Spec: "openapi/site.openapi.json", Schema: "HoldInput", Property: "reasonCode",
 		Owners: []string{"Hold"},
 	}}, nil)
 	require.NoError(t, err)
@@ -177,7 +177,7 @@ func TestGenerateTSExportsOnlyTheBoundsATypeScriptPackageOwns(t *testing.T) {
 }
 
 func TestEveryBoundOfTheListIsInTheContract(t *testing.T) {
-	specs, err := boundgen.ReadSpecs("../..")
+	specs, err := boundgen.ReadSpecs("../..", boundgen.SpecDir)
 	require.NoError(t, err)
 
 	_, err = boundgen.Generate(specs, boundgen.Bounds, boundgen.TransportOnly)
@@ -311,15 +311,15 @@ func TestGenerateRefusesADocumentThatDeclaresASharedSchemaWithOtherValues(t *tes
 func TestReadSpecsReadsEveryDocument(t *testing.T) {
 	root := t.TempDir()
 	require.NoError(t, os.Mkdir(filepath.Join(root, "openapi"), 0o750))
-	for _, name := range []string{"site", "staffee", "telemetry"} {
+	for _, name := range []string{"site", "staff", "telemetry"} {
 		require.NoError(t, os.WriteFile(filepath.Join(root, "openapi", name+".openapi.json"), []byte(`{}`), 0o600))
 	}
 
-	specs, err := boundgen.ReadSpecs(root)
+	specs, err := boundgen.ReadSpecs(root, boundgen.SpecDir)
 	require.NoError(t, err)
 
 	paths := slices.Sorted(maps.Keys(specs))
-	require.Equal(t, []string{"openapi/site.openapi.json", "openapi/staffee.openapi.json", "openapi/telemetry.openapi.json"}, paths)
+	require.Equal(t, []string{"openapi/site.openapi.json", "openapi/staff.openapi.json", "openapi/telemetry.openapi.json"}, paths)
 }
 
 func TestGenerateRefusesATransportEntryWhosePlaceKeepsOnlyADefault(t *testing.T) {
@@ -343,13 +343,13 @@ func TestGenerateReadsTheBoundsOfAPlaceAndOfTheMembersOfItsComposition(t *testin
 	require.ErrorContains(t, err, "site NoteInput.text declares map[maxLength:10 minLength:1]")
 }
 
-// staff, staffee and telemetry are read like every document: without their entries, their bounds
+// staff and telemetry are read like every document: without their entries, their bounds
 // are left over.
 func TestEveryDocumentOfTheRepositoryIsScanned(t *testing.T) {
-	specs, err := boundgen.ReadSpecs("../..")
+	specs, err := boundgen.ReadSpecs("../..", boundgen.SpecDir)
 	require.NoError(t, err)
 	others := map[string]bool{
-		"openapi/staff.openapi.json": true, "openapi/staffee.openapi.json": true, "openapi/telemetry.openapi.json": true,
+		"openapi/staff.openapi.json": true, "openapi/telemetry.openapi.json": true,
 	}
 	bounds := slices.DeleteFunc(slices.Clone(boundgen.Bounds), func(b boundgen.Bound) bool { return others[b.Spec] })
 	transport := slices.DeleteFunc(slices.Clone(boundgen.TransportOnly), func(b boundgen.TransportBound) bool { return others[b.Spec] })
@@ -357,6 +357,5 @@ func TestEveryDocumentOfTheRepositoryIsScanned(t *testing.T) {
 	_, err = boundgen.Generate(specs, bounds, transport)
 
 	require.ErrorContains(t, err, "staff operation StaffJobs_list parameter limit")
-	require.ErrorContains(t, err, "staffee StaffSuspendInput.reason")
 	require.ErrorContains(t, err, "telemetry TelemetryReport.instanceId")
 }

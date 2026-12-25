@@ -127,7 +127,15 @@ describe('lintPackages', () => {
 
 describe('handwritten', () => {
   it('leaves out the generated trees and keeps the ent schema', () => {
-    const packages = ['m/gen/site', 'm/ent', 'm/ent/contact', 'm/ent/schema', 'm/internal/gen', 'm']
+    const packages = [
+      'm/gen/site',
+      'm/ee/gen/service',
+      'm/ent',
+      'm/ent/contact',
+      'm/ent/schema',
+      'm/internal/gen',
+      'm',
+    ]
     expect(handwritten('m', packages)).toEqual(['m/ent/schema', 'm/internal/gen', 'm'])
   })
 })
