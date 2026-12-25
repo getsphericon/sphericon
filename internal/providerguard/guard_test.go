@@ -47,6 +47,7 @@ func TestProviderGuardReportsHardcodedAdapterBehavior(t *testing.T) {
 		{ProviderId: "telegram", DisplayName: "Telegram"},
 		{ProviderId: "meta", DisplayName: "WhatsApp (Meta Cloud API)"},
 		{ProviderId: "segment", DisplayName: "Segment", DataSource: &v1.DataSourceDefinition{}},
+		{ProviderId: "postgres", DisplayName: "PostgreSQL", DataSource: &v1.DataSourceDefinition{}},
 	}
 	for _, tc := range []struct{ path, body string }{
 		{"internal/app/startup.go", `package app; import _ "github.com/getsphericon/integrations/providers/telegram"`},
@@ -66,6 +67,7 @@ func TestProviderGuardReportsHardcodedAdapterBehavior(t *testing.T) {
 		{"src/pages/setup.tsx", `const hint = 'Open Example Sync and select Integrations'`},
 		{"src/pages/setup.tsx", `if (entry.providerId === 'telegram') configureBot()`},
 		{"src/pages/setup.tsx", "switch (entry.providerId) {\n  case 'telegram': configureBot(); break\n}"},
+		{"internal/imports/route.go", `package imports; func route(provider string) bool { return provider == "postgres" }`},
 		{"typespec/site/provider.tsp", "enum ProviderId {\n  telegram,\n}"},
 		{"typespec/site/provider.tsp", `@doc("Open Example Sync and select Integrations")`},
 		{"locales/en/translation.json", `{"setup":"Open Example Sync and select Integrations"}`},
@@ -89,7 +91,15 @@ func use(channel string) bool { return channel == "telegram" }`)},
 		"internal/fixtures/manifest.json":         {Data: []byte(`{"provider":"example-sync"}`)},
 		"docs/provider.md":                        {Data: []byte("Configure example-sync")},
 		"typespec/site/channels.tsp":              {Data: []byte("enum Channel {\n telegram,\n}")},
-	}, []*v1.ProviderManifest{{ProviderId: "telegram"}, {ProviderId: "meta"}, {ProviderId: "example-sync"}})
+		"internal/db.go":                          {Data: []byte(`package db; const hint = "PostgreSQL is too old: upgrade Postgres"; const driver = "postgres"`)},
+		"internal/credentials.go":                 {Data: []byte(`package credentials; const serviceTag = "smsc"`)},
+	}, []*v1.ProviderManifest{
+		{ProviderId: "telegram"},
+		{ProviderId: "meta"},
+		{ProviderId: "example-sync"},
+		{ProviderId: "postgres", DisplayName: "PostgreSQL", DataSource: &v1.DataSourceDefinition{}},
+		{ProviderId: "smsc", DisplayName: "SMSC"},
+	})
 	require.NoError(t, err)
 	require.Empty(t, found)
 }

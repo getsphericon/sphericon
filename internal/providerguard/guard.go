@@ -37,11 +37,14 @@ var enumHeading = regexp.MustCompile(`\benum\s+(\w+)`)
 var enumMember = regexp.MustCompile(`^\s*([\w-]+)\s*[,;:=]`)
 var endpoint = regexp.MustCompile(`(?i)(?:https?|smtps?)://[\w.:-]+`)
 
-// These IDs also describe an app vocabulary word, protocol, or ordinary English
-// word. Require Provider context to recognize those spellings outside DNS names.
-func ambiguousID(id string) bool {
-	_, channel := channels.Parse(id)
-	return channel || slices.Contains([]string{"whatsapp", "make", "meta", "resend", "segment", "ses", "smtp"}, id)
+// These names also describe an app vocabulary word, protocol, ordinary English word, the app's own
+// database (PostgreSQL), or the tag of its Service credentials (smsc). Require Provider context to
+// recognize those spellings outside DNS names.
+func ambiguous(name string) bool {
+	_, channel := channels.Parse(name)
+	return channel || slices.Contains([]string{
+		"whatsapp", "make", "meta", "postgres", "postgresql", "resend", "segment", "ses", "smsc", "smtp",
+	}, name)
 }
 
 type matcher struct {
@@ -148,10 +151,10 @@ func newMatcher(manifests []*v1.ProviderManifest) matcher {
 		}
 		m.ids[id] = true
 		m.sources[id] = manifest.GetDataSource() != nil
-		if !ambiguousID(id) {
+		if !ambiguous(id) {
 			brands = append(brands, regexp.QuoteMeta(id))
 		}
-		if name := manifest.GetDisplayName(); name != "" && !strings.EqualFold(name, id) {
+		if name := manifest.GetDisplayName(); name != "" && !strings.EqualFold(name, id) && !ambiguous(strings.ToLower(name)) {
 			brands = append(brands, regexp.QuoteMeta(name))
 		}
 	}
@@ -166,7 +169,7 @@ func (m matcher) valueIsProvider(value string, inProviderContext, inSourceContex
 	if id, ok := strings.CutPrefix(lower, "/docs/integrations/"); ok && m.ids[strings.Trim(id, "/")] {
 		return true
 	}
-	if m.ids[lower] && (inProviderContext || (inSourceContext && m.sources[lower]) || !ambiguousID(lower)) {
+	if m.ids[lower] && (inProviderContext || (inSourceContext && m.sources[lower]) || !ambiguous(lower)) {
 		return true
 	}
 	if m.brands != nil && m.brands.MatchString(value) {
