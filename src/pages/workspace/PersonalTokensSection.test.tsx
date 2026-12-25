@@ -243,8 +243,8 @@ test('revokes all tokens and connections after confirmation', async () => {
   const { screen } = await renderTokens()
 
   await expect.element(screen.getByRole('cell', { name: 'Import script' })).toBeVisible()
-  await screen.getByRole('button', { name: 'Revoke all' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Revoke all' }).click()
+  await screen.getByRole('button', { name: 'Revoke all of mine' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Revoke all of mine' }).click()
 
   await expect.element(screen.getByText('No personal tokens')).toBeInTheDocument()
 })
