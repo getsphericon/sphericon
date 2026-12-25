@@ -97,7 +97,7 @@ export interface Selected<T> {
   records: T[]
   // How many records everything the list's filters match is, once the person extended the selection
   // to it (`selectAll`); undefined while the selection is the ticked rows.
-  all: number | undefined
+  allCount: number | undefined
   // Extends the selection to everything the filters match; undefined unless the whole page is
   // ticked and the list holds more than it.
   selectAll: { total: number; select: () => void } | undefined
@@ -316,7 +316,7 @@ function useRowSelection<T extends RowData>(
     bar: selection.bar({
       records: picked,
       // Kept when a refresh brings the page a new row: everything the filters match includes it.
-      all: ticked.all && picked.length > 0 ? total : undefined,
+      allCount: ticked.all && picked.length > 0 ? total : undefined,
       selectAll:
         wholePage && !ticked.all && total > records.length
           ? { total, select: () => setTicked((now) => ({ ...now, all: true })) }

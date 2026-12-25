@@ -450,6 +450,32 @@ test('Export CSV exports the Contacts ticked on the page, without the filter of 
   expect(queries).toEqual([''])
 })
 
+test('unticking a row ends Select all, and a page that is the whole list does not offer it', async () => {
+  let total = 12
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([ALICE, BOB], total)),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const bar = screen.getByRole('group', { name: 'Actions on the selected contacts' })
+  const bob = screen
+    .getByRole('row', { name: /bob@example\.com/ })
+    .getByRole('checkbox', { name: 'Select row' })
+
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  await bar.getByRole('button', { name: 'Select all 12' }).click()
+  await expect.element(bar.getByText('12 selected')).toBeVisible()
+  await bob.click()
+  await expect.element(bar.getByText('1 selected', { exact: true })).toBeVisible()
+
+  total = 2
+  await screen.getByRole('button', { name: 'Refresh' }).click()
+  await bob.click()
+  await expect.element(bar.getByText('2 selected', { exact: true })).toBeVisible()
+  await expect.element(bar.getByRole('button', { name: /^Select all/ })).not.toBeInTheDocument()
+})
+
 test('a Tag is added to the Contacts ticked on the page, and the selection is cleared', async () => {
   const sent: SiteContactsTagInput[] = []
   worker.use(

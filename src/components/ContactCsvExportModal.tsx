@@ -27,7 +27,7 @@ import { csvExportGroups, everyCsvColumn } from '../utils/contactCsvExport.ts'
 
 type ExportValues = z.input<typeof zSiteContactCsvExportInput>
 
-// ContactCsvExportModal asks for the CSV export of a Segment's Contacts, or of all of them narrowed
+// ContactCsvExportModal asks for the CSV export of a Segment's Contacts, of chosen ones, or of all of them narrowed
 // by the Contacts list's filter, with the columns the Member chooses (ADR 0138). The answer is a
 // one-time link the browser follows, so the file streams to disk as the server writes it, never
 // through the page. The columns are a small form of their own (ADR 0203): its schema asks for one,

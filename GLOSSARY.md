@@ -296,9 +296,8 @@ refusals still act as any refusal does.
 _Avoid_: Upload, bulk create, migration
 
 **CSV export**:
-A streamed download of a Segment's Contacts, or all, with the columns a Member chooses, each
-**Channel state** among them, so a Workspace
-that leaves takes its refusals with it. Its headers are a CSV import's own, so a file it writes
+A streamed download of a Segment's Contacts, of the ones selected in the Contacts list, or of all,
+with the columns a Member chooses, each **Channel state** among them, so a Workspace that leaves takes its refusals with it. Its headers are a CSV import's own, so a file it writes
 imports into another Workspace as it is. Distinct from a Data export (one Contact).
 _Avoid_: Backup, dump
 

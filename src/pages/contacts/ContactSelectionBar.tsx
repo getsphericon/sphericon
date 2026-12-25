@@ -47,6 +47,8 @@ interface SelectionProps {
   untick: (ids: string[]) => void
 }
 
+type ExportOf = Pick<ComponentProps<typeof ContactCsvExportModal>, 'contactIds' | 'filter'>
+
 // ContactSelectionBar is the actions on the Contacts ticked in the list, or on everything its
 // `filter` matches once the selection is extended to it. An action that succeeded unticks the
 // Contacts it was sent for; a refused one keeps them.
@@ -62,53 +64,72 @@ export function ContactSelectionBar({
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canExport = can(workspace, 'contacts:export')
-  const { records: contacts, all, selectAll, untick } = selected
+  // What the export's modal is of, fixed as it opens: a refresh of the list or the end of the
+  // selection changes nothing in an open modal, which stands beside the bar so it outlives it.
+  const [exported, setExported] = useState<ExportOf>({ contactIds: [] })
+  const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
+  const { records: contacts, allCount, selectAll, untick } = selected
   const ids = contacts.map(({ id }) => id)
-  const count = t(($) => $.contacts.selection.count, { n: all ?? contacts.length })
+  const count = t(($) => $.contacts.selection.count, { n: allCount ?? contacts.length })
   return (
-    <ActionBar
-      opened={contacts.length > 0}
-      onClose={() => untick(ids)}
-      shadow="md"
-      aria-label={t(($) => $.contacts.selection.label)}
-      announcement={count}
-    >
-      <Text size="sm">{count}</Text>
-      {/* The export is the one action on everything the filters match. */}
-      {selectAll && canExport ? (
-        <Button variant="subtle" size="compact-sm" onClick={selectAll.select}>
-          {t(($) => $.contacts.selection.selectAll, { n: selectAll.total })}
-        </Button>
-      ) : null}
-      <ActionBar.Divider />
-      {all === undefined ? (
-        <>
-          <AddTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
-          <RemoveTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
-        </>
-      ) : (
-        <>
-          <UnavailableAction
-            icon={IconTag}
-            label={t(($) => $.contacts.selection.addTag)}
-            reason={t(($) => $.contacts.selection.pageOnly)}
-          />
-          <UnavailableAction
-            icon={IconTagOff}
-            label={t(($) => $.contacts.selection.removeTag)}
-            reason={t(($) => $.contacts.selection.pageOnly)}
-          />
-        </>
-      )}
-      {canExport ? (
-        <ExportSelected
-          workspaceId={workspaceId}
-          {...(all === undefined ? { contactIds: ids } : { filter })}
-          onExported={() => untick(ids)}
-        />
-      ) : null}
-      <ActionBar.CloseButton />
-    </ActionBar>
+    <>
+      <ActionBar
+        opened={contacts.length > 0}
+        onClose={() => untick(ids)}
+        shadow="md"
+        aria-label={t(($) => $.contacts.selection.label)}
+        announcement={count}
+      >
+        <Text size="sm">{count}</Text>
+        {/* The export is the one action on everything the filters match. */}
+        {selectAll && canExport ? (
+          <Button variant="subtle" size="compact-sm" onClick={selectAll.select}>
+            {t(($) => $.contacts.selection.selectAll, { n: selectAll.total })}
+          </Button>
+        ) : null}
+        <ActionBar.Divider />
+        {allCount === undefined ? (
+          <>
+            <AddTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
+            <RemoveTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
+          </>
+        ) : (
+          <>
+            <UnavailableAction
+              icon={IconTag}
+              label={t(($) => $.contacts.selection.addTag)}
+              reason={t(($) => $.contacts.selection.pageOnly)}
+            />
+            <UnavailableAction
+              icon={IconTagOff}
+              label={t(($) => $.contacts.selection.removeTag)}
+              reason={t(($) => $.contacts.selection.pageOnly)}
+            />
+          </>
+        )}
+        {canExport ? (
+          <Button
+            variant="default"
+            size="compact-sm"
+            leftSection={<Icon icon={IconDownload} />}
+            onClick={() => {
+              setExported(allCount === undefined ? { contactIds: ids } : { filter })
+              openExport()
+            }}
+          >
+            {t(($) => $.contactCsvExport.action)}
+          </Button>
+        ) : null}
+        <ActionBar.CloseButton />
+      </ActionBar>
+      <ContactCsvExportModal
+        workspaceId={workspaceId}
+        {...exported}
+        opened={exportOpened}
+        onClose={closeExport}
+        onExported={() => untick(exported.contactIds ?? ids)}
+      />
+    </>
   )
 }
 
@@ -136,29 +157,6 @@ function UnavailableAction({
         {label}
       </Button>
     </Tooltip>
-  )
-}
-
-function ExportSelected(
-  props: Pick<
-    ComponentProps<typeof ContactCsvExportModal>,
-    'workspaceId' | 'contactIds' | 'filter' | 'onExported'
-  >,
-) {
-  const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure(false)
-  return (
-    <>
-      <Button
-        variant="default"
-        size="compact-sm"
-        leftSection={<Icon icon={IconDownload} />}
-        onClick={open}
-      >
-        {t(($) => $.contactCsvExport.action)}
-      </Button>
-      <ContactCsvExportModal {...props} opened={opened} onClose={close} />
-    </>
   )
 }
 

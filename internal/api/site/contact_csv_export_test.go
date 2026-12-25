@@ -249,7 +249,8 @@ func TestContactCsvExportOfChosenContactsHoldsThoseAlone(t *testing.T) {
 	res, err := followCSVExport(t, owner, token)
 	require.NoError(t, err)
 	rows := csvExportRows(t, res)
-	counted := lo.Map(exportEntries(t, env), func(e *events.AuditEntry, _ int) string { return fmt.Sprint(e.Diff["rows"]) })
+	entries := exportEntries(t, env)
+	counted := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return fmt.Sprint(e.Diff["rows"]) })
 
 	assert.ElementsMatch(t, [][]string{{"email"}, {fixtures.ContactAliceEmail}, {fixtures.ContactBobEmail}}, rows)
 	assert.Equal(t, []string{"2"}, counted, "the rows of the file")
