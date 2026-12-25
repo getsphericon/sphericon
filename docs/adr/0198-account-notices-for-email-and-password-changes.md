@@ -8,6 +8,10 @@ build: [1804]
 Amends [[0176-linking-a-sign-in-provider-asks-for-a-fresh-proof-and-tells-the-owner]] and
 [[0020-session-expiry-epoch-and-two-step-login]].
 
+> **Amended by [[0382-a-new-personal-token-or-agent-connection-takes-a-fresh-proof-and-tells-the-owner]]:**
+> a password reset publishes `user.password_changed` too, and its Notice says that Personal tokens
+> and Agent connections stay, when the User holds any.
+
 Changing the login address moves the account's password recovery channel. The old mailbox needs
 a way to report and undo an unauthorized move even if the address has since changed again.
 

@@ -8,6 +8,10 @@ status: accepted
 > proof clears) and [[0052-a-passkey-replaces-the-password-and-the-second-factor]] (Passkeys set up
 > before the proof go with it).
 
+> **Amended by [[0382-a-new-personal-token-or-agent-connection-takes-a-fresh-proof-and-tells-the-owner]]:**
+> a later password change or reset still drops no Personal token or Agent connection; its mail says
+> so, and one action revokes them all.
+
 ## Context
 
 A User can hold an address nobody has proven: a Sign-up on an Instance with verification off is

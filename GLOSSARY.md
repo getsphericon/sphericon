@@ -1795,7 +1795,8 @@ _Avoid_: API key, secret, password
 A User's own bearer credential for the external `/api` surface in one Workspace, for the scripts
 and tools a person runs. It belongs to that User's Membership, carries scopes chosen within the
 User's Role, can do no more than the Role allows at the moment of each request, and ends with the
-Membership.
+Membership. Minting one takes the proof of identity and mails the owner; no password change, reset or
+sign-out ends it, and the User may revoke all of their Personal tokens and Agent connections at once.
 _Avoid_: PAT, personal API key, API token (that is the Workspace's)
 
 **Skill**:
@@ -1839,7 +1840,9 @@ _Avoid_: Allowlist, trusted domain
 The access a User gave an agent (an MCP client such as Claude) to one Workspace by
 consenting to it. It belongs to that User's Membership, can do no more than the User's Role
 allows at the moment of each request, and ends with the Membership. Like the User's own session,
-it is refused while the Workspace's Two-factor requirement withholds them. It is **issued** when the agent exchanges the code the consent
+it is refused while the Workspace's Two-factor requirement withholds them. Consenting takes the proof
+of identity, the owner is mailed when it is issued, and, like a Personal token, it survives a password
+change, a reset and a sign-out. It is **issued** when the agent exchanges the code the consent
 gave it, and its secret rotates each time the agent refreshes it.
 _Avoid_: Connection (too general a word to reserve), OAuth grant, authorized application, API token (that is the Workspace's)
 
