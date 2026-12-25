@@ -82997,20 +82997,30 @@
 			"flags": {},
 			"children": [
 				{
-					"id": 13623,
+					"id": 13624,
 					"name": "baseUrl",
 					"variant": "declaration",
 					"kind": 1024,
-					"flags": {},
+					"flags": {
+						"isOptional": true
+					},
 					"comment": {
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Base URL of the external API, e.g. "
+								"text": "The API URL of an instance you host yourself, such as "
 							},
 							{
 								"kind": "code",
-								"text": "`https://sphericon.localhost/api`"
+								"text": "`https://crm.example.com/api`"
+							},
+							{
+								"kind": "text",
+								"text": ". Without it\nevery call goes to "
+							},
+							{
+								"kind": "code",
+								"text": "`https://api.sphericon.app`"
 							},
 							{
 								"kind": "text",
@@ -83024,7 +83034,7 @@
 					}
 				},
 				{
-					"id": 13624,
+					"id": 13623,
 					"name": "token",
 					"variant": "declaration",
 					"kind": 1024,
@@ -83055,8 +83065,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						13623,
-						13624
+						13624,
+						13623
 					]
 				}
 			]
@@ -237694,7 +237704,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Points every SDK call ("
+								"text": "Gives every SDK call ("
 							},
 							{
 								"kind": "code",
@@ -237710,7 +237720,7 @@
 							},
 							{
 								"kind": "text",
-								"text": ", ...) at one API and token. Every call\nnames the API version the SDK was generated against in "
+								"text": ", ...) its token and, for an instance of your\nown, its API URL. Every call\nnames the API version the SDK was generated against in "
 							},
 							{
 								"kind": "code",
@@ -331442,12 +331452,12 @@
 		"13623": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/transport.ts",
-			"qualifiedName": "SphericonConfig.baseUrl"
+			"qualifiedName": "SphericonConfig.token"
 		},
 		"13624": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/transport.ts",
-			"qualifiedName": "SphericonConfig.token"
+			"qualifiedName": "SphericonConfig.baseUrl"
 		}
 	},
 	"files": {
