@@ -15,7 +15,6 @@ func (h *Handlers) SiteContactErasuresCreate(ctx context.Context, req *siteapi.S
 	member := callerMembership(ctx)
 	in := inputs.ContactErasure(req)
 	in.Filter = inputs.ContactsErasureFilter(params)
-	in.Count = int(req.ConfirmedCount)
 	in.Actor = segments.ErasureActor{MemberID: member.ID, UserID: member.UserID}
 	start, err := h.Erasure.StartSelectionErasure(ctx, workspaceScope(ctx), in)
 	if err != nil {

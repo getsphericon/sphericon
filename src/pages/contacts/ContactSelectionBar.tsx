@@ -58,10 +58,12 @@ export function ContactSelectionBar({
   workspaceId,
   selected,
   filter,
+  onErasureStarted,
 }: {
   workspaceId: string
   selected: Selected<SiteContactListItem>
   filter: SiteContactCsvExportsCreateParams
+  onErasureStarted: (erasureId: string) => void
 }) {
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
@@ -154,7 +156,10 @@ export function ContactSelectionBar({
         of={erasing}
         opened={eraseOpened}
         onClose={closeErase}
-        onStarted={() => untick(erasing.contactIds ?? ids)}
+        onStarted={(erasureId) => {
+          untick(erasing.contactIds ?? ids)
+          onErasureStarted(erasureId)
+        }}
       />
     </>
   )

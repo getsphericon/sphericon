@@ -14,6 +14,9 @@ build: [3376, 3377, 3378, 3379, 3380, 3381, 3382, 3383, 3384, 3385, 3386, 3387, 
 > `data-sources/stores/new` is removed, and a console page takes no record or Provider
 > as a search param.
 
+> **Amended by [[0283-the-contacts-of-a-segment-are-erased-by-hand]]:** `…/segment-erasures/{erasureId}[/stop]`
+> is `…/contact-erasures/{erasureId}[/stop]`, in the one collection of the erasures of many Contacts.
+
 > **Amended by [[0344-the-external-api-finishes-resource-routing]]:** a number that orders the
 > children of one parent keeps a name that says so (`{segmentVersionNumber}`); the last verbs of `/api`
 > become nouns (`checks`, `key-rotations`, `test-deliveries`, `store-order-deliveries`).

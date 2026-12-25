@@ -14,9 +14,17 @@ import {
 import { erasureActive } from '../../utils/contactErasure.ts'
 
 // ContactErasures shows the erasure of many Contacts that runs in the Workspace, a Segment's too, over
-// the list it empties. One that ended while the page was open keeps its outcome in view; one that had
-// ended before is not news.
-export function ContactErasures({ workspaceId }: { workspaceId: string }) {
+// the list it empties. The one the page watches (`watchedId`: started here, or seen running) keeps its
+// outcome in view once it ends, however soon; one that had ended before is not news.
+export function ContactErasures({
+  workspaceId,
+  watchedId,
+  onWatch,
+}: {
+  workspaceId: string
+  watchedId: string | undefined
+  onWatch: (erasureId: string) => void
+}) {
   const { t } = useTranslation()
   const client = useQueryClient()
   const { data } = useQuery({
@@ -24,11 +32,13 @@ export function ContactErasures({ workspaceId }: { workspaceId: string }) {
     refetchInterval: ({ state }) => (erasureActive(state.data?.items[0]) ? 2_000 : false),
   })
   const latest = data?.items[0]
-  const [watchedId, setWatchedId] = useState<string>()
-  if (latest && erasureActive(latest) && latest.id !== watchedId) {
-    setWatchedId(latest.id)
-  }
-  const watched = latest?.id === watchedId ? latest : undefined
+  const runningId = erasureActive(latest) ? latest?.id : undefined
+  useEffect(() => {
+    if (runningId) {
+      onWatch(runningId)
+    }
+  }, [runningId, onWatch])
+  const watched = latest?.id === (runningId ?? watchedId) ? latest : undefined
   const erased = watched?.erased ?? 0
   useEffect(() => {
     if (erased > 0) {
@@ -66,7 +76,7 @@ export function EraseContactsModal({
   of: ErasureOf
   opened: boolean
   onClose: () => void
-  onStarted: () => void
+  onStarted: (erasureId: string) => void
 }) {
   const { t } = useTranslation()
   return (
@@ -85,7 +95,7 @@ function EraseContacts({
   workspaceId: string
   of: ErasureOf
   onClose: () => void
-  onStarted: () => void
+  onStarted: (erasureId: string) => void
 }) {
   const { t } = useTranslation()
   const [count, setCount] = useState(shown)
@@ -93,7 +103,7 @@ function EraseContacts({
     mutation: {
       onSuccess: (result) => {
         if (result.erasure) {
-          onStarted()
+          onStarted(result.erasure.id)
           onClose()
         } else {
           setCount(result.count)

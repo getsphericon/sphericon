@@ -40,6 +40,7 @@ import {
   NO_CHANNEL_STATES,
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
+import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -611,13 +612,12 @@ test('Erase starts the erasure of the Contacts ticked, whose progress shows over
     http.get<{ workspaceId: string }>(getSiteContactErasuresListUrl(':workspaceId'), () =>
       HttpResponse.json(page(erasures)),
     ),
-    http.post<{ workspaceId: string }, SiteStartContactErasureInput>(
+    http.post(
       getSiteContactErasuresCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        sent.push(await request.json())
+      recording(sent, () => {
         erasures = [running]
         return HttpResponse.json({ count: 1, erasure: running })
-      },
+      }),
     ),
     http.post<{ workspaceId: string; erasureId: string }>(
       getSiteContactErasuresStopUrl(':workspaceId', ':erasureId'),
@@ -691,6 +691,76 @@ test('Erase of Select all sends the filter of the list, and asks again when the 
   expect(sent.map(({ body }) => body)).toEqual([{ confirmedCount: 12 }])
 })
 
+test('an erasure that ends at once shows its outcome', async () => {
+  const ended: SiteContactErasure = {
+    id: testId(9),
+    progressState: 'completed',
+    total: 1,
+    erased: 1,
+    kept: 0,
+  }
+  let erasures: SiteContactErasure[] = []
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
+    getSiteContactsListMockHandler(page([BOB])),
+    http.get<{ workspaceId: string }>(getSiteContactErasuresListUrl(':workspaceId'), () =>
+      HttpResponse.json(page(erasures)),
+    ),
+    http.post<{ workspaceId: string }>(getSiteContactErasuresCreateUrl(':workspaceId'), () => {
+      erasures = [ended]
+      return HttpResponse.json({
+        count: 1,
+        erasure: { ...ended, progressState: 'running', erased: 0 },
+      })
+    }),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  await screen.getByRole('button', { name: 'Erase' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Erase the selected contacts' })
+  await dialog.getByRole('textbox', { name: 'Contact count' }).fill('1')
+  await dialog.getByRole('button', { name: 'Start erasure' }).click()
+
+  await expect
+    .element(screen.getByText('Erasure complete. 1 erased and 0 kept out of 1.'))
+    .toBeVisible()
+})
+
+const RUNNING: SiteContactErasure = {
+  id: testId(9),
+  progressState: 'running',
+  total: 30,
+  erased: 25,
+  kept: 0,
+}
+
+test('an erasure that runs already when the page opens shows with its stop', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
+    getSiteContactsListMockHandler(page([ALICE])),
+    getSiteContactErasuresListMockHandler(page([RUNNING])),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await expect
+    .element(screen.getByText('Erasure running. 25 erased and 0 kept out of 30.'))
+    .toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Stop erasure' })).toBeVisible()
+})
+
+test('a member without contacts:erase does not see the running erasure', async () => {
+  worker.use(
+    getSiteContactsListMockHandler(page([ALICE])),
+    getSiteContactErasuresListMockHandler(page([RUNNING])),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await expect.element(screen.getByText('alice@example.com')).toBeVisible()
+  await idle()
+  await expect.element(screen.getByText(/^Erasure running/)).not.toBeInTheDocument()
+})
+
 test('an erasure that ended before the page opened is not shown', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
@@ -701,7 +771,7 @@ test('an erasure that ended before the page opened is not shown', async () => {
   )
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeVisible()
+  await expect.element(screen.getByText('alice@example.com')).toBeVisible()
+  await idle()
   await expect.element(screen.getByText(/^Erasure complete/)).not.toBeInTheDocument()
 })

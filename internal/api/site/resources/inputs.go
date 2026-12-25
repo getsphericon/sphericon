@@ -564,10 +564,11 @@ type Inputs interface {
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	// goverter:ignore CreatedAfter UpdatedAfter
 	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) contacts.Filter
-	// The Contacts selected in the list to erase (ADR 0283). The filter is the request's query
-	// (ContactsErasureFilter), and the count is the one its Member, the actor, confirmed: the handler
-	// assigns them.
-	// goverter:ignore Filter Count Actor
+	// The Contacts selected in the list to erase and the count the Member confirmed (ADR 0283). The
+	// filter is the request's query (ContactsErasureFilter) and the actor its Member, which the handler
+	// assigns.
+	// goverter:map ConfirmedCount Count | confirmedCountIn
+	// goverter:ignore Filter Actor
 	ContactErasure(source *siteapi.SiteStartContactErasureInput) contacterasure.SelectionErasureConfirmation
 	// The Contacts list's filter an erasure's query carries, read as ContactsListFilter reads it.
 	// goverter:map Country Countries
@@ -1884,3 +1885,6 @@ func previewOptions(c Inputs, lookup siteapi.ConnectionOptionsInput) connections
 func webhookAttemptOutcomePtrIn(c Inputs, o siteapi.OptWebhookAttemptOutcome) *webhookattemptoutcome.Outcome {
 	return convert.PtrVia(o, c.WebhookAttemptOutcomeIn)
 }
+
+// confirmedCountIn is the number a Member typed to confirm.
+func confirmedCountIn(count uint32) int { return int(count) }

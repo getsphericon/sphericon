@@ -111,7 +111,7 @@ func TestContactErasureIsRefused(t *testing.T) {
 	_, err = member.SiteContactErasuresList(ctx, erasuresParams)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	// One erasure of many Contacts runs in a Workspace, a Segment's or a selection's.
+	// test writes: the first erasure is half of the rule under test: one of many Contacts runs in a Workspace, a Segment's or a selection's
 	_, err = owner.SiteSegmentErasuresCreate(ctx, &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	_, err = owner.SiteContactErasuresCreate(ctx, one, selectionParams)
@@ -123,6 +123,7 @@ func TestContactErasureOfASelectionHoldsNoTag(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: the erasure as its start stores it, without a Segment, is what the Tag's removal reads
 	started, err := owner.SiteContactErasuresCreate(ctx, &siteapi.SiteStartContactErasureInput{
 		ContactIds: contactIDs(fixtures.ContactBobID), ConfirmedCount: 1,
 	}, siteapi.SiteContactErasuresCreateParams{WorkspaceID: idStr(fixtures.AcmeID)})

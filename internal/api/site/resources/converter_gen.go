@@ -2489,7 +2489,7 @@ func (c *ConverterImpl) ContactCsvExportLink(source contactsexport.Link) *site.S
 	siteapiSiteContactCsvExportLink.ExpiresAt = timestamp(source.ExpiresAt)
 	return &siteapiSiteContactCsvExportLink
 }
-func (c *ConverterImpl) ContactErasureStartToResource(source contacterasure.SelectionErasureStart) site.SiteContactErasureStart {
+func (c *ConverterImpl) ContactErasureStartToResource(source contacterasure.ErasureStart) site.SiteContactErasureStart {
 	var siteapiSiteContactErasureStart site.SiteContactErasureStart
 	siteapiSiteContactErasureStart.Count = count(source.Count)
 	siteapiSiteContactErasureStart.Erasure = optContactErasure(c, source.Erasure)

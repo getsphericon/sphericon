@@ -83,10 +83,10 @@ func (u *UseCase) StartSegmentErasure(ctx context.Context, s *ent.Scoped, in Seg
 		if err != nil {
 			return err
 		}
-		count, job, err := u.startErasure(ctx, locked, queue, erasureStart{
+		start, err := u.startErasure(ctx, locked, queue, newErasure{
 			Segment: seg, Actor: in.Actor, Where: []predicate.Contact{pred}, Confirmed: in.Count,
 		})
-		view.Count, view.Job, view.Active = &count, job, job != nil
+		view.Count, view.Job, view.Active = &start.Count, start.Erasure, start.Erasure != nil
 		return err
 	})
 	return view, err
@@ -101,63 +101,63 @@ type SelectionErasureConfirmation struct {
 	Actor      segments.ErasureActor
 }
 
-// SelectionErasureStart is the count found at a confirmation and the erasure it started, nil for none.
-type SelectionErasureStart struct {
+// ErasureStart is how many Contacts a confirmation found and the erasure it started, nil when that is none
+// or not the confirmed count.
+type ErasureStart struct {
 	Count   int
 	Erasure *ent.SegmentErasure
 }
 
 // StartSelectionErasure is StartSegmentErasure for the Contacts selected in the Contacts list. A choice of
 // no Contact is refused, never read as every Contact.
-func (u *UseCase) StartSelectionErasure(ctx context.Context, s *ent.Scoped, in SelectionErasureConfirmation) (SelectionErasureStart, error) {
+func (u *UseCase) StartSelectionErasure(ctx context.Context, s *ent.Scoped, in SelectionErasureConfirmation) (ErasureStart, error) {
 	where := in.Filter.Where()
 	if in.ContactIDs != nil {
 		if err := validation.Items(fieldname.ContactIDs, len(in.ContactIDs), contacterasurebounds.ContactsMinItems, contacterasurebounds.ContactsMaxItems); err != nil {
-			return SelectionErasureStart{}, err
+			return ErasureStart{}, err
 		}
 		where = append(where, contact.IDIn(in.ContactIDs...))
 	}
-	var start SelectionErasureStart
+	var start ErasureStart
 	err := u.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, queue events.Enqueuer) error {
 		var err error
-		start.Count, start.Erasure, err = u.startErasure(ctx, locked, queue, erasureStart{Actor: in.Actor, Where: where, Confirmed: in.Count})
+		start, err = u.startErasure(ctx, locked, queue, newErasure{Actor: in.Actor, Where: where, Confirmed: in.Count})
 		return err
 	})
 	return start, err
 }
 
-// erasureStart is an erasure to start: the Contacts Where matches, of the Segment when there is one, and
+// newErasure is an erasure to start: the Contacts Where matches, of the Segment when there is one, and
 // the count of them the Member confirmed.
-type erasureStart struct {
+type newErasure struct {
 	Segment   *ent.Segment
 	Actor     segments.ErasureActor
 	Where     []predicate.Contact
 	Confirmed int
 }
 
-// startErasure fixes the Contacts in matches and queues their erasure, one a Workspace at a time. It
-// returns how many it found, and no job when that is none or not the confirmed count.
-func (u *UseCase) startErasure(ctx context.Context, locked *ent.WorkspaceLocked, queue events.Enqueuer, in erasureStart) (int, *ent.SegmentErasure, error) {
+// startErasure fixes the Contacts in.Where matches and queues their erasure, one a Workspace at a time.
+func (u *UseCase) startErasure(ctx context.Context, locked *ent.WorkspaceLocked, queue events.Enqueuer, in newErasure) (ErasureStart, error) {
 	ts := locked.Scope()
 	active, err := u.segments.HasActiveErasure(ctx, ts)
 	if err != nil {
-		return 0, nil, err
+		return ErasureStart{}, err
 	}
 	if active {
-		return 0, nil, ErrSegmentErasureActive
+		return ErasureStart{}, ErrSegmentErasureActive
 	}
 	ids, err := ts.Contact().Query().Where(in.Where...).IDs(ctx)
 	if err != nil {
-		return 0, nil, err
+		return ErasureStart{}, err
 	}
 	if len(ids) == 0 || len(ids) != in.Confirmed {
-		return len(ids), nil, nil
+		return ErasureStart{Count: len(ids)}, nil
 	}
 	job, err := u.segments.CaptureErasure(ctx, locked, segments.ErasureCapture{Segment: in.Segment, Actor: in.Actor, CandidateIDs: ids})
 	if err != nil {
-		return 0, nil, err
+		return ErasureStart{}, err
 	}
-	return len(ids), job, queue.Enqueue(ctx, RunSegmentErasureArgs{WorkspaceID: ts.WorkspaceID(), ErasureID: job.ID}, nil)
+	return ErasureStart{Count: len(ids), Erasure: job}, queue.Enqueue(ctx, RunSegmentErasureArgs{WorkspaceID: ts.WorkspaceID(), ErasureID: job.ID}, nil)
 }
 
 // RunSegmentErasureArgs locates the durable job. No Contact identity belongs in River's arguments.

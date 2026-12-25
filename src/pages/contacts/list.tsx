@@ -260,6 +260,7 @@ export function ContactsListPage() {
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
+  const [watchedErasureId, setWatchedErasureId] = useState<string>()
 
   return (
     // The space under the table keeps its last row and the pages clear of the bar of the selection.
@@ -304,7 +305,13 @@ export function ContactsListPage() {
           ),
         }}
         notice={
-          can(workspace, 'contacts:erase') ? <ContactErasures workspaceId={workspaceId} /> : null
+          can(workspace, 'contacts:erase') ? (
+            <ContactErasures
+              workspaceId={workspaceId}
+              watchedId={watchedErasureId}
+              onWatch={setWatchedErasureId}
+            />
+          ) : null
         }
         empty={{
           title: t(($) => $.contacts.noRecords),
@@ -328,6 +335,7 @@ export function ContactsListPage() {
               workspaceId={workspaceId}
               selected={selected}
               filter={contactsFilterQuery(search)}
+              onErasureStarted={setWatchedErasureId}
             />
           ),
         }}

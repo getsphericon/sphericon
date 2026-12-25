@@ -10,6 +10,7 @@ import type {
   SiteSegmentResource,
   SiteStartSegmentErasureInput,
 } from '../../generated/site-orval/models.ts'
+import { getSiteContactErasuresStopUrl } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import {
   getSiteSegmentVersionsListMockHandler,
   getSiteSegmentUsesListMockHandler,
@@ -27,7 +28,6 @@ import {
   getSiteSegmentsUnarchiveUrl,
   getSiteSegmentErasuresCreateUrl,
   getSiteSegmentErasurePreviewsGetUrl,
-  getSiteContactErasuresStopUrl,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'

@@ -1806,7 +1806,7 @@ type Converter interface {
 	// goverter:map Job Job | optContactErasure
 	SegmentErasureToResource(source contacterasure.SegmentErasureView) siteapi.SiteSegmentErasure
 	// goverter:map Erasure Erasure | optContactErasure
-	ContactErasureStartToResource(source contacterasure.SelectionErasureStart) siteapi.SiteContactErasureStart
+	ContactErasureStartToResource(source contacterasure.ErasureStart) siteapi.SiteContactErasureStart
 	ContactErasureToResource(source *ent.SegmentErasure) siteapi.SiteContactErasure
 	// goverter:enum:transform value
 	ContactErasureStateToResource(source erasureprogress.State) siteapi.SiteContactErasureState

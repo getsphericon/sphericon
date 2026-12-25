@@ -615,7 +615,7 @@ func (c *InputsImpl) ContactErasure(source *site.SiteStartContactErasureInput) c
 			}
 		}
 		// contacterasureSelectionErasureConfirmation.Filter: ignore
-		// contacterasureSelectionErasureConfirmation.Count: ignore
+		contacterasureSelectionErasureConfirmation.Count = confirmedCountIn((*source).ConfirmedCount)
 		// contacterasureSelectionErasureConfirmation.Actor: ignore
 	}
 	return contacterasureSelectionErasureConfirmation
