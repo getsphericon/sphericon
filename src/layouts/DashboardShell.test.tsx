@@ -93,21 +93,12 @@ test('on a narrow viewport the opened sidebar covers the page and closes from it
   await expect.element(screen.getByText(PERSON_SLOT)).not.toBeInViewport()
 })
 
-test('on a wide viewport the button hides the sidebar and shows it again, as the next visit finds it', async () => {
+test('on a wide viewport the sidebar is always shown, with no button to hide it', async () => {
   await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
   const screen = await mountShell()
-  const burger = toggleOf(screen)
+
   await expect.element(screen.getByText('Go second')).toBeInViewport()
-
-  await burger.click()
-  await expect.element(screen.getByText('Go second')).not.toBeInViewport()
-
-  await screen.unmount()
-  const again = await mountShell()
-  await expect.element(again.getByText('Go second')).not.toBeInViewport()
-
-  await toggleOf(again).click()
-  await expect.element(again.getByText('Go second')).toBeInViewport()
+  await expect.element(toggleOf(screen)).not.toBeInTheDocument()
 })
 
 test('on a wide viewport the edge of the sidebar resizes it from the keyboard', async () => {

@@ -30,8 +30,9 @@ The sidebar is as high as the window, and its order says what belongs to what:
   settings their own sidebar takes the navigation's place, as before.
 - **At the foot, the person's menu**: the profile, the security of their sign-in, the documentation,
   logout. Nothing in it depends on the Workspace.
-- **The header is 48px high** and keeps the button that hides the sidebar and the color scheme. While
-  the sidebar is hidden, that button carries the yellow dot of ADR 0275.
+- **The header is 48px high** and keeps the color scheme. On a wide screen the sidebar is always
+  shown, with no button to hide it; on a narrow one the header holds the burger that opens it, with the
+  yellow dot of ADR 0275.
 - **The sidebar is set apart by its surface** (Mantine's sunken one), with no lines around it or in it.
 - The account pages and the Staff console have the same shell. With no Workspace to name, the app's
   name is at the top. The page that creates a Workspace has no sidebar, and a User with none lands

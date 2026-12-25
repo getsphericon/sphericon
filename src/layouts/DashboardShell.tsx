@@ -1,5 +1,4 @@
 import {
-  ActionIcon,
   AppShell,
   Box,
   Burger,
@@ -12,34 +11,29 @@ import {
 } from '@mantine/core'
 import type { AppShellResizeSizes } from '@mantine/core'
 import { useDisclosure, useLocalStorage } from '@mantine/hooks'
-import { IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand } from '@tabler/icons-react'
 import { Outlet, useLocation } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Icon } from '../components/Icon.tsx'
 import { PageTrailSlot } from '../components/pageTrailSlot.ts'
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
 
 const HEADER_HEIGHT = 48
 const NAVBAR_WIDTH = 260
-const NAVBAR_OPENED_KEY = 'sphericon-navbar-opened'
 const NAVBAR_SIZES_KEY = 'sphericon-navbar-sizes'
 
-// SidebarToggle shows and hides the sidebar: a burger over the page on a narrow viewport, a sidebar's
-// icon beside it on a wider one. A hidden sidebar hides its count of what needs attention, so the
-// button then carries a dot, and its name says the count (ADR 0275).
+// SidebarToggle is the burger that opens the sidebar over the page on a narrow viewport. A hidden
+// sidebar hides its count of what needs attention, so the button then carries a dot, and its name
+// says the count (ADR 0275).
 function SidebarToggle({
   opened,
   onClick,
   attentionCount,
-  narrow = false,
 }: {
   opened: boolean
   onClick: () => void
   attentionCount: number
-  narrow?: boolean
 }) {
   const { t } = useTranslation()
   const marked = !opened && attentionCount > 0
@@ -48,13 +42,7 @@ function SidebarToggle({
     : t(($) => $.accessibility.toggleNavigation)
   return (
     <Indicator display="flex" color="yellow" offset={4} disabled={!marked}>
-      {narrow ? (
-        <Burger opened={opened} onClick={onClick} size="sm" aria-label={label} />
-      ) : (
-        <ActionIcon variant="subtle" color="gray" c="dimmed" onClick={onClick} aria-label={label}>
-          <Icon icon={opened ? IconLayoutSidebarLeftCollapse : IconLayoutSidebarLeftExpand} />
-        </ActionIcon>
-      )}
+      <Burger opened={opened} onClick={onClick} size="sm" aria-label={label} />
     </Indicator>
   )
 }
@@ -63,13 +51,12 @@ function SidebarToggle({
 // (workspace-independent) and console layouts (ADR 0352). The sidebar is as high as the window and
 // reads from the top: what its pages are of (`context`, the Workspace's menu; the app's name where
 // there is none), their navigation, which scrolls, and at the foot the person (`person`, their
-// menu). It is set apart by its surface, with no lines. The header, beside it, keeps the button
-// that hides the sidebar, the path to the page (PageHeader's `trail`, ADR 0353) and the color
-// scheme, all of them muted: they serve the page and never compete with it. On a narrow viewport
-// the sidebar covers the page behind a burger, so it holds one of its own to close it (Mantine's
-// alt layout); it also closes whenever the route changes. On a wider one its edge drags to another
-// width (Mantine's resizable AppShell); the width and whether it is shown stay in the browser's
-// storage from visit to visit, as Mantine documents.
+// menu). It is set apart by its surface, with no lines. The header, beside it, keeps the path to the
+// page (PageHeader's `trail`, ADR 0353) and the color scheme, both muted: they serve the page and
+// never compete with it. On a narrow viewport the sidebar covers the page behind a burger in the
+// header, so it holds one of its own to close it (Mantine's alt layout); it also closes whenever the
+// route changes. On a wider one it is always shown, and its edge drags to another width (Mantine's
+// resizable AppShell), which stays in the browser's storage from visit to visit, as Mantine documents.
 export function DashboardShell({
   context,
   sidebar,
@@ -93,14 +80,8 @@ export function DashboardShell({
 }) {
   const { t } = useTranslation()
   const [opened, { toggle, close }] = useDisclosure(false)
-  // Its own state: the mobile drawer closes on every navigation, the desktop sidebar does not.
   // Read on the first render, not in an effect (Mantine's default for server rendering, which this
-  // app does not do): a hidden or widened sidebar would otherwise show at its default and then move.
-  const [desktopOpened, setDesktopOpened] = useLocalStorage({
-    key: NAVBAR_OPENED_KEY,
-    defaultValue: true,
-    getInitialValueInEffect: false,
-  })
+  // app does not do): a widened sidebar would otherwise show at its default and then move.
   const [navbarSizes, setNavbarSizes, removeNavbarSizes] = useLocalStorage<AppShellResizeSizes>({
     key: NAVBAR_SIZES_KEY,
     defaultValue: {},
@@ -139,7 +120,7 @@ export function DashboardShell({
       navbar={{
         width: NAVBAR_WIDTH,
         breakpoint: 'sm',
-        collapsed: { mobile: !opened, desktop: !desktopOpened },
+        collapsed: { mobile: !opened },
       }}
       resize={resize}
       padding="md"
@@ -147,19 +128,7 @@ export function DashboardShell({
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Box hiddenFrom="sm">
-            <SidebarToggle
-              narrow
-              opened={opened}
-              onClick={toggle}
-              attentionCount={attentionCount}
-            />
-          </Box>
-          <Box visibleFrom="sm">
-            <SidebarToggle
-              opened={desktopOpened}
-              onClick={() => setDesktopOpened((current) => !current)}
-              attentionCount={attentionCount}
-            />
+            <SidebarToggle opened={opened} onClick={toggle} attentionCount={attentionCount} />
           </Box>
           <Box ref={setTrailSlot} flex={1} miw={0} />
           <ThemeToggle />
