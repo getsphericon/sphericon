@@ -1,9 +1,8 @@
-# Scratch runtime image used by GoReleaser (dockers_v2). GoReleaser builds the
-# binaries on the host (frontend + Go, embed_spa) and lays them out per platform
-# under $TARGETPLATFORM, so here we only wrap the prebuilt binary. For building
-# straight from source, use the top-level Dockerfile instead.
-# The runtime files scratch lacks.
-FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS rootfs
+# Scratch runtime image of a release. The release workflow builds the binaries on the host
+# (frontend + Go, embed_spa) and lays them out per platform under $TARGETPLATFORM, so here we only
+# wrap the prebuilt binary. For building straight from source, use the top-level Dockerfile instead.
+# The runtime files scratch lacks: the same on every platform, so no other one is emulated for them.
+FROM --platform=$BUILDPLATFORM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS rootfs
 RUN apk add --no-cache ca-certificates tzdata \
     && mkdir -p /rootfs/etc/ssl/certs /rootfs/usr/share \
     && cp /etc/ssl/certs/ca-certificates.crt /rootfs/etc/ssl/certs/ \

@@ -1,4 +1,5 @@
-# GoReleaser builds the cross-platform binaries and the multi-arch Docker image.
+# GoReleaser builds the cross-platform binaries and packages them. The Docker image is the release
+# workflow's `image` job, over the same build (`goreleaser build --single-target`).
 # It is driven from the release-please workflow (only when a release is cut), so
 # it appends artifacts to the GitHub Release that release-please already created
 # and leaves the changelog to release-please.
@@ -91,29 +92,6 @@ checksum:
   extra_files:
     - glob: ./compose.yaml
 
-# dockers_v2 builds the multi-arch image and pushes the manifest in one step,
-# reusing the prebuilt binaries (Dockerfile.release just copies them in).
-dockers_v2:
-  - images:
-      - ghcr.io/getsphericon/sphericon
-    # `latest` is not pushed here: the release workflow's `latest` job points it at the newest release,
-    # whichever tag this build is for.
-    tags:
-      - '{{ .Version }}'
-    dockerfile: Dockerfile.release
-    extra_files:
-      - LICENSE
-      - LICENSING.md
-      - ee/LICENSE
-      - packages/analytics/LICENSE
-    platforms:
-      - linux/amd64
-      - linux/arm64
-    ids:
-      - sphericon
-    # Attach an SBOM attestation to the image (buildx generates it with the push).
-    sbom: true
-
 # Keyless cosign (GitHub OIDC, the workflow's id-token permission): the bundle holds the
 # signature and the Fulcio certificate, so `cosign verify-blob --bundle` needs nothing else.
 signs:
@@ -126,17 +104,6 @@ signs:
       - --yes
       - --bundle=${signature}
       - ${artifact}
-
-# Signs the image on ghcr.io by digest. `all` because dockers_v2 registers one multi-arch
-# artifact of its own type, which `manifests` or `images` alone may not select.
-docker_signs:
-  - id: images
-    cmd: cosign
-    artifacts: all
-    args:
-      - sign
-      - --yes
-      - ${artifact}@${digest}
 
 # One SPDX SBOM per archive, uploaded to the release next to it (needs syft on the PATH).
 sboms:
