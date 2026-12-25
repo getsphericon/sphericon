@@ -947,7 +947,7 @@ test('an inaccessible saved audience never uses a label from the suggestion page
       getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
       () => siteRefusal(403, { fields: {}, form: 'Forbidden' }),
     ),
-    getSiteSegmentsListMockHandler(page([{ ...EVERYONE, name: 'Private segment' }])),
+    getSiteSegmentsListMockHandler(page([{ ...EVERYONE, name: 'Private segment', uses: 0 }])),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
@@ -1204,7 +1204,7 @@ test('scheduling shows the review and its Content checks beside the count, a new
   serve('draft')
   worker.use(
     readAs({ ...broadcast('draft'), segmentId: VIP_SEGMENT.id }),
-    getSiteSegmentsListMockHandler(page([VIP_SEGMENT])),
+    getSiteSegmentsListMockHandler(page([{ ...VIP_SEGMENT, uses: 0 }])),
     getSiteSegmentsGetMockHandler(VIP_SEGMENT),
     getSiteBroadcastsReviewMockHandler({
       ...REVIEW,

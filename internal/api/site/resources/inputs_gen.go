@@ -1981,7 +1981,21 @@ func (c *InputsImpl) SegmentsListFilter(source site.SiteSegmentsListParams) segm
 	var segmentsListFilter segments.ListFilter
 	segmentsListFilter.Archived = boolIn(source.Archived)
 	segmentsListFilter.Search = stringIn(source.Search)
+	segmentsListFilter.Sort = segmentsSortIn(c, source.Sort)
+	segmentsListFilter.Direction = sortDirectionIn(c, source.Direction)
 	return segmentsListFilter
+}
+func (c *InputsImpl) SegmentsSort(source site.SiteSegmentsSort) segments.Sort {
+	var segmentsSort segments.Sort
+	switch source {
+	case site.SiteSegmentsSortName:
+		segmentsSort = segments.SortName
+	case site.SiteSegmentsSortUpdatedAt:
+		segmentsSort = segments.SortUpdatedAt
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return segmentsSort
 }
 func (c *InputsImpl) SendingDomainCreate(source *site.CreateSendingDomainInput) sendingdomains.CreateInput {
 	var sendingdomainsCreateInput sendingdomains.CreateInput

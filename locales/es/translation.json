@@ -3823,6 +3823,7 @@
       "withinLast_many": "{{subject}} en los últimos {{count, number}} de días",
       "withinLast_other": "{{subject}} en los últimos {{count, number}} días"
     },
+    "contactsColumn": "Contactos",
     "copyName": "Copia de {{name}}",
     "createBroadcast": "Crear campaña",
     "createTitle": "Nuevo segmento",
@@ -3898,10 +3899,6 @@
     "previewUnknownEngagement_many": "{{count, number}} de contactos excluidos: no se hace seguimiento de sus aperturas y clics",
     "previewUnknownEngagement_other": "{{count, number}} contactos excluidos: no se hace seguimiento de sus aperturas y clics",
     "propertyKeyLabel": "Nombre de la propiedad del evento",
-    "subjectLastOrder": "Último pedido realizado",
-    "subjectOrderRevenue": "Ingresos por pedidos",
-    "subjectOrders": "Pedidos",
-    "subjectTag": "Etiqueta {{name}}",
     "uses": {
       "behind": "la última es la {{latest}}",
       "empty": "Ninguna campaña, automatización ni formulario del sitio usa este segmento",

@@ -24,7 +24,7 @@ func listSegments(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 		Archived:    siteapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(s siteapi.SiteSegmentResource, _ int) int64 { return testhelper.Key(s.ID) })
+	return lo.Map(list.Items, func(s siteapi.SiteSegmentListItem, _ int) int64 { return testhelper.Key(s.ID) })
 }
 
 func archiveSegment(c *siteapi.Client, id int64) (*siteapi.SiteSegmentResource, error) {

@@ -51,11 +51,11 @@ func TestExternalListsAreInTheOrderOfTheConsole(t *testing.T) {
 			got, err := api.SegmentsList(t.Context(), externalapi.SegmentsListParams{Page: opt(page), PageSize: opt(2)})
 			require.NoError(t, err)
 			return got.Items, got.TotalItems, got.TotalPages
-		}, func(page int32) ([]siteapi.SiteSegmentResource, int32, int32) {
+		}, func(page int32) ([]siteapi.SiteSegmentListItem, int32, int32) {
 			got, err := console.SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{WorkspaceID: ws, Page: sopt(page), PageSize: sopt(2)})
 			require.NoError(t, err)
 			return got.Items, got.TotalItems, got.TotalPages
-		}, func(it externalapi.SegmentSummary) string { return it.Name }, func(it siteapi.SiteSegmentResource) string { return it.Name })
+		}, func(it externalapi.SegmentSummary) string { return it.Name }, func(it siteapi.SiteSegmentListItem) string { return it.Name })
 	})
 	t.Run("Segment versions", func(t *testing.T) {
 		api := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)

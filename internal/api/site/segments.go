@@ -16,7 +16,7 @@ const previewedContacts = 5
 func (h *Handlers) SiteSegmentsList(ctx context.Context, params siteapi.SiteSegmentsListParams) (*siteapi.SiteSegmentsListOK, error) {
 	ws := workspaceScope(ctx)
 
-	page, err := h.Segments.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.SegmentsListFilter(params))
+	page, err := h.SegmentUses.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.SegmentsListFilter(params))
 	if err != nil {
 		return nil, err
 	}

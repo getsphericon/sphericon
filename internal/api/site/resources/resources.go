@@ -367,6 +367,10 @@ type Converter interface {
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (siteapi.SiteSegmentResource, error)
+	// A Segment of the list, with how many armed uses it has.
+	// goverter:autoMap Segment
+	// goverter:map Segment Authors | listedSegmentAuthors
+	SegmentListItem(source segmentuses.Listed) (siteapi.SiteSegmentListItem, error)
 	// An armed use of a Segment (ADR 0316): the version it pinned, and a Broadcast's Channel.
 	// goverter:map Version SegmentVersion
 	// goverter:map Channel | nilUseChannel
@@ -1594,7 +1598,7 @@ type Converter interface {
 	// page of resources (Page.Map), an unpaginated list as pagination.Whole.
 	ContactsListPage(source pagination.Page[contacts.Listed]) *siteapi.SiteContactsListOK
 	SegmentContactsListPage(source pagination.Page[*ent.Contact]) *siteapi.SiteSegmentContactsListOK
-	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
+	SegmentsListPage(source pagination.Page[segmentuses.Listed]) (*siteapi.SiteSegmentsListOK, error)
 	TopicsListPage(source pagination.Page[topicreading.Listed]) *siteapi.SiteTopicsListOK
 	TopicChoicesListPage(source pagination.Page[*ent.Topic]) *siteapi.SiteTopicChoicesListOK
 	CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *siteapi.SiteCustomFieldsListOK
@@ -3303,6 +3307,11 @@ func versionAuthor(c Converter, v *ent.SegmentVersion) siteapi.NilAuthor {
 		return siteapi.NilAuthor{Null: true}
 	}
 	return siteapi.NewNilAuthor(c.AuthorToResource(record))
+}
+
+// listedSegmentAuthors is segmentAuthors of a Segment of the list.
+func listedSegmentAuthors(c Converter, s *ent.Segment) []siteapi.Author {
+	return segmentAuthors(c, s.Edges.Authors)
 }
 
 // segmentAuthors are the loaded authors of a Segment, earliest first.

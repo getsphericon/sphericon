@@ -89,6 +89,35 @@ model SitePreviewSegmentResult {
   recipients?: int32;
 }
 
+/** A segment as the site's list shows it: with how many armed uses it has */
+model SiteSegmentListItem {
+  ...SiteSegmentResource;
+
+  /** How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, as many as its uses list */
+  uses: int32;
+}
+
+/** What the Segment list is ordered by */
+enum SiteSegmentsSort {
+  name,
+  updatedAt,
+}
+
+/** Filter and order of the Segment list */
+model SiteSegmentsListFilter {
+  /** true lists the archived segments instead of the kept ones; the default hides them */
+  @query archived?: boolean;
+
+  /** Keeps the Segments whose name contains this text, ignoring case */
+  @query search?: string;
+
+  /** What the list is ordered by; the default is the id, ascending (ADR 0342) */
+  @query sort?: SiteSegmentsSort;
+
+  /** The direction of the order; the default is asc by id or by name, desc, the newest first, by a time */
+  @query direction?: SortDirection;
+}
+
 @tag("Site Segments")
 interface SiteSegments
   extends WorkspaceCrudArchivable<
@@ -97,7 +126,9 @@ interface SiteSegments
       SiteUpdateSegmentInput,
       #[],
       #[],
-      ArchivedFilter & SiteListSearch
+      SiteSegmentsListFilter,
+      SiteSegmentResource,
+      SiteSegmentListItem
     > {
   /** Preview how many active contacts match an unsaved Condition, and the first of them */
   @collectionAction(SiteSegmentResource, "preview")

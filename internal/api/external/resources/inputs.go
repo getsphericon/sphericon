@@ -243,7 +243,7 @@ type Inputs interface {
 	// The lists of Automations and Segments: the kept ones, or the archived ones.
 	// goverter:ignore Search States SendsEmail Sort Direction
 	AutomationsListFilter(source externalapi.AutomationsListParams) automations.ListFilter
-	// goverter:ignore Search
+	// goverter:ignore Search Sort Direction
 	SegmentsListFilter(source externalapi.SegmentsListParams) segments.ListFilter
 	// goverter:ignore Search
 	TopicsListFilter(source externalapi.TopicsListParams) topics.ListFilter

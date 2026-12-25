@@ -55,4 +55,12 @@ func TestSiteSegmentUsesListTheArmedUsesWithTheirPinnedVersions(t *testing.T) {
 		fmt.Sprintf("onsiteForm %s Renewal form v2", published.ID),
 	}, brief(uses(segment)))
 	assert.Empty(t, uses(testhelper.EID[siteapi.EntityID](fixtures.SegmentRetiredID)), "a failed Broadcast is not an armed use")
+
+	// The Segment list counts the same uses beside each Segment.
+	page, err := owner.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceID: workspace, PageSize: siteapi.NewOptInt32(100)})
+	require.NoError(t, err)
+	counted := lo.SliceToMap(page.Items, func(s siteapi.SiteSegmentListItem) (siteapi.EntityID, int32) { return s.ID, s.Uses })
+	assert.Equal(t, int32(2), counted[segment])
+	assert.Contains(t, counted, testhelper.EID[siteapi.EntityID](fixtures.SegmentActiveID))
+	assert.Zero(t, counted[testhelper.EID[siteapi.EntityID](fixtures.SegmentActiveID)], "a Segment nothing armed uses has none")
 }

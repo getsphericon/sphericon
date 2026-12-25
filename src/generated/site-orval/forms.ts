@@ -11320,6 +11320,22 @@ export const SiteSegmentErasure = zod.object({
 export type SiteSegmentErasure = zod.input<typeof SiteSegmentErasure>;
 export type SiteSegmentErasureOutput = zod.output<typeof SiteSegmentErasure>;
 
+export const SiteSegmentListItem = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "name": zod.string().describe('Segment name'),
+  "condition": SegmentCondition.describe('Segment condition: the tree of tests; an empty group matches all contacts'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the segment was archived; null while it is kept'),
+  "version": VersionNumber.describe('The number of the segment\'s latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves'),
+  "authors": zod.array(Author).describe('Every author of a change to the segment\'s name or condition since it was made, earliest first (ADR 0132): a segment is never approved'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "uses": zod.int().describe('How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, as many as its uses list')
+}).describe('A segment as the site\'s list shows it: with how many armed uses it has');
+
+export type SiteSegmentListItem = zod.input<typeof SiteSegmentListItem>;
+export type SiteSegmentListItemOutput = zod.output<typeof SiteSegmentListItem>;
+
 export const SiteSegmentResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "name": zod.string().describe('Segment name'),
@@ -11334,6 +11350,11 @@ export const SiteSegmentResource = zod.object({
 
 export type SiteSegmentResource = zod.input<typeof SiteSegmentResource>;
 export type SiteSegmentResourceOutput = zod.output<typeof SiteSegmentResource>;
+
+export const SiteSegmentsSort = zod.enum(['name', 'updatedAt']).describe('What the Segment list is ordered by');
+
+export type SiteSegmentsSort = zod.input<typeof SiteSegmentsSort>;
+export type SiteSegmentsSortOutput = zod.output<typeof SiteSegmentsSort>;
 
 export const SiteSendingDomainDetail = zod.object({
   "id": EntityId.describe('Unique identifier'),
@@ -17099,12 +17120,14 @@ export const siteSegmentsListQueryPageSizeMax = 100;
 export const SiteSegmentsListQueryParams = zod.object({
   "page": zod.int().min(siteSegmentsListQueryPageMin).default(siteSegmentsListQueryPageDefault).describe('Page number (1-based)'),
   "pageSize": zod.int().min(siteSegmentsListQueryPageSizeMin).max(siteSegmentsListQueryPageSizeMax).default(siteSegmentsListQueryPageSizeDefault).describe('Page size'),
-  "archived": zod.boolean().exactOptional().describe('true lists the archived resources instead of the kept ones; the default hides them'),
-  "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record')
+  "archived": zod.boolean().exactOptional().describe('true lists the archived segments instead of the kept ones; the default hides them'),
+  "search": zod.string().exactOptional().describe('Keeps the Segments whose name contains this text, ignoring case'),
+  "sort": SiteSegmentsSort.exactOptional().describe('What the list is ordered by; the default is the id, ascending (ADR 0342)'),
+  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is asc by id or by name, desc, the newest first, by a time')
 })
 
 export const SiteSegmentsListResponse = zod.object({
-  "items": zod.array(SiteSegmentResource).describe('List of items'),
+  "items": zod.array(SiteSegmentListItem).describe('List of items'),
   "page": zod.int().describe('Page number (1-based)'),
   "pageSize": zod.int().describe('Page size'),
   "totalItems": zod.int().describe('Total number of elements'),

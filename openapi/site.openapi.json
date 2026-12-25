@@ -20253,10 +20253,16 @@
             "$ref": "#/components/parameters/PageQuery.pageSize"
           },
           {
-            "$ref": "#/components/parameters/ArchivedFilter"
+            "$ref": "#/components/parameters/SiteSegmentsListFilter.archived"
           },
           {
-            "$ref": "#/components/parameters/SiteListSearch"
+            "$ref": "#/components/parameters/SiteSegmentsListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteSegmentsListFilter.sort"
+          },
+          {
+            "$ref": "#/components/parameters/SiteSegmentsListFilter.direction"
           }
         ],
         "responses": {
@@ -20271,7 +20277,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/SiteSegmentResource"
+                        "$ref": "#/components/schemas/SiteSegmentListItem"
                       },
                       "description": "List of items"
                     },
@@ -26169,6 +26175,46 @@
         "schema": {
           "$ref": "#/components/schemas/EntityId"
         }
+      },
+      "SiteSegmentsListFilter.archived": {
+        "name": "archived",
+        "in": "query",
+        "required": false,
+        "description": "true lists the archived segments instead of the kept ones; the default hides them",
+        "schema": {
+          "type": "boolean"
+        },
+        "explode": false
+      },
+      "SiteSegmentsListFilter.direction": {
+        "name": "direction",
+        "in": "query",
+        "required": false,
+        "description": "The direction of the order; the default is asc by id or by name, desc, the newest first, by a time",
+        "schema": {
+          "$ref": "#/components/schemas/SortDirection"
+        },
+        "explode": false
+      },
+      "SiteSegmentsListFilter.search": {
+        "name": "search",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the Segments whose name contains this text, ignoring case",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "SiteSegmentsListFilter.sort": {
+        "name": "sort",
+        "in": "query",
+        "required": false,
+        "description": "What the list is ordered by; the default is the id, ascending (ADR 0342)",
+        "schema": {
+          "$ref": "#/components/schemas/SiteSegmentsSort"
+        },
+        "explode": false
       },
       "SiteSmsBroadcastResourceKey.broadcastId": {
         "name": "broadcastId",
@@ -55724,6 +55770,75 @@
         "type": "string",
         "enum": ["running", "stopping", "stopped", "completed"]
       },
+      "SiteSegmentListItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "condition",
+          "archivedAt",
+          "version",
+          "authors",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "uses"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Segment name"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/SegmentCondition",
+            "description": "Segment condition: the tree of tests; an empty group matches all contacts"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the segment was archived; null while it is kept"
+          },
+          "version": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "uses": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, as many as its uses list"
+          }
+        },
+        "description": "A segment as the site's list shows it: with how many armed uses it has"
+      },
       "SiteSegmentResource": {
         "type": "object",
         "required": [
@@ -55786,6 +55901,11 @@
           }
         },
         "description": "Segment resource used by the site UI"
+      },
+      "SiteSegmentsSort": {
+        "type": "string",
+        "enum": ["name", "updatedAt"],
+        "description": "What the Segment list is ordered by"
       },
       "SiteSenderValues": {
         "type": "object",

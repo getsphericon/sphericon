@@ -54603,6 +54603,71 @@ func (o OptSiteSegmentErasureJob) Ptr() *SiteSegmentErasureJob {
 	return &v
 }
 
+// NewOptSiteSegmentsSort returns new OptSiteSegmentsSort with value set to v.
+func NewOptSiteSegmentsSort(v SiteSegmentsSort) OptSiteSegmentsSort {
+	return OptSiteSegmentsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteSegmentsSort is optional SiteSegmentsSort.
+type OptSiteSegmentsSort struct {
+	Value SiteSegmentsSort
+	Set   bool
+}
+
+// IsSet returns true if OptSiteSegmentsSort was set.
+func (o OptSiteSegmentsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteSegmentsSort) Reset() {
+	var v SiteSegmentsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteSegmentsSort) SetTo(v SiteSegmentsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteSegmentsSort) Get() (v SiteSegmentsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteSegmentsSort) Or(d SiteSegmentsSort) SiteSegmentsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteSegmentsSortFromPtr returns new OptSiteSegmentsSort with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteSegmentsSortFromPtr(v *SiteSegmentsSort) OptSiteSegmentsSort {
+	if v == nil {
+		return OptSiteSegmentsSort{}
+	}
+	return NewOptSiteSegmentsSort(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteSegmentsSort) Ptr() *SiteSegmentsSort {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteStreamReconciliation returns new OptSiteStreamReconciliation with value set to v.
 func NewOptSiteStreamReconciliation(v SiteStreamReconciliation) OptSiteStreamReconciliation {
 	return OptSiteStreamReconciliation{
@@ -91582,6 +91647,135 @@ func (s *SiteSegmentErasureState) UnmarshalText(data []byte) error {
 	}
 }
 
+// A segment as the site's list shows it: with how many armed uses it has.
+// Ref: #/components/schemas/SiteSegmentListItem
+type SiteSegmentListItem struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Segment name.
+	Name string `json:"name"`
+	// Segment condition: the tree of tests; an empty group matches all contacts.
+	Condition SegmentCondition `json:"condition"`
+	// When the segment was archived; null while it is kept.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each
+	// save that changes its condition. Separate from `revision`, which every write moves.
+	Version VersionNumber `json:"version"`
+	// Every author of a change to the segment's name or condition since it was made, earliest first (ADR
+	// 0132): a segment is never approved.
+	Authors []Author `json:"authors"`
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205).
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the
+	// published on-site forms, as many as its uses list.
+	Uses int32 `json:"uses"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteSegmentListItem) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteSegmentListItem) GetName() string {
+	return s.Name
+}
+
+// GetCondition returns the value of Condition.
+func (s *SiteSegmentListItem) GetCondition() SegmentCondition {
+	return s.Condition
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteSegmentListItem) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetVersion returns the value of Version.
+func (s *SiteSegmentListItem) GetVersion() VersionNumber {
+	return s.Version
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SiteSegmentListItem) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSegmentListItem) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteSegmentListItem) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteSegmentListItem) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetUses returns the value of Uses.
+func (s *SiteSegmentListItem) GetUses() int32 {
+	return s.Uses
+}
+
+// SetID sets the value of ID.
+func (s *SiteSegmentListItem) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteSegmentListItem) SetName(val string) {
+	s.Name = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SiteSegmentListItem) SetCondition(val SegmentCondition) {
+	s.Condition = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteSegmentListItem) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetVersion sets the value of Version.
+func (s *SiteSegmentListItem) SetVersion(val VersionNumber) {
+	s.Version = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SiteSegmentListItem) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSegmentListItem) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteSegmentListItem) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteSegmentListItem) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetUses sets the value of Uses.
+func (s *SiteSegmentListItem) SetUses(val int32) {
+	s.Uses = val
+}
+
 // Segment resource used by the site UI.
 // Ref: #/components/schemas/SiteSegmentResource
 type SiteSegmentResource struct {
@@ -91765,7 +91959,7 @@ func (s *SiteSegmentVersionsListOK) SetTotalPages(val int32) {
 // Paginated response.
 type SiteSegmentsListOK struct {
 	// List of items.
-	Items []SiteSegmentResource `json:"items"`
+	Items []SiteSegmentListItem `json:"items"`
 	// Page number (1-based).
 	Page int32 `json:"page"`
 	// Page size.
@@ -91777,7 +91971,7 @@ type SiteSegmentsListOK struct {
 }
 
 // GetItems returns the value of Items.
-func (s *SiteSegmentsListOK) GetItems() []SiteSegmentResource {
+func (s *SiteSegmentsListOK) GetItems() []SiteSegmentListItem {
 	return s.Items
 }
 
@@ -91802,7 +91996,7 @@ func (s *SiteSegmentsListOK) GetTotalPages() int32 {
 }
 
 // SetItems sets the value of Items.
-func (s *SiteSegmentsListOK) SetItems(val []SiteSegmentResource) {
+func (s *SiteSegmentsListOK) SetItems(val []SiteSegmentListItem) {
 	s.Items = val
 }
 
@@ -91824,6 +92018,49 @@ func (s *SiteSegmentsListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteSegmentsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// What the Segment list is ordered by.
+// Ref: #/components/schemas/SiteSegmentsSort
+type SiteSegmentsSort string
+
+const (
+	SiteSegmentsSortName      SiteSegmentsSort = "name"
+	SiteSegmentsSortUpdatedAt SiteSegmentsSort = "updatedAt"
+)
+
+// AllValues returns all SiteSegmentsSort values.
+func (SiteSegmentsSort) AllValues() []SiteSegmentsSort {
+	return []SiteSegmentsSort{
+		SiteSegmentsSortName,
+		SiteSegmentsSortUpdatedAt,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSegmentsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSegmentsSortName:
+		return []byte(s), nil
+	case SiteSegmentsSortUpdatedAt:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSegmentsSort) UnmarshalText(data []byte) error {
+	switch SiteSegmentsSort(data) {
+	case SiteSegmentsSortName:
+		*s = SiteSegmentsSortName
+		return nil
+	case SiteSegmentsSortUpdatedAt:
+		*s = SiteSegmentsSortUpdatedAt
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // The values of a sender's fields, by the property names of the Provider's use schema.

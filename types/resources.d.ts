@@ -3673,6 +3673,7 @@ export default interface Resources {
         "where": "{{test}}, where {{filter}}",
         "withinLast": "{{subject}} within the last day" | "{{subject}} within the last {{count, number}} days"
       },
+      "contactsColumn": "Contacts",
       "copyName": "Copy of {{name}}",
       "createBroadcast": "Create broadcast",
       "createTitle": "New segment",
@@ -3732,10 +3733,6 @@ export default interface Resources {
       "previewUnfinished": "Complete the condition to see who matches",
       "previewUnknownEngagement": "{{count, number}} contact left out: its opens and clicks are not tracked" | "{{count, number}} contacts left out: their opens and clicks are not tracked",
       "propertyKeyLabel": "Event property name",
-      "subjectLastOrder": "Last Order placed",
-      "subjectOrderRevenue": "Order revenue",
-      "subjectOrders": "Orders",
-      "subjectTag": "Tag {{name}}",
       "uses": {
         "behind": "latest is {{latest}}",
         "empty": "No broadcast, automation or on-site form uses this segment",

@@ -1015,6 +1015,8 @@ func (c *InputsImpl) SegmentsListFilter(source external.SegmentsListParams) segm
 	var segmentsListFilter segments.ListFilter
 	segmentsListFilter.Archived = boolIn(source.Archived)
 	// segmentsListFilter.Search: ignore
+	// segmentsListFilter.Sort: ignore
+	// segmentsListFilter.Direction: ignore
 	return segmentsListFilter
 }
 func (c *InputsImpl) SendingDomainCreate(source *external.CreateSendingDomainInput) sendingdomains.CreateInput {

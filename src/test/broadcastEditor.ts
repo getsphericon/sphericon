@@ -49,7 +49,7 @@ export function reviewOf(over: Partial<SiteBroadcastReview> = {}): SiteBroadcast
 // ADR 0132, ADR 0149) unless a test says so.
 export function broadcastReads() {
   return [
-    getSiteSegmentsListMockHandler(page([EVERYONE])),
+    getSiteSegmentsListMockHandler(page([{ ...EVERYONE, uses: 0 }])),
     getSiteSegmentsGetMockHandler(EVERYONE),
     getSiteSegmentsPreviewMockHandler({
       count: 0,

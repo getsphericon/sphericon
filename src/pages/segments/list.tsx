@@ -1,6 +1,13 @@
 import { Menu, Stack, Text, Tooltip } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { IconArchive, IconArchiveOff, IconCopy, IconEye, IconPencil } from '@tabler/icons-react'
+import {
+  IconArchive,
+  IconArchiveOff,
+  IconCopy,
+  IconEye,
+  IconMailbox,
+  IconPencil,
+} from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -8,18 +15,21 @@ import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { MenuItemLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { conditionSubjects } from '../../components/segments/conditionSubjects.ts'
-import type { SiteSegmentResource } from '../../generated/site-orval/models.ts'
+import { conditionText } from '../../components/segments/conditionText.ts'
+import { SiteSegmentsSort } from '../../generated/site-orval/models.ts'
+import type { SiteSegmentListItem, SortDirection } from '../../generated/site-orval/models.ts'
 import {
   useSiteSegmentsArchive,
   useSiteSegmentsUnarchive,
   getSiteSegmentsListQueryOptions,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as segmentsDuplicateRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
@@ -27,6 +37,16 @@ import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/seg
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { segmentsListParams } from '../../utils/listParams.ts'
+import { SegmentCount } from './SegmentCount.tsx'
+
+// The widest a Condition is shown in its row: the table shares its width by the texts, and a long
+// Condition would take it from the names.
+const CONDITION_WIDTH = 380
+
+// The direction a column sorts in until the person turns it: by name A to Z, by the last change
+// the newest first.
+const defaultDirection = (column: SiteSegmentsSort) =>
+  column === SiteSegmentsSort.name ? 'asc' : 'desc'
 
 export function SegmentsListPage() {
   const actionFeedback = useMutationFeedback()
@@ -34,7 +54,8 @@ export function SegmentsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = segmentsRoute.useParams()
   const labelOf = useEventActionLabel()
-  const segmentDetail = (record: SiteSegmentResource) =>
+  const { formatDay, formatNumber, formatMoney } = useFormat()
+  const segmentDetail = (record: SiteSegmentListItem) =>
     linkOptions({ to: segmentsDetailRoute.to, params: { workspaceId, segmentId: record.id } })
 
   const archiveSegment = useSiteSegmentsArchive({
@@ -58,7 +79,26 @@ export function SegmentsListPage() {
     },
   })
   const listSearch = segmentsRoute.useSearch()
+  const { sort, direction } = listSearch
   const routeNavigate = segmentsRoute.useNavigate()
+
+  // A column picked anew starts in its own direction; the column already sorted by turns round. The
+  // default order is the absent params, so the plain URL is the list, and a new order starts again
+  // from the first page.
+  const changeSort = (nextColumn: string, nextDirection: SortDirection) => {
+    const nextSort =
+      nextColumn === SiteSegmentsSort.name ? SiteSegmentsSort.name : SiteSegmentsSort.updatedAt
+    const turned = nextSort === sort ? nextDirection : defaultDirection(nextSort)
+    void routeNavigate({
+      search: (prev) => ({
+        ...prev,
+        sort: nextSort === SiteSegmentsSort.updatedAt ? undefined : nextSort,
+        direction: turned === defaultDirection(nextSort) ? undefined : turned,
+        page: 1,
+      }),
+      replace: true,
+    })
+  }
 
   const empty = {
     title: t(($) => $.segments.noRecords),
@@ -95,29 +135,34 @@ export function SegmentsListPage() {
         }}
         empty={empty}
         columnVisibility={{ archived: false }}
+        sort={{
+          column: sort,
+          direction: direction ?? defaultDirection(sort),
+          onChange: changeSort,
+        }}
         rowClick={{ link: segmentDetail }}
         columns={[
           {
-            accessorKey: 'name',
+            accessorKey: SiteSegmentsSort.name,
             header: t(($) => $.segments.nameLabel),
+            enableSorting: true,
             cell: ({ row: { original: record } }) => (
               <RowLink link={segmentDetail(record)}>{record.name}</RowLink>
             ),
           },
           {
-            // What the Condition tests, without how: the list's answer carries the Condition, so
-            // it costs no request. The whole of it shows on hover when the line is cut.
+            // The Condition in words, on one line: the list's answer carries it, so it costs no
+            // request. The whole of it shows on hover when the line is cut.
             id: 'condition',
             header: t(($) => $.segments.conditionLabel),
             cell: ({ row: { original: record } }) => {
-              const subjects = conditionSubjects(t, labelOf, record.condition)
-              const text =
-                subjects.length === 0
-                  ? t(($) => $.segments.matchesEveryContact)
-                  : subjects.join(' · ')
+              const text = conditionText(
+                { t, labelOf, formatDay, formatNumber, formatMoney },
+                record.condition,
+              )
               return (
                 <Tooltip label={text} multiline maw={360}>
-                  <Text span inherit lineClamp={1}>
+                  <Text span inherit lineClamp={1} maw={CONDITION_WIDTH}>
                     {text}
                   </Text>
                 </Tooltip>
@@ -125,8 +170,35 @@ export function SegmentsListPage() {
             },
           },
           {
-            accessorKey: 'updatedAt',
+            id: 'contacts',
+            header: t(($) => $.segments.contactsColumn),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => (
+              <SegmentCount workspaceId={workspaceId} condition={record.condition} />
+            ),
+          },
+          {
+            // Its armed uses, which the tab lists; none is plain text, as there is nothing to open.
+            id: 'uses',
+            header: t(($) => $.segments.uses.title),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) =>
+              record.uses === 0 ? (
+                formatNumber(0)
+              ) : (
+                <AnchorLink
+                  to={segmentsDetailRoute.to}
+                  params={{ workspaceId, segmentId: record.id }}
+                  search={{ tab: 'uses' }}
+                >
+                  {formatNumber(record.uses)}
+                </AnchorLink>
+              ),
+          },
+          {
+            accessorKey: SiteSegmentsSort.updatedAt,
             header: t(($) => $.table.updated),
+            enableSorting: true,
             cell: ({ row: { original: record } }) => <RelativeTime value={record.updatedAt} />,
           },
           {
@@ -175,6 +247,14 @@ export function SegmentsListPage() {
                     >
                       {t(($) => $.actions.archive)}
                     </Menu.Item>
+                    <MenuItemLink
+                      leftSection={<Icon icon={IconMailbox} />}
+                      to={newBroadcastRoute.to}
+                      params={{ workspaceId }}
+                      search={{ segmentId: record.id }}
+                    >
+                      {t(($) => $.segments.createBroadcast)}
+                    </MenuItemLink>
                   </>
                 )}
               </RowActionsMenu>

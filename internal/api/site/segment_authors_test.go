@@ -92,7 +92,7 @@ func TestASegmentListsTheAgentConnectionAndTheUserThatWroteIt(t *testing.T) {
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
-	listed, found := lo.Find(page.Items, func(s siteapi.SiteSegmentResource) bool { return testhelper.Key(s.ID) == id })
+	listed, found := lo.Find(page.Items, func(s siteapi.SiteSegmentListItem) bool { return testhelper.Key(s.ID) == id })
 	require.True(t, found)
 	assert.Equal(t, want, shownList(listed.Authors), "the list shows them too")
 

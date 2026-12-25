@@ -81,7 +81,8 @@ interface WorkspaceCrudArchivable<
   ReadPermissions extends valueof Permission[],
   WritePermissions extends valueof Permission[],
   ListFilter extends ArchivedFilter = ArchivedFilter,
-  Detail extends {} = Resource
+  Detail extends {} = Resource,
+  ListItem extends {} = Resource
 >
   extends WorkspaceCrudKept<
       Resource,
@@ -90,7 +91,8 @@ interface WorkspaceCrudArchivable<
       ReadPermissions,
       WritePermissions,
       ListFilter,
-      Detail
+      Detail,
+      ListItem
     > {
   /** Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it. */
   @action("archive")

@@ -9,6 +9,7 @@ import (
 	"iter"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -405,15 +406,54 @@ func page(ctx context.Context, ws *ent.Scoped, pred predicate.Contact, after int
 	return pagination.ByID(rows, limit, func(c *ent.Contact) int64 { return c.ID }), nil
 }
 
+// Sort is what the Segment list is ordered by.
+type Sort string
+
+const (
+	// SortUpdatedAt orders by the last change.
+	SortUpdatedAt Sort = "updatedAt"
+	// SortName orders by name.
+	SortName Sort = "name"
+)
+
+// ListFilter narrows and orders the Segment list; the zero value is every kept Segment, ascending by
+// id (ADR 0342).
 type ListFilter struct {
 	Archived bool
 	Search   string
+	// Sort is what the list is ordered by; empty is the id, the catalogue's order.
+	Sort Sort
+	// Direction of the order; empty is ascending by id, the newest first by a time, A to Z by name.
+	Direction pagination.Direction
 }
 
-// List returns one page of the Workspace's Segments with their authors, ascending by id: the kept
-// ones, or with archived the archived ones: the one list /ui and /api both read (ADR 0342).
+// terms is the ORDER BY of the filter. The id breaks every tie in the same direction, so a page is
+// stable.
+func (f ListFilter) terms() []segment.OrderOption {
+	dir := f.Direction
+	if dir == "" {
+		dir = pagination.Asc
+		if f.Sort == SortUpdatedAt {
+			dir = pagination.Desc
+		}
+	}
+	term := sql.OrderAsc()
+	if dir == pagination.Desc {
+		term = sql.OrderDesc()
+	}
+	switch f.Sort {
+	case SortName:
+		return []segment.OrderOption{segment.ByName(term), segment.ByID(term)}
+	case SortUpdatedAt:
+		return []segment.OrderOption{segment.ByUpdatedAt(term), segment.ByID(term)}
+	}
+	return []segment.OrderOption{segment.ByID(term)}
+}
+
+// List returns one page of the Workspace's Segments with their authors, in the filter's order: the
+// kept ones, or with archived the archived ones: the one list /ui and /api both read (ADR 0342).
 func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Segment], error) {
-	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(segment.FieldID)))
+	return pagination.List(ctx, p, listQuery(ws, filter).Order(filter.terms()...))
 }
 
 // listQuery is the Segments filter lets through, with their authors.
