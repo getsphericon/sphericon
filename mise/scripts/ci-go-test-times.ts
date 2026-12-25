@@ -1,13 +1,15 @@
 // Refresh mise/ci-go-test-times.json, the times go-test-shard.ts splits the CI Go suite by: each
 // package's test time from the `ok` lines of the test jobs of the last successful CI runs, the
-// newest that ran it (a cached result says nothing of its time). A package no run ran keeps its
-// time; one `go list` no longer lists is dropped.
+// newest that ran it (a cached result says nothing of its time). The package two shards share takes
+// the sum of its parts, from a run that ran both. A package no run ran keeps its time; one `go list` no longer lists is dropped.
 //
 //   mise run ci:go-test-times -- [<runs>]   (default 10)
 import { execFileSync, spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 import { z } from 'zod'
+
+import { split } from './go-test-parts.ts'
 
 const file = 'mise/ci-go-test-times.json'
 const runs = Number(process.argv[2] ?? '10')
@@ -44,6 +46,7 @@ for (const run of workflow_runs) {
   const { jobs } = jobList.parse(
     JSON.parse(gh(['api', `repos/{owner}/{repo}/actions/runs/${run.id}/jobs?per_page=100`])),
   )
+  const parts: number[] = []
   for (const job of jobs) {
     if (!job.name.startsWith('test (') || job.conclusion !== 'success') {
       continue
@@ -55,10 +58,21 @@ for (const run of workflow_runs) {
     ])
     for (const line of log.split('\n')) {
       const m = okLine.exec(line)
-      if (m?.[1] && m[2] && !fresh.has(m[1])) {
+      if (!m?.[1] || !m[2]) {
+        continue
+      }
+      if (m[1] === split.pkg) {
+        parts.push(Number(m[2]))
+      } else if (!fresh.has(m[1])) {
         fresh.set(m[1], Number(m[2]))
       }
     }
+  }
+  if (parts.length === 2 && !fresh.has(split.pkg)) {
+    fresh.set(
+      split.pkg,
+      parts.reduce((sum, t) => sum + t, 0),
+    )
   }
 }
 

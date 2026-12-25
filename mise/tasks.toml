@@ -494,6 +494,15 @@ extends = "test-db"
 usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
 run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
 
+["test:shard"]
+description = "One shard of the Go tests (CI): its packages by their recorded times, and its half of the package two shards share (mise/scripts/go-test-shard.ts)"
+extends = "test-db"
+usage = '''
+arg "<shard>" help="which shard, from 1"
+arg "<shards>" help="how many shards"
+'''
+run = 'heavy -- node mise/scripts/go-test-shard.ts "$usage_shard" "$usage_shards"'
+
 ["test:analyticsstore"]
 description = "The Analytics store's tests (ADR 0347): the one module that links DuckDB, so it builds with cgo, in its own directory and its own go.mod, over the test harness's Postgres; pass go test flags after `--`"
 extends = "test-db"
