@@ -46,6 +46,7 @@
     "report": "Отчёт",
     "retry": "Повторить",
     "save": "Сохранить",
+    "toggleVisibility": "Показать или скрыть пароль",
     "unarchive": "Вернуть из архива",
     "view": "Открыть"
   },
@@ -968,7 +969,7 @@
       "enrolledContacts_few": "{{count, number}} контакта",
       "enrolledContacts_many": "{{count, number}} контактов",
       "enrolledContacts_other": "{{count, number}} контакта",
-      "exitedOrFailed": "Вышли или с ошибкой",
+      "exitedOrFailed": "Выход и ошибки",
       "goalConversion": "Конверсия в цель",
       "groups": {
         "entry": "Вход",
@@ -2633,6 +2634,15 @@
     "unreadCount_other": "У {{count, number}} контакта сохранены значения, которые не подходят к этому типу",
     "updateError": "Не удалось изменить пользовательское поле"
   },
+  "dataGrid": {
+    "collapseRow": "Свернуть строку",
+    "expandRow": "Развернуть строку",
+    "nextPage": "Следующая страница",
+    "previousPage": "Предыдущая страница",
+    "range": "{from}–{to} из {total}",
+    "rows": "Строк: {count}",
+    "rowsOne": "Строк: {count}"
+  },
   "deletedWorkspaces": {
     "erasedOn": "стёрто {{date}}",
     "restore": "Восстановить {{name}}",
@@ -3615,6 +3625,11 @@
       "image": "Изображение",
       "link": "Ссылка"
     }
+  },
+  "roles": {
+    "admin": "администратор",
+    "member": "участник",
+    "owner": "владелец"
   },
   "rules": {
     "actionAutomationLabel": "Автоматизация",

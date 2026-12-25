@@ -25,6 +25,7 @@ import {
 import { getSiteUserGetMeSuspenseQueryOptions } from '../../generated/site-orval/site-user/site-user.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useRoleLabels } from '../../hooks/useRoleLabels.ts'
 import { can } from '../../utils/permissions.ts'
 
 const MEMBER_ROLES = zSiteMembershipRole.options
@@ -46,6 +47,7 @@ function MembersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
 
   const workspaceId = workspace.id
   const { t } = useTranslation()
+  const roleLabels = useRoleLabels()
   const confirm = useConfirmation()
   const canManage = can(workspace, 'members:manage')
   const canResetSecondFactor = can(workspace, 'second_factor:manage')
@@ -186,10 +188,10 @@ function MembersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
             return (
               <Select
                 size="xs"
-                w={130}
+                w={160}
                 aria-label={t(($) => $.settings.members.roleLabel)}
                 allowDeselect={false}
-                data={MEMBER_ROLES}
+                data={MEMBER_ROLES.map((role) => ({ value: role, label: roleLabels[role] }))}
                 value={changing ? roleMutation.variables.data.role : record.role}
                 disabled={changing}
                 loading={changing}

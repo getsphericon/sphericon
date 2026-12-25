@@ -11,6 +11,7 @@ import { MenuItemLink } from '../components/RouterLink.tsx'
 import type { SiteWorkspaceResource } from '../generated/site-orval/models.ts'
 import { useSiteWorkspacesCreateAccountLinkToken } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
+import { useRoleLabels } from '../hooks/useRoleLabels.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
@@ -64,6 +65,7 @@ export function WorkspaceMenu({
 }) {
   const navigate = useNavigate()
   const { t } = useTranslation()
+  const roleLabels = useRoleLabels()
   const current = workspaces.find((w) => w.id === workspaceId)
 
   return (
@@ -72,7 +74,7 @@ export function WorkspaceMenu({
         <IdentityButton
           label={t(($) => $.workspaceMenu.label)}
           name={current?.name ?? ''}
-          secondary={capitalize(current?.role ?? '')}
+          secondary={current === undefined ? '' : capitalize(roleLabels[current.role])}
           radius="sm"
         />
       </Menu.Target>

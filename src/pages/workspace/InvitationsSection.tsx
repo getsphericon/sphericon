@@ -47,6 +47,7 @@ import {
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useRoleLabels } from '../../hooks/useRoleLabels.ts'
 import { i18n } from '../../i18n.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/team/invitations.tsx'
 import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/team/invitations/new.tsx'
@@ -186,6 +187,7 @@ function InviteForm({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const roleLabels = useRoleLabels()
   const form = useAppForm({
     defaultValues: blankInvitation,
     validators: {
@@ -233,7 +235,7 @@ function InviteForm({
             <field.RadioGroupField label={t(($) => $.settings.members.roleLabel)} withBlockChildren>
               <Stack gap="xs">
                 {INVITABLE_ROLES.map((role) => (
-                  <Radio key={role} value={role} label={role} />
+                  <Radio key={role} value={role} label={roleLabels[role]} />
                 ))}
               </Stack>
             </field.RadioGroupField>
@@ -266,6 +268,7 @@ function InvitationsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
 
   const workspaceId = workspace.id
   const { t } = useTranslation()
+  const roleLabels = useRoleLabels()
   const canManage = can(workspace, 'members:manage')
   const { formatDate } = useFormat()
   const listOptions = getSiteInvitationsListSuspenseQueryOptions(workspaceId)
@@ -328,6 +331,7 @@ function InvitationsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
           {
             accessorKey: 'role',
             header: t(($) => $.settings.members.roleLabel),
+            cell: ({ row: { original: record } }) => roleLabels[record.role],
           },
           {
             accessorKey: 'expiresAt',

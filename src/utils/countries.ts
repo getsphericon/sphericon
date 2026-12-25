@@ -1,6 +1,10 @@
 import flagIcons from 'flag-icons/country.json' with { type: 'json' }
 
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
+import { resolveLocale } from '../i18n.ts'
+
+// A country's name is a word of the interface, so it is in the Instance's language.
+const language = resolveLocale()
+const regionNames = new Intl.DisplayNames([language], { type: 'region' })
 
 // The name of a country by its ISO 3166-1 alpha-2 code, or the code when it names none.
 export function countryName(code: string): string {
@@ -15,4 +19,4 @@ export const countryOptions = flagIcons
     const value = country.code.toUpperCase()
     return { value, label: countryName(value) }
   })
-  .toSorted((a, b) => a.label.localeCompare(b.label))
+  .toSorted((a, b) => a.label.localeCompare(b.label, language))

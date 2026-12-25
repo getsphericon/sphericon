@@ -45,6 +45,7 @@ export default interface Resources {
       "report": "Report",
       "retry": "Try again",
       "save": "Save",
+      "toggleVisibility": "Toggle password visibility",
       "unarchive": "Restore",
       "view": "View"
     },
@@ -2458,6 +2459,15 @@ export default interface Resources {
       "unreadCount": "{{count, number}} contact has a stored value this type does not read" | "{{count, number}} contacts have a stored value this type does not read",
       "updateError": "Could not update the custom field"
     },
+    "dataGrid": {
+      "collapseRow": "Collapse row",
+      "expandRow": "Expand row",
+      "nextPage": "Next page",
+      "previousPage": "Previous page",
+      "range": "{from}–{to} of {total}",
+      "rows": "{count} rows",
+      "rowsOne": "{count} row"
+    },
     "deletedWorkspaces": {
       "erasedOn": "erased {{date}}",
       "restore": "Restore {{name}}",
@@ -3410,6 +3420,11 @@ export default interface Resources {
         "image": "Image",
         "link": "Link"
       }
+    },
+    "roles": {
+      "admin": "admin",
+      "member": "member",
+      "owner": "owner"
     },
     "rules": {
       "actionAutomationLabel": "Automation",

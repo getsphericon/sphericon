@@ -45,6 +45,7 @@
     "report": "Informe",
     "retry": "Reintentar",
     "save": "Guardar",
+    "toggleVisibility": "Mostrar u ocultar la contraseña",
     "unarchive": "Restaurar",
     "view": "Ver"
   },
@@ -2574,6 +2575,15 @@
     "unreadCount_other": "{{count, number}} contactos tienen un valor guardado que este tipo no admite",
     "updateError": "No se pudo actualizar el campo personalizado"
   },
+  "dataGrid": {
+    "collapseRow": "Contraer fila",
+    "expandRow": "Expandir fila",
+    "nextPage": "Página siguiente",
+    "previousPage": "Página anterior",
+    "range": "{from}–{to} de {total}",
+    "rows": "Filas: {count}",
+    "rowsOne": "Filas: {count}"
+  },
   "deletedWorkspaces": {
     "erasedOn": "se borra el {{date}}",
     "restore": "Restaurar {{name}}",
@@ -3546,6 +3556,11 @@
       "image": "Imagen",
       "link": "Enlace"
     }
+  },
+  "roles": {
+    "admin": "administrador",
+    "member": "miembro",
+    "owner": "propietario"
   },
   "rules": {
     "actionAutomationLabel": "Automatización",

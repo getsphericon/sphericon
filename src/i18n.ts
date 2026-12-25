@@ -86,11 +86,14 @@ void i18n.use(initReactI18next).init({
 // navigation: the browser's for a page a recipient opens, the Instance's for every other one.
 export async function showPage({ recipient }: { recipient: boolean }): Promise<void> {
   const language = recipient ? browserLanguage() : resolveLocale()
-  if (isCatalogLanguage(language) && !i18n.hasResourceBundle(language, 'translation')) {
+  const fetched = isCatalogLanguage(language) && !i18n.hasResourceBundle(language, 'translation')
+  if (fetched) {
     const catalog = await CATALOGS[language]()
     i18n.addResourceBundle(language, 'translation', catalog.default)
   }
-  if (i18n.language !== language) {
+  // The Instance's language is the one i18next starts in, so its catalog arrives with no change of
+  // language: what was rendered before it, the theme's words, hears of it only from this.
+  if (fetched || i18n.language !== language) {
     await i18n.changeLanguage(language)
   }
   z.config(ZOD_LOCALES[language]())

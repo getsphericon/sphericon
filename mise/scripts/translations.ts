@@ -7,6 +7,7 @@ export type Language = (typeof LANGUAGES)[number]
 // A catalog as a flat object of key to text.
 export type Catalog = Record<string, string>
 
+// contractcopy-ignore-next-line -- CLDR plural categories, which only look like values of the contract
 const PLURAL_CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other'])
 
 // The server's catalog writes a plural text as an object of its forms, the console's as keys that
