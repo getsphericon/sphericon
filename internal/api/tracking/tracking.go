@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -121,7 +122,9 @@ func New(d Deps) http.Handler {
 		case errors.Is(err, unsubscriberecording.ErrLinkNotFound):
 			http.NotFound(w, r)
 		case errors.Is(err, messagetoken.ErrLinkExpired):
-			http.Error(w, "link expired", http.StatusGone)
+			// A recipient reads this answer as it is, in their browser's language (ADR 0381).
+			language := i18n.Preferred(r.Header.Get("Accept-Language"))
+			http.Error(w, i18n.TIn(language, i18n.ErrorsTrackingLinkExpired, nil), http.StatusGone)
 		case err != nil:
 			http.Redirect(w, r, pagelinks.Preferences().On(d.AppURL), http.StatusSeeOther)
 		default:

@@ -193,8 +193,11 @@ func (r *RefusalError) Code() Code { return r.code }
 // field. A refusal of any kind may name one.
 func (r *RefusalError) Field() string { return r.field }
 
-// Message is the refusal's text in the instance locale.
-func (r *RefusalError) Message() string { return i18n.T(r.key, r.args) }
+// Message is the refusal's text in the Instance's language.
+func (r *RefusalError) Message() string { return r.MessageIn(i18n.Instance()) }
+
+// MessageIn is the refusal's text in l.
+func (r *RefusalError) MessageIn(l i18n.Language) string { return i18n.TIn(l, r.key, r.args) }
 
 // With is the refusal for one input: the sentinel's message followed by detail, which says what
 // is wrong with it. errors.Is still matches the sentinel, and errors.As finds it for its kind.
@@ -205,9 +208,11 @@ type detailedError struct {
 	detail string
 }
 
-func (e *detailedError) Error() string   { return e.base.text + ": " + e.detail }
-func (e *detailedError) Message() string { return e.base.Message() + ": " + e.detail }
-func (e *detailedError) Unwrap() error   { return e.base }
+func (e *detailedError) Error() string { return e.base.text + ": " + e.detail }
+func (e *detailedError) MessageIn(l i18n.Language) string {
+	return e.base.MessageIn(l) + ": " + e.detail
+}
+func (e *detailedError) Unwrap() error { return e.base }
 
 // Reason is the refusal of the request field named field for reason, worded under the field by
 // reason alone: the field a client shows it under already says what was refused and where, so
@@ -229,13 +234,16 @@ type reasonError struct {
 	base *RefusalError
 }
 
-func (e *reasonError) Error() string   { return e.base.text + ": " + e.form.Summary }
-func (e *reasonError) Message() string { return e.form.Summary }
-func (e *reasonError) Unwrap() []error { return []error{e.form, e.base} }
+func (e *reasonError) Error() string { return e.base.text + ": " + e.form.Summary }
+
+// MessageIn is the words the reason was given in, which are the Instance's whatever l is: a reason is
+// written for the console's forms.
+func (e *reasonError) MessageIn(i18n.Language) string { return e.form.Summary }
+func (e *reasonError) Unwrap() []error                { return []error{e.form, e.base} }
 
 type messaged interface {
 	error
-	Message() string
+	MessageIn(l i18n.Language) string
 }
 
 // IsRefusal reports whether err is a refusal of a domain module: a RefusalError or a FieldsError in
@@ -266,9 +274,12 @@ func Shown(err error) (string, bool) {
 // Message is the text to show a user for a domain error: the message of the refusal in its
 // chain, otherwise the error's own text, which is all there is to show of an error that is not a
 // refusal.
-func Message(err error) string {
+func Message(err error) string { return MessageIn(i18n.Instance(), err) }
+
+// MessageIn is Message in l.
+func MessageIn(l i18n.Language, err error) string {
 	if m, ok := errors.AsType[messaged](err); ok {
-		return m.Message()
+		return m.MessageIn(l)
 	}
 	return err.Error()
 }

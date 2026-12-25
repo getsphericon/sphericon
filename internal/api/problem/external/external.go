@@ -8,6 +8,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/external/mapping"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
 
 var mapper mapping.Converter = &mapping.ConverterImpl{}
@@ -29,7 +30,7 @@ func Item(ctx context.Context, err error, at string) externalapi.ProblemDetails 
 
 // ReviewRefusal is the refusal as a Broadcast review lists it (ADR 0272).
 func ReviewRefusal(err error) externalapi.ReviewRefusal {
-	f, _ := response.Refusal(err)
+	f, _ := response.Refusal(i18n.Instance(), err)
 	out := externalapi.ReviewRefusal{Code: mapper.Code(f.Code), Message: *f.Detail}
 	if len(f.Fields) > 0 {
 		out.Field = externalapi.NewOptString(f.Fields[0].Path.Pointer())

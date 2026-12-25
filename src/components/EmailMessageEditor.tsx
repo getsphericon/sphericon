@@ -95,7 +95,8 @@ export function EmailMessageEditor({
               label: t(($) => $.messageEditor.label),
               buttonItem: t(($) => $.emailEditor.buttonItem),
               buttonItemHint: t(($) => $.emailEditor.buttonItemHint),
-              buttonDefaultText: t(($) => $.emailEditor.buttonDefaultText),
+              // A text the app puts into a message is English on every Instance (ADR 0381).
+              buttonDefaultText: t(($) => $.emailEditor.buttonDefaultText, { lng: 'en' }),
               collapse: t(($) => $.emailEditor.collapse),
             }}
             initial={initial}

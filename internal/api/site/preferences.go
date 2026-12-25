@@ -5,6 +5,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
 
@@ -57,6 +58,7 @@ func (h *Handlers) applyPreference(ctx context.Context, token string, change uns
 	if err != nil {
 		return nil, err
 	}
+	change.Language = i18n.Of(ctx)
 	result, err := h.PreferencePage.ApplyPreference(ctx, h.Workspaces.LinkScope(link.WorkspaceID), link, change)
 	if err != nil {
 		return nil, err

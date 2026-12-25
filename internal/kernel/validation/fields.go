@@ -179,7 +179,7 @@ func parentOf(name string) string {
 	return name
 }
 
-// joinWords lists words the English way, "a, b and c" (English is the only locale).
+// joinWords lists words the English way, "a, b and c" (field errors are worded in the Instance's language, English).
 func joinWords(words []string) string {
 	if len(words) < 2 {
 		return strings.Join(words, "")

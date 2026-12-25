@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -23,10 +24,12 @@ const (
 	PreferenceGrantTracking
 )
 
-// PreferenceChange carries a Sending source for the actions that act on one.
+// PreferenceChange carries a Sending source for the actions that act on one, and the language of the
+// page, which a message the change asks for is in.
 type PreferenceChange struct {
-	Action PreferenceAction
-	Source sendingsource.Source
+	Action   PreferenceAction
+	Source   sendingsource.Source
+	Language i18n.Language
 }
 
 // PreferenceResult says whether the action was simulated. A real link request's result says
@@ -52,7 +55,7 @@ func (u *PreferencePage) ApplyPreference(ctx context.Context, s *ent.Scoped, lin
 		if verifyErr != nil {
 			return PreferenceResult{}, preferenceRefusal(verifyErr)
 		}
-		in := preferenceactions.LinkInput{Link: link, Target: target, Proof: proof}
+		in := preferenceactions.LinkInput{Link: link, Target: target, Proof: proof, Language: change.Language}
 		if change.Action == PreferenceGrantTracking {
 			err = u.actions.RecordTracking(ctx, s, in, true)
 			break

@@ -17,7 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
-type preferenceRef struct{}
+type preferenceRef struct {
+	// language is that of the page the link was asked for on.
+	language i18n.Language
+}
 
 func (preferenceRef) Kind() messagekind.Kind                    { return messagekind.Preference }
 func (preferenceRef) stampIDs(*ent.OutboundMessageScopedCreate) {}
@@ -28,10 +31,22 @@ func (preferenceRef) mode() eligibility.Mode                    { return eligibi
 // PreferenceKey is the key of the message of the Preference page request named request.
 func PreferenceKey(request string) string { return "preference:" + request }
 
+// PreferenceMessage is what the message with a fresh Preference page link is made of. Request is the
+// id of the request for it, which keys the message; Language is that of the page it was asked for on,
+// which the app's own words of the message are in (ADR 0381).
+type PreferenceMessage struct {
+	Request  string
+	Target   linktarget.Preference
+	Contact  *ent.Contact
+	Sender   workspaces.ConfirmationEmail
+	Language i18n.Language
+}
+
 // Preference sends a new link to the requested Destination using the selected bot or email From.
-func Preference(request string, target linktarget.Preference, contact *ent.Contact, sender workspaces.ConfirmationEmail) Request {
+func Preference(m PreferenceMessage) Request {
+	target, sender := m.Target, m.Sender
 	req := Request{
-		Key: PreferenceKey(request), Destination: target.Destination, Contact: contact, Ref: preferenceRef{},
+		Key: PreferenceKey(m.Request), Destination: target.Destination, Contact: m.Contact, Ref: preferenceRef{language: m.Language},
 	}
 	switch target.Channel {
 	case channels.Telegram:
@@ -91,10 +106,11 @@ func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, in re
 	if err != nil {
 		return messaging.EmailMessage{}, err
 	}
+	language := preferenceLanguage(in.req)
 	frame := confirmationFrame{
 		intro: paragraphs(content.Body),
-		url:   url, confirm: i18n.T(i18n.EmailPreferenceLinkButton, nil),
-		notAsked: i18n.T(i18n.EmailPreferenceLinkUnchanged, nil),
+		url:   url, confirm: i18n.TIn(language, i18n.EmailPreferenceLinkButton, nil),
+		notAsked: i18n.TIn(language, i18n.EmailPreferenceLinkUnchanged, nil),
 	}
 	return renderLinkEmail(ctx, s, content.Subject, frame)
 }
@@ -104,11 +120,18 @@ func (m *Module) renderPreferenceTelegram(ctx context.Context, s *ent.Scoped, in
 	if err != nil {
 		return telegramMessage{}, err
 	}
+	language := preferenceLanguage(in.req)
 	return telegramMessage{
-		text:          i18n.T(i18n.EmailPreferenceLinkUnchanged, nil),
-		buttons:       []messaging.TelegramButton{{Label: i18n.T(i18n.EmailPreferenceLinkButton, nil), URL: url}},
+		text:          i18n.TIn(language, i18n.EmailPreferenceLinkUnchanged, nil),
+		buttons:       []messaging.TelegramButton{{Label: i18n.TIn(language, i18n.EmailPreferenceLinkButton, nil), URL: url}},
 		noLinkPreview: true,
 	}, nil
+}
+
+// preferenceLanguage is the language of the page the message of req was asked for on.
+func preferenceLanguage(req Request) i18n.Language {
+	ref, _ := req.Ref.(preferenceRef)
+	return ref.language
 }
 
 // PreferenceBot reads the bot of the verified link, taking the oldest current Binding only after

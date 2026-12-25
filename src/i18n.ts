@@ -6,16 +6,43 @@ import docs from '../internal/kernel/docslinks/links.json' with { type: 'json' }
 import en from '../locales/en/translation.json' with { type: 'json' }
 import { numberFormat } from './utils/intlFormats.ts'
 
-// Locale is a property of the instance (a SaaS deployment runs per country),
+// The interface's locale is a property of the instance (a SaaS deployment runs per country),
 // fixed at startup — there is no in-app language switcher and no browser
 // detection. The backend substitutes window.__APP_LOCALE__ into index.html at
 // serve time (see internal/server/spa/spa.go); Vite does the same in dev. We read it
 // synchronously here, so no extra request is needed at boot.
-const SUPPORTED_LOCALES = ['en'] as const
-export type Locale = (typeof SUPPORTED_LOCALES)[number]
+const INSTANCE_LOCALES = ['en'] as const
+export type Locale = (typeof INSTANCE_LOCALES)[number]
 
 function isLocale(value: unknown): value is Locale {
-  return SUPPORTED_LOCALES.some((locale) => locale === value)
+  return INSTANCE_LOCALES.some((locale) => locale === value)
+}
+
+// The pages a recipient opens from a message are in the browser's language instead (ADR 0381). The
+// catalog of a language other than English is fetched when a page first needs it.
+const CATALOGS = {
+  ru: async () => import('../locales/ru/translation.json'),
+  es: async () => import('../locales/es/translation.json'),
+}
+type Language = 'en' | keyof typeof CATALOGS
+
+function isCatalogLanguage(value: string): value is keyof typeof CATALOGS {
+  return Object.hasOwn(CATALOGS, value)
+}
+
+// Not i18next's browser detector: it reads stored choices and hands the whole tag to fallbackLng,
+// where ADR 0381 takes the browser's list alone, by language.
+// The first of the browser's preferred languages the app is written in, by language alone ("ru-RU"
+// is Russian), and English when none is.
+function browserLanguage(): Language {
+  for (const tag of navigator.languages) {
+    // Not Intl.Locale: it throws on a tag some browsers send (`en-US@posix`), and the page with it.
+    const language = tag.toLowerCase().split('-', 1)[0] ?? ''
+    if (language === 'en' || isCatalogLanguage(language)) {
+      return language
+    }
+  }
+  return 'en'
 }
 
 export function resolveLocale(): Locale {
@@ -30,8 +57,10 @@ const i18n = createInstance()
 const REGIONAL_FORMAT_CHANGED = 'regionalFormatChanged'
 
 // index.html ships a static lang="en" (so the a11y lint accepts a real code);
-// reflect the actual instance locale onto <html lang> once we know it.
-document.documentElement.lang = resolveLocale()
+// reflect the language of the page onto <html lang>.
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = language
+})
 
 void i18n.use(initReactI18next).init({
   lng: resolveLocale(),
@@ -49,9 +78,22 @@ void i18n.use(initReactI18next).init({
   react: { bindI18n: `languageChanged ${REGIONAL_FORMAT_CHANGED}` },
 })
 
+// Puts the strings in the language of the page being opened, the root route's job on every
+// navigation: the browser's for a page a recipient opens, the Instance's for every other one.
+export async function showPage({ recipient }: { recipient: boolean }): Promise<void> {
+  const language = recipient ? browserLanguage() : resolveLocale()
+  if (isCatalogLanguage(language) && !i18n.hasResourceBundle(language, 'translation')) {
+    const catalog = await CATALOGS[language]()
+    i18n.addResourceBundle(language, 'translation', catalog.default)
+  }
+  if (i18n.language !== language) {
+    await i18n.changeLanguage(language)
+  }
+}
+
 // The Regional format (#1010) the numbers inside strings are written in, or undefined for the
-// Instance's language. The UI language, and with it the plural rules, never changes: only the
-// digit grouping and the decimal separator of `{{count, number}}` do (#1022).
+// Instance's language. It leaves the language of the strings, and with it the plural rules, as it
+// is: only the digit grouping and the decimal separator of `{{count, number}}` do (#1022).
 let regionalFormat: string | undefined
 
 // i18next (since 26) has no `interpolation.format`: a formatter is added to the service after init, and

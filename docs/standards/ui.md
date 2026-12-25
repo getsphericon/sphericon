@@ -771,7 +771,7 @@ Every string in the app, a message, a button, a hint:
 - Present tense, active voice, an action verb on a button ("Add contact", not "Contact creation").
 - No "please", "thank you", ellipses, ampersands, "e.g.", "i.e." or "etc.".
 - "Select" or "choose", not "click". "Previous" and "following", not "above" and "below".
-- English only, a string in the `en` catalog (`src/AGENTS.md`).
+- English, a string in the `en` catalog; a text a recipient reads in Russian and Spanish too (`src/AGENTS.md`).
 
 ## Not covered
 

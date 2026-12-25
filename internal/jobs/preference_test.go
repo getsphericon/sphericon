@@ -41,8 +41,8 @@ func TestPreferenceAndConfirmationMessagesShareTheSameDailyBudget(t *testing.T) 
 	target := linktarget.Preference{
 		WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}
-	require.NoError(t, preference.Ask(ctx, s, target))
-	require.NoError(t, preference.Ask(ctx, s, target))
+	require.NoError(t, preference.Ask(ctx, s, preferencerequests.PageRequest{Target: target}))
+	require.NoError(t, preference.Ask(ctx, s, preferencerequests.PageRequest{Target: target}))
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{}, preferencerequests.SendArgs{})
 
 	mail := env.CustomerMail.Messages()
@@ -62,9 +62,9 @@ func TestPreferenceMailReachesAContactWhoLeftEverythingAndSkipsSuppression(t *te
 	s := env.DB.Scoped(fixtures.SqConfirmerID)
 	requests := testhelper.Module[*preferencerequests.Module](env)
 	for _, email := range []string{fixtures.ContactSqConfirmerLeftEmail, fixtures.ContactSqConfirmerBouncedEmail} {
-		require.NoError(t, requests.Ask(ctx, s, linktarget.Preference{
+		require.NoError(t, requests.Ask(ctx, s, preferencerequests.PageRequest{Target: linktarget.Preference{
 			WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: email,
-		}))
+		}}))
 	}
 	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
 	mail := env.CustomerMail.Messages()
@@ -191,7 +191,7 @@ func TestTelegramPreferenceFollowsTheOriginalBotThenTheOldestBinding(t *testing.
 		clock.Advance(8 * 24 * time.Hour)
 
 		// test writes: request a real fresh link and deliver it through the original bot.
-		requestTelegramPreference(t, env, token)
+		requestTelegramPreference(t, env, token, "en")
 		calls = requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), chatID)
 		require.Equal(t, []string{bot.Token, bot.Token}, lo.Map(calls, func(call telegramtest.Request, _ int) string { return call.Token }))
 		assert.Regexp(t, telegramPreferenceLink, calls[1].String("reply_markup"))
@@ -203,18 +203,19 @@ func TestTelegramPreferenceFollowsTheOriginalBotThenTheOldestBinding(t *testing.
 		bot := env.JtTelegram(t)
 		env.JtTelegramB(t)
 		// test writes: request a fresh link from the real message after its row is gone.
-		requestTelegramPreference(t, env, token)
+		requestTelegramPreference(t, env, token, "es-MX")
 		calls := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), chatID)
 		require.Equal(t, []string{bot.Token}, lo.Map(calls, func(call telegramtest.Request, _ int) string { return call.Token }))
 		assert.Regexp(t, telegramPreferenceLink, calls[0].String("reply_markup"))
+		assert.Contains(t, calls[0].String("reply_markup"), "Gestionar mis preferencias")
 		assert.NotContains(t, calls[0].String("reply_markup"), "callback_data")
 	})
 }
 
-func requestTelegramPreference(t *testing.T, env *testhelper.TestEnv, token string) {
+func requestTelegramPreference(t *testing.T, env *testhelper.TestEnv, token, acceptLanguage string) {
 	t.Helper()
 	// test writes: enqueue and deliver the fresh link the recipient asked for.
-	res, err := env.SiteAnonymous(t).SitePublicPreferencesCreateFreshLink(t.Context(), siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
+	res, err := env.SiteRecipient(t, acceptLanguage).SitePublicPreferencesCreateFreshLink(t.Context(), siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
 	require.NoError(t, err)
 	require.False(t, res.Test)
 	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
@@ -231,7 +232,7 @@ func TestTelegramPreferenceIsUnavailableAfterTheRecipientStoppedTheChannel(t *te
 	require.NoError(t, err)
 	assert.Equal(t, preferencerequests.Unavailable, availability)
 	// test writes: the recipient's blocked request must not produce a fresh link.
-	require.NoError(t, requests.Ask(t.Context(), scope, target))
+	require.NoError(t, requests.Ask(t.Context(), scope, preferencerequests.PageRequest{Target: target}))
 	jobs := env.JobRowsOf(t, preferencerequests.SendArgs{}.Kind())
 	assert.Empty(t, jobs)
 }

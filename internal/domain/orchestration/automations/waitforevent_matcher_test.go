@@ -273,9 +273,14 @@ func TestTheTimeoutTakesNoEventWhoseConditionWasUnknownWhenItWasHandled(t *testi
 	ctx := t.Context()
 	out := testhelper.Module[*outboundmessages.Module](w.env)
 	const subject = "Update your preferences"
-	req := outboundmessages.Preference("waits-on-opens-untracked", linktarget.Preference{
-		WorkspaceID: fixtures.OrScenariosID, Channel: channels.Email, Destination: fixtures.ContactOrScenariosRuthEmail,
-	}, contact, workspaces.ConfirmationEmail{FromEmail: "hello@codebasics.dev", Subject: subject})
+	req := outboundmessages.Preference(outboundmessages.PreferenceMessage{
+		Request: "waits-on-opens-untracked",
+		Target: linktarget.Preference{
+			WorkspaceID: fixtures.OrScenariosID, Channel: channels.Email, Destination: fixtures.ContactOrScenariosRuthEmail,
+		},
+		Contact: contact,
+		Sender:  workspaces.ConfirmationEmail{FromEmail: "hello@codebasics.dev", Subject: subject},
+	})
 	// test writes: deliver the fresh Preference link that proves Ruth's Destination.
 	sent, err := out.Send(ctx, w.env.DB.Scoped(fixtures.OrScenariosID), req)
 	require.NoError(t, err)

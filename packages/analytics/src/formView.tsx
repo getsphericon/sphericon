@@ -4,6 +4,7 @@ import { useRef, useState } from 'preact/hooks'
 
 import { FormBlockView } from './formBlocks.tsx'
 import type { FormDocument } from './formBlocks.tsx'
+import { browserPhrases } from './formPhrases.ts'
 import { FormClosedError, FormEmailRefusedError, honeypotInput } from './formSubmit.ts'
 import type { Filling, FormSubmission } from './formSubmit.ts'
 
@@ -23,6 +24,7 @@ export function FormView({
   filling: Filling | undefined
   close: () => void
 }) {
+  const phrases = browserPhrases()
   const reviewedEmailRef = useRef<string>(undefined)
   const [warning, setWarning] = useState<{ email: string; suggestion: string }>()
   const [refusal, setRefusal] = useState<{ email: string; detail: string }>()
@@ -98,15 +100,15 @@ export function FormView({
   const observeClick = live?.onClick
   const emailWarning = warning && (
     <div>
-      <output>Did you mean {warning.suggestion}?</output>
+      <output>{phrases.didYouMean.replace('{{email}}', () => warning.suggestion)}</output>
       <button
         type="button"
         onClick={(event) => chooseEmail(event.currentTarget, warning.suggestion)}
       >
-        Use suggested email
+        {phrases.useSuggested}
       </button>
       <button type="button" onClick={(event) => chooseEmail(event.currentTarget, warning.email)}>
-        Keep email as typed
+        {phrases.keepTyped}
       </button>
     </div>
   )
@@ -140,8 +142,8 @@ export function FormView({
               onClick={() => observeClick?.('capture')}
             />
           ))}
-          {status === 'closed' && <p role="alert">This form is no longer accepting submissions.</p>}
-          {status === 'failed' && <p role="alert">The form could not be submitted. Try again.</p>}
+          {status === 'closed' && <p role="alert">{phrases.closed}</p>}
+          {status === 'failed' && <p role="alert">{phrases.failed}</p>}
           {/* The honeypot (ADR 0315): a person never meets it, so a filled one marks a bot. It stays
               last, so the dialog never gives it the focus. */}
           <input
@@ -155,7 +157,7 @@ export function FormView({
         </form>
       )}
       <button type="button" onClick={close}>
-        Close
+        {phrases.close}
       </button>
     </>
   )

@@ -279,6 +279,34 @@ test('shows a final message when the displayed version is closed', async () => {
   await dialog.getByRole('button', { name: 'Close' }).click()
 })
 
+test.each([
+  ['ru-RU', 'Не удалось отправить форму. Попробуйте ещё раз.', 'Закрыть'],
+  ['es-MX', 'No se pudo enviar el formulario. Inténtalo de nuevo.', 'Cerrar'],
+  // No valid language tag, yet a browser may send it.
+  ['en-US@posix', 'The form could not be submitted. Try again.', 'Close'],
+])(
+  'a form says its own phrases in the language of a browser that prefers %s',
+  async (preferred, failed, close) => {
+    const languages = vi.spyOn(navigator, 'languages', 'get').mockReturnValue([preferred])
+    onTestFinished(() => languages.mockRestore())
+    worker.use(
+      http.get('/forms/challenge', formChallenge),
+      http.post('/forms/submissions', () => new HttpResponse(null, { status: 500 })),
+    )
+    renderForm(
+      formTestDocument('Sign up', signupFields),
+      { format: 'popup', mount: document.body },
+      { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82' },
+    )
+    const dialog = page.getByRole('dialog', { name: 'Sign up' })
+    await dialog.getByLabelText('Email').fill('visitor@example.com')
+    await dialog.getByRole('button', { name: 'Submit' }).click()
+
+    await expect.element(dialog.getByRole('alert')).toHaveTextContent(failed)
+    await dialog.getByRole('button', { name: close }).click()
+  },
+)
+
 test('shows a refused email inline and submits the same filling once the address is fixed', async () => {
   const sent: FormSubmitInput[] = []
   const detail =

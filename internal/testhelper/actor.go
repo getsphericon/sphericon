@@ -99,6 +99,16 @@ func (env *TestEnv) SiteAnonymous(t *testing.T) *siteapi.Client {
 	return env.SiteWithToken(t, "")
 }
 
+// SiteRecipient returns a /site client carrying no credential, from a browser that prefers the
+// languages of acceptLanguage (the Accept-Language header).
+func (env *TestEnv) SiteRecipient(t *testing.T, acceptLanguage string) *siteapi.Client {
+	t.Helper()
+	transport := env.Transport(map[string]string{"Accept-Language": acceptLanguage})
+	c, err := siteapi.NewClient(siteBase, cookieSource{}, siteapi.WithClient(transport))
+	require.NoError(t, err)
+	return c
+}
+
 // ExternalAnchor returns an /api client bearing the fixture anchor token
 // (scopes contacts, tokens and events, read and write).
 func (env *TestEnv) ExternalAnchor(t *testing.T) *externalapi.Client {

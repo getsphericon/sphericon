@@ -6,14 +6,16 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// LinkInput is a checked Preference page link and its normalized target.
+// LinkInput is a checked Preference page link, its normalized target and the language of the page.
 type LinkInput struct {
-	Link   messagetoken.UnsubLink
-	Target linktarget.Unsubscribe
+	Link     messagetoken.UnsubLink
+	Target   linktarget.Unsubscribe
+	Language i18n.Language
 }
 
 // AskFromLink sends a new proof when the existing link has no fresh proof and its Destination is reachable.
@@ -30,7 +32,7 @@ func (m *Module) AskFromLink(ctx context.Context, s *ent.Scoped, in LinkInput, p
 		// The external API made this link: the API's requests keep both caps (ADR 0315).
 		email = m.budget.TakeConfirmation
 	}
-	return m.ask(ctx, s, fresh, email)
+	return m.ask(ctx, s, PageRequest{Target: fresh, Language: in.Language}, email)
 }
 
 // FreshLinkTarget is where a fresh link for the Destination of a Preference page link goes: on

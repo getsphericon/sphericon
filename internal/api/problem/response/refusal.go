@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -20,11 +21,12 @@ import (
 // which the problem carries as it is (refusalBody).
 
 // Refusal is the failure err is answered with, or false when err is not one of the
-// refusals a module decides.
-func Refusal(err error) (Failure, bool) {
+// refusals a module decides. A module's sentinel refusal is worded in l; a refused form keeps the
+// words it was gathered in, the Instance's.
+func Refusal(l i18n.Language, err error) (Failure, bool) {
 	if errors.Is(err, workspaces.ErrNotFound) {
 		// An unknown Workspace and one the caller is not a member of read the same.
-		return Body(http.StatusNotFound, "workspace not found"), true
+		return Body(http.StatusNotFound, i18n.TIn(l, i18n.ErrorsWorkspaceNotFound, nil)), true
 	}
 	if used, ok := errors.AsType[*liveuse.Error](err); ok {
 		p := Body(http.StatusConflict, used.Error())
@@ -34,7 +36,7 @@ func Refusal(err error) (Failure, bool) {
 	}
 	// A refused User deletion: its answer always lists the Workspaces the User solely owns.
 	if refused, ok := errors.AsType[*users.DeletionRefusedError](err); ok {
-		p := refusalBody(refused.Reason, refused.Reason.Message())
+		p := refusalBody(refused.Reason, refused.Reason.MessageIn(l))
 		p.Workspaces = refused.Workspaces
 		return p, true
 	}
@@ -48,7 +50,7 @@ func Refusal(err error) (Failure, bool) {
 	// A module's sentinel refusal. The detail is the message of the outermost refusal in the chain,
 	// so a refusal made With a detail shows it.
 	if refused, ok := errors.AsType[*validation.RefusalError](err); ok {
-		p := refusalBody(refused, validation.Message(err))
+		p := refusalBody(refused, validation.MessageIn(l, err))
 		// A refused lift of an opt-out names how the person stopped (ADR 0270).
 		if notLiftable, ok := errors.AsType[*unsubscribes.NotLiftableError](err); ok && notLiftable.Via != "" {
 			p.Via = string(notLiftable.Via)

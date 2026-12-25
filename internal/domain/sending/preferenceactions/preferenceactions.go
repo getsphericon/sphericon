@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -93,11 +94,13 @@ func (m *Module) Describe(ctx context.Context, s *ent.Scoped, in LinkInput) (Des
 	return d, nil
 }
 
-// LinkInput carries the checked link, its normalized Destination and any proof it gives.
+// LinkInput carries the checked link, its normalized Destination, any proof it gives and the
+// language of the page, which a message it asks for is in.
 type LinkInput struct {
-	Link   messagetoken.UnsubLink
-	Target linktarget.Unsubscribe
-	Proof  destinationproof.Proof
+	Link     messagetoken.UnsubLink
+	Target   linktarget.Unsubscribe
+	Proof    destinationproof.Proof
+	Language i18n.Language
 }
 
 // Request asks for mail or a Telegram message when the link itself cannot prove possession.
@@ -105,7 +108,7 @@ func (m *Module) Request(ctx context.Context, s *ent.Scoped, in LinkInput, confi
 	if confirmation {
 		return m.requests.AskFromPreference(ctx, s, confirmationrequests.PreferenceInput{Link: in.Link, Target: in.Target, Proof: in.Proof})
 	}
-	return m.preference.AskFromLink(ctx, s, preferencerequests.LinkInput{Link: in.Link, Target: in.Target}, in.Proof)
+	return m.preference.AskFromLink(ctx, s, preferencerequests.LinkInput{Link: in.Link, Target: in.Target, Language: in.Language}, in.Proof)
 }
 
 // RecordTracking applies a refusal or a proven grant from a live Preference link.

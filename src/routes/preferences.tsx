@@ -6,6 +6,8 @@ import { tokenParam } from '../searchSchemas.ts'
 import { pageHead } from '../utils/pageHead.ts'
 
 export const Route = createFileRoute('/preferences')({
+  // A page a recipient reaches from a message.
+  staticData: { recipient: true },
   validateSearch: z.object({ token: tokenParam }),
   head: (context) =>
     pageHead(

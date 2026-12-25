@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
@@ -142,7 +143,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		if ex != nil {
 			headers = ex.w.Header()
 		}
-		p := RateLimited(headers)
+		p := RateLimited(ctx, headers)
 		if ex != nil && timedRefusal && wait.Policy == ratelimit.PolicyVerificationAddress {
 			p.NextRequestAt = new(NextRequestAt(wait.At.Add(wait.Wait)))
 		}
@@ -164,10 +165,11 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	// 0119) stays the conflict its kind makes. The header decides, not the surface.
 	if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Code() == validation.CodeRevisionChanged &&
 		ex != nil && ex.r.Header.Get(ifMatch) != "" {
-		return Body(http.StatusPreconditionFailed, validation.Message(err))
+		return Body(http.StatusPreconditionFailed, validation.MessageIn(i18n.Of(ctx), err))
 	}
 	// A refusal of a module that every surface answers alike (review rule 15).
-	if body, ok := Refusal(err); ok {
+	if body, ok := Refusal(i18n.Of(ctx), err); ok {
+		withoutDetail(ctx, err, &body)
 		if body.Status == http.StatusServiceUnavailable {
 			// A refusal because a service did not answer: the request may be sent again shortly.
 			if ex != nil {
@@ -184,7 +186,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		if errors.Is(err, ogenerrors.ErrSecurityRequirementIsNotSatisfied) {
 			return Body(http.StatusUnauthorized, "authentication is required")
 		}
-		return fault(ex, http.StatusInternalServerError, err)
+		return fault(ctx, ex, http.StatusInternalServerError, err)
 	}
 	code := http.StatusInternalServerError
 	mbe, tooBig := errors.AsType[*http.MaxBytesError](err)
@@ -208,7 +210,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	// A value ent's validators refuse is not here: they are a backstop behind the module's own
 	// checks (ADR 0107), so one that fires is a missed check, a fault.
 	if code >= http.StatusInternalServerError {
-		return fault(ex, code, err)
+		return fault(ctx, ex, code, err)
 	}
 	p := Failure{Status: code, Code: StatusCode(code)}
 	// The client gets this text as the problem's detail; the log keeps it beside the access line.
@@ -232,11 +234,25 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	return p
 }
 
+// withoutDetail leaves a recipient who reads another language the sentinel's message alone: what a
+// refusal adds to it is written in English, for whoever builds the request.
+func withoutDetail(ctx context.Context, err error, body *Failure) {
+	l := i18n.Of(ctx)
+	if refused, ok := errors.AsType[*validation.RefusalError](err); ok && l != i18n.English {
+		body.Detail = new(refused.MessageIn(l))
+	}
+}
+
 // fault is the answer to the server fault err. The client is told nothing about it, so the log is
 // the only place it shows.
-func fault(ex *exchange, status int, err error) Failure {
+func fault(ctx context.Context, ex *exchange, status int, err error) Failure {
 	p := Failure{Status: status, Code: StatusCode(status)}
 	if ex != nil {
+		// A recipient is shown the answer as it is, so it says what failed in their language rather
+		// than with the status's own English words.
+		if l, ok := i18n.Requested(ctx); ok {
+			p.Detail = new(i18n.TIn(l, i18n.ErrorsServerFault, nil))
+		}
 		p.Debug = Debug(ex.r, ex.w, err.Error(), "")
 	}
 	return p
@@ -250,8 +266,8 @@ func Body(status int, detail string) Failure {
 // RateLimited is the 429 body of a request a rate limit refused: the Retry-After seconds on the
 // response's headers, which the limit set, are repeated as retryAfter, so a client that only sees the
 // body can show the wait.
-func RateLimited(headers http.Header) Failure {
-	p := Body(http.StatusTooManyRequests, "rate limit exceeded, retry later")
+func RateLimited(ctx context.Context, headers http.Header) Failure {
+	p := Body(http.StatusTooManyRequests, i18n.TIn(i18n.Of(ctx), i18n.ErrorsRateLimited, nil))
 	if secs, err := strconv.Atoi(headers.Get("Retry-After")); err == nil {
 		p.RetryAfter = new(narrow.Int32(secs))
 	}

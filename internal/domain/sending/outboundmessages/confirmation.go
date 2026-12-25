@@ -153,8 +153,8 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, in rende
 	return renderLinkEmail(ctx, s, content.Subject, confirmationFrame{
 		intro:    paragraphs(content.Body),
 		url:      url,
-		confirm:  i18n.T(i18n.EmailConfirmationRequestConfirm, nil),
-		notAsked: i18n.T(i18n.EmailConfirmationRequestNotAsked, named),
+		confirm:  i18n.TIn(i18n.English, i18n.EmailConfirmationRequestConfirm, nil),
+		notAsked: i18n.TIn(i18n.English, i18n.EmailConfirmationRequestNotAsked, named),
 		address:  workspaces.PostalAddress(ws),
 	})
 }
