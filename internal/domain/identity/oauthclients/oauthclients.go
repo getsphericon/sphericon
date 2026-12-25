@@ -110,13 +110,23 @@ type Module struct {
 	now func() time.Time
 }
 
-// New builds the module over the ent client; bus opens the transaction of a code; fetcher downloads
-// Client ID Metadata Documents and must come from webhook.NewClient (NewFetcher); admit is the
-// admission module, which admits the User whose decision Decide records; profile proves the identity
-// of a User who approves; issuer is the app's public
-// origin, which the authorization responses name; now is the Instance clock.
-func New(client *ent.Client, bus *events.Bus, fetcher webhook.Doer, admit *admission.Module, profile *users.Profile, issuer origin.Origin, now func() time.Time) *Module {
-	return &Module{ent: client, bus: bus, fetcher: fetcher, admit: admit, profile: profile, issuer: issuer, now: now}
+// Deps is what the module is built over: Bus opens the transaction of a code; Fetcher downloads
+// Client ID Metadata Documents and must come from webhook.NewClient (NewFetcher); Admit admits the
+// User whose decision Decide records; Profile proves the identity of a User who approves; Issuer is
+// the app's public origin, which the authorization responses name; Now is the Instance clock.
+type Deps struct {
+	Client  *ent.Client
+	Bus     *events.Bus
+	Fetcher webhook.Doer
+	Admit   *admission.Module
+	Profile *users.Profile
+	Issuer  origin.Origin
+	Now     func() time.Time
+}
+
+// New builds the module.
+func New(deps Deps) *Module {
+	return &Module{ent: deps.Client, bus: deps.Bus, fetcher: deps.Fetcher, admit: deps.Admit, profile: deps.Profile, issuer: deps.Issuer, now: deps.Now}
 }
 
 // Request is a validated authorization request, ready for the consent screen.

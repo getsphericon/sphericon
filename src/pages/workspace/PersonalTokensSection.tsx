@@ -1,4 +1,4 @@
-import { Box, Button, EmptyState, Modal, Radio, Stack, Text } from '@mantine/core'
+import { Box, Button, EmptyState, Group, Modal, Radio, Stack, Text } from '@mantine/core'
 import { useIsMutating, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -262,14 +262,16 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
   return (
     <Box>
       <PageHeader order={2} title={t(($) => $.settings.personalTokens.title)}>
-        <RevokeAllCredentials />
-        <AddButtonLink
-          variant="default"
-          label={t(($) => $.settings.personalTokens.add)}
-          to={newRoute.to}
-          params={{ workspaceId }}
-          search
-        />
+        <Group gap="xs">
+          <RevokeAllCredentials />
+          <AddButtonLink
+            variant="default"
+            label={t(($) => $.settings.personalTokens.add)}
+            to={newRoute.to}
+            params={{ workspaceId }}
+            search
+          />
+        </Group>
       </PageHeader>
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.personalTokens.whose)}

@@ -22,19 +22,22 @@ import (
 // 0382).
 
 func TestMintingAPersonalTokenTakesTheProofOfIdentity(t *testing.T) {
-	for name, password := range map[string]siteapi.OptString{
-		"none":             {},
-		"a wrong password": siteapi.NewOptString("not-the-password"),
+	for name, tc := range map[string]struct {
+		password siteapi.OptString
+		refused  int
+	}{
+		"none":             {refused: http.StatusBadRequest},
+		"a wrong password": {password: siteapi.NewOptString("not-the-password"), refused: http.StatusForbidden},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
 			// test writes: minting without the proof is the operation under test: its refusal is asserted
 			_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SitePersonalTokensCreate(t.Context(),
-				&siteapi.SiteCreatePersonalTokenInput{Name: "unproven", Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}, CurrentPassword: password},
+				&siteapi.SiteCreatePersonalTokenInput{Name: "unproven", Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}, CurrentPassword: tc.password},
 				siteapi.SitePersonalTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
-			testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			testhelper.SiteRefusal(t, err, tc.refused)
 			stored, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("unproven")).Exist(t.Context())
 			require.NoError(t, err)
 			assert.False(t, stored)
@@ -148,7 +151,7 @@ func TestRevokingAllTakesASession(t *testing.T) {
 
 	err := env.SiteAnonymous(t).SiteUserCredentialsDelete(t.Context())
 
-	assert.ErrorContains(t, err, "code 401")
+	require.ErrorContains(t, err, "code 401")
 	works := env.ListContactsWith(t, melsToken)
 	require.NoError(t, works)
 }

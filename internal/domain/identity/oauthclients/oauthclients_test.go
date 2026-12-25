@@ -269,5 +269,7 @@ func johnsProof() users.IdentityProof {
 func newModule(env *testhelper.TestEnv, client *ent.Client) *oauthclients.Module {
 	admit := testhelper.Module[*admission.Module](env)
 	profile := testhelper.Module[*users.Profile](env)
-	return oauthclients.New(client, env.Bus, oauthclients.NewFetcher(), admit, profile, "https://app.test", time.Now)
+	return oauthclients.New(oauthclients.Deps{
+		Client: client, Bus: env.Bus, Fetcher: oauthclients.NewFetcher(), Admit: admit, Profile: profile, Issuer: "https://app.test", Now: time.Now,
+	})
 }

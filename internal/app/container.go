@@ -873,12 +873,16 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*noticedelivery.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return noticedelivery.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*noticedelivery.AccountNotices](i), do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*workspaces.Module](i),
-			do.MustInvoke[*memberships.Module](i), noticedelivery.Config{
+		return noticedelivery.New(noticedelivery.Deps{
+			Client: do.MustInvoke[*ent.Client](i), Accounts: do.MustInvoke[*noticedelivery.AccountNotices](i),
+			Factors: do.MustInvoke[*secondfactors.Module](i), Tokens: do.MustInvoke[*apitokens.Module](i),
+			Workspaces: do.MustInvoke[*workspaces.Module](i), Owners: do.MustInvoke[*memberships.Module](i),
+			Config: noticedelivery.Config{
 				AppURL:         cfg.AppURL,
 				Support:        cfg.SupportEmail,
 				TrackingTarget: do.MustInvoke[*trackingdomains.Module](i).Target(),
-			}), nil
+			},
+		}), nil
 	}),
 	// The Sign-up survey is on only with an explicit switch and the `staff` license; the warning for
 	// a switch without the license is logged here, once, at start.
@@ -948,7 +952,11 @@ var identityPackage = do.Package(
 	}),
 	// OAuth 2.1 for MCP connectors (ADR 0016).
 	do.Lazy(func(i do.Injector) (*oauthclients.Module, error) {
-		return oauthclients.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[OAuthFetcher](i).Doer, do.MustInvoke[*admission.Module](i), do.MustInvoke[*users.Profile](i), do.MustInvoke[*config.Config](i).AppURL, do.MustInvoke[Clock](i)), nil
+		return oauthclients.New(oauthclients.Deps{
+			Client: do.MustInvoke[*ent.Client](i), Bus: do.MustInvoke[*events.Bus](i), Fetcher: do.MustInvoke[OAuthFetcher](i).Doer,
+			Admit: do.MustInvoke[*admission.Module](i), Profile: do.MustInvoke[*users.Profile](i),
+			Issuer: do.MustInvoke[*config.Config](i).AppURL, Now: do.MustInvoke[Clock](i),
+		}), nil
 	}),
 	// The tokens whose request names no Workspace yet: an Agent connection the token endpoint exchanges a
 	// code or a refresh token for.
