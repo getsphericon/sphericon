@@ -323,6 +323,13 @@ if [ -z "$force" ] && [ -n "$(git -C "$path" status --porcelain)" ]; then
 fi
 branch=$(git -C "$path" branch --show-current)
 
+# A sandbox can guard a file of the tree, and `git worktree remove` would then stop halfway with the rest
+# deleted. It refuses to rename such a tree too, so that is tried first, while nothing is gone yet.
+if ! mv "$path" "$path.removing"; then
+  echo "worktrees:rm: this process may not remove $path, nothing was deleted: remove it outside the sandbox (an agent leaves it with its own tool, docs/agents/worktrees.md)" >&2; exit 1
+fi
+mv "$path.removing" "$path"
+
 # The names come from the worktree's own mise environment (the long ones are shortened there), so
 # they are read before the directory goes. When they cannot be read the databases stay for worktrees:gc.
 names=$(mise -C "$path" env --json 2>/dev/null | jq -r '.SPHERICON_DB_NAMES // empty') || names=""
