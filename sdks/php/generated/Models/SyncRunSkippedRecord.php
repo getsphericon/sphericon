@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A record the app refused: its id at the service, and what of it was refused.
+ * A record a run skipped: its id at the service, empty when it has none, and why.
 */
 class SyncRunSkippedRecord implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -83,7 +83,7 @@ class SyncRunSkippedRecord implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Gets the reason property value. What of a record the app refused.
+     * Gets the reason property value. Why a record was skipped.
      * @return SyncRunSkipReason|null
     */
     public function getReason(): ?SyncRunSkipReason {
@@ -129,7 +129,7 @@ class SyncRunSkippedRecord implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Sets the reason property value. What of a record the app refused.
+     * Sets the reason property value. Why a record was skipped.
      * @param SyncRunSkipReason|null $value Value to set for the reason property.
     */
     public function setReason(?SyncRunSkipReason $value): void {

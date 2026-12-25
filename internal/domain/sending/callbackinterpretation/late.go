@@ -47,7 +47,7 @@ func (LateNoticeArgs) Kind() string { return "ingest_late_notice" }
 func (LateNoticeArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttempts: 5} }
 
 // deferNotice queues n to be read again after the wait of the next attempt, in the request's
-// transaction, so a rolled-back request queues nothing.
+// transaction, so a rolled-back one queues nothing.
 func (tx Tx) deferNotice(ctx context.Context, n inboundfacts.DeliveryNotice) error {
 	n.Destination, n.Reason = "", ""
 	return tx.queue.Enqueue(ctx, LateNoticeArgs{

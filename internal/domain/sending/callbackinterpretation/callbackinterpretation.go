@@ -1,8 +1,9 @@
 // Package callbackinterpretation is the Callback interpretation (GLOSSARY), behind the Ingest
 // hook: it reads the facts an Inbound adapter parsed from an Integration's callbacks for what they
 // mean (ADR 0254): the adapter parses, the core interprets. Each Channel has one Interpreter, picked by the
-// Integration's Channel in interpreterFor, the one place a Channel plugs in; the facts are written
-// in one transaction before the Ingest hook answers 2xx (ADR 0037). It is a domain module of the
+// Integration's Channel in interpreterFor, the one place a Channel plugs in; every fact is written
+// before the Ingest hook answers 2xx (ADR 0037), a large callback's in several transactions (ADR
+// 0389). It is a domain module of the
 // sending context without a table (ADR 0112): the Outbound messages it stamps and the Bindings it
 // changes go through their modules (outboundmessages, bindings), and the rest is published as
 // System events on the bus (a delivery, a stop or a start observed in the Channel, a received
@@ -13,8 +14,10 @@ package callbackinterpretation
 import (
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -31,13 +34,15 @@ import (
 
 // Interpreter reads the facts of one Channel for what they mean there: a Delivery notice
 // stamps and suppresses on email, a `/start <token>` binds a Telegram chat. Every call runs in
-// the request's one transaction (Tx), so whatever it writes, and every System event it
+// a transaction of the request (Tx), so whatever it writes, and every System event it
 // publishes, commits together or not at all.
 type Interpreter interface {
 	// NoticeLockKeys are the Destination locks the transaction takes for n, read through s before
 	// it opens. It sets on n a Destination the callback did not name.
 	NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error)
-	DeliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice) error
+	// DeliveryNotices records the notices of the transaction, together, so that what they look up
+	// can be read once for all of them.
+	DeliveryNotices(ctx context.Context, tx Tx, notices []inboundfacts.DeliveryNotice) error
 	InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error
 	ReachabilityChange(ctx context.Context, tx Tx, c inboundfacts.ReachabilityChange) error
 }
@@ -51,8 +56,8 @@ func (ignore) NoticeLockKeys(context.Context, *ent.Scoped, int64, *inboundfacts.
 	return nil, nil
 }
 
-// DeliveryNotice records nothing.
-func (ignore) DeliveryNotice(context.Context, Tx, inboundfacts.DeliveryNotice) error { return nil }
+// DeliveryNotices records nothing.
+func (ignore) DeliveryNotices(context.Context, Tx, []inboundfacts.DeliveryNotice) error { return nil }
 
 // InboundMessage records nothing.
 func (ignore) InboundMessage(context.Context, Tx, inboundfacts.InboundMessage) error { return nil }
@@ -87,7 +92,7 @@ type Tx struct {
 	attempt int
 }
 
-// After queues work for after the request's transaction commits, before the hook answers: a
+// After queues work for after the transaction commits, before the hook answers: a
 // provider's acknowledgement (Telegram's answerCallbackQuery) that must not happen for facts that
 // were rolled back. It is best effort: it cannot fail the request, which is already recorded, so
 // it logs its own errors.
@@ -155,11 +160,12 @@ func (m *Module) interpreterFor(ch channels.Channel) Interpreter {
 	return ignore{}
 }
 
-// Interpret writes what the facts of one request mean on the Integration's Channel, in one
-// transaction of s's Workspace. A Delivery notice or an Inbound message that names another
-// Channel than the Integration's (an Integration serves one Channel, ADR 0074) is the adapter's
-// mistake: it is dropped and logged, so the rest of the request still counts and the provider
-// does not redeliver it forever.
+// Interpret writes what the facts of one request mean on the Integration's Channel, in s's
+// Workspace, factsPerTransaction of them to a transaction: a part that fails keeps none of the
+// others from being written. A callback with an Inbound message is written in one transaction. A
+// Delivery notice or an Inbound message that names another Channel than the Integration's (an
+// Integration serves one Channel, ADR 0074) is the adapter's mistake: it is dropped and logged, so
+// the rest of the request still counts and the provider does not redeliver it forever.
 func (m *Module) Interpret(ctx context.Context, s *ent.Scoped, in InterpretInput) error {
 	return m.interpret(ctx, s, in, m.now(), 0)
 }
@@ -193,60 +199,126 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 		}
 		messages = append(messages, *msg)
 	}
-	var after []func(context.Context)
-	var keys []int64
-	for i := range notices {
-		noticeKeys, err := interp.NoticeLockKeys(ctx, s, row.ID, &notices[i])
-		if err != nil {
-			return err
-		}
-		keys = append(keys, noticeKeys...)
-	}
 	reporting, err := m.reportingOf(row, adapter)
 	if err != nil {
 		return err
 	}
-	err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
-		ts := l.Scope()
-		if err := m.holdToBody(ctx, ts, in); err != nil {
+	parts := inParts(notices, messages, res.ReachabilityChanges)
+	// A part that fails must not hold back the refusals and reports after it until it passes.
+	var failed []error
+	for i, p := range parts {
+		if err := ctx.Err(); err != nil {
+			failed = append(failed, err)
+			break
+		}
+		var keys []int64
+		var err error
+		for j := range p.notices {
+			var noticeKeys []int64
+			noticeKeys, err = interp.NoticeLockKeys(ctx, s, row.ID, &p.notices[j])
+			if err != nil {
+				break
+			}
+			keys = append(keys, noticeKeys...)
+		}
+		if err != nil {
+			failed = append(failed, err)
+			continue
+		}
+		var after []func(context.Context)
+		err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
+			ts := l.Scope()
+			if err := m.holdToBody(ctx, ts, in); err != nil {
+				return err
+			}
+			after = after[:0]
+			tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, Provider: in.Provider, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
+			if err := interp.DeliveryNotices(ctx, tx, p.notices); err != nil {
+				return err
+			}
+			for _, msg := range p.messages {
+				if err := interp.InboundMessage(ctx, tx, msg); err != nil {
+					return err
+				}
+			}
+			for _, c := range p.changes {
+				if err := interp.ReachabilityChange(ctx, tx, c); err != nil {
+					return err
+				}
+			}
+			// With the last part, so once for a callback: the source has been heard from.
+			if i == len(parts)-1 && len(notices) > 0 && attempt == 0 {
+				return m.integ.RecordDeliveryNotice(ctx, ts, row.ID, now)
+			}
+			return nil
+		})
+		if errors.Is(err, inboundfacts.ErrUnauthentic) {
 			return err
 		}
-		after = after[:0]
-		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, Provider: in.Provider, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
-		for i := range notices {
-			if err := interp.DeliveryNotice(ctx, tx, notices[i]); err != nil {
-				return err
-			}
+		if err != nil {
+			failed = append(failed, err)
+			continue
 		}
-		for i := range messages {
-			if err := interp.InboundMessage(ctx, tx, messages[i]); err != nil {
-				return err
-			}
+		for _, f := range after {
+			answerCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerTimeout)
+			f(answerCtx)
+			cancel()
 		}
-		for _, c := range res.ReachabilityChanges {
-			if err := interp.ReachabilityChange(ctx, tx, c); err != nil {
-				return err
-			}
-		}
-		if len(notices) > 0 && attempt == 0 {
-			return m.integ.RecordDeliveryNotice(ctx, ts, row.ID, now)
-		}
-		return nil
-	})
-	if err != nil {
-		return err
 	}
-	for _, f := range after {
-		answerCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerTimeout)
-		f(answerCtx)
-		cancel()
+	return errors.Join(failed...)
+}
+
+// factsPerTransaction bounds the facts one transaction records (ADR 0389). A callback carries up to
+// inboundfacts.MaxFacts, and each takes several statements: in one transaction a request that ran
+// out of time kept none of them, and the Provider sent the same batch again. A part that committed
+// stays, and its facts are not recorded again.
+const factsPerTransaction = 500
+
+// part is the facts of one transaction.
+type part struct {
+	notices  []inboundfacts.DeliveryNotice
+	messages []inboundfacts.InboundMessage
+	changes  []inboundfacts.ReachabilityChange
+}
+
+// inParts cuts a callback's facts, in their order, into parts of factsPerTransaction. A callback
+// with no fact has one empty part: its signature is used up all the same.
+//
+// A callback with an Inbound message is one part, whatever its size: a text's STOP or START may
+// carry no time, and a retry would date a part it wrote anew, after the other (ADR 0154).
+func inParts(notices []inboundfacts.DeliveryNotice, messages []inboundfacts.InboundMessage, changes []inboundfacts.ReachabilityChange) []part {
+	parts := []part{{}}
+	size, limit := 0, factsPerTransaction
+	if len(messages) > 0 {
+		limit = math.MaxInt
 	}
-	return nil
+	next := func() *part {
+		if size == limit {
+			parts, size = append(parts, part{}), 0
+		}
+		size++
+		return &parts[len(parts)-1]
+	}
+	for _, n := range notices {
+		p := next()
+		p.notices = append(p.notices, n)
+	}
+	for _, m := range messages {
+		p := next()
+		p.messages = append(p.messages, m)
+	}
+	for _, c := range changes {
+		p := next()
+		p.changes = append(p.changes, c)
+	}
+	return parts
 }
 
 // holdToBody takes a signature that leaves the body out for the first body it came with. The same body
 // again is the provider's retry; another body is a forgery made with a signature someone saw, and is
-// not authentic. The receipts live and roll back with the facts, so a request that failed is not held.
+// not authentic. The receipts live and roll back with the facts: a request of which nothing was kept
+// is not held, and once a part has committed, the signature stays held to its body though the
+// request failed.
 func (m *Module) holdToBody(ctx context.Context, s *ent.Scoped, in InterpretInput) error {
 	if in.Result.SignedNonce == "" {
 		return nil

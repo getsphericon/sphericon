@@ -86,3 +86,12 @@ import in progress then starts again.
   carry the customer's data. A fault that another try can pass still fails the page.
 - **No number of skipped records stops a run.** The counts show it, and a threshold is one more rule to
   explain.
+
+## Amendment: a record the adapter cannot return is skipped too
+
+An adapter names a record the stream is about and it cannot return: one that lacks a value the record
+needs, or one the contract has no place for, such as an amount in points. Failing the page for it
+would stop the whole stream at that record, so the run counts it as skipped, as it does a record the
+app refuses, in an import and in a reconciliation alike. The last skipped record keeps one shape, its
+id at the service (empty when the service gives none) and a reason from the app's closed set, which
+has a reason for each of the two. A page of skipped records only is committed with its position.

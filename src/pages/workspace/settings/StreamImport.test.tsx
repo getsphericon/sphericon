@@ -229,24 +229,29 @@ test('lists the recent runs to a Member who may only see the import', async () =
   await expectAccessible()
 })
 
-test('a run names the last record it skipped', async () => {
+test.each([
+  [
+    { id: '1042', reason: 'data_invalid' },
+    'Record 1042 was skipped: some of its data is not valid.',
+  ],
+  [
+    { id: '1043', reason: 'record_unreadable' },
+    'Record 1043 was skipped: some of its data is missing or cannot be read.',
+  ],
+  [
+    { id: '', reason: 'record_unsupported' },
+    'A record without an ID was skipped: it holds something that cannot be imported, such as an amount in points.',
+  ],
+] as const)('a run names the last record it skipped: %o', async (lastSkipped, text) => {
   worker.use(
     getSiteStreamImportsGetMockHandler(processed('complete', 16)),
     getSiteStreamImportsListSyncRunsMockHandler(
-      runsPage([
-        {
-          ...finished,
-          counts: { ...finished.counts, skipped: 2 },
-          lastSkipped: { id: '1042', reason: 'data_invalid' },
-        },
-      ]),
+      runsPage([{ ...finished, counts: { ...finished.counts, skipped: 2 }, lastSkipped }]),
     ),
   )
   const screen = await open(orders)
   await expect.element(screen.getByText('16 orders processed. Skipped 2.')).toBeVisible()
-  await expect
-    .element(screen.getByText('Record 1042 was skipped: some of its data is not valid.'))
-    .toBeVisible()
+  await expect.element(screen.getByText(text)).toBeVisible()
 })
 
 test.each([

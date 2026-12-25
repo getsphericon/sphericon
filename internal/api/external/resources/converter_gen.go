@@ -5142,6 +5142,10 @@ func (c *ConverterImpl) SyncRunSkipReasonToResource(source syncrun.SkipReason) e
 		externalapiSyncRunSkipReason = external.SyncRunSkipReasonEmailInvalid
 	case syncrun.PhoneInvalid:
 		externalapiSyncRunSkipReason = external.SyncRunSkipReasonPhoneInvalid
+	case syncrun.RecordUnreadable:
+		externalapiSyncRunSkipReason = external.SyncRunSkipReasonRecordUnreadable
+	case syncrun.RecordUnsupported:
+		externalapiSyncRunSkipReason = external.SyncRunSkipReasonRecordUnsupported
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

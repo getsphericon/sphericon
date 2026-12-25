@@ -1607,7 +1607,7 @@ var (
 		{Name: "skipped", Type: field.TypeInt64, Default: 0},
 		{Name: "processed", Type: field.TypeInt64, Default: 0},
 		{Name: "skipped_record_id", Type: field.TypeString, Nullable: true},
-		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"email_invalid", "phone_invalid", "data_invalid"}},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"email_invalid", "phone_invalid", "data_invalid", "record_unreadable", "record_unsupported"}},
 		{Name: "started_at", Type: field.TypeTime},
 		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64},

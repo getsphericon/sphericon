@@ -18,6 +18,9 @@ build: [2687, 2688, 2689, 2690, 2691, 2692, 2694, 2695]
 > the Provider's adapter, and the manifest names the Inbound adapters a Provider accepts with
 > their signing scheme and secret schema. The adapter parses and the core interprets, as below.
 
+> **Amended by [[0389-a-large-callback-is-recorded-in-several-transactions]]:** a callback of more than 500
+> facts is stored in several transactions, all before the 2xx.
+
 > **Amended:** SES's event-publishing form reads the whole EventBridge event, not the SES event alone. This
 > record first took the event's id from an `eventId` of the SES event, a field that SES does not send.
 

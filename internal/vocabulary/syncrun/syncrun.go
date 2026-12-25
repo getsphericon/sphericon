@@ -86,8 +86,8 @@ func (c ErrorCode) Action() Action {
 	return Wait
 }
 
-// SkipReason is what of a record the app refused. It is the app's own closed set: a value of the
-// record never becomes one.
+// SkipReason is why a run skipped a record: what of it the app refused, or why the adapter could not
+// return it. It is the app's own closed set: a value of the record never becomes one.
 //
 // It is a closed enum (rule 19 of docs/standards/review-rules.md).
 type SkipReason string
@@ -97,9 +97,17 @@ const (
 	PhoneInvalid SkipReason = "phone_invalid"
 	// DataInvalid is any other value of the record: an order's total, an Event's time.
 	DataInvalid SkipReason = "data_invalid"
+	// RecordUnreadable is a record the adapter could not return: a value it needs is missing or
+	// cannot be read.
+	RecordUnreadable SkipReason = "record_unreadable"
+	// RecordUnsupported is a record the adapter could not return: it is sound, and the contract has
+	// no place for it.
+	RecordUnsupported SkipReason = "record_unsupported"
 )
 
-var skipReasons = closedset.Order[SkipReason]{EmailInvalid: 0, PhoneInvalid: 1, DataInvalid: 2}
+var skipReasons = closedset.Order[SkipReason]{
+	EmailInvalid: 0, PhoneInvalid: 1, DataInvalid: 2, RecordUnreadable: 3, RecordUnsupported: 4,
+}
 
 // Values is every SkipReason as a string, for the ent enum column typed with it.
 func (SkipReason) Values() []string { return skipReasons.Values() }

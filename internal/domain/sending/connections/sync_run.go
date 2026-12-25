@@ -197,7 +197,7 @@ func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target Imp
 	return moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
 		u.ClearErrorCode().
 			SetCreated(applied.Created).SetUpdated(applied.Updated).SetSkipped(applied.Skipped).SetProcessed(applied.Processed)
-		keepRefused(u, applied.refused)
+		keepSkipped(u, applied.lastSkipped)
 		if complete {
 			u.SetFinishedAt(m.now())
 		} else {
@@ -253,7 +253,7 @@ func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, ta
 	}
 	err = moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
 		u.ClearErrorCode().AddCreated(page.Created).AddUpdated(page.Updated).AddSkipped(page.Skipped).AddProcessed(page.Processed)
-		keepRefused(u, page.refused)
+		keepSkipped(u, page.lastSkipped)
 		if complete {
 			u.SetFinishedAt(m.now())
 		}
@@ -275,11 +275,11 @@ func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, ta
 	return s.ConnectionSyncRun().DeleteOneID(previous.ID).Exec(ctx)
 }
 
-// keepRefused keeps the page's last refused record as the run's; a page that took every record leaves
-// the run's as it was.
-func keepRefused(u *ent.ConnectionSyncRunScopedUpdate, refused *SkippedRecord) {
-	if refused != nil {
-		u.SetSkippedRecordID(refused.ID).SetSkipReason(refused.Reason)
+// keepSkipped keeps the page's last skipped record as the run's; a page that skipped none leaves the
+// run's as it was.
+func keepSkipped(u *ent.ConnectionSyncRunScopedUpdate, last *SkippedRecord) {
+	if last != nil {
+		u.SetSkippedRecordID(last.ID).SetSkipReason(last.Reason)
 	}
 }
 

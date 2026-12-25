@@ -60866,7 +60866,7 @@
           },
           "lastSkipped": {
             "$ref": "#/components/schemas/SyncRunSkippedRecord",
-            "description": "The last record of the run the app refused. The run skipped it and went on."
+            "description": "The last record the run could not take. The run skipped it and went on."
           }
         },
         "description": "One execution of an Import stream (ADR 0350), kept for 30 days after it finished.",
@@ -60928,8 +60928,14 @@
       },
       "SyncRunSkipReason": {
         "type": "string",
-        "enum": ["email_invalid", "phone_invalid", "data_invalid"],
-        "description": "What of a record the app refused."
+        "enum": [
+          "email_invalid",
+          "phone_invalid",
+          "data_invalid",
+          "record_unreadable",
+          "record_unsupported"
+        ],
+        "description": "Why a record was skipped."
       },
       "SyncRunSkippedRecord": {
         "type": "object",
@@ -60943,7 +60949,7 @@
             "$ref": "#/components/schemas/SyncRunSkipReason"
           }
         },
-        "description": "A record the app refused: its id at the service, and what of it was refused.",
+        "description": "A record a run skipped: its id at the service, empty when it has none, and why.",
         "examples": [
           {
             "id": "1042",

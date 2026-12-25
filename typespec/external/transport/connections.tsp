@@ -636,7 +636,7 @@ model SyncRunError {
   action: SyncRunAction;
 }
 
-/** What of a record the app refused. */
+/** Why a record was skipped. */
 enum SyncRunSkipReason {
   /** The email address is not one, or its domain takes no mail. */
   emailInvalid: "email_invalid",
@@ -645,9 +645,15 @@ enum SyncRunSkipReason {
 
   /** Another value of the record. */
   dataInvalid: "data_invalid",
+
+  /** A value the record needs is missing or cannot be read, so the adapter could not return it. */
+  recordUnreadable: "record_unreadable",
+
+  /** The record is sound and the app has no place for it, such as an amount in points. */
+  recordUnsupported: "record_unsupported",
 }
 
-/** A record the app refused: its id at the service, and what of it was refused. */
+/** A record a run skipped: its id at the service, empty when it has none, and why. */
 @example(#{ id: "1042", reason: SyncRunSkipReason.emailInvalid })
 model SyncRunSkippedRecord {
   @untrusted
@@ -685,7 +691,7 @@ model SyncRun {
   /** The last failed read: of a failed run, or of a running one that waits to try again. */
   error?: SyncRunError;
 
-  /** The last record of the run the app refused. The run skipped it and went on. */
+  /** The last record the run could not take. The run skipped it and went on. */
   lastSkipped?: SyncRunSkippedRecord;
 }
 

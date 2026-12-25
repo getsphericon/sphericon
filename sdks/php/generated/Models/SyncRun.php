@@ -135,7 +135,7 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the lastSkipped property value. The last record of the run the app refused. The run skipped it and went on.
+     * Gets the lastSkipped property value. The last record the run could not take. The run skipped it and went on.
      * @return SyncRunSkippedRecord|null
     */
     public function getLastSkipped(): ?SyncRunSkippedRecord {
@@ -243,7 +243,7 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the lastSkipped property value. The last record of the run the app refused. The run skipped it and went on.
+     * Sets the lastSkipped property value. The last record the run could not take. The run skipped it and went on.
      * @param SyncRunSkippedRecord|null $value Value to set for the lastSkipped property.
     */
     public function setLastSkipped(?SyncRunSkippedRecord $value): void {

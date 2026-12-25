@@ -31,15 +31,15 @@ type recordsSource struct {
 	liveSince *time.Time
 }
 
-// appliedPage is what the records of a page came to: the run's counts, and the last record the app
-// refused, nil when it took them all.
+// appliedPage is what the records of a page came to: the run's counts, and the last record skipped,
+// nil when all were taken.
 type appliedPage struct {
 	importstream.Progress
 
-	refused *SkippedRecord
+	lastSkipped *SkippedRecord
 }
 
-// SkippedRecord is a record of the service the app refused: its id there, and what of it was refused.
+// SkippedRecord is a record of the service a run skipped: its id there, empty when it has none, and why.
 type SkippedRecord struct {
 	ID     string
 	Reason syncrun.SkipReason
@@ -49,7 +49,7 @@ type SkippedRecord struct {
 type applyRecords func(ctx context.Context, ts *ent.Scoped, applied *appliedPage) error
 
 // prepareRecords does what applying the page needs done before its transaction. A record the app
-// refuses is skipped and counted, and the rest of the page is applied; any other error fails the page.
+// refuses, or the adapter could not return, is skipped and counted, and the rest of the page is applied; any other error fails the page.
 func (m *Module) prepareRecords(ctx context.Context, source recordsSource, page *v1.ReadImportPageResponse) (applyRecords, error) {
 	switch source.reader {
 	case v1.ImportReader_IMPORT_READER_CUSTOMERS:
@@ -65,6 +65,10 @@ func (m *Module) applyOrders(source recordsSource, page *v1.ReadImportPageRespon
 	origin := orderorigin.Origin{System: string(source.account.ProviderID), Store: source.account.AccountID}
 	return func(ctx context.Context, ts *ent.Scoped, applied *appliedPage) error {
 		for _, operation := range page.GetOperations() {
+			if record := operation.GetSkipped(); record != nil {
+				applied.skip(record)
+				continue
+			}
 			order := operation.GetEvent().GetOrder()
 			if order == nil {
 				return errRecordsRejected
@@ -98,6 +102,10 @@ func (m *Module) applyEvents(source recordsSource, page *v1.ReadImportPageRespon
 	namespace := fmt.Sprintf("history:%s:%s:%s", url.QueryEscape(string(source.account.ProviderID)), url.QueryEscape(source.account.AccountID), source.target.StreamID)
 	return func(ctx context.Context, ts *ent.Scoped, applied *appliedPage) error {
 		for _, operation := range page.GetOperations() {
+			if record := operation.GetSkipped(); record != nil {
+				applied.skip(record)
+				continue
+			}
 			event := operation.GetEvent()
 			if event == nil {
 				return errRecordsRejected
@@ -122,10 +130,24 @@ func (m *Module) applyEvents(source recordsSource, page *v1.ReadImportPageRespon
 	}
 }
 
-// refuse counts the record of id as skipped and keeps it as the last one refused.
-func (p *appliedPage) refuse(id string, err error) {
+// refuse counts the record of id, which the app refused with err, as skipped.
+func (p *appliedPage) refuse(id string, err error) { p.countSkipped(id, skipReason(err)) }
+
+// skip counts a record the adapter could not return as skipped.
+func (p *appliedPage) skip(record *v1.SkippedRecord) {
+	reason := syncrun.RecordUnreadable
+	switch record.GetReason() {
+	case v1.SkippedRecordReason_SKIPPED_RECORD_REASON_UNREPRESENTABLE:
+		reason = syncrun.RecordUnsupported
+	case v1.SkippedRecordReason_SKIPPED_RECORD_REASON_INVALID, v1.SkippedRecordReason_SKIPPED_RECORD_REASON_UNSPECIFIED:
+	}
+	p.countSkipped(record.GetExternalId(), reason)
+}
+
+// countSkipped counts the record of id as skipped and keeps it as the last one.
+func (p *appliedPage) countSkipped(id string, reason syncrun.SkipReason) {
 	p.Skipped++
-	p.refused = &SkippedRecord{ID: id, Reason: skipReason(err)}
+	p.lastSkipped = &SkippedRecord{ID: id, Reason: reason}
 }
 
 // refusesRecord tells whether err says the record itself cannot be taken, as another read of it would

@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
 
 // ErrCustomerImportSettings refuses customer import settings, or a read of the store's customers,
@@ -119,36 +120,48 @@ func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, targe
 // prepareCustomers checks the page's addresses, which asks the DNS, before the transaction.
 func (m *Module) prepareCustomers(ctx context.Context, source recordsSource, page *v1.ReadImportPageResponse) (applyRecords, error) {
 	store := storeOf(source.account, page)
-	customers := make([]*v1.Customer, 0, len(page.GetOperations()))
 	rows := make([]contacts.IntakeInput, 0, len(page.GetOperations()))
-	var nameless int64
 	for _, operation := range page.GetOperations() {
+		if operation.GetSkipped() != nil {
+			continue
+		}
 		customer := operation.GetCustomer()
 		if customer == nil {
 			return nil, errRecordsRejected
 		}
-		if customer.GetExternalId() == "" {
-			nameless++
-			continue
+		if customer.GetExternalId() != "" {
+			rows = append(rows, store.intake(customer, source.settings))
 		}
-		customers = append(customers, customer)
-		rows = append(rows, store.intake(customer, source.settings))
 	}
 	intake := m.people.PrepareBackfill(ctx, rows)
 	return func(ctx context.Context, ts *ent.Scoped, applied *appliedPage) error {
-		applied.Skipped += nameless
-		for i, item := range intake(ctx, ts).Items {
+		items := intake(ctx, ts).Items
+		// row is the next customer of rows and items: the page's records in their order, so that the
+		// last one skipped is the page's last.
+		row := 0
+		for _, operation := range page.GetOperations() {
+			if record := operation.GetSkipped(); record != nil {
+				applied.skip(record)
+				continue
+			}
+			customer := operation.GetCustomer()
+			if customer.GetExternalId() == "" {
+				applied.countSkipped("", syncrun.RecordUnreadable)
+				continue
+			}
+			item, email := items[row], rows[row].Email
+			row++
 			switch {
 			case item.Err == nil && item.Value.Created:
 				applied.Created++
 			case item.Err == nil:
 				applied.Updated++
 			case refusesRecord(item.Err):
-				applied.refuse(customers[i].GetExternalId(), item.Err)
+				applied.refuse(customer.GetExternalId(), item.Err)
 			default:
 				return item.Err
 			}
-			if err := m.recordStoreSubscription(ctx, ts, store, rows[i].Email, customers[i].GetEmailSubscription()); err != nil {
+			if err := m.recordStoreSubscription(ctx, ts, store, email, customer.GetEmailSubscription()); err != nil {
 				return err
 			}
 		}

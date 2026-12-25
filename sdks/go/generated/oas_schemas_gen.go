@@ -83997,7 +83997,7 @@ type SyncRun struct {
 	Counts     StreamImportProgress `json:"counts"`
 	// The last failed read: of a failed run, or of a running one that waits to try again.
 	Error OptSyncRunError `json:"error"`
-	// The last record of the run the app refused. The run skipped it and went on.
+	// The last record the run could not take. The run skipped it and went on.
 	LastSkipped OptSyncRunSkippedRecord `json:"lastSkipped"`
 }
 
@@ -84381,14 +84381,16 @@ func (s *SyncRunPageHeaders) SetResponse(val SyncRunPage) {
 
 func (*SyncRunPageHeaders) streamImportsListSyncRunsRes() {}
 
-// What of a record the app refused.
+// Why a record was skipped.
 // Ref: #/components/schemas/SyncRunSkipReason
 type SyncRunSkipReason string
 
 const (
-	SyncRunSkipReasonEmailInvalid SyncRunSkipReason = "email_invalid"
-	SyncRunSkipReasonPhoneInvalid SyncRunSkipReason = "phone_invalid"
-	SyncRunSkipReasonDataInvalid  SyncRunSkipReason = "data_invalid"
+	SyncRunSkipReasonEmailInvalid      SyncRunSkipReason = "email_invalid"
+	SyncRunSkipReasonPhoneInvalid      SyncRunSkipReason = "phone_invalid"
+	SyncRunSkipReasonDataInvalid       SyncRunSkipReason = "data_invalid"
+	SyncRunSkipReasonRecordUnreadable  SyncRunSkipReason = "record_unreadable"
+	SyncRunSkipReasonRecordUnsupported SyncRunSkipReason = "record_unsupported"
 )
 
 // AllValues returns all SyncRunSkipReason values.
@@ -84397,6 +84399,8 @@ func (SyncRunSkipReason) AllValues() []SyncRunSkipReason {
 		SyncRunSkipReasonEmailInvalid,
 		SyncRunSkipReasonPhoneInvalid,
 		SyncRunSkipReasonDataInvalid,
+		SyncRunSkipReasonRecordUnreadable,
+		SyncRunSkipReasonRecordUnsupported,
 	}
 }
 
@@ -84408,6 +84412,10 @@ func (s SyncRunSkipReason) MarshalText() ([]byte, error) {
 	case SyncRunSkipReasonPhoneInvalid:
 		return []byte(s), nil
 	case SyncRunSkipReasonDataInvalid:
+		return []byte(s), nil
+	case SyncRunSkipReasonRecordUnreadable:
+		return []byte(s), nil
+	case SyncRunSkipReasonRecordUnsupported:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -84426,12 +84434,18 @@ func (s *SyncRunSkipReason) UnmarshalText(data []byte) error {
 	case SyncRunSkipReasonDataInvalid:
 		*s = SyncRunSkipReasonDataInvalid
 		return nil
+	case SyncRunSkipReasonRecordUnreadable:
+		*s = SyncRunSkipReasonRecordUnreadable
+		return nil
+	case SyncRunSkipReasonRecordUnsupported:
+		*s = SyncRunSkipReasonRecordUnsupported
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// A record the app refused: its id at the service, and what of it was refused.
+// A record a run skipped: its id at the service, empty when it has none, and why.
 // Ref: #/components/schemas/SyncRunSkippedRecord
 type SyncRunSkippedRecord struct {
 	ID     string            `json:"id"`

@@ -1,10 +1,14 @@
 package callbackinterpretation_test
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
@@ -19,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -69,6 +74,44 @@ func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 	optOuts := lo.Map(public, func(m testhelper.QueuedMessage, _ int) any { return m.Data["dedupId"] })
 	assert.Equal(t, []any{fmt.Sprintf("opt-out:%d", firstStop.ID), fmt.Sprintf("opt-out:%d", newStop.ID)}, optOuts,
 		"each transition, and only a transition, is the Contact's sms.unsubscribed")
+}
+
+// A STOP and a START in one callback carry no time, so they tie and the refusal stands (ADR 0154),
+// on a retry too: a callback with texts is written whole, however large (ADR 0389).
+func TestALargeCallbackOfTextsKeepsItsSTOPOnARetry(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
+	text := func(id, number, body string) *integrationv1.SMSUpdate {
+		return &integrationv1.SMSUpdate{EventId: id, MessageId: id, Destination: number, Text: body}
+	}
+	updates := []*integrationv1.SMSUpdate{text("SM-large-stop", knownNumber, "STOP")}
+	for i := range 500 {
+		updates = append(updates, text("SM-large-"+strconv.Itoa(i), krustyNumber, "hello"))
+	}
+	updates = append(updates, text("SM-large-start", knownNumber, "START"))
+	callback := testhelper.SMSReply(&integrationv1.SMSEvents{Updates: updates})
+	var failing atomic.Bool
+	failing.Store(true)
+	testhelper.Module[*events.Bus](env).UseSubscribers(events.Subscriber{
+		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
+			_, start := ev.(*sendingevents.SmsStartObserved)
+			return start && failing.Load()
+		},
+		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+			return errors.New("the START cannot be recorded")
+		},
+	})
+
+	failed := env.PostSMSCallback(t, sms.HookURL, callback)
+	require.Equal(t, http.StatusInternalServerError, failed.Code, failed.Body.String())
+	failing.Store(false)
+	clock.Advance(time.Hour)
+	retried := env.PostSMSCallback(t, sms.HookURL, callback)
+
+	require.Equal(t, http.StatusOK, retried.Code, retried.Body.String())
+	decision := textable(t, env, fixtures.AcmeID, knownNumber)
+	assert.False(t, decision.Eligible)
 }
 
 // textable is Send-eligibility's decision for a marketing text of the Workspace to the number.
