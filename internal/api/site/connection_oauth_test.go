@@ -125,7 +125,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, "different.myshopify.com", authorization.Query().Get("state")),
 			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
-			testhelper.SiteRefusal(t, err, http.StatusConflict)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			require.EqualValues(t, 1, fixture.exchanges.Load())
 
 			catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme})
@@ -208,6 +208,62 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
 		})
 	}
+}
+
+func TestSiteConnectionOAuthSaysAStoreIsTakenOnlyToAVerifiedCallback(t *testing.T) {
+	fixture := &storeOAuthFixture{}
+	desk := newGrantDesk(t, fixture.reply)
+	desk.connect()
+	other := desk.env.SiteActor(t, fixtures.OwnerJaneEmail)
+	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	ctx := t.Context()
+
+	// complete starts an authorization of shop in the other Workspace and completes it with the
+	// callback made of its state.
+	complete := func(shop string, callback func(state string) string) error {
+		t.Helper()
+		// test writes: the authorization of a store is the operation under test.
+		start, err := other.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
+			ProviderID: "shopify", Name: "Second store", Account: shop,
+		}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: globex})
+		require.NoError(t, err)
+		target, err := url.Parse(start.AuthorizationURL)
+		require.NoError(t, err)
+		// test writes: the completion is the operation under test.
+		_, err = other.SiteConnectionsCreateOAuthAttemptCompletion(ctx,
+			&siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: callback(target.Query().Get("state"))},
+			siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: globex})
+		return err
+	}
+	signature := func(shop, hmacValue string) func(string) string {
+		return func(state string) string {
+			query, err := url.ParseQuery(shopifyCallback(t, shop, state))
+			require.NoError(t, err)
+			query.Del("hmac")
+			if hmacValue != "" {
+				query.Set("hmac", hmacValue)
+			}
+			return query.Encode()
+		}
+	}
+
+	const freeShop = "free-store.myshopify.com"
+	for name, hmacValue := range map[string]string{"unsigned": "", "wrongly signed": strings.Repeat("0", 64)} {
+		taken := testhelper.SiteRefusal(t, complete(shopifyFixtureShop, signature(shopifyFixtureShop, hmacValue)), http.StatusBadRequest, name)
+		free := testhelper.SiteRefusal(t, complete(freeShop, signature(freeShop, hmacValue)), http.StatusBadRequest, name)
+		assert.Equal(t, testhelper.SiteMessage(free), testhelper.SiteMessage(taken), name)
+	}
+
+	testhelper.SiteRefusal(t, complete(shopifyFixtureShop, func(state string) string {
+		return shopifyCallback(t, shopifyFixtureShop, state)
+	}), http.StatusConflict)
+	require.EqualValues(t, 1, fixture.exchanges.Load())
+	require.Zero(t, fixture.revocations.Load())
+
+	desk.requireAvailable()
+	desk.clock.Advance(time.Hour)
+	desk.requireAvailable()
+	require.EqualValues(t, 1, fixture.refreshes.Load())
 }
 
 type storeOAuthFixture struct {

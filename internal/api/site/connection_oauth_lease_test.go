@@ -44,7 +44,8 @@ func (g *heldGrants) holdNext() *heldAnswer {
 }
 
 func (g *heldGrants) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
-	if req.GetBegin() != nil {
+	// Neither changes a grant.
+	if req.GetBegin() != nil || req.GetVerifyCallback() != nil {
 		return g.Adapter.OAuth(ctx, req)
 	}
 	if req.GetRefresh() != nil && g.broken.Load() {

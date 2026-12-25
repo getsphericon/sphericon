@@ -144,6 +144,13 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 	if manifest.GetSettingsVersion() != attempt.Version {
 		return nil, errSettingsChanged
 	}
+	// Nothing about the account is answered, and no token is asked for, before the callback is one the
+	// Provider signed for this attempt (ADR 0385).
+	verify := &v1.OAuthVerifyCallback{State: state, CallbackQuery: callbackQuery}
+	if err := m.verifyCallback(ctx, oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
+		&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_VerifyCallback{VerifyCallback: verify}})); err != nil {
+		return nil, err
+	}
 	exchange := &v1.OAuthExchange{
 		State: state, RedirectUri: app.RedirectURI, CodeVerifier: attempt.Verifier, CallbackQuery: callbackQuery,
 	}
@@ -175,13 +182,34 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 	})
 }
 
+// verifyCallback refuses a callback the Provider's adapter does not verify, one of a Provider that
+// signs none included, with the refusal of an invalid callback.
+func (m *Module) verifyCallback(ctx context.Context, request *v1.OAuthRequest) error {
+	response, err := m.catalog.OAuth(ctx, request)
+	if err != nil {
+		return err
+	}
+	switch issue := response.GetIssue(); issue {
+	case v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+		if !response.GetCallbackVerified() {
+			return errOAuthCallback
+		}
+		return nil
+	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+		return errOAuthCallback
+	default:
+		return oauthIssue(issue)
+	}
+}
+
 // errAccountFree rolls back the trial of connectOAuthAccount.
 var errAccountFree = errors.New("connections: the external account is free")
 
-// connectOAuthAccount connects a new account with the tokens request brings. Another Workspace may
-// have the account, which only its unique index knows, and new tokens could end those it holds: the
-// Connection is made once on a transaction that is rolled back before the Provider is asked, and for
-// good after.
+// connectOAuthAccount connects a new account with the tokens request brings, its callback verified.
+// Another Workspace may have the account, which only its unique index knows, and new tokens could end
+// those it holds: the Connection is made once on a transaction that is rolled back before the code is
+// exchanged, and for good after. A conflict asks the Provider for nothing: a revocation can end the
+// account's whole authorization of the app, the other Workspace's included.
 func (m *Module) connectOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt, request *v1.OAuthRequest) (*ent.Connection, error) {
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if _, err := createOAuthAccount(ctx, ts, attempt, ""); err != nil {
