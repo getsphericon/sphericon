@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -158,14 +159,21 @@ func (h *hanging) checked(t *testing.T) bool {
 }
 
 func TestOneAccountStillTakesTwoCalls(t *testing.T) {
-	h := hangingRouter(t, 100)
-	ctx := workers(t, "broadcasts", 10)
-	first := h.held(ctx, t, "one")
-	second := h.held(ctx, t, "one")
-	third := h.held(ctx, t, "one")
-	request := h.held(t.Context(), t, "one")
-	assert.Equal(t, []bool{true, true, false}, []bool{first, second, third})
-	assert.False(t, request, "a request shares the account's limit")
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 100)
+		ctx := workers(t, "broadcasts", 10)
+		s.start(ctx, t, "one")
+		s.start(ctx, t, "one")
+
+		third := s.start(ctx, t, "one")
+		request := s.start(t.Context(), t, "one")
+		synctest.Sleep(time.Second)
+
+		calls := s.atService()
+		assert.Equal(t, 2, calls)
+		assert.Equal(t, saturated.String(), refusal(third))
+		assert.Equal(t, saturated.String(), refusal(request), "a request shares the account's limit")
+	})
 }
 
 func TestWorkTurnedAwayByTheShareIsPostponed(t *testing.T) {

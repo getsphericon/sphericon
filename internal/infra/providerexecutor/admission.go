@@ -22,6 +22,13 @@ const (
 	DefaultSharePercent = 50
 	// busyWait is how long work that found no room waits.
 	busyWait = 30 * time.Second
+	// placeWait is the longest a send of a worker waits in it for a place at its account.
+	placeWait = time.Second
+	// answeringWindow is how long after the last answer to a send of it an account counts as
+	// answering, the only kind whose sends wait (ADR 0351). It is twice the longest a job client goes without
+	// looking for a due job (its 5 second poll), so that an account does not count as silent for the
+	// gap between two looks.
+	answeringWindow = 10 * time.Second
 )
 
 // errSaturated is a local refusal before handoff, answered with DIAGNOSTIC_EXECUTOR_SATURATED. A provider
@@ -90,10 +97,28 @@ type admission struct {
 	share int
 	// perAccount is how many calls one account takes at once.
 	perAccount int
+	now        func() time.Time
 
-	mu        sync.Mutex
+	mu sync.Mutex
+	// providers counts the calls of a pool to a Provider, which its share limits.
 	providers map[providerPool]int
-	accounts  map[accountKey]int
+	accounts  map[accountKey]*account
+	// swept is when the accounts with nothing left to remember were last dropped.
+	swept time.Time
+}
+
+type account struct {
+	calls, waiting int
+	// answeredAt is when a send of the account was last answered, zero when none was. A timeout, an
+	// unavailable service and a send with an unknown outcome are no answer, and neither is what
+	// another operation hears: a service may answer a check and take every send without a word.
+	answeredAt time.Time
+	// freed is closed, and made again, when a call ends. Nil while no send waits for it.
+	freed chan struct{}
+}
+
+func (c *account) answering(now time.Time) bool {
+	return !c.answeredAt.IsZero() && now.Sub(c.answeredAt) < answeringWindow
 }
 
 // limit is how many calls to one Provider the pool makes at once.
@@ -104,31 +129,120 @@ func (a *admission) limit(of pool) int {
 	return max(1, of.workers*a.share/100)
 }
 
-func (a *admission) acquire(key accountKey, of pool) (func(), bool) {
+// account is the state of key, made when there is none. a.mu is held.
+func (a *admission) account(key accountKey) *account {
+	if a.accounts == nil {
+		a.providers = make(map[providerPool]int)
+		a.accounts = make(map[accountKey]*account)
+	}
+	c := a.accounts[key]
+	if c == nil {
+		c = &account{}
+		a.accounts[key] = c
+	}
+	return c
+}
+
+// place is what one call asks of the admission, and what it holds while it waits for it.
+type place struct {
+	admission *admission
+	key       accountKey
+	of        pool
+}
+
+// take takes the place when the account has one free and the Provider's share has room. release
+// gives it back, saying whether the service answered a send.
+func (p *place) take() (release func(answered bool), ok bool) {
+	a := p.admission
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	taken := providerPool{provider: key.provider, queue: of.queue}
-	if a.providers[taken] >= a.limit(of) || a.accounts[key] >= a.perAccount {
+	c := a.account(p.key)
+	taken := providerPool{provider: p.key.provider, queue: p.of.queue}
+	if c.calls >= a.perAccount || a.providers[taken] >= a.limit(p.of) {
 		return nil, false
 	}
-	if a.providers == nil {
-		a.providers = make(map[providerPool]int)
-		a.accounts = make(map[accountKey]int)
-	}
 	a.providers[taken]++
-	a.accounts[key]++
-	return func() {
+	c.calls++
+	return func(answered bool) { a.release(p.key, taken, answered) }, true
+}
+
+func (a *admission) release(key accountKey, taken providerPool, answered bool) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.uncount(taken)
+	now := a.now()
+	c := a.accounts[key]
+	c.calls--
+	if answered {
+		c.answeredAt = now
+	}
+	if c.freed != nil {
+		close(c.freed)
+		c.freed = nil
+	}
+	if now.Sub(a.swept) >= answeringWindow {
+		a.swept = now
+		for other, of := range a.accounts {
+			a.drop(other, of, now)
+		}
+	}
+}
+
+// drop forgets an account that holds no call and no waiting send, and is not answering.
+func (a *admission) drop(key accountKey, c *account, now time.Time) {
+	if c.calls == 0 && c.waiting == 0 && !c.answering(now) {
+		delete(a.accounts, key)
+	}
+}
+
+func (a *admission) uncount(of providerPool) {
+	a.providers[of]--
+	if a.providers[of] == 0 {
+		delete(a.providers, of)
+	}
+}
+
+// wait waits until the place may be free and says to ask for it again. It gives up when done is
+// closed or expired fires, and when the send may not wait: the account is not answering, or has a
+// call free and the share is full (ADR 0351).
+func (p *place) wait(done <-chan struct{}, expired <-chan time.Time) bool {
+	a := p.admission
+	a.mu.Lock()
+	c := a.account(p.key)
+	now := a.now()
+	if c.calls < a.perAccount {
+		// A call ended since take, or the share is what refused it.
+		full := a.providers[providerPool{provider: p.key.provider, queue: p.of.queue}] >= a.limit(p.of)
+		a.mu.Unlock()
+		return !full
+	}
+	if !c.answering(now) {
+		a.mu.Unlock()
+		return false
+	}
+	// The wait ends with the account's window, to be judged again.
+	window := time.NewTimer(c.answeredAt.Add(answeringWindow).Sub(now))
+	defer window.Stop()
+	if c.freed == nil {
+		c.freed = make(chan struct{})
+	}
+	freed := c.freed
+	c.waiting++
+	a.mu.Unlock()
+	defer func() {
 		a.mu.Lock()
 		defer a.mu.Unlock()
-		a.providers[taken]--
-		if a.providers[taken] == 0 {
-			delete(a.providers, taken)
-		}
-		a.accounts[key]--
-		if a.accounts[key] == 0 {
-			delete(a.accounts, key)
-		}
-	}, true
+		c.waiting--
+	}()
+	select {
+	case <-freed:
+	case <-window.C:
+	case <-done:
+		return false
+	case <-expired:
+		return false
+	}
+	return true
 }
 
 // call is one operation of a Provider handed to an executor. account is what the limit of calls at
@@ -142,6 +256,8 @@ type call struct {
 	judge func(response any, err error) verdict
 	// check is the check of an account, which the app makes before other operations.
 	check bool
+	// waits says a worker whose call finds no place at the account waits for one: a send.
+	waits bool
 }
 
 // keyOf retains only the digest of an account, never logs it, and omits sender and message settings
@@ -162,43 +278,29 @@ type guard struct {
 
 func newGuard(now func() time.Time, share, perAccount int) guard {
 	return guard{
-		admission: admission{share: share, perAccount: perAccount},
+		admission: admission{share: share, perAccount: perAccount, now: now},
 		breakers:  breakers{now: now, circuits: make(map[accountKey]*circuit), openings: make(map[accountKey]uint64)},
 	}
 }
 
-// execute is the one place an operation reaches an executor: past the breakers, then admitted without
-// waiting in a worker. The executor's result after admission still determines whether a send was
-// accepted, refused or unconfirmed.
+// execute is the one place an operation reaches an executor: past the breakers, then admitted. The
+// executor's result after admission still determines whether a send was accepted, refused or
+// unconfirmed.
 func execute[Request, Response any](ctx context.Context, g *guard, c call, operation func(context.Context, *Request) (*Response, error), req *Request) (*Response, error) {
-	var admitted pass
-	said := unknown
-	if c.judge != nil {
-		key, err := keyOf(c.provider, c.identity)
-		if err != nil {
-			return nil, err
-		}
-		if admitted, err = g.breakers.admit(ctx, key); err != nil {
-			return nil, err
-		}
-		admitted.check = c.check
-		// Deferred, so that a test call is given back whatever ends the operation.
-		defer func() { g.breakers.done(context.WithoutCancel(ctx), admitted, said) }()
-	}
-	key, err := keyOf(c.provider, c.account)
+	admitted, release, err := g.admit(ctx, c)
 	if err != nil {
 		return nil, err
 	}
-	// A call that reaches no service cannot hang a worker on it, and takes no share.
-	var workers pool
-	if c.judge != nil {
-		workers, _ = ctx.Value(poolKey{}).(pool)
-	}
-	release, ok := g.admission.acquire(key, workers)
-	if !ok {
-		return nil, errSaturated
-	}
-	defer release()
+	said := unknown
+	// Deferred, so that a test call and the place are given back whatever ends the operation. The
+	// breakers hear of the call first: a send that waited for the place then finds them as this call
+	// left them.
+	defer func() {
+		if c.judge != nil {
+			g.breakers.done(context.WithoutCancel(ctx), admitted, said)
+		}
+		release(c.waits && said == answered)
+	}()
 	sent := &handover{}
 	callCtx, cancel := context.WithTimeout(context.WithValue(ctx, handoverKey{}, sent), operationTimeout)
 	defer cancel()
@@ -211,4 +313,53 @@ func execute[Request, Response any](ctx context.Context, g *guard, c call, opera
 		err = fmt.Errorf("%w: %w", errNeverSent, err)
 	}
 	return response, err
+}
+
+// admit passes c through the breakers and takes its place. A send of a worker that finds no place
+// waits for one, placeWait at most, and passes the breakers again each time it asks: one that opened
+// while it waited refuses it.
+func (g *guard) admit(ctx context.Context, c call) (pass, func(bool), error) {
+	var identity accountKey
+	if c.judge != nil {
+		var err error
+		if identity, err = keyOf(c.provider, c.identity); err != nil {
+			return pass{}, nil, err
+		}
+	}
+	key, err := keyOf(c.provider, c.account)
+	if err != nil {
+		return pass{}, nil, err
+	}
+	// A call that reaches no service cannot hang a worker on it, and takes no share.
+	var workers pool
+	if c.judge != nil {
+		workers, _ = ctx.Value(poolKey{}).(pool)
+	}
+	asked := &place{admission: &g.admission, key: key, of: workers}
+	var expired <-chan time.Time
+	for {
+		var admitted pass
+		if c.judge != nil {
+			if admitted, err = g.breakers.admit(ctx, identity); err != nil {
+				return pass{}, nil, err
+			}
+			admitted.check = c.check
+		}
+		if release, ok := asked.take(); ok {
+			return admitted, release, nil
+		}
+		if c.judge != nil {
+			g.breakers.done(context.WithoutCancel(ctx), admitted, unknown)
+		}
+		// A request of a person or of the API is answered at once.
+		if !c.waits || workers == (pool{}) {
+			return pass{}, nil, errSaturated
+		}
+		if expired == nil {
+			expired = time.After(placeWait)
+		}
+		if !asked.wait(ctx.Done(), expired) {
+			return pass{}, nil, errSaturated
+		}
+	}
 }

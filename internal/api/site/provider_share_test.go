@@ -87,9 +87,10 @@ func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) 
 	}
 
 	connect(healthyID, "healthy@mail.acme.com", true)
-	// It goes through the Workspace's default sender, the healthy account's, to one Contact: with more
-	// recipients than the two calls an account takes at once, the healthy account refuses some of
-	// the Broadcast's own sends for lack of room and puts them off for longer than the test waits.
+	// It goes through the Workspace's default sender, the healthy account's, to one Contact, so it
+	// needs one place only. A longer Broadcast shares the workers with the hanging backlog, which a
+	// full share sends back about every poll (ADR 0351), and does not finish within this wait on
+	// every run.
 	healthy := draft("healthy", siteapi.OptNilEntityID{}, fixtures.SegmentNewsletterReadersID)
 
 	env.StartBroadcastWorkers(t)
