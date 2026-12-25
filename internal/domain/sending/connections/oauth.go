@@ -145,7 +145,7 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 		return nil, errSettingsChanged
 	}
 	// Nothing about the account is answered, and no token is asked for, before the callback is one the
-	// Provider signed for this attempt (ADR 0381).
+	// Provider signed for this attempt (ADR 0385).
 	verify := &v1.OAuthVerifyCallback{State: state, CallbackQuery: callbackQuery}
 	if err := m.verifyCallback(ctx, oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
 		&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_VerifyCallback{VerifyCallback: verify}})); err != nil {
