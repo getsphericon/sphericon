@@ -6,7 +6,7 @@ require (
 	ariga.io/atlas v1.4.0
 	code.dny.dev/ssrf v0.3.0
 	entgo.io/ent v0.14.6
-	github.com/AfterShip/email-verifier v1.5.0
+	github.com/AfterShip/email-verifier v1.6.0
 	github.com/XSAM/otelsql v0.44.0
 	github.com/altcha-org/altcha-lib-go/v2 v2.5.0
 	github.com/bojanz/address v1.5.0
@@ -14,11 +14,11 @@ require (
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/descope/virtualwebauthn v1.0.5
 	github.com/doyensec/safeurl v0.2.6
-	github.com/emersion/go-msgauth v0.7.1
+	github.com/emersion/go-msgauth v0.7.2
 	github.com/emersion/go-smtp v0.26.0
 	github.com/exaring/otelpgx v0.14.0
 	github.com/foxcpp/go-mockdns v1.3.0
-	github.com/gaissmai/bart v0.31.2
+	github.com/gaissmai/bart v0.31.4
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/getsphericon/integrations v0.3.1-0.20261224003917-7c1c466b5e44
 	github.com/go-chi/chi/v5 v5.5.0
@@ -42,10 +42,10 @@ require (
 	github.com/maypok86/otter/v2 v2.4.0
 	github.com/mazznoer/csscolorparser v0.2.0
 	github.com/miekg/dns v1.1.74
-	github.com/mjl-/mox v0.0.17
+	github.com/mjl-/mox v0.0.18
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
-	github.com/monperrus/crawler-user-agents v1.98.0
+	github.com/monperrus/crawler-user-agents v1.99.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/nyaruka/phonenumbers/v2 v2.1.3
 	github.com/ogen-go/ogen v1.27.0
@@ -56,7 +56,7 @@ require (
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/client_model v0.6.3
-	github.com/prometheus/common v0.74.0
+	github.com/prometheus/common v0.75.0
 	github.com/qmuntal/stateless v1.8.0
 	github.com/realclientip/realclientip-go v1.0.0
 	github.com/riverqueue/river v0.51.3
@@ -76,7 +76,7 @@ require (
 	github.com/tdewolff/parse/v2 v2.25.0
 	github.com/tidwall/sjson v1.2.12
 	github.com/tink-crypto/tink-go/v2 v2.9.0
-	github.com/urfave/cli/v3 v3.16.2
+	github.com/urfave/cli/v3 v3.16.3
 	github.com/veqryn/slog-context v0.9.0
 	github.com/wneessen/go-mail v0.8.2
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.73.0

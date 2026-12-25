@@ -66,7 +66,7 @@ require (
 	github.com/dlclark/regexp2/v2 v2.13.3 // indirect
 	github.com/doyensec/safeurl v0.2.6 // indirect
 	github.com/duckdb/duckdb-go-bindings v0.20001.0 // indirect
-	github.com/emersion/go-msgauth v0.7.1 // indirect
+	github.com/emersion/go-msgauth v0.7.2 // indirect
 	github.com/emersion/go-sasl v0.0.0-20241020182733-b788ff22d5a6 // indirect
 	github.com/emersion/go-smtp v0.26.0 // indirect
 	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419 // indirect
@@ -76,7 +76,7 @@ require (
 	github.com/felixge/httpsnoop v1.1.0 // indirect
 	github.com/fxamacker/cbor/v2 v2.10.0 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
-	github.com/gaissmai/bart v0.31.2 // indirect
+	github.com/gaissmai/bart v0.31.4 // indirect
 	github.com/getkin/kin-openapi v0.154.0 // indirect
 	github.com/getsphericon/integrations v0.3.1-0.20261224003917-7c1c466b5e44 // indirect
 	github.com/go-chi/chi/v5 v5.5.0 // indirect
@@ -136,11 +136,11 @@ require (
 	github.com/mitchellh/go-wordwrap v1.0.1 // indirect
 	github.com/mjl-/adns v0.0.0-20260809141028-22f885debe71 // indirect
 	github.com/mjl-/flate v0.0.0-20250221133712-6372d09eb978 // indirect
-	github.com/mjl-/mox v0.0.17 // indirect
+	github.com/mjl-/mox v0.0.18 // indirect
 	github.com/modelcontextprotocol/go-sdk v1.9.1 // indirect
 	github.com/mokevnin/dbcleaner/v2 v2.0.0 // indirect
 	github.com/molecule-man/go-brrr v1.3.2-0.20261101111244-7f3bd1ff320b // indirect
-	github.com/monperrus/crawler-user-agents v1.98.0 // indirect
+	github.com/monperrus/crawler-user-agents v1.99.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/mymmrac/telego v1.14.0 // indirect
 	github.com/nicksnyder/go-i18n/v2 v2.7.0 // indirect
@@ -160,7 +160,7 @@ require (
 	github.com/pressly/goose/v3 v3.30.2 // indirect
 	github.com/prometheus/client_golang v1.25.0 // indirect
 	github.com/prometheus/client_model v0.6.3 // indirect
-	github.com/prometheus/common v0.74.0 // indirect
+	github.com/prometheus/common v0.75.0 // indirect
 	github.com/prometheus/otlptranslator v1.0.0 // indirect
 	github.com/prometheus/procfs v0.23.0 // indirect
 	github.com/qmuntal/stateless v1.8.0 // indirect

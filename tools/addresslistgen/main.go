@@ -66,6 +66,10 @@ func run() error {
 			return fmt.Errorf("%s does not call %q a role account", library, r)
 		}
 	}
+	providers, err := values(pkg.Syntax, "suggestionDomains")
+	if err != nil {
+		return err
+	}
 	suggestionNames := []string{"freeDomains", "suggestionSecondLevelDomains", "suggestionTopLevelDomains"}
 	suggestions := make([][]string, len(suggestionNames))
 	for i, name := range suggestionNames {
@@ -75,11 +79,12 @@ func run() error {
 		}
 		suggestions[i] = entries
 	}
-	matcher := typos.Domains{Free: suggestions[0], SecondLevel: suggestions[1], TopLevel: suggestions[2]}
-	// Use unambiguous misspellings here: upstream breaks ties by map iteration order.
-	// In v1.5.0 gmial.com is below the threshold and receives no suggestion.
-	misspellings := []string{"gmial.com", "gmaii.com", "gmai.com", "gmail.edd", "homail.aftership", "example.org"}
-	for _, domain := range slices.Concat(suggestions[0], suggestions[1], suggestions[2], misspellings) {
+	matcher := typos.Domains{Free: suggestions[0], Providers: providers, SecondLevel: suggestions[1], TopLevel: suggestions[2]}
+	misspellings := []string{
+		"gmial.com", "gamil.com", "gmaii.com", "gmai.com", "gmail.edd", "homail.aftership", "conference.con",
+		"yahoo.cl", "example.org", "localhost", strings.Repeat("a", 254) + ".con",
+	}
+	for _, domain := range slices.Concat(suggestions[0], providers, suggestions[1], suggestions[2], misspellings) {
 		if got, want := matcher.Suggest(domain), lists.SuggestDomain(domain); got != want {
 			return fmt.Errorf("%s suggests %q for %q, port suggests %q", library, want, domain, got)
 		}
@@ -102,6 +107,8 @@ func run() error {
 	writeList(&b, "disposableDomains", disposable)
 	b.WriteString("\n// roleAccounts are the lower-case local parts of a function's address, one per line.\n")
 	writeList(&b, "roleAccounts", roles)
+	b.WriteString("\n// suggestionDomains are the providers a misspelled domain is compared against, the biggest first.\n")
+	writeList(&b, "suggestionDomains", providers)
 	for i, name := range suggestionNames {
 		b.WriteByte('\n')
 		writeList(&b, name, suggestions[i])
@@ -115,6 +122,48 @@ func run() error {
 
 // keys are the sorted keys of the package-level map literal name, each a string mapped to true.
 func keys(files []*ast.File, name string) ([]string, error) {
+	lit, err := literal(files, name)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(lit.Elts))
+	for _, elt := range lit.Elts {
+		kv, ok := elt.(*ast.KeyValueExpr)
+		if !ok {
+			return nil, fmt.Errorf("%s.%s has an element that is not a key and a value", library, name)
+		}
+		if v, ok := kv.Value.(*ast.Ident); !ok || v.Name != "true" {
+			return nil, fmt.Errorf("%s.%s maps a key to something other than true", library, name)
+		}
+		s, err := entry(name, kv.Key)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, s)
+	}
+	slices.Sort(out)
+	return slices.Compact(out), nil
+}
+
+// values are the strings of the package-level slice literal name, in its order.
+func values(files []*ast.File, name string) ([]string, error) {
+	lit, err := literal(files, name)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(lit.Elts))
+	for _, elt := range lit.Elts {
+		s, err := entry(name, elt)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, s)
+	}
+	return out, nil
+}
+
+// literal is the value of the package-level variable name, a map or slice literal with elements.
+func literal(files []*ast.File, name string) (*ast.CompositeLit, error) {
 	for _, f := range files {
 		for _, decl := range f.Decls {
 			gen, ok := decl.(*ast.GenDecl)
@@ -128,45 +177,33 @@ func keys(files []*ast.File, name string) ([]string, error) {
 				}
 				lit, ok := vs.Values[0].(*ast.CompositeLit)
 				if !ok {
-					return nil, fmt.Errorf("%s.%s is not a map literal", library, name)
+					return nil, fmt.Errorf("%s.%s is not a map or slice literal", library, name)
 				}
-				return literalKeys(name, lit)
+				if len(lit.Elts) == 0 {
+					return nil, errors.New(library + "." + name + " is empty")
+				}
+				return lit, nil
 			}
 		}
 	}
 	return nil, fmt.Errorf("%s declares no %s", library, name)
 }
 
-func literalKeys(name string, lit *ast.CompositeLit) ([]string, error) {
-	out := make([]string, 0, len(lit.Elts))
-	for _, elt := range lit.Elts {
-		kv, ok := elt.(*ast.KeyValueExpr)
-		if !ok {
-			return nil, fmt.Errorf("%s.%s has an element that is not a key and a value", library, name)
-		}
-		key, ok := kv.Key.(*ast.BasicLit)
-		if !ok || key.Kind != token.STRING {
-			return nil, fmt.Errorf("%s.%s has a key that is not a string literal", library, name)
-		}
-		if v, ok := kv.Value.(*ast.Ident); !ok || v.Name != "true" {
-			return nil, fmt.Errorf("%s.%s maps %s to something other than true", library, name, key.Value)
-		}
-		s, err := strconv.Unquote(key.Value)
-		if err != nil {
-			return nil, err
-		}
-		// A line of the generated list is one entry: a key that is empty, has a space or a
-		// backquote would not survive the raw string it is written into.
-		if s == "" || strings.ContainsAny(s, " \t\r\n`") {
-			return nil, fmt.Errorf("%s.%s has the key %q, which cannot be a line of a list", library, name, s)
-		}
-		out = append(out, s)
+// entry is the string literal expr as one line of a generated list: one that is empty, has a space or
+// a backquote would not survive the raw string it is written into.
+func entry(name string, expr ast.Expr) (string, error) {
+	lit, ok := expr.(*ast.BasicLit)
+	if !ok || lit.Kind != token.STRING {
+		return "", fmt.Errorf("%s.%s has an entry that is not a string literal", library, name)
 	}
-	if len(out) == 0 {
-		return nil, errors.New(library + "." + name + " is empty")
+	s, err := strconv.Unquote(lit.Value)
+	if err != nil {
+		return "", err
 	}
-	slices.Sort(out)
-	return slices.Compact(out), nil
+	if s == "" || strings.ContainsAny(s, " \t\r\n`") {
+		return "", fmt.Errorf("%s.%s has the entry %q, which cannot be a line of a list", library, name, s)
+	}
+	return s, nil
 }
 
 func writeList(b *bytes.Buffer, name string, entries []string) {

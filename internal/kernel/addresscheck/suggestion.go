@@ -8,9 +8,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-var suggestionDomains = sync.OnceValue(func() typos.Domains {
+var typoDomains = sync.OnceValue(func() typos.Domains {
 	return typos.Domains{
 		Free:        strings.Fields(freeDomains),
+		Providers:   strings.Fields(suggestionDomains),
 		SecondLevel: strings.Fields(suggestionSecondLevelDomains),
 		TopLevel:    strings.Fields(suggestionTopLevelDomains),
 	}
@@ -23,7 +24,7 @@ func SuggestEmail(address string) string {
 	if err != nil {
 		return ""
 	}
-	domain := suggestionDomains().Suggest(parsed.Domain())
+	domain := typoDomains().Suggest(parsed.Domain())
 	if domain == "" {
 		return ""
 	}

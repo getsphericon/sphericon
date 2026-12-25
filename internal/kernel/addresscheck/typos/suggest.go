@@ -8,53 +8,63 @@ import (
 	"unicode/utf8"
 
 	"github.com/hbollon/go-edlib"
+	"golang.org/x/net/publicsuffix"
 )
 
+// maxDomainLength is the longest name DNS carries (RFC 1035), written out with dots. The comparisons
+// cost time in proportion to the input, so a longer one is not compared.
+const maxDomainLength = 253
+
+// Domains are the library's lists. Free, SecondLevel and TopLevel are sorted. Providers, which a whole
+// domain is compared against, keeps the library's order: the biggest first.
 type Domains struct {
-	Free, SecondLevel, TopLevel []string
+	Free, Providers, SecondLevel, TopLevel []string
 }
 
-// Suggest returns a replacement for a misspelled domain. The lists are sorted so that
-// equal-scoring suggestions, which upstream ties by map iteration order, stay stable.
-// Prefer a candidate of the same length when it has the same score.
+// Suggest returns a replacement for a misspelled domain, or the empty string. Of candidates with the
+// same score the earlier one wins.
 func (d Domains) Suggest(domain string) string {
-	if domain == "" {
+	if domain == "" || len(domain) > maxDomainLength {
 		return ""
 	}
 	domain = strings.ToLower(domain)
-	base, top := "", domain
-	if last := strings.LastIndex(domain, "."); last >= 0 {
-		base, top = domain[:last], domain[last+1:]
-		if separator := strings.LastIndex(base, "."); separator >= 0 {
-			base = base[separator+1:]
-		}
+	labels := strings.Split(domain, ".")
+	last := len(labels) - 1
+	base, top := "", labels[last]
+	if last > 0 {
+		base = labels[last-1]
 	}
 	if contains(d.Free, domain) || (contains(d.SecondLevel, base) && contains(d.TopLevel, top)) {
 		return ""
 	}
-	if match := closest(domain, d.Free, 0.82); match != "" {
+	if match := closest(domain, d.Providers, 0.82); match != "" {
 		return match
 	}
-	suggested := domain
-	if match := closest(base, d.SecondLevel, 0.82); match != "" && match != base {
-		suggested = strings.ReplaceAll(suggested, base, match)
+	if match := closest(base, d.SecondLevel, 0.82); match != "" {
+		labels[last-1] = match
 	}
-	if match := closest(top, d.TopLevel, 0.6); match != "" && match != top && base != "" {
-		suggested = strings.ReplaceAll(suggested, top, match)
+	// A top-level domain of the public suffix list is real, whether or not TopLevel names it
+	// (yahoo.cl). PublicSuffix answers the last label with icann false only when no rule lists it.
+	if suffix, icann := publicsuffix.PublicSuffix(domain); base != "" && !icann && suffix == top {
+		if match := closest(top, d.TopLevel, 0.6); match != "" {
+			labels[last] = match
+		}
 	}
-	if suggested == domain {
-		return ""
+	if suggested := strings.Join(labels, "."); suggested != domain {
+		return suggested
 	}
-	return suggested
+	return ""
 }
 
-func contains(domains []string, domain string) bool {
-	_, ok := slices.BinarySearch(domains, domain)
+func contains(sorted []string, domain string) bool {
+	_, ok := slices.BinarySearch(sorted, domain)
 	return ok
 }
 
+// closest is the candidate most similar to domain by optimal string alignment distance, which counts
+// two swapped neighbouring letters (gamil) as one edit.
 func closest(domain string, candidates []string, threshold float32) string {
-	if domain == "" || contains(candidates, domain) {
+	if domain == "" || slices.Contains(candidates, domain) {
 		return domain
 	}
 	var best string
@@ -66,11 +76,11 @@ func closest(domain string, candidates []string, threshold float32) string {
 		if float32(min(length, candidateLength))/float32(max(length, candidateLength)) < threshold {
 			continue
 		}
-		score, err := edlib.StringsSimilarity(domain, candidate, edlib.Levenshtein)
+		score, err := edlib.StringsSimilarity(domain, candidate, edlib.OSADamerauLevenshtein)
 		if err != nil {
 			continue
 		}
-		if score >= threshold && (score > highest || (score == highest && candidateLength == length && utf8.RuneCountInString(best) != length)) {
+		if score >= threshold && score > highest {
 			best, highest = candidate, score
 		}
 	}
