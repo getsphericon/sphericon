@@ -371,7 +371,28 @@ var multiplying = map[string]func(args []reflect.Value) error{
 		sep := args[1].Call([]reflect.Value{reflect.ValueOf(" ")})[0].String()
 		return within((items - 1) * len(sep))
 	},
+	// date pads a directive to the width written in it, up to 1 MiB for each.
+	"date": func(args []reflect.Value) error {
+		if args[1].Kind() != reflect.Func {
+			return nil
+		}
+		format := args[1].Call([]reflect.Value{reflect.ValueOf("")})[0].String()
+		n := len(format)
+		for _, m := range dateWidthPattern.FindAllStringSubmatch(format, -1) {
+			width, err := strconv.Atoi(m[1])
+			if err != nil || width > MaxValueBytes {
+				width = MaxValueBytes + 1
+			}
+			if n += width; n > MaxValueBytes {
+				break
+			}
+		}
+		return within(n)
+	},
 }
+
+// dateWidthPattern is the width of a directive of a date format, as the date filter reads one.
+var dateWidthPattern = regexp.MustCompile(`%[-_^#0]*(\d+)`)
 
 // within refuses a result of n bytes larger than one value may be.
 func within(n int) error {
