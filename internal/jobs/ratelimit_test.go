@@ -59,7 +59,7 @@ func driveRecipients(t *testing.T, e *riverEnv, w *jobs.SendRecipientWorker, ids
 			if !queued || at.After(now) {
 				continue
 			}
-			err := w.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: id, BroadcastID: fixtures.BroadcastDraftID}))
+			err := w.Work(ctx, job(broadcasts.SendRecipientArgs{RecipientID: id, BroadcastID: fixtures.BroadcastDraftID}))
 			if err == nil {
 				delete(wake, id)
 				continue
@@ -341,7 +341,7 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 
 		ids := e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastCappedHelloID)).IDsX(ctx) // Eli's pending recipient
 		w := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, mod))
-		err := w.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID}))
+		err := w.Work(ctx, job(broadcasts.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID}))
 		var snooze *river.JobSnoozeError
 		require.ErrorAs(t, err, &snooze, "the Broadcast recipient finds the Automation's spend")
 	})

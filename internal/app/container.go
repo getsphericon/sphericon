@@ -1399,7 +1399,7 @@ var orchestrationPackage = do.Package(
 	// The delivery plans, paces and sends a Broadcast through Outbound send; it hands the sends to the
 	// job queue, one recipient job each.
 	do.Lazy(func(i do.Injector) (*broadcasts.Delivery, error) {
-		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}, do.MustInvoke[*condition.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[Clock](i)), nil
+		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*condition.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 )
 

@@ -7448,6 +7448,23 @@ func (m *BroadcastRecipientMutation) OldDueAt(ctx context.Context) (v *time.Time
 	return oldValue.DueAt, nil
 }
 
+// OldQueueAt returns the old "queue_at" field's value of the BroadcastRecipient entity.
+// If the BroadcastRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastRecipientMutation) OldQueueAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldQueueAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldQueueAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQueueAt: %w", err)
+	}
+	return oldValue.QueueAt, nil
+}
+
 // OldUnsubscribedAt returns the old "unsubscribed_at" field's value of the BroadcastRecipient entity.
 // If the BroadcastRecipient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -7488,6 +7505,8 @@ func (m *BroadcastRecipientMutation) OldField(ctx context.Context, name string) 
 		return m.OldDeferredSince(ctx)
 	case broadcastrecipient.FieldDueAt:
 		return m.OldDueAt(ctx)
+	case broadcastrecipient.FieldQueueAt:
+		return m.OldQueueAt(ctx)
 	case broadcastrecipient.FieldUnsubscribedAt:
 		return m.OldUnsubscribedAt(ctx)
 	}

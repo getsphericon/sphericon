@@ -78,7 +78,7 @@ func (r *contentHoldRun) read() *siteapi.SiteSMSBroadcastResource {
 
 func (r *contentHoldRun) send(recipient int) error {
 	work := jobs.NewSendRecipientWorker(r.env.Unscoped, testhelper.Module[*broadcasts.Delivery](r.env))
-	return work.Work(r.t.Context(), job(jobs.SendRecipientArgs{
+	return work.Work(r.t.Context(), job(broadcasts.SendRecipientArgs{
 		WorkspaceID: fixtures.SmsContentHoldID, BroadcastID: int64(r.broadcastID), RecipientID: int64(recipient),
 	}))
 }

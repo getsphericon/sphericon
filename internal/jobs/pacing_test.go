@@ -24,7 +24,7 @@ import (
 func (e *riverEnv) recipientJobTimes(t *testing.T) []time.Time {
 	t.Helper()
 	res, err := e.queue.JobList(e.workCtx(),
-		river.NewJobListParams().Kinds(jobs.SendRecipientArgs{}.Kind()).
+		river.NewJobListParams().Kinds(broadcasts.SendRecipientArgs{}.Kind()).
 			OrderBy(river.JobListOrderByScheduledAt, river.SortOrderAsc).First(1000))
 	require.NoError(t, err)
 	times := make([]time.Time, 0, len(res.Jobs))
@@ -38,11 +38,11 @@ func (e *riverEnv) recipientJobTimes(t *testing.T) []time.Time {
 func (e *riverEnv) recipientJobRecipients(t *testing.T) []int64 {
 	t.Helper()
 	res, err := e.queue.JobList(e.workCtx(),
-		river.NewJobListParams().Kinds(jobs.SendRecipientArgs{}.Kind()).
+		river.NewJobListParams().Kinds(broadcasts.SendRecipientArgs{}.Kind()).
 			OrderBy(river.JobListOrderByScheduledAt, river.SortOrderAsc).First(1000))
 	require.NoError(t, err)
 	return lo.Map(res.Jobs, func(j *rivertype.JobRow, _ int) int64 {
-		var args jobs.SendRecipientArgs
+		var args broadcasts.SendRecipientArgs
 		require.NoError(t, json.Unmarshal(j.EncodedArgs, &args))
 		return args.RecipientID
 	})
@@ -61,7 +61,7 @@ func (e *riverEnv) planBroadcast(t *testing.T, id int64) {
 }
 
 // The plan starts at Outbound send's clock (the Instance clock), not the wall: through a limited
-// Integration, the first recipient job is due at that clock's time.
+// Integration, the second recipient job is due one step after that clock's time (the first goes at once).
 func TestThePlanStartsAtOutboundSendsClock(t *testing.T) {
 	at := time.Now().Add(time.Hour)
 	e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at })))
@@ -70,7 +70,7 @@ func TestThePlanStartsAtOutboundSendsClock(t *testing.T) {
 
 	times := e.recipientJobTimes(t)
 	require.NotEmpty(t, times)
-	assert.WithinDuration(t, at, times[0], time.Millisecond, "the first send is due at the clock's time")
+	assert.WithinDuration(t, at.Add(500*time.Millisecond), times[1], time.Millisecond, "the second send is due one step after the clock's time")
 }
 
 // The river adapter inserts each recipient job at the time the module computed for it.

@@ -43,7 +43,7 @@ var (
 // deliver runs one attempt at a recipient's send job.
 func (d *delivery) deliver(recipientID int64, attempt jobrun.Attempt) jobrun.Outcome {
 	// test writes: DeliverRecipient is the operation under test: every caller asserts its outcome and the recipient's state
-	return d.del.DeliverRecipient(d.t.Context(), d.s, recipientID, attempt)
+	return d.del.DeliverRecipient(d.t.Context(), d.s, broadcasts.SendRecipientArgs{RecipientID: recipientID, BroadcastID: d.broadcastID}, attempt)
 }
 
 func (d *delivery) status(id int64) sendstate.State {

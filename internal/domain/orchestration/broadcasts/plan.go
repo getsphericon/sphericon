@@ -34,24 +34,6 @@ import (
 // batches rather than one giant statement.
 const recipientInsertChunk = 1000
 
-// Send is one recipient's send to schedule. A zero At means as soon as possible: the
-// Broadcast is not paced.
-type Send struct {
-	RecipientID int64
-	At          time.Time
-	// Resumed marks the send of a Continue's wake: a job of the same recipient that the hold
-	// snoozed is still queued, and this one is not dropped as its duplicate.
-	Resumed bool
-}
-
-// Scheduler is the seam of the Broadcast lifecycle: "schedule this recipient's send at time
-// T". The river adapter inserts a job per send at its time, named by the Broadcast's Workspace, on
-// the queue's client of the job it runs in (which the context carries); a synchronous adapter would
-// send in order at once. The module computes the times either way, so both run one sequence.
-type Scheduler interface {
-	Schedule(ctx context.Context, workspaceID, broadcastID int64, sends []Send) error
-}
-
 // ErrPlanFailed marks a plan that failed the Broadcast for good (a template that does not
 // render, a broken segment): the Broadcast is failed, and running it again cannot help.
 var ErrPlanFailed = errors.New("broadcasts: the plan failed the broadcast")
@@ -87,24 +69,16 @@ func (d *Delivery) run(ctx context.Context, s *ent.Scoped, id int64, c change) e
 	if err != nil || len(ids) == 0 {
 		return err
 	}
-	return d.schedule(ctx, s, id, ids, false)
+	return d.schedule(ctx, s, id, ids)
 }
 
-// schedule paces the recipients and hands their sends to the scheduler; resumed marks them as the
-// wake of a Continue (Send.Resumed).
-func (d *Delivery) schedule(ctx context.Context, s *ent.Scoped, id int64, ids []int64, resumed bool) error {
-	times, err := d.Pace(ctx, s, id, ids)
-	if err != nil {
+// schedule records when the last of the recipients is expected to go, holding a route that cannot
+// send, and queues what the account has places for (ADR 0397).
+func (d *Delivery) schedule(ctx context.Context, s *ent.Scoped, id int64, ids []int64) error {
+	if _, err := d.Pace(ctx, s, id, ids); err != nil {
 		return err
 	}
-	sends := make([]Send, len(ids))
-	for i, rid := range ids {
-		sends[i].RecipientID, sends[i].Resumed = rid, resumed
-		if times != nil {
-			sends[i].At = times[i]
-		}
-	}
-	return d.sched.Schedule(ctx, s.WorkspaceID(), id, sends)
+	return d.fill(ctx, s, id)
 }
 
 // The unique constraint of the Broadcast's recipients (ADR 0106): no client can break it.
@@ -258,9 +232,12 @@ func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current 
 	// Create one pending row per recipient, batched. OnConflict-ignore makes a
 	// re-planned (retried) job converge instead of tripping the unique index: a row that exists
 	// keeps the due moment it was frozen with, which is never computed again.
+	// Each row waits in the backlog for its job, from its due moment or from now (ADR 0397).
+	now := d.now()
 	for chunk := range slices.Chunk(planned, recipientInsertChunk) {
 		builders := lo.Map(chunk, func(r plannedRecipient, _ int) *ent.BroadcastRecipientScopedCreate {
 			create := s.BroadcastRecipient().Create().SetBroadcastID(current.ID).SetContactID(r.contactID)
+			create.SetQueueAt(lo.FromPtrOr(r.dueAt, now))
 			if r.dueAt != nil {
 				create.SetDueAt(*r.dueAt)
 			}
@@ -485,7 +462,8 @@ func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.
 }
 
 // Pace spreads the sends to the recipients over time at the Provider limit of the Broadcast's Send
-// route (ADR 0023). Each send has an earliest moment: its due moment under a Local-time schedule (ADR
+// route (ADR 0023), which the estimate of its end reads; their jobs are paced as they are queued
+// (ADR 0397). Each send has an earliest moment: its due moment under a Local-time schedule (ADR
 // 0157), else the start, never before now; a send goes at its earliest or one step after the one
 // before it, whichever is later, so the Provider limit holds across the earliest moments. A
 // Local-time schedule is given its due moments even when nothing limits the route.

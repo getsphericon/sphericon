@@ -21412,6 +21412,24 @@ func (x *BroadcastRecipientScopedCreate) SetNillableDueAt(v *time.Time) *Broadca
 
 const RoleOf_BroadcastRecipientScopedCreate_SetNillableDueAt = RoleStep
 
+// SetQueueAt sets the "queue_at" field.
+func (x *BroadcastRecipientScopedCreate) SetQueueAt(v time.Time) *BroadcastRecipientScopedCreate {
+	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.SetQueueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_SetQueueAt = RoleStep
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (x *BroadcastRecipientScopedCreate) SetNillableQueueAt(v *time.Time) *BroadcastRecipientScopedCreate {
+	if v != nil {
+		x.SetQueueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_SetNillableQueueAt = RoleStep
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (x *BroadcastRecipientScopedCreate) SetUnsubscribedAt(v time.Time) *BroadcastRecipientScopedCreate {
 	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.SetUnsubscribedAt(v) })
@@ -21686,6 +21704,30 @@ func (u *BroadcastRecipientScopedUpsert) ClearDueAt() *BroadcastRecipientScopedU
 }
 
 const RoleOf_BroadcastRecipientScopedUpsert_ClearDueAt = RoleStep
+
+// SetQueueAt sets the "queue_at" field.
+func (u *BroadcastRecipientScopedUpsert) SetQueueAt(v time.Time) *BroadcastRecipientScopedUpsert {
+	u.u.Set(broadcastrecipient.FieldQueueAt, v)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_SetQueueAt = RoleStep
+
+// UpdateQueueAt sets the "queue_at" field to the value that was provided on create.
+func (u *BroadcastRecipientScopedUpsert) UpdateQueueAt() *BroadcastRecipientScopedUpsert {
+	u.u.SetExcluded(broadcastrecipient.FieldQueueAt)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_UpdateQueueAt = RoleStep
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (u *BroadcastRecipientScopedUpsert) ClearQueueAt() *BroadcastRecipientScopedUpsert {
+	u.u.SetNull(broadcastrecipient.FieldQueueAt)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_ClearQueueAt = RoleStep
 
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (u *BroadcastRecipientScopedUpsert) SetUnsubscribedAt(v time.Time) *BroadcastRecipientScopedUpsert {
@@ -22042,6 +22084,32 @@ func (x *BroadcastRecipientScopedUpdateOne) ClearDueAt() *BroadcastRecipientScop
 
 const RoleOf_BroadcastRecipientScopedUpdateOne_ClearDueAt = RoleStep
 
+// SetQueueAt sets the "queue_at" field.
+func (x *BroadcastRecipientScopedUpdateOne) SetQueueAt(v time.Time) *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.SetQueueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_SetQueueAt = RoleStep
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (x *BroadcastRecipientScopedUpdateOne) SetNillableQueueAt(v *time.Time) *BroadcastRecipientScopedUpdateOne {
+	if v != nil {
+		x.SetQueueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_SetNillableQueueAt = RoleStep
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (x *BroadcastRecipientScopedUpdateOne) ClearQueueAt() *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.ClearQueueAt() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_ClearQueueAt = RoleStep
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (x *BroadcastRecipientScopedUpdateOne) SetUnsubscribedAt(v time.Time) *BroadcastRecipientScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.SetUnsubscribedAt(v) })
@@ -22337,6 +22405,32 @@ func (x *BroadcastRecipientScopedUpdate) ClearDueAt() *BroadcastRecipientScopedU
 }
 
 const RoleOf_BroadcastRecipientScopedUpdate_ClearDueAt = RoleStep
+
+// SetQueueAt sets the "queue_at" field.
+func (x *BroadcastRecipientScopedUpdate) SetQueueAt(v time.Time) *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.SetQueueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_SetQueueAt = RoleStep
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (x *BroadcastRecipientScopedUpdate) SetNillableQueueAt(v *time.Time) *BroadcastRecipientScopedUpdate {
+	if v != nil {
+		x.SetQueueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_SetNillableQueueAt = RoleStep
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (x *BroadcastRecipientScopedUpdate) ClearQueueAt() *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.ClearQueueAt() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_ClearQueueAt = RoleStep
 
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (x *BroadcastRecipientScopedUpdate) SetUnsubscribedAt(v time.Time) *BroadcastRecipientScopedUpdate {

@@ -136,8 +136,9 @@ func refuseNotHeldForReview(b *ent.Broadcast) error {
 // resume is the wake of a Continue (ADR 0269): it schedules the sends of the Recipients the Broadcast
 // has and has not sent to, as the plan paces them, and plans nothing: the audience is the one the
 // Broadcast was sent to, so a Contact that matches its Segment only since is never a Recipient.
-// Their jobs are marked Send.Resumed, because the jobs queued before the hold were snoozed by it and
-// a job of the same args is not queued twice. A Broadcast no longer sending, or held again, is
+// The jobs queued before the hold were snoozed by it, so each of their recipients goes back to the
+// backlog and gets a job that runs now; the snoozed one finds the recipient decided and ends. A
+// Broadcast no longer sending, or held again, is
 // lifecycle.ErrInvalidTransition (a stale wake); one with nothing left to send settles.
 func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 	b, err := load(ctx, s, id)
@@ -157,5 +158,12 @@ func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 	if len(ids) == 0 {
 		return finalize(ctx, s, d.bus, d.segments, id, d.now())
 	}
-	return d.schedule(ctx, s, id, ids, true)
+	err = s.BroadcastRecipient().Update().
+		Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.QueueAtIsNil(), Pending()).
+		SetQueueAt(d.now()).
+		Exec(ctx)
+	if err != nil {
+		return fmt.Errorf("put the recipients of broadcast %d back: %w", id, err)
+	}
+	return d.schedule(ctx, s, id, ids)
 }

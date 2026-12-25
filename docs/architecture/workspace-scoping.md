@@ -272,7 +272,8 @@ senders, one Connection at a time within its Workspace's scope, over the rows
 `connections.Module.ImportsDue` lists the running imports of Import streams across Workspaces and
 `connections.Module.ReconciliationsDue` the streams whose reconciliation is due, which their sweeps
 queue a job for, as `connections.Module.TopicSubscriptionsDue` lists the topic subscriptions due to be
-applied again. A job that loads the row naming a Workspace takes
+applied again. `broadcasts.Delivery.TopUp` lists the sending Broadcasts of every Workspace and scopes
+over each to queue its Recipients' jobs (ADR 0397). A job that loads the row naming a Workspace takes
 one and builds the scope from it (`internal/jobs`); the checks of a Join domain and a Tracking domain
 (`Recheck`) take the scope of the Workspace their job's args name and read the row through it. A
 function that knows its Workspace takes the `*ent.Scoped`.

@@ -39,6 +39,8 @@ type BroadcastRecipient struct {
 	DeferredSince *time.Time `json:"deferred_since,omitempty"`
 	// DueAt holds the value of the "due_at" field.
 	DueAt *time.Time `json:"due_at,omitempty"`
+	// QueueAt holds the value of the "queue_at" field.
+	QueueAt *time.Time `json:"queue_at,omitempty"`
 	// UnsubscribedAt holds the value of the "unsubscribed_at" field.
 	UnsubscribedAt *time.Time `json:"unsubscribed_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -102,7 +104,7 @@ func (*BroadcastRecipient) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case broadcastrecipient.FieldDeferralCause:
 			values[i] = new(sql.NullString)
-		case broadcastrecipient.FieldCreatedAt, broadcastrecipient.FieldUpdatedAt, broadcastrecipient.FieldDeferredUntil, broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldDueAt, broadcastrecipient.FieldUnsubscribedAt:
+		case broadcastrecipient.FieldCreatedAt, broadcastrecipient.FieldUpdatedAt, broadcastrecipient.FieldDeferredUntil, broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldDueAt, broadcastrecipient.FieldQueueAt, broadcastrecipient.FieldUnsubscribedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -182,6 +184,13 @@ func (_m *BroadcastRecipient) assignValues(columns []string, values []any) error
 			} else if value.Valid {
 				_m.DueAt = new(time.Time)
 				*_m.DueAt = value.Time
+			}
+		case broadcastrecipient.FieldQueueAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field queue_at", values[i])
+			} else if value.Valid {
+				_m.QueueAt = new(time.Time)
+				*_m.QueueAt = value.Time
 			}
 		case broadcastrecipient.FieldUnsubscribedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -273,6 +282,11 @@ func (_m *BroadcastRecipient) String() string {
 	builder.WriteString(", ")
 	if v := _m.DueAt; v != nil {
 		builder.WriteString("due_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.QueueAt; v != nil {
+		builder.WriteString("queue_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

@@ -1628,6 +1628,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.DueAt != nil {
 					b.SetDueAt(*src.DueAt)
 				}
+				if src.QueueAt != nil {
+					b.SetQueueAt(*src.QueueAt)
+				}
 				if src.UnsubscribedAt != nil {
 					b.SetUnsubscribedAt(*src.UnsubscribedAt)
 				}

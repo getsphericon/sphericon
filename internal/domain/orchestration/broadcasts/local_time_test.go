@@ -25,23 +25,29 @@ func utc(year int, month time.Month, day, hour, minute int) time.Time {
 	return time.Date(year, month, day, hour, minute, 0, 0, time.UTC)
 }
 
-// dueOf is when each Contact of the Workspace is sent at, from what the plan scheduled: its Recipient's
-// send.
+// dueOf is when each Contact of the Workspace is sent at, from what the plan left: its Recipient's job,
+// else the moment its row waits in the backlog for.
 func (d *delivery) dueOf(sched *queuedSends) map[int64]time.Time {
 	d.t.Helper()
 	rows, err := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(d.broadcastID)).All(d.t.Context())
 	require.NoError(d.t, err)
-	contactOf := lo.SliceToMap(rows, func(r *ent.BroadcastRecipient) (int64, int64) { return r.ID, r.ContactID })
+	at := lo.SliceToMap(sched.sends, func(s queuedSend) (int64, time.Time) { return s.RecipientID, s.At })
 	due := map[int64]time.Time{}
-	for _, send := range sched.sends {
-		due[contactOf[send.RecipientID]] = send.At.UTC()
+	for _, r := range rows {
+		moment, queued := at[r.ID]
+		if r.QueueAt != nil {
+			moment, queued = *r.QueueAt, true
+		}
+		if queued {
+			due[r.ContactID] = moment.UTC()
+		}
 	}
 	return due
 }
 
 // Each Recipient of a Broadcast scheduled for a local time is sent at that time where it is (ADR 0157):
 // in its Contact's time zone, else the Workspace's (Berlin) when it has none or the zone database does
-// not know it. Without a Provider limit each send is scheduled at its due moment, the Recipients are
+// not know it. Without a Provider limit each send waits for its due moment, the Recipients are
 // created in the order they fall due, and the first and last due moments are frozen on the Broadcast.
 func TestEachRecipientIsSentAtTheLocalTimeInItsZone(t *testing.T) {
 	d := newDeliveryOf(t, func() time.Time { return utc(2026, time.November, 20, 20, 0) }, fixtures.BcZonedID, fixtures.BroadcastBcZonedLocalID)
@@ -59,8 +65,9 @@ func TestEachRecipientIsSentAtTheLocalTimeInItsZone(t *testing.T) {
 		fixtures.ContactBcZonedKolkataID:     utc(2026, time.November, 21, 4, 30), // a half-hour zone
 		fixtures.ContactBcZonedNewYorkID:     utc(2026, time.November, 21, 15, 0),
 	}, due)
-	times := sched.times()
-	assert.IsNonDecreasing(t, lo.Map(times, func(at time.Time, _ int) int64 { return at.UnixNano() }), "the Recipients are created in the order they fall due")
+	created := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(d.broadcastID)).
+		Order(ent.Asc(broadcastrecipient.FieldID)).AllX(t.Context())
+	assert.IsNonDecreasing(t, lo.Map(created, func(r *ent.BroadcastRecipient, _ int) int64 { return r.DueAt.UnixNano() }), "the Recipients are created in the order they fall due")
 	b := d.broadcastRow()
 	require.NotNil(t, b.FirstDueAt)
 	require.NotNil(t, b.LastDueAt)

@@ -37,6 +37,9 @@ type DeferredError struct {
 	Delay time.Duration
 	// Cause is the limit the deferral waits for.
 	Cause deferralcause.Cause
+	// Released says the recipient was given back to the backlog, to be queued again when the Delay
+	// is over: its job is done (ADR 0397).
+	Released bool
 }
 
 func (e *DeferredError) Error() string { return "send deferred: " + string(e.Cause) + " spent" }
@@ -49,17 +52,16 @@ type Delivery struct {
 	now       func() time.Time
 	bus       *events.Bus
 	out       *outboundmessages.Module
-	sched     Scheduler
 	audiences audiences
 	segments  *segments.Module
 }
 
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
-// send module, the scheduler it hands a planned Broadcast's sends to, the conditions module that
+// send module, the conditions module that
 // resolves its audience (ADR 0347: it reads the Event and Order tests from the sets it was made to)
 // and the Segments an audience is kept on.
-func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, conditions *condition.Module, segs *segments.Module, now func() time.Time) *Delivery {
-	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(bus, out, conditions), segments: segs}
+func NewDelivery(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Module, segs *segments.Module, now func() time.Time) *Delivery {
+	return &Delivery{now: now, bus: bus, out: out, audiences: newAudiences(bus, out, conditions), segments: segs}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if
@@ -248,6 +250,7 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	// the Instance clock, so the time it is due is too.
 	now := d.now()
 	var ahead int
+	var err error
 	if bound := res.Backlog(); bound > 0 {
 		// Counted no further than the retry tells apart: a long backlog would cost a count of
 		// every pending recipient per deferred one.
@@ -256,6 +259,8 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 				broadcastrecipient.BroadcastID(rec.BroadcastID),
 				Pending(),
 				broadcastrecipient.IDLT(rec.ID),
+				// Only the queued ones: the backlog asks for a token when it gets a job.
+				broadcastrecipient.QueueAtIsNil(),
 				// Only the awake ones queue for a token; a recipient asleep on its own
 				// Deferral is not ahead of this one yet.
 				broadcastrecipient.Or(
@@ -280,10 +285,23 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	if rec.DeferredSince == nil {
 		wait.SetDeferredSince(now)
 	}
+	// A wait of the recipient's own may last for hours, so it goes back to the backlog and keeps no
+	// job (ADR 0397). One with a message keeps its job, so that a Cancel does not leave the claim
+	// with nothing to settle it.
+	released := false
+	if !res.Until.IsZero() {
+		if released, err = s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), unclaimed()).Exist(ctx); err != nil {
+			return fmt.Errorf("read recipient %d: %w", rec.ID, err)
+		}
+	}
+	if released {
+		wait.SetQueueAt(now.Add(retry.After))
+	}
 	if uerr := wait.Exec(ctx); uerr != nil {
 		slog.WarnContext(ctx, "broadcast recipient deferral not recorded", "error", uerr, "recipient_id", rec.ID)
+		released = false // its job stays the one to send it
 	}
-	return &DeferredError{Delay: retry.After, Cause: res.Cause}
+	return &DeferredError{Delay: retry.After, Cause: res.Cause, Released: released}
 }
 
 // closeUnsent closes a recipient whose Contact is gone, erased after the plan (ADR 0021), whose

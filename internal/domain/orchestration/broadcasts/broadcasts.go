@@ -9,7 +9,7 @@
 // lifecycle.ErrInvalidTransition. Delivery owns the rest of the lifecycle: plan, pace, send
 // one recipient through Outbound send (ADR 0015), give up, finalize. It also decides what each
 // run of a send job comes to (RunQueued, DeliverRecipient): done, a wait, a retry or a give-up on
-// the last attempt (ADR 0111). The queue adapter (river) only implements its Scheduler seam and
+// the last attempt (ADR 0111). The queue adapter (river) only
 // turns that outcome (jobrun.Outcome) into its own snooze or retry.
 package broadcasts
 
