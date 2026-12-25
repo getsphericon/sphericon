@@ -25,6 +25,8 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts')({
     telegramState: z.array(zChannelState).optional().catch(undefined),
     leftTopic: z.array(z.coerce.string()).optional().catch(undefined),
     page: pageParam,
+    // PROTOTYPE: the variant of pages/contacts/prototype-list.
+    variant: z.enum(['now', 'a', 'b', 'c']).optional().catch(undefined),
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,
