@@ -29,16 +29,16 @@ of a remote executor however many copies run.
   header was written the outcome is unknown, whatever the status code says.
 - **A Provider's calls take at most half of the workers that call Providers**, by default. The
   operator can change the share. The limit per account stays.
-- **A send that finds no call free at its account waits for one in its worker**, a second at most,
-  also beyond the share. It passes the breakers again when a call ends, so it never goes to an account
-  paused while it waited, and the wait ends with the job's context. A request of a person or of the
-  API does not wait, and neither does another operation: a check, a read, a quota lookup or the answer to a
-  Telegram button is put off as before.
-- **Only an account that answers has sends waiting beyond the share**: one with a call the service
-  answered in the last 10 seconds. A timeout, an unavailable service and a send with an unknown outcome
-  are no answer. Every other account's waiting sends count in the share, so a service that hangs holds
-  no more than its share once it has answered nothing for that long. The window is twice the poll of a job
-  client that listens, so that the gap between two polls does not read as silence.
+- **A send that finds no call free at its account waits for one in its worker, only while the account
+  answers**: one with a send the service answered in the last 10 seconds. It waits a second at most,
+  also beyond the share, passes the breakers again when a call ends, so it never goes to an account
+  paused while it waited, and the wait ends with the job's context. A timeout, an unavailable service
+  and a send with an unknown outcome are no answer, and neither is what a check or another operation
+  hears. Every other account's send is put off at once, so a service that hangs holds no more workers
+  than its share once it has answered no send for that long. The window is twice the poll of a job
+  client that listens, so that the gap between two polls does not read as silence. A request of a
+  person or of the API does not wait, and neither does another operation: a check, a read, a quota
+  lookup or the answer to a Telegram button is put off as before.
 - **A send that found no place is retried after about a second, whatever the backlog.** A place frees
   whenever a call ends, so the sends ahead are not waited for as they are for a spent rate limit. A
   spent Provider limit, a Send cap and a provider's own throttle wait as before.
@@ -69,6 +69,11 @@ second: 331 recipients went at 1.2 a second with 5.8 tries each, and at 7.8 with
 sends waited; 1031 recipients went at 9.1. Waiting inside the share alone reached 4.8, and a
 retry time worked out from how fast places free, 2.0.
 
+Waiting is for an account that answers sends, and not one that has only answered its check: a Broadcast
+follows the check of its connection by seconds, its sends are taken in the order of the recipients, and
+those of one hanging account then held all ten workers a second at a time. Five Broadcasts through five
+such accounts did not all have their calls under way within 10 seconds.
+
 ### What it costs
 
 - **One answering account holds up its whole queue for as long as its backlog lasts.** Jobs are taken
@@ -91,6 +96,9 @@ retry time worked out from how fast places free, 2.0.
   beyond the two calls: 8 of the Broadcasts queue and 3 of the default one on a replica. A cancelled
   attempt, as of a shutdown, is not among them: it clears the mark and drops its claim.
 - **A waiting Automation step keeps its transaction open**, a database connection, for that second.
-- A service that starts to hang keeps the sends beyond its share for 10 seconds after its last answer.
-  And the sends a full share refuses come back about every poll, so a long backlog of a hanging
-  Provider is tried again and again, ahead of or among the jobs of others, until its breaker pauses it.
+- A service that starts to hang has its sends wait, beyond its share too, for 10 seconds after its
+  last answer to one. And every send that found no place comes back about every poll, so a long backlog
+  of a hanging Provider is tried again and again, ahead of or among the jobs of others, until its
+  breaker pauses it. In the test of five hanging accounts beside a healthy one that cost about a second
+  and a half, against a retry that sleeps by the backlog, which sends a healthy account's own backlog
+  at half the rate.

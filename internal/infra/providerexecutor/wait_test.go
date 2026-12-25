@@ -58,7 +58,7 @@ func (s *slowService) start(ctx context.Context, t *testing.T, account string) <
 	t.Helper()
 	answer := make(chan *integrationv1.SendSMSResponse, 1)
 	go func() {
-		response, err := s.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, ApiKey: account, To: "+15550100", Body: "hi"})
+		response, err := s.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"})
 		assert.NoError(t, err)
 		answer <- response
 	}()
@@ -105,9 +105,7 @@ func TestASendThatFindsNoPlaceTakesTheNextOneFreed(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		s := newSlowService(t, 100)
 		ctx := workers(t, "broadcasts", 10)
-		s.start(ctx, t, "one")
-		s.start(ctx, t, "one")
-		require.Equal(t, 2, s.atService())
+		s.answering(ctx, t, "one")
 		third := s.start(ctx, t, "one")
 		require.Equal(t, "waits", refusal(third))
 
@@ -121,8 +119,7 @@ func TestASendWaitsForAPlaceASecondAtMost(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		s := newSlowService(t, 100)
 		ctx := workers(t, "broadcasts", 10)
-		s.start(ctx, t, "one")
-		s.start(ctx, t, "one")
+		s.answering(ctx, t, "one")
 		third := s.start(ctx, t, "one")
 
 		synctest.Sleep(time.Second)
@@ -143,10 +140,9 @@ func TestARequestDoesNotWaitForAPlace(t *testing.T) {
 	})
 }
 
-// The share of 20% of ten workers is the two calls of the account: a third send has none of it.
-func TestNoSendWaitsBeyondTheShareForAnAccountThatDoesNotAnswer(t *testing.T) {
+func TestNoSendWaitsForAnAccountThatHasAnsweredNone(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		s := newSlowService(t, 20)
+		s := newSlowService(t, 100)
 		ctx := workers(t, "broadcasts", 10)
 		s.start(ctx, t, "one")
 		s.start(ctx, t, "one")
@@ -192,8 +188,7 @@ func TestAWaitEndsWithItsContext(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		s := newSlowService(t, 100)
 		ctx, cancel := context.WithCancel(workers(t, "broadcasts", 10))
-		s.start(ctx, t, "one")
-		s.start(ctx, t, "one")
+		s.answering(ctx, t, "one")
 		third := s.start(ctx, t, "one")
 		require.Equal(t, "waits", refusal(third))
 
@@ -226,5 +221,25 @@ func TestASendThatWaitedDoesNotGoToAnAccountPausedMeanwhile(t *testing.T) {
 
 		assert.Equal(t, heldByPause.String(), refusal(third))
 		assert.Zero(t, s.atService())
+	})
+}
+
+// The check of a connection answers seconds before a Broadcast goes through it: a service that takes
+// its sends and answers none must not have them wait.
+func TestAnAnsweredCheckDoesNotMakeAnAccountsSendsWait(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newSlowService(t, 100)
+		s.executor.check = func(context.Context) (*integrationv1.CheckConnectionResponse, error) {
+			return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}, nil
+		}
+		ctx := workers(t, "broadcasts", 10)
+		_, err := s.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "one"}})
+		require.NoError(t, err)
+		s.start(ctx, t, "one")
+		s.start(ctx, t, "one")
+
+		third := s.start(ctx, t, "one")
+
+		assert.Equal(t, saturated.String(), refusal(third))
 	})
 }
