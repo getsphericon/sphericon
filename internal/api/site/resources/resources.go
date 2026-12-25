@@ -237,7 +237,7 @@ import (
 // goverter:extend splitPathStepViews
 // goverter:extend pathStepViews
 // goverter:extend optAutomationPath
-// goverter:extend optSegmentErasureJob
+// goverter:extend optContactErasure
 // goverter:extend branchCondition
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
@@ -1626,6 +1626,8 @@ type Converter interface {
 	// goverter:skipCopySameType
 	SendingDomainsListPage(source pagination.Page[siteapi.SendingDomainResource]) *siteapi.SiteSendingDomainsListOK
 	// goverter:skipCopySameType
+	ContactErasuresListPage(source pagination.Page[siteapi.SiteContactErasure]) *siteapi.SiteContactErasuresListOK
+	// goverter:skipCopySameType
 	BroadcastsListPage(source pagination.Page[siteapi.SiteBroadcastSummary]) *siteapi.SiteBroadcastsListOK
 	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *siteapi.SiteAttentionList
 	BroadcastLinkClicksListPage(source pagination.Page[linkclick.Clicks]) *siteapi.SiteBroadcastLinkClicksList
@@ -1801,11 +1803,13 @@ type Converter interface {
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) siteapi.SitePreviewSegmentResult
 	// goverter:map Count | optInt32
-	// goverter:map Job Job | optSegmentErasureJob
+	// goverter:map Job Job | optContactErasure
 	SegmentErasureToResource(source contacterasure.SegmentErasureView) siteapi.SiteSegmentErasure
-	SegmentErasureJobToResource(source *ent.SegmentErasure) siteapi.SiteSegmentErasureJob
+	// goverter:map Erasure Erasure | optContactErasure
+	ContactErasureStartToResource(source contacterasure.SelectionErasureStart) siteapi.SiteContactErasureStart
+	ContactErasureToResource(source *ent.SegmentErasure) siteapi.SiteContactErasure
 	// goverter:enum:transform value
-	SegmentErasureStateToResource(source erasureprogress.State) siteapi.SiteSegmentErasureState
+	ContactErasureStateToResource(source erasureprogress.State) siteapi.SiteContactErasureState
 	// What a test send answered: the status and the failure kind are left out when there are none.
 	// goverter:map Status | optStatus
 	// goverter:map Kind | optWebhookErrorKindOf
@@ -3718,11 +3722,11 @@ func optComparisonDirection(c Converter, d statistics.Direction) siteapi.OptComp
 	return convert.OptVia[siteapi.OptComparisonDirection](lo.EmptyableToPtr(d), c.ComparisonDirectionToResource)
 }
 
-func optSegmentErasureJob(c Converter, job *ent.SegmentErasure) siteapi.OptSiteSegmentErasureJob {
+func optContactErasure(c Converter, job *ent.SegmentErasure) siteapi.OptSiteContactErasure {
 	if job == nil {
-		return siteapi.OptSiteSegmentErasureJob{}
+		return siteapi.OptSiteContactErasure{}
 	}
-	return siteapi.NewOptSiteSegmentErasureJob(c.SegmentErasureJobToResource(job))
+	return siteapi.NewOptSiteContactErasure(c.ContactErasureToResource(job))
 }
 
 func automationPublicName(name *string) siteapi.NilName {

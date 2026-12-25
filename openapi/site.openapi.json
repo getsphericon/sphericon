@@ -11119,6 +11119,319 @@
         "x-required-permissions": ["workspace:update"]
       }
     },
+    "/workspaces/{workspaceId}/contact-erasures": {
+      "post": {
+        "operationId": "SiteContactErasures_create",
+        "description": "Erase the contacts selected in the Contacts list, chosen ones or all that the query's filter\nmatches. They are fixed now: one who comes to match later is kept. An answer without an erasure\nmeans nothing started, and a different count requires confirmation again. 409 while another\nerasure of many contacts is active in the workspace. Owners and admins only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.tags"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.country"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channel"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channelState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContactErasureStart"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteStartContactErasureInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["contacts:erase"]
+      },
+      "get": {
+        "operationId": "SiteContactErasures_list",
+        "description": "List the workspace's erasures of many contacts, a segment's among them, newest first",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteContactErasure"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "x-required-permissions": ["contacts:erase"]
+      }
+    },
+    "/workspaces/{workspaceId}/contact-erasures/{erasureId}": {
+      "get": {
+        "operationId": "SiteContactErasures_get",
+        "description": "Read an erasure's progress",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "erasureId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContactErasure"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "x-required-permissions": ["contacts:erase"]
+      }
+    },
+    "/workspaces/{workspaceId}/contact-erasures/{erasureId}/stop": {
+      "post": {
+        "operationId": "SiteContactErasures_stop",
+        "description": "Stop an erasure after its admitted batch. Repeated requests return the same outcome.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "erasureId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContactErasure"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "x-required-permissions": ["contacts:erase"]
+      }
+    },
     "/workspaces/{workspaceId}/contact-imports": {
       "post": {
         "operationId": "SiteContactImports_create",
@@ -20094,144 +20407,6 @@
         "x-allowed-while-withheld": true
       }
     },
-    "/workspaces/{workspaceId}/segment-erasures/{erasureId}": {
-      "get": {
-        "operationId": "SiteSegmentErasureJobs_get",
-        "description": "Read a Segment Erasure's progress.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "erasureId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteSegmentErasureJob"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Segments"],
-        "x-required-permissions": ["contacts:erase"]
-      }
-    },
-    "/workspaces/{workspaceId}/segment-erasures/{erasureId}/stop": {
-      "post": {
-        "operationId": "SiteSegmentErasureJobs_stop",
-        "description": "Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "erasureId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteSegmentErasureJob"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Segments"],
-        "x-required-permissions": ["contacts:erase"]
-      }
-    },
     "/workspaces/{workspaceId}/segments": {
       "get": {
         "operationId": "SiteSegments_list",
@@ -26993,6 +27168,7 @@
           "workspace.control_group_change",
           "contact.import",
           "segment.erasure",
+          "contact.erasure",
           "contact.export",
           "unsubscribe.lift",
           "audit_log.export",
@@ -48547,6 +48723,53 @@
         },
         "description": "A one-time link to the file: it works once, for the session that asked for it, within a minute"
       },
+      "SiteContactErasure": {
+        "type": "object",
+        "required": ["id", "progressState", "total", "erased", "kept"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "progressState": {
+            "$ref": "#/components/schemas/SiteContactErasureState"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The contacts fixed at the confirmation"
+          },
+          "erased": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kept": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The contacts the erasure left: no longer in its segment, erased elsewhere, or not reached before it stopped"
+          }
+        },
+        "description": "An erasure of many contacts and how far it is"
+      },
+      "SiteContactErasureStart": {
+        "type": "object",
+        "required": ["count"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The contacts found now"
+          },
+          "erasure": {
+            "$ref": "#/components/schemas/SiteContactErasure",
+            "description": "Absent when nothing started: the count found is zero, or not the confirmed one"
+          }
+        },
+        "description": "The answer to a confirmation: the erasure it started, if it did"
+      },
+      "SiteContactErasureState": {
+        "type": "string",
+        "enum": ["running", "stopping", "stopped", "completed"]
+      },
       "SiteContactFields": {
         "type": "object",
         "required": [
@@ -55867,42 +56090,13 @@
           },
           "active": {
             "type": "boolean",
-            "description": "A Segment Erasure is active somewhere in this Workspace."
+            "description": "An erasure of many contacts is active somewhere in this Workspace."
           },
           "job": {
-            "$ref": "#/components/schemas/SiteSegmentErasureJob"
+            "$ref": "#/components/schemas/SiteContactErasure"
           }
         },
         "description": "The current Segment count and its latest Erasure, if any."
-      },
-      "SiteSegmentErasureJob": {
-        "type": "object",
-        "required": ["id", "progressState", "total", "erased", "kept"],
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "progressState": {
-            "$ref": "#/components/schemas/SiteSegmentErasureState"
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "erased": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "kept": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "description": "Progress of the latest Segment Erasure."
-      },
-      "SiteSegmentErasureState": {
-        "type": "string",
-        "enum": ["running", "stopping", "stopped", "completed"]
       },
       "SiteSegmentListItem": {
         "type": "object",
@@ -57231,6 +57425,28 @@
           }
         },
         "description": "Start a new Provider authorization or reauthorize a Connection.",
+        "additionalProperties": false
+      },
+      "SiteStartContactErasureInput": {
+        "type": "object",
+        "required": ["confirmedCount"],
+        "properties": {
+          "contactIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "The contacts chosen in the list, a page of it at most. Without it every contact the query matches is erased"
+          },
+          "confirmedCount": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "The number of contacts typed by the Member. If it differs from the number found, nothing starts"
+          }
+        },
+        "description": "Which contacts to erase: the chosen ones, or all of them; the request's query narrows them as the Contacts list's does",
         "additionalProperties": false
       },
       "SiteStartSegmentErasureInput": {

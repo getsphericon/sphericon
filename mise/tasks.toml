@@ -746,7 +746,8 @@ dir = "{{config_root}}/ent"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-marker=$(mktemp)
+# A template of its own: without one, mktemp of macOS writes outside TMPDIR, where a sandbox refuses it.
+marker=$(mktemp "${TMPDIR:-/tmp}/generate-ent.XXXXXX")
 trap 'rm -f "$marker"' EXIT
 heavy -- go run -mod=mod entc.go
 find . \( -path ./schema -o -path ./template \) -prune -o -type f ! -newer "$marker" ! -name entc.go ! -name generate.go -print |

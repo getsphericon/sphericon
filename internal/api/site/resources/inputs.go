@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -563,6 +564,17 @@ type Inputs interface {
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	// goverter:ignore CreatedAfter UpdatedAfter
 	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) contacts.Filter
+	// The Contacts selected in the list to erase (ADR 0283). The filter is the request's query
+	// (ContactsErasureFilter), and the count is the one its Member, the actor, confirmed: the handler
+	// assigns them.
+	// goverter:ignore Filter Count Actor
+	ContactErasure(source *siteapi.SiteStartContactErasureInput) contacterasure.SelectionErasureConfirmation
+	// The Contacts list's filter an erasure's query carries, read as ContactsListFilter reads it.
+	// goverter:map Country Countries
+	// goverter:map Channel | anyChannelIn
+	// goverter:map ChannelState States
+	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
+	ContactsErasureFilter(source siteapi.SiteContactErasuresCreateParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value

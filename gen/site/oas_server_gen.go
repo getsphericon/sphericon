@@ -824,6 +824,33 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/data-exports
 	SiteContactDataExportsCreate(ctx context.Context, params SiteContactDataExportsCreateParams) (SiteContactDataExportsCreateRes, error)
+	// SiteContactErasuresCreate implements SiteContactErasures_create operation.
+	//
+	// Erase the contacts selected in the Contacts list, chosen ones or all that the query's filter
+	// matches. They are fixed now: one who comes to match later is kept. An answer without an erasure
+	// means nothing started, and a different count requires confirmation again. 409 while another erasure
+	// of many contacts is active in the workspace. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/contact-erasures
+	SiteContactErasuresCreate(ctx context.Context, req *SiteStartContactErasureInput, params SiteContactErasuresCreateParams) (*SiteContactErasureStart, error)
+	// SiteContactErasuresGet implements SiteContactErasures_get operation.
+	//
+	// Read an erasure's progress.
+	//
+	// GET /workspaces/{workspaceId}/contact-erasures/{erasureId}
+	SiteContactErasuresGet(ctx context.Context, params SiteContactErasuresGetParams) (*SiteContactErasure, error)
+	// SiteContactErasuresList implements SiteContactErasures_list operation.
+	//
+	// List the workspace's erasures of many contacts, a segment's among them, newest first.
+	//
+	// GET /workspaces/{workspaceId}/contact-erasures
+	SiteContactErasuresList(ctx context.Context, params SiteContactErasuresListParams) (*SiteContactErasuresListOK, error)
+	// SiteContactErasuresStop implements SiteContactErasures_stop operation.
+	//
+	// Stop an erasure after its admitted batch. Repeated requests return the same outcome.
+	//
+	// POST /workspaces/{workspaceId}/contact-erasures/{erasureId}/stop
+	SiteContactErasuresStop(ctx context.Context, params SiteContactErasuresStopParams) (*SiteContactErasure, error)
 	// SiteContactImportsCancel implements SiteContactImports_cancel operation.
 	//
 	// Stop a running import: its job stops after the batch it is writing and it ends `cancelled`, keeping
@@ -1946,18 +1973,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/contacts
 	SiteSegmentContactsList(ctx context.Context, params SiteSegmentContactsListParams) (*SiteSegmentContactsListOK, error)
-	// SiteSegmentErasureJobsGet implements SiteSegmentErasureJobs_get operation.
-	//
-	// Read a Segment Erasure's progress.
-	//
-	// GET /workspaces/{workspaceId}/segment-erasures/{erasureId}
-	SiteSegmentErasureJobsGet(ctx context.Context, params SiteSegmentErasureJobsGetParams) (*SiteSegmentErasureJob, error)
-	// SiteSegmentErasureJobsStop implements SiteSegmentErasureJobs_stop operation.
-	//
-	// Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
-	//
-	// POST /workspaces/{workspaceId}/segment-erasures/{erasureId}/stop
-	SiteSegmentErasureJobsStop(ctx context.Context, params SiteSegmentErasureJobsStopParams) (*SiteSegmentErasureJob, error)
 	// SiteSegmentErasurePreviewsGet implements SiteSegmentErasurePreviews_get operation.
 	//
 	// Read the full count to confirm and the progress of the Segment's latest Erasure.

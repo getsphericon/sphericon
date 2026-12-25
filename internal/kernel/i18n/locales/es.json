@@ -462,7 +462,7 @@
   "errors.rule_nothing_to_revert": "no hay cambios sin publicar que revertir",
   "errors.event_not_found": "evento no encontrado",
   "errors.segment_condition_invalid": "condición no válida",
-  "errors.segment_erasure_active": "ya se está ejecutando un borrado de segmento en este espacio de trabajo",
+  "errors.segment_erasure_active": "ya se está ejecutando un borrado de contactos en este espacio de trabajo",
   "errors.segment_not_found": "segmento no encontrado",
   "errors.segment_version_not_found": "versión del segmento no encontrada",
   "errors.segment_archived": "el segmento está archivado: desarchívalo para cambiarlo",

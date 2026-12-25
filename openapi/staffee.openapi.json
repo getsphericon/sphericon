@@ -1285,6 +1285,7 @@
           "workspace.control_group_change",
           "contact.import",
           "segment.erasure",
+          "contact.erasure",
           "contact.export",
           "unsubscribe.lift",
           "audit_log.export",

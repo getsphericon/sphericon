@@ -28,19 +28,3 @@ func (h *Handlers) SiteSegmentErasuresCreate(ctx context.Context, req *siteapi.S
 	}
 	return new(mapper.SegmentErasureToResource(view)), nil
 }
-
-func (h *Handlers) SiteSegmentErasureJobsGet(ctx context.Context, params siteapi.SiteSegmentErasureJobsGetParams) (*siteapi.SiteSegmentErasureJob, error) {
-	job, err := h.Erasure.SegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureID))
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.SegmentErasureJobToResource(job)), nil
-}
-
-func (h *Handlers) SiteSegmentErasureJobsStop(ctx context.Context, params siteapi.SiteSegmentErasureJobsStopParams) (*siteapi.SiteSegmentErasureJob, error) {
-	job, err := h.Erasure.StopSegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureID))
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.SegmentErasureJobToResource(job)), nil
-}

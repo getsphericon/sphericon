@@ -237,6 +237,16 @@ func ContactCsvExportsDownload(workspaceId, token string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/csv-exports/{token}").Link(workspaceId, token)
 }
 
+// ContactErasuresGet is the link of GET /ui/workspaces/{workspaceId}/contact-erasures/{erasureId} (SiteContactErasures_get).
+func ContactErasuresGet(workspaceId, erasureId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contact-erasures/{erasureId}").Link(workspaceId, erasureId)
+}
+
+// ContactErasuresList is the link of GET /ui/workspaces/{workspaceId}/contact-erasures (SiteContactErasures_list).
+func ContactErasuresList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/contact-erasures").Link(workspaceId)
+}
+
 // ContactImportsGet is the link of GET /ui/workspaces/{workspaceId}/contact-imports/{importId} (SiteContactImports_get).
 func ContactImportsGet(workspaceId, importId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contact-imports/{importId}").Link(workspaceId, importId)
@@ -505,11 +515,6 @@ func SecondFactorGetStatus() applink.Link {
 // SegmentContactsList is the link of GET /ui/workspaces/{workspaceId}/segments/{segmentId}/contacts (SiteSegmentContacts_list).
 func SegmentContactsList(workspaceId, segmentId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{segmentId}/contacts").Link(workspaceId, segmentId)
-}
-
-// SegmentErasureJobsGet is the link of GET /ui/workspaces/{workspaceId}/segment-erasures/{erasureId} (SiteSegmentErasureJobs_get).
-func SegmentErasureJobsGet(workspaceId, erasureId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segment-erasures/{erasureId}").Link(workspaceId, erasureId)
 }
 
 // SegmentErasurePreviewsGet is the link of GET /ui/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview (SiteSegmentErasurePreviews_get).

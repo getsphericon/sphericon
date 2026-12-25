@@ -27,7 +27,7 @@ type SegmentErasure struct {
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// SegmentID holds the value of the "segment_id" field.
-	SegmentID int64 `json:"segment_id,omitempty"`
+	SegmentID *int64 `json:"segment_id,omitempty"`
 	// MemberID holds the value of the "member_id" field.
 	MemberID int64 `json:"member_id,omitempty"`
 	// UserID holds the value of the "user_id" field.
@@ -35,7 +35,7 @@ type SegmentErasure struct {
 	// ActorName holds the value of the "actor_name" field.
 	ActorName string `json:"actor_name,omitempty"`
 	// SegmentVersion holds the value of the "segment_version" field.
-	SegmentVersion int64 `json:"segment_version,omitempty"`
+	SegmentVersion *int64 `json:"segment_version,omitempty"`
 	// ProgressState holds the value of the "progress_state" field.
 	ProgressState erasureprogress.State `json:"progress_state,omitempty"`
 	// Batch holds the value of the "batch" field.
@@ -154,7 +154,8 @@ func (_m *SegmentErasure) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field segment_id", values[i])
 			} else if value.Valid {
-				_m.SegmentID = value.Int64
+				_m.SegmentID = new(int64)
+				*_m.SegmentID = value.Int64
 			}
 		case segmenterasure.FieldMemberID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -178,7 +179,8 @@ func (_m *SegmentErasure) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field segment_version", values[i])
 			} else if value.Valid {
-				_m.SegmentVersion = value.Int64
+				_m.SegmentVersion = new(int64)
+				*_m.SegmentVersion = value.Int64
 			}
 		case segmenterasure.FieldProgressState:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -283,8 +285,10 @@ func (_m *SegmentErasure) String() string {
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
 	builder.WriteString(", ")
-	builder.WriteString("segment_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SegmentID))
+	if v := _m.SegmentID; v != nil {
+		builder.WriteString("segment_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("member_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.MemberID))
@@ -295,8 +299,10 @@ func (_m *SegmentErasure) String() string {
 	builder.WriteString("actor_name=")
 	builder.WriteString(_m.ActorName)
 	builder.WriteString(", ")
-	builder.WriteString("segment_version=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SegmentVersion))
+	if v := _m.SegmentVersion; v != nil {
+		builder.WriteString("segment_version=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("progress_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ProgressState))

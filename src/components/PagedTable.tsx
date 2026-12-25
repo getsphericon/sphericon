@@ -61,6 +61,8 @@ interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
   // collection's name is the page title with `add` (an AddButton, AddButtonLink or AddSplitButton) beside
   // it, so the table does not repeat the title. The search and filters share the table toolbar.
   pageHeader?: PageHeaderSlots | undefined
+  // What stands between the page header and the table: a job that is changing the list.
+  notice?: ReactNode
   // The grid's text search of a list embedded in a page or a drawer that has its title already (no
   // `pageHeader`): a DataGrid.GlobalFilter, first in the table toolbar.
   searchField?: ReactNode
@@ -132,7 +134,7 @@ interface PageHeaderSlots {
 export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>(
   props: PagedTableProps<TPage, TError, TKey>,
 ) {
-  const { collection, pageHeader, loadErrorTitle } = props
+  const { collection, pageHeader, notice, loadErrorTitle } = props
   return (
     <Stack flex={1}>
       {pageHeader ? (
@@ -145,6 +147,7 @@ export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>(
           {pageHeader.add}
         </PageHeader>
       ) : null}
+      {notice}
       {/* The list reads with useQuery, which never suspends: the fallback is never shown. */}
       <QueryBoundary fallback={null} errorTitle={loadErrorTitle}>
         <PagedTableBody {...props} />

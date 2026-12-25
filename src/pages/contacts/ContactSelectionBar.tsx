@@ -10,7 +10,7 @@ import {
   Tooltip,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconDownload, IconTag, IconTagOff } from '@tabler/icons-react'
+import { IconDownload, IconTag, IconTagOff, IconTrash } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { countBy } from 'es-toolkit'
 import { useState } from 'react'
@@ -39,6 +39,8 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { tagSuggestionsParams } from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { EraseContactsModal } from './ContactErasures.tsx'
+import type { ErasureOf } from './ContactErasures.tsx'
 
 // The Contacts ticked on the page, which the Tag actions are sent for.
 interface SelectionProps {
@@ -64,13 +66,18 @@ export function ContactSelectionBar({
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canExport = can(workspace, 'contacts:export')
-  // What the export's modal is of, fixed as it opens: a refresh of the list or the end of the
-  // selection changes nothing in an open modal, which stands beside the bar so it outlives it.
+  const canErase = can(workspace, 'contacts:erase')
+  // What a modal is of, fixed as it opens: a refresh of the list or the end of the selection changes
+  // nothing in an open modal, which stands beside the bar so it outlives it.
   const [exported, setExported] = useState<ExportOf>({ contactIds: [] })
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
+  const [erasing, setErasing] = useState<ErasureOf>({ contactIds: [], count: 0 })
+  const [eraseOpened, { open: openErase, close: closeErase }] = useDisclosure(false)
   const { records: contacts, allCount, selectAll, untick } = selected
   const ids = contacts.map(({ id }) => id)
-  const count = t(($) => $.contacts.selection.count, { n: allCount ?? contacts.length })
+  const picked = allCount === undefined ? { contactIds: ids } : { filter }
+  const n = allCount ?? contacts.length
+  const count = t(($) => $.contacts.selection.count, { n })
   return (
     <>
       <ActionBar
@@ -81,8 +88,8 @@ export function ContactSelectionBar({
         announcement={count}
       >
         <Text size="sm">{count}</Text>
-        {/* The export is the one action on everything the filters match. */}
-        {selectAll && canExport ? (
+        {/* The Tag actions take the page's rows only. */}
+        {selectAll && (canExport || canErase) ? (
           <Button variant="subtle" size="compact-sm" onClick={selectAll.select}>
             {t(($) => $.contacts.selection.selectAll, { n: selectAll.total })}
           </Button>
@@ -113,11 +120,24 @@ export function ContactSelectionBar({
             size="compact-sm"
             leftSection={<Icon icon={IconDownload} />}
             onClick={() => {
-              setExported(allCount === undefined ? { contactIds: ids } : { filter })
+              setExported(picked)
               openExport()
             }}
           >
             {t(($) => $.contactCsvExport.action)}
+          </Button>
+        ) : null}
+        {canErase ? (
+          <Button
+            variant="default"
+            size="compact-sm"
+            leftSection={<Icon icon={IconTrash} />}
+            onClick={() => {
+              setErasing({ ...picked, count: n })
+              openErase()
+            }}
+          >
+            {t(($) => $.contacts.erase)}
           </Button>
         ) : null}
         <ActionBar.CloseButton />
@@ -128,6 +148,13 @@ export function ContactSelectionBar({
         opened={exportOpened}
         onClose={closeExport}
         onExported={() => untick(exported.contactIds ?? ids)}
+      />
+      <EraseContactsModal
+        workspaceId={workspaceId}
+        of={erasing}
+        opened={eraseOpened}
+        onClose={closeErase}
+        onStarted={() => untick(erasing.contactIds ?? ids)}
       />
     </>
   )

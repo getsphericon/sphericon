@@ -157,6 +157,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "segment.erasure":
 		return nil
+	case "contact.erasure":
+		return nil
 	case "contact.export":
 		return nil
 	case "unsubscribe.lift":

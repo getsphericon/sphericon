@@ -1505,6 +1505,7 @@ const (
 	AuditActionWorkspaceControlGroupChange                AuditAction = "workspace.control_group_change"
 	AuditActionContactImport                              AuditAction = "contact.import"
 	AuditActionSegmentErasure                             AuditAction = "segment.erasure"
+	AuditActionContactErasure                             AuditAction = "contact.erasure"
 	AuditActionContactExport                              AuditAction = "contact.export"
 	AuditActionUnsubscribeLift                            AuditAction = "unsubscribe.lift"
 	AuditActionAuditLogExport                             AuditAction = "audit_log.export"
@@ -1653,6 +1654,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWorkspaceControlGroupChange,
 		AuditActionContactImport,
 		AuditActionSegmentErasure,
+		AuditActionContactErasure,
 		AuditActionContactExport,
 		AuditActionUnsubscribeLift,
 		AuditActionAuditLogExport,
@@ -1847,6 +1849,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionContactImport:
 		return []byte(s), nil
 	case AuditActionSegmentErasure:
+		return []byte(s), nil
+	case AuditActionContactErasure:
 		return []byte(s), nil
 	case AuditActionContactExport:
 		return []byte(s), nil
@@ -2187,6 +2191,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionSegmentErasure:
 		*s = AuditActionSegmentErasure
+		return nil
+	case AuditActionContactErasure:
+		*s = AuditActionContactErasure
 		return nil
 	case AuditActionContactExport:
 		*s = AuditActionContactExport
@@ -52718,6 +52725,71 @@ func (o OptSiteBroadcastsOrder) Ptr() *SiteBroadcastsOrder {
 	return &v
 }
 
+// NewOptSiteContactErasure returns new OptSiteContactErasure with value set to v.
+func NewOptSiteContactErasure(v SiteContactErasure) OptSiteContactErasure {
+	return OptSiteContactErasure{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteContactErasure is optional SiteContactErasure.
+type OptSiteContactErasure struct {
+	Value SiteContactErasure
+	Set   bool
+}
+
+// IsSet returns true if OptSiteContactErasure was set.
+func (o OptSiteContactErasure) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteContactErasure) Reset() {
+	var v SiteContactErasure
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteContactErasure) SetTo(v SiteContactErasure) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteContactErasure) Get() (v SiteContactErasure, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteContactErasure) Or(d SiteContactErasure) SiteContactErasure {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteContactErasureFromPtr returns new OptSiteContactErasure with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteContactErasureFromPtr(v *SiteContactErasure) OptSiteContactErasure {
+	if v == nil {
+		return OptSiteContactErasure{}
+	}
+	return NewOptSiteContactErasure(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteContactErasure) Ptr() *SiteContactErasure {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteDataSourceDefinition returns new OptSiteDataSourceDefinition with value set to v.
 func NewOptSiteDataSourceDefinition(v SiteDataSourceDefinition) OptSiteDataSourceDefinition {
 	return OptSiteDataSourceDefinition{
@@ -54531,71 +54603,6 @@ func NewOptSiteRulesSortFromPtr(v *SiteRulesSort) OptSiteRulesSort {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteRulesSort) Ptr() *SiteRulesSort {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteSegmentErasureJob returns new OptSiteSegmentErasureJob with value set to v.
-func NewOptSiteSegmentErasureJob(v SiteSegmentErasureJob) OptSiteSegmentErasureJob {
-	return OptSiteSegmentErasureJob{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteSegmentErasureJob is optional SiteSegmentErasureJob.
-type OptSiteSegmentErasureJob struct {
-	Value SiteSegmentErasureJob
-	Set   bool
-}
-
-// IsSet returns true if OptSiteSegmentErasureJob was set.
-func (o OptSiteSegmentErasureJob) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteSegmentErasureJob) Reset() {
-	var v SiteSegmentErasureJob
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteSegmentErasureJob) SetTo(v SiteSegmentErasureJob) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteSegmentErasureJob) Get() (v SiteSegmentErasureJob, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteSegmentErasureJob) Or(d SiteSegmentErasureJob) SiteSegmentErasureJob {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteSegmentErasureJobFromPtr returns new OptSiteSegmentErasureJob with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteSegmentErasureJobFromPtr(v *SiteSegmentErasureJob) OptSiteSegmentErasureJob {
-	if v == nil {
-		return OptSiteSegmentErasureJob{}
-	}
-	return NewOptSiteSegmentErasureJob(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteSegmentErasureJob) Ptr() *SiteSegmentErasureJob {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -75320,6 +75327,218 @@ func (s *SiteContactDataExportsCreateOKHeaders) SetResponse(val SiteContactDataE
 
 func (*SiteContactDataExportsCreateOKHeaders) siteContactDataExportsCreateRes() {}
 
+// An erasure of many contacts and how far it is.
+// Ref: #/components/schemas/SiteContactErasure
+type SiteContactErasure struct {
+	ID            EntityID                `json:"id"`
+	ProgressState SiteContactErasureState `json:"progressState"`
+	// The contacts fixed at the confirmation.
+	Total  int32 `json:"total"`
+	Erased int32 `json:"erased"`
+	// The contacts the erasure left: no longer in its segment, erased elsewhere, or not reached before it
+	// stopped.
+	Kept int32 `json:"kept"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteContactErasure) GetID() EntityID {
+	return s.ID
+}
+
+// GetProgressState returns the value of ProgressState.
+func (s *SiteContactErasure) GetProgressState() SiteContactErasureState {
+	return s.ProgressState
+}
+
+// GetTotal returns the value of Total.
+func (s *SiteContactErasure) GetTotal() int32 {
+	return s.Total
+}
+
+// GetErased returns the value of Erased.
+func (s *SiteContactErasure) GetErased() int32 {
+	return s.Erased
+}
+
+// GetKept returns the value of Kept.
+func (s *SiteContactErasure) GetKept() int32 {
+	return s.Kept
+}
+
+// SetID sets the value of ID.
+func (s *SiteContactErasure) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetProgressState sets the value of ProgressState.
+func (s *SiteContactErasure) SetProgressState(val SiteContactErasureState) {
+	s.ProgressState = val
+}
+
+// SetTotal sets the value of Total.
+func (s *SiteContactErasure) SetTotal(val int32) {
+	s.Total = val
+}
+
+// SetErased sets the value of Erased.
+func (s *SiteContactErasure) SetErased(val int32) {
+	s.Erased = val
+}
+
+// SetKept sets the value of Kept.
+func (s *SiteContactErasure) SetKept(val int32) {
+	s.Kept = val
+}
+
+// The answer to a confirmation: the erasure it started, if it did.
+// Ref: #/components/schemas/SiteContactErasureStart
+type SiteContactErasureStart struct {
+	// The contacts found now.
+	Count int32 `json:"count"`
+	// Absent when nothing started: the count found is zero, or not the confirmed one.
+	Erasure OptSiteContactErasure `json:"erasure"`
+}
+
+// GetCount returns the value of Count.
+func (s *SiteContactErasureStart) GetCount() int32 {
+	return s.Count
+}
+
+// GetErasure returns the value of Erasure.
+func (s *SiteContactErasureStart) GetErasure() OptSiteContactErasure {
+	return s.Erasure
+}
+
+// SetCount sets the value of Count.
+func (s *SiteContactErasureStart) SetCount(val int32) {
+	s.Count = val
+}
+
+// SetErasure sets the value of Erasure.
+func (s *SiteContactErasureStart) SetErasure(val OptSiteContactErasure) {
+	s.Erasure = val
+}
+
+// Ref: #/components/schemas/SiteContactErasureState
+type SiteContactErasureState string
+
+const (
+	SiteContactErasureStateRunning   SiteContactErasureState = "running"
+	SiteContactErasureStateStopping  SiteContactErasureState = "stopping"
+	SiteContactErasureStateStopped   SiteContactErasureState = "stopped"
+	SiteContactErasureStateCompleted SiteContactErasureState = "completed"
+)
+
+// AllValues returns all SiteContactErasureState values.
+func (SiteContactErasureState) AllValues() []SiteContactErasureState {
+	return []SiteContactErasureState{
+		SiteContactErasureStateRunning,
+		SiteContactErasureStateStopping,
+		SiteContactErasureStateStopped,
+		SiteContactErasureStateCompleted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteContactErasureState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteContactErasureStateRunning:
+		return []byte(s), nil
+	case SiteContactErasureStateStopping:
+		return []byte(s), nil
+	case SiteContactErasureStateStopped:
+		return []byte(s), nil
+	case SiteContactErasureStateCompleted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteContactErasureState) UnmarshalText(data []byte) error {
+	switch SiteContactErasureState(data) {
+	case SiteContactErasureStateRunning:
+		*s = SiteContactErasureStateRunning
+		return nil
+	case SiteContactErasureStateStopping:
+		*s = SiteContactErasureStateStopping
+		return nil
+	case SiteContactErasureStateStopped:
+		*s = SiteContactErasureStateStopped
+		return nil
+	case SiteContactErasureStateCompleted:
+		*s = SiteContactErasureStateCompleted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Paginated response.
+type SiteContactErasuresListOK struct {
+	// List of items.
+	Items []SiteContactErasure `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteContactErasuresListOK) GetItems() []SiteContactErasure {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteContactErasuresListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteContactErasuresListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteContactErasuresListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteContactErasuresListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteContactErasuresListOK) SetItems(val []SiteContactErasure) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteContactErasuresListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteContactErasuresListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteContactErasuresListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteContactErasuresListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 // What a Workspace holds for one email address or phone number (a Privacy request lookup): counts, and
 // the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
 // zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash, the
@@ -91538,9 +91757,9 @@ func (s *SiteSegmentContactsListOK) SetTotalPages(val int32) {
 type SiteSegmentErasure struct {
 	// Full count at the latest read or confirmation, when the Condition can be evaluated.
 	Count OptInt32 `json:"count"`
-	// A Segment Erasure is active somewhere in this Workspace.
-	Active bool                     `json:"active"`
-	Job    OptSiteSegmentErasureJob `json:"job"`
+	// An erasure of many contacts is active somewhere in this Workspace.
+	Active bool                  `json:"active"`
+	Job    OptSiteContactErasure `json:"job"`
 }
 
 // GetCount returns the value of Count.
@@ -91554,7 +91773,7 @@ func (s *SiteSegmentErasure) GetActive() bool {
 }
 
 // GetJob returns the value of Job.
-func (s *SiteSegmentErasure) GetJob() OptSiteSegmentErasureJob {
+func (s *SiteSegmentErasure) GetJob() OptSiteContactErasure {
 	return s.Job
 }
 
@@ -91569,124 +91788,8 @@ func (s *SiteSegmentErasure) SetActive(val bool) {
 }
 
 // SetJob sets the value of Job.
-func (s *SiteSegmentErasure) SetJob(val OptSiteSegmentErasureJob) {
+func (s *SiteSegmentErasure) SetJob(val OptSiteContactErasure) {
 	s.Job = val
-}
-
-// Progress of the latest Segment Erasure.
-// Ref: #/components/schemas/SiteSegmentErasureJob
-type SiteSegmentErasureJob struct {
-	ID            EntityID                `json:"id"`
-	ProgressState SiteSegmentErasureState `json:"progressState"`
-	Total         int32                   `json:"total"`
-	Erased        int32                   `json:"erased"`
-	Kept          int32                   `json:"kept"`
-}
-
-// GetID returns the value of ID.
-func (s *SiteSegmentErasureJob) GetID() EntityID {
-	return s.ID
-}
-
-// GetProgressState returns the value of ProgressState.
-func (s *SiteSegmentErasureJob) GetProgressState() SiteSegmentErasureState {
-	return s.ProgressState
-}
-
-// GetTotal returns the value of Total.
-func (s *SiteSegmentErasureJob) GetTotal() int32 {
-	return s.Total
-}
-
-// GetErased returns the value of Erased.
-func (s *SiteSegmentErasureJob) GetErased() int32 {
-	return s.Erased
-}
-
-// GetKept returns the value of Kept.
-func (s *SiteSegmentErasureJob) GetKept() int32 {
-	return s.Kept
-}
-
-// SetID sets the value of ID.
-func (s *SiteSegmentErasureJob) SetID(val EntityID) {
-	s.ID = val
-}
-
-// SetProgressState sets the value of ProgressState.
-func (s *SiteSegmentErasureJob) SetProgressState(val SiteSegmentErasureState) {
-	s.ProgressState = val
-}
-
-// SetTotal sets the value of Total.
-func (s *SiteSegmentErasureJob) SetTotal(val int32) {
-	s.Total = val
-}
-
-// SetErased sets the value of Erased.
-func (s *SiteSegmentErasureJob) SetErased(val int32) {
-	s.Erased = val
-}
-
-// SetKept sets the value of Kept.
-func (s *SiteSegmentErasureJob) SetKept(val int32) {
-	s.Kept = val
-}
-
-// Ref: #/components/schemas/SiteSegmentErasureState
-type SiteSegmentErasureState string
-
-const (
-	SiteSegmentErasureStateRunning   SiteSegmentErasureState = "running"
-	SiteSegmentErasureStateStopping  SiteSegmentErasureState = "stopping"
-	SiteSegmentErasureStateStopped   SiteSegmentErasureState = "stopped"
-	SiteSegmentErasureStateCompleted SiteSegmentErasureState = "completed"
-)
-
-// AllValues returns all SiteSegmentErasureState values.
-func (SiteSegmentErasureState) AllValues() []SiteSegmentErasureState {
-	return []SiteSegmentErasureState{
-		SiteSegmentErasureStateRunning,
-		SiteSegmentErasureStateStopping,
-		SiteSegmentErasureStateStopped,
-		SiteSegmentErasureStateCompleted,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteSegmentErasureState) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteSegmentErasureStateRunning:
-		return []byte(s), nil
-	case SiteSegmentErasureStateStopping:
-		return []byte(s), nil
-	case SiteSegmentErasureStateStopped:
-		return []byte(s), nil
-	case SiteSegmentErasureStateCompleted:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteSegmentErasureState) UnmarshalText(data []byte) error {
-	switch SiteSegmentErasureState(data) {
-	case SiteSegmentErasureStateRunning:
-		*s = SiteSegmentErasureStateRunning
-		return nil
-	case SiteSegmentErasureStateStopping:
-		*s = SiteSegmentErasureStateStopping
-		return nil
-	case SiteSegmentErasureStateStopped:
-		*s = SiteSegmentErasureStateStopped
-		return nil
-	case SiteSegmentErasureStateCompleted:
-		*s = SiteSegmentErasureStateCompleted
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // A segment as the site's list shows it: with how many armed uses it has.
@@ -93776,6 +93879,37 @@ func (s *SiteStartConnectionOAuthInput) SetSettings(val OptConnectionSettings) {
 // SetConnectionID sets the value of ConnectionID.
 func (s *SiteStartConnectionOAuthInput) SetConnectionID(val OptEntityID) {
 	s.ConnectionID = val
+}
+
+// Which contacts to erase: the chosen ones, or all of them; the request's query narrows them as the
+// Contacts list's does.
+// Ref: #/components/schemas/SiteStartContactErasureInput
+type SiteStartContactErasureInput struct {
+	// The contacts chosen in the list, a page of it at most. Without it every contact the query matches is
+	// erased.
+	ContactIds []EntityID `json:"contactIds"`
+	// The number of contacts typed by the Member. If it differs from the number found, nothing starts.
+	ConfirmedCount uint32 `json:"confirmedCount"`
+}
+
+// GetContactIds returns the value of ContactIds.
+func (s *SiteStartContactErasureInput) GetContactIds() []EntityID {
+	return s.ContactIds
+}
+
+// GetConfirmedCount returns the value of ConfirmedCount.
+func (s *SiteStartContactErasureInput) GetConfirmedCount() uint32 {
+	return s.ConfirmedCount
+}
+
+// SetContactIds sets the value of ContactIds.
+func (s *SiteStartContactErasureInput) SetContactIds(val []EntityID) {
+	s.ContactIds = val
+}
+
+// SetConfirmedCount sets the value of ConfirmedCount.
+func (s *SiteStartContactErasureInput) SetConfirmedCount(val uint32) {
+	s.ConfirmedCount = val
 }
 
 // Ref: #/components/schemas/SiteStartSegmentErasureInput

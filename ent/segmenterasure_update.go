@@ -269,9 +269,6 @@ func (_u *SegmentErasureUpdate) check() error {
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SegmentErasure.workspace"`)
 	}
-	if _u.mutation.SegmentCleared() && len(_u.mutation.SegmentIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "SegmentErasure.segment"`)
-	}
 	return nil
 }
 
@@ -298,6 +295,9 @@ func (_u *SegmentErasureUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if _u.mutation.ActorNameCleared() {
 		_spec.ClearField(segmenterasure.FieldActorName, field.TypeString)
+	}
+	if _u.mutation.SegmentVersionCleared() {
+		_spec.ClearField(segmenterasure.FieldSegmentVersion, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.ProgressState(); ok {
 		_spec.SetField(segmenterasure.FieldProgressState, field.TypeEnum, value)
@@ -653,9 +653,6 @@ func (_u *SegmentErasureUpdateOne) check() error {
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SegmentErasure.workspace"`)
 	}
-	if _u.mutation.SegmentCleared() && len(_u.mutation.SegmentIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "SegmentErasure.segment"`)
-	}
 	return nil
 }
 
@@ -699,6 +696,9 @@ func (_u *SegmentErasureUpdateOne) sqlSave(ctx context.Context) (_node *SegmentE
 	}
 	if _u.mutation.ActorNameCleared() {
 		_spec.ClearField(segmenterasure.FieldActorName, field.TypeString)
+	}
+	if _u.mutation.SegmentVersionCleared() {
+		_spec.ClearField(segmenterasure.FieldSegmentVersion, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.ProgressState(); ok {
 		_spec.SetField(segmenterasure.FieldProgressState, field.TypeEnum, value)

@@ -135,9 +135,22 @@ func (m *Mutation) SegmentID() (r int64, exists bool) {
 	return *v, true
 }
 
+// ClearSegmentID clears the value of the "segment_id" field.
+func (m *Mutation) ClearSegmentID() {
+	m.segment = nil
+	m.clearedFields[FieldSegmentID] = struct{}{}
+}
+
+// SegmentIDCleared returns if the "segment_id" field was cleared in this mutation.
+func (m *Mutation) SegmentIDCleared() bool {
+	_, ok := m.clearedFields[FieldSegmentID]
+	return ok
+}
+
 // ResetSegmentID resets all changes to the "segment_id" field.
 func (m *Mutation) ResetSegmentID() {
 	m.segment = nil
+	delete(m.clearedFields, FieldSegmentID)
 }
 
 // SetMemberID sets the "member_id" field.
@@ -283,10 +296,24 @@ func (m *Mutation) AddedSegmentVersion() (r int64, exists bool) {
 	return *v, true
 }
 
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (m *Mutation) ClearSegmentVersion() {
+	m.segment_version = nil
+	m.addsegment_version = nil
+	m.clearedFields[FieldSegmentVersion] = struct{}{}
+}
+
+// SegmentVersionCleared returns if the "segment_version" field was cleared in this mutation.
+func (m *Mutation) SegmentVersionCleared() bool {
+	_, ok := m.clearedFields[FieldSegmentVersion]
+	return ok
+}
+
 // ResetSegmentVersion resets all changes to the "segment_version" field.
 func (m *Mutation) ResetSegmentVersion() {
 	m.segment_version = nil
 	m.addsegment_version = nil
+	delete(m.clearedFields, FieldSegmentVersion)
 }
 
 // SetProgressState sets the "progress_state" field.
@@ -645,7 +672,7 @@ func (m *Mutation) ClearSegment() {
 
 // SegmentCleared reports if the "segment" edge to the Segment entity was cleared.
 func (m *Mutation) SegmentCleared() bool {
-	return m.clearedsegment
+	return m.SegmentIDCleared() || m.clearedsegment
 }
 
 // SegmentIDs returns the "segment" edge IDs in the mutation.
@@ -1044,8 +1071,14 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldSegmentID) {
+		fields = append(fields, FieldSegmentID)
+	}
 	if m.FieldCleared(FieldActorName) {
 		fields = append(fields, FieldActorName)
+	}
+	if m.FieldCleared(FieldSegmentVersion) {
+		fields = append(fields, FieldSegmentVersion)
 	}
 	if m.FieldCleared(FieldBatchUpperCandidateID) {
 		fields = append(fields, FieldBatchUpperCandidateID)
@@ -1064,8 +1097,14 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldSegmentID:
+		m.ClearSegmentID()
+		return nil
 	case FieldActorName:
 		m.ClearActorName()
+		return nil
+	case FieldSegmentVersion:
+		m.ClearSegmentVersion()
 		return nil
 	case FieldBatchUpperCandidateID:
 		m.ClearBatchUpperCandidateID()

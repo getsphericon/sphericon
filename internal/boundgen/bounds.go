@@ -405,6 +405,11 @@ var Bounds = []Bound{
 		Owners: []string{"internal/domain/contacts/contactsexport"},
 	},
 	{
+		Name: "ContactErasureContacts", Doc: "are the Contacts chosen in the list that one erasure takes, a page at most.",
+		Spec: site, Schema: "SiteStartContactErasureInput", Property: "contactIds",
+		Owners: []string{"internal/usecase/contacterasure"},
+	},
+	{
 		Name: "ContactCsvExportColumns", Doc: "are the columns a CSV export of Contacts writes.",
 		Spec: site, Schema: "SiteContactCsvExportInput", Property: "columns",
 		Owners: []string{"internal/domain/contacts/contactsexport"},

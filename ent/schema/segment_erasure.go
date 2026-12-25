@@ -11,7 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
-// SegmentErasure holds the confirmation and running totals of a Segment Erasure (ADR 0283).
+// SegmentErasure holds the confirmation and running totals of an erasure of many Contacts (ADR 0283):
+// a Segment's, or without a Segment the ones selected in the Contacts list.
 type SegmentErasure struct{ ent.Schema }
 
 func (SegmentErasure) Annotations() []schema.Annotation {
@@ -25,13 +26,14 @@ func (SegmentErasure) Mixin() []ent.Mixin {
 func (SegmentErasure) Fields() []ent.Field {
 	return []ent.Field{
 		// The confirmed Segment, a key to it within the Workspace (ADR 0316): a Segment is archived, never deleted.
-		field.Int64("segment_id").Immutable(),
+		// None for a selection.
+		field.Int64("segment_id").Optional().Nillable().Immutable(),
 		field.Int64("member_id").Immutable().Annotations(NoKey{Reason: "The initiating Membership is a snapshot and can be removed."}),
 		field.Int64("user_id").Immutable().Annotations(NoKey{Reason: "The initiating User is a snapshot and can be erased."}),
 		field.String("actor_name").Optional().Immutable(),
 		// The Segment version current when the erasure started (ADR 0316): the Condition every candidate is
-		// re-checked against, so an edit of the Segment while the job runs cannot widen it.
-		field.Int64("segment_version").Positive().Immutable().Annotations(NoKey{Reason: "The pin is read with segment_id as one pair; the version row is kept with its Segment."}),
+		// re-checked against, so an edit of the Segment while the job runs cannot widen it. Set with segment_id.
+		field.Int64("segment_version").Positive().Optional().Nillable().Immutable().Annotations(NoKey{Reason: "The pin is read with segment_id as one pair; the version row is kept with its Segment."}),
 		field.Enum("progress_state").GoType(erasureprogress.State("")).Annotations(Machine()),
 		field.Int("batch").NonNegative(),
 		field.Int("recoveries").NonNegative().Default(0),
@@ -48,7 +50,6 @@ func (SegmentErasure) Edges() []ent.Edge {
 		edge.To("segment", Segment.Type).
 			Field("segment_id").
 			Unique().
-			Required().
 			Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}

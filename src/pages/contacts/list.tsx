@@ -59,6 +59,7 @@ import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { channelStateColors } from './channelConsent.ts'
 import { ContactActionItems } from './ContactActionItems.tsx'
+import { ContactErasures } from './ContactErasures.tsx'
 import { ContactSelectionBar } from './ContactSelectionBar.tsx'
 import { useContactActions } from './useContactActions.ts'
 
@@ -302,6 +303,9 @@ export function ContactsListPage() {
             </>
           ),
         }}
+        notice={
+          can(workspace, 'contacts:erase') ? <ContactErasures workspaceId={workspaceId} /> : null
+        }
         empty={{
           title: t(($) => $.contacts.noRecords),
           action: (

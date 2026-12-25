@@ -462,7 +462,7 @@
   "errors.rule_nothing_to_revert": "нет неопубликованных изменений для отката",
   "errors.event_not_found": "событие не найдено",
   "errors.segment_condition_invalid": "некорректное условие",
-  "errors.segment_erasure_active": "в этом рабочем пространстве уже выполняется стирание по сегменту",
+  "errors.segment_erasure_active": "в этом рабочем пространстве уже выполняется стирание контактов",
   "errors.segment_not_found": "сегмент не найден",
   "errors.segment_version_not_found": "версия сегмента не найдена",
   "errors.segment_archived": "сегмент в архиве: чтобы изменить его, верните его из архива",

@@ -34,6 +34,11 @@ import type {
   SiteContactCsvExportInput,
   SiteContactCsvExportLink,
   SiteContactCsvExportsCreateParams,
+  SiteContactErasure,
+  SiteContactErasureStart,
+  SiteContactErasuresCreateParams,
+  SiteContactErasuresList200,
+  SiteContactErasuresListParams,
   SiteContactHoldings,
   SiteContactResource,
   SiteContactsList200,
@@ -43,6 +48,7 @@ import type {
   SitePrivacyErasureInput,
   SitePrivacyLookupInput,
   SitePrivacyRequestInput,
+  SiteStartContactErasureInput,
   SiteUpdateContactInput
 } from '../models.ts';
 
@@ -92,7 +98,631 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteContactsListUrl = (workspaceId: string,
+export const getSiteContactErasuresCreateUrl = (workspaceId: string,
+    params?: SiteContactErasuresCreateParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["tags","country","channelState","leftTopic"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/contact-erasures?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/contact-erasures`
+}
+
+/**
+ * Erase the contacts selected in the Contacts list, chosen ones or all that the query's filter
+ * matches. They are fixed now: one who comes to match later is kept. An answer without an erasure
+ * means nothing started, and a different count requires confirmation again. 409 while another
+ * erasure of many contacts is active in the workspace. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteContactErasuresCreate = async (workspaceId: string,
+    siteStartContactErasureInput: SiteStartContactErasureInput,
+    params?: SiteContactErasuresCreateParams, options?: RequestInit): Promise<SiteContactErasureStart> => {
+
+  const res = await fetch(getSiteContactErasuresCreateUrl(workspaceId,params),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteStartContactErasureInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteContactErasureStart, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteContactErasureStart = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteContactErasuresCreateMutationKey = () => ['siteContactErasuresCreate'] as const;
+
+export const getSiteContactErasuresCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactErasuresCreate>>, TError,SiteContactErasuresCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteContactErasuresCreate>>, TError,SiteContactErasuresCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteContactErasuresCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactErasuresCreate>>, SiteContactErasuresCreateMutationVariables> = (props) => {
+          const {workspaceId,data,params} = props ?? {};
+
+          return  siteContactErasuresCreate(workspaceId,data,params,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteContactErasuresCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactErasuresCreate>>>
+    export type SiteContactErasuresCreateMutationBody = SiteStartContactErasureInput
+    export type SiteContactErasuresCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteContactErasuresCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteStartContactErasureInput;params?: SiteContactErasuresCreateParams}
+
+    /**
+ * Erase the contacts selected in the Contacts list, chosen ones or all that the query's filter
+ * matches. They are fixed now: one who comes to match later is kept. An answer without an erasure
+ * means nothing started, and a different count requires confirmation again. 409 while another
+ * erasure of many contacts is active in the workspace. Owners and admins only.
+ */
+export const useSiteContactErasuresCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactErasuresCreate>>, TError,SiteContactErasuresCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteContactErasuresCreate>>,
+        TError,
+        SiteContactErasuresCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteContactErasuresCreateMutationOptions(options), queryClient);
+    }
+    export const getSiteContactErasuresListUrl = (workspaceId: string,
+    params?: SiteContactErasuresListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/contact-erasures?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/contact-erasures`
+}
+
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteContactErasuresList = async (workspaceId: string,
+    params?: SiteContactErasuresListParams, options?: RequestInit): Promise<SiteContactErasuresList200> => {
+
+  const res = await fetch(getSiteContactErasuresListUrl(workspaceId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteContactErasuresList200, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteContactErasuresList200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteContactErasuresListQueryKey = (workspaceId: string,
+    params?: SiteContactErasuresListParams,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/contact-erasures`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteContactErasuresListQueryOptions = <TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteContactErasuresListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactErasuresListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactErasuresList>>> = ({ signal }) => siteContactErasuresList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> }
+}
+
+export type SiteContactErasuresListQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactErasuresList>>>
+export type SiteContactErasuresListQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactErasuresList<TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteContactErasuresListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactErasuresList>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactErasuresList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> }
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactErasuresList<TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactErasuresListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactErasuresList>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactErasuresList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> }
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactErasuresList<TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactErasuresListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> }
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactErasuresList<TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactErasuresListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> } {
+
+  const queryOptions = getSiteContactErasuresListQueryOptions(workspaceId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactErasuresListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteContactErasuresListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactErasuresListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactErasuresList>>> = ({ signal }) => siteContactErasuresList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactErasuresListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactErasuresList>>>
+export type SiteContactErasuresListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactErasuresListSuspense<TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteContactErasuresListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> }
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactErasuresListSuspense<TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactErasuresListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> }
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactErasuresListSuspense<TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactErasuresListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> }
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactErasuresListSuspense<TData = Awaited<ReturnType<typeof siteContactErasuresList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactErasuresListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> } {
+
+  const queryOptions = getSiteContactErasuresListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactErasuresGetUrl = (workspaceId: EntityId,
+    erasureId: EntityId,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/contact-erasures/${erasureId}`
+}
+
+/**
+ * Read an erasure's progress
+ */
+export const siteContactErasuresGet = async (workspaceId: EntityId,
+    erasureId: EntityId, options?: RequestInit): Promise<SiteContactErasure> => {
+
+  const res = await fetch(getSiteContactErasuresGetUrl(workspaceId,erasureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteContactErasure, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteContactErasure = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteContactErasuresGetQueryKey = (workspaceId: EntityId,
+    erasureId: EntityId,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/contact-erasures/${erasureId}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteContactErasuresGetQueryOptions = <TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactErasuresGetQueryKey(workspaceId,erasureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactErasuresGet>>> = ({ signal }) => siteContactErasuresGet(workspaceId,erasureId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && erasureId !== null && erasureId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> }
+}
+
+export type SiteContactErasuresGetQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactErasuresGet>>>
+export type SiteContactErasuresGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read an erasure's progress */
+export function useSiteContactErasuresGet<TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactErasuresGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactErasuresGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> }
+/** Read an erasure's progress */
+export function useSiteContactErasuresGet<TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactErasuresGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactErasuresGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> }
+/** Read an erasure's progress */
+export function useSiteContactErasuresGet<TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> }
+/** Read an erasure's progress */
+export function useSiteContactErasuresGet<TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> } {
+
+  const queryOptions = getSiteContactErasuresGetQueryOptions(workspaceId,erasureId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactErasuresGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactErasuresGetQueryKey(workspaceId,erasureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactErasuresGet>>> = ({ signal }) => siteContactErasuresGet(workspaceId,erasureId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactErasuresGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactErasuresGet>>>
+export type SiteContactErasuresGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read an erasure's progress */
+export function useSiteContactErasuresGetSuspense<TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> }
+/** Read an erasure's progress */
+export function useSiteContactErasuresGetSuspense<TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> }
+/** Read an erasure's progress */
+export function useSiteContactErasuresGetSuspense<TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> }
+/** Read an erasure's progress */
+export function useSiteContactErasuresGetSuspense<TData = Awaited<ReturnType<typeof siteContactErasuresGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    erasureId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactErasuresGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> } {
+
+  const queryOptions = getSiteContactErasuresGetSuspenseQueryOptions(workspaceId,erasureId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactErasuresGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactErasuresStopUrl = (workspaceId: EntityId,
+    erasureId: EntityId,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/contact-erasures/${erasureId}/stop`
+}
+
+/**
+ * Stop an erasure after its admitted batch. Repeated requests return the same outcome.
+ */
+export const siteContactErasuresStop = async (workspaceId: EntityId,
+    erasureId: EntityId, options?: RequestInit): Promise<SiteContactErasure> => {
+
+  const res = await fetch(getSiteContactErasuresStopUrl(workspaceId,erasureId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteContactErasure, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteContactErasure = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteContactErasuresStopMutationKey = () => ['siteContactErasuresStop'] as const;
+
+export const getSiteContactErasuresStopMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactErasuresStop>>, TError,SiteContactErasuresStopMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteContactErasuresStop>>, TError,SiteContactErasuresStopMutationVariables, TContext> => {
+
+const mutationKey = getSiteContactErasuresStopMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactErasuresStop>>, SiteContactErasuresStopMutationVariables> = (props) => {
+          const {workspaceId,erasureId} = props ?? {};
+
+          return  siteContactErasuresStop(workspaceId,erasureId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteContactErasuresStopMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactErasuresStop>>>
+
+    export type SiteContactErasuresStopMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteContactErasuresStopMutationVariables = {workspaceId: EntityId;erasureId: EntityId}
+
+    /** Stop an erasure after its admitted batch. Repeated requests return the same outcome. */
+export const useSiteContactErasuresStop = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactErasuresStop>>, TError,SiteContactErasuresStopMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteContactErasuresStop>>,
+        TError,
+        SiteContactErasuresStopMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteContactErasuresStopMutationOptions(options), queryClient);
+    }
+    export const getSiteContactsListUrl = (workspaceId: string,
     params?: SiteContactsListParams,) => {
   const normalizedParams = new URLSearchParams();
 

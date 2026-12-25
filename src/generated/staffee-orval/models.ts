@@ -130,6 +130,7 @@ export const AuditAction = {
   workspacecontrol_group_change: 'workspace.control_group_change',
   contactimport: 'contact.import',
   segmenterasure: 'segment.erasure',
+  contacterasure: 'contact.erasure',
   contactexport: 'contact.export',
   unsubscribelift: 'unsubscribe.lift',
   audit_logexport: 'audit_log.export',

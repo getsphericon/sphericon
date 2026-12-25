@@ -48,6 +48,7 @@ import (
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
+	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -604,6 +605,21 @@ func (c *InputsImpl) ContactDataExport(source site.SiteContactDataExportsCreateP
 	// dataexportOpenInput.Email: ignore
 	return dataexportOpenInput
 }
+func (c *InputsImpl) ContactErasure(source *site.SiteStartContactErasureInput) contacterasure.SelectionErasureConfirmation {
+	var contacterasureSelectionErasureConfirmation contacterasure.SelectionErasureConfirmation
+	if source != nil {
+		if (*source).ContactIds != nil {
+			contacterasureSelectionErasureConfirmation.ContactIDs = make([]int64, len((*source).ContactIds))
+			for i := 0; i < len((*source).ContactIds); i++ {
+				contacterasureSelectionErasureConfirmation.ContactIDs[i] = EntityKey((*source).ContactIds[i])
+			}
+		}
+		// contacterasureSelectionErasureConfirmation.Filter: ignore
+		// contacterasureSelectionErasureConfirmation.Count: ignore
+		// contacterasureSelectionErasureConfirmation.Actor: ignore
+	}
+	return contacterasureSelectionErasureConfirmation
+}
 func (c *InputsImpl) ContactImportConsentChannelIn(source site.ContactImportConsentChannel) channels.Channel {
 	var channelsChannel channels.Channel
 	switch source {
@@ -731,6 +747,31 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 		contactsUpdateInput.Tags = listSet((*source).Tags)
 	}
 	return contactsUpdateInput
+}
+func (c *InputsImpl) ContactsErasureFilter(source site.SiteContactErasuresCreateParams) contacts.Filter {
+	var contactsFilter contacts.Filter
+	contactsFilter.Search = stringIn(source.Search)
+	if source.Tags != nil {
+		contactsFilter.Tags = make([]string, len(source.Tags))
+		for i := 0; i < len(source.Tags); i++ {
+			contactsFilter.Tags[i] = source.Tags[i]
+		}
+	}
+	if source.Country != nil {
+		contactsFilter.Countries = make([]string, len(source.Country))
+		for j := 0; j < len(source.Country); j++ {
+			contactsFilter.Countries[j] = string(source.Country[j])
+		}
+	}
+	contactsFilter.Channel = anyChannelIn(c, source.Channel)
+	if source.ChannelState != nil {
+		contactsFilter.States = make([]eligibility.State, len(source.ChannelState))
+		for k := 0; k < len(source.ChannelState); k++ {
+			contactsFilter.States[k] = c.ChannelStateIn(source.ChannelState[k])
+		}
+	}
+	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
+	return contactsFilter
 }
 func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreateParams) contacts.Filter {
 	var contactsFilter contacts.Filter

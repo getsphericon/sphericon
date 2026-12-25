@@ -319,7 +319,7 @@ Event, stored without any Contact reference (its webhook delivery carries the cu
 subject_id so downstream copies can be erased). A person who later reappears (Identify, import) is a new Contact and
 is not blocked; surviving opt-outs still apply to them. The Workspace is the controller and sphericon
 the processor, so Erasure is a Workspace action, never a data-subject self-service form. An Owner or
-Admin may also erase the Contacts of a Segment by hand, each by an Erasure of its own; there is no
+Admin may also erase by hand the Contacts of a Segment, or the ones selected in the Contacts list, each by an Erasure of its own; there is no
 schedule. A request
 names a person by address, so the Workspace's owners and admins can also start it from an address
 (a **Privacy request**), even when no Contact holds that address any more: then what else carries the
