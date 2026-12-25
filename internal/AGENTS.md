@@ -322,6 +322,7 @@ code), security sources and the in-memory transport stay inside
 | -------- | -------------------------------- | ----------------------------------------------------------- |
 | site     | fixture user                     | `env.SiteActor(t, fixtures.OwnerJohnEmail)`                 |
 | site     | anonymous                        | `env.SiteAnonymous(t)`                                      |
+| site     | a recipient's browser            | `env.SiteRecipient(t, "ru-RU")`                             |
 | external | anchor token                     | `env.ExternalAnchor(t)`                                     |
 | external | Acme token with exactly `scopes` | `env.ExternalScoped(t, "contacts:read")`                    |
 | external | anonymous / raw bad credential   | `env.ExternalAnonymous(t)`, `env.ExternalWithToken(t, raw)` |

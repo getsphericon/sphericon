@@ -27,6 +27,8 @@ export type AppRouter = ReturnType<typeof createAppRouter>
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
     providesMain?: boolean
+    // The page is one a recipient opens, so it is in the browser's language (ADR 0381).
+    recipient?: boolean
     // The route and the pages under it render under the settings sidebar (WorkspaceLayout).
     settingsSidebar?: boolean
   }

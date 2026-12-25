@@ -69,7 +69,7 @@ export function canvasConfig(t: TFunction): FormConfig {
       Text: {
         label: blockLabel(t, 'Text'),
         fields: { text: { type: 'textarea', label: textLabel } },
-        defaultProps: { text: t(($) => $.onsiteForms.defaultText) },
+        defaultProps: { text: t(($) => $.onsiteForms.defaultText, { lng: 'en' }) },
         render: ({ id, text }) => <CanvasLeaf block={{ type: 'Text', props: { id, text } }} />,
       },
       Image: {

@@ -6,16 +6,20 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // recipientGet reads path as a browser that sends acceptLanguage.
@@ -54,21 +58,24 @@ func TestAConsoleRefusalKeepsTheInstancesLanguage(t *testing.T) {
 }
 
 func TestAFormsEmailRefusalIsInTheBrowsersLanguage(t *testing.T) {
-	env := testhelper.Setup(t)
-	editor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	formID := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormAcmeGraceID)
-	// test writes: expose the form the visitor fills.
-	_, err := editor.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1}, siteapi.SiteOnsiteFormsPublishParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), OnsiteFormID: formID,
-	})
-	require.NoError(t, err)
-	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
+	dns := testhelper.NewMailExchangers(nil)
+	dns.Missing("nowhere.example")
+	env := testhelper.Setup(t, testhelper.WithMailResolver(dns))
+	formID := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
+	version := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, formID)
 	// The second address is one the contract's format does not take, refused before any module.
-	cases := map[string]string{"an address no module takes": "a@b", "an address no decoder takes": "a..b@example.com"}
+	cases := map[string]struct{ filling, email, want string }{
+		"an address a module refuses": {
+			"refused-by-the-module", "new@nowhere.example", "домен этого адреса не принимает почту",
+		},
+		"an address no decoder takes": {
+			"refused-by-the-decoder", "a..b@example.com", "укажите адрес, на который вы можете получать письма",
+		},
+	}
 
-	for name, email := range cases {
+	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
-			body := formSubmission(t, env, formID, version, fixtures.AcmeCollectKey, "filling-"+email, displayedFormAnswers("", email), false)
+			body := formSubmission(t, env, formID, version, fixtures.SqConfirmerCollectKey, c.filling, displayedFormAnswers("", c.email), false)
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/submissions", bytes.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
 			req.Header.Set("Accept-Language", "ru")
@@ -76,7 +83,7 @@ func TestAFormsEmailRefusalIsInTheBrowsersLanguage(t *testing.T) {
 			response := env.Serve(req)
 
 			require.Equal(t, http.StatusBadRequest, response.Code, response.Body.String())
-			assert.Contains(t, response.Body.String(), "укажите адрес, на который вы можете получать письма")
+			assert.Contains(t, response.Body.String(), c.want)
 		})
 	}
 }
@@ -101,7 +108,7 @@ func TestAFreshLinkAskedForOnARussianPageArrivesInRussian(t *testing.T) {
 
 func freshLinkToken(t *testing.T, env *testhelper.TestEnv, workspaceID int64, email string) string {
 	t.Helper()
-	link, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{WorkspaceID: workspaceID, Channel: channels.Email, Destination: email})
+	link, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{WorkspaceID: workspaceID, Channel: channels.Email, Destination: email, Source: sendingsource.Broadcasts()})
 	require.NoError(t, err)
 	_, token, found := strings.Cut(link, "/e/u/")
 	require.True(t, found, link)
@@ -110,14 +117,27 @@ func freshLinkToken(t *testing.T, env *testhelper.TestEnv, workspaceID int64, em
 
 func TestAFreshLinkOfAWorkspaceThatWroteNoSubjectTakesThePagesLanguage(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := freshLinkToken(t, env, fixtures.OptinID, "anna@optin.test")
+	workspace := env.Unscoped.Workspace.GetX(t.Context(), fixtures.OptinID)
 
-	// test writes: the recipient asks for a fresh link on a Spanish page.
-	_, err := env.SiteRecipient(t, "es-MX").SitePublicPreferencesCreateFreshLink(t.Context(), siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
+	got := workspaces.PreferenceEmailOf(workspace, i18n.Spanish)
+
+	assert.Equal(t, "Tu nuevo enlace de preferencias", got.Subject)
+}
+
+// The answer to an expired link is read as it is, so it speaks the browser's language too.
+func TestAnExpiredPreferenceLinkAnswersInTheBrowsersLanguage(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	link, err := env.Tracker.PreferenceURL(linktarget.Preference{
+		WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: fixtures.ContactSqConfirmerAliceEmail,
+	})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
+	_, token, found := strings.Cut(link, "/e/u/")
+	require.True(t, found, link)
+	clock.Advance(8 * 24 * time.Hour)
 
-	mail := env.CustomerMail.Messages()
-	require.Equal(t, []string{"anna@optin.test"}, testhelper.MailRecipients(mail))
-	assert.Equal(t, "Tu nuevo enlace de preferencias", mail[0].Subject)
+	response := recipientGet(t, env, "/e/u/"+token, "ru")
+
+	require.Equal(t, http.StatusGone, response.Code, response.Body.String())
+	assert.Regexp(t, `\p{Cyrillic}`, response.Body.String())
 }

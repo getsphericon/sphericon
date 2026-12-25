@@ -30,6 +30,8 @@ function isCatalogLanguage(value: string): value is keyof typeof CATALOGS {
   return Object.hasOwn(CATALOGS, value)
 }
 
+// Not i18next's browser detector: it reads stored choices and hands the whole tag to fallbackLng,
+// where ADR 0381 takes the browser's list alone, by language.
 // The first of the browser's preferred languages the app is written in, by language alone ("ru-RU"
 // is Russian), and English when none is.
 function browserLanguage(): Language {
@@ -89,8 +91,8 @@ export async function showPage({ recipient }: { recipient: boolean }): Promise<v
 }
 
 // The Regional format (#1010) the numbers inside strings are written in, or undefined for the
-// Instance's language. The UI language, and with it the plural rules, never changes: only the
-// digit grouping and the decimal separator of `{{count, number}}` do (#1022).
+// Instance's language. It leaves the language of the strings, and with it the plural rules, as it
+// is: only the digit grouping and the decimal separator of `{{count, number}}` do (#1022).
 let regionalFormat: string | undefined
 
 // i18next (since 26) has no `interpolation.format`: a formatter is added to the service after init, and

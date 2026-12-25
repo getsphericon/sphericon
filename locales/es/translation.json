@@ -5,6 +5,19 @@
   "actions": {
     "retry": "Reintentar"
   },
+  "appError": {
+    "copied": "Copiado",
+    "copyCommand": "Copiar {{command}}",
+    "copyHint": "Haz clic para copiar",
+    "debugRequest": "{{method}} {{path}}",
+    "debugRequestId": "ID de solicitud {{id}}",
+    "fallback": "No se pudo cargar la página",
+    "migrate": "Ejecutar las migraciones pendientes",
+    "migrateErrorBody": "Algo salió mal al ejecutar las migraciones",
+    "migrateErrorTitle": "Las migraciones no se ejecutaron",
+    "reload": "Recargar",
+    "title": "Algo salió mal"
+  },
   "confirmSubscription": {
     "alreadyConfirmedBody": "Tu dirección ya está confirmada: recibes correos de {{workspace}}",
     "alreadyConfirmedTitle": "Ya estaba confirmada",
@@ -24,7 +37,20 @@
     "title": "Confirma tu suscripción"
   },
   "notifications": {
-    "rateLimited": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo."
+    "rateLimited": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.",
+    "rateLimitedMinutes_many": "Demasiados intentos. Vuelve a intentarlo en {{count, number}} minutos.",
+    "rateLimitedMinutes_one": "Demasiados intentos. Vuelve a intentarlo en {{count, number}} minuto.",
+    "rateLimitedMinutes_other": "Demasiados intentos. Vuelve a intentarlo en {{count, number}} minutos.",
+    "rateLimitedSeconds_many": "Demasiados intentos. Vuelve a intentarlo en {{count, number}} segundos.",
+    "rateLimitedSeconds_one": "Demasiados intentos. Vuelve a intentarlo en {{count, number}} segundo.",
+    "rateLimitedSeconds_other": "Demasiados intentos. Vuelve a intentarlo en {{count, number}} segundos."
+  },
+  "preferenceTracking": {
+    "allowed": "Este remitente puede saber si abres un mensaje o haces clic en un enlace.",
+    "grant": "Permitir el seguimiento",
+    "refuse": "Rechazar el seguimiento",
+    "refused": "Este remitente no puede saber si abres un mensaje o haces clic en un enlace.",
+    "title": "Seguimiento de aperturas y clics"
   },
   "preferences": {
     "allBroadcasts": "Todos los envíos",
@@ -54,12 +80,5 @@
     "testDone": "No se ha cambiado nada.",
     "testLink": "Este es un enlace de prueba.",
     "title": "Preferencias de mensajes"
-  },
-  "preferenceTracking": {
-    "allowed": "Este remitente puede saber si abres un mensaje o haces clic en un enlace.",
-    "grant": "Permitir el seguimiento",
-    "refuse": "Rechazar el seguimiento",
-    "refused": "Este remitente no puede saber si abres un mensaje o haces clic en un enlace.",
-    "title": "Seguimiento de aperturas y clics"
   }
 }

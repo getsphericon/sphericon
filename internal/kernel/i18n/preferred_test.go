@@ -34,3 +34,14 @@ func TestAMessageACatalogLacksComesThroughInEnglish(t *testing.T) {
 
 	assert.Equal(t, "unsubscribe or change your preferences", got)
 }
+
+func FuzzPreferred(f *testing.F) {
+	for _, header := range []string{"", "ru-RU,ru;q=0.9", "de, es;q=0.1", ";q=;,,*"} {
+		f.Add(header)
+	}
+	f.Fuzz(func(t *testing.T, header string) {
+		got := i18n.Preferred(header)
+
+		assert.Contains(t, []i18n.Language{i18n.English, i18n.Russian, i18n.Spanish}, got)
+	})
+}

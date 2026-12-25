@@ -219,7 +219,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 	// sits inside CORS so preflights are answered before the check. The instrumentation
 	// (ADR 0204) wraps them all, so it measures what the client got, a recovered panic too.
 	failures := requestFailures{}
-	outer := chi.Middlewares{failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
+	outer := chi.Middlewares{recipientLanguage, failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
 	if cfg.IsDev {
 		// Development only: a 500 carries what failed, for the page to show (devdebug.go).
 		outer = append(chi.Middlewares{response.DevDebug}, outer...)
@@ -233,7 +233,6 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 		// whole protection.
 		outer = append(outer, SchemaGuard(schema))
 	}
-	outer = append(outer, recipientLanguage)
 	inner := chi.Middlewares{
 		clientip.New(cfg.TrustedProxyCIDRs).Middleware,
 		failures.limitRequests(limiter),
@@ -420,7 +419,7 @@ func (failures requestFailures) recoverer(next http.Handler) http.Handler {
 					semconv.ExceptionMessage(message),
 					semconv.ExceptionStacktrace(stack),
 				))
-				failure := response.Body(http.StatusInternalServerError, "internal server error")
+				failure := response.Body(http.StatusInternalServerError, faultDetail(ctx, "internal server error"))
 				failure.Debug = response.Debug(r, w, message, stack)
 				failures.write(ctx, w, r, failure)
 			}
@@ -693,7 +692,7 @@ func serveSiteTimeout(w http.ResponseWriter, r *http.Request, next http.Handler,
 	tracked := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 	next.ServeHTTP(tracked, r.WithContext(ctx))
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) && tracked.Status() == 0 {
-		siteerror.Write(ctx, tracked, response.Body(http.StatusGatewayTimeout, ""))
+		siteerror.Write(ctx, tracked, response.Body(http.StatusGatewayTimeout, faultDetail(ctx, "")))
 	}
 }
 

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"net/http"
 	"slices"
 	"strings"
@@ -22,4 +23,13 @@ func recipientLanguage(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// faultDetail is what a server fault or a timeout says: english, or the plain failure message for a
+// recipient who reads another language.
+func faultDetail(ctx context.Context, english string) string {
+	if l := i18n.Of(ctx); l != i18n.English {
+		return i18n.TIn(l, i18n.ErrorsServerFault, nil)
+	}
+	return english
 }

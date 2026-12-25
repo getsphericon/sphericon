@@ -23,7 +23,16 @@ const found = [
   {
     name: 'locales',
     catalogs: read((language) => `locales/${language}/translation.json`),
-    required: ['preferences.', 'preferenceTracking.', 'confirmSubscription.'],
+    required: [
+      'preferences.',
+      'preferenceTracking.',
+      'confirmSubscription.',
+      // What the pages share with the rest of the app and can show.
+      'appError.',
+      'accessibility.skipToMain',
+      'actions.retry',
+      'notifications.rateLimited',
+    ],
   },
   {
     name: 'packages/analytics/src/formPhrases.ts',
