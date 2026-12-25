@@ -1,5 +1,7 @@
-import { readFileSync, realpathSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
@@ -56,6 +58,20 @@ function mswWorkerPlugin(): Plugin {
       })
     },
   }
+}
+
+// A macOS sandbox (Seatbelt, which coding agents run commands in) refuses the Mach service Chromium
+// registers to start its processes, and Chromium exits. SPHERICON_TEST_SINGLE_PROCESS=1 runs it as one
+// process, which registers none. That Chromium has its default context only, so the run is a
+// persistent context on a profile of its own, one test file at a time. CI and a plain terminal run
+// the browser as Playwright starts it.
+const singleProcess =
+  process.platform === 'darwin' && process.env.SPHERICON_TEST_SINGLE_PROCESS === '1'
+
+function singleProcessBrowser() {
+  const profile = mkdtempSync(join(tmpdir(), 'sphericon-vitest-'))
+  process.on('exit', () => rmSync(profile, { recursive: true, force: true }))
+  return { launchOptions: { args: ['--single-process'] }, persistentContext: profile }
 }
 
 // The app is reached via Caddy at https://sphericon.localhost (a linked worktree has its own
@@ -249,6 +265,7 @@ export default defineConfig({
           name: 'ui',
           include: ['src/**/*.test.tsx', ...BROWSER_LOGIC],
           setupFiles: ['./src/test/setup.tsx'],
+          fileParallelism: !singleProcess,
           browser: {
             enabled: true,
             // An action that cannot happen (no element, or one covered) fails at 7s with
@@ -259,6 +276,7 @@ export default defineConfig({
             provider: playwright({
               actionTimeout: 7_000,
               contextOptions: { reducedMotion: 'reduce' },
+              ...(singleProcess && singleProcessBrowser()),
             }),
             instances: [{ browser: 'chromium' }],
             // A locator that finds nothing prints the page's ARIA tree (roles and names), not its
