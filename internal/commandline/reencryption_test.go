@@ -184,6 +184,22 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 	assert.ErrorIs(t, err, secrets.ErrCiphertext)
 }
 
+func assertWebhookSecretsReadable(t *testing.T, env *testhelper.TestEnv, retired *secrets.Cipher) {
+	t.Helper()
+	webhooks, err := env.Unscoped.WebhookEndpoint.Query().All(t.Context())
+	require.NoError(t, err)
+	for _, row := range webhooks {
+		_, err := retired.Decrypt(row.SecretEncrypted)
+		require.NoError(t, err, "webhook endpoint %d", row.ID)
+	}
+	rotating := lo.Filter(webhooks, func(row *ent.WebhookEndpoint, _ int) bool { return row.PreviousSecretEncrypted != nil })
+	require.NotEmpty(t, rotating, "a fixture endpoint is in the overlap of a rotation")
+	for _, row := range rotating {
+		_, err := retired.Decrypt(*row.PreviousSecretEncrypted)
+		require.NoError(t, err, "webhook endpoint %d previous secret", row.ID)
+	}
+}
+
 func assertStaffInvitationSecretsReadable(t *testing.T, env *testhelper.TestEnv, retired *secrets.Cipher) {
 	t.Helper()
 	ctx := t.Context()
@@ -276,7 +292,7 @@ func TestReencryptStopsOnAValueNoKeyReads(t *testing.T) {
 	counts, err := reencrypt(ctx, env, foreignKey, &out)
 
 	require.ErrorIs(t, err, secrets.ErrCiphertext)
-	require.ErrorContains(t, err, "re-encryption stopped: connections.authorization_encrypted")
+	require.ErrorContains(t, err, "re-encryption stopped: connection_topic_subscriptions.verification_settings_encrypted")
 	assert.Empty(t, counts)
 	assert.NotContains(t, out.String(), "run it once more")
 	assert.NotContains(t, out.String(), "can be retired")
