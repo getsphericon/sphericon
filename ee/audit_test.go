@@ -1,4 +1,4 @@
-package site_test
+package ee_test
 
 import (
 	"encoding/json"
@@ -11,9 +11,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -27,9 +29,9 @@ func promoteMary(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: the membership role change is the audited seam under test: every caller asserts the membership.update audit entry it records, in the list, the export or the explicit audit paths
 	_, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: idStr(fixtures.AcmeMemberMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: testhelper.EID[siteapi.EntityID](fixtures.AcmeMemberMembershipID)})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 }
 
 func auditList(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) (*siteapi.SiteAuditListOK, error) {
@@ -45,6 +47,25 @@ func auditPage(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) *s
 }
 
 // auditEntryIDs are the ids of listed Audit entries, in their order.
+// entriesNamed works the audit jobs and returns the entries of
+// one action as the Workspace's owner sees them, newest first.
+func entriesNamed(t *testing.T, env *testhelper.TestEnv, ownerEmail string, workspaceID siteapi.EntityID, action string) []siteapi.AuditEntryResource {
+	t.Helper()
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
+	var out []siteapi.AuditEntryResource
+	items := auditPage(t, env.SiteActor(t, ownerEmail), workspaceID).Items
+	for i := range items {
+		if string(items[i].Action) == action {
+			out = append(out, items[i])
+		}
+	}
+	return out
+}
+
+func auditTargetIDs(entries []siteapi.AuditEntryResource) []string {
+	return lo.Map(entries, func(e siteapi.AuditEntryResource, _ int) string { return e.Target.ID.Value })
+}
+
 func auditEntryIDs(items []siteapi.AuditEntryResource) []int64 {
 	return lo.Map(items, func(e siteapi.AuditEntryResource, _ int) int64 { return testhelper.Key(e.ID) })
 }
@@ -63,13 +84,13 @@ func promoteMoe(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: the membership role change is the audited seam under test: both callers assert the audit entry it records
 	_, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.TrailID), MembershipID: idStr(fixtures.TrailMoeMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.TrailID), MembershipID: testhelper.EID[siteapi.EntityID](fixtures.TrailMoeMembershipID)})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 }
 
 func TestAuditRoleChangeIsRecordedAndListed(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	promoteMoe(t, env)
 
 	page := auditPage(t, env.SiteActor(t, fixtures.TrailOwnerTessEmail), testhelper.EID[siteapi.EntityID](fixtures.TrailID))
@@ -95,7 +116,7 @@ func TestAuditRoleChangeIsRecordedAndListed(t *testing.T) {
 }
 
 func TestAuditIsNotAnEventAndHasNoSideEffectsOnProjection(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	before, err := env.Unscoped.Event.Query().IDs(t.Context())
 	require.NoError(t, err)
 	promoteMary(t, env)
@@ -106,7 +127,7 @@ func TestAuditIsNotAnEventAndHasNoSideEffectsOnProjection(t *testing.T) {
 }
 
 func TestAuditReadIsOwnerAndAdminOnly(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
@@ -122,7 +143,7 @@ func TestAuditReadIsOwnerAndAdminOnly(t *testing.T) {
 }
 
 func TestAuditIsTenantIsolated(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	acmeIDs := auditEntryIDs(auditPage(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID)).Items)
 	assert.Contains(t, acmeIDs, int64(fixtures.AcmeAuditEntryID))
@@ -141,10 +162,10 @@ func TestAuditIsTenantIsolated(t *testing.T) {
 }
 
 func TestAuditRedeliveryDoesNotDuplicate(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	promoteMoe(t, env)
-	env.RetryJobs(t, testhelper.EditionJobs...) // river redelivers the same envelope
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	env.RetryJobs(t, eetest.EditionJobs...) // river redelivers the same envelope
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 
 	page := auditPage(t, env.SiteActor(t, fixtures.TrailOwnerTessEmail), testhelper.EID[siteapi.EntityID](fixtures.TrailID))
 	assert.Equal(t, []int64{fixtures.TrailAuditEntryNewID, fixtures.TrailAuditEntryOldID}, auditEntryIDs(page.Items)[1:], "one new entry beside the fixture entries")
@@ -152,17 +173,18 @@ func TestAuditRedeliveryDoesNotDuplicate(t *testing.T) {
 }
 
 func TestAuditWithoutLicenseStoresNothingAndChangesNoBehaviour(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	env := eetest.Setup(t, eetest.WithoutLicense())
 	owner := env.SiteActor(t, fixtures.TrailOwnerTessEmail)
 
 	// The mutation behaves as before: it succeeds and the role changes.
+	// test writes: the change whose Audit entry is not stored is the operation under test.
 	updated, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.TrailID), MembershipID: idStr(fixtures.TrailMoeMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.TrailID), MembershipID: testhelper.EID[siteapi.EntityID](fixtures.TrailMoeMembershipID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, updated.Role)
 
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 	stored, err := env.Unscoped.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.TrailID)).Order(ent.Asc(auditentry.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.TrailAuditEntryOldID, fixtures.TrailAuditEntryNewID}, stored, "nothing was stored for the change")
@@ -172,16 +194,17 @@ func TestAuditWithoutLicenseStoresNothingAndChangesNoBehaviour(t *testing.T) {
 }
 
 func TestAuditPaginatesByNumber(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	owner := env.SiteActor(t, fixtures.TrailOwnerTessEmail)
 	ctx := t.Context()
 	trail := testhelper.EID[siteapi.EntityID](fixtures.TrailID)
 	for _, role := range []siteapi.SiteMembershipRole{siteapi.SiteMembershipRoleAdmin, siteapi.SiteMembershipRoleMember, siteapi.SiteMembershipRoleAdmin} {
+		// test writes: each change publishes an Audit entry, and the pages are read over the entries published.
 		_, err := owner.SiteMembershipsUpdate(ctx, &siteapi.SiteUpdateMembershipInput{Role: role},
-			siteapi.SiteMembershipsUpdateParams{WorkspaceID: trail, MembershipID: idStr(fixtures.TrailMoeMembershipID)})
+			siteapi.SiteMembershipsUpdateParams{WorkspaceID: trail, MembershipID: testhelper.EID[siteapi.EntityID](fixtures.TrailMoeMembershipID)})
 		require.NoError(t, err)
 	}
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 
 	// Trail's log is the three new entries, newest first, and its two fixture entries: pages of two.
 	read := func(page int32) *siteapi.SiteAuditListOK {
@@ -206,4 +229,72 @@ func TestAuditPaginatesByNumber(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: trail, Page: siteapi.NewOptInt32(0)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
+	env := eetest.Setup(t)
+	ctx := t.Context()
+
+	// test writes: the staff suspension is the action whose recorded audit entry the test reads: shown as Sphericon staff, with no member id in it
+	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
+	require.NoError(t, err)
+	// test writes: the unsuspension is the second staff action whose recorded audit entry the test reads, with the same actor and no member id
+	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.AcmeID, suspension.StaffMember(4242))
+	require.NoError(t, err)
+
+	for _, action := range []string{events.ActionWorkspaceSuspend, events.ActionWorkspaceUnsuspend} {
+		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), action)
+		gotTargets := auditTargetIDs(got)
+		require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, gotTargets)
+		assert.Equal(t, siteapi.AuditActorKindStaff, got[0].Actor.Kind)
+		assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
+		assert.True(t, got[0].Actor.ID.IsNull(), "the StaffMember's identity is never exposed")
+		diff, err := json.Marshal(got[0].Diff.Value)
+		require.NoError(t, err)
+		assert.NotContains(t, string(diff), "4242")
+		assert.NotContains(t, got[0].Target.Name.Value, "4242")
+		assert.Equal(t, "workspace", got[0].Target.Type)
+		assert.Equal(t, testhelper.ID(fixtures.AcmeID), got[0].Target.ID.Value)
+	}
+}
+
+func TestAuditCLISuspensionShowsSphericonStaff(t *testing.T) {
+	env := eetest.Setup(t)
+	// test writes: the CLI suspension is the action whose audit actor the test asserts
+	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.CLI, Reason: "abuse"})
+	require.NoError(t, err)
+
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWorkspaceSuspend)
+	gotTargets := auditTargetIDs(got)
+	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, gotTargets)
+	assert.Equal(t, siteapi.AuditActorKindStaff, got[0].Actor.Kind)
+	assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
+	assert.True(t, got[0].Actor.ID.IsNull())
+}
+
+// A Staff member's id cannot be probed: filtering by it matches nothing, and with the
+// staff member kind the id filter is ignored, on the list and on the export alike.
+func TestAuditStaffIdCannotBeProbed(t *testing.T) {
+	env := eetest.Setup(t)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.AuditProbeOwnerPiaEmail)
+
+	list := func(p siteapi.SiteAuditListParams) int {
+		p.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.AuditProbeID)
+		res, err := owner.SiteAuditList(ctx, p)
+		require.NoError(t, err)
+		return len(res.Items)
+	}
+	export := func(p siteapi.SiteAuditExportParams) int {
+		p.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.AuditProbeID)
+		return len(auditCSV(t, mustExport(ctx, t, owner, p))) - 1
+	}
+	staff := siteapi.NewOptAuditActorKind(siteapi.AuditActorKindStaff)
+	probe, other := siteapi.NewOptString("4242"), siteapi.NewOptString("someone-else")
+
+	assert.Zero(t, list(siteapi.SiteAuditListParams{ActorID: probe}), "the real id matches nothing without a kind")
+	assert.Zero(t, export(siteapi.SiteAuditExportParams{ActorID: probe}))
+	assert.Equal(t, 1, list(siteapi.SiteAuditListParams{ActorKind: staff, ActorID: probe}))
+	assert.Equal(t, 1, list(siteapi.SiteAuditListParams{ActorKind: staff, ActorID: other}), "a wrong id changes nothing: the id is ignored")
+	assert.Equal(t, 1, export(siteapi.SiteAuditExportParams{ActorKind: staff, ActorID: other}))
 }

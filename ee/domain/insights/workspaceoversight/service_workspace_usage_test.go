@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -43,7 +44,7 @@ func TestAServiceReadsOneWorkspacesLiveUsageWithItsInFlightSends(t *testing.T) {
 	now := h.env.FixturesNow().UTC()
 	h.clock.Set(now)
 
-	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.InflightID, serviceapi.OptString{})
+	got := readWorkspaceUsage(t, eetest.ServiceClient(t, h.env, primary), fixtures.InflightID, serviceapi.OptString{})
 
 	assert.Equal(t, usages.PeriodOf(now).Format("2006-01"), got.Period)
 	assert.Equal(t, testhelper.EID[serviceapi.EntityID](fixtures.InflightID), got.WorkspaceID)
@@ -62,7 +63,7 @@ func TestAServiceReadsOneWorkspacesLiveUsageWithItsInFlightSends(t *testing.T) {
 func TestAServiceReadsOneWorkspacesClosedPeriodAsFinalSnapshots(t *testing.T) {
 	h := newHarness(t)
 
-	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.AcmeID, serviceapi.NewOptString("2025-12")) // AcmeUsageSnapshot
+	got := readWorkspaceUsage(t, eetest.ServiceClient(t, h.env, primary), fixtures.AcmeID, serviceapi.NewOptString("2025-12")) // AcmeUsageSnapshot
 
 	assert.Equal(t, "2025-12", got.Period)
 	require.NotEmpty(t, got.Figures)
@@ -74,8 +75,8 @@ func TestAServiceReadsOneWorkspacesClosedPeriodAsFinalSnapshots(t *testing.T) {
 func TestReadingTheUsageOfAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.ServiceClient(t, primary).ServiceWorkspaceUsageGet(t.Context(), serviceapi.ServiceWorkspaceUsageGetParams{WorkspaceID: testhelper.EID[serviceapi.EntityID](999999)})
-	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
+	_, err := eetest.ServiceClient(t, h.env, primary).ServiceWorkspaceUsageGet(t.Context(), serviceapi.ServiceWorkspaceUsageGetParams{WorkspaceID: testhelper.EID[serviceapi.EntityID](999999)})
+	eetest.ServiceRefusal(t, err, http.StatusNotFound)
 }
 
 func TestReadingOneWorkspacesUsageNeedsTheReadUsageScope(t *testing.T) {
@@ -87,12 +88,12 @@ func TestReadingOneWorkspacesUsageNeedsTheReadUsageScope(t *testing.T) {
 	h.env.Internal.ServeHTTP(rec, req)
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 
-	got := readWorkspaceUsage(t, h.env.ServiceClient(t, readOnly), fixtures.AcmeID, serviceapi.OptString{})
+	got := readWorkspaceUsage(t, eetest.ServiceClient(t, h.env, readOnly), fixtures.AcmeID, serviceapi.OptString{})
 	assert.NotNil(t, got)
 }
 
 func TestWithoutALicenseTheWorkspaceUsageRouteIsNotServed(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	env := eetest.Setup(t, eetest.WithoutLicense())
 
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/service/workspaces/1/usage", nil)

@@ -9,11 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -54,23 +53,16 @@ func TestStatingTheConsentStatementAgainKeepsTheFirstRecord(t *testing.T) {
 	env := testhelper.Setup(t)
 	first, err := stateConsent(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), fixtures.PostlessID)
 	require.NoError(t, err)
-	// the entries themselves, as stored: every field of each row
-	entries := func() []string {
-		env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-		rows, err := env.Unscoped.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.PostlessID), auditentry.Action("workspace.update")).All(t.Context())
-		require.NoError(t, err)
-		return lo.Map(rows, func(row *ent.AuditEntry, _ int) string { return row.String() })
-	}
-	was := entries()
-	rows := env.Unscoped.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.PostlessID), auditentry.Action("workspace.update")).AllX(t.Context())
-	statesIt := lo.Map(rows, func(row *ent.AuditEntry, _ int) bool { _, ok := row.Diff["consent_stated_at"]; return ok })
+	was := env.AuditEntries(t, fixtures.PostlessID, "workspace.update")
+	statesIt := lo.Map(was, func(e *events.AuditEntry, _ int) bool { _, ok := e.Diff["consent_stated_at"]; return ok })
 	require.Equal(t, []bool{true}, statesIt, "the first statement wrote its entry")
 
 	again, err := stateConsent(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), fixtures.PostlessID)
 
 	require.NoError(t, err)
 	assert.Equal(t, first, again)
-	assert.Equal(t, was, entries(), "a second statement writes no Audit entry and changes none")
+	now := env.AuditEntries(t, fixtures.PostlessID, "workspace.update")
+	assert.Equal(t, was, now, "a second statement writes no Audit entry")
 }
 
 // A Member may not state it.

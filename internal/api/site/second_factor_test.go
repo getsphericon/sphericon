@@ -323,12 +323,12 @@ func TestEnrollRegenerateAndDisableAreAuditedWithoutSecrets(t *testing.T) {
 		events.ActionUserRecoveryCodeUse:         2, // one confirmed the regeneration, one the disabling
 		events.ActionUserSecondFactorDisable:     1,
 	} {
-		got := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), action)
+		got := s.env.AuditEntries(t, fixtures.AcmeID, action)
 		targets := auditTargetIDs(got)
 		require.Equal(t, slices.Repeat([]string{testhelper.ID(fixtures.OwnerJohnID)}, times), targets, action)
-		assert.Equal(t, "John", got[0].Actor.Name.Value)
-		assert.Equal(t, "user", got[0].Target.Type)
-		assert.True(t, got[0].Diff.IsNull(), "no diff: nothing secret to show")
+		assert.Equal(t, "John", got[0].Actor.Name)
+		assert.Equal(t, "user", got[0].TargetType)
+		assert.Empty(t, got[0].Diff, "no diff: nothing secret to show")
 		raw := fmt.Sprintf("%+v", got[0])
 		assert.NotContains(t, raw, secret)
 		for _, c := range append(codes, regenerated...) {

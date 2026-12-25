@@ -9,15 +9,15 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestASendJustBeforeAndJustAfterMidnightUTCLandInDifferentPeriods(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	// Meter has a send at 23:59 of month 20 and one at 00:01 of month 19.
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, month(19).Add(time.Hour))
 	require.NoError(t, err)
 
@@ -29,8 +29,8 @@ func TestASendJustBeforeAndJustAfterMidnightUTCLandInDifferentPeriods(t *testing
 }
 
 func TestEveryWorkspaceIsClosedWithinAnHourOfMidnightUTC(t *testing.T) {
-	env := testhelper.Setup(t)
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	env := eetest.Setup(t)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, month(6).Add(-time.Minute))
 	require.NoError(t, err, "the last run of January")
 

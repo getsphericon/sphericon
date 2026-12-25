@@ -6,8 +6,6 @@ import (
 	"testing"
 	"time"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
-
 	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -77,7 +75,7 @@ func TestTheSecondStepWithATOTPCodeStartsASessionAndIsAudited(t *testing.T) {
 	status := workspacesStatus(t, s.env, cookie.Value)
 	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /ui")
 
-	logins := entriesNamed(t, s.env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionUserLogin)
+	logins := s.env.AuditEntries(t, fixtures.GlobexID, events.ActionUserLogin)
 	loginTargets := auditTargetIDs(logins)
 	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, loginTargets)
 }
@@ -109,7 +107,7 @@ func TestARecoveryCodeWorksOnceAndIsAudited(t *testing.T) {
 	spent := secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamSpentRecoveryCode)
 	assert.Equal(t, http.StatusUnauthorized, spent.Code)
 
-	uses := entriesNamed(t, s.env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionUserRecoveryCodeUse)
+	uses := s.env.AuditEntries(t, fixtures.GlobexID, events.ActionUserRecoveryCodeUse)
 	useTargets := auditTargetIDs(uses)
 	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, useTargets)
 }
@@ -164,7 +162,7 @@ func TestUsersWithoutASecondFactorKeepTheOneStepLogin(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.JSONEq(t, `{"outcome":"session"}`, rec.Body.String())
 	assert.NotNil(t, sessionCookie(rec.Result()))
-	logins := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionUserLogin)
+	logins := s.env.AuditEntries(t, fixtures.AcmeID, events.ActionUserLogin)
 	loginTargets := auditTargetIDs(logins)
 	assert.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, loginTargets)
 }

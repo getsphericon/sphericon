@@ -1,4 +1,4 @@
-package site_test
+package ee_test
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -31,7 +32,7 @@ func mustExport(ctx context.Context, t *testing.T, c *siteapi.Client, p siteapi.
 // The filter tests run on Filing's fixture log: its base entry (user 2, membership.update,
 // January) plus the four fixture entries that differ in every filterable column.
 func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	owner := env.SiteActor(t, fixtures.FilingOwnerFranEmail)
 	ctx := t.Context()
 	day := func(m time.Month) siteapi.OptTimestamp {
@@ -104,7 +105,7 @@ func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 
 // The total counts the entries that match the filter, and a page is cut after it.
 func TestAuditFilteredPaginatesByNumber(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	owner := env.SiteActor(t, fixtures.FilingOwnerFranEmail)
 	ctx := t.Context()
 	params := siteapi.SiteAuditListParams{

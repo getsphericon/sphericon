@@ -91,11 +91,11 @@ func TestAcceptingAnInvitationThatVerifiesTheAddressIsAuditedAsEmailVerified(t *
 				siteapi.SitePublicInvitationsAcceptParams{Token: invited.token})
 			require.NoError(t, err)
 
-			got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionUserEmailVerify)
+			got := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserEmailVerify)
 			invitee := userByEmail(t, env, invited.email)
 			targets := auditTargetIDs(got)
 			require.Equal(t, []string{testhelper.ID(invitee.ID)}, targets)
-			assert.Equal(t, "Invitee", got[0].Actor.Name.Value)
+			assert.Equal(t, "Invitee", got[0].Actor.Name)
 		})
 	}
 }

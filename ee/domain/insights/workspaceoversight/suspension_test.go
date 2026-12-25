@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
@@ -124,7 +125,7 @@ func TestSuspendRequiresAReason(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	_, err := h.trySuspend(t, c, fixtures.AcmeID, "   ")
-	testhelper.StaffeeRefusal(t, err, http.StatusBadRequest)
+	eetest.StaffRefusal(t, err, http.StatusBadRequest)
 	assert.Nil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
 }
 
@@ -133,18 +134,18 @@ func TestSuspendAndUnsuspendAnUnknownWorkspaceAreNotFound(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	_, err := h.trySuspend(t, c, 999999, "abuse")
-	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
+	eetest.StaffRefusal(t, err, http.StatusNotFound)
 	_, err = h.tryUnsuspend(t, c, 999999)
-	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
+	eetest.StaffRefusal(t, err, http.StatusNotFound)
 }
 
 func TestSuspensionActionsNeedAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 
 	// test writes: the suspend without a Staff session is the operation under test, refused as unauthenticated
-	_, err := h.env.StaffEnterpriseWithToken(t, "").StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: "x"},
+	_, err := eetest.StaffWithToken(t, h.env, "").StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: "x"},
 		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceID: testhelper.EID[staffeeapi.EntityID](fixtures.AcmeID)})
-	testhelper.StaffeeRefusal(t, err, http.StatusUnauthorized)
+	eetest.StaffRefusal(t, err, http.StatusUnauthorized)
 	assert.Nil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
 }
 

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -27,7 +28,7 @@ import (
 func (h *harness) consoles(t *testing.T) (core *staffapi.Client, enterprise *staffeeapi.Client) {
 	t.Helper()
 	_, cookie := h.staffSession(t)
-	return h.env.StaffWithToken(t, cookie.Value), h.env.StaffEnterpriseWithToken(t, cookie.Value)
+	return h.env.StaffWithToken(t, cookie.Value), eetest.StaffWithToken(t, h.env, cookie.Value)
 }
 
 func (h *harness) setDefaultSendCap(t *testing.T, c *staffapi.Client, perDay int32) {

@@ -8,26 +8,25 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // diffOf is the entry's diff as JSON text.
-func diffOf(t *testing.T, e siteapi.AuditEntryResource) string {
+func diffOf(t *testing.T, e *events.AuditEntry) string {
 	t.Helper()
-	diff, err := json.Marshal(e.Diff.Value)
+	diff, err := json.Marshal(e.Diff)
 	require.NoError(t, err)
 	return string(diff)
 }
 
 // entriesInMarysWorkspaces are the entries of one action in the logs of Acme and Globex,
 // the two Workspaces Mary belongs to, read by each one's Owner.
-func entriesInMarysWorkspaces(t *testing.T, env *testhelper.TestEnv, action string) (acme, globex []siteapi.AuditEntryResource) {
+func entriesInMarysWorkspaces(t *testing.T, env *testhelper.TestEnv, action string) (acme, globex []*events.AuditEntry) {
 	t.Helper()
-	return entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), action),
-		entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), action)
+	return env.AuditEntries(t, fixtures.AcmeID, action),
+		env.AuditEntries(t, fixtures.GlobexID, action)
 }
 
 func TestAuditProviderLoginNamesTheProviderInEachOfTheUsersWorkspaces(t *testing.T) {
@@ -40,9 +39,9 @@ func TestAuditProviderLoginNamesTheProviderInEachOfTheUsersWorkspaces(t *testing
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
 	globexTargets := auditTargetIDs(globex)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, globexTargets)
-	for _, e := range []siteapi.AuditEntryResource{acme[0], globex[0]} {
-		assert.Equal(t, siteapi.AuditActorKindUser, e.Actor.Kind)
-		assert.Equal(t, "Mary", e.Actor.Name.Value)
+	for _, e := range []*events.AuditEntry{acme[0], globex[0]} {
+		assert.Equal(t, events.ActorUser, e.Actor.Kind)
+		assert.Equal(t, "Mary", e.Actor.Name)
 		diff := diffOf(t, e)
 		assert.JSONEq(t, `{"method":"google"}`, diff)
 		assert.NotContains(t, diff, fixtures.MaryGoogleIdentitySubject, "the raw subject is never recorded")
@@ -66,13 +65,13 @@ func TestAuditProviderLoginBehindASecondFactorIsRecordedWithTheProvider(t *testi
 	env, fake, clock := signinEnvOnClock(t)
 	resp := signInWith(t, fake, env.NewRedirectBrowser(t), samIdentity, "")
 	challenge := challengeOf(t, resp)
-	before := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionUserLogin)
+	before := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserLogin)
 	require.Empty(t, before, "the challenge alone is not a login")
 
 	response := secondStepStatus(t, env, challenge, samTOTP(t, clock))
 	require.Equal(t, http.StatusOK, response.Code)
 
-	got := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionUserLogin)
+	got := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserLogin)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, gotTargets)
 	diff := diffOf(t, got[0])
@@ -90,8 +89,8 @@ func TestAuditLinkAndUnlinkNameTheProviderInEachOfTheUsersWorkspaces(t *testing.
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
 	globexTargets := auditTargetIDs(globex)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, globexTargets)
-	for _, e := range []siteapi.AuditEntryResource{acme[0], globex[0]} {
-		assert.Equal(t, "Mary", e.Actor.Name.Value)
+	for _, e := range []*events.AuditEntry{acme[0], globex[0]} {
+		assert.Equal(t, "Mary", e.Actor.Name)
 		diff := diffOf(t, e)
 		assert.JSONEq(t, `{"provider":"google"}`, diff)
 		assert.NotContains(t, diff, maryAtWork.Subject, "the raw subject is never recorded")

@@ -171,14 +171,14 @@ func TestSiteConnectionAuditShowsSafeSetupFailureAndPause(t *testing.T) {
 	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: workspace, ConnectionID: id})
 	require.NoError(t, err)
 
-	failures := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.setup_failed")
+	failures := env.AuditEntries(t, testhelper.Key(workspace), "connection.setup_failed")
 	require.Equal(t, []string{string(id)}, auditTargetIDs(failures))
-	failureDiff, err := json.Marshal(failures[0].Diff.Value)
+	failureDiff, err := json.Marshal(failures[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"operation":{"to":"check"},"issue":{"to":"invalidCredentials"}}`, string(failureDiff))
-	changes := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.update")
+	changes := env.AuditEntries(t, testhelper.Key(workspace), "connection.update")
 	require.Equal(t, []string{string(id)}, auditTargetIDs(changes))
-	changeDiff, err := json.Marshal(changes[0].Diff.Value)
+	changeDiff, err := json.Marshal(changes[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"paused":{"from":false,"to":true}}`, string(changeDiff))
 
@@ -263,9 +263,9 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: sender.ID, Name: siteapi.Name(sender.Name)})
 	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: second.ID, Name: siteapi.Name(second.Name)})
 
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.update")
+	entries := env.AuditEntries(t, testhelper.Key(workspace), "connection.update")
 	require.Equal(t, []string{string(id)}, auditTargetIDs(entries))
-	diff, err := json.Marshal(entries[0].Diff.Value)
+	diff, err := json.Marshal(entries[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
 }

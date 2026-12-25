@@ -81,11 +81,10 @@ func TestLeavingIsAuditedWithTheUserAsActor(t *testing.T) {
 	env := testhelper.Setup(t)
 	err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDelete)
+	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDelete)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, targets)
-	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
-	assert.Equal(t, fixtures.MemberMaryName, got[0].Actor.Name.Value)
+	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
+	assert.Equal(t, fixtures.MemberMaryName, got[0].Actor.Name)
 }

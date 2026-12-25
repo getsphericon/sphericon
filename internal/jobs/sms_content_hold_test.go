@@ -1,10 +1,8 @@
 package jobs_test
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
-	"strings"
 	"testing"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -152,16 +150,11 @@ func TestTenOfTwoHundredAreHeldAndContinueWakesOnlyPendingRecipients(t *testing.
 	got = r.read()
 	assert.True(t, got.HoldReason.Null, "a later content refusal cannot reinstate the hold")
 
-	r.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	audit, err := r.owner.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: ws})
-	require.NoError(t, err)
-	entry, ok := lo.Find(audit.Items, func(entry siteapi.AuditEntryResource) bool {
-		diff, err := json.Marshal(entry.Diff.Value)
-		require.NoError(t, err)
-		return string(entry.Action) == "broadcast.update" && strings.Contains(string(diff), "content_accepted_at")
+	entry, ok := lo.Find(r.env.AuditEntries(t, testhelper.Key(ws), "broadcast.update"), func(e *events.AuditEntry) bool {
+		return lo.HasKey(e.Diff, "content_accepted_at")
 	})
 	require.True(t, ok)
-	assert.Equal(t, "Lena", entry.Actor.Name.Value)
+	assert.Equal(t, "Lena", entry.Actor.Name)
 
 	out := testhelper.Module[*outboundmessages.Module](r.env)
 	r.env.PlanQueuedBroadcastsThrough(t, out)

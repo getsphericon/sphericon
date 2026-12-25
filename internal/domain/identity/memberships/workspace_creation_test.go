@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -16,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
@@ -36,7 +34,6 @@ func TestAWorkspaceIsCreatedWithItsOwnerTheSendCapItIsHandedAndItsAuditEntry(t *
 		ws, err = ms.CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: creator, Name: "  Second Brand  ", SendCap: new(500)})
 		return err
 	}))
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
 	assert.Equal(t, "Second Brand", ws.Name)
 	assert.Equal(t, 500, lo.FromPtr(ws.SendCap), "the Workspace starts with the Send cap it is handed")
@@ -46,12 +43,10 @@ func TestAWorkspaceIsCreatedWithItsOwnerTheSendCapItIsHandedAndItsAuditEntry(t *
 	assert.Equal(t, memberrole.Owner, member.Role)
 	assert.Equal(t, membershipsource.Creator, member.Source)
 
-	entry, err := env.Unscoped.AuditEntry.Query().
-		Where(auditentry.WorkspaceID(ws.ID), auditentry.Action(events.ActionWorkspaceCreate)).Only(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, auditactor.User, entry.ActorKind)
-	assert.Equal(t, creator.Name, lo.FromPtr(entry.ActorName))
-	assert.Equal(t, "Second Brand", lo.FromPtr(entry.TargetName))
+	entries := env.AuditEntries(t, ws.ID, events.ActionWorkspaceCreate)
+	type names struct{ kind, actor, target string }
+	got := lo.Map(entries, func(e *events.AuditEntry, _ int) names { return names{e.Actor.Kind, e.Actor.Name, e.TargetName} })
+	assert.Equal(t, []names{{events.ActorUser, creator.Name, "Second Brand"}}, got)
 }
 
 // An Unverified User creates no Workspace (ADR 0030), so sign-up verification is not bypassed by

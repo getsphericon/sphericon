@@ -14,6 +14,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -175,16 +176,16 @@ func TestEventSourceKeyChangesAreAuditedWithoutTheSecret(t *testing.T) {
 	reissued := issueKey(t, c, "segment")
 	assert.Equal(t, created.Resource.InputID, reissued.Resource.InputID)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, acme(), "event_source_key.create")
-	createdPrefixes := lo.Map(got, func(entry siteapi.AuditEntryResource, _ int) string { return entry.Target.Name.Value })
+	got := env.AuditEntries(t, testhelper.Key(acme()), "event_source_key.create")
+	createdPrefixes := lo.Map(got, func(entry *events.AuditEntry, _ int) string { return entry.TargetName })
 	require.ElementsMatch(t, []string{created.Resource.KeyPrefix.Value, reissued.Resource.KeyPrefix.Value}, createdPrefixes)
-	revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, acme(), "event_source_key.delete")
-	revokedPrefixes := lo.Map(revoked, func(entry siteapi.AuditEntryResource, _ int) string { return entry.Target.Name.Value })
+	revoked := env.AuditEntries(t, testhelper.Key(acme()), "event_source_key.delete")
+	revokedPrefixes := lo.Map(revoked, func(entry *events.AuditEntry, _ int) string { return entry.TargetName })
 	require.Equal(t, []string{created.Resource.KeyPrefix.Value}, revokedPrefixes)
 	for _, entry := range append(got, revoked...) {
-		assert.Equal(t, siteapi.AuditActorKindUser, entry.Actor.Kind)
-		assert.Equal(t, "John", entry.Actor.Name.Value)
-		diff, err := json.Marshal(entry.Diff.Value)
+		assert.Equal(t, events.ActorUser, entry.Actor.Kind)
+		assert.Equal(t, "John", entry.Actor.Name)
+		diff, err := json.Marshal(entry.Diff)
 		require.NoError(t, err)
 		for _, secret := range []string{created.Key, reissued.Key} {
 			assert.NotContains(t, string(diff), secret)
@@ -281,14 +282,14 @@ func TestTheServerOnlyDeclarationIsAuditedWithItsActor(t *testing.T) {
 	_, err = declareServerOnly(t, env.SiteActor(t, fixtures.AdminAliceEmail), issued.Resource.InputID, false)
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, acme(), "event_source_input.update")
+	got := env.AuditEntries(t, testhelper.Key(acme()), "event_source_input.update")
 
-	actors := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.Name.Value })
+	actors := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Actor.Name })
 	require.ElementsMatch(t, []string{"John", "Alice"}, actors)
 	for _, e := range got {
-		assert.Equal(t, "event_source_input", e.Target.Type)
-		assert.Equal(t, string(issued.Resource.InputID), e.Target.ID.Value)
-		diff, err := json.Marshal(e.Diff.Value)
+		assert.Equal(t, "event_source_input", e.TargetType)
+		assert.Equal(t, string(issued.Resource.InputID), e.TargetID)
+		diff, err := json.Marshal(e.Diff)
 		require.NoError(t, err)
 		assert.Contains(t, string(diff), "trust_state")
 	}

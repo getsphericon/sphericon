@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -104,10 +105,10 @@ func TestTheWorkspaceAuditLogRefusesAPageSizeOverTheMaximumAndAnUnknownWorkspace
 	c, _ := h.staffSession(t)
 
 	_, err := h.auditEntries(t, c, fixtures.GlobexID, staffeeapi.StaffWorkspaceAuditListParams{PageSize: staffeeapi.NewOptInt32(101)})
-	testhelper.StaffeeRefusal(t, err, http.StatusBadRequest)
+	eetest.StaffRefusal(t, err, http.StatusBadRequest)
 
 	_, err = h.auditEntries(t, c, 999999, staffeeapi.StaffWorkspaceAuditListParams{})
-	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
+	eetest.StaffRefusal(t, err, http.StatusNotFound)
 }
 
 func TestTheWorkspaceAuditLogRequiresAnStaffSession(t *testing.T) {

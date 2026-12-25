@@ -297,14 +297,14 @@ func TestVerifyingIsRecordedInTheNewWorkspacesAuditLog(t *testing.T) {
 	env := testhelper.Setup(t)
 	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")
 
-	got := entriesNamed(t, env, "grace@example.com", firstWorkspaceID(t, env, "grace@example.com"), events.ActionUserEmailVerify)
+	got := env.AuditEntries(t, testhelper.Key(firstWorkspaceID(t, env, "grace@example.com")), events.ActionUserEmailVerify)
 
 	verifiedUser := userByEmail(t, env, "grace@example.com")
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(verifiedUser.ID)}, targets)
-	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
-	assert.Equal(t, "Grace Hopper", got[0].Actor.Name.Value)
-	assert.Equal(t, "user", got[0].Target.Type)
+	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
+	assert.Equal(t, "Grace Hopper", got[0].Actor.Name)
+	assert.Equal(t, "user", got[0].TargetType)
 }
 
 // A User's first Workspace is created like any later one: its creation is in its own Audit log.
@@ -313,13 +313,13 @@ func TestTheFirstWorkspaceCreationIsRecordedInItsAuditLog(t *testing.T) {
 	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")
 	first := firstWorkspaceID(t, env, "grace@example.com")
 
-	got := entriesNamed(t, env, "grace@example.com", first, events.ActionWorkspaceCreate)
+	got := env.AuditEntries(t, testhelper.Key(first), events.ActionWorkspaceCreate)
 
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{string(first)}, targets)
-	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
-	assert.Equal(t, "Grace Hopper", got[0].Actor.Name.Value)
-	assert.Equal(t, "workspace", got[0].Target.Type)
+	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
+	assert.Equal(t, "Grace Hopper", got[0].Actor.Name)
+	assert.Equal(t, "workspace", got[0].TargetType)
 }
 
 // assertNextRequestAt checks the nextRequestAt of an accepted verification request.
@@ -420,7 +420,7 @@ func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks
 	require.Equal(t, []string{users.FirstWorkspaceName}, names)
 	assert.Equal(t, "Personal", spaces[0].Name)
 
-	got := entriesNamed(t, env, "grace@example.com", firstWorkspaceID(t, env, "grace@example.com"), events.ActionUserEmailVerify)
+	got := env.AuditEntries(t, testhelper.Key(firstWorkspaceID(t, env, "grace@example.com")), events.ActionUserEmailVerify)
 	targets := auditTargetIDs(got)
 	assert.Equal(t, []string{testhelper.ID(u.ID)}, targets)
 }

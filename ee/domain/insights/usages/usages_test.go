@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -116,10 +117,10 @@ func TestThePeriodIsTheCalendarMonthInUTC(t *testing.T) {
 const meterPending = 6
 
 func TestEmailsSentCountsOnePerRecipientOverAllSurfacesAndNeverASkippedOrFailedOne(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	// Meter's month 17 holds three sends (a Broadcast, an Automation, a Transactional), one skipped
 	// and one failed; the first instant of the next month holds a fourth.
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, month(16).Add(time.Hour))
 	require.NoError(t, err)
 
@@ -129,9 +130,9 @@ func TestEmailsSentCountsOnePerRecipientOverAllSurfacesAndNeverASkippedOrFailedO
 }
 
 func TestLiveUsageReportsSendsStillInFlightApartFromEmailsSent(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	now := moment(14, 10, 12)
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 
 	err := refresh(t, env, lic, now)
 	require.NoError(t, err)
@@ -146,8 +147,8 @@ func TestLiveUsageReportsSendsStillInFlightApartFromEmailsSent(t *testing.T) {
 }
 
 func TestLiveUsageIsRefreshedAndNeverRecountedOnRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	env := eetest.Setup(t)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, moment(12, 10, 12))
 	require.NoError(t, err)
 	settle(t, env, "late", moment(12, 10, 13))
@@ -162,8 +163,8 @@ func TestLiveUsageIsRefreshedAndNeverRecountedOnRead(t *testing.T) {
 }
 
 func TestAClosedSnapshotNeverChangesAndARerunIsTheSame(t *testing.T) {
-	env := testhelper.Setup(t)
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	env := eetest.Setup(t)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, month(9).Add(time.Minute))
 	require.NoError(t, err)
 	closed := figure(t, env, month(10))
@@ -182,8 +183,8 @@ func TestAClosedSnapshotNeverChangesAndARerunIsTheSame(t *testing.T) {
 }
 
 func TestALateRunClosesEveryElapsedPeriodWithTheSameFiguresAsAnOnTimeRun(t *testing.T) {
-	env := testhelper.Setup(t)
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	env := eetest.Setup(t)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, month(7).Add(24*time.Hour))
 	require.NoError(t, err, "an early run leaves the first month open")
 
@@ -198,8 +199,8 @@ func TestALateRunClosesEveryElapsedPeriodWithTheSameFiguresAsAnOnTimeRun(t *test
 }
 
 func TestAMessageInFlightAtTheCloseIsCountedInThePeriodItWasSentIn(t *testing.T) {
-	env := testhelper.Setup(t)
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	env := eetest.Setup(t)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, month(2).Add(time.Minute))
 	require.NoError(t, err)
 	closedBefore := figure(t, env, month(3))
@@ -216,8 +217,8 @@ func TestAMessageInFlightAtTheCloseIsCountedInThePeriodItWasSentIn(t *testing.T)
 }
 
 func TestNothingIsMaterializedWithoutTheStaffLicense(t *testing.T) {
-	env := testhelper.Setup(t)
-	for _, lic := range []*licensekey.License{nil, testhelper.License(t), testhelper.License(t, licensekey.FeatureAudit)} {
+	env := eetest.Setup(t)
+	for _, lic := range []*licensekey.License{nil, eetest.License(t), eetest.License(t, licensekey.FeatureAudit)} {
 		m := usages.New(env.DB, lic, func() time.Time { return month(5) })
 		due, err := m.Due(t.Context())
 		require.NoError(t, err)
@@ -231,8 +232,8 @@ func TestNothingIsMaterializedWithoutTheStaffLicense(t *testing.T) {
 }
 
 func TestListPagesEveryWorkspaceByIdAndDefaultsNothingItselfToARowlessPeriod(t *testing.T) {
-	env := testhelper.Setup(t)
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	env := eetest.Setup(t)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, month(6).Add(time.Hour))
 	require.NoError(t, err)
 
@@ -257,7 +258,7 @@ func TestListPagesEveryWorkspaceByIdAndDefaultsNothingItselfToARowlessPeriod(t *
 }
 
 func TestAWorkspaceThatFailsLeavesTheOthersToClose(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	boom := errors.New("boom")
 	env.Unscoped.Usage.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
@@ -269,7 +270,7 @@ func TestAWorkspaceThatFailsLeavesTheOthersToClose(t *testing.T) {
 			return next.Mutate(ctx, m)
 		})
 	})
-	m := usages.New(env.DB, testhelper.License(t, licensekey.FeatureStaff), func() time.Time { return month(6).Add(time.Hour) })
+	m := usages.New(env.DB, eetest.License(t, licensekey.FeatureStaff), func() time.Time { return month(6).Add(time.Hour) })
 
 	acme := m.Refresh(t.Context(), fixtures.AcmeID)
 	globex := m.Refresh(t.Context(), fixtures.GlobexID)
@@ -284,9 +285,9 @@ func TestAWorkspaceThatFailsLeavesTheOthersToClose(t *testing.T) {
 // The job fans out over the live Workspaces only, and a Workspace that entered its deletion window
 // after the tick queued its job is left alone when the job runs.
 func TestRefreshSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
-	env := testhelper.Setup(t) // Bluth has been in its deletion window for 5 days
+	env := eetest.Setup(t) // Bluth has been in its deletion window for 5 days
 	now := time.Now().Truncate(time.Second)
-	m := usages.New(env.DB, testhelper.License(t, licensekey.FeatureStaff), func() time.Time { return now })
+	m := usages.New(env.DB, eetest.License(t, licensekey.FeatureStaff), func() time.Time { return now })
 
 	due, err := m.Due(t.Context())
 	require.NoError(t, err)
@@ -302,9 +303,9 @@ func TestRefreshSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
 // Meter's month 21 holds a Broadcast email, a Confirmation request email, an SMS, a Telegram message, a
 // captured email, a pending one and an Unconfirmed one (fixtures/outbound_messages.yml).
 func TestEmailsSentCountsOnlyAcceptedNonCapturedEmailConfirmationRequestsIncluded(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
-	lic := testhelper.License(t, licensekey.FeatureStaff)
+	lic := eetest.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, month(20).Add(time.Hour))
 	require.NoError(t, err)
 

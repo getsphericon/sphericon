@@ -1,4 +1,4 @@
-package site_test
+package ee_test
 
 import (
 	"encoding/csv"
@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -54,7 +55,7 @@ func exportedIDs(t *testing.T, rows [][]string) []int64 {
 }
 
 func TestAuditExportIsTheWholeLogAsCSV(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	promoteMary(t, env)
 
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -90,7 +91,7 @@ func TestAuditExportIsTheWholeLogAsCSV(t *testing.T) {
 }
 
 func TestAuditExportSpansPagesAndNeverLeaksAnotherTenant(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	// The export lists the newest entry first, as the log does.
 	logged, err := env.DB.Scoped(fixtures.HooliID).AuditEntry().Query().Order(ent.Desc(auditentry.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
@@ -104,7 +105,7 @@ func TestAuditExportSpansPagesAndNeverLeaksAnotherTenant(t *testing.T) {
 }
 
 func TestAuditExportNeutralisesSpreadsheetFormulas(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	ctx := t.Context()
 
 	rows := auditCSV(t, mustExport(ctx, t, env.SiteActor(t, fixtures.OwnerJaneEmail), siteapi.SiteAuditExportParams{
@@ -119,7 +120,7 @@ func TestAuditExportNeutralisesSpreadsheetFormulas(t *testing.T) {
 }
 
 func TestAuditExportIsOwnerAndAdminOnlyAndLicensed(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	_, err := mary.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden, "a member is refused")
@@ -134,7 +135,7 @@ func TestAuditExportIsOwnerAndAdminOnlyAndLicensed(t *testing.T) {
 }
 
 func TestAuditExportWithoutLicenseIsPaymentRequired(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	env := eetest.Setup(t, eetest.WithoutLicense())
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := owner.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
@@ -143,7 +144,7 @@ func TestAuditExportWithoutLicenseIsPaymentRequired(t *testing.T) {
 // The export is itself an audit_log.export entry that names the filter it ran with
 // (story 19); the entry is recorded for the caller, in the Workspace's own log.
 func TestAuditExportIsItselfAudited(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 

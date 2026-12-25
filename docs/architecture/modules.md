@@ -23,7 +23,7 @@ for the Go interfaces. The browser imports private workspace packages.
 **Package boundaries are checked by easement (`easement.yml`, `mise run check:arch`).** A surface
 package (`internal/api/{site,external,collect,forms,staff}`) never imports another surface, the core (`internal/{kernel,infra,domain,usecase}`)
 imports neither a surface nor `ee/`, and only the wiring packages (`internal/app`,
-`internal/server`, `internal/testhelper`, `internal/doctor`, `internal/healthcheck`) assemble them. The core's wiring names no Edition: `ee/wiring` (component `ee-wiring`) adds the Enterprise Edition to its container, and only the Edition's command line (`ee/commandline`) and the test harness import it (ADR 0393). Inside `ee/`, the Enterprise surfaces (`ee/api/**`,
+`internal/server`, `internal/testhelper`, `internal/doctor`, `internal/healthcheck`) assemble them. The core's wiring names no Edition: `ee/wiring` (component `ee-wiring`) adds the Enterprise Edition to its container, and only the Edition's command line (`ee/commandline`) and its test harness (`ee/eetest`) import it (ADR 0393). Inside `ee/`, the Enterprise surfaces (`ee/api/**`,
 component `ee-api`) call an Enterprise use case or domain module and hold neither the raw client
 nor the container, and only the Edition (`ee/ee.go`, component `ee-edition`) builds them: no
 Enterprise module imports a handler (see [Enterprise Edition layout](enterprise.md#enterprise-edition-layout)). The drivers (ADR 0102) are the API surfaces, their shared security

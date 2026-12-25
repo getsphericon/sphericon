@@ -1,4 +1,4 @@
-package site_test
+package ee_test
 
 import (
 	"encoding/json"
@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -28,7 +29,7 @@ func retentionOf(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) 
 }
 
 func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	first, err := retentionOf(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
@@ -68,7 +69,7 @@ func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
 }
 
 func TestAuditRetentionIsOwnerAdminOnlyLicensed(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	err := setRetention(t, mary, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), siteapi.NewNilRetentionDays(30))
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -80,9 +81,28 @@ func TestAuditRetentionIsOwnerAdminOnlyLicensed(t *testing.T) {
 	_, err = retentionOf(t, oscar, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	unlicensed := testhelper.Setup(t, testhelper.WithoutLicense()).SiteActor(t, fixtures.OwnerJohnEmail)
+	unlicensed := eetest.Setup(t, eetest.WithoutLicense()).SiteActor(t, fixtures.OwnerJohnEmail)
 	err = setRetention(t, unlicensed, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), siteapi.NewNilRetentionDays(30))
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
 	_, err = retentionOf(t, unlicensed, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
+}
+
+func TestSiteAuditRetentionSetTakesTheRetentionAsRead(t *testing.T) {
+	env := eetest.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	params := siteapi.SiteAuditGetRetentionParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+	read, err := c.SiteAuditGetRetention(ctx, params)
+	require.NoError(t, err)
+	body := testhelper.Resend[siteapi.SiteAuditRetentionInput](t, read)
+	body.RetentionDays = siteapi.NewNilRetentionDays(400)
+
+	// test writes: the set is the operation under test.
+	updated, err := c.SiteAuditSetRetention(ctx, &body, siteapi.SiteAuditSetRetentionParams(params))
+	require.NoError(t, err)
+
+	want := *read
+	want.RetentionDays, want.Revision = siteapi.NewNilRetentionDays(400), updated.Revision
+	assert.Equal(t, want, *updated)
 }

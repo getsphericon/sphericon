@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
@@ -89,7 +90,7 @@ func failingWorkspace(ws int64) ent.Hook {
 // refreshes its own figures.
 func TestTheUsageTickRefreshesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	now := time.Now().Truncate(time.Second)
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	env := eetest.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	env.Unscoped.Usage.Use(failingWorkspace(fixtures.AcmeID))
 	kind := jobs.WorkspaceUsageRefreshArgs{}.Kind()
 
@@ -114,7 +115,7 @@ func TestTheUsageTickRefreshesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 // to retry, Vandelay is frozen all the same.
 func TestTheAbuseTickJudgesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	overDay := time.Now().Add(-100 * 24 * time.Hour) // Vandelay and Smuggler at 15% complaints
-	env := testhelper.Setup(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return overDay }))
+	env := eetest.Setup(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return overDay }))
 	// The suspension is written in a transaction of env.DB, which inherits its hooks.
 	env.DB.Use(failingRows(ent.TypeWorkspace, fixtures.SmugglerID))
 	kind := jobs.WorkspaceAbuseDetectionArgs{}.Kind()
@@ -144,7 +145,7 @@ func entries(t *testing.T, env *testhelper.TestEnv, ws int64) []int64 {
 // The retention tick queues a sweep per Workspace: Stuck's prune fails and stays to retry, Sweeper
 // prunes its own log.
 func TestTheRetentionTickPrunesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return juneFirst }))
+	env := eetest.Setup(t, testhelper.WithClock(func() time.Time { return juneFirst }))
 	env.Unscoped.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.StuckAuditEntryID))
 	kind := jobs.WorkspaceRetentionPruneArgs{}.Kind()
 
@@ -162,7 +163,7 @@ func TestTheRetentionTickPrunesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 // The retention tick clears the client details of each Workspace in a job of its own: Stuck's
 // fails and stays to retry, Forgetter's entries lose theirs.
 func TestTheRetentionTickForgetsTheClientsOfEachWorkspaceInAJobOfItsOwn(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return juneFirst }))
+	env := eetest.Setup(t, testhelper.WithClock(func() time.Time { return juneFirst }))
 	env.Unscoped.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.StuckAuditEntryID))
 	kind := jobs.WorkspaceRetentionPruneArgs{}.Kind()
 

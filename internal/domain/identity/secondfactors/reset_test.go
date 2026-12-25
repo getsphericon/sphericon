@@ -1,8 +1,10 @@
 package secondfactors_test
 
 import (
+	"cmp"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/pquerna/otp/totp"
@@ -11,7 +13,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
@@ -24,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
-	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -48,15 +48,13 @@ func resetReese(t *testing.T, env *testhelper.TestEnv, caller memberships.Caller
 	return testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), env.DB.Scoped(fixtures.OllivandersID), fixtures.OllivandersReeseMembershipID, caller)
 }
 
-// resetEntries are the `user.second_factor_reset` Audit entries, oldest Workspace first.
-func resetEntries(t *testing.T, env *testhelper.TestEnv) []*ent.AuditEntry {
+// resetEntries are the published `user.second_factor_reset` Audit entries, oldest Workspace first.
+func resetEntries(t *testing.T, env *testhelper.TestEnv) []*events.AuditEntry {
 	t.Helper()
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	got, err := env.Unscoped.AuditEntry.Query().
-		Where(auditentry.Action(events.ActionUserSecondFactorReset)).
-		Order(ent.Asc(auditentry.FieldWorkspaceID)).
-		All(t.Context())
-	require.NoError(t, err)
+	got := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
+		return e.Action == events.ActionUserSecondFactorReset
+	})
+	slices.SortFunc(got, func(a, b *events.AuditEntry) int { return cmp.Compare(a.WorkspaceID, b.WorkspaceID) })
 	return got
 }
 
@@ -112,12 +110,12 @@ func TestResetIsAuditedInEveryWorkspaceOfTheMember(t *testing.T) {
 	require.NoError(t, err)
 
 	got := resetEntries(t, env)
-	workspaces := lo.Map(got, func(e *ent.AuditEntry, _ int) int64 { return e.WorkspaceID })
+	workspaces := lo.Map(got, func(e *events.AuditEntry, _ int) int64 { return e.WorkspaceID })
 	require.Equal(t, []int64{fixtures.OllivandersID, fixtures.GringottsID}, workspaces, "Reese belongs to Ollivanders and Gringotts")
 	for _, e := range got {
-		assert.Equal(t, "Olga", *e.ActorName)
+		assert.Equal(t, "Olga", e.Actor.Name)
 		assert.Equal(t, "user", e.TargetType)
-		assert.Equal(t, "Reese", *e.TargetName)
+		assert.Equal(t, "Reese", e.TargetName)
 	}
 }
 
@@ -227,16 +225,11 @@ func TestStaffResetIsAuditedInEveryWorkspaceOfTheUser(t *testing.T) {
 	assert.Nil(t, factor.ConfirmedAt)
 	assert.Empty(t, factor.SecretEncrypted)
 	assert.Greater(t, env.DB.User.GetX(ctx, fixtures.SecondFactorSamID).SessionEpoch, before.SessionEpoch, "every session ends")
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	got, err := env.Unscoped.AuditEntry.Query().
-		Where(auditentry.Action(events.ActionUserSecondFactorReset)).
-		Order(ent.Asc(auditentry.FieldWorkspaceID)).
-		All(ctx)
-	require.NoError(t, err)
-	workspaces := lo.Map(got, func(e *ent.AuditEntry, _ int) int64 { return e.WorkspaceID })
+	got := resetEntries(t, env)
+	workspaces := lo.Map(got, func(e *events.AuditEntry, _ int) int64 { return e.WorkspaceID })
 	require.Equal(t, []int64{fixtures.GlobexID, fixtures.UmbrellaID}, workspaces, "Sam belongs to Globex and Umbrella")
 	for _, e := range got {
-		assert.Equal(t, auditactor.Staff, e.ActorKind)
+		assert.Equal(t, events.ActorStaff, e.Actor.Kind)
 	}
 	sent := env.SystemMail.Messages()
 	recipients := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.To })

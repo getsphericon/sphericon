@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -18,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
@@ -81,7 +83,7 @@ func entry(t *testing.T, entries []serviceapi.ServiceWorkspaceResource, id int64
 
 func TestTheFeedFromAnEmptyCursorListsEveryWorkspaceWithAllOfItsOwners(t *testing.T) {
 	h := newHarness(t)
-	c := h.env.ServiceClient(t, primary)
+	c := eetest.ServiceClient(t, h.env, primary)
 
 	entries, _ := feedFrom(t, c, "")
 
@@ -98,7 +100,7 @@ func TestTheFeedFromAnEmptyCursorListsEveryWorkspaceWithAllOfItsOwners(t *testin
 
 func TestReplayingACursorReturnsTheSameEntriesAndTheCursorOnlyMovesWhenSaved(t *testing.T) {
 	h := newHarness(t)
-	c := h.env.ServiceClient(t, primary)
+	c := eetest.ServiceClient(t, h.env, primary)
 	first := feedPage(t, c, "", 2)
 	// No fixture Workspace has changed yet, so the feed starts with the lowest ids.
 	require.Equal(t, []int64{fixtures.AcmeID, fixtures.GlobexID}, feedIDs(first.Items))
@@ -123,7 +125,7 @@ func TestReplayingACursorReturnsTheSameEntriesAndTheCursorOnlyMovesWhenSaved(t *
 
 func TestANewWorkspaceEntersTheFeedWithItsOwner(t *testing.T) {
 	h := newHarness(t)
-	c := h.env.ServiceClient(t, primary)
+	c := eetest.ServiceClient(t, h.env, primary)
 	_, saved := feedFrom(t, c, "")
 
 	// test writes: the Workspace creation is what enters the feed with its owner
@@ -139,7 +141,7 @@ func TestANewWorkspaceEntersTheFeedWithItsOwner(t *testing.T) {
 
 func TestAnOwnerAddedRemovedOrTransferredPutsTheWorkspaceBackInTheFeed(t *testing.T) {
 	h := newHarness(t)
-	c := h.env.ServiceClient(t, primary)
+	c := eetest.ServiceClient(t, h.env, primary)
 	initech := func(write func(s *ent.Scoped) error) {
 		h.env.Feed(t, func(tx *ent.Client) error { return write(tx.Scoped(fixtures.InitechID)) })
 	}
@@ -177,7 +179,7 @@ func TestAnOwnerAddedRemovedOrTransferredPutsTheWorkspaceBackInTheFeed(t *testin
 
 func TestDeactivatingAndReactivatingACoOwnerEachPutTheWorkspaceBackInTheFeed(t *testing.T) {
 	h := newHarness(t)
-	c := h.env.ServiceClient(t, primary)
+	c := eetest.ServiceClient(t, h.env, primary)
 	team := testhelper.Module[*teammembers.UseCase](h.env)
 	initech := h.env.DB.Scoped(fixtures.InitechID)
 	owner := memberships.Caller{
@@ -205,7 +207,7 @@ func TestDeactivatingAndReactivatingACoOwnerEachPutTheWorkspaceBackInTheFeed(t *
 
 func TestADeletedOwnerLeavesTheFeedAndTheirWorkspaceComesBackWithoutThem(t *testing.T) {
 	h := newHarness(t)
-	c := h.env.ServiceClient(t, primary)
+	c := eetest.ServiceClient(t, h.env, primary)
 	_, saved := feedFrom(t, c, "")
 
 	// test writes: the deletion of the Owner is the operation under test: the feed must drop them and keep the Workspace
@@ -219,7 +221,7 @@ func TestADeletedOwnerLeavesTheFeedAndTheirWorkspaceComesBackWithoutThem(t *test
 
 func TestAMemberJoiningOrLeavingIsNotAChangeOfOwners(t *testing.T) {
 	h := newHarness(t)
-	c := h.env.ServiceClient(t, primary)
+	c := eetest.ServiceClient(t, h.env, primary)
 	_, saved := feedFrom(t, c, "")
 
 	h.env.Feed(t, func(tx *ent.Client) error {
@@ -239,7 +241,7 @@ func TestAMemberJoiningOrLeavingIsNotAChangeOfOwners(t *testing.T) {
 
 func TestAnOwnersEmailOrVerificationChangingPutsEveryTheirWorkspaceBackInTheFeed(t *testing.T) {
 	h := newHarness(t)
-	c := h.env.ServiceClient(t, primary)
+	c := eetest.ServiceClient(t, h.env, primary)
 	// Neither of Virtucon's two owners has verified their email yet.
 	_, saved := feedFrom(t, c, "")
 
@@ -283,24 +285,24 @@ func TestAnOwnersEmailOrVerificationChangingPutsEveryTheirWorkspaceBackInTheFeed
 func TestTheFeedNeedsTheReadWorkspacesScope(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.ServiceClient(t, readOnly).ServiceWorkspaceFeedList(t.Context(), serviceapi.ServiceWorkspaceFeedListParams{})
+	_, err := eetest.ServiceClient(t, h.env, readOnly).ServiceWorkspaceFeedList(t.Context(), serviceapi.ServiceWorkspaceFeedListParams{})
 
-	testhelper.ServiceRefusal(t, err, http.StatusForbidden, "a credential without workspaces:read is refused")
+	eetest.ServiceRefusal(t, err, http.StatusForbidden, "a credential without workspaces:read is refused")
 }
 
 func TestAMalformedCursorIsRefused(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.ServiceClient(t, primary).ServiceWorkspaceFeedList(t.Context(),
+	_, err := eetest.ServiceClient(t, h.env, primary).ServiceWorkspaceFeedList(t.Context(),
 		serviceapi.ServiceWorkspaceFeedListParams{Cursor: serviceapi.NewOptString("not-a-cursor")})
 
-	testhelper.ServiceRefusal(t, err, http.StatusBadRequest)
+	eetest.ServiceRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.T) {
 	now := time.Now().UTC().Truncate(time.Second)
 	h := newHarness(t, testhelper.WithClock(func() time.Time { return now }))
-	c := h.env.ServiceClient(t, primary)
+	c := eetest.ServiceClient(t, h.env, primary)
 	actor := events.Actor{Kind: events.ActorUser}
 	initech := h.env.DB.Scoped(fixtures.InitechID)
 	got, saved := feedFrom(t, c, "")
@@ -330,4 +332,24 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	got, _ = feedFrom(t, c, afterDelete)
 	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
 	assert.True(t, got[0].DiscardedAt.IsNull())
+}
+
+// An erased Workspace stays in the feed as a tombstone: its id and dates, and nothing about it.
+func TestAnErasedWorkspaceIsATombstoneInTheFeed(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	h := newHarness(t, testhelper.WithClock(clock.Now))
+	c := eetest.ServiceClient(t, h.env, primary)
+	_, saved := feedFrom(t, c, "")
+	clock.Set(h.env.AfterDeletion(t, fixtures.RazedID, testhelper.DeletionWindow+time.Hour))
+
+	// test writes: the erase is the operation under test: it must put the tombstone in the feed
+	_, err := testhelper.Module[*workspacedeletion.UseCase](h.env).EraseDue(t.Context())
+
+	require.NoError(t, err)
+	got, _ := feedFrom(t, c, saved)
+	tomb := entry(t, got, fixtures.RazedID)
+	assert.False(t, tomb.ErasedAt.IsNull())
+	assert.False(t, tomb.DiscardedAt.IsNull())
+	assert.Empty(t, tomb.Name)
+	assert.Empty(t, tomb.Owners)
 }

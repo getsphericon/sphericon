@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -74,7 +75,7 @@ func hostChangesOf(entries []serviceapi.ServiceTrackingHostChange, hosts ...stri
 
 func domainsReader(t *testing.T, h *harness) *serviceapi.Client {
 	t.Helper()
-	return h.env.ServiceClient(t, domainsOnly)
+	return eetest.ServiceClient(t, h.env, domainsOnly)
 }
 
 // setTracking moves a fixture Tracking domain to state through ent, the way the recheck job does.
@@ -186,7 +187,7 @@ func TestAnInvalidHostFeedCursorIsABadRequest(t *testing.T) {
 
 	_, err := domainsReader(t, h).ServiceTrackingHostFeedList(t.Context(),
 		serviceapi.ServiceTrackingHostFeedListParams{Cursor: serviceapi.NewOptString("not-a-cursor!")})
-	testhelper.ServiceRefusal(t, err, http.StatusBadRequest)
+	eetest.ServiceRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestReadingTheHostFeedNeedsTheDomainsReadScope(t *testing.T) {

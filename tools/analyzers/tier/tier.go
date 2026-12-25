@@ -7,8 +7,8 @@
 // endpoint with the security handlers, the Problem mapping and the modules the surfaces share (which
 // easement puts in a row below the other drivers so that they can import them), MCP, the job runners
 // and the command line. The wiring builds the program and handles no input: the composition root, the
-// router with its middleware (internal/server), the Enterprise Edition's wiring (ee/wiring) and the
-// Edition itself (ee/ee.go), which easement lists beside the drivers only to fence what it imports.
+// router with its middleware (internal/server), the main of the binary (cmd/sphericon), the
+// Enterprise Edition's wiring (ee/wiring) and the Edition itself (ee/ee.go), which easement lists beside the drivers only to fence what it imports.
 //
 // It also names the packages of the module that hold no code an analyzer checks as the product's:
 // the generated ent package and the test code outside `_test.go` files.
@@ -67,7 +67,7 @@ var drivers = append([]string{
 	"ee/commandline",
 }, handlers...)
 
-// wiring builds the program: the composition root, the router, the test harness, the doctor, the
+// wiring builds the program: the composition root, the router, the test harnesses, the doctor, the
 // health check, the Enterprise Edition's wiring and the main of the binary. The Edition is the package ee alone (edition), not the tree under it.
 var wiring = []string{
 	"internal/app",
@@ -76,6 +76,7 @@ var wiring = []string{
 	"internal/doctor",
 	"internal/healthcheck",
 	"ee/wiring",
+	"ee/eetest",
 	"cmd/sphericon",
 }
 
@@ -111,9 +112,9 @@ func MayDependOn(from, dependency string) bool {
 	return target >= 0 && slices.Index(contexts, from) >= target
 }
 
-// testOrGenerated are the generated ent package, the test harness (which only tests import) and the
+// testOrGenerated are the generated ent package, the test harnesses (which only tests import) and the
 // end-to-end suite behind its build tag.
-var testOrGenerated = []string{"ent", "internal/testhelper", "e2e"}
+var testOrGenerated = []string{"ent", "internal/testhelper", "ee/eetest", "e2e"}
 
 // Of is the tier of the package at the import path.
 func Of(path string) Tier {

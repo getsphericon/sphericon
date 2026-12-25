@@ -7,7 +7,6 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/stretchr/testify/assert"
 
-	eejobs "github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -35,14 +34,11 @@ func TestTheDailyJobsKeepEveryFactWhateverItsAge(t *testing.T) {
 	ctx := t.Context()
 	daily := []river.JobArgs{
 		jobs.PruneReceiptsArgs{}, jobs.PruneTrackingAttemptsArgs{}, jobs.PruneFrequencyCountsArgs{},
-		eejobs.RetentionPruneArgs{},
 	}
 	for _, args := range daily {
 		env.EnqueueJob(t, args)
 	}
 	env.PerformEnqueuedJobs(t, daily...)
-	// The Edition's tick fans out into a prune per Workspace.
-	env.PerformEnqueuedJobs(t, eejobs.WorkspaceRetentionPruneArgs{})
 
 	kept := env.Unscoped.Event.Query().Where(event.IDIn(oldEvents...)).IDsX(ctx)
 	assert.ElementsMatch(t, oldEvents, kept, "Events of every action")

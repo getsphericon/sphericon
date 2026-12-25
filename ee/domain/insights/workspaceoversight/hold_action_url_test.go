@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -106,7 +107,7 @@ func TestAnActionURLMustBeAnAbsoluteHTTPSURLWithoutCredentials(t *testing.T) {
 	h := newHarness(t)
 	for _, bad := range []string{"https://user:pass@account.sphericon.test/", "https:///no-host"} {
 		_, err := h.trySetHoldWithURL(t, "bad", bad)
-		testhelper.ServiceRefusal(t, err, http.StatusBadRequest, "%q is refused", bad)
+		eetest.ServiceRefusal(t, err, http.StatusBadRequest, "%q is refused", bad)
 	}
 	stored := h.listHolds(t)
 	assert.Empty(t, stored, "no hold was stored")

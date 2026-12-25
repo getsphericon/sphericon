@@ -3,14 +3,15 @@ package app_test
 import (
 	"testing"
 
+	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ee/licensekey"
-	"github.com/getsphericon/sphericon/ee/wiring"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 )
 
-// saas configures a saas Instance with everything its Mode requires but the license key.
+// saas configures a saas Instance with everything its Mode requires but an Edition that grants the
+// `staff` feature.
 func saas(t *testing.T) {
 	t.Helper()
 	noDatabase(t)
@@ -22,49 +23,15 @@ func saas(t *testing.T) {
 	t.Setenv("SPHERICON_SYSTEM_EMAIL_CREDENTIALS", `{"host":"127.0.0.1","port":"1025"}`)
 }
 
-// licenseWith sets a license key with these features, signed by the development key the test
-// profile trusts.
-func licenseWith(t *testing.T, features ...licensekey.Feature) {
-	t.Helper()
-	key, err := licensekey.Issue(licensekey.DevPrivateKey(), nil, features...)
-	require.NoError(t, err)
-	t.Setenv("SPHERICON_LICENSE_KEY", key)
+// staffEdition is an Edition that grants the `staff` feature and adds nothing.
+func staffEdition(i do.Injector) {
+	do.OverrideValue(i, app.EditionGrant{Licensed: true, Features: []instancestates.LicenseFeature{instancestates.LicenseStaff}})
 }
 
-func TestNewRefusesASaaSInstanceWithoutALicenseKey(t *testing.T) {
+func TestNewStartsASaaSInstanceWhoseEditionGrantsStaff(t *testing.T) {
 	saas(t)
-	t.Setenv("SPHERICON_LICENSE_KEY", "")
 
-	_, err := app.New("test", app.WithEdition(wiring.Edition))
-
-	require.ErrorContains(t, err, "staff")
-}
-
-func TestNewRefusesASaaSInstanceWhoseKeyLacksStaff(t *testing.T) {
-	saas(t)
-	licenseWith(t, licensekey.FeatureAudit)
-
-	_, err := app.New("test", app.WithEdition(wiring.Edition))
-
-	require.ErrorContains(t, err, "staff")
-}
-
-func TestNewStartsASaaSInstanceLicensedForStaff(t *testing.T) {
-	saas(t)
-	licenseWith(t, licensekey.FeatureStaff)
-
-	a, err := app.New("test", app.WithEdition(wiring.Edition))
-
-	require.NoError(t, err)
-	app.ReportShutdown(a.Shutdown(t.Context()))
-}
-
-func TestNewStartsASelfHostedInstanceWithoutALicenseKey(t *testing.T) {
-	baseline(t)
-	t.Setenv("SPHERICON_MODE", "selfhosted")
-	t.Setenv("SPHERICON_LICENSE_KEY", "")
-
-	a, err := app.New("test", app.WithEdition(wiring.Edition))
+	a, err := app.New("test", app.WithEdition(staffEdition))
 
 	require.NoError(t, err)
 	app.ReportShutdown(a.Shutdown(t.Context()))

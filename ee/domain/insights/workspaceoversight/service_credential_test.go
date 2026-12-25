@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -64,7 +65,7 @@ func getIdentity(t *testing.T, handler http.Handler, bearer string) *httptest.Re
 func TestAServiceReadsItsOwnIdentityOnTheInternalListener(t *testing.T) {
 	h := newHarness(t)
 
-	got := identity(t, h.env.ServiceClient(t, primary))
+	got := identity(t, eetest.ServiceClient(t, h.env, primary))
 
 	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, got.Name)
 	assert.ElementsMatch(t, []serviceapi.ServiceScope{
@@ -72,7 +73,7 @@ func TestAServiceReadsItsOwnIdentityOnTheInternalListener(t *testing.T) {
 	}, got.Scopes)
 	assert.True(t, got.ExpiresAt.IsNull(), "a credential without an expiry reports none")
 
-	withExpiry := identity(t, h.env.ServiceClient(t, second))
+	withExpiry := identity(t, eetest.ServiceClient(t, h.env, second))
 	expiry, ok := withExpiry.ExpiresAt.Get()
 	require.True(t, ok)
 	assert.WithinDuration(t, time.Now().Add(30*24*time.Hour), time.Time(expiry), time.Hour)
@@ -174,7 +175,7 @@ func TestAWriteUnderACredentialIsAttributedToItsNameInTheAuditLog(t *testing.T) 
 	// test writes: audit attribution of a scoped write is the subject
 	_, err := scoped.Tag().Create().SetName("attributed-tag").SetNameKey("attributed-tag").Save(t.Context())
 	require.NoError(t, err)
-	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	h.env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 
 	stored := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().Where(auditentry.TargetName("attributed-tag")).OnlyX(t.Context())
 	assert.Equal(t, auditactor.Service, stored.ActorKind)
@@ -200,7 +201,7 @@ func TestAWriteUnderACredentialIsAttributedToItsNameInTheAuditLog(t *testing.T) 
 }
 
 func TestWithoutALicenseNothingIsServedAndTheModuleRefuses(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	env := eetest.Setup(t, eetest.WithoutLicense())
 
 	internal := getIdentity(t, env.Internal, primary)
 	assert.Equal(t, http.StatusNotFound, internal.Code, "the service endpoints are not routed without the license")

@@ -310,14 +310,14 @@ func TestAuditEntriesOfTheDeletedUserKeepTheirIdAndName(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDelete)
+	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDelete)
 
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{strconv.FormatInt(fixtures.AcmeMemberMembershipID, 10)}, targets)
-	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
-	assert.Equal(t, fixtures.MemberMaryName, got[0].Actor.Name.Value)
-	assert.Equal(t, testhelper.ID(fixtures.MemberMaryID), got[0].Actor.ID.Value)
-	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionMembershipDelete)
+	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
+	assert.Equal(t, fixtures.MemberMaryName, got[0].Actor.Name)
+	assert.Equal(t, testhelper.ID(fixtures.MemberMaryID), got[0].Actor.ID)
+	globex := env.AuditEntries(t, fixtures.GlobexID, events.ActionMembershipDelete)
 	globexTargets := auditTargetIDs(globex)
 	assert.Equal(t, []string{strconv.FormatInt(fixtures.GlobexMaryMembershipID, 10)}, globexTargets, "every Workspace the User belonged to records its own removal")
 }

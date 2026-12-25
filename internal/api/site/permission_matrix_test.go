@@ -20,6 +20,8 @@ const (
 	created  = http.StatusCreated
 	noRecord = http.StatusNotFound
 	rejected = http.StatusBadRequest
+	// unlicensed is the answer of the Audit log, which the core alone does not keep.
+	unlicensed = http.StatusPaymentRequired
 )
 
 // guarded is one operation of /ui that declares a Permission, sent as each Role of Acme.
@@ -41,8 +43,8 @@ func acmePath(rest string) string {
 // ADR 0061 is a request.
 var permissionMatrix = []guarded{
 	{siteapi.PermissionMembersManage, http.MethodDelete, acmePath("/invitations/" + testhelper.ID(999999)), "", noRecord, noRecord, refused},
-	{siteapi.PermissionAuditRead, http.MethodGet, acmePath("/audit-entries"), "", ok, ok, refused},
-	{siteapi.PermissionAuditConfigure, http.MethodGet, acmePath("/audit-entries/retention"), "", ok, ok, refused},
+	{siteapi.PermissionAuditRead, http.MethodGet, acmePath("/audit-entries"), "", unlicensed, unlicensed, refused},
+	{siteapi.PermissionAuditConfigure, http.MethodGet, acmePath("/audit-entries/retention"), "", unlicensed, unlicensed, refused},
 	{siteapi.PermissionTokensManage, http.MethodDelete, acmePath("/tokens/" + testhelper.ID(999999)), "", noRecord, noRecord, refused},
 	{siteapi.PermissionIntegrationsManage, http.MethodDelete, acmePath("/integrations/" + testhelper.ID(999999)), "", noRecord, noRecord, refused},
 	{siteapi.PermissionWebhooksManage, http.MethodGet, acmePath("/webhooks"), "", ok, ok, refused},

@@ -1,3 +1,7 @@
+// Package commandline is the driver package of the Enterprise Edition's commands
+// (ee/commandline/commands): it reads their arguments and prints their results.
+//
+// Governed by ee/LICENSE.
 package commandline
 
 import (

@@ -13,8 +13,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ee/licensekey"
-	"github.com/getsphericon/sphericon/ee/wiring"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
@@ -58,9 +56,8 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 
 func TestStartAppliesTheMarketingEmailArmingUpgrade(t *testing.T) {
 	saas(t)
-	licenseWith(t, licensekey.FeatureStaff)
-	a, _ := lifecycleApp(t, app.WithEdition(wiring.Edition))
-	// test writes: startup applies the arming policy using the retained Unschedule Audit entry
+	a, _ := lifecycleApp(t, app.WithEdition(staffEdition))
+	// test writes: startup applies the arming policy to the Workspace of the archived, sent Broadcast
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
 	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })
 
@@ -68,7 +65,7 @@ func TestStartAppliesTheMarketingEmailArmingUpgrade(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { cleanup.Close(sqlDB, "the startup database") })
 	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, sqlDB)))
-	ws, err := client.Workspace.Get(t.Context(), fixtures.UnscheduledArmingID)
+	ws, err := client.Workspace.Get(t.Context(), fixtures.SqWithdrawID)
 	require.NoError(t, err)
 	require.NotNil(t, ws.MarketingEmailArmedAt)
 	require.NotNil(t, ws.SecondFactorRequiredAt)

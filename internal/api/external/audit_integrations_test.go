@@ -2,7 +2,6 @@ package external_test
 
 import (
 	"encoding/json"
-	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -10,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -97,8 +95,8 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 		[]string{smtpSecret, row.ConfigEncrypted, updated.ConfigEncrypted})
 }
 
-// Sending domain writes through /api, are audited under the
-// token, the DKIM key never reaches the entry, and the owner reads the entries on /ui.
+// Sending domain writes through /api, are audited under the token,
+// and the DKIM key never reaches the entry.
 func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -124,16 +122,4 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 		[]string{"sending_domain.create", "sending_domain.update", "sending_domain.discard"},
 		[]string{"dkim_private_key_encrypted"},
 		[]string{"PRIVATE KEY", row.DkimPrivateKeyEncrypted, updated.DkimPrivateKeyEncrypted})
-
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	domainEntries := lo.Filter(page.Items, func(item siteapi.AuditEntryResource, _ int) bool {
-		return strings.HasPrefix(string(item.Action), "sending_domain.")
-	})
-	domainActions := lo.Map(domainEntries, func(item siteapi.AuditEntryResource, _ int) string { return string(item.Action) })
-	assert.Equal(t, []string{"sending_domain.discard", "sending_domain.update", "sending_domain.create"}, domainActions, "newest first")
-	for _, item := range domainEntries {
-		assert.Equal(t, siteapi.AuditActorKindAPIToken, item.Actor.Kind)
-	}
 }

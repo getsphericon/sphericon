@@ -7,17 +7,17 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	entusage "github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestPruneNeverRemovesAClosedUsageSnapshot(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	closed := []int64{fixtures.ShredderUsageSnapshotID}
 
-	n, err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst.AddDate(5, 0, 0) }).Prune(t.Context(), fixtures.ShredderID)
+	n, err := retention(env, eetest.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst.AddDate(5, 0, 0) }).Prune(t.Context(), fixtures.ShredderID)
 	require.NoError(t, err)
 
 	assert.Equal(t, 1, n, "the prune ran and removed Shredder's one old Audit entry")

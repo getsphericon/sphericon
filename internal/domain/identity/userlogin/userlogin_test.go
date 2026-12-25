@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -53,13 +52,11 @@ func newRig(t *testing.T) rig {
 // logins are the methods of the `user.login` entries of the User, one per Workspace entry.
 func (r rig) logins(t *testing.T, userID int64) map[int64]any {
 	t.Helper()
-	r.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	entries := r.env.Unscoped.AuditEntry.Query().
-		Where(auditentry.Action(events.ActionUserLogin), auditentry.TargetID(testhelper.ID(userID))).
-		AllX(t.Context())
 	out := map[int64]any{}
-	for _, e := range entries {
-		out[e.WorkspaceID] = e.Diff["method"]
+	for _, e := range testhelper.Queued[*events.AuditEntry](t, r.env, events.NameAuditEntry) {
+		if e.Action == events.ActionUserLogin && e.TargetID == testhelper.ID(userID) {
+			out[e.WorkspaceID] = e.Diff["method"]
+		}
 	}
 	return out
 }

@@ -1,4 +1,4 @@
-package external_test
+package ee_test
 
 import (
 	"encoding/json"
@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +19,7 @@ import (
 )
 
 func TestExternalAuditListNeedsTheAuditReadScope(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	ctx := t.Context()
 
 	for _, scopes := range [][]apitokens.Scope{{}, {apitokens.ScopeContactsRead, apitokens.ScopeEventsRead, apitokens.ScopeTokensRead}} {
@@ -41,7 +42,7 @@ func TestExternalAuditListNeedsTheAuditReadScope(t *testing.T) {
 }
 
 func TestExternalAuditListIsTenantIsolated(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
 	page, err := globex.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
 	require.NoError(t, err)
@@ -55,7 +56,7 @@ func TestExternalAuditListIsTenantIsolated(t *testing.T) {
 }
 
 func TestExternalAuditListPaginatesByNumber(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
 
@@ -82,7 +83,7 @@ func TestExternalAuditListPaginatesByNumber(t *testing.T) {
 
 // The total counts the entries that match the filters, not the whole log.
 func TestExternalAuditTotalFollowsTheFilters(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
 	total := func(p externalapi.AuditEntriesListParams) int32 {
 		p.PageSize = externalapi.NewOptInt32(1)
@@ -99,7 +100,7 @@ func TestExternalAuditTotalFollowsTheFilters(t *testing.T) {
 }
 
 func TestExternalAuditFiltersNarrowTheRead(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
 	str := externalapi.NewOptString
 	day := func(m time.Month) externalapi.OptTimestamp {
@@ -136,7 +137,7 @@ func TestExternalAuditFiltersNarrowTheRead(t *testing.T) {
 // A Staff member's id cannot be probed through /api either: Initech's log holds an entry by a
 // Staff member (InitechAuditStaffSuspend).
 func TestExternalAuditStaffIdCannotBeProbed(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeAuditRead))
 
@@ -153,7 +154,7 @@ func TestExternalAuditStaffIdCannotBeProbed(t *testing.T) {
 // Nor can the address and the browser a Staff member worked from: they are not shown, and the address
 // matches no entry.
 func TestExternalAuditStaffAddressIsNeitherShownNorMatched(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeAuditRead))
 
@@ -170,7 +171,7 @@ func TestExternalAuditStaffAddressIsNeitherShownNorMatched(t *testing.T) {
 }
 
 func TestExternalAuditListWithoutLicenseIsPaymentRequired(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	env := eetest.Setup(t, eetest.WithoutLicense())
 	_, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusPaymentRequired)
 }

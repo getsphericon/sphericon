@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/api/service"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -23,7 +24,7 @@ var (
 )
 
 func TestACredentialCannotActOutsideItsScopes(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	needsHolds := map[string][]serviceapi.ServiceScope{"NeedsHolds": {serviceapi.ServiceScopeHoldsWrite}, "NeedsNothing": nil}
 	security := service.NewServiceSecurity(testhelper.Module[*servicecredentials.Module](env), needsHolds)
 

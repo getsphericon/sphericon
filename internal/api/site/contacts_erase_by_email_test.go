@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -112,11 +113,11 @@ func TestSiteContactsEraseByEmailAuditEntryHoldsNoAddress(t *testing.T) {
 	err := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "contact.delete")
+	got := env.AuditEntries(t, fixtures.AcmeID, "contact.delete")
 
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.ContactExportSubjectID)}, targets)
-	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
+	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
 	assert.NotContains(t, fmt.Sprintf("%+v", got[0]), fixtures.ContactExportSubjectEmail)
-	assert.Empty(t, got[0].Target.Name.Value, "no name of the erased Contact")
+	assert.Empty(t, got[0].TargetName, "no name of the erased Contact")
 }

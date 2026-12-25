@@ -63,10 +63,10 @@ func TestAnOwnerSetsTheTimezoneAndItIsRecordedInTheAuditLog(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"timezone":{"from":null,"to":"Europe/Berlin"}}`, string(diff))
 
-	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWorkspaceUpdate)
+	recorded := env.AuditEntries(t, fixtures.AcmeID, events.ActionWorkspaceUpdate)
 	recordedTargets := auditTargetIDs(recorded)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, recordedTargets)
-	assert.Equal(t, fixtures.OwnerJohnName, recorded[0].Actor.Name.Value)
+	assert.Equal(t, fixtures.OwnerJohnName, recorded[0].Actor.Name)
 }
 
 func TestSettingTheSameTimezoneAgainRecordsNothing(t *testing.T) {

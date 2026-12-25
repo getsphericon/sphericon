@@ -29,10 +29,10 @@ func requireDomainJoined(t *testing.T, env *testhelper.TestEnv, email string) {
 	joined := membershipFacts(acmeMembersNamed(members, email))
 	require.Equal(t, []memberFacts{domainJoiner(email)}, joined, "%s is a member of Acme", email)
 	joiner := userByEmail(t, env, email)
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDomainJoin)
+	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDomainJoin)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(joiner.ID)}, targets)
-	assert.Equal(t, "system", string(got[0].Actor.Kind))
+	assert.Equal(t, "system", got[0].Actor.Kind)
 }
 
 func requireNotInAcme(t *testing.T, env *testhelper.TestEnv, email string) {
@@ -193,7 +193,7 @@ func TestAnInviterWhoAcceptsTheirOwnCopyLinkJoinsNoDomainWorkspace(t *testing.T)
 	acceptAnonymously(t, env, created.Invitations[0].InviteURL[strings.LastIndex(created.Invitations[0].InviteURL, "/")+1:])
 
 	requireNotInAcme(t, env, "someone@acme.com")
-	joins := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDomainJoin)
+	joins := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDomainJoin)
 	assert.Empty(t, joins)
 }
 
@@ -220,7 +220,7 @@ func TestAnAdminInvitationToTheDomainWorkspaceMakesAnAdminAndNoDomainJoin(t *tes
 	got := acmeMembersNamed(acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail)), colleague.Email)
 	roles := lo.Map(got, func(m siteapi.SiteMembershipResource, _ int) siteapi.SiteMembershipRole { return m.Role })
 	require.Equal(t, []siteapi.SiteMembershipRole{siteapi.SiteMembershipRoleAdmin}, roles, "the domain rule never lowers an explicit Role")
-	joins := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDomainJoin)
+	joins := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDomainJoin)
 	assert.Empty(t, joins)
 }
 

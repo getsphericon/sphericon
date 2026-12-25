@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
+	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
@@ -32,7 +33,7 @@ var withSupport = testhelper.WithConfig(func(c *config.Config) { c.SupportEmail 
 
 func detector(t *testing.T, env *testhelper.TestEnv) *pass {
 	t.Helper()
-	return newDetector(env, testhelper.License(t, licensekey.FeatureStaff), limits)
+	return newDetector(env, eetest.License(t, licensekey.FeatureStaff), limits)
 }
 
 // pass runs the detector at a moment a test picks: the detector reads the clock it was built
@@ -111,7 +112,7 @@ var defaultThresholds = abusedetector.Limits{VolumeFloor: 20, FreezeComplaintBP:
 func at(days int) time.Time { return time.Now().Add(-time.Duration(days) * 24 * time.Hour) }
 
 func TestAWorkspaceOverTheFreezeLimitIsFrozenAndItsOwnersTold(t *testing.T) {
-	env := testhelper.Setup(t, withSupport)
+	env := eetest.Setup(t, withSupport)
 
 	summary, err := detector(t, env).Run(t.Context(), at(overDay))
 
@@ -143,9 +144,9 @@ func recipients(env *testhelper.TestEnv) []string {
 }
 
 func TestNothingRunsWithoutTheStaffLicense(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
-	for _, lic := range []*licensekey.License{nil, testhelper.License(t), testhelper.License(t, licensekey.FeatureRetention)} {
+	for _, lic := range []*licensekey.License{nil, eetest.License(t), eetest.License(t, licensekey.FeatureRetention)} {
 		d := newDetector(env, lic, limits)
 		summary, err := d.Run(t.Context(), at(overDay))
 		require.NoError(t, err)
@@ -157,7 +158,7 @@ func TestNothingRunsWithoutTheStaffLicense(t *testing.T) {
 }
 
 func TestBelowTheVolumeFloorNothingHappensEvenAtAHundredPercent(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	summary, err := detector(t, env).Run(t.Context(), at(floorDay)) // every send bounced hard
 
@@ -171,7 +172,7 @@ func TestBelowTheVolumeFloorNothingHappensEvenAtAHundredPercent(t *testing.T) {
 // A Sender rejection is no hard bounce (ADR 0267): over the volume floor, 65% of them freezes
 // nothing, though 65% hard bounces would pass the freeze limit.
 func TestSenderRejectionsDoNotFreeze(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	summary, err := detector(t, env).Run(t.Context(), at(senderRejectionDay))
 
@@ -197,7 +198,7 @@ func TestEachLimitAtAndJustUnderItsBoundary(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			env := testhelper.Setup(t)
+			env := eetest.Setup(t)
 
 			summary, err := detector(t, env).Run(t.Context(), at(c.day))
 
@@ -212,7 +213,7 @@ func TestEachLimitAtAndJustUnderItsBoundary(t *testing.T) {
 // Complaint rate is over delivered mail (ADR 0053): with no delivery notice at all it is
 // undefined, so even 25% complaints per send are not judged on this metric.
 func TestWithNoDeliveryNoticesTheComplaintRateIsNotJudged(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	summary, err := detector(t, env).Run(t.Context(), at(noDeliveryDay))
 
@@ -237,8 +238,8 @@ func TestComplaintsAtReportingProvidersAreJudgedWhenMostMailIsAtGmail(t *testing
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			d := newDetector(env, testhelper.License(t, licensekey.FeatureStaff), defaultThresholds)
+			env := eetest.Setup(t)
+			d := newDetector(env, eetest.License(t, licensekey.FeatureStaff), defaultThresholds)
 
 			summary, err := d.Run(t.Context(), at(c.day))
 
@@ -253,8 +254,8 @@ func TestComplaintsAtReportingProvidersAreJudgedWhenMostMailIsAtGmail(t *testing
 // The Complaint rate's floor counts the deliveries to providers that report complaints (ADR 0185):
 // under it the complaints are not judged however high they run.
 func TestUnderTheComplaintRatesFloorTheComplaintsAreNotJudged(t *testing.T) {
-	env := testhelper.Setup(t)
-	d := newDetector(env, testhelper.License(t, licensekey.FeatureStaff), defaultThresholds)
+	env := eetest.Setup(t)
+	d := newDetector(env, eetest.License(t, licensekey.FeatureStaff), defaultThresholds)
 
 	summary, err := d.Run(t.Context(), at(underComplaintFloorDay))
 
@@ -265,7 +266,7 @@ func TestUnderTheComplaintRatesFloorTheComplaintsAreNotJudged(t *testing.T) {
 }
 
 func TestAnyOneOfSeveralDomainsFreezesTheWholeWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	summary, err := detector(t, env).Run(t.Context(), at(multiDay))
 
@@ -275,11 +276,11 @@ func TestAnyOneOfSeveralDomainsFreezesTheWholeWorkspace(t *testing.T) {
 }
 
 func TestAFreezeIsAuditedAsTheSystem(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	_, err := detector(t, env).Run(t.Context(), at(overDay))
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 
 	entry, err := env.DB.Scoped(fixtures.VandelayID).AuditEntry().Query().
 		Where(auditentry.Action(events.ActionWorkspaceSuspend)).Only(t.Context())
@@ -291,7 +292,7 @@ func TestAFreezeIsAuditedAsTheSystem(t *testing.T) {
 }
 
 func TestAFailedFreezeNoticeLeavesTheFreezeInPlace(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	env.SystemMail.SetErr(assert.AnError)
 
 	summary, err := detector(t, env).Run(t.Context(), at(overDay))
@@ -304,7 +305,7 @@ func TestAFailedFreezeNoticeLeavesTheFreezeInPlace(t *testing.T) {
 
 // Monarch is suspended and Bluth in its deletion window, both over the freeze limit.
 func TestASuspendedWorkspaceAndOneInItsDeletionWindowAreNotJudged(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	summary, err := detector(t, env).Run(t.Context(), at(unjudgedDay))
 
@@ -319,7 +320,7 @@ func TestASuspendedWorkspaceAndOneInItsDeletionWindowAreNotJudged(t *testing.T) 
 }
 
 func TestTheDetectorNeverLiftsASuspension(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	d := detector(t, env)
 	_, err := d.Run(t.Context(), at(overDay))
 	require.NoError(t, err)
@@ -334,7 +335,7 @@ func TestTheDetectorNeverLiftsASuspension(t *testing.T) {
 }
 
 func TestAnExemptWorkspaceIsNotFrozenButCanBeSuspendedByHand(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	summary, err := detector(t, env).Run(t.Context(), at(overDay)) // Kramerica is at 50% complaints
 
@@ -353,7 +354,7 @@ func TestAnExemptWorkspaceIsNotFrozenButCanBeSuspendedByHand(t *testing.T) {
 // Workspace that is not exempt): over the freeze limit an hour ago, 19 sent with 3 complaints an hour
 // ahead and the 20th send two hours ahead.
 func TestAfterAnUnsuspendOnlyNewerEventsCountUntilTheFloorIsMetAgain(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	now := time.Now()
 	d := detector(t, env)
 	_, err := d.Run(t.Context(), now)
@@ -380,7 +381,7 @@ func TestAfterAnUnsuspendOnlyNewerEventsCountUntilTheFloorIsMetAgain(t *testing.
 // A job the tick queued judges its Workspace as it stands when the job runs: one suspended or in
 // its deletion window since then is left alone.
 func TestAJobForAWorkspaceThatLeftTheDetectorsReachChangesNothing(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	d := detector(t, env)
 	d.now = at(unjudgedDay)
 

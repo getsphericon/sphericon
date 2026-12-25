@@ -12,8 +12,6 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ee/api/service/serviceerror"
-	"github.com/getsphericon/sphericon/ee/api/staff/staffeeerror"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/forms/formerror"
@@ -58,14 +56,6 @@ var surfaces = map[string]func(context.Context, error) answer{
 	},
 	"staff": func(ctx context.Context, err error) answer {
 		p := stafferror.NewError(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
-	},
-	"staffee": func(ctx context.Context, err error) answer {
-		p := staffeeerror.NewError(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
-	},
-	"service": func(ctx context.Context, err error) answer {
-		p := serviceerror.NewError(ctx, err)
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 }

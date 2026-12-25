@@ -224,11 +224,10 @@ func TestSiteWorkspacesCreateMakesTheCallerOwner(t *testing.T) {
 	ids := listedWorkspaceIDs(list)
 	assert.ElementsMatch(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID), created.ID}, ids)
 
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, created.ID, events.ActionWorkspaceCreate)
+	entries := env.AuditEntries(t, testhelper.Key(created.ID), events.ActionWorkspaceCreate)
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{string(created.ID)}, targets, "creation is an Audit entry of the new Workspace")
-	name, _ := entries[0].Target.Name.Get()
-	assert.Equal(t, "Second Brand", name)
+	assert.Equal(t, "Second Brand", entries[0].TargetName)
 }
 
 func TestSiteWorkspacesCreateAllowsTwoWorkspacesWithOneName(t *testing.T) {

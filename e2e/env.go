@@ -21,14 +21,15 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/samber/do/v2"
+
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ee/licensekey"
-	"github.com/getsphericon/sphericon/ee/wiring"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -55,6 +56,11 @@ type Env struct {
 
 // SystemSenderFrom is the From address of the Instance's System sender in the suite.
 const SystemSenderFrom = "noreply@sphericon.e2e.test"
+
+// staffEdition grants the `staff` feature and adds no part: the suite is the core's.
+func staffEdition(i do.Injector) {
+	do.OverrideValue(i, app.EditionGrant{Licensed: true, Features: []instancestates.LicenseFeature{instancestates.LicenseStaff}})
+}
 
 // Boot starts Mailpit and the full application (job queue, HTTP server)
 // on a free loopback port and returns the Env with a stop function. The database named
@@ -104,12 +110,8 @@ func Boot() (_ *Env, _ func(), err error) {
 	// The Instance's System sender is Mailpit too: with no verified Sending domain a Test send
 	// goes from it (ADR 0041), and platform mail lands in the same catcher.
 	// The suite runs the SaaS: its flows (the verification mail, the Sign-up survey) are the ones
-	// the saas Mode switches on (ADR 0060), and the Mode needs a License key with `staff`, which
-	// the development key signs, and the values only a deployment gives.
-	licenseKey, err := licensekey.IssueDev()
-	if err != nil {
-		return nil, nil, fmt.Errorf("issue the development license key: %w", err)
-	}
+	// the saas Mode switches on (ADR 0060), and the Mode needs the `staff` feature, which
+	// staffEdition grants, and the values only a deployment gives.
 	internalPort, err := freePort(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -121,7 +123,6 @@ func Boot() (_ *Env, _ func(), err error) {
 		"SPHERICON_SYSTEM_EMAIL_CREDENTIALS": fmt.Sprintf(`{"host":%q,"port":%q}`, mp.SMTPHost, strconv.Itoa(mp.SMTPPort)),
 		"SPHERICON_SYSTEM_EMAIL_FROM":        SystemSenderFrom,
 		"SPHERICON_MODE":                     "saas",
-		"SPHERICON_LICENSE_KEY":              licenseKey,
 		"SPHERICON_STAFF_JWT_SECRET":         "e2e-staff-secret-distinct-from-the-site-one",
 		"SPHERICON_INTERNAL_ADDR":            fmt.Sprintf("127.0.0.1:%d", internalPort),
 		"SPHERICON_TRACKING_CNAME_TARGET":    "edge.sphericon.e2e.test",
@@ -150,7 +151,7 @@ func Boot() (_ *Env, _ func(), err error) {
 		return nil, nil, err
 	}
 	testEnv := &Env{}
-	a, err := app.New(config.EnvTest, app.WithListener(ln), app.WithClock(testEnv.now), app.WithEdition(wiring.Edition))
+	a, err := app.New(config.EnvTest, app.WithListener(ln), app.WithClock(testEnv.now), app.WithEdition(staffEdition))
 	if err != nil {
 		cleanup.Close(ln, "listener")
 		return nil, nil, fmt.Errorf("start application: %w", err)

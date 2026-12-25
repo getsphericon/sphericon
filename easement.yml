@@ -250,7 +250,8 @@ forbid_symbol:
 forbid_external:
   - name: github.com/samber/do
     allow: [wiring, ee-wiring]
-    because: no domain module or handler sees the DI container; a new dependency is a provider in internal/app/container.go, or in ee/wiring for the Edition's (docs/architecture/backend.md, DI)
+    allow_in: [e2e/env.go]
+    because: no domain module or handler sees the DI container; a new dependency is a provider in internal/app/container.go, or in ee/wiring for the Edition's (docs/architecture/backend.md, DI). The end-to-end suite builds the program, so it writes the Edition it passes
   - name: dayjs
     allow: [web-dates]
     because: dates go through src/utils/datetime.ts (src/AGENTS.md), which holds the plugins, the time zone and the formats; dayjs is imported only there and by the locale loading of the date inputs (`web-dates`)
@@ -337,8 +338,8 @@ components:
     because: the modules /ui and /api are both built from are those two surfaces' own code; no other driver and no core package is built from them
 
   # The wiring: the places that build the whole program. The core's (internal/app, internal/server,
-  # internal/doctor) names no Edition: a program hands it one (app.WithEdition), and only the test
-  # harness (internal/testhelper) imports the Enterprise Edition's.
+  # internal/doctor) names no Edition: a program hands it one (app.WithEdition), as a test
+  # hands the harness (internal/testhelper) one.
   wiring:
     in: [internal/app, internal/server, internal/testhelper, internal/doctor, internal/healthcheck]
 
@@ -349,11 +350,12 @@ components:
   # `layers` cannot open), and only its own wiring (ee/wiring) assembles it.
   #
   # The Enterprise Edition's wiring (ee/wiring): it registers the License, the Edition and its jobs in
-  # the core's container (app.Edition). Its command line (ee/commandline) hands it to the core's.
+  # the core's container (app.Edition). Its command line (ee/commandline) hands it to the core's, and
+  # its test harness (ee/eetest) to the core's harness.
   ee-wiring:
-    in: ee/wiring
-    allow_importers: [ee-cli, wiring]
-    because: only a program and the test harness add the Edition to the core; the core's own wiring takes it as an argument (app.WithEdition) and never imports it
+    in: [ee/wiring, ee/eetest]
+    allow_importers: [ee-cli]
+    because: only a program and the Edition's tests add the Edition to the core; the core's wiring takes it as an argument (app.WithEdition) and never imports it
   # The handlers of the Enterprise surfaces (the Staff console's Enterprise sections and the service
   # endpoints), over the modules ee/domain/insights/workspaceoversight and ee/domain/identity/servicecredentials.
   # The Edition (ee/ee.go) builds them.
@@ -364,20 +366,20 @@ components:
   # The Edition itself (ee/ee.go): the one package that assembles the Enterprise modules and surfaces.
   ee-edition:
     in: 'ee/*.go'
-    allow_importers: [ee-wiring, wiring]
+    allow_importers: [ee-wiring]
     because: only the wiring assembles the Enterprise Edition
   # The Enterprise job runner (ee/jobs, ADR 0111): the workers, periodic schedules and event
   # consumers of the Enterprise modules and use cases, a driver with the core runner's rules. Only
   # the wiring builds it and hands its jobextension.Extension to the core's job client.
   ee-runner:
     in: ee/jobs
-    allow_importers: [ee-wiring, wiring]
+    allow_importers: [ee-wiring]
     because: the Enterprise job runner is a driver (ADR 0111) that only the wiring builds; no Enterprise module, use case or the Edition imports it
   # The runtime License key's gate (ee/licensekey): it imports nothing of ours, and every Enterprise
   # package asks it what the License switches on.
   ee-licensekey:
     in: ee/licensekey
-    allow_importers: [wiring, 'ee-*']
+    allow_importers: ['ee-*']
     because: the core never imports the Enterprise Edition; the wiring reads the License key, and every Enterprise package asks it what the License switches on
   # The Enterprise use cases (ADR 0102, ADR 0112): an operation no single module can own, such as
   # the advanced-retention prune over the License, the Workspaces' windows and the Audit entries.
@@ -386,7 +388,7 @@ components:
   ee-usecase:
     in: ee/usecase/*
     isolated: true
-    allow_importers: [ee-api, ee-runner, ee-edition, ee-wiring, wiring]
+    allow_importers: [ee-api, ee-runner, ee-edition, ee-wiring]
     because: an Enterprise use case is called by an Enterprise driver (a surface, a job of ee/jobs) and built by the Edition or the wiring; no domain module imports one, and no use case imports another (ADR 0102)
   # The Enterprise domain modules (ADR 0102), in the core's contexts: an Enterprise module of a
   # context imports the core's modules of its context and of the contexts below, and the Enterprise
@@ -396,8 +398,8 @@ components:
   # endpoints), which the command line issues, rotates and revokes (ADR 0026).
   ee-domain-identity:
     in: 'ee/domain/identity/**'
-    allow_importers: ['ee-domain-*', ee-usecase, ee-api, ee-edition, ee-cli, ee-wiring, wiring]
-    because: an Enterprise domain module is reached by the Enterprise use cases, surfaces and modules of its context and above, the Edition and the wiring, and the Service credentials by the command line, the only way one is issued, rotated or revoked (ADR 0026); no other core package imports the Enterprise Edition
+    allow_importers: ['ee-domain-*', ee-usecase, ee-api, ee-edition, ee-cli, ee-wiring]
+    because: an Enterprise domain module is reached by the Enterprise use cases, surfaces and modules of its context and above, the Edition and the wiring, and the Service credentials by the command line, the only way one is issued, rotated or revoked (ADR 0026); no core package imports the Enterprise Edition
   # Insights: the Audit entries (auditentries) and
   # the Usage figures (usages), which own their tables, the Abuse detector (abusedetector), its
   # limits, its reading of a Workspace's standing and its hourly pass over every Workspace
@@ -406,7 +408,7 @@ components:
   # modules and the other insights modules, of the core and of the Edition.
   ee-domain-insights:
     in: 'ee/domain/insights/**'
-    allow_importers: ['ee-domain-*', ee-usecase, ee-api, ee-runner, ee-edition, ee-wiring, wiring]
+    allow_importers: ['ee-domain-*', ee-usecase, ee-api, ee-runner, ee-edition, ee-wiring]
     because: an Enterprise domain module is reached by the Enterprise use cases, surfaces and modules of its context, the Edition and the wiring; the core never imports the Enterprise Edition
   # What stays unchecked in the Enterprise Edition (ADR 0110), as in the core
   # (`domain-<context>-unchecked`): a subpackage `<module>unchecked` of an Enterprise module, imported
@@ -795,10 +797,19 @@ components:
     because: a tool package serves a command of the repository under tools/ (a generator or a CI check), never the application
   # What tests share below the harness: the committed fixtures' loader and catalog (fixtures, which
   # tools/seed also loads into the development database), an in-process DNS server (dnstest) and the
-  # check of a Telemetry report against its contract (telemetryschema). Tests are not checked, so
+  # check of a Telemetry report against its contract (telemetryschema), the search for enums
+  # converted by a plain conversion (enumcasts) and the check of the declared constraints
+  # (constraintcheck). Tests are not checked, so
   # only the harness is a checked importer.
   testsupport:
-    in: [internal/fixtures, internal/dnstest, internal/telemetryschema]
+    in:
+      [
+        internal/fixtures,
+        internal/dnstest,
+        internal/telemetryschema,
+        internal/goverterenum/enumcasts,
+        internal/constraintcheck,
+      ]
     allow_importers: [wiring, commands]
     because: test support serves the tests and the harness (internal/testhelper), and the seeding command (tools/seed); no tier and no driver imports it
 
@@ -807,7 +818,8 @@ components:
 # It stands in place of a `may_depend_on` list in each component: such a list holds only an edge
 # the order does not give, with its reason. The wiring builds the program from everything below it.
 # The drivers (each API surface, MCP, the job runners, the command line, the Enterprise surfaces,
-# and the Edition, which builds them) never import each other; below them the code they share, the
+# and the Edition, which builds them) never import each other, except that the Edition's command line
+# imports the core's; below them the code they share, the
 # security handlers and the Problem mapping, and the surfaces' generated packages, which no use case
 # and no domain module sees. The use cases, core and Enterprise, are an open layer (ADR 0111): a
 # driver calls a domain module directly when one module holds the operation, and a use case when it
@@ -1116,8 +1128,6 @@ rules:
         because: the wiring builds the Telemetry report's client (ADR 0104), which stays outside `layers`
       - name: testsupport
         because: the test harness (internal/testhelper) loads the committed fixtures, which stay outside `layers`
-      - name: ee-wiring
-        because: the test harness (internal/testhelper) builds its Instance with the Enterprise Edition
     because: wiring is where the program is assembled; it builds the Telemetry report's client and reads the host the report describes (ADR 0104)
 
   web-generated:

@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/do/v2"
 	"github.com/samber/lo"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -161,11 +163,19 @@ func TestABackfilledEventReachesNoWebhook(t *testing.T) {
 	assert.Equal(t, "purchase", delivered.EventName)
 }
 
+// licensedAudit is the Audit log of an Edition whose License has it, which this package only asks that.
+type licensedAudit struct{ app.EditionAudit }
+
+func (licensedAudit) Licensed() bool { return true }
+
 // An Audit entry is delivered under its bus type, so an endpoint selects it as "audit.entry", and
 // only to an endpoint that selects it (ADR 0022). A Staff member appears in it only as "Sphericon
 // staff", like on every read surface: the staff id never reaches a customer's SIEM.
 func TestAnAuditEntryReachesOnlyTheEndpointThatSelectsItWithTheStaffMasked(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.WithEdition(func(i do.Injector) {
+		do.OverrideValue(i, app.EditionGrant{Features: []instancestates.LicenseFeature{instancestates.LicenseStaff}})
+		do.OverrideValue(i, app.EditionParts{Audit: licensedAudit{}})
+	}, nil))
 	publishEvent(t, env, &events.AuditEntry{
 		WorkspaceID: fixtures.InitechID, Actor: events.Actor{Kind: events.ActorStaff, ID: "op-42", Name: "Jane Staff"},
 		Action: events.ActionWorkspaceSuspend, TargetType: workspace.Label,

@@ -7,8 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -191,11 +189,11 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 	assert.Negative(t, cleared.MaxAge)
 	assert.Empty(t, env.SystemMail.Messages())
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionUserSignOutEverywhere)
+	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserSignOutEverywhere)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets)
-	assert.Equal(t, "John", got[0].Actor.Name.Value)
-	assert.Equal(t, "user", got[0].Target.Type)
+	assert.Equal(t, "John", got[0].Actor.Name)
+	assert.Equal(t, "user", got[0].TargetType)
 }
 
 func TestSignOutEverywhereNeedsASession(t *testing.T) {

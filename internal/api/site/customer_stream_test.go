@@ -75,23 +75,23 @@ func TestSiteCustomerStreamResumes(t *testing.T) {
 			settings.Parameters["group"] = "members"
 			saveStreamImport(t, owner, at, settings)
 			saveStreamImport(t, owner, at, settings)
-			changes := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.configure")
+			changes := env.AuditEntries(t, testhelper.Key(workspace), "connection.configure")
 			require.Equal(t, []string{string(account.ID)}, auditTargetIDs(changes))
-			diff, err := json.Marshal(changes[0].Diff.Value)
+			diff, err := json.Marshal(changes[0].Diff)
 			require.NoError(t, err)
 			assert.JSONEq(t, `{"import_stream":{"to":"people"},"import_settings":{"from":null,
 				"to":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}}}`, string(diff))
 			settings.Mode = siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual)
 			saveStreamImport(t, owner, at, settings)
-			rechanges := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.configure")
+			rechanges := env.AuditEntries(t, testhelper.Key(workspace), "connection.configure")
 			require.Equal(t, []string{string(account.ID), string(account.ID)}, auditTargetIDs(rechanges))
-			rediff, err := json.Marshal(rechanges[0].Diff.Value)
+			rediff, err := json.Marshal(rechanges[1].Diff)
 			require.NoError(t, err)
 			assert.JSONEq(t, `{"import_settings":{
 				"from":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}},
 				"to":{"mode":"manual","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}},
 				"import_stream":{"to":"people"}}`, string(rediff))
-			assert.Equal(t, "Customer directory", rechanges[0].Target.Name.Value)
+			assert.Equal(t, "Customer directory", rechanges[1].TargetName)
 			settings.Mode = siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll)
 			saveStreamImport(t, owner, at, settings)
 			member := env.SiteActor(t, fixtures.MemberMaryEmail)

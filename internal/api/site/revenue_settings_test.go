@@ -144,8 +144,8 @@ func TestEveryChangeOfTheRevenueSettingsIsAuditedAndARepeatIsNot(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"reporting_currency":{"from":null,"to":"EUR"},"attribution_window_days":{"from":5,"to":10}}`, string(diff))
 
-	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWorkspaceUpdate)
-	actors := lo.Map(recorded, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.Name.Value })
+	recorded := env.AuditEntries(t, fixtures.AcmeID, events.ActionWorkspaceUpdate)
+	actors := lo.Map(recorded, func(e *events.AuditEntry, _ int) string { return e.Actor.Name })
 	assert.Equal(t, []string{fixtures.AdminAliceName}, actors)
 }
 

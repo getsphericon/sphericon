@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	eejobs "github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
@@ -48,15 +49,15 @@ func envelopeNames(queued []events.Envelope) []string {
 // An audited change inserts one audit job; working it stores the Audit entry once, also when
 // river retries the job.
 func TestAnAuditedChangeIsStoredOnceThroughItsJob(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	recordEntry(t, env)
 	queued := env.EventJobs(t, eejobs.EntryEventArgs{}.Kind())
 	names := envelopeNames(queued)
 	require.Equal(t, []string{events.NameAuditEntry}, names)
 
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	env.RetryJobs(t, testhelper.EditionJobs...)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
+	env.RetryJobs(t, eetest.EditionJobs...)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 
 	stored := entryKeys(t, env)
 	assert.Equal(t, []string{queued[0].ID}, stored)
@@ -64,13 +65,13 @@ func TestAnAuditedChangeIsStoredOnceThroughItsJob(t *testing.T) {
 
 // Without the audit license the job is worked and stores nothing.
 func TestAnUnlicensedInstanceStoresNoAuditEntry(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	env := eetest.Setup(t, eetest.WithoutLicense())
 	recordEntry(t, env)
 	queued := env.EventJobs(t, eejobs.EntryEventArgs{}.Kind())
 	names := envelopeNames(queued)
 	require.Equal(t, []string{events.NameAuditEntry}, names, "the job is queued whatever the license")
 
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 
 	stored := entryKeys(t, env)
 	assert.Empty(t, stored)

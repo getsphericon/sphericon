@@ -1,4 +1,4 @@
-package external_test
+package ee_test
 
 import (
 	"testing"
@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -23,9 +24,9 @@ func renameContact(t *testing.T, env *testhelper.TestEnv, bearer string, contact
 	// test writes: the Contact update through the credential is the operation under test: every caller asserts the audit entry it records with that credential
 	_, err := env.ExternalOverMCP(t, bearer).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
-		externalapi.ContactsUpdateParams{ContactID: entityIDString(contactID), IfMatch: testhelper.ETag(revision)})
+		externalapi.ContactsUpdateParams{ContactID: testhelper.EID[externalapi.EntityID](contactID), IfMatch: testhelper.ETag(revision)})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
 }
 
 // contactUpdateCredential is the credential of the one contact.update entry of the Workspace's
@@ -43,7 +44,7 @@ func contactUpdateCredential(t *testing.T, env *testhelper.TestEnv, workspaceID,
 // The Audit log tells an Agent connection from a person without parsing a name: an entry of a write
 // through an Agent connection reads back with the Agent connection, its token and its client (ADR 0132).
 func TestTheAuditLogReadsAnAgentConnectionWithItsClient(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerAgentConnectionPrefix, fixtures.LacunaOwnerAgentConnectionSecret)
 
 	renameContact(t, env, lenas, fixtures.ContactLacunaAdaID)
@@ -69,7 +70,7 @@ func TestTheAuditLogReadsAnAgentConnectionWithItsClient(t *testing.T) {
 
 // An Agent connection whose client registered itself dynamically has no host, and is recorded with none.
 func TestTheAuditLogReadsAnAgentConnectionOfAClientWithoutAHostWithNone(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	mels := credentials.APIToken.Value(fixtures.VehementMemberAgentConnectionPrefix, fixtures.VehementMemberAgentConnectionSecret)
 
 	renameContact(t, env, mels, fixtures.ContactVehementVicID)
@@ -86,7 +87,7 @@ func TestTheAuditLogReadsAnAgentConnectionOfAClientWithoutAHostWithNone(t *testi
 
 // A Personal token reads back as itself, with its name, never as its User's session.
 func TestTheAuditLogReadsAPersonalTokenAsItself(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	mels := credentials.APIToken.Value(fixtures.VehementMemberPersonalTokenPrefix, fixtures.VehementMemberPersonalTokenSecret)
 
 	renameContact(t, env, mels, fixtures.ContactVehementVicID)

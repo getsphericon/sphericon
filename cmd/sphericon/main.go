@@ -2,8 +2,8 @@
 package main
 
 import (
-	"github.com/getsphericon/sphericon/ee/commandline"
+	eecommands "github.com/getsphericon/sphericon/ee/commandline/commands"
 	"github.com/getsphericon/sphericon/internal/commandline/commands"
 )
 
-func main() { commands.Main(commandline.Edition) }
+func main() { commands.Main(eecommands.Edition) }

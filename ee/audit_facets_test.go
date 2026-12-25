@@ -1,4 +1,4 @@
-package site_test
+package ee_test
 
 import (
 	"net/http"
@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/eetest"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -34,7 +35,7 @@ func facetActors(facets *siteapi.SiteAuditFacets) []facetActor {
 
 // Globex's fixture log: Jane (user 2) under two names, an unnamed API token and the system.
 func TestAuditFacetsOfferWhatOccursInTheLog(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	facets := auditFacets(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityID](fixtures.GlobexID))
 
 	assert.Equal(t, []siteapi.AuditAction{
@@ -51,7 +52,7 @@ func TestAuditFacetsOfferWhatOccursInTheLog(t *testing.T) {
 
 // Initech's log holds an entry by a platform Staff member: the facets name no staff identity.
 func TestAuditFacetsNeverExposeAStaffIdentity(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 	facets := auditFacets(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), testhelper.EID[siteapi.EntityID](fixtures.InitechID))
 
 	assert.Equal(t, []facetActor{
@@ -61,7 +62,7 @@ func TestAuditFacetsNeverExposeAStaffIdentity(t *testing.T) {
 }
 
 func TestAuditFacetsAreOwnerAndAdminOnly(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := eetest.Setup(t)
 
 	_, member := env.SiteActor(t, fixtures.MemberMaryEmail).SiteAuditFacets(t.Context(), siteapi.SiteAuditFacetsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, member, http.StatusForbidden, "a member is refused")

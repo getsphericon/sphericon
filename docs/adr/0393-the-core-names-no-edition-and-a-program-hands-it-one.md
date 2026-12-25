@@ -35,7 +35,7 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
 - **The command line is a package, and a binary is a main over it.** `commands.Main` of
   `internal/commandline/commands` takes a `commands.Edition`: the `app.Edition`, the doctor's line on
   the License key and the Edition's own commands. `cmd/sphericon` is one call with
-  `commandline.Edition` of `ee/commandline`, which adds `service-credential`. The zero value is the
+  the `Edition` of `ee/commandline/commands`, which adds `service-credential`. The zero value is the
   core's command line.
 
 ## Considered options
@@ -48,5 +48,7 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
 ## Consequences
 
 - `samber/do` is imported by `ee/wiring` too, which easement allows.
-- The `core` rule of depguard keeps `ee/` out of the core's production code. The test harness is exempt: it
-  builds its Instance with the Enterprise Edition.
+- The `core` rule of depguard keeps `ee/` out of `internal/` and `e2e/`, tests included. The core's
+  harness grants the `staff` feature and no part of an Edition, and `ee/eetest` is that harness with
+  the Enterprise Edition. A test of what the Audit log stores or shows is the Edition's; a test of a
+  core operation asserts the Audit entry it publishes.

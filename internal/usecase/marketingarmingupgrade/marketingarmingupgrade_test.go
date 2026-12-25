@@ -97,22 +97,6 @@ func TestMarketingEmailUpgradeUsesPublishedHistoryAndPreservesTheExistingDeadlin
 	assert.True(t, withheld.SecondFactorWithheld)
 }
 
-func TestMarketingEmailUpgradeReadsRetainedUnschedulingAudit(t *testing.T) {
-	at := time.Date(2026, time.December, 16, 15, 0, 0, 0, time.UTC)
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS), testhelper.WithClock(func() time.Time { return at }))
-	id := testhelper.EID[siteapi.EntityID](fixtures.UnscheduledArmingID)
-	owner := env.SiteActor(t, fixtures.UnscheduledArmingOwnerEmail)
-	before := workspaceOf(t, owner, id)
-	require.True(t, before.MarketingEmailArmedAt.Null)
-
-	// test writes: the upgrade locks a Workspace whose retained Broadcast was returned to draft
-	require.NoError(t, testhelper.Module[*marketingarmingupgrade.UseCase](env).Apply(t.Context()))
-
-	after := workspaceOf(t, owner, id)
-	assert.Equal(t, at, time.Time(after.MarketingEmailArmedAt.Value).UTC())
-	assert.Equal(t, at, time.Time(after.SecondFactorRequiredAt.Value).UTC())
-}
-
 func TestMarketingEmailUpgradeRequiresArmingEvidenceAndSaaS(t *testing.T) {
 	for _, tc := range []struct {
 		name        string

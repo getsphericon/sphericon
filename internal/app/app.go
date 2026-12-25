@@ -493,7 +493,7 @@ func (a *App) stop(ctx context.Context) error {
 	return errors.Join(a.Server.Shutdown(ctx), a.Metrics.Shutdown(ctx), a.Internal.Shutdown(ctx))
 }
 
-// The modules and use cases the staff member commands call (cmd/sphericon, a driver, ADR 0111), each
+// The modules and use cases the staff member commands call (internal/commandline/commands, a driver, ADR 0111), each
 // built by the container only when a command asks for it, so a command constructs only what it
 // uses.
 
