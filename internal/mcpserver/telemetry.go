@@ -37,7 +37,7 @@ var callerErrors = []int64{jsonrpc.CodeParseError, jsonrpc.CodeInvalidRequest, j
 //
 // tools and prompts are the names the server has: another name is the caller's own text and is left
 // out. The SDK refuses an unknown method before its middleware.
-func measured(tools, prompts map[string]bool) (mcp.Middleware, error) {
+func measured(tools, prompts map[string]bool, now func() time.Time) (mcp.Middleware, error) {
 	duration, err := mcpconv.NewServerOperationDuration(otel.Meter(otelScope),
 		metric.WithExplicitBucketBoundaries(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300))
 	if err != nil {
@@ -60,7 +60,7 @@ func measured(tools, prompts map[string]bool) (mcp.Middleware, error) {
 					attrs = append(attrs, semconv.GenAIPromptName(params.Name))
 				}
 			}
-			start := time.Now()
+			start := now()
 			ctx, span := tracer.Start(ctx, name, trace.WithSpanKind(trace.SpanKindServer),
 				trace.WithAttributes(append(slices.Clone(attrs), semconv.McpMethodNameKey.String(method))...))
 			defer span.End()
@@ -72,7 +72,7 @@ func measured(tools, prompts map[string]bool) (mcp.Middleware, error) {
 			if failed {
 				span.SetStatus(codes.Error, "")
 			}
-			duration.Record(ctx, time.Since(start).Seconds(), mcpconv.MethodNameAttr(method), append(attrs, outcome...)...)
+			duration.Record(ctx, now().Sub(start).Seconds(), mcpconv.MethodNameAttr(method), append(attrs, outcome...)...)
 			return res, err
 		}
 	}, nil

@@ -70,7 +70,7 @@ func New(tools *Projection, api http.Handler, auth Authenticator, resourceMetada
 	for _, book := range books {
 		promptNames[book.name] = true
 	}
-	measure, err := measured(toolNames, promptNames)
+	measure, err := measured(toolNames, promptNames, approvals.Now)
 	if err != nil {
 		return nil, err
 	}
