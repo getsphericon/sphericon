@@ -978,7 +978,7 @@
   "emailrender.html.never_closed_before": "html: <{{.Tag}}> не закрыт перед </{{.Before}}>",
   "emailrender.html.closes_nothing": "html: </{{.Tag}}> ничего не закрывает",
   "problem.if_match_required": "это условное изменение: отправьте в If-Match ETag ресурса в том виде, в каком вы его прочитали",
-  "problem.resource_unavailable": "Связанный ресурс недоступен в этом пространстве.",
+  "problem.resource_unavailable": "Связанный ресурс недоступен в этом рабочем пространстве.",
   "problem.body_too_large": "тело запроса больше предела в {{.Limit}} байт",
   "problem.transition": "Это действие невозможно в текущем состоянии.",
   "problem.authentication_required": "требуется вход",
