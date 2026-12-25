@@ -14,6 +14,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -212,6 +213,16 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 			return View{}, err
 		}
 	}
+	// Every question to the Provider is asked here, before the transaction that may hold the
+	// Workspace lock, so a slow answer holds up no other write; what it was asked with is compared
+	// again inside the transaction.
+	var basis *connections.SMSAccount
+	if account == nil {
+		var err error
+		if basis, err = m.accountBasis(ctx, s, senderConnection(&in.Config)); err != nil {
+			return View{}, err
+		}
+	}
 	channel, plaintext, err := m.marshal(ctx, s, in.Config)
 	if err != nil {
 		return View{}, err
@@ -239,9 +250,8 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 	if err != nil {
 		return View{}, err
 	}
-	if enabled && account != nil {
-		capability, _ := providercatalog.SenderCapability(channel)
-		if err := account.RequireCapability(capability, validation.Nested(fieldname.Config, fieldname.ConnectionID)); err != nil {
+	if enabled {
+		if err := m.requireNewSender(ctx, s, channel, senderConnection(&in.Config), account); err != nil {
 			return View{}, err
 		}
 	}
@@ -253,10 +263,8 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		if err := m.refuseSecondSender(ctx, ts, use, senderConnection(&in.Config), 0); err != nil {
 			return err
 		}
-		if enabled && account == nil {
-			if err := m.requireSenderCapability(ctx, ts, channel, senderConnection(&in.Config), validation.Nested(fieldname.Config, fieldname.ConnectionID)); err != nil {
-				return err
-			}
+		if err := m.requireSameAccount(ctx, ts, basis); err != nil {
+			return err
 		}
 		if err := m.requireAccountVersion(ctx, ts, senderConnection(&in.Config), plaintext); err != nil {
 			return err
@@ -371,13 +379,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	// Validate and collect the changes up front so a refusal short-circuits before the
 	// transaction opens.
 	if cfg := in.Config.Ptr(); cfg != nil {
-		moved, err := m.rewriteAccount(ctx, s, cmp.Or(senderConnection(cfg), row.ConnectionID))
+		row, in.Revision, err = m.rewriteBeforeEdit(ctx, s, row, cmp.Or(senderConnection(cfg), row.ConnectionID), in.Revision)
 		if err != nil {
 			return View{}, err
-		}
-		// The rewrite moved the revision of the sender the caller read.
-		if in.Revision != nil && slices.Contains(moved, id) {
-			in.Revision = new(*in.Revision + 1)
 		}
 	}
 
@@ -394,6 +398,11 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	}
 	var edit configEdit
 
+	asked, err := m.askAboutEdit(ctx, s, row, in)
+	if err != nil {
+		return View{}, err
+	}
+
 	// The save holds the Workspace's lock (ADR 0108): a promotion to default and a new config, which
 	// may change the From its sends go out with, move Live use, which the Removal check of a deletion
 	// reads under the lock. A deletion that holds it first leaves no row to edit.
@@ -406,10 +415,10 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
-		if err := m.checkSenderActivation(ctx, wl.Scope(), row, in); err != nil {
+		if err := m.requireStillAsked(ctx, wl.Scope(), asked, row); err != nil {
 			return err
 		}
-		edit, err = m.prepareConfigEdit(ctx, wl.Scope(), kind, row, in)
+		edit, err = m.prepareConfigEdit(ctx, wl.Scope(), kind, row, in, asked.sealed)
 		if err != nil {
 			return err
 		}
@@ -458,6 +467,21 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	return m.viewOf(ctx, s, updated)
 }
 
+// rewriteBeforeEdit brings the stored settings of the account an edit of row writes to its current
+// version, and answers the sender and the revision the edit is then made on: the rewrite moves both
+// the config and the revision of the sender the caller read.
+func (m *Module) rewriteBeforeEdit(ctx context.Context, s *ent.Scoped, row *ent.Integration, account, revision *int64) (*ent.Integration, *int64, error) {
+	moved, err := m.rewriteAccount(ctx, s, account)
+	if err != nil || !slices.Contains(moved, row.ID) {
+		return row, revision, err
+	}
+	if revision != nil {
+		revision = new(*revision + 1)
+	}
+	row, err = m.editableRevision(ctx, s, row.ID, revision)
+	return row, revision, err
+}
+
 func (m *Module) editableRevision(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Integration, error) {
 	row, err := m.editable(ctx, s, id)
 	if err != nil {
@@ -484,6 +508,56 @@ func (m *Module) checkSenderActivation(ctx context.Context, s *ent.Scoped, row *
 	return nil
 }
 
+// requireNewSender refuses a new enabled sender whose account does not offer its Channel: an account
+// the same write inserts answers from what was read to prepare it, any other is asked.
+func (m *Module) requireNewSender(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64, account *connections.PreparedAccount) error {
+	field := validation.Nested(fieldname.Config, fieldname.ConnectionID)
+	if account == nil {
+		return m.requireSenderCapability(ctx, s, channel, id, field)
+	}
+	capability, _ := providercatalog.SenderCapability(channel)
+	return account.RequireCapability(capability, field)
+}
+
+// askedEdit is what an edit asked the Provider before the Workspace lock was taken, and what it asked
+// about.
+type askedEdit struct {
+	// read is the sender as it was asked about, nil for an edit that asks nothing.
+	read  *ent.Integration
+	basis *connections.SMSAccount
+	// sealed is the edit's config, validated and sealed; nil when it sends none.
+	sealed *string
+}
+
+// askAboutEdit asks the Provider every question the edit of row raises, so a slow answer holds up no
+// other write of the Workspace; requireStillAsked compares what it was asked about under the lock. A
+// hook is still registered under the lock, where its claim is made.
+func (m *Module) askAboutEdit(ctx context.Context, s *ent.Scoped, row *ent.Integration, in UpdateInput) (askedEdit, error) {
+	var asked askedEdit
+	if in.Config.Ptr() != nil || (in.Enabled.Or(false) && !row.Enabled) {
+		basis, err := m.accountBasis(ctx, s, cmp.Or(senderConnection(in.Config.Ptr()), row.ConnectionID))
+		if err != nil {
+			return askedEdit{}, err
+		}
+		asked.read, asked.basis = row, basis
+	}
+	if err := m.checkSenderActivation(ctx, s, row, in); err != nil {
+		return askedEdit{}, err
+	}
+	sealed, err := m.sealEditedConfig(ctx, s, row, in.Config.Ptr())
+	asked.sealed = sealed
+	return asked, err
+}
+
+// requireStillAsked is ErrRevisionChanged when the sender or its account is no longer what the
+// Provider was asked about.
+func (m *Module) requireStillAsked(ctx context.Context, s *ent.Scoped, asked askedEdit, row *ent.Integration) error {
+	if asked.read != nil && !sameSender(asked.read, row) {
+		return ErrRevisionChanged
+	}
+	return m.requireSameAccount(ctx, s, asked.basis)
+}
+
 func (m *Module) requireSenderCapability(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64, field string) error {
 	if id == nil {
 		return nil
@@ -499,12 +573,50 @@ func (m *Module) requireSenderCapability(ctx context.Context, s *ent.Scoped, cha
 	return m.connections.CheckAuthorization(ctx, account).RequireCapability(capability, field)
 }
 
-func (m *Module) prepareConfigEdit(ctx context.Context, s *ent.Scoped, kind providerKind, row *ent.Integration, in UpdateInput) (configEdit, error) {
+func (m *Module) prepareConfigEdit(ctx context.Context, s *ent.Scoped, kind providerKind, row *ent.Integration, in UpdateInput, sealed *string) (configEdit, error) {
 	if kind.hooked != nil {
-		return kind.hooked.edit(ctx, m, s, row, in)
+		return kind.hooked.edit(ctx, m, s, row, in, sealed)
 	}
-	sealed, err := m.sealEditedConfig(ctx, s, row, in.Config.Ptr())
-	return configEdit{sealed: sealed}, err
+	return configEdit{sealed: sealed}, nil
+}
+
+// sameSender reports whether now holds what the Provider was asked about when read was read.
+func sameSender(read, now *ent.Integration) bool {
+	return read.ConfigEncrypted == now.ConfigEncrypted && read.Enabled == now.Enabled &&
+		lo.FromPtr(read.ConnectionID) == lo.FromPtr(now.ConnectionID)
+}
+
+// accountBasis is the authorization of the account id as it stands when the Provider is about to be
+// asked about it, for requireSameAccount to compare when the answer is saved. It is nil for no
+// account, and for one that opens no authorization: there is nothing to ask with.
+func (m *Module) accountBasis(ctx context.Context, s *ent.Scoped, id *int64) (*connections.SMSAccount, error) {
+	if id == nil {
+		return nil, nil
+	}
+	account, err := m.connections.Authorize(ctx, s, *id, false)
+	if errors.Is(err, connections.ErrNotFound) || errors.Is(err, connections.ErrSettingsUnopened) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &account, nil
+}
+
+// requireSameAccount is ErrRevisionChanged when the account's authorization is no longer the one
+// basis holds, so an answer about other credentials is not saved.
+func (m *Module) requireSameAccount(ctx context.Context, s *ent.Scoped, basis *connections.SMSAccount) error {
+	if basis == nil {
+		return nil
+	}
+	now, err := m.connections.Authorize(ctx, s, basis.ID, false)
+	if err != nil {
+		return err
+	}
+	if now.Version != basis.Version || !maps.Equal(now.Authorization, basis.Authorization) {
+		return ErrRevisionChanged
+	}
+	return nil
 }
 
 // saveEdit writes an Update to the Integration row: apply sets what it changes and promote makes it
@@ -568,7 +680,15 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, row *e
 	if cfg == nil {
 		return nil, nil
 	}
-	_, plaintext, err := m.marshal(ctx, scope, *cfg)
+	edited := *cfg
+	if cfg.Generic != nil {
+		generic, err := m.keepSecrets(ctx, row, *cfg.Generic)
+		if err != nil {
+			return nil, err
+		}
+		edited.Generic = &generic
+	}
+	_, plaintext, err := m.marshal(ctx, scope, edited)
 	if err != nil {
 		return nil, err
 	}

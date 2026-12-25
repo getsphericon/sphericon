@@ -9,6 +9,8 @@ status: accepted
 > served at a permanent public address, and the content references that address as it references
 > any picture's, so the document, the render and every Channel stay as they are. The pictures travel
 > as links, never inside the email. Telegram's and push's images stay https URLs.
+> A Workspace's Tracking host serves that Workspace's Images only, as it does its links; the
+> Instance's own origins serve every key.
 
 Message content was email's subject plus HTML with Liquid merge tags (ADR 0040), and a Template is
 a saved copy of it. The new Channels (ADR 0074) carry different things: a text on SMS, formatted

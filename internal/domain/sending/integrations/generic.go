@@ -61,8 +61,12 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 	for i, w := range stored.Warnings {
 		warnings[i] = connections.CheckWarning{Code: connections.WarningCode(w.Code), Property: w.Property}
 	}
+	values := maps.Clone(stored.Values)
+	for _, name := range stored.Secrets {
+		delete(values, name)
+	}
 	return RedactedConfig{Generic: &RedactedGeneric{
-		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: stored.Values, Address: stored.Address, DisplayName: stored.DisplayName,
+		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: values, Address: stored.Address, DisplayName: stored.DisplayName,
 		CallbackSetup: stored.CallbackSetup, SettingsVersion: stored.SettingsVersion,
 		Warnings: warnings,
 	}}, nil
@@ -126,7 +130,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 	}
 	stored := messaging.GenericSenderConfig{
 		ProviderID: in.ProviderID,
-		Channel:    in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName, FromName: fromName,
+		Channel:    in.Channel, Values: values, Secrets: use.Schema.SecretNames(values), Address: use.Schema.Address(values), DisplayName: use.DisplayName, FromName: fromName,
 	}
 	if in.pending != nil || in.ConnectionID != nil {
 		stored.SettingsVersion = use.Setup.Version
@@ -159,6 +163,32 @@ func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, in GenericC
 	return warnings
 }
 
+// keepSecrets gives an edit of the sender the saved value of each secret it leaves blank: no read
+// shows one, so the form sends it blank, as the form of an account does.
+func (m *Module) keepSecrets(ctx context.Context, row *ent.Integration, in GenericConfig) (GenericConfig, error) {
+	saved, err := storedGeneric(m.cipher, row)
+	if err != nil {
+		return in, err
+	}
+	// An edit that moves the sender is refused (refuseGenericChange): it takes no secret along.
+	if saved.ProviderID != in.ProviderID || row.Channel != in.Channel {
+		return in, nil
+	}
+	use, err := m.providerCatalog.SenderUse(ctx, in.ProviderID, in.Channel)
+	if err != nil {
+		return in, err
+	}
+	values := map[string]string{}
+	maps.Copy(values, in.Values)
+	for name, value := range saved.Values {
+		if use.Schema.IsSecret(name) && strings.TrimSpace(values[name]) == "" {
+			values[name] = value
+		}
+	}
+	in.Values = values
+	return in, nil
+}
+
 // keepUnknown carries into an edit of the sender the saved values this release's schema does not
 // name: a release of the same settings version saved them (ADR 0349).
 func (m *Module) keepUnknown(ctx context.Context, row *ent.Integration, in GenericConfig, plaintext []byte) ([]byte, error) {
@@ -183,6 +213,11 @@ func (m *Module) keepUnknown(ctx context.Context, row *ent.Integration, in Gener
 		edited.Values = map[string]string{}
 	}
 	maps.Copy(edited.Values, kept)
+	for _, name := range saved.Secrets {
+		if _, ok := kept[name]; ok {
+			edited.Secrets = append(edited.Secrets, name)
+		}
+	}
 	return json.Marshal(edited)
 }
 

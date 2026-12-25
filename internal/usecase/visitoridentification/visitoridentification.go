@@ -200,7 +200,8 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 // claim binds (ADR 0171): only while the Visitor is anonymous or already that Contact's, stitching
 // its anonymous Events onto the Contact. It finds the Contact by the token alone, writes it nothing
 // and hands it none of the Visitor's Bindings. A token that does not stand (another kind, past its
-// exp, of another Workspace, signed with another key), a Contact that is gone, and a request whose
+// exp, of another Workspace, signed with another key), a Contact that is gone, a Workspace that has
+// turned Link identity tokens off since it signed one, and a request whose
 // User-Agent names a known crawler bind nothing and are no error: the caller answers alike whatever
 // the token binds, so a token cannot be probed.
 func (u *LinkIdentity) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in LinkIdentityInput) error {
@@ -217,6 +218,11 @@ func (u *LinkIdentity) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in L
 		return nil
 	}
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// Turning the switch off ends the tokens already sent too.
+		ws, err := ts.Workspace(ctx)
+		if err != nil || !ws.LinkIdentityEnabled {
+			return err
+		}
 		c, err := u.contacts.Get(ctx, ts, id.ContactID)
 		if errors.Is(err, contacts.ErrNotFound) {
 			return nil

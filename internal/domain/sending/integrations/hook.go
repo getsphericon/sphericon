@@ -325,11 +325,7 @@ func (h hooked) releaseKey(ctx context.Context, m *Module, account connections.S
 // the save commits: a sender that holds its hook after the edit registers it again when it was just
 // enabled or moved to another account, keeping what is pending. One that lets the hook go releases it
 // once the save commits.
-func (h hooked) edit(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, in UpdateInput) (configEdit, error) {
-	sealed, err := m.sealEditedConfig(ctx, s, row, in.Config.Ptr())
-	if err != nil {
-		return configEdit{}, err
-	}
+func (h hooked) edit(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, in UpdateInput, sealed *string) (configEdit, error) {
 	was := holdsHook(row)
 	will := holdsWebhook(in.Enabled.Or(row.Enabled), row.DiscardedAt) && row.ConnectionID != nil
 	connectionID := cmp.Or(senderConnection(in.Config.Ptr()), row.ConnectionID)

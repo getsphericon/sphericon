@@ -35,7 +35,7 @@ var (
 	ErrNotUTF8 = validation.Refuse("contactimports: the file is not UTF-8", i18n.ErrorsContactImportNotUtf8)
 	// ErrNoHeader means the file has no row, so no header.
 	ErrNoHeader = validation.Refuse("contactimports: the file has no header row", i18n.ErrorsContactImportNoHeader)
-	// ErrTooManyColumns means the header has more columns than an import maps.
+	// ErrTooManyColumns means a row has more cells than an import maps columns.
 	ErrTooManyColumns = validation.Refuse("contactimports: the file has too many columns", i18n.ErrorsContactImportTooManyColumns)
 	// ErrUnparsable means the file cannot be read as CSV: the refusal names the line.
 	ErrUnparsable = validation.Refuse("contactimports: the file cannot be read as CSV", i18n.ErrorsContactImportUnparsable)
@@ -50,8 +50,8 @@ type UploadInput struct {
 // Upload keeps a CSV file of Contacts as a new import of the Workspace, `uploaded`, after reading
 // it whole: it must be UTF-8 (a byte order mark is allowed and dropped), its cells separated by
 // commas, semicolons or tabs (whichever its header row has most of outside quotes), its first row a
-// header of at most the contract's columns, and every row readable by the standard library's CSV
-// reader; anything else is refused whole. The rows below the header are counted, and those with
+// header, no row of more cells than the contract's columns, and every row readable by the standard
+// library's CSV reader; anything else is refused whole. The rows below the header are counted, and those with
 // another number of cells than the header, which the run refuses. The file is kept as chunks of
 // ChunkSize in the import's transaction.
 func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (View, error) {
@@ -113,6 +113,10 @@ func Inspect(data []byte) (File, error) {
 		return File{}, ErrNotUTF8
 	}
 	f := File{Body: data, Delimiter: detectDelimiter(data)}
+	// Before any row is read: the reader allocates every cell of a row before it returns it.
+	if widerThan(data, f.Delimiter, contactimportbounds.ColumnsMaxItems) {
+		return File{}, ErrTooManyColumns.Args(map[string]any{"Max": contactimportbounds.ColumnsMaxItems})
+	}
 	r := newReader(bytes.NewReader(data), f.Delimiter)
 	header, err := r.Read()
 	if errors.Is(err, io.EOF) {
@@ -120,9 +124,6 @@ func Inspect(data []byte) (File, error) {
 	}
 	if err != nil {
 		return File{}, unparsable(err)
-	}
-	if len(header) > contactimportbounds.ColumnsMaxItems {
-		return File{}, ErrTooManyColumns.Args(map[string]any{"Max": contactimportbounds.ColumnsMaxItems})
 	}
 	f.Header = header
 	r.ReuseRecord = true // the rows are only counted
@@ -181,6 +182,29 @@ func detectDelimiter(data []byte) csvimport.Delimiter {
 		}
 	}
 	return best
+}
+
+// widerThan reports whether a row of data has more than cells cells, counting its delimiters outside
+// quotes without keeping anything of it. A quote that does not open a cell puts the count out of step,
+// and the reader refuses the file at that quote, before the rows after it.
+func widerThan(data []byte, d csvimport.Delimiter, cells int) bool {
+	delimiter := delimiters[d]
+	n, quoted := 1, false
+	for _, c := range data {
+		switch {
+		case c == '"':
+			quoted = !quoted
+		case quoted:
+		case c == '\n':
+			n = 1
+		case rune(c) == delimiter:
+			n++
+			if n > cells {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // newReader is the standard library's CSV reader of a file with the delimiter: any number of cells

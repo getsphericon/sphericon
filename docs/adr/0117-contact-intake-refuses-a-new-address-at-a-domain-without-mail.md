@@ -31,6 +31,9 @@ one the customer has. The row is stored and its result carries `disposable_email
 **Accepted silently:** a domain DNS gives no definite answer for (a timeout, SERVFAIL, the lookup
 budget spent). Nothing proves it wrong, and a resolver's outage must not empty an import.
 
+**An On-site form refuses every such address**, one a Contact holds included. Its visitor is
+anonymous, and an answer that differed for a held address would tell them whom the Workspace has.
+
 ## How
 
 - The domains are read once per batch, outside every row's transaction: one lookup per distinct

@@ -26,6 +26,7 @@ func lastConfirmationToAlice(t *testing.T, env *testhelper.TestEnv, sender *Defa
 	// test writes: the attempt the provider refuses is the operation under test: every caller asserts the failure it leaves
 	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "quoted",
+		Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}, jobrun.Attempt{Number: confirmationrequests.Attempts, Limit: confirmationrequests.Attempts})
 	message := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.SqConfirmerID),
 		outboundmessage.KindEQ(messagekind.Confirmation), outboundmessage.IdempotencyKey("confirmation:quoted")).OnlyX(t.Context())

@@ -33,6 +33,7 @@ func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) 
 	// test writes: delivering the Confirmation request to a refusing sender is the operation under test: the email must fail on the attempt that ends its job
 	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
+		Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
 
 	require.True(t, validation.IsRefusal(out.Err), "the refusal ends the job")
@@ -52,6 +53,7 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 	// test writes: delivering the Confirmation request to a provider refusing the account is the operation under test: the job waits on the hold and the message is not failed
 	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
+		Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
 
 	assert.Positive(t, out.Wait, "the job waits on the hold")
@@ -72,6 +74,7 @@ func TestTheLastAttemptOfAConfirmationEmailWaitsOutALiveClaim(t *testing.T) {
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, nil, clock.Now)
 	args := confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
+		Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}
 	last := jobrun.Attempt{Number: confirmationrequests.Attempts, Limit: confirmationrequests.Attempts}
 
@@ -114,6 +117,7 @@ func TestADeferredConfirmationEmailWaitsByTheRetryPolicy(t *testing.T) {
 	// test writes: delivering the Confirmation request over the provider's spent quota is the operation under test: the job must wait by the retry policy
 	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
+		Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
 
 	require.NoError(t, out.Err)
@@ -144,9 +148,18 @@ func TestARetryOfAConfirmationEmailNoLongerSentSettlesTheMessage(t *testing.T) {
 			message: fixtures.OutboundMessageSqConfirmerOldAddressID,
 			failure: "the contact's address changed before the message was sent",
 		},
+		"the address changed since the Workspace asked": {
+			args: confirmationrequests.SendArgs{
+				WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace,
+				Request: "old-address", Destination: "alice.before@sqconfirmer.example.com",
+			},
+			message: fixtures.OutboundMessageSqConfirmerOldAddressID,
+			failure: "the contact's address changed before the message was sent",
+		},
 		"the email is no longer set up": {
 			args: confirmationrequests.SendArgs{
 				WorkspaceID: fixtures.DispatchID, ContactID: fixtures.ContactDispatchDanID, AskedBy: outboundmessages.AskedByWorkspace, Request: "not-set-up",
+				Destination: fixtures.ContactDispatchDanEmail,
 			},
 			message: fixtures.OutboundMessageDispatchConfirmationID,
 			failure: "the confirmation email is no longer set up",

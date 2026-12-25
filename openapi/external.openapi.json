@@ -53198,7 +53198,7 @@
           },
           "values": {
             "$ref": "#/components/schemas/SenderValues",
-            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one."
           }
         },
         "description": "The template for omitting properties.",
@@ -53317,7 +53317,7 @@
           },
           "values": {
             "$ref": "#/components/schemas/SenderValues",
-            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one."
           },
           "address": {
             "type": "string",
@@ -53352,7 +53352,7 @@
           },
           "values": {
             "$ref": "#/components/schemas/SenderValues",
-            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one."
           }
         },
         "description": "A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).",

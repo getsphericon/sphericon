@@ -10,10 +10,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -226,7 +229,7 @@ func (u *UseCase) RunSegmentErasureBatch(ctx context.Context, s *ent.Scoped, arg
 
 func (u *UseCase) admitBatch(ctx context.Context, s *ent.Scoped, args RunSegmentErasureArgs) ([]*ent.SegmentErasureCandidate, error) {
 	var pending []*ent.SegmentErasureCandidate
-	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		job, err := u.segments.LockErasure(ctx, ts, args.ErasureID)
 		if ent.IsNotFound(err) {
 			return nil
@@ -234,10 +237,31 @@ func (u *UseCase) admitBatch(ctx context.Context, s *ent.Scoped, args RunSegment
 		if err != nil || !isSegmentErasureBatch(job, args) {
 			return err
 		}
+		allowed, err := mayStillErase(ctx, ts, job)
+		if err != nil {
+			return err
+		}
+		if !allowed {
+			_, err := u.stop(ctx, ts, pub, job)
+			return err
+		}
 		pending, err = u.segments.AdmitErasureBatch(ctx, ts, job, segmentErasureBatchSize)
 		return err
 	})
 	return pending, err
+}
+
+// mayStillErase reports whether the Member who confirmed job still has the access the confirmation
+// took: in the Workspace, not Deactivated (ADR 0318) and holding contacts:erase.
+func mayStillErase(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure) (bool, error) {
+	ms, err := s.Membership().Query().Where(membership.ID(job.MemberID), access.Active()).Only(ctx)
+	if ent.IsNotFound(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return memberships.Allows(ms.Role, memberships.PermContactsErase), nil
 }
 
 func isSegmentErasureBatch(job *ent.SegmentErasure, args RunSegmentErasureArgs) bool {

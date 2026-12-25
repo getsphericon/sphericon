@@ -146,7 +146,7 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if refusal.Wait > 0 {
 		return "", &ratelimit.WaitError{Policy: ratelimit.PolicyConfirmation, Refusal: refusal, At: m.now()}
 	}
-	return Accepted, m.enqueue(ctx, s, outboundmessages.AskedByWorkspace, linktarget.Confirmation{ContactID: c.ID})
+	return Accepted, m.enqueue(ctx, s, outboundmessages.AskedByWorkspace, linktarget.Confirmation{ContactID: c.ID, Destination: address})
 }
 
 // takeEmail reserves one confirmation email of a Destination from the Workspace.
@@ -311,7 +311,7 @@ type SendArgs struct {
 	ContactID int64                              `json:"contact_id"`
 	AskedBy   outboundmessages.ConfirmationAsker `json:"asked_by"`
 	Request   string                             `json:"request"`
-	// Destination binds a person’s request to the address they asked to confirm.
+	// Destination binds the request to the address it was asked for.
 	Destination             string                       `json:"destination,omitempty"`
 	FormEngagementConsentAt int64                        `json:"form_engagement_consent_at,omitempty"`
 	Form                    *linktarget.ConfirmationForm `json:"form,omitempty"`
@@ -333,7 +333,7 @@ var (
 )
 
 // Deliver sends the email of a request, the Workspace's confirmation email as it stands now, to the
-// Contact's address. A Contact gone since the request, one whose address changed since a person asked,
+// Contact's address. A Contact gone since the request, one whose address changed since it was asked,
 // or a confirmation email no longer set up, sends nothing and ends what an earlier attempt left
 // (EndQueued). What the send comes to for the job is Outbound send's (SendQueued).
 func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, attempt jobrun.Attempt) jobrun.Outcome {
@@ -345,7 +345,8 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 	if err != nil {
 		return jobrun.Outcome{Err: fmt.Errorf("confirmation email: read the contact: %w", err)}
 	}
-	if args.AskedBy == outboundmessages.AskedByPerson && lo.FromPtr(c.Email).String() != args.Destination {
+	// What the request was decided on is that address's consent state, not the Contact's.
+	if lo.FromPtr(c.Email).String() != args.Destination {
 		return m.out.EndQueued(ctx, s, outboundmessages.EndQueuedInput{Key: key, Cause: errAddressChanged, Attempt: attempt})
 	}
 	ws, err := s.Workspace(ctx)

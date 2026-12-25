@@ -1798,7 +1798,7 @@ var surfacesPackage = do.Package(
 				Links:      linksSurface(i),
 				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i), cfg.IngestOrigin(), cfg.AppURL),
 				Sources:    eventSourcesSurface(i),
-				Media:      apimedia.New(do.MustInvoke[*images.Module](i)),
+				Media:      apimedia.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*workspaces.Module](i)),
 				External:   do.MustInvoke[*externalAPI](i).Handler,
 				MCP:        mcp,
 				Staff:      staff,

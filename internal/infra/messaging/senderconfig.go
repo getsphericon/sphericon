@@ -8,9 +8,12 @@ import (
 // GenericSenderConfig is the sealed settings of a catalog sender. Address and
 // FromName are saved from the schema so reads and sends need no catalog lookup.
 type GenericSenderConfig struct {
-	ProviderID    providers.ID           `json:"providerId"`
-	Channel       channels.Channel       `json:"channel"`
-	Values        map[string]string      `json:"values"`
+	ProviderID providers.ID      `json:"providerId"`
+	Channel    channels.Channel  `json:"channel"`
+	Values     map[string]string `json:"values"`
+	// Secrets are the names of the Values the use schema marked `writeOnly` when they were saved: no
+	// read shows them, also while the Provider's manifest cannot be read.
+	Secrets       []string               `json:"secrets,omitempty"`
 	Address       string                 `json:"address"`
 	DisplayName   string                 `json:"displayName,omitempty"`
 	Warnings      []StoredSettingWarning `json:"warnings,omitempty"`

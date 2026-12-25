@@ -31,6 +31,8 @@ Condition already says it, with clicks, Orders and any other Event.
   a `contact.erased` Event is recorded and its webhook is delivered.
 - **It is a background job in batches** ([[0144-background-work-runs-per-workspace-in-batches-that-persist]]) that a person may stop. What is erased
   stays erased. One runs per Workspace at a time.
+- **The job runs with the access of the person who confirmed it.** Each batch checks that they are still in the
+  Workspace, not Deactivated, and may still erase Contacts; otherwise the job stops, as a person's stop does.
 - **The Audit log has one entry for the job**: who, the Segment's Condition, and the counts of the erased and
   the kept.
 - **There is no schedule.**

@@ -3,6 +3,8 @@ package providercatalog
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -67,7 +69,7 @@ func (m *Module) SenderUse(ctx context.Context, provider providers.ID, channel c
 	if raw == "" {
 		return SenderUse{}, ErrSetupUnsupported
 	}
-	schema, err := parseUseSchema(raw)
+	schema, err := parseSenderSchema(raw)
 	if err != nil {
 		return SenderUse{}, fmt.Errorf("read the %s use schema of provider %s: %w", capability, provider, err)
 	}
@@ -83,7 +85,7 @@ func ManifestSenderSchema(manifest *v1.ProviderManifest, channel channels.Channe
 	if ok {
 		for _, capability := range manifest.GetCapabilities() {
 			if capabilityNames[capability] == name {
-				schema, err := parseUseSchema(manifest.GetUseSchemasJson()[capability.String()])
+				schema, err := parseSenderSchema(manifest.GetUseSchemasJson()[capability.String()])
 				if err != nil {
 					return nil, capability
 				}
@@ -92,6 +94,18 @@ func ManifestSenderSchema(manifest *v1.ProviderManifest, channel channels.Channe
 		}
 	}
 	return nil, v1.Capability_CAPABILITY_UNSPECIFIED
+}
+
+// SecretNames are the names of the values the schema marks `writeOnly`, in order.
+func (s *Schema) SecretNames(values map[string]string) []string {
+	return slices.DeleteFunc(slices.Sorted(maps.Keys(values)), func(name string) bool { return !s.IsSecret(name) })
+}
+
+// Visible are the values a read shows: those Known keeps, without the secrets.
+func (s *Schema) Visible(values map[string]string) map[string]string {
+	visible := s.Known(values)
+	maps.DeleteFunc(visible, func(name, _ string) bool { return s.IsSecret(name) })
+	return visible
 }
 
 // Address is the address a sender with these values is shown by: the value of the field the

@@ -203,6 +203,21 @@ func parseSchema(raw string) (*Schema, error) { return parseSchemaOf(raw, false)
 // that takes nothing beyond its account.
 func parseUseSchema(raw string) (*Schema, error) { return parseSchemaOf(raw, true) }
 
+// parseSenderSchema is parseUseSchema for the schema a sender of a Channel is made with: the address
+// it is shown by (`x-identity`) is no secret.
+func parseSenderSchema(raw string) (*Schema, error) {
+	schema, err := parseUseSchema(raw)
+	if err != nil || schema == nil {
+		return schema, err
+	}
+	for _, name := range schema.Identity {
+		if schema.IsSecret(name) {
+			return nil, schemaProblem(ProblemDoesNotCompile, name, errors.New("x-identity must name a visible property"))
+		}
+	}
+	return schema, nil
+}
+
 func parseSchemaOf(raw string, noFields bool) (*Schema, error) {
 	if raw == "" {
 		return nil, nil

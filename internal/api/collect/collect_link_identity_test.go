@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -28,10 +29,21 @@ import (
 // anonymous Events stitched, none of its Bindings handed over. The collect call answers 204
 // whatever it binds.
 
+// setLinkIdentity turns Acme's Link identity tokens on or off, as its Owner does.
+func setLinkIdentity(t *testing.T, env *testhelper.TestEnv, enabled bool) {
+	t.Helper()
+	// test writes: the switch decides whether the token presented after it binds, which the callers assert
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesSetLinkIdentity(t.Context(),
+		&siteapi.SiteSetLinkIdentityInput{LinkIdentityEnabled: enabled, LinkIdentityHosts: []siteapi.LinkIdentityHost{"acme.example"}},
+		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	require.NoError(t, err)
+}
+
 // linkToken is the Link identity token a tracked link's click gives contactID of Acme, for a message
-// sent now.
+// sent now, the Workspace's switch turned on as it is when such a token is signed.
 func linkToken(t *testing.T, env *testhelper.TestEnv, contactID int64) string {
 	t.Helper()
+	setLinkIdentity(t, env, true)
 	token, err := env.Tracker.LinkIdentityToken(messagetoken.LinkIdentity{WorkspaceID: fixtures.AcmeID, ContactID: contactID}, time.Now())
 	require.NoError(t, err)
 	return token
@@ -68,6 +80,19 @@ func TestALinkIdentityTokenBindsAnAnonymousVisitorAndStitchesItsPageViews(t *tes
 	assert.EqualValues(t, fixtures.ContactBobID, bound)
 	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(stitched.ContactID))
 	assert.Nil(t, other.ContactID, "another device stays anonymous")
+}
+
+// A token signed while the switch was on binds nobody once the Workspace turns it off.
+func TestALinkIdentityTokenBindsNothingOnceTheWorkspaceTurnsThemOff(t *testing.T) {
+	env := testhelper.Setup(t)
+	const device = fixtures.EventAnonymousFirstVisitorID
+	token := linkToken(t, env, fixtures.ContactBobID)
+	setLinkIdentity(t, env, false)
+
+	presentToken(t, env.CollectAcme(t), device, token)
+
+	bound := visitorContact(t, env, device)
+	assert.Zero(t, bound)
 }
 
 // A Visitor of another Contact stays where it is.

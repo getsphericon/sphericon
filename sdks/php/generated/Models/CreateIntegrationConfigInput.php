@@ -122,7 +122,7 @@ class CreateIntegrationConfigInput implements AdditionalDataHolder, BackedModel,
     }
 
     /**
-     * Gets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+     * Gets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.
      * @return SenderValues|null
     */
     public function getValues(): ?SenderValues {
@@ -195,7 +195,7 @@ class CreateIntegrationConfigInput implements AdditionalDataHolder, BackedModel,
     }
 
     /**
-     * Sets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+     * Sets the values property value. The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.
      * @param SenderValues|null $value Value to set for the values property.
     */
     public function setValues(?SenderValues $value): void {

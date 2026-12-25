@@ -325,6 +325,55 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	assert.Equal(t, events.Became(float64(19)), entries[0].Diff["kept"])
 }
 
+// A running erasure acts with the access of the Member who confirmed it: without it the erasure
+// stops before its next batch and erases nobody.
+func TestSegmentErasureStopsOnceItsMemberIsDeactivated(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	admin := env.SiteActor(t, fixtures.InitechAdminAdaEmail)
+	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	_, err := admin.SiteSegmentErasuresCreate(ctx, &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
+	require.NoError(t, err)
+	_, err = owner.SiteMembershipsDeactivate(ctx, deactivateParams(fixtures.InitechID, fixtures.InitechAdminMembershipID))
+	require.NoError(t, err)
+
+	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+
+	view, err := owner.SiteSegmentErasurePreviewsGet(ctx, siteapi.SiteSegmentErasurePreviewsGetParams(erasureParams))
+	require.NoError(t, err)
+	job, set := view.Job.Get()
+	require.True(t, set)
+	assert.Equal(t, siteapi.SiteSegmentErasureStateStopped, job.ProgressState)
+	assert.Zero(t, job.Erased)
+	held := lookup(t, owner, erasureParams.WorkspaceID, fixtures.ContactErasableEmail)
+	assert.True(t, held.ContactHeld)
+}
+
+func TestSegmentErasureStopsOnceItsMemberMayNoLongerErase(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	admin := env.SiteActor(t, fixtures.InitechAdminAdaEmail)
+	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	_, err := admin.SiteSegmentErasuresCreate(ctx, &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
+	require.NoError(t, err)
+	_, err = owner.SiteMembershipsUpdate(ctx, &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
+		siteapi.SiteMembershipsUpdateParams{
+			WorkspaceID: erasureParams.WorkspaceID, MembershipID: idStr(fixtures.InitechAdminMembershipID),
+		})
+	require.NoError(t, err)
+
+	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+
+	view, err := owner.SiteSegmentErasurePreviewsGet(ctx, siteapi.SiteSegmentErasurePreviewsGetParams(erasureParams))
+	require.NoError(t, err)
+	job, set := view.Job.Get()
+	require.True(t, set)
+	assert.Equal(t, siteapi.SiteSegmentErasureStateStopped, job.ProgressState)
+	assert.Zero(t, job.Erased)
+	held := lookup(t, owner, erasureParams.WorkspaceID, fixtures.ContactErasableEmail)
+	assert.True(t, held.ContactHeld)
+}
+
 func TestArchivedSegmentRefusesNewErasureAndCanStopAnAdmittedJob(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

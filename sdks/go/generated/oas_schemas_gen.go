@@ -42004,7 +42004,8 @@ type FirstSenderGenericConfig struct {
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`.
+	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
+	// in the schema); an edit that leaves one blank keeps the saved one.
 	Values SenderValues `json:"values"`
 }
 
@@ -42258,7 +42259,8 @@ type GenericConfig struct {
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`.
+	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
+	// in the schema); an edit that leaves one blank keeps the saved one.
 	Values SenderValues `json:"values"`
 	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
 	Address string `json:"address"`
@@ -42348,7 +42350,8 @@ type GenericConfigInput struct {
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`.
+	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
+	// in the schema); an edit that leaves one blank keeps the saved one.
 	Values SenderValues `json:"values"`
 }
 

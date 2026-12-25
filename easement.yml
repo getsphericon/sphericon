@@ -300,6 +300,7 @@ components:
         api-hooks,
         api-sources,
         api-tlsask,
+        api-media,
         mcp,
         ee-api,
         wiring,
@@ -925,7 +926,7 @@ rules:
   api-tlsask:
     because: the TLS question asks the Tracking domains whether a host is served (ADR 0038, ADR 0111)
   api-media:
-    because: the image route reads a picture by its key through the image library, with no session and no Workspace scope (ADR 0078, ADR 0111)
+    because: the image route reads a picture by its key through the image library, with no session; the Workspace of a Tracking host, which the shared auth package keeps on the request, narrows it to that Workspace's pictures (ADR 0078, ADR 0111)
   mcp:
     because: MCP projects the external API's operations as tools over the shared auth handlers and the Problem mapping, never over another surface's handlers
   api-auth:

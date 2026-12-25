@@ -660,7 +660,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		if capability == integrationv1.Capability_CAPABILITY_SMS_SEND {
 			continue
 		}
-		if _, err := parseUseSchema(manifest.GetUseSchemasJson()[capability.String()]); err != nil {
+		if _, err := parseSenderSchema(manifest.GetUseSchemasJson()[capability.String()]); err != nil {
 			useErrs = append(useErrs, err)
 		}
 	}

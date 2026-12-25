@@ -415,7 +415,8 @@ func TestAResolverFailureChangesNothing(t *testing.T) {
 	require.ErrorContains(t, err, "servfail")
 	row := get(t, env, fixtures.TrackingDomainDNSVerifiedID)
 	assert.Equal(t, trackinghost.DNSVerified, row.ServingState)
-	assert.False(t, clock.Equal(*row.CheckedAt))
+	// The attempt is recorded, so the recheck takes the other hosts first.
+	assert.True(t, clock.Equal(*row.CheckedAt))
 }
 
 // claimedBoth is a DNS zone in which the host is a CNAME to the edge and its ownership TXT names
@@ -550,6 +551,26 @@ func TestATXTResolverFailureChangesNothing(t *testing.T) {
 	require.ErrorContains(t, err, "servfail")
 	serving := get(t, env, fixtures.TrackingDomainServingID)
 	assert.Equal(t, trackinghost.Serving, serving.ServingState)
+	assert.True(t, clock.Equal(*serving.CheckedAt))
+}
+
+// A retired host whose DNS does not answer stays, and the attempt is recorded.
+func TestAResolverFailureOnARetiredHostRecordsTheAttempt(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := trackingdomains.New(env.Unscoped, env.Bus, trackingdomains.Config{
+		Checker: &trackingdomains.Checker{
+			Lookup: func(context.Context, string) (string, error) { return "", errors.New("servfail") },
+			Target: edge,
+		},
+		Now: func() time.Time { return clock },
+	})
+
+	err := m.Recheck(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), fixtures.TrackingDomainRetiredID)
+
+	require.ErrorContains(t, err, "servfail")
+	row := get(t, env, fixtures.TrackingDomainRetiredID)
+	assert.Equal(t, trackinghost.Retired, row.RotationState)
+	assert.True(t, clock.Equal(*row.CheckedAt))
 }
 
 // A retired host whose TXT no longer names its Workspace goes, as one whose CNAME left does.

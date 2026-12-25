@@ -29,7 +29,7 @@ func ValidateSystemEmail(manifest *integrationv1.ProviderManifest, account, sett
 	} else if err := accountSchema.Validate(account); err != nil {
 		return fmt.Errorf("SPHERICON_SYSTEM_EMAIL_CREDENTIALS: %w", err)
 	}
-	use, err := parseUseSchema(manifest.GetUseSchemasJson()[capability.String()])
+	use, err := parseSenderSchema(manifest.GetUseSchemasJson()[capability.String()])
 	if err != nil || use == nil {
 		return ErrSetupUnsupported
 	}

@@ -33,7 +33,8 @@ customers' hostnames keep a shared target and ask for a per-hostname ownership t
   whose TXT names this row while another Workspace still holds it verified, until that Workspace's
   next check.
 - **A resolver failure keeps the state**, on the TXT as on the CNAME: only a not-found answer is a
-  missing record.
+  missing record. The attempt still counts as a check (`lastCheckedAt`), so the recheck, which takes
+  the least recently checked hosts first, goes on to the others.
 
 ## Consequences
 
