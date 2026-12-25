@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
@@ -24,6 +25,11 @@ var _ = db.Declare(
 type ErasureActor struct {
 	MemberID int64
 	UserID   int64
+}
+
+// ErasurePage is a page of the Workspace's erasures of many Contacts, newest first.
+func (s *Module) ErasurePage(ctx context.Context, ws *ent.Scoped, p pagination.Params) (pagination.Page[*ent.SegmentErasure], error) {
+	return pagination.List(ctx, p, ws.SegmentErasure().Query().Order(segmenterasure.ByID(entsql.OrderDesc())))
 }
 
 // LatestErasure returns the most recent Erasure of the Segment.
@@ -46,21 +52,25 @@ func (s *Module) HasActiveErasure(ctx context.Context, ws *ent.Scoped) (bool, er
 	return ws.SegmentErasure().Query().Where(UnsettledErasure()).Exist(ctx)
 }
 
-// ErasureCapture carries the confirmed Segment and its matching Contact IDs.
+// ErasureCapture carries the confirmed Contact IDs and the Segment they matched, nil for a selection.
 type ErasureCapture struct {
 	Segment      *ent.Segment
 	Actor        ErasureActor
 	CandidateIDs []int64
 }
 
-// CaptureErasure stores the Segment version current in the locked Workspace, which every candidate is
-// re-checked against (ADR 0316), and the matching identities from a confirmed snapshot.
+// CaptureErasure stores the identities from a confirmed snapshot and, for a Segment, its version current
+// in the locked Workspace, which every candidate is re-checked against (ADR 0316).
 func (s *Module) CaptureErasure(ctx context.Context, locked *ent.WorkspaceLocked, in ErasureCapture) (*ent.SegmentErasure, error) {
 	ws := locked.Scope()
-	job, err := ws.SegmentErasure().Create().SetSegmentID(in.Segment.ID).
+	create := ws.SegmentErasure().Create().
 		SetMemberID(in.Actor.MemberID).SetUserID(in.Actor.UserID).SetActorName(ws.Actor().Name).
-		SetSegmentVersion(in.Segment.Version).SetTotal(len(in.CandidateIDs)).SetBatch(0).SetErased(0).SetKept(0).
-		SetProgressState(erasureprogress.Running).Save(ctx)
+		SetTotal(len(in.CandidateIDs)).SetBatch(0).SetErased(0).SetKept(0).
+		SetProgressState(erasureprogress.Running)
+	if in.Segment != nil {
+		create.SetSegmentID(in.Segment.ID).SetSegmentVersion(in.Segment.Version)
+	}
+	job, err := create.Save(ctx)
 	if err != nil {
 		return nil, err
 	}

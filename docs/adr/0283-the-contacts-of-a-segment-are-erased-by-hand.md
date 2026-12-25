@@ -8,6 +8,9 @@ build: [2879, 2881]
 > **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** the erasure pins the Segment's
 > version at its start, and its Audit log entry names that version instead of the Condition.
 
+> **Amended by getsphericon/sphericon#3948:** the job also erases a selection of the Contacts list ("A
+> selection of the Contacts list" below).
+
 > Amends [[0021-gdpr-erasure-and-export]] (an Erasure is of one Contact, in one
 > transaction) and answers the purge [[0215-facts-are-never-deleted-by-age]] left open.
 
@@ -36,6 +39,21 @@ Condition already says it, with clicks, Orders and any other Event.
 - **The Audit log has one entry for the job**: who, the Segment's Condition, and the counts of the erased and
   the kept.
 - **There is no schedule.**
+
+## A selection of the Contacts list
+
+The bar of the Contacts list's selection erases it by the same job: the Contacts ticked on the page, or
+with "Select all" everything the list's filters match. The typed number, the console only, the one
+running job a Workspace, the access of the person who confirmed, the batches and the stop are as above.
+
+- **The people are chosen, not a rule.** Their ids are fixed at the confirmation, and each is erased if it is
+  still there. The filter is not checked again and not kept: its text search can hold a person's address,
+  and the job must not store what it erases. A Contact who stops matching the filter meanwhile is erased; who
+  must be kept once they come back is described by a Segment.
+- **The Contacts list shows the running job**, a Segment's too, with its counts and its stop, so a reload loses
+  neither.
+- **Its Audit entry is `contact.erasure`**: who, and the counts. It names no Segment and does not say what the
+  filter was.
 
 ## Considered options
 

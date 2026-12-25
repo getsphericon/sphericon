@@ -161,31 +161,15 @@ namespace SiteSegmentContacts {
   ): Page<SiteContactResource> | SiteErrorResponse;
 }
 
-/** Progress of the latest Segment Erasure. */
-model SiteSegmentErasureJob {
-  id: EntityId;
-  progressState: SiteSegmentErasureState;
-  total: int32;
-  erased: int32;
-  kept: int32;
-}
-
-enum SiteSegmentErasureState {
-  running,
-  stopping,
-  stopped,
-  completed,
-}
-
 /** The current Segment count and its latest Erasure, if any. */
 model SiteSegmentErasure {
   /** Full count at the latest read or confirmation, when the Condition can be evaluated. */
   count?: int32;
 
-  /** A Segment Erasure is active somewhere in this Workspace. */
+  /** An erasure of many contacts is active somewhere in this Workspace. */
   active: boolean;
 
-  job?: SiteSegmentErasureJob;
+  job?: SiteContactErasure;
 }
 
 model SiteStartSegmentErasureInput {
@@ -219,26 +203,6 @@ namespace SiteSegmentErasures {
     ...ResourceParameters<SiteSegmentResource>,
     @body body: SiteStartSegmentErasureInput,
   ): SiteSegmentErasure | SiteErrorResponse;
-}
-
-// A Segment erasure is a job with its own id `{erasureId}` and no resource model. The routes of its operations extend it.
-@route("/workspaces/{workspaceId}/segment-erasures/{erasureId}")
-@tag("Site Segments")
-namespace SiteSegmentErasureJobs {
-  /** Read a Segment Erasure's progress. */
-  @get
-  @requiresPermissions(#[Permission.contactsErase])
-  op get(@path workspaceId: EntityId, @path erasureId: EntityId):
-    | SiteSegmentErasureJob
-    | SiteErrorResponse;
-
-  /** Stop this Erasure after its admitted batch. Repeated requests return the same job outcome. */
-  @post
-  @route("/stop")
-  @requiresPermissions(#[Permission.contactsErase])
-  op stop(@path workspaceId: EntityId, @path erasureId: EntityId):
-    | SiteSegmentErasureJob
-    | SiteErrorResponse;
 }
 
 @tag("Site Segments")

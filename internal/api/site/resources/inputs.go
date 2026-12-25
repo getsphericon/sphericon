@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -563,6 +564,19 @@ type Inputs interface {
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	// goverter:ignore CreatedAfter UpdatedAfter
 	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) contacts.Filter
+	// The Contacts selected in the list to erase and the count the Member confirmed (ADR 0283). The
+	// filter is the request's query (ContactsErasureFilter) and the actor its Member, which the handler
+	// assigns.
+	// goverter:map ConfirmedCount Count | confirmedCountIn
+	// goverter:ignore Filter Actor
+	ContactErasure(source *siteapi.SiteStartContactErasureInput) contacterasure.SelectionErasureConfirmation
+	// The Contacts list's filter an erasure's query carries, read as ContactsListFilter reads it.
+	// goverter:map Country Countries
+	// goverter:map Channel | anyChannelIn
+	// goverter:map ChannelState States
+	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
+	// goverter:ignore CreatedAfter UpdatedAfter
+	ContactsErasureFilter(source siteapi.SiteContactErasuresCreateParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value
@@ -1872,3 +1886,6 @@ func previewOptions(c Inputs, lookup siteapi.ConnectionOptionsInput) connections
 func webhookAttemptOutcomePtrIn(c Inputs, o siteapi.OptWebhookAttemptOutcome) *webhookattemptoutcome.Outcome {
 	return convert.PtrVia(o, c.WebhookAttemptOutcomeIn)
 }
+
+// confirmedCountIn is the number a Member typed to confirm.
+func confirmedCountIn(count uint32) int { return int(count) }

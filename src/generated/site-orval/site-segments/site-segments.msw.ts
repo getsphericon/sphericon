@@ -38,7 +38,7 @@ import {
   MomentOperator,
   NumberOperator,
   PresenceOperator,
-  SiteSegmentErasureState,
+  SiteContactErasureState,
   StateOperator,
   TextOperator,
   UsedByKind
@@ -74,7 +74,6 @@ import type {
   SitePreviewSegmentResult,
   SiteSegmentContactsList200,
   SiteSegmentErasure,
-  SiteSegmentErasureJob,
   SiteSegmentResource,
   SiteSegmentVersionsList200,
   SiteSegmentsList200,
@@ -85,10 +84,6 @@ import type {
   WithinLastTest
 } from '../models.ts';
 
-
-export const getSiteSegmentErasureJobsGetResponseMock = (overrideResponse: Partial<Extract<SiteSegmentErasureJob, object>> = {}): SiteSegmentErasureJob => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteSegmentErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int(), ...overrideResponse})
-
-export const getSiteSegmentErasureJobsStopResponseMock = (overrideResponse: Partial<Extract<SiteSegmentErasureJob, object>> = {}): SiteSegmentErasureJob => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteSegmentErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int(), ...overrideResponse})
 
 export const getSiteSegmentsListResponseTextTestMock = (overrideResponse: Partial<TextTest> = {}): TextTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(TextOperator)), value: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse});
 
@@ -368,9 +363,9 @@ export const getSiteSegmentContactsListResponseMock = (overrideResponse: Partial
         [faker.string.alphanumeric(5)]: {}
       },null,]), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
-export const getSiteSegmentErasurePreviewsGetResponseMock = (overrideResponse: Partial<Extract<SiteSegmentErasure, object>> = {}): SiteSegmentErasure => ({...(faker.datatype.boolean() ? {count: faker.number.int()} : {}), active: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {job: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteSegmentErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int()}} : {}), ...overrideResponse})
+export const getSiteSegmentErasurePreviewsGetResponseMock = (overrideResponse: Partial<Extract<SiteSegmentErasure, object>> = {}): SiteSegmentErasure => ({...(faker.datatype.boolean() ? {count: faker.number.int()} : {}), active: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {job: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteContactErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int()}} : {}), ...overrideResponse})
 
-export const getSiteSegmentErasuresCreateResponseMock = (overrideResponse: Partial<Extract<SiteSegmentErasure, object>> = {}): SiteSegmentErasure => ({...(faker.datatype.boolean() ? {count: faker.number.int()} : {}), active: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {job: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteSegmentErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int()}} : {}), ...overrideResponse})
+export const getSiteSegmentErasuresCreateResponseMock = (overrideResponse: Partial<Extract<SiteSegmentErasure, object>> = {}): SiteSegmentErasure => ({...(faker.datatype.boolean() ? {count: faker.number.int()} : {}), active: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {job: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteContactErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int()}} : {}), ...overrideResponse})
 
 export const getSiteSegmentsUnarchiveResponseTextTestMock = (overrideResponse: Partial<TextTest> = {}): TextTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(TextOperator)), value: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse});
 
@@ -537,30 +532,6 @@ export const getSiteSegmentVersionsGetResponseOrderLeafMock = (overrideResponse:
 export const getSiteSegmentVersionsGetResponseMock = (overrideResponse: Partial<Extract<SegmentVersionResource, object>> = {}): SegmentVersionResource => ({number: faker.number.int(), condition: {kind: faker.helpers.arrayElement(['group'] as const), combinator: faker.helpers.arrayElement(Object.values(ConditionCombinator)), ...(faker.datatype.boolean() ? {not: faker.datatype.boolean()} : {}), entries: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.helpers.arrayElement([{...getSiteSegmentVersionsGetResponseAttributeLeafMock()},{...getSiteSegmentVersionsGetResponseBirthdayLeafMock()},{...getSiteSegmentVersionsGetResponseTagLeafMock()},{...getSiteSegmentVersionsGetResponseChannelStateLeafMock()},{...getSiteSegmentVersionsGetResponseEngagementTrackingLeafMock()},{...getSiteSegmentVersionsGetResponseCustomFieldLeafMock()},{...getSiteSegmentVersionsGetResponseEventLeafMock()},{...getSiteSegmentVersionsGetResponseOrderLeafMock()},])))}, author: faker.helpers.arrayElement([{kind: faker.helpers.arrayElement(Object.values(AuthorKind)), ...(faker.datatype.boolean() ? {user: {...(faker.datatype.boolean() ? {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), name: faker.string.alpha({length: {min: 10, max: 20}})}} : {}), ...(faker.datatype.boolean() ? {token: {...(faker.datatype.boolean() ? {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), name: faker.string.alpha({length: {min: 10, max: 20}})}} : {}), ...(faker.datatype.boolean() ? {client: {name: faker.string.alpha({length: {min: 10, max: 20}}), host: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,])}} : {}), firstWriteAt: faker.date.past().toISOString().slice(0, 19) + 'Z', lastWriteAt: faker.date.past().toISOString().slice(0, 19) + 'Z'},null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 
-export const getSiteSegmentErasureJobsGetMockHandler = (overrideResponse?: SiteSegmentErasureJob | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => Promise<SiteSegmentErasureJob> | SiteSegmentErasureJob), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; erasureId: string }>('*/ui/workspaces/:workspaceId/segment-erasures/:erasureId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteSegmentErasureJobsGetResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getSiteSegmentErasureJobsStopMockHandler = (overrideResponse?: SiteSegmentErasureJob | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => Promise<SiteSegmentErasureJob> | SiteSegmentErasureJob), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; erasureId: string }>('*/ui/workspaces/:workspaceId/segment-erasures/:erasureId/stop', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteSegmentErasureJobsStopResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
 export const getSiteSegmentsListMockHandler = (overrideResponse?: SiteSegmentsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteSegmentsList200> | SiteSegmentsList200), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/segments', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
@@ -717,8 +688,6 @@ export const getSiteSegmentVersionsGetMockHandler = (overrideResponse?: SegmentV
   }, options)
 }
 export const getSiteSegmentsMock = () => [
-  getSiteSegmentErasureJobsGetMockHandler(),
-  getSiteSegmentErasureJobsStopMockHandler(),
   getSiteSegmentsListMockHandler(),
   getSiteSegmentsCreateMockHandler(),
   getSiteSegmentsPreviewMockHandler(),

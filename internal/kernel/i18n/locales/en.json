@@ -462,7 +462,7 @@
   "errors.rule_nothing_to_revert": "no unpublished changes to revert",
   "errors.event_not_found": "event not found",
   "errors.segment_condition_invalid": "invalid condition",
-  "errors.segment_erasure_active": "a Segment Erasure is already running in this Workspace",
+  "errors.segment_erasure_active": "an erasure of contacts is already running in this Workspace",
   "errors.segment_not_found": "segment not found",
   "errors.segment_version_not_found": "segment version not found",
   "errors.segment_archived": "the segment is archived: unarchive it to change it",

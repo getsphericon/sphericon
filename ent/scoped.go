@@ -93461,6 +93461,16 @@ func (x *SegmentErasureScopedCreate) SetSegmentID(v int64) *SegmentErasureScoped
 
 const RoleOf_SegmentErasureScopedCreate_SetSegmentID = RoleStep
 
+// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
+func (x *SegmentErasureScopedCreate) SetNillableSegmentID(v *int64) *SegmentErasureScopedCreate {
+	if v != nil {
+		x.SetSegmentID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetNillableSegmentID = RoleStep
+
 // SetMemberID sets the "member_id" field.
 func (x *SegmentErasureScopedCreate) SetMemberID(v int64) *SegmentErasureScopedCreate {
 	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetMemberID(v) })
@@ -93502,6 +93512,16 @@ func (x *SegmentErasureScopedCreate) SetSegmentVersion(v int64) *SegmentErasureS
 }
 
 const RoleOf_SegmentErasureScopedCreate_SetSegmentVersion = RoleStep
+
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (x *SegmentErasureScopedCreate) SetNillableSegmentVersion(v *int64) *SegmentErasureScopedCreate {
+	if v != nil {
+		x.SetSegmentVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetNillableSegmentVersion = RoleStep
 
 // SetProgressState sets the "progress_state" field.
 func (x *SegmentErasureScopedCreate) SetProgressState(v erasureprogress.State) *SegmentErasureScopedCreate {

@@ -5318,7 +5318,7 @@ var (
 		{Name: "member_id", Type: field.TypeInt64},
 		{Name: "user_id", Type: field.TypeInt64},
 		{Name: "actor_name", Type: field.TypeString, Nullable: true},
-		{Name: "segment_version", Type: field.TypeInt64},
+		{Name: "segment_version", Type: field.TypeInt64, Nullable: true},
 		{Name: "progress_state", Type: field.TypeEnum, Enums: []string{"running", "completed", "stopping", "stopped"}},
 		{Name: "batch", Type: field.TypeInt},
 		{Name: "recoveries", Type: field.TypeInt, Default: 0},
@@ -5326,7 +5326,7 @@ var (
 		{Name: "total", Type: field.TypeInt},
 		{Name: "erased", Type: field.TypeInt},
 		{Name: "kept", Type: field.TypeInt},
-		{Name: "segment_id", Type: field.TypeInt64},
+		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// SegmentErasuresTable holds the schema information for the "segment_erasures" table.

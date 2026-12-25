@@ -33826,7 +33826,7 @@ func (m *SegmentErasureMutation) OldWorkspaceID(ctx context.Context) (v int64, e
 // OldSegmentID returns the old "segment_id" field's value of the SegmentErasure entity.
 // If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SegmentErasureMutation) OldSegmentID(ctx context.Context) (v int64, err error) {
+func (m *SegmentErasureMutation) OldSegmentID(ctx context.Context) (v *int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSegmentID is only allowed on UpdateOne operations")
 	}
@@ -33894,7 +33894,7 @@ func (m *SegmentErasureMutation) OldActorName(ctx context.Context) (v string, er
 // OldSegmentVersion returns the old "segment_version" field's value of the SegmentErasure entity.
 // If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SegmentErasureMutation) OldSegmentVersion(ctx context.Context) (v int64, err error) {
+func (m *SegmentErasureMutation) OldSegmentVersion(ctx context.Context) (v *int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSegmentVersion is only allowed on UpdateOne operations")
 	}

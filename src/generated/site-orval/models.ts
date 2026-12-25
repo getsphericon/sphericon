@@ -537,6 +537,7 @@ export const AuditAction = {
   workspacecontrol_group_change: 'workspace.control_group_change',
   contactimport: 'contact.import',
   segmenterasure: 'segment.erasure',
+  contacterasure: 'contact.erasure',
   contactexport: 'contact.export',
   unsubscribelift: 'unsubscribe.lift',
   audit_logexport: 'audit_log.export',
@@ -14023,6 +14024,39 @@ export interface SiteContactCsvExportLink {
   expiresAt: Timestamp;
 }
 
+export type SiteContactErasureState = typeof SiteContactErasureState[keyof typeof SiteContactErasureState];
+
+
+export const SiteContactErasureState = {
+  running: 'running',
+  stopping: 'stopping',
+  stopped: 'stopped',
+  completed: 'completed',
+} as const;
+
+/**
+ * An erasure of many contacts and how far it is
+ */
+export interface SiteContactErasure {
+  id: EntityId;
+  progressState: SiteContactErasureState;
+  /** The contacts fixed at the confirmation */
+  total: number;
+  erased: number;
+  /** The contacts the erasure left: no longer in its segment, erased elsewhere, or not reached before it stopped */
+  kept: number;
+}
+
+/**
+ * The answer to a confirmation: the erasure it started, if it did
+ */
+export interface SiteContactErasureStart {
+  /** The contacts found now */
+  count: number;
+  /** Absent when nothing started: the count found is zero, or not the confirmed one */
+  erasure?: SiteContactErasure;
+}
+
 /**
  * The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the
  * contact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new
@@ -18272,36 +18306,15 @@ export interface SiteSecondFactorStatus {
   identityProofFresh: boolean;
 }
 
-export type SiteSegmentErasureState = typeof SiteSegmentErasureState[keyof typeof SiteSegmentErasureState];
-
-
-export const SiteSegmentErasureState = {
-  running: 'running',
-  stopping: 'stopping',
-  stopped: 'stopped',
-  completed: 'completed',
-} as const;
-
-/**
- * Progress of the latest Segment Erasure.
- */
-export interface SiteSegmentErasureJob {
-  id: EntityId;
-  progressState: SiteSegmentErasureState;
-  total: number;
-  erased: number;
-  kept: number;
-}
-
 /**
  * The current Segment count and its latest Erasure, if any.
  */
 export interface SiteSegmentErasure {
   /** Full count at the latest read or confirmation, when the Condition can be evaluated. */
   count?: number;
-  /** A Segment Erasure is active somewhere in this Workspace. */
+  /** An erasure of many contacts is active somewhere in this Workspace. */
   active: boolean;
-  job?: SiteSegmentErasureJob;
+  job?: SiteContactErasure;
 }
 
 /**
@@ -18987,6 +19000,20 @@ export interface SiteStartConnectionOAuthInput {
   /** Other settings declared by the Provider for its OAuth flow. */
   settings?: ConnectionSettings;
   connectionId?: EntityId;
+}
+
+/**
+ * Which contacts to erase: the chosen ones, or all of them; the request's query narrows them as the Contacts list's does
+ */
+export interface SiteStartContactErasureInput {
+  /**
+     * The contacts chosen in the list, a page of it at most. Without it every contact the query matches is erased
+     * @minItems 1
+     * @maxItems 100
+     */
+  contactIds?: EntityId[];
+  /** The number of contacts typed by the Member. If it differs from the number found, nothing starts */
+  confirmedCount: number;
 }
 
 export interface SiteStartSegmentErasureInput {
@@ -21888,6 +21915,51 @@ export type SiteStreamImportsListSyncRunsParams = {
 export type SiteStreamImportsListSyncRuns200 = {
   /** List of items */
   items: SyncRun[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteContactErasuresCreateParams = {
+  /** Keeps the contacts whose email address, first name or last name contains this text, ignoring case */
+  search?: SiteContactsListFilterSearchParameter;
+  /** Keeps the contacts that carry any of these Tags, by exact name */
+  tags?: SiteContactsListFilterTagsParameter;
+  /** Keeps the contacts in any of these countries */
+  country?: SiteContactsListFilterCountryParameter;
+  /** A Channel a Contact has a Channel state on */
+  channel?: SiteContactsListFilterChannelParameter;
+  /** Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel */
+  channelState?: SiteContactsListFilterChannelStateParameter;
+  /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
+  leftTopic?: SiteContactsListFilterLeftTopicParameter;
+};
+
+export type SiteContactErasuresListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteContactErasuresList200 = {
+  /** List of items */
+  items: SiteContactErasure[];
   /** Page number (1-based) */
   page: number;
   /** Page size */

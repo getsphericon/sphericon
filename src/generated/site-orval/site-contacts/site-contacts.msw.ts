@@ -26,6 +26,7 @@ import {
   EngagementTrackingProvenance,
   OptOutVia,
   SendingSourceKind,
+  SiteContactErasureState,
   SiteHoldingsAddressKind,
   SkippedReason,
   SuppressionChannel,
@@ -35,6 +36,9 @@ import type {
   ContactExportDocument,
   SiteContactCsvExportInput,
   SiteContactCsvExportLink,
+  SiteContactErasure,
+  SiteContactErasureStart,
+  SiteContactErasuresList200,
   SiteContactHoldings,
   SiteContactResource,
   SiteContactsList200,
@@ -42,9 +46,18 @@ import type {
   SitePrivacyErasureInput,
   SitePrivacyLookupInput,
   SitePrivacyRequestInput,
+  SiteStartContactErasureInput,
   SiteUpdateContactInput
 } from '../models.ts';
 
+
+export const getSiteContactErasuresCreateResponseMock = (overrideResponse: Partial<Extract<SiteContactErasureStart, object>> = {}): SiteContactErasureStart => ({count: faker.number.int(), ...(faker.datatype.boolean() ? {erasure: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteContactErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int()}} : {}), ...overrideResponse})
+
+export const getSiteContactErasuresListResponseMock = (overrideResponse: Partial<Extract<SiteContactErasuresList200, object>> = {}): SiteContactErasuresList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteContactErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int()})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+
+export const getSiteContactErasuresGetResponseMock = (overrideResponse: Partial<Extract<SiteContactErasure, object>> = {}): SiteContactErasure => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteContactErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int(), ...overrideResponse})
+
+export const getSiteContactErasuresStopResponseMock = (overrideResponse: Partial<Extract<SiteContactErasure, object>> = {}): SiteContactErasure => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), progressState: faker.helpers.arrayElement(Object.values(SiteContactErasureState)), total: faker.number.int(), erased: faker.number.int(), kept: faker.number.int(), ...overrideResponse})
 
 export const getSiteContactsListResponseMock = (overrideResponse: Partial<Extract<SiteContactsList200, object>> = {}): SiteContactsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), subjectId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), email: faker.string.alpha({length: {min: 10, max: 320}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), firstName: faker.string.alpha({length: {min: 10, max: 255}}), lastName: faker.string.alpha({length: {min: 10, max: 255}}), timeZone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), country: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{2}$"),null,]), locale: faker.string.alpha({length: {min: 10, max: 35}}), birthday: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), city: faker.string.alpha({length: {min: 10, max: 255}}), avatar: faker.string.alpha({length: {min: 10, max: 2048}}), tags: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), customFields: faker.helpers.arrayElement([{
         [faker.string.alphanumeric(5)]: {}
@@ -80,6 +93,54 @@ export const getSitePrivacyDataExportsCreateResponseMock = (overrideResponse: Pa
 
 export const getSitePrivacyLookupsCreateResponseMock = (overrideResponse: Partial<Extract<SiteContactHoldings, object>> = {}): SiteContactHoldings => ({addressKind: faker.helpers.arrayElement(Object.values(SiteHoldingsAddressKind)), contactHeld: faker.datatype.boolean(), events: faker.number.int(), deliveryRecords: faker.number.int(), unsubscribes: faker.number.int(), suppressions: faker.number.int(), capturedMessages: faker.number.int(), unsettledDeliveries: faker.number.int(), standingOptOuts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), sendingSource: {kind: faker.helpers.arrayElement(Object.values(SendingSourceKind)), ...(faker.datatype.boolean() ? {automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), ...(faker.datatype.boolean() ? {topicId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})}, automationName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), topicName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), via: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(OptOutVia)),null,]), optedOutAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), activeSuppressions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({channel: faker.helpers.arrayElement(Object.values(SuppressionChannel)), reason: faker.helpers.arrayElement(Object.values(SuppressionReason)), suppressedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), trackingRefusals: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({channel: faker.helpers.arrayElement(Object.values(EngagementTrackingChannel)), provenance: faker.helpers.arrayElement(Object.values(EngagementTrackingProvenance))})), ...overrideResponse})
 
+
+export const getSiteContactErasuresCreateMockHandler = (overrideResponse?: SiteContactErasureStart | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteStartContactErasureInput>>[0]) => Promise<SiteContactErasureStart> | SiteContactErasureStart), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string }, SiteStartContactErasureInput>('*/ui/workspaces/:workspaceId/contact-erasures', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteStartContactErasureInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteContactErasuresCreateResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteContactErasuresListMockHandler = (overrideResponse?: SiteContactErasuresList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteContactErasuresList200> | SiteContactErasuresList200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/contact-erasures', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteContactErasuresListResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteContactErasuresGetMockHandler = (overrideResponse?: SiteContactErasure | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => Promise<SiteContactErasure> | SiteContactErasure), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; erasureId: string }>('*/ui/workspaces/:workspaceId/contact-erasures/:erasureId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteContactErasuresGetResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteContactErasuresStopMockHandler = (overrideResponse?: SiteContactErasure | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => Promise<SiteContactErasure> | SiteContactErasure), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; erasureId: string }>('*/ui/workspaces/:workspaceId/contact-erasures/:erasureId/stop', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteContactErasuresStopResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 
 export const getSiteContactsListMockHandler = (overrideResponse?: SiteContactsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteContactsList200> | SiteContactsList200), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/contacts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
@@ -210,6 +271,10 @@ export const getSitePrivacyLookupsCreateMockHandler = (overrideResponse?: SiteCo
   }, options)
 }
 export const getSiteContactsMock = () => [
+  getSiteContactErasuresCreateMockHandler(),
+  getSiteContactErasuresListMockHandler(),
+  getSiteContactErasuresGetMockHandler(),
+  getSiteContactErasuresStopMockHandler(),
   getSiteContactsListMockHandler(),
   getSiteContactsCreateMockHandler(),
   getSiteContactsGetMockHandler(),

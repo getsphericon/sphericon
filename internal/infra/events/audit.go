@@ -180,6 +180,8 @@ const (
 	ActionWorkspaceControlGroupChange = "workspace.control_group_change"
 	ActionContactImport               = "contact.import"
 	ActionSegmentErasure              = "segment.erasure"
+	// ActionContactErasure: an erasure of the Contacts selected in the Contacts list ended (ADR 0283).
+	ActionContactErasure = "contact.erasure"
 	// ActionContactExport: a Member took Contacts out: one Contact's Data export (ADR 0021), or a
 	// Segment's or every Contact as CSV (ADR 0138), recorded as the stream starts.
 	ActionContactExport = "contact.export"
@@ -235,6 +237,7 @@ var ExplicitAuditActions = []string{
 	ActionWorkspaceControlGroupChange,
 	ActionContactImport,
 	ActionSegmentErasure,
+	ActionContactErasure,
 	ActionContactExport,
 	ActionUnsubscribeLift,
 	ActionAuditLogExport,

@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -68,19 +69,21 @@ func (m *Module) holding(ctx context.Context, l *ent.WorkspaceLocked, holds func
 // erasing returns the Segments, in id order, of a running or stopping erasure whose pinned
 // version's Condition holds.
 func (m *Module) erasing(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditiontree.Group) bool) ([]*ent.Segment, error) {
-	jobs, err := l.SegmentErasure().Query().Where(segments.UnsettledErasure()).All(ctx)
+	// An erasure of selected Contacts re-checks no Condition.
+	jobs, err := l.SegmentErasure().Query().Where(segments.UnsettledErasure(), segmenterasure.SegmentIDNotNil()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	conditions, err := segments.NewVersions().PinnedConditions(ctx, l.Scope(), lo.Map(jobs, func(job *ent.SegmentErasure, _ int) segments.Pin {
-		return segments.Pin{SegmentID: job.SegmentID, Number: job.SegmentVersion}
-	}))
+	pins := lo.Map(jobs, func(job *ent.SegmentErasure, _ int) segments.Pin {
+		return segments.Pin{SegmentID: *job.SegmentID, Number: *job.SegmentVersion}
+	})
+	conditions, err := segments.NewVersions().PinnedConditions(ctx, l.Scope(), pins)
 	if err != nil {
 		return nil, err
 	}
 	pinned := map[int64]bool{}
-	for _, job := range jobs {
-		pinned[job.SegmentID] = pinned[job.SegmentID] || holds(conditions[segments.Pin{SegmentID: job.SegmentID, Number: job.SegmentVersion}].Group)
+	for _, pin := range pins {
+		pinned[pin.SegmentID] = pinned[pin.SegmentID] || holds(conditions[pin].Group)
 	}
 	all, err := l.Segment().QueryWithArchived().Where(segment.IDIn(lo.Keys(pinned)...)).Order(ent.Asc(segment.FieldID)).All(ctx)
 	if err != nil {

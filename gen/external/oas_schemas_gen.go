@@ -4073,6 +4073,7 @@ const (
 	AuditActionWorkspaceControlGroupChange                AuditAction = "workspace.control_group_change"
 	AuditActionContactImport                              AuditAction = "contact.import"
 	AuditActionSegmentErasure                             AuditAction = "segment.erasure"
+	AuditActionContactErasure                             AuditAction = "contact.erasure"
 	AuditActionContactExport                              AuditAction = "contact.export"
 	AuditActionUnsubscribeLift                            AuditAction = "unsubscribe.lift"
 	AuditActionAuditLogExport                             AuditAction = "audit_log.export"
@@ -4221,6 +4222,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWorkspaceControlGroupChange,
 		AuditActionContactImport,
 		AuditActionSegmentErasure,
+		AuditActionContactErasure,
 		AuditActionContactExport,
 		AuditActionUnsubscribeLift,
 		AuditActionAuditLogExport,
@@ -4415,6 +4417,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionContactImport:
 		return []byte(s), nil
 	case AuditActionSegmentErasure:
+		return []byte(s), nil
+	case AuditActionContactErasure:
 		return []byte(s), nil
 	case AuditActionContactExport:
 		return []byte(s), nil
@@ -4755,6 +4759,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionSegmentErasure:
 		*s = AuditActionSegmentErasure
+		return nil
+	case AuditActionContactErasure:
+		*s = AuditActionContactErasure
 		return nil
 	case AuditActionContactExport:
 		*s = AuditActionContactExport

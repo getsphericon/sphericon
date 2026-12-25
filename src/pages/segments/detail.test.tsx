@@ -5,11 +5,12 @@ import type {
   ElementFilterNode,
   SiteContactResource,
   SitePreviewSegmentInput,
-  SiteSegmentErasureJob,
+  SiteContactErasure,
   SegmentVersionResource,
   SiteSegmentResource,
   SiteStartSegmentErasureInput,
 } from '../../generated/site-orval/models.ts'
+import { getSiteContactErasuresStopUrl } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import {
   getSiteSegmentVersionsListMockHandler,
   getSiteSegmentUsesListMockHandler,
@@ -27,7 +28,6 @@ import {
   getSiteSegmentsUnarchiveUrl,
   getSiteSegmentErasuresCreateUrl,
   getSiteSegmentErasurePreviewsGetUrl,
-  getSiteSegmentErasureJobsStopUrl,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
@@ -503,7 +503,7 @@ test('confirms the full count while searched and asks again if the count changed
 
 test('stops the active erasure and displays its final counts', async () => {
   const requests: string[] = []
-  let job: SiteSegmentErasureJob = {
+  let job: SiteContactErasure = {
     id: testId(9),
     progressState: 'running',
     total: 30,
@@ -520,7 +520,7 @@ test('stops the active erasure and displays its final counts', async () => {
         HttpResponse.json({ active: job.progressState !== 'stopped', count: 30 - job.erased, job }),
     ),
     http.post<{ workspaceId: string; erasureId: string }>(
-      getSiteSegmentErasureJobsStopUrl(':workspaceId', ':erasureId'),
+      getSiteContactErasuresStopUrl(':workspaceId', ':erasureId'),
       ({ params }) => {
         requests.push(params.erasureId)
         job = { ...job, progressState: 'stopping' }

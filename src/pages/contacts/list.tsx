@@ -59,6 +59,7 @@ import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { channelStateColors } from './channelConsent.ts'
 import { ContactActionItems } from './ContactActionItems.tsx'
+import { ContactErasures } from './ContactErasures.tsx'
 import { ContactSelectionBar } from './ContactSelectionBar.tsx'
 import { useContactActions } from './useContactActions.ts'
 
@@ -259,6 +260,7 @@ export function ContactsListPage() {
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
+  const [watchedErasureId, setWatchedErasureId] = useState<string>()
 
   return (
     // The space under the table keeps its last row and the pages clear of the bar of the selection.
@@ -302,6 +304,15 @@ export function ContactsListPage() {
             </>
           ),
         }}
+        notice={
+          can(workspace, 'contacts:erase') ? (
+            <ContactErasures
+              workspaceId={workspaceId}
+              watchedId={watchedErasureId}
+              onWatch={setWatchedErasureId}
+            />
+          ) : null
+        }
         empty={{
           title: t(($) => $.contacts.noRecords),
           action: (
@@ -324,6 +335,7 @@ export function ContactsListPage() {
               workspaceId={workspaceId}
               selected={selected}
               filter={contactsFilterQuery(search)}
+              onErasureStarted={setWatchedErasureId}
             />
           ),
         }}

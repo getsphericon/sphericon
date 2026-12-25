@@ -4,11 +4,19 @@ import { userEvent } from 'vitest/browser'
 
 import type {
   SiteContactCsvExportInput,
+  SiteContactErasure,
   SiteContactsTagInput,
+  SiteStartContactErasureInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteContactImportsGetUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
-import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import {
+  getSiteContactErasuresListMockHandler,
+  getSiteContactsListMockHandler,
+} from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import {
+  getSiteContactErasuresCreateUrl,
+  getSiteContactErasuresListUrl,
+  getSiteContactErasuresStopUrl,
   getSiteContactsDeleteUrl,
   getSiteContactsListUrl,
   getSiteContactCsvExportsCreateUrl,
@@ -32,6 +40,7 @@ import {
   NO_CHANNEL_STATES,
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
+import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -171,6 +180,7 @@ test('a row erases its contact after a confirmation that names it, and the list 
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
     getSiteContactsListMockHandler(page([ALICE])),
+    getSiteContactErasuresListMockHandler(page([])),
     http.delete<{ workspaceId: string; contactId: string }>(
       getSiteContactsDeleteUrl(':workspaceId', ':contactId'),
       ({ params }) => {
@@ -266,8 +276,8 @@ test('picking a Tag puts it in the URL search and keeps the text search', async 
   await expect.poll(() => router.state.location.search).toEqual({ search: 'ali', tags: ['vip'] })
 })
 
-// Without contacts:export the bulk export is not offered.
-test('Export CSV is not offered without contacts:export', async () => {
+// The bar offers what the member may do only.
+test('Export CSV and Erase are not offered without their permissions', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
     getSiteContactsListMockHandler(page([BOB])),
@@ -279,6 +289,7 @@ test('Export CSV is not offered without contacts:export', async () => {
   await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
   await expect.element(screen.getByRole('button', { name: 'Add tag' })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Erase' })).not.toBeInTheDocument()
 })
 
 test('a row shows the state on each Channel the Contact has, and a dash for a Contact with none', async () => {
@@ -583,4 +594,185 @@ test('Remove tag says when it is available while no selected Contact has a Tag',
   await expect
     .element(screen.getByText('Available when a selected contact has a tag'))
     .toBeVisible()
+})
+
+test('Erase starts the erasure of the Contacts ticked, whose progress shows over the list until it is stopped', async () => {
+  const sent: SiteStartContactErasureInput[] = []
+  const stopped: string[] = []
+  const running: SiteContactErasure = {
+    id: testId(9),
+    progressState: 'running',
+    total: 1,
+    erased: 0,
+    kept: 0,
+  }
+  let erasures: SiteContactErasure[] = []
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
+    getSiteContactsListMockHandler(page([ALICE, BOB])),
+    http.get<{ workspaceId: string }>(getSiteContactErasuresListUrl(':workspaceId'), () =>
+      HttpResponse.json(page(erasures)),
+    ),
+    http.post(
+      getSiteContactErasuresCreateUrl(':workspaceId'),
+      recording(sent, () => {
+        erasures = [running]
+        return HttpResponse.json({ count: 1, erasure: running })
+      }),
+    ),
+    http.post<{ workspaceId: string; erasureId: string }>(
+      getSiteContactErasuresStopUrl(':workspaceId', ':erasureId'),
+      ({ params }) => {
+        stopped.push(params.erasureId)
+        erasures = [{ ...running, progressState: 'stopped', kept: 1 }]
+        return HttpResponse.json(erasures[0])
+      },
+    ),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await screen
+    .getByRole('row', { name: /bob@example\.com/ })
+    .getByRole('checkbox', { name: 'Select row' })
+    .click()
+  const bar = screen.getByRole('group', { name: 'Actions on the selected contacts' })
+  await bar.getByRole('button', { name: 'Erase' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Erase the selected contacts' })
+  const start = dialog.getByRole('button', { name: 'Start erasure' })
+  await expect.element(start).toBeDisabled()
+  await expectAccessible()
+  await dialog.getByRole('textbox', { name: 'Contact count' }).fill('1')
+  await start.click()
+
+  await expect.element(screen.getByText(/^Erasure running/)).toBeVisible()
+  await expect.element(bar).not.toBeInTheDocument()
+  expect(sent).toEqual([{ contactIds: [testId(2)], confirmedCount: 1 }])
+
+  await screen.getByRole('button', { name: 'Stop erasure' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Stop erasure' })
+    .getByRole('button', { name: 'Stop erasure' })
+    .click()
+  await expect
+    .element(screen.getByText('Erasure stopped. 0 erased and 1 kept out of 1.'))
+    .toBeVisible()
+  expect(stopped).toEqual([testId(9)])
+})
+
+test('Erase of Select all sends the filter of the list, and asks again when the count changed', async () => {
+  const sent: { query: URLSearchParams; body: SiteStartContactErasureInput }[] = []
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
+    getSiteContactsListMockHandler(page([ALICE, BOB], 12)),
+    getSiteContactErasuresListMockHandler(page([])),
+    http.post<{ workspaceId: string }, SiteStartContactErasureInput>(
+      getSiteContactErasuresCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        sent.push({ query: new URL(request.url).searchParams, body: await request.json() })
+        return HttpResponse.json({ count: 13 })
+      },
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { tags: JSON.stringify(['vip']) }),
+  )
+
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  const bar = screen.getByRole('group', { name: 'Actions on the selected contacts' })
+  await bar.getByRole('button', { name: 'Select all 12' }).click()
+  await bar.getByRole('button', { name: 'Erase' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Erase the selected contacts' })
+  await dialog.getByRole('textbox', { name: 'Contact count' }).fill('12')
+  await dialog.getByRole('button', { name: 'Start erasure' }).click()
+
+  await expect.element(dialog.getByText(/13 contacts are selected/)).toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: 'Start erasure' })).toBeDisabled()
+  expect(sent.map(({ query }) => Object.fromEntries(query))).toEqual([{ tags: 'vip' }])
+  expect(sent.map(({ body }) => body)).toEqual([{ confirmedCount: 12 }])
+})
+
+test('an erasure that ends at once shows its outcome', async () => {
+  const ended: SiteContactErasure = {
+    id: testId(9),
+    progressState: 'completed',
+    total: 1,
+    erased: 1,
+    kept: 0,
+  }
+  let erasures: SiteContactErasure[] = []
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
+    getSiteContactsListMockHandler(page([BOB])),
+    http.get<{ workspaceId: string }>(getSiteContactErasuresListUrl(':workspaceId'), () =>
+      HttpResponse.json(page(erasures)),
+    ),
+    http.post<{ workspaceId: string }>(getSiteContactErasuresCreateUrl(':workspaceId'), () => {
+      erasures = [ended]
+      return HttpResponse.json({
+        count: 1,
+        erasure: { ...ended, progressState: 'running', erased: 0 },
+      })
+    }),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  await screen.getByRole('button', { name: 'Erase' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Erase the selected contacts' })
+  await dialog.getByRole('textbox', { name: 'Contact count' }).fill('1')
+  await dialog.getByRole('button', { name: 'Start erasure' }).click()
+
+  await expect
+    .element(screen.getByText('Erasure complete. 1 erased and 0 kept out of 1.'))
+    .toBeVisible()
+})
+
+const RUNNING: SiteContactErasure = {
+  id: testId(9),
+  progressState: 'running',
+  total: 30,
+  erased: 25,
+  kept: 0,
+}
+
+test('an erasure that runs already when the page opens shows with its stop', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
+    getSiteContactsListMockHandler(page([ALICE])),
+    getSiteContactErasuresListMockHandler(page([RUNNING])),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await expect
+    .element(screen.getByText('Erasure running. 25 erased and 0 kept out of 30.'))
+    .toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Stop erasure' })).toBeVisible()
+})
+
+test('a member without contacts:erase does not see the running erasure', async () => {
+  worker.use(
+    getSiteContactsListMockHandler(page([ALICE])),
+    getSiteContactErasuresListMockHandler(page([RUNNING])),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await expect.element(screen.getByText('alice@example.com')).toBeVisible()
+  await idle()
+  await expect.element(screen.getByText(/^Erasure running/)).not.toBeInTheDocument()
+})
+
+test('an erasure that ended before the page opened is not shown', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
+    getSiteContactsListMockHandler(page([ALICE])),
+    getSiteContactErasuresListMockHandler(
+      page([{ id: testId(9), progressState: 'completed' as const, total: 5, erased: 5, kept: 0 }]),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await expect.element(screen.getByText('alice@example.com')).toBeVisible()
+  await idle()
+  await expect.element(screen.getByText(/^Erasure complete/)).not.toBeInTheDocument()
 })

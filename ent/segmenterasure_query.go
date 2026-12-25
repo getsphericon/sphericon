@@ -560,7 +560,10 @@ func (_q *SegmentErasureQuery) loadSegment(ctx context.Context, query *SegmentQu
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*SegmentErasure)
 	for i := range nodes {
-		fk := nodes[i].SegmentID
+		if nodes[i].SegmentID == nil {
+			continue
+		}
+		fk := *nodes[i].SegmentID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}

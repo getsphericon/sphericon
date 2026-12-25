@@ -11,23 +11,28 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contacterasurebounds"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
-// ErrSegmentErasureActive means a Segment Erasure already runs in the Workspace.
+// ErrSegmentErasureActive means an erasure of many Contacts already runs in the Workspace.
 var ErrSegmentErasureActive = validation.Conflict("segment erasure: one is already running", i18n.ErrorsSegmentErasureActive)
 
 // SegmentErasureView reports the current count, workspace activity and latest job for this Segment.
@@ -78,29 +83,81 @@ func (u *UseCase) StartSegmentErasure(ctx context.Context, s *ent.Scoped, in Seg
 		if err != nil {
 			return err
 		}
-		active, err := u.segments.HasActiveErasure(ctx, ts)
-		if err != nil {
-			return err
-		}
-		if active {
-			return ErrSegmentErasureActive
-		}
-		ids, err := ts.Contact().Query().Where(pred).IDs(ctx)
-		if err != nil {
-			return err
-		}
-		view.Count = new(len(ids))
-		if len(ids) == 0 || len(ids) != in.Count {
-			return nil
-		}
-		job, err := u.segments.CaptureErasure(ctx, locked, segments.ErasureCapture{Segment: seg, Actor: in.Actor, CandidateIDs: ids})
-		if err != nil {
-			return err
-		}
-		view.Job, view.Active = job, true
-		return queue.Enqueue(ctx, RunSegmentErasureArgs{WorkspaceID: ts.WorkspaceID(), ErasureID: job.ID}, nil)
+		start, err := u.startErasure(ctx, locked, queue, newErasure{
+			Segment: seg, Actor: in.Actor, Where: []predicate.Contact{pred}, Confirmed: in.Count,
+		})
+		view.Count, view.Job, view.Active = &start.Count, start.Erasure, start.Erasure != nil
+		return err
 	})
 	return view, err
+}
+
+// SelectionErasureConfirmation names the Contacts selected in the Contacts list, the chosen ContactIDs
+// (nil for no choice) that its Filter keeps, the count typed by the Member, and the actor.
+type SelectionErasureConfirmation struct {
+	ContactIDs []int64
+	Filter     contacts.Filter
+	Count      int
+	Actor      segments.ErasureActor
+}
+
+// ErasureStart is how many Contacts a confirmation found and the erasure it started, nil when that is none
+// or not the confirmed count.
+type ErasureStart struct {
+	Count   int
+	Erasure *ent.SegmentErasure
+}
+
+// StartSelectionErasure is StartSegmentErasure for the Contacts selected in the Contacts list. A choice of
+// no Contact is refused, never read as every Contact.
+func (u *UseCase) StartSelectionErasure(ctx context.Context, s *ent.Scoped, in SelectionErasureConfirmation) (ErasureStart, error) {
+	where := in.Filter.Where()
+	if in.ContactIDs != nil {
+		if err := validation.Items(fieldname.ContactIDs, len(in.ContactIDs), contacterasurebounds.ContactsMinItems, contacterasurebounds.ContactsMaxItems); err != nil {
+			return ErasureStart{}, err
+		}
+		where = append(where, contact.IDIn(in.ContactIDs...))
+	}
+	var start ErasureStart
+	err := u.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, queue events.Enqueuer) error {
+		var err error
+		start, err = u.startErasure(ctx, locked, queue, newErasure{Actor: in.Actor, Where: where, Confirmed: in.Count})
+		return err
+	})
+	return start, err
+}
+
+// newErasure is an erasure to start: the Contacts Where matches, of the Segment when there is one, and
+// the count of them the Member confirmed.
+type newErasure struct {
+	Segment   *ent.Segment
+	Actor     segments.ErasureActor
+	Where     []predicate.Contact
+	Confirmed int
+}
+
+// startErasure fixes the Contacts in.Where matches and queues their erasure, one a Workspace at a time.
+func (u *UseCase) startErasure(ctx context.Context, locked *ent.WorkspaceLocked, queue events.Enqueuer, in newErasure) (ErasureStart, error) {
+	ts := locked.Scope()
+	active, err := u.segments.HasActiveErasure(ctx, ts)
+	if err != nil {
+		return ErasureStart{}, err
+	}
+	if active {
+		return ErasureStart{}, ErrSegmentErasureActive
+	}
+	ids, err := ts.Contact().Query().Where(in.Where...).IDs(ctx)
+	if err != nil {
+		return ErasureStart{}, err
+	}
+	if len(ids) == 0 || len(ids) != in.Confirmed {
+		return ErasureStart{Count: len(ids)}, nil
+	}
+	job, err := u.segments.CaptureErasure(ctx, locked, segments.ErasureCapture{Segment: in.Segment, Actor: in.Actor, CandidateIDs: ids})
+	if err != nil {
+		return ErasureStart{}, err
+	}
+	return ErasureStart{Count: len(ids), Erasure: job}, queue.Enqueue(ctx, RunSegmentErasureArgs{WorkspaceID: ts.WorkspaceID(), ErasureID: job.ID}, nil)
 }
 
 // RunSegmentErasureArgs locates the durable job. No Contact identity belongs in River's arguments.
@@ -121,6 +178,11 @@ const (
 	segmentErasureBatchSize  = 25
 	segmentErasureRecoveries = 2
 )
+
+// Erasures is a page of the Workspace's erasures of many Contacts, newest first.
+func (u *UseCase) Erasures(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.SegmentErasure], error) {
+	return u.segments.ErasurePage(ctx, s, p)
+}
 
 // SegmentErasure reads one Erasure by its id.
 func (u *UseCase) SegmentErasure(ctx context.Context, s *ent.Scoped, id int64) (*ent.SegmentErasure, error) {
@@ -301,6 +363,9 @@ func (u *UseCase) processCandidate(ctx context.Context, s *ent.Scoped, args RunS
 	})
 }
 
+// matches reports whether the candidate is still to be erased, under the locks its Erasure needs: it is
+// there, and in the job's Segment when it has one. A selection is of Contacts, not of what its filter
+// matched, so nothing else is checked.
 func (u *UseCase) matches(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure, contactID int64) (bool, error) {
 	before, err := s.Contact().Get(ctx, contactID)
 	if ent.IsNotFound(err) {
@@ -334,7 +399,10 @@ func (u *UseCase) matches(ctx context.Context, s *ent.Scoped, job *ent.SegmentEr
 		// Retry from an unlocked snapshot rather than taking newly discovered keys out of order.
 		return false, errErasureDestinationsChanged
 	}
-	pinned, err := u.segments.Version(ctx, s, job.SegmentID, job.SegmentVersion)
+	if job.SegmentID == nil {
+		return true, nil
+	}
+	pinned, err := u.segments.Version(ctx, s, *job.SegmentID, *job.SegmentVersion)
 	if err != nil {
 		return false, err
 	}
@@ -379,18 +447,21 @@ func (u *UseCase) stop(ctx context.Context, s *ent.Scoped, pub events.Publisher,
 }
 
 func recordSegmentErasureAudit(ctx context.Context, s *ent.Scoped, pub events.Publisher, job *ent.SegmentErasure) error {
-	return events.RecordAudit(ctx, pub, &events.AuditEntry{
+	entry := &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(),
 		Actor:       events.SessionActor(job.UserID, job.ActorName),
-		Action:      events.ActionSegmentErasure,
-		TargetType:  segment.Label,
-		TargetID:    strconv.FormatInt(job.SegmentID, 10),
+		Action:      events.ActionContactErasure,
+		TargetType:  contact.Label,
 		Diff: map[string]any{
-			segmenterasure.FieldMemberID:       events.Became(job.MemberID),
-			segmenterasure.FieldSegmentVersion: events.Became(job.SegmentVersion),
-			segmenterasure.FieldErased:         events.Became(job.Erased),
-			segmenterasure.FieldKept:           events.Became(job.Kept),
-			segmenterasure.FieldProgressState:  events.Became(job.ProgressState),
+			segmenterasure.FieldMemberID:      events.Became(job.MemberID),
+			segmenterasure.FieldErased:        events.Became(job.Erased),
+			segmenterasure.FieldKept:          events.Became(job.Kept),
+			segmenterasure.FieldProgressState: events.Became(job.ProgressState),
 		},
-	})
+	}
+	if job.SegmentID != nil {
+		entry.Action, entry.TargetType, entry.TargetID = events.ActionSegmentErasure, segment.Label, strconv.FormatInt(*job.SegmentID, 10)
+		entry.Diff[segmenterasure.FieldSegmentVersion] = events.Became(*job.SegmentVersion)
+	}
+	return events.RecordAudit(ctx, pub, entry)
 }

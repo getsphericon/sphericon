@@ -7526,6 +7526,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionContactImport
 	case AuditActionSegmentErasure:
 		*s = AuditActionSegmentErasure
+	case AuditActionContactErasure:
+		*s = AuditActionContactErasure
 	case AuditActionContactExport:
 		*s = AuditActionContactExport
 	case AuditActionUnsubscribeLift:

@@ -2489,6 +2489,48 @@ func (c *ConverterImpl) ContactCsvExportLink(source contactsexport.Link) *site.S
 	siteapiSiteContactCsvExportLink.ExpiresAt = timestamp(source.ExpiresAt)
 	return &siteapiSiteContactCsvExportLink
 }
+func (c *ConverterImpl) ContactErasureStartToResource(source contacterasure.ErasureStart) site.SiteContactErasureStart {
+	var siteapiSiteContactErasureStart site.SiteContactErasureStart
+	siteapiSiteContactErasureStart.Count = count(source.Count)
+	siteapiSiteContactErasureStart.Erasure = optContactErasure(c, source.Erasure)
+	return siteapiSiteContactErasureStart
+}
+func (c *ConverterImpl) ContactErasureStateToResource(source erasureprogress.State) site.SiteContactErasureState {
+	var siteapiSiteContactErasureState site.SiteContactErasureState
+	switch source {
+	case erasureprogress.Completed:
+		siteapiSiteContactErasureState = site.SiteContactErasureStateCompleted
+	case erasureprogress.Running:
+		siteapiSiteContactErasureState = site.SiteContactErasureStateRunning
+	case erasureprogress.Stopped:
+		siteapiSiteContactErasureState = site.SiteContactErasureStateStopped
+	case erasureprogress.Stopping:
+		siteapiSiteContactErasureState = site.SiteContactErasureStateStopping
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteContactErasureState
+}
+func (c *ConverterImpl) ContactErasureToResource(source *ent.SegmentErasure) site.SiteContactErasure {
+	var siteapiSiteContactErasure site.SiteContactErasure
+	if source != nil {
+		siteapiSiteContactErasure.ID = EntityID((*source).ID)
+		siteapiSiteContactErasure.ProgressState = c.ContactErasureStateToResource((*source).ProgressState)
+		siteapiSiteContactErasure.Total = count((*source).Total)
+		siteapiSiteContactErasure.Erased = count((*source).Erased)
+		siteapiSiteContactErasure.Kept = count((*source).Kept)
+	}
+	return siteapiSiteContactErasure
+}
+func (c *ConverterImpl) ContactErasuresListPage(source pagination.Page[site.SiteContactErasure]) *site.SiteContactErasuresListOK {
+	var siteapiSiteContactErasuresListOK site.SiteContactErasuresListOK
+	siteapiSiteContactErasuresListOK.Items = source.Items
+	siteapiSiteContactErasuresListOK.Page = count(source.Page)
+	siteapiSiteContactErasuresListOK.PageSize = count(source.PageSize)
+	siteapiSiteContactErasuresListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteContactErasuresListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteContactErasuresListOK
+}
 func (c *ConverterImpl) ContactExportSourceToResource(source contactsource.Source) site.ContactExportSource {
 	var siteapiContactExportSource site.ContactExportSource
 	switch source {
@@ -6725,38 +6767,11 @@ func (c *ConverterImpl) SegmentContactsListPage(source pagination.Page[*ent.Cont
 	siteapiSiteSegmentContactsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteSegmentContactsListOK
 }
-func (c *ConverterImpl) SegmentErasureJobToResource(source *ent.SegmentErasure) site.SiteSegmentErasureJob {
-	var siteapiSiteSegmentErasureJob site.SiteSegmentErasureJob
-	if source != nil {
-		siteapiSiteSegmentErasureJob.ID = EntityID((*source).ID)
-		siteapiSiteSegmentErasureJob.ProgressState = c.SegmentErasureStateToResource((*source).ProgressState)
-		siteapiSiteSegmentErasureJob.Total = count((*source).Total)
-		siteapiSiteSegmentErasureJob.Erased = count((*source).Erased)
-		siteapiSiteSegmentErasureJob.Kept = count((*source).Kept)
-	}
-	return siteapiSiteSegmentErasureJob
-}
-func (c *ConverterImpl) SegmentErasureStateToResource(source erasureprogress.State) site.SiteSegmentErasureState {
-	var siteapiSiteSegmentErasureState site.SiteSegmentErasureState
-	switch source {
-	case erasureprogress.Completed:
-		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateCompleted
-	case erasureprogress.Running:
-		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateRunning
-	case erasureprogress.Stopped:
-		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateStopped
-	case erasureprogress.Stopping:
-		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateStopping
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiSiteSegmentErasureState
-}
 func (c *ConverterImpl) SegmentErasureToResource(source contacterasure.SegmentErasureView) site.SiteSegmentErasure {
 	var siteapiSiteSegmentErasure site.SiteSegmentErasure
 	siteapiSiteSegmentErasure.Count = optInt32(source.Count)
 	siteapiSiteSegmentErasure.Active = source.Active
-	siteapiSiteSegmentErasure.Job = optSegmentErasureJob(c, source.Job)
+	siteapiSiteSegmentErasure.Job = optContactErasure(c, source.Job)
 	return siteapiSiteSegmentErasure
 }
 func (c *ConverterImpl) SegmentListItem(source segmentuses.Listed) (site.SiteSegmentListItem, error) {

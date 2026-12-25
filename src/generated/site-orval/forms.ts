@@ -241,7 +241,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -8476,6 +8476,30 @@ export const SiteContactCsvExportLink = zod.object({
 export type SiteContactCsvExportLink = zod.input<typeof SiteContactCsvExportLink>;
 export type SiteContactCsvExportLinkOutput = zod.output<typeof SiteContactCsvExportLink>;
 
+export const SiteContactErasureState = zod.enum(['running', 'stopping', 'stopped', 'completed']);
+
+export type SiteContactErasureState = zod.input<typeof SiteContactErasureState>;
+export type SiteContactErasureStateOutput = zod.output<typeof SiteContactErasureState>;
+
+export const SiteContactErasure = zod.object({
+  "id": EntityId,
+  "progressState": SiteContactErasureState,
+  "total": zod.int().describe('The contacts fixed at the confirmation'),
+  "erased": zod.int(),
+  "kept": zod.int().describe('The contacts the erasure left: no longer in its segment, erased elsewhere, or not reached before it stopped')
+}).describe('An erasure of many contacts and how far it is');
+
+export type SiteContactErasure = zod.input<typeof SiteContactErasure>;
+export type SiteContactErasureOutput = zod.output<typeof SiteContactErasure>;
+
+export const SiteContactErasureStart = zod.object({
+  "count": zod.int().describe('The contacts found now'),
+  "erasure": SiteContactErasure.exactOptional().describe('Absent when nothing started: the count found is zero, or not the confirmed one')
+}).describe('The answer to a confirmation: the erasure it started, if it did');
+
+export type SiteContactErasureStart = zod.input<typeof SiteContactErasureStart>;
+export type SiteContactErasureStartOutput = zod.output<typeof SiteContactErasureStart>;
+
 export const siteContactFieldsEmailDefault = ``;
 export const siteContactFieldsEmailMax = 320;
 
@@ -11312,26 +11336,10 @@ export const SiteSecondFactorStatus = zod.object({
 export type SiteSecondFactorStatus = zod.input<typeof SiteSecondFactorStatus>;
 export type SiteSecondFactorStatusOutput = zod.output<typeof SiteSecondFactorStatus>;
 
-export const SiteSegmentErasureState = zod.enum(['running', 'stopping', 'stopped', 'completed']);
-
-export type SiteSegmentErasureState = zod.input<typeof SiteSegmentErasureState>;
-export type SiteSegmentErasureStateOutput = zod.output<typeof SiteSegmentErasureState>;
-
-export const SiteSegmentErasureJob = zod.object({
-  "id": EntityId,
-  "progressState": SiteSegmentErasureState,
-  "total": zod.int(),
-  "erased": zod.int(),
-  "kept": zod.int()
-}).describe('Progress of the latest Segment Erasure.');
-
-export type SiteSegmentErasureJob = zod.input<typeof SiteSegmentErasureJob>;
-export type SiteSegmentErasureJobOutput = zod.output<typeof SiteSegmentErasureJob>;
-
 export const SiteSegmentErasure = zod.object({
   "count": zod.int().exactOptional().describe('Full count at the latest read or confirmation, when the Condition can be evaluated.'),
-  "active": zod.boolean().describe('A Segment Erasure is active somewhere in this Workspace.'),
-  "job": SiteSegmentErasureJob.exactOptional()
+  "active": zod.boolean().describe('An erasure of many contacts is active somewhere in this Workspace.'),
+  "job": SiteContactErasure.exactOptional()
 }).describe('The current Segment count and its latest Erasure, if any.');
 
 export type SiteSegmentErasure = zod.input<typeof SiteSegmentErasure>;
@@ -11731,6 +11739,19 @@ export const SiteStartConnectionOAuthInput = zod.object({
 
 export type SiteStartConnectionOAuthInput = zod.input<typeof SiteStartConnectionOAuthInput>;
 export type SiteStartConnectionOAuthInputOutput = zod.output<typeof SiteStartConnectionOAuthInput>;
+
+export const siteStartContactErasureInputContactIdsMin = 1;
+export const siteStartContactErasureInputContactIdsMax = 100;
+
+
+
+export const SiteStartContactErasureInput = zod.object({
+  "contactIds": zod.array(EntityId).min(siteStartContactErasureInputContactIdsMin).max(siteStartContactErasureInputContactIdsMax).exactOptional().describe('The contacts chosen in the list, a page of it at most. Without it every contact the query matches is erased'),
+  "confirmedCount": zod.int().describe('The number of contacts typed by the Member. If it differs from the number found, nothing starts')
+}).describe('Which contacts to erase: the chosen ones, or all of them; the request\'s query narrows them as the Contacts list\'s does');
+
+export type SiteStartContactErasureInput = zod.input<typeof SiteStartContactErasureInput>;
+export type SiteStartContactErasureInputOutput = zod.output<typeof SiteStartContactErasureInput>;
 
 export const SiteStartSegmentErasureInput = zod.object({
   "confirmedCount": zod.int().describe('The full count typed by the Member. If it differs from the captured count, confirm again.')
@@ -15208,6 +15229,82 @@ export const SiteWorkspacesCreateConsentStatementResponse = SiteConsentStatement
 
 
 /**
+ * Erase the contacts selected in the Contacts list, chosen ones or all that the query's filter
+ * matches. They are fixed now: one who comes to match later is kept. An answer without an erasure
+ * means nothing started, and a different count requires confirmation again. 409 while another
+ * erasure of many contacts is active in the workspace. Owners and admins only.
+ */
+export const SiteContactErasuresCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteContactErasuresCreateQueryParams = zod.object({
+  "search": zod.string().exactOptional().describe('Keeps the contacts whose email address, first name or last name contains this text, ignoring case'),
+  "tags": zod.array(zod.string()).exactOptional().describe('Keeps the contacts that carry any of these Tags, by exact name'),
+  "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
+  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+})
+
+export const SiteContactErasuresCreateBody = SiteStartContactErasureInput
+
+export const SiteContactErasuresCreateResponse = SiteContactErasureStart
+
+
+/**
+ * List the workspace's erasures of many contacts, a segment's among them, newest first
+ */
+export const SiteContactErasuresListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const siteContactErasuresListQueryPageDefault = 1;
+export const siteContactErasuresListQueryPageMin = 1;
+
+export const siteContactErasuresListQueryPageSizeDefault = 25;
+export const siteContactErasuresListQueryPageSizeMin = 1;
+export const siteContactErasuresListQueryPageSizeMax = 100;
+
+
+
+export const SiteContactErasuresListQueryParams = zod.object({
+  "page": zod.int().min(siteContactErasuresListQueryPageMin).default(siteContactErasuresListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteContactErasuresListQueryPageSizeMin).max(siteContactErasuresListQueryPageSizeMax).default(siteContactErasuresListQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteContactErasuresListResponse = zod.object({
+  "items": zod.array(SiteContactErasure).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Read an erasure's progress
+ */
+export const SiteContactErasuresGetParams = zod.object({
+  "workspaceId": EntityId,
+  "erasureId": EntityId
+})
+
+export const SiteContactErasuresGetResponse = SiteContactErasure
+
+
+/**
+ * Stop an erasure after its admitted batch. Repeated requests return the same outcome.
+ */
+export const SiteContactErasuresStopParams = zod.object({
+  "workspaceId": EntityId,
+  "erasureId": EntityId
+})
+
+export const SiteContactErasuresStopResponse = SiteContactErasure
+
+
+/**
  * Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its
  * cells separated by commas, semicolons or tabs, a header row first. It is refused whole when it
  * is not UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200
@@ -17092,28 +17189,6 @@ export const SiteWorkspacesLiftSecondFactorRequirementParams = zod.object({
 })
 
 export const SiteWorkspacesLiftSecondFactorRequirementResponse = SiteSecondFactorRequirementResource
-
-
-/**
- * Read a Segment Erasure's progress.
- */
-export const SiteSegmentErasureJobsGetParams = zod.object({
-  "workspaceId": EntityId,
-  "erasureId": EntityId
-})
-
-export const SiteSegmentErasureJobsGetResponse = SiteSegmentErasureJob
-
-
-/**
- * Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
- */
-export const SiteSegmentErasureJobsStopParams = zod.object({
-  "workspaceId": EntityId,
-  "erasureId": EntityId
-})
-
-export const SiteSegmentErasureJobsStopResponse = SiteSegmentErasureJob
 
 
 /**

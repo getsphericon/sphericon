@@ -64,6 +64,14 @@ func (_c *SegmentErasureCreate) SetSegmentID(v int64) *SegmentErasureCreate {
 	return _c
 }
 
+// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
+func (_c *SegmentErasureCreate) SetNillableSegmentID(v *int64) *SegmentErasureCreate {
+	if v != nil {
+		_c.SetSegmentID(*v)
+	}
+	return _c
+}
+
 // SetMemberID sets the "member_id" field.
 func (_c *SegmentErasureCreate) SetMemberID(v int64) *SegmentErasureCreate {
 	_c.mutation.SetMemberID(v)
@@ -93,6 +101,14 @@ func (_c *SegmentErasureCreate) SetNillableActorName(v *string) *SegmentErasureC
 // SetSegmentVersion sets the "segment_version" field.
 func (_c *SegmentErasureCreate) SetSegmentVersion(v int64) *SegmentErasureCreate {
 	_c.mutation.SetSegmentVersion(v)
+	return _c
+}
+
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (_c *SegmentErasureCreate) SetNillableSegmentVersion(v *int64) *SegmentErasureCreate {
+	if v != nil {
+		_c.SetSegmentVersion(*v)
+	}
 	return _c
 }
 
@@ -245,17 +261,11 @@ func (_c *SegmentErasureCreate) check() error {
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "SegmentErasure.workspace_id"`)}
 	}
-	if _, ok := _c.mutation.SegmentID(); !ok {
-		return &ValidationError{Name: "segment_id", err: errors.New(`ent: missing required field "SegmentErasure.segment_id"`)}
-	}
 	if _, ok := _c.mutation.MemberID(); !ok {
 		return &ValidationError{Name: "member_id", err: errors.New(`ent: missing required field "SegmentErasure.member_id"`)}
 	}
 	if _, ok := _c.mutation.UserID(); !ok {
 		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "SegmentErasure.user_id"`)}
-	}
-	if _, ok := _c.mutation.SegmentVersion(); !ok {
-		return &ValidationError{Name: "segment_version", err: errors.New(`ent: missing required field "SegmentErasure.segment_version"`)}
 	}
 	if v, ok := _c.mutation.SegmentVersion(); ok {
 		if err := segmenterasure.SegmentVersionValidator(v); err != nil {
@@ -313,9 +323,6 @@ func (_c *SegmentErasureCreate) check() error {
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "SegmentErasure.workspace"`)}
 	}
-	if len(_c.mutation.SegmentIDs()) == 0 {
-		return &ValidationError{Name: "segment", err: errors.New(`ent: missing required edge "SegmentErasure.segment"`)}
-	}
 	return nil
 }
 
@@ -370,7 +377,7 @@ func (_c *SegmentErasureCreate) createSpec() (*SegmentErasure, *sqlgraph.CreateS
 	}
 	if value, ok := _c.mutation.SegmentVersion(); ok {
 		_spec.SetField(segmenterasure.FieldSegmentVersion, field.TypeInt64, value)
-		_node.SegmentVersion = value
+		_node.SegmentVersion = &value
 	}
 	if value, ok := _c.mutation.ProgressState(); ok {
 		_spec.SetField(segmenterasure.FieldProgressState, field.TypeEnum, value)
@@ -447,7 +454,7 @@ func (_c *SegmentErasureCreate) createSpec() (*SegmentErasure, *sqlgraph.CreateS
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.SegmentID = nodes[0]
+		_node.SegmentID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

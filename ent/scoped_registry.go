@@ -6669,13 +6669,23 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.SegmentErasure().Create()
-				b.SetSegmentID(remap("segment", "Segment", src.SegmentID))
+				{
+					var stored int64
+					if src.SegmentID != nil {
+						stored = *src.SegmentID
+					}
+					if to := remap("segment", "Segment", stored); to != 0 {
+						b.SetSegmentID(to)
+					}
+				}
 				b.SetMemberID(src.MemberID)
 				b.SetUserID(src.UserID)
 				if !reflect.ValueOf(src.ActorName).IsZero() {
 					b.SetActorName(src.ActorName)
 				}
-				b.SetSegmentVersion(src.SegmentVersion)
+				if src.SegmentVersion != nil {
+					b.SetSegmentVersion(*src.SegmentVersion)
+				}
 				b.SetProgressState(src.ProgressState)
 				b.SetBatch(src.Batch)
 				b.SetRecoveries(src.Recoveries)

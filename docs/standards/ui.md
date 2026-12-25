@@ -516,7 +516,8 @@ is ADR 0068: the User's, or the browser's while they chose none.
   ("Select all N"), which an action takes as the filter; an action that cannot looks disabled and
   says so. The export of a list with a selection is an action of its bar, not of the toolbar. The actions are in Mantine's `ActionBar` at the bottom of the screen, which stands while a
   row is selected: the number selected, the actions, and a close button that clears the selection.
-  A departure from Cloudscape, whose bulk actions are in the table's header: the bar is in view
+  A destructive action stands last among them, in view: the bar shows only once rows are picked, and the
+  action asks to type how many. A departure from Cloudscape, whose bulk actions are in the table's header: the bar is in view
   wherever the page is scrolled to, and the toolbar keeps its filters.
   An action that succeeded unticks the rows it was sent for, a refused one keeps them. `PagedTable` holds the selection
   (`selection`), and `contacts/list.tsx` with `ContactSelectionBar` is the reference. A bulk

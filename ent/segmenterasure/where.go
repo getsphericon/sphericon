@@ -246,6 +246,16 @@ func SegmentIDNotIn(vs ...int64) predicate.SegmentErasure {
 	return predicate.SegmentErasure(sql.FieldNotIn(FieldSegmentID, vs...))
 }
 
+// SegmentIDIsNil applies the IsNil predicate on the "segment_id" field.
+func SegmentIDIsNil() predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldIsNull(FieldSegmentID))
+}
+
+// SegmentIDNotNil applies the NotNil predicate on the "segment_id" field.
+func SegmentIDNotNil() predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldNotNull(FieldSegmentID))
+}
+
 // MemberIDEQ applies the EQ predicate on the "member_id" field.
 func MemberIDEQ(v int64) predicate.SegmentErasure {
 	return predicate.SegmentErasure(sql.FieldEQ(FieldMemberID, v))
@@ -439,6 +449,16 @@ func SegmentVersionLT(v int64) predicate.SegmentErasure {
 // SegmentVersionLTE applies the LTE predicate on the "segment_version" field.
 func SegmentVersionLTE(v int64) predicate.SegmentErasure {
 	return predicate.SegmentErasure(sql.FieldLTE(FieldSegmentVersion, v))
+}
+
+// SegmentVersionIsNil applies the IsNil predicate on the "segment_version" field.
+func SegmentVersionIsNil() predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldIsNull(FieldSegmentVersion))
+}
+
+// SegmentVersionNotNil applies the NotNil predicate on the "segment_version" field.
+func SegmentVersionNotNil() predicate.SegmentErasure {
+	return predicate.SegmentErasure(sql.FieldNotNull(FieldSegmentVersion))
 }
 
 // ProgressStateEQ applies the EQ predicate on the "progress_state" field.

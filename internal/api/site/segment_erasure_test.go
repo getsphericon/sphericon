@@ -88,7 +88,7 @@ func TestConcurrentSegmentErasureConfirmationsAdmitOneJob(t *testing.T) {
 	require.NoError(t, err)
 	job, set := view.Job.Get()
 	require.True(t, set)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateRunning, job.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateRunning, job.ProgressState)
 	assert.EqualValues(t, 2, job.Total)
 }
 
@@ -109,7 +109,7 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	require.NoError(t, err)
 	job, set := started.Job.Get()
 	require.True(t, set)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateRunning, job.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateRunning, job.ProgressState)
 
 	// test writes: these writes change the Contact population after confirmation, the race the Erasure must account for
 	body := testhelper.SiteContactEdit(ctx, t, owner, fixtures.InitechID, fixtures.ContactBystanderID, func(in *siteapi.SiteUpdateContactInput) {
@@ -130,7 +130,7 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	require.NoError(t, err)
 	inProgress, set := partial.Job.Get()
 	require.True(t, set)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateRunning, inProgress.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateRunning, inProgress.ProgressState)
 	assert.EqualValues(t, 1, inProgress.Erased)
 	assert.EqualValues(t, 1, inProgress.Kept)
 	messages := env.QueuedMessages(t, systemevent.ContactErased)
@@ -145,11 +145,11 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	require.NoError(t, err)
 	done, set := finished.Job.Get()
 	require.True(t, set)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateCompleted, done.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateCompleted, done.ProgressState)
 	assert.EqualValues(t, 1, done.Erased)
 	assert.EqualValues(t, 1, done.Kept)
 	assert.False(t, finished.Active)
-	stoppedAfterCompletion, err := owner.SiteSegmentErasureJobsStop(ctx, siteapi.SiteSegmentErasureJobsStopParams{
+	stoppedAfterCompletion, err := owner.SiteContactErasuresStop(ctx, siteapi.SiteContactErasuresStopParams{
 		WorkspaceID: erasureParams.WorkspaceID, ErasureID: done.ID,
 	})
 	require.NoError(t, err)
@@ -225,28 +225,28 @@ func TestSegmentErasureStoppedBeforeFirstBatchKeepsEveryCandidate(t *testing.T) 
 	job, set := started.Job.Get()
 	require.True(t, set)
 
-	params := siteapi.SiteSegmentErasureJobsStopParams{
+	params := siteapi.SiteContactErasuresStopParams{
 		WorkspaceID: erasureParams.WorkspaceID, ErasureID: job.ID,
 	}
-	_, err = member.SiteSegmentErasureJobsStop(ctx, params)
+	_, err = member.SiteContactErasuresStop(ctx, params)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	foreignActor := env.SiteActor(t, fixtures.AdminAliceEmail)
 	foreign := params
 	foreign.WorkspaceID = idStr(fixtures.AcmeID)
-	_, err = foreignActor.SiteSegmentErasureJobsStop(ctx, foreign)
+	_, err = foreignActor.SiteContactErasuresStop(ctx, foreign)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	read, err := admin.SiteSegmentErasureJobsGet(ctx, siteapi.SiteSegmentErasureJobsGetParams(params))
+	read, err := admin.SiteContactErasuresGet(ctx, siteapi.SiteContactErasuresGetParams(params))
 	require.NoError(t, err)
 	assert.Equal(t, job.ID, read.ID)
 
-	stopped, err := admin.SiteSegmentErasureJobsStop(ctx, params)
+	stopped, err := admin.SiteContactErasuresStop(ctx, params)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateStopped, stopped.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateStopped, stopped.ProgressState)
 	assert.Zero(t, stopped.Erased)
 	assert.EqualValues(t, 2, stopped.Kept)
 	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
 
-	repeated, err := admin.SiteSegmentErasureJobsStop(ctx, params)
+	repeated, err := admin.SiteContactErasuresStop(ctx, params)
 	require.NoError(t, err)
 	assert.Equal(t, *stopped, *repeated)
 	audit := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -266,7 +266,7 @@ func TestSegmentErasureStoppedBeforeFirstBatchKeepsEveryCandidate(t *testing.T) 
 	next, set := replacement.Job.Get()
 	require.True(t, set)
 	require.NotEqual(t, job.ID, next.ID)
-	repeated, err = admin.SiteSegmentErasureJobsStop(ctx, params)
+	repeated, err = admin.SiteContactErasuresStop(ctx, params)
 	require.NoError(t, err)
 	assert.Equal(t, *stopped, *repeated)
 }
@@ -296,12 +296,12 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	_, err = testhelper.RiverClientOn(t, env.SQLDB).JobCancel(ctx, attempts[0].ID)
 	require.NoError(t, err)
 	env.EnqueueDiscardedJob(t, contacterasure.RunSegmentErasureArgs{WorkspaceID: fixtures.AcmeID, ErasureID: resources.EntityKey(job.ID)})
-	stopParams := siteapi.SiteSegmentErasureJobsStopParams{
+	stopParams := siteapi.SiteContactErasuresStopParams{
 		WorkspaceID: params.WorkspaceID, ErasureID: job.ID,
 	}
-	stopping, err := admin.SiteSegmentErasureJobsStop(ctx, stopParams)
+	stopping, err := admin.SiteContactErasuresStop(ctx, stopParams)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateStopping, stopping.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateStopping, stopping.ProgressState)
 	assert.EqualValues(t, 1, stopping.Erased)
 	_, err = admin.SiteSegmentErasuresCreate(ctx,
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 44}, siteapi.SiteSegmentErasuresCreateParams(params))
@@ -314,7 +314,7 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	stopped, set := view.Job.Get()
 	require.True(t, set)
 	assert.False(t, view.Active)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateStopped, stopped.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateStopped, stopped.ProgressState)
 	assert.EqualValues(t, 25, stopped.Erased)
 	assert.Equal(t, int32(19), stopped.Kept)
 	audit := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -343,7 +343,7 @@ func TestSegmentErasureStopsOnceItsMemberIsDeactivated(t *testing.T) {
 	require.NoError(t, err)
 	job, set := view.Job.Get()
 	require.True(t, set)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateStopped, job.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateStopped, job.ProgressState)
 	assert.Zero(t, job.Erased)
 	held := lookup(t, owner, erasureParams.WorkspaceID, fixtures.ContactErasableEmail)
 	assert.True(t, held.ContactHeld)
@@ -368,7 +368,7 @@ func TestSegmentErasureStopsOnceItsMemberMayNoLongerErase(t *testing.T) {
 	require.NoError(t, err)
 	job, set := view.Job.Get()
 	require.True(t, set)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateStopped, job.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateStopped, job.ProgressState)
 	assert.Zero(t, job.Erased)
 	held := lookup(t, owner, erasureParams.WorkspaceID, fixtures.ContactErasableEmail)
 	assert.True(t, held.ContactHeld)
@@ -390,11 +390,11 @@ func TestArchivedSegmentRefusesNewErasureAndCanStopAnAdmittedJob(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, started.Job, status.Job)
 
-	stopped, err := owner.SiteSegmentErasureJobsStop(ctx, siteapi.SiteSegmentErasureJobsStopParams{
+	stopped, err := owner.SiteContactErasuresStop(ctx, siteapi.SiteContactErasuresStopParams{
 		WorkspaceID: erasureParams.WorkspaceID, ErasureID: job.ID,
 	})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateStopped, stopped.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateStopped, stopped.ProgressState)
 
 	_, err = owner.SiteSegmentErasuresCreate(ctx, in, erasureParams)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
@@ -434,7 +434,7 @@ func TestSegmentErasureRechecksAfterAnAddressSuppressionCommits(t *testing.T) {
 	require.NoError(t, err)
 	finished, ok := view.Job.Get()
 	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteSegmentErasureStateCompleted, finished.ProgressState)
+	assert.Equal(t, siteapi.SiteContactErasureStateCompleted, finished.ProgressState)
 	assert.EqualValues(t, 0, finished.Erased)
 	assert.EqualValues(t, 1, finished.Kept)
 	kept, err := owner.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{
