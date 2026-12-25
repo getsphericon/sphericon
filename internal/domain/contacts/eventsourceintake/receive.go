@@ -2,7 +2,6 @@ package eventsourceintake
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"iter"
 	"log/slog"
@@ -91,7 +90,7 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 
 	body, err := io.ReadAll(req.Body)
 	if err != nil {
-		recordRejection("Could not read the request body")
+		recordRejection(i18n.T(i18n.ErrorsLiveBodyUnread, nil))
 		countUnreadable()
 		return Answer{}, err
 	}
@@ -101,8 +100,8 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 		return Answer{}, errNormalization
 	}
 	if len(results) > providerexec.MaxEventSourceOperations {
-		reason := fmt.Sprintf("batch exceeds the limit of %d messages", providerexec.MaxEventSourceOperations)
-		recordRejection(reason)
+		reason := i18n.Msg(i18n.ErrorsMessageBatchTooLarge, map[string]any{"Limit": providerexec.MaxEventSourceOperations})
+		recordRejection(reason.In(i18n.Instance()))
 		countUnreadable()
 		return Answer{}, eventintake.Reject(reason)
 	}
@@ -111,7 +110,7 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 		attempt.Call = callOf(results[0])
 		recordRejection(reason)
 		countUnreadable()
-		return Answer{}, eventintake.Reject(reason)
+		return Answer{}, eventintake.Reject(i18n.Raw(reason))
 	}
 	items := iter.Seq2[Item, error](func(yield func(Item, error) bool) {
 		for _, normalized := range results {

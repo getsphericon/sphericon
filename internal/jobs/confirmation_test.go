@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
@@ -146,7 +147,7 @@ func TestARetryOfAConfirmationEmailNoLongerSentSettlesTheMessage(t *testing.T) {
 				Request: "old-address", Destination: "alice.before@sqconfirmer.example.com",
 			},
 			message: fixtures.OutboundMessageSqConfirmerOldAddressID,
-			failure: "the contact's address changed before the message was sent",
+			failure: messagefailure.AddressChanged,
 		},
 		"the address changed since the Workspace asked": {
 			args: confirmationrequests.SendArgs{
@@ -154,7 +155,7 @@ func TestARetryOfAConfirmationEmailNoLongerSentSettlesTheMessage(t *testing.T) {
 				Request: "old-address", Destination: "alice.before@sqconfirmer.example.com",
 			},
 			message: fixtures.OutboundMessageSqConfirmerOldAddressID,
-			failure: "the contact's address changed before the message was sent",
+			failure: messagefailure.AddressChanged,
 		},
 		"the email is no longer set up": {
 			args: confirmationrequests.SendArgs{
@@ -162,7 +163,7 @@ func TestARetryOfAConfirmationEmailNoLongerSentSettlesTheMessage(t *testing.T) {
 				Destination: fixtures.ContactDispatchDanEmail,
 			},
 			message: fixtures.OutboundMessageDispatchConfirmationID,
-			failure: "the confirmation email is no longer set up",
+			failure: messagefailure.NotSetUp,
 		},
 	}
 	for name, c := range cases {

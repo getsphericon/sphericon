@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -153,7 +154,7 @@ func TestARetryAfterAnExitSettlesTheMessage(t *testing.T) {
 	assert.Empty(t, mailbox.sent())
 	message := messageOf(t, env, runID)
 	assert.Equal(t, deliverystate.Failed, message.DeliveryState)
-	assert.Equal(t, "the enrollment ended before the message was sent", lo.FromPtr(message.Failure))
+	assert.Equal(t, messagefailure.EnrollmentEnded, lo.FromPtr(message.Failure))
 	assert.Equal(t, runstate.ProgressStateExited, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 }
 

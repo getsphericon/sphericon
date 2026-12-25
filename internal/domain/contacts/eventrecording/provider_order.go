@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
@@ -71,26 +72,26 @@ type orderReport struct {
 
 func readReport(order *v1.Order) (orderReport, error) {
 	var failed error
-	at := func(value, what string) time.Time {
+	at := func(value string, invalid i18n.ID) time.Time {
 		parsed, err := time.Parse(time.RFC3339Nano, value)
 		if err != nil {
-			failed = eventintake.Reject("order requires a valid " + what + " time")
+			failed = eventintake.Reject(i18n.Msg(invalid, nil))
 		}
 		return parsed
 	}
 	report := orderReport{
 		purchase:   orders.Purchase{Currency: order.GetCurrency(), Total: order.GetTotal()},
-		occurredAt: at(order.GetOccurredAt(), "occurrence"), updatedAt: at(order.GetUpdatedAt(), "update"),
+		occurredAt: at(order.GetOccurredAt(), i18n.ErrorsOrderTimeOccurrence), updatedAt: at(order.GetUpdatedAt(), i18n.ErrorsOrderTimeUpdate),
 	}
 	if order.GetCancelledAt() != "" {
-		report.cancelledAt = at(order.GetCancelledAt(), "cancellation")
+		report.cancelledAt = at(order.GetCancelledAt(), i18n.ErrorsOrderTimeCancellation)
 	}
 	for _, refund := range order.GetRefunds() {
 		// Without an id a refund could not be told from the same one reported again.
 		if refund.GetExternalId() == "" {
-			failed = eventintake.Reject("order requires an id for each refund")
+			failed = eventintake.Reject(i18n.Msg(i18n.ErrorsOrderRefundWithoutId, nil))
 		}
-		report.refundedAt = append(report.refundedAt, at(refund.GetOccurredAt(), "refund"))
+		report.refundedAt = append(report.refundedAt, at(refund.GetOccurredAt(), i18n.ErrorsOrderTimeRefund))
 	}
 	for _, line := range order.GetLines() {
 		report.purchase.Lines = append(report.purchase.Lines, map[string]string{
@@ -206,7 +207,7 @@ func (m *Module) recordRefunds(ctx context.Context, ts *ent.Scoped, fact Provide
 
 // errOrderCurrency is a report in another currency than its Order: a Conflict that adds nothing.
 func errOrderCurrency() error {
-	return errors.Join(eventintake.Reject("order currency differs from the accepted one"), orders.ErrConflictingFact)
+	return errors.Join(eventintake.Reject(i18n.Msg(i18n.ErrorsOrderCurrencyChanged, nil)), orders.ErrConflictingFact)
 }
 
 // orderEventID is the client event id of a fact an order's reports add, unique in its store.

@@ -46,3 +46,8 @@ test('a key that only ends like a plural form is a text of its own', () => {
   const catalogs = { en: { too_many: 'Too many' }, ru: { too_many: 'Слишком много' }, es: {} }
   expect(problems(catalogs)).toEqual(['es lacks too_many'])
 })
+
+test('a text that is its own key, as extraction leaves one nobody wrote, fails', () => {
+  const unwritten = { ...complete, en: { 'page.title': 'page.title' } }
+  expect(problems(unwritten)).toContain('en writes page.title as its own key')
+})

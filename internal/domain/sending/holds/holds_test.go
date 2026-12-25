@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
@@ -194,4 +195,20 @@ func TestStaffSinceIsIndependentOfTheOrderOfRenewedAndOriginalHolds(t *testing.T
 		}
 		require.Equal(t, earliest, (holds.Standing{Staff: staff}).StaffSince())
 	})
+}
+
+// The Hold of a Workspace pending deletion is the app's own: a person reads it in the Instance's
+// language and a program in English (ADR 0381).
+func TestThePendingDeletionHoldReadsInItsReadersLanguage(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+	s := env.DB.Scoped(fixtures.FrozenDoomedID)
+	m := testhelper.Module[*holds.Holds](env)
+
+	console, err := m.Standing(t.Context(), s)
+	require.NoError(t, err)
+	program, err := m.Standing(i18n.WithEnglish(t.Context()), s)
+	require.NoError(t, err)
+
+	assert.Equal(t, "это рабочее пространство удалено и ожидает стирания", console.Deletion.Message)
+	assert.Equal(t, "this workspace is deleted and pending erasure", program.Deletion.Message)
 }

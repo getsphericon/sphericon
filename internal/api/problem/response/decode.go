@@ -11,6 +11,7 @@ import (
 	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/ogen-go/ogen/validate"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -198,4 +199,36 @@ func collectInvalid(invalid *validate.Error, steps []step, out []FieldFailure) [
 		}
 	}
 	return out
+}
+
+// decodeMessages word a property a request body is refused for, in place of the decoder's or the
+// validator's diagnostic, which names Go types and is English.
+var decodeMessages = map[validation.Code]i18n.ID{
+	validation.CodeInvalidType:     i18n.ProblemInvalidType,
+	validation.CodeInvalidValue:    i18n.ProblemInvalidValue,
+	validation.CodeRequired:        i18n.ProblemFieldRequired,
+	validation.CodeUnknownProperty: i18n.ProblemUnknownProperty,
+}
+
+// DecodeDetail is the catalog's words in l for a property refused with code, and detail for a code
+// it has no words of.
+func DecodeDetail(l i18n.Language, code validation.Code, detail string) string {
+	if id, worded := decodeMessages[code]; worded {
+		return i18n.TIn(l, id, nil)
+	}
+	return detail
+}
+
+// DecodeReason is why a request body does not decode or is outside the contract, in l: each refused
+// property by its JSON Pointer. It reports false when err names no property.
+func DecodeReason(ctx context.Context, l i18n.Language, err error) (string, bool) {
+	fields := invalidProperties(err)
+	if bad := undecodedProperty(ctx, err); bad != nil {
+		fields = []FieldFailure{*bad}
+	}
+	reasons := make([]string, len(fields))
+	for i, field := range fields {
+		reasons[i] = field.Path.Pointer() + ": " + DecodeDetail(l, field.Code, field.Detail)
+	}
+	return strings.Join(reasons, "; "), len(reasons) > 0
 }

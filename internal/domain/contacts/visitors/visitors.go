@@ -176,7 +176,7 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, in CollectInput) (b
 				return &eventintake.PartialError{Done: i, Err: err}
 			default:
 				result.Items[i].Err = err
-				eventintake.RefuseEach(ctx, err)
+				eventintake.RefuseEach(trackingintake.At(ctx, i), err)
 			}
 		}
 		return nil

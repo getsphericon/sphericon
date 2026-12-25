@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/smsrefusal"
@@ -158,7 +159,7 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tra
 		return nil, contentError{err}
 	}
 	if body == "" {
-		return nil, contentError{errors.New(reasonContentEmpty)}
+		return nil, contentError{messagefailure.Cause(messagefailure.ContentEmpty)}
 	}
 	unsub, _ := vars[emailrender.UnsubscribeURLTag].(string)
 	if tracked {
@@ -181,7 +182,7 @@ func (call *send) smsAtHandOver(ctx context.Context, s *ent.Scoped, msg smsMessa
 		return Route{}, &Result{Outcome: Held, Hold: route.Hold}, nil
 	}
 	if !call.req.source().IsZero() && route.needsSMSUnsubscribe() && !msg.hasUnsubscribe {
-		return Route{}, &Result{Outcome: Failed, Failure: validation.MessageIn(i18n.English, ErrSMSUnsubscribeRequired)}, nil
+		return Route{}, &Result{Outcome: Failed, Failure: messagefailure.SMSUnsubscribeRequired}, nil
 	}
 	short, err := call.m.reserve(ctx, s, call.req, route, call.ws)
 	if err != nil {

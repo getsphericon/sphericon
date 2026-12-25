@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // Notice is one message to one person: the address it goes to, its subject and its plain-text
@@ -207,7 +208,7 @@ func issuerOf(ev events.DomainEvent) issuer {
 		}
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRegressedSubject, i18n.EmailTrackingDomainRegressedBody,
-				map[string]any{"Host": e.Host, "From": e.From, "To": e.To, "Target": u.cfg.TrackingTarget})
+				map[string]any{"Host": e.Host, "From": servingStateName(e.From), "To": servingStateName(e.To), "Target": u.cfg.TrackingTarget})
 		}
 	case *sendingevents.TrackingDomainReplaced:
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
@@ -231,6 +232,17 @@ func issuerOf(ev events.DomainEvent) issuer {
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.memberJoined(ctx, e) }
 	}
 	return nil
+}
+
+// servingStates word a Tracking host's serving state as the console names it.
+var servingStates = map[trackinghost.ServingState]i18n.ID{
+	trackinghost.Pending:     i18n.ReasonsTrackingStatePending,
+	trackinghost.DNSVerified: i18n.ReasonsTrackingStateDnsVerified,
+	trackinghost.Serving:     i18n.ReasonsTrackingStateServing,
+}
+
+func servingStateName(state string) string {
+	return i18n.T(servingStates[trackinghost.ServingState(state)], nil)
 }
 
 // joinWay is one way a person comes in, which an Audit action of a join names: how the member-joined

@@ -1887,7 +1887,17 @@
       "queues": "Colas",
       "resume": "Reanudar cola",
       "retry": "Reintentar tarea",
-      "state": "Estado"
+      "state": "Estado",
+      "states": {
+        "available": "Disponible",
+        "cancelled": "Cancelado",
+        "completed": "Completado",
+        "discarded": "Descartado",
+        "pending": "Pendiente",
+        "retryable": "Pendiente de reintento",
+        "running": "En curso",
+        "scheduled": "Programado"
+      }
     },
     "login": {
       "codeLabel": "Código de autenticación",
@@ -4879,6 +4889,7 @@
         },
         "title": "Cuenta de envío"
       },
+      "accountNoun": "cuenta",
       "accounts": "Cuentas",
       "addNoun": "Añadir {{noun}}",
       "addProvider": "Añadir proveedor",

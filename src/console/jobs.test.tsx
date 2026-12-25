@@ -72,7 +72,7 @@ test('a Staff member with retry receives the new job state after retrying', asyn
   )
   const detail = await openJob([StaffPermission.jobsread, StaffPermission.jobsretry])
   await detail.getByRole('button', { name: 'Retry job' }).click()
-  await expect.element(detail.getByText('available')).toBeInTheDocument()
+  await expect.element(detail.getByText('Available')).toBeInTheDocument()
   await expect.element(detail.getByRole('button', { name: 'Cancel job' })).not.toBeInTheDocument()
 })
 
@@ -153,4 +153,11 @@ test('a Staff console whose session became invalid leads to the login on the nex
   await expect
     .poll(() => router.options.context.queryClient.getQueryData(getStaffJobsListInfiniteQueryKey()))
     .toBeUndefined()
+})
+
+test('the job list and the details name a job state in words', async () => {
+  worker.use(getStaffJobsGetMockHandler(job))
+  const detail = await openJob([StaffPermission.jobsread])
+  await expect.element(detail.getByText('Discarded')).toBeVisible()
+  await expect.element(page.getByRole('cell', { name: 'Discarded' })).toBeInTheDocument()
 })

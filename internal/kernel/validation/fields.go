@@ -62,26 +62,29 @@ func (e *FieldsError) Detail() string { return e.DetailIn(i18n.Instance()) }
 // DetailIn is what a person is shown of the refusal: the one failure when there is one, and
 // otherwise the failed fields, each once, in the order the module reported them, each by its label
 // or, for a field its form gives no label, by its json name.
-func (e *FieldsError) DetailIn(l i18n.Language) string {
+func (e *FieldsError) DetailIn(l i18n.Language) string { return e.detail().In(l) }
+
+func (e *FieldsError) detail() i18n.Text {
 	if e.Summary != nil {
-		return e.Summary.In(l)
+		return e.Summary
 	}
 	if len(e.Fields) == 1 && len(e.Fields[0].Messages) == 1 {
-		return e.Fields[0].Messages[0].In(l)
+		return e.Fields[0].Messages[0]
 	}
 	var words []i18n.Text
 	var seen []string
 	for _, f := range e.Fields {
-		word := i18n.Raw(f.Name)
+		word, said := i18n.Raw(f.Name), f.Name
 		if f.Label.Key() != "" {
 			word = i18n.Msg(f.Label, nil)
+			said = word.In(i18n.English)
 		}
-		if said := word.In(l); !slices.Contains(seen, said) {
+		if !slices.Contains(seen, said) {
 			seen = append(seen, said)
 			words = append(words, word)
 		}
 	}
-	return i18n.Msg(i18n.ErrorsCheckFields, map[string]any{"Fields": i18n.List(words...)}).In(l)
+	return i18n.Msg(i18n.ErrorsCheckFields, map[string]any{"Fields": i18n.List(words...)})
 }
 
 // Reasons is every refused field on a line of its own, in the order the module reported them, as

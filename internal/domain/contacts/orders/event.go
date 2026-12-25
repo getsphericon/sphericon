@@ -10,7 +10,6 @@ package orders
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"math"
 	"math/big"
 	"slices"
@@ -77,8 +76,11 @@ type Parsed struct {
 // for the one who sent it.
 var ErrInvalidEvent = validation.Refuse("orders: invalid order event", i18n.ErrorsOrderEventInvalid)
 
-func refuse(format string, args ...any) error {
-	return ErrInvalidEvent.With(i18n.Raw(fmt.Sprintf(format, args...)))
+// argAction names the order Event's action in a refusal's words.
+const argAction = "Action"
+
+func refuse(id i18n.ID, args map[string]any) error {
+	return ErrInvalidEvent.With(i18n.Msg(id, args))
 }
 
 // IsRefusal reports whether err refuses an order Event's properties (ErrInvalidEvent).
@@ -94,7 +96,7 @@ func Parse(action string, props map[string]any, fallback *string) (Parsed, error
 	var p Parsed
 	id, ok := props[OrderIDProperty].(string)
 	if !ok || id == "" {
-		return p, refuse("%s: order_id is required and is text", action)
+		return p, refuse(i18n.ErrorsOrderIdRequired, map[string]any{argAction: action})
 	}
 	p.OrderID = id
 
@@ -108,16 +110,16 @@ func Parse(action string, props map[string]any, fallback *string) (Parsed, error
 	if has && raw != nil {
 		p.Decimal, err = money.Canonical(raw)
 		if err != nil {
-			return p, refuse("%s: total %s", action, err)
+			return p, refuse(i18n.ErrorsOrderTotal, map[string]any{argAction: action, "Reason": i18n.TextOf(err)})
 		}
 		if !p.Deferred {
 			p.Total, err = money.Minor(raw, code)
 			if err != nil {
-				return p, refuse("%s: total %s", action, err)
+				return p, refuse(i18n.ErrorsOrderTotal, map[string]any{argAction: action, "Reason": i18n.TextOf(err)})
 			}
 		}
 	} else if action != ActionCancelled {
-		return p, refuse("%s: total is required", action)
+		return p, refuse(i18n.ErrorsOrderTotalRequired, map[string]any{argAction: action})
 	}
 	if action == ActionRefunded {
 		refundID, err := refundIDOf(props)
@@ -154,7 +156,7 @@ func refundIDOf(props map[string]any) (string, error) {
 		return "", nil
 	case string:
 		if id == "" {
-			return "", refuse("%s: refund_id is empty; leave it out to send none", ActionRefunded)
+			return "", refuse(i18n.ErrorsOrderRefundIdEmpty, map[string]any{argAction: ActionRefunded})
 		}
 		return id, nil
 	case float64:
@@ -167,14 +169,14 @@ func refundIDOf(props map[string]any) (string, error) {
 			return whole.Num().String(), nil
 		}
 	}
-	return "", refuse("%s: refund_id must be text or a whole number", ActionRefunded)
+	return "", refuse(i18n.ErrorsOrderRefundIdType, map[string]any{argAction: ActionRefunded})
 }
 
 func currencyOf(action string, props map[string]any, fallback *string) (string, error) {
 	switch given := props[CurrencyProperty].(type) {
 	case nil:
 		if action == ActionCompleted {
-			return "", refuse("%s: currency is required, an ISO 4217 code such as USD", action)
+			return "", refuse(i18n.ErrorsOrderCurrencyRequired, map[string]any{argAction: action})
 		}
 		if fallback == nil {
 			return "", nil
@@ -182,10 +184,10 @@ func currencyOf(action string, props map[string]any, fallback *string) (string, 
 		return *fallback, nil
 	case string:
 		if _, err := money.Exponent(given); err != nil {
-			return "", refuse("%s: currency %q is not a known ISO 4217 code", action, given)
+			return "", refuse(i18n.ErrorsOrderCurrencyUnknown, map[string]any{argAction: action, "Currency": strconv.Quote(given)})
 		}
 		return given, nil
 	default:
-		return "", refuse("%s: currency must be an ISO 4217 code in capitals", action)
+		return "", refuse(i18n.ErrorsOrderCurrencyCase, map[string]any{argAction: action})
 	}
 }

@@ -109,9 +109,6 @@ func NewStartLinks(people *contacts.Module, visits *visitors.Module, tokens *ide
 // of the Contact contacts.ErrIdentityRequired.
 var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity token differs from the token's", i18n.ErrorsIdentityTokenKeyMismatch)
 
-// phoneLeftOutNote is what Live Events says of an Identify stored without its phone.
-const phoneLeftOutNote = "Stored, with a warning: the phone was left out, since it is no phone number or lacks its country code"
-
 // Identify binds a Visitor to a Contact and asserts that Contact's alias keys (subject_id / email /
 // phone), the core attributes its traits name (ADR 0072) and the defined Custom fields the other
 // traits name; the collect key defines none (ADR 0171).
@@ -174,10 +171,10 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		c := res.Contact
 		trackingintake.Attribute(trackingintake.At(ctx, 0), c.ID)
 		if lo.Contains(res.Warnings, contacts.WarningPhoneConsentNotCarried) {
-			trackingintake.Note(trackingintake.At(ctx, 0), contacts.PhoneConsentNotCarriedNote)
+			trackingintake.Note(trackingintake.At(ctx, 0), i18n.T(i18n.WarningsLivePhoneConsent, nil))
 		}
 		if strings.TrimSpace(lo.FromPtr(input.Phone)) != "" && res.Phone == nil {
-			trackingintake.Note(trackingintake.At(ctx, 0), phoneLeftOutNote)
+			trackingintake.Note(trackingintake.At(ctx, 0), i18n.T(i18n.WarningsLivePhoneLeftOut, nil))
 		}
 
 		// A claim binds the Visitor and stitches its Events only while it is anonymous or already the

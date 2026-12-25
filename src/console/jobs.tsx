@@ -25,15 +25,31 @@ import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useStaffAccess } from './useStaffAccess.ts'
 
+// The words of every job state, typed against the contract so that a new state must be named.
+function useJobStateNames(): Record<StaffJobState, string> {
+  const { t } = useTranslation()
+  return {
+    [StaffJobState.available]: t(($) => $.console.jobs.states.available),
+    [StaffJobState.cancelled]: t(($) => $.console.jobs.states.cancelled),
+    [StaffJobState.completed]: t(($) => $.console.jobs.states.completed),
+    [StaffJobState.discarded]: t(($) => $.console.jobs.states.discarded),
+    [StaffJobState.pending]: t(($) => $.console.jobs.states.pending),
+    [StaffJobState.retryable]: t(($) => $.console.jobs.states.retryable),
+    [StaffJobState.running]: t(($) => $.console.jobs.states.running),
+    [StaffJobState.scheduled]: t(($) => $.console.jobs.states.scheduled),
+  }
+}
+
 function JobDetails({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation()
   const job = useSuspenseQuery(getStaffJobsGetSuspenseQueryOptions(id)).data
+  const stateNames = useJobStateNames()
 
   return (
     <Stack>
       <Text>{job.kind}</Text>
       <Text size="sm" c="dimmed">
-        {job.state}
+        {stateNames[job.state]}
       </Text>
       <Text size="sm">
         {t(($) => $.console.jobs.attempt, { attempt: job.attempt, max: job.maxAttempts })}
@@ -113,6 +129,7 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
 function JobList() {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<string | null>(null)
+  const stateNames = useJobStateNames()
   const close = () => setSelected(null)
 
   return (
@@ -134,7 +151,11 @@ function JobList() {
           },
           { id: 'kind', accessorKey: 'kind', header: t(($) => $.console.jobs.kind) },
           { id: 'queue', accessorKey: 'queue', header: t(($) => $.console.jobs.queue) },
-          { id: 'state', accessorKey: 'state', header: t(($) => $.console.jobs.state) },
+          {
+            id: 'state',
+            header: t(($) => $.console.jobs.state),
+            cell: ({ row }) => stateNames[row.original.state],
+          },
         ]}
       />
       <Modal

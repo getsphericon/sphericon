@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
@@ -43,7 +44,7 @@ func TestAnIntakeThatFailsWithNoRefusalIsCountedFailed(t *testing.T) {
 func TestAnIntakeThatIsRefusedIsCountedUnderTheReasonOfTheRefusal(t *testing.T) {
 	metricstest.StartMetrics(t)
 
-	for _, err := range []error{eventintake.Reject("no"), eventintake.CheckAction("message.sent"), validation.Items(fieldname.Events, 0, 1, 10)} {
+	for _, err := range []error{eventintake.Reject(i18n.Raw("no")), eventintake.CheckAction("message.sent"), validation.Items(fieldname.Events, 0, 1, 10)} {
 		require.ErrorIs(t, eventintake.Intake(t.Context(), intakemetrics.TrackerEntry, 1, func(context.Context) error { return err }), err)
 	}
 

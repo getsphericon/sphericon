@@ -3459,7 +3459,7 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 		externalapiMessageResource.AutomationID = nilEntityID((*source).AutomationID)
 		externalapiMessageResource.TemplateID = nilEntityID((*source).TemplateID)
 		externalapiMessageResource.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
-		externalapiMessageResource.Failure = external.NewNilStringFromPtr((*source).Failure)
+		externalapiMessageResource.Failure = messageFailure((*source).Failure)
 		externalapiMessageResource.Captured = (*source).Captured
 		externalapiMessageResource.Tracked = outboundmessages.IsTracked(source)
 		externalapiMessageResource.CreatedAt = timestamp((*source).ClaimedAt)
@@ -3588,7 +3588,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.ProviderMessageID = external.NewNilStringFromPtr((*source).ProviderMessageID)
 		externalapiContactExportOutboundMessage.DeliveryState = string((*source).DeliveryState)
 		externalapiContactExportOutboundMessage.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
-		externalapiContactExportOutboundMessage.Failure = external.NewNilStringFromPtr((*source).Failure)
+		externalapiContactExportOutboundMessage.Failure = messageFailure((*source).Failure)
 		externalapiContactExportOutboundMessage.ClaimedAt = timestamp((*source).ClaimedAt)
 		externalapiContactExportOutboundMessage.SentAt = nilTimestamp((*source).SentAt)
 		externalapiContactExportOutboundMessage.DeliveredAt = nilTimestamp((*source).DeliveredAt)
@@ -4023,7 +4023,7 @@ func (c *ConverterImpl) RuleActionResultToResource(source ruleaction.Result) ext
 	var externalapiRuleActionResult external.RuleActionResult
 	externalapiRuleActionResult.Type = c.RuleActionTypeToResource(source.Type)
 	externalapiRuleActionResult.Status = c.RuleActionStatusToResource(source.Status)
-	externalapiRuleActionResult.Detail = optNonEmpty(source.Detail)
+	externalapiRuleActionResult.Detail = ruleActionDetail(source)
 	return externalapiRuleActionResult
 }
 func (c *ConverterImpl) RuleActionStatusToResource(source ruleaction.Outcome) external.RuleActionStatus {
@@ -5371,7 +5371,7 @@ func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) 
 	externalapiEnrollmentTimelineStep.Outcome = optStepOutcome(c, source.Outcome)
 	externalapiEnrollmentTimelineStep.MessageState = optStepMessageState(c, source.MessageState)
 	externalapiEnrollmentTimelineStep.SkipReason = optStepSkipReason(c, source.SkipReason)
-	externalapiEnrollmentTimelineStep.Failure = external.NewOptStringFromPtr(source.Failure)
+	externalapiEnrollmentTimelineStep.Failure = stepFailure(source.Failure)
 	externalapiEnrollmentTimelineStep.HTTPFailure = optHTTPFailure(c, source.HTTPFailure)
 	externalapiEnrollmentTimelineStep.HTTPStatus = external.NewOptInt32FromPtr(source.HTTPStatus)
 	externalapiEnrollmentTimelineStep.DeferredSince = optTimestamp(source.DeferredSince)

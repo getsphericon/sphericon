@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/businessfacts"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
@@ -45,7 +46,7 @@ func (m *Module) RecordBusinessEventIn(ctx context.Context, ts *ent.Scoped, item
 	}
 	track := event.GetTrack()
 	if track == nil || orders.IsOrderAction(track.GetAction()) {
-		return false, eventintake.Reject("unsupported business event operation")
+		return false, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessOperationUnsupported, nil))
 	}
 	properties, err := businessObject(track.GetPropertiesJson())
 	if err != nil {
@@ -54,7 +55,7 @@ func (m *Module) RecordBusinessEventIn(ctx context.Context, ts *ent.Scoped, item
 	at := item.ReceivedAt
 	if timestamp := event.GetOccurredAt(); timestamp != nil {
 		if err := timestamp.CheckValid(); err != nil {
-			return false, eventintake.Reject("invalid business event time")
+			return false, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessTimeInvalid, nil))
 		}
 		at = timestamp.AsTime()
 	}
@@ -130,7 +131,7 @@ func (m *Module) IdentifyBusinessEventIn(ctx context.Context, ts *ent.Scoped, in
 	var backfill bool
 	if at := event.GetOccurredAt(); at != nil {
 		if err := at.CheckValid(); err != nil {
-			return 0, eventintake.Reject("invalid business event time")
+			return 0, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessTimeInvalid, nil))
 		}
 		backfill = at.AsTime().Before(in.ReceivedAt.Add(-m.live.Window))
 	}
@@ -159,7 +160,7 @@ func (m *Module) claimBusinessContact(ctx context.Context, ts *ent.Scoped, keys 
 func businessObject(raw []byte) (map[string]any, error) {
 	value, ok := businessfacts.ParseObject(raw)
 	if !ok {
-		return nil, eventintake.Reject("business event needs an object")
+		return nil, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessObjectRequired, nil))
 	}
 	return value, nil
 }

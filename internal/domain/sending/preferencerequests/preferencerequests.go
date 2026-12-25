@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -199,8 +200,8 @@ func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttem
 // The failures of a message left for a retry that no longer sends it: its recipient is gone (the
 // Contact is erased, or the Destination is no longer its own), or the email to send it by is.
 var (
-	errUnavailable = errors.New("the recipient is no longer available")
-	errNotSetUp    = errors.New("the confirmation email is no longer set up")
+	errUnavailable = messagefailure.Cause(messagefailure.RecipientUnavailable)
+	errNotSetUp    = messagefailure.Cause(messagefailure.NotSetUp)
 )
 
 // Deliver rechecks the Contact, Destination and sender, then delivers through the Outbound send. When

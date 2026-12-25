@@ -6,7 +6,6 @@ package money
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"math"
 	"math/big"
@@ -14,8 +13,9 @@ import (
 	"strings"
 
 	"github.com/shopspring/decimal"
-
 	"golang.org/x/text/currency"
+
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
 
 // MaxMinor is the largest amount accepted, in minor units. It keeps every amount below what a
@@ -46,10 +46,10 @@ func Minor(amount any, code string) (int64, error) {
 	}
 	scaled := new(big.Rat).Mul(value, new(big.Rat).SetInt(new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(exp)), nil)))
 	if !scaled.IsInt() {
-		return 0, fmt.Errorf("has more than %d decimal places, which %s allows", exp, code)
+		return 0, i18n.Error(i18n.ErrorsMoneyDecimalPlaces, map[string]any{"Places": exp, "Currency": code})
 	}
 	if scaled.Num().Cmp(big.NewInt(MaxMinor)) > 0 {
-		return 0, errors.New("is too large")
+		return 0, i18n.Error(i18n.ErrorsMoneyTooLarge, nil)
 	}
 	return scaled.Num().Int64(), nil
 }
@@ -63,11 +63,11 @@ func Canonical(amount any) (string, error) {
 	}
 	d, err := decimal.NewFromString(text)
 	if err != nil {
-		return "", errors.New("must be a number")
+		return "", i18n.Error(i18n.ErrorsMoneyNotANumber, nil)
 	}
 	switch d.Sign() {
 	case -1:
-		return "", errors.New("must not be negative")
+		return "", i18n.Error(i18n.ErrorsMoneyNegative, nil)
 	case 0:
 		return "0", nil
 	}
@@ -84,10 +84,10 @@ func decimalOf(amount any) (*big.Rat, error) {
 	}
 	value, ok := new(big.Rat).SetString(text)
 	if !ok {
-		return nil, errors.New("must be a number")
+		return nil, i18n.Error(i18n.ErrorsMoneyNotANumber, nil)
 	}
 	if value.Sign() < 0 {
-		return nil, errors.New("must not be negative")
+		return nil, i18n.Error(i18n.ErrorsMoneyNegative, nil)
 	}
 	return value, nil
 }
@@ -99,10 +99,10 @@ func TextOf(amount any) (string, error) {
 		return v.String(), nil
 	case float64:
 		if math.IsNaN(v) || math.IsInf(v, 0) {
-			return "", errors.New("must be a number")
+			return "", i18n.Error(i18n.ErrorsMoneyNotANumber, nil)
 		}
 		return strconv.FormatFloat(v, 'f', -1, 64), nil
 	default:
-		return "", errors.New("must be a number")
+		return "", i18n.Error(i18n.ErrorsMoneyNotANumber, nil)
 	}
 }

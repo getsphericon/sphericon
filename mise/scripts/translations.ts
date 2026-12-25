@@ -85,5 +85,11 @@ export function problems(catalogs: Record<Language, Catalog>): string[] {
       .filter((key) => !known.has(key))
       .map((key) => `${language} has ${key}, which English does not`)
   })
-  return [...missing, ...extra]
+  // Extraction writes a key nobody gave a text as the key itself, which a screen would show.
+  const unwritten = LANGUAGES.flatMap((language) =>
+    Object.entries(catalogs[language])
+      .filter(([key, value]) => key === value)
+      .map(([key]) => `${language} writes ${key} as its own key`),
+  )
+  return [...missing, ...extra, ...unwritten]
 }

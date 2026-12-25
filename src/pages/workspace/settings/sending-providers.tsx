@@ -180,7 +180,9 @@ function ProvidersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
                   params={{ workspaceId, providerId: group.providerId }}
                 >
                   {t(($) => $.settings.sendingProviders.addNoun, {
-                    noun: group.provider?.accountNoun ?? 'account',
+                    noun:
+                      group.provider?.accountNoun ??
+                      t(($) => $.settings.sendingProviders.accountNoun),
                   })}
                 </MenuItemLink>
               )}

@@ -10,6 +10,8 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -62,8 +64,10 @@ func (p *PartialError) Error() string { return p.Err.Error() }
 func (p *PartialError) Unwrap() error { return p.Err }
 
 // RefuseEach counts one Event or Identify call of the entry ctx carries as refused for the reason
-// of err, for a call that refuses its Events one by one (a batch's item).
+// of err, for a call that refuses its Events one by one (a batch's item), and keeps that reason,
+// in the Instance's language, for Live events when ctx names the item (trackingintake.At).
 func RefuseEach(ctx context.Context, err error) {
+	trackingintake.Refused(ctx, shownReason(err))
 	intakemetrics.Refused(ctx, 1, IntakeReason(err))
 }
 
@@ -73,4 +77,16 @@ func Unread(ctx context.Context, entry intakemetrics.Entry, n int) {
 	ctx = intakemetrics.WithEntry(ctx, entry)
 	intakemetrics.Received(ctx, n)
 	intakemetrics.Refused(ctx, n, intakemetrics.ReasonInvalid)
+}
+
+// shownReason is why an Event was refused, as the console says it: what the app words of err, and
+// otherwise only that it failed, since any other error's text is not the reader's business.
+func shownReason(err error) string {
+	if large, ok := errors.AsType[*http.MaxBytesError](err); ok {
+		return i18n.T(i18n.ProblemBodyTooLarge, map[string]any{"Limit": large.Limit})
+	}
+	if shown, ok := validation.Shown(err); ok {
+		return shown
+	}
+	return i18n.T(i18n.ErrorsLiveItemFailed, nil)
 }

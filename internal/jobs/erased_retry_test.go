@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 )
 
 // A Contact can be erased while a message to it waits for a retry. The retry sends nothing, and gives
@@ -64,7 +65,7 @@ func TestARetryOfAStepAfterAnErasureSettlesTheMessage(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, mailbox.sent())
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageWaitingForRetryID)
-	assertGivenUpErased(t, message, "the enrollment ended before the message was sent")
+	assertGivenUpErased(t, message, messagefailure.EnrollmentEnded)
 }
 
 // The Broadcast keeps the recipient, whose message it counts Failed.
@@ -79,7 +80,7 @@ func TestARetryOfABroadcastRecipientAfterAnErasureSettlesTheMessage(t *testing.T
 	require.NoError(t, err)
 	assert.Empty(t, mailbox.sent())
 	message := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageDispatchABBobID)
-	assertGivenUpErased(t, message, "the contact was erased before the message was sent")
+	assertGivenUpErased(t, message, messagefailure.ContactErased)
 	figures := figuresOf(t, env, fixtures.BroadcastDispatchABID)
 	assert.Equal(t, 1, figures.Failed)
 	assert.Equal(t, 2, figures.Recipients)
@@ -108,7 +109,7 @@ func TestABroadcastSendAnErasureOvertakesSettlesTheMessage(t *testing.T) {
 	require.True(t, erased)
 	assert.Empty(t, mailbox.sent())
 	message := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageDispatchABBobID)
-	assertGivenUpErased(t, message, "the contact was erased before the message was sent")
+	assertGivenUpErased(t, message, messagefailure.ContactErased)
 }
 
 func TestAStepAnErasureOvertakesSettlesTheMessage(t *testing.T) {
@@ -125,7 +126,7 @@ func TestAStepAnErasureOvertakesSettlesTheMessage(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, mailbox.sent())
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageWaitingForRetryID)
-	assertGivenUpErased(t, message, "the enrollment ended before the message was sent")
+	assertGivenUpErased(t, message, messagefailure.EnrollmentEnded)
 }
 
 func TestARetryOfAConfirmationEmailAfterAnErasureSettlesTheMessage(t *testing.T) {
@@ -141,7 +142,7 @@ func TestARetryOfAConfirmationEmailAfterAnErasureSettlesTheMessage(t *testing.T)
 	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.Empty(t, mailbox.sent())
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSqConfirmerErasedConfirmationID)
-	assertGivenUpErased(t, message, "the contact was erased before the message was sent")
+	assertGivenUpErased(t, message, messagefailure.ContactErased)
 }
 
 func TestARetryOfAPreferenceLinkAfterAnErasureSettlesTheMessage(t *testing.T) {
@@ -158,7 +159,7 @@ func TestARetryOfAPreferenceLinkAfterAnErasureSettlesTheMessage(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.Empty(t, mailbox.sent())
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSqConfirmerErasedPreferenceID)
-	assertGivenUpErased(t, message, "the recipient is no longer available")
+	assertGivenUpErased(t, message, messagefailure.RecipientUnavailable)
 }
 
 func TestAConfirmationEmailAnErasureOvertakesSettlesTheMessage(t *testing.T) {
@@ -174,7 +175,7 @@ func TestAConfirmationEmailAnErasureOvertakesSettlesTheMessage(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.Empty(t, mailbox.sent())
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSqConfirmerErasedConfirmationID)
-	assertGivenUpErased(t, message, "the contact was erased before the message was sent")
+	assertGivenUpErased(t, message, messagefailure.ContactErased)
 }
 
 // A shutdown that interrupts the settling is no failure, on the last attempt too: the next run repeats it.

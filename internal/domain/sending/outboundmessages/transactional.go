@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
@@ -132,7 +133,7 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		// Suppression's (the global hard floor), the only skip of a Transactional send.
 		return m.Message(ctx, s, res.MessageID)
 	case Failed:
-		return nil, emailrender.InvalidContent("", i18n.Raw(res.Failure))
+		return nil, emailrender.InvalidContent("", messagefailure.Reason(res.Failure))
 	case Held:
 		// A Hold is reversible: its answer is not kept under an Idempotency-Key, so a retry sends once it lifts (ADR 0245).
 		return nil, retryable.Mark(ErrHeld.With(HoldDetail(res.Hold)))

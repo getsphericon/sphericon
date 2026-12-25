@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -33,7 +34,7 @@ func (*Messages) sampleDelivery(ctx context.Context, s *ent.Scoped, d delivery) 
 		parsedOrIgnored = parsedOrIgnored || result.Outcome != events.TrackingTestRejected
 	}
 	if !parsedOrIgnored {
-		return eventintake.Reject("No sample messages could be parsed")
+		return eventintake.Reject(i18n.Msg(i18n.ErrorsMessageNoSamples, nil))
 	}
 	return nil
 }

@@ -87,6 +87,9 @@ func (p Published) FromInstance() bool {
 // CheckAction wrap it, as validation.ParseEmail wraps emailaddress's errors.
 var ErrRejected = errors.New("events: event rejected")
 
+// ReasonIdentityConflict is the reason the bus itself refuses an Event for.
+const ReasonIdentityConflict = "event conflicts with an accepted Event identity"
+
 // RejectedError is the bus's refusal of an Event for Reason: a plain error that is an ErrRejected.
 // eventintake.Refusal gives it the code and message of the refusal it is shown as.
 type RejectedError struct{ Reason string }

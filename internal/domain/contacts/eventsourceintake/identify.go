@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
@@ -46,7 +47,7 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 	}
 	email, phone := traitText(m.Traits, "email"), traitText(m.Traits, "phone")
 	if m.UserID == "" && email == nil && phone == nil {
-		return Result{}, eventintake.Reject("an identify needs a userId, an email or a phone")
+		return Result{}, eventintake.Reject(i18n.Msg(i18n.ErrorsIdentifyNeedsIdentity, nil))
 	}
 	asserted, err := u.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
 		SubjectID: lo.EmptyableToPtr(m.UserID),
@@ -80,7 +81,7 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 			return err
 		}
 		if lo.Contains(res.Warnings, contacts.WarningPhoneConsentNotCarried) {
-			reason = contacts.PhoneConsentNotCarriedNote
+			reason = i18n.T(i18n.WarningsLivePhoneConsent, nil)
 		}
 		trackingintake.Attribute(trackingintake.At(ctx, 0), res.Contact.ID)
 		// Counted as stored once the transaction committed (ADR 0260).

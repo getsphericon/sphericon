@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 )
 
 // A Test send (GLOSSARY) goes to an address the author names, through the Channel's renderer and
@@ -177,7 +178,7 @@ func (m *Module) sendEmailTest(ctx context.Context, s *ent.Scoped, req TestReque
 	case Refused:
 		return Result{}, ErrTestRefused.With(RefuseDetail(res.Refusal))
 	case Failed: // the content did not render
-		return Result{}, emailrender.InvalidContent("", i18n.Raw(res.Failure))
+		return Result{}, emailrender.InvalidContent("", messagefailure.Reason(res.Failure))
 	case Sent, Skipped, Deferral, Withdrawn, Unconfirmed:
 	}
 	return res, nil
@@ -269,7 +270,7 @@ func (m *Module) systemStandsIn(ctx context.Context, s *ent.Scoped, route Route,
 // is returned as the error it is.
 func failedContent(err error) (Result, error) {
 	if isContentError(err) {
-		return Result{Outcome: Failed, Failure: err.Error()}, nil
+		return Result{Outcome: Failed, Failure: messagefailure.Unrendered(err)}, nil
 	}
 	return Result{}, err
 }

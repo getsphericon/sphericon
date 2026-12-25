@@ -197,7 +197,7 @@ func (r *RefusalError) Field() string { return r.field }
 func (r *RefusalError) Message() string { return r.MessageIn(i18n.Instance()) }
 
 // MessageIn is the refusal's text in l.
-func (r *RefusalError) MessageIn(l i18n.Language) string { return i18n.TIn(l, r.key, r.args) }
+func (r *RefusalError) MessageIn(l i18n.Language) string { return r.words().In(l) }
 
 // With is the refusal for one input: the sentinel's message followed by detail, which says what
 // is wrong with it. errors.Is still matches the sentinel, and errors.As finds it for its kind.
@@ -206,6 +206,9 @@ func (r *RefusalError) With(detail i18n.Text) error { return &detailedError{base
 // words is the refusal's message as a text.
 func (r *RefusalError) words() i18n.Text { return i18n.Msg(r.key, r.args) }
 
+// Parts is the refusal's message as the text Store keeps (i18n.Composite).
+func (r *RefusalError) Parts() i18n.Text { return r.words() }
+
 type detailedError struct {
 	base   *RefusalError
 	detail i18n.Text
@@ -213,7 +216,10 @@ type detailedError struct {
 
 func (e *detailedError) Error() string { return e.base.text + ": " + e.detail.In(i18n.English) }
 func (e *detailedError) MessageIn(l i18n.Language) string {
-	return e.base.MessageIn(l) + ": " + e.detail.In(l)
+	return e.Parts().In(l)
+}
+func (e *detailedError) Parts() i18n.Text {
+	return i18n.Concat(e.base.words(), i18n.Raw(": "), e.detail)
 }
 func (e *detailedError) Unwrap() error { return e.base }
 
@@ -239,6 +245,7 @@ type reasonError struct {
 
 func (e *reasonError) Error() string                    { return e.base.text + ": " + e.form.Summary.In(i18n.English) }
 func (e *reasonError) MessageIn(l i18n.Language) string { return e.form.Summary.In(l) }
+func (e *reasonError) Parts() i18n.Text                 { return e.form.Summary }
 func (e *reasonError) Unwrap() []error                  { return []error{e.form, e.base} }
 
 type messaged interface {
@@ -300,9 +307,24 @@ type errorText struct{ err error }
 
 func (t errorText) In(l i18n.Language) string { return MessageIn(l, t.err) }
 
+// Parts is the error's words as a text of the catalog's, when it is one that says what it is made
+// of, and otherwise its own.
+func (t errorText) Parts() i18n.Text {
+	if m, ok := errors.AsType[messaged](t.err); ok {
+		if made, ok := m.(interface{ Parts() i18n.Text }); ok {
+			return made.Parts()
+		}
+		return i18n.Raw(m.MessageIn(i18n.English))
+	}
+	return i18n.TextOf(t.err)
+}
+
 // FormDetail is the form's DetailIn as a text, for a refusal that quotes it.
 func FormDetail(form *FieldsError) i18n.Text { return formDetail{form} }
 
 type formDetail struct{ form *FieldsError }
 
 func (t formDetail) In(l i18n.Language) string { return t.form.DetailIn(l) }
+
+// Parts is the form's detail as the texts it is made of.
+func (t formDetail) Parts() i18n.Text { return t.form.detail() }

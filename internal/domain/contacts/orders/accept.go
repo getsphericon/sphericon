@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
 
@@ -57,11 +58,11 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 		return err
 	}
 	if input.ignored {
-		trackingintake.Ignore(ctx, "A different feed is authoritative for this order origin")
+		trackingintake.Ignore(ctx, i18n.T(i18n.WarningsLiveOtherFeed, nil))
 		return nil
 	}
 	if input.conflict != "" {
-		return errors.Join(eventintake.Reject(input.conflict), ErrConflictingFact)
+		return errors.Join(eventintake.Reject(conflictReason(input.conflict)), ErrConflictingFact)
 	}
 	first := len(input.seen) == 0
 	if ev.DedupID == "" && first {
@@ -72,7 +73,7 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 	// The bus's own rejection is a plain error; it is worded as the refusal it is here (ADR 0263).
 	return eventintake.Refusal(m.bus.ReserveAndPublishIn(ctx, s, ev, func(ctx context.Context, available bool) (bool, error) {
 		if input.eventKey != "" && !input.seen[input.eventKey] && !available {
-			return false, eventintake.Reject("order fact conflicts with an accepted Event identity")
+			return false, eventintake.Reject(i18n.Msg(i18n.ErrorsOrderFactEventConflict, nil))
 		}
 		at := input.occurred
 		if at == "" {
@@ -111,7 +112,7 @@ func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.Collect
 				return false, fmt.Errorf("check the Event's financial identity: %w", err)
 			}
 			if bound {
-				return false, eventintake.Reject("event conflicts with an accepted financial identity")
+				return false, eventintake.Reject(i18n.Msg(i18n.ErrorsEventFinancialConflict, nil))
 			}
 		}
 		if !available {
@@ -120,4 +121,12 @@ func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.Collect
 		}
 		return true, prepare(ctx)
 	}))
+}
+
+// conflictReason words why an Event disagrees with an accepted financial identity.
+func conflictReason(conflict string) i18n.Text {
+	if conflict == conflictLines {
+		return i18n.Msg(i18n.ErrorsOrderFactLinesConflict, nil)
+	}
+	return i18n.Msg(i18n.ErrorsOrderFactConflict, nil)
 }

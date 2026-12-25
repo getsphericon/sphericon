@@ -124,11 +124,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction/rulewords"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -1298,6 +1300,7 @@ type Converter interface {
 	// goverter:map EntryVerdict | optEntryVerdict
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
+	// goverter:map Failure Failure | stepFailure
 	TimelineStepToResource(source automations.TimelineStep) siteapi.EnrollmentTimelineStep
 	TimelineStepsToResources(source []automations.TimelineStep) []siteapi.EnrollmentTimelineStep
 	PathPreviewToResource(source automations.PathPreviewResult) siteapi.PathPreviewResult
@@ -1568,6 +1571,7 @@ type Converter interface {
 	SuppressionToExport(source *ent.Suppression) siteapi.ContactExportSuppression
 	ConfirmationToExport(source *ent.Confirmation) siteapi.ContactExportConfirmation
 	// goverter:map . SendingSource | outboundMessageSendingSource
+	// goverter:map Failure Failure | messageFailure
 	OutboundMessageToExport(source *ent.OutboundMessage) siteapi.ContactExportOutboundMessage
 	BroadcastRecipientToExport(source *ent.BroadcastRecipient) siteapi.ContactExportBroadcastRecipient
 
@@ -1741,7 +1745,7 @@ type Converter interface {
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) siteapi.ConnectionStandingWarning
 	// goverter:enum:transform value
 	RuleActionStatusToResource(source ruleaction.Outcome) siteapi.RuleActionStatus
-	// goverter:map Detail | optNonEmpty
+	// goverter:map . Detail | ruleActionDetail
 	RuleActionResultToResource(source ruleaction.Result) siteapi.RuleActionResult
 	// goverter:enum:transform value
 	RuleActionTypeToResource(source ruleaction.Type) siteapi.RuleActionType
@@ -2278,7 +2282,7 @@ func transactionalError(m *ent.OutboundMessage) siteapi.NilString {
 	if m.DeliveryState != deliverystate.Failed || m.Failure == nil {
 		return siteapi.NilString{Null: true}
 	}
-	return siteapi.NewNilString(*m.Failure)
+	return siteapi.NewNilString(messagefailure.Words(*m.Failure).In(i18n.Instance()))
 }
 
 // optStepID is a Step id absent when there is none.
@@ -3001,6 +3005,11 @@ func ruleEditedCondition(r *ent.Rule) (siteapi.RuleCondition, error) {
 // ruleEditedActions are the Actions of the version an edit of the Rule starts from.
 func ruleEditedActions(c Converter, r *ent.Rule) []siteapi.SiteRuleAction {
 	return ruleActions(c, ruleEdited(r).Actions)
+}
+
+// ruleActionDetail is what a Rule's Action says of how it ended, in the Instance's language (ADR 0381).
+func ruleActionDetail(r ruleaction.Result) siteapi.OptString {
+	return optNonEmpty(rulewords.Detail(r, i18n.Instance()))
 }
 
 // optNonEmpty is a text that is absent when empty.
@@ -3891,4 +3900,21 @@ func streamImportState(phase importstream.Phase) siteapi.StreamImportState {
 	case importstream.Idle:
 	}
 	return siteapi.StreamImportStateIdle
+}
+
+// messageFailure is why a message failed, in the Instance's language where the app words it (ADR 0381).
+func messageFailure(stored *string) siteapi.NilString {
+	return siteapi.NewNilStringFromPtr(failureWords(stored))
+}
+
+// stepFailure is messageFailure of an Enrollment's step.
+func stepFailure(stored *string) siteapi.OptString {
+	return siteapi.NewOptStringFromPtr(failureWords(stored))
+}
+
+func failureWords(stored *string) *string {
+	if stored == nil {
+		return nil
+	}
+	return new(messagefailure.Words(*stored).In(i18n.Instance()))
 }

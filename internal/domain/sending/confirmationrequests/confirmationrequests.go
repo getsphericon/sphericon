@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -330,8 +331,8 @@ func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttem
 
 // The failures of a message left for a retry that no longer sends it.
 var (
-	errAddressChanged = errors.New("the contact's address changed before the message was sent")
-	errNotSetUp       = errors.New("the confirmation email is no longer set up")
+	errAddressChanged = messagefailure.Cause(messagefailure.AddressChanged)
+	errNotSetUp       = messagefailure.Cause(messagefailure.NotSetUp)
 )
 
 // Deliver sends the email of a request, the Workspace's confirmation email as it stands now, to the
