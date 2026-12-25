@@ -1622,7 +1622,7 @@
       "get": {
         "operationId": "Enrollments_list",
         "summary": "List an Automation's Enrollments",
-        "description": "List an Automation's Enrollments, newest first. Needs the enrollments:read scope.",
+        "description": "List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.",
         "parameters": [
           {
             "$ref": "#/components/parameters/AutomationResourceKey"
@@ -1790,7 +1790,7 @@
           }
         },
         "tags": ["Enrollments"],
-        "x-required-scopes": ["enrollments:read"]
+        "x-required-scopes": ["enrollments:read", "contacts:read"]
       }
     },
     "/automations/{automationId}/path-preview": {
@@ -14360,7 +14360,7 @@
       "get": {
         "operationId": "Enrollments_get",
         "summary": "Read an Enrollment",
-        "description": "Get one Enrollment. Needs the enrollments:read scope.",
+        "description": "Get one Enrollment. Needs the enrollments:read and contacts:read scopes.",
         "parameters": [
           {
             "name": "enrollmentId",
@@ -14497,14 +14497,14 @@
           }
         },
         "tags": ["Enrollments"],
-        "x-required-scopes": ["enrollments:read"]
+        "x-required-scopes": ["enrollments:read", "contacts:read"]
       }
     },
     "/enrollments/{enrollmentId}/timeline": {
       "get": {
         "operationId": "Enrollments_timeline",
         "summary": "Read an Enrollment's timeline",
-        "description": "Read an Enrollment's recorded path. Needs the automations:read scope.",
+        "description": "Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.",
         "parameters": [
           {
             "name": "enrollmentId",
@@ -14641,7 +14641,7 @@
           }
         },
         "tags": ["Enrollments"],
-        "x-required-scopes": ["automations:read"]
+        "x-required-scopes": ["enrollments:read", "contacts:read"]
       }
     },
     "/events": {

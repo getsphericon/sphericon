@@ -33,7 +33,7 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[EnrollmentsRequestBuilderGetQueryParameters]] = None) -> Optional[EnrollmentPage]:
         """
-        List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+        List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[EnrollmentPage]
         """
@@ -54,7 +54,7 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[EnrollmentsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+        List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -76,7 +76,7 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class EnrollmentsRequestBuilderGetQueryParameters():
         """
-        List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+        List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

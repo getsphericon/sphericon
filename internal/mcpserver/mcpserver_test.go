@@ -616,7 +616,7 @@ func assertListToolPagesByNumber(t *testing.T, s *mcp.ClientSession, tools map[s
 // number too (ADR 0342): the tool takes page and pageSize, and the totals count the parent's items.
 func TestMCPListToolsOfAParentPageByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead))
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
 	tools := listedTools(t, s)
 
 	for name, tc := range map[string]struct {

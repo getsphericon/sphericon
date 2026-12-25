@@ -31,6 +31,9 @@ expected to show what a send will do before it asks a person to approve it.
 - **A Branch records why it chose**: when it decides, the outcome of each path's Condition, true, false
   or unknown, is kept with the path taken. Only the outcomes, never the values tested: those are the
   Contact's data, and an Enrollment is kept for reports after its Contact's data may be gone.
+- **Reading an Enrollment is reading a Contact**: its list, its get and its timeline need
+  `enrollments:read` with `contacts:read` on `/api` and MCP, since they hold the values a Step wrote, the
+  Events it waited for and the answers its HTTP steps kept.
 
 ### Path preview
 

@@ -18,7 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/automations/{automationId}/enrollments{?page,pageSize,progressState}")
             end
 
-            # List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+            # List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of enrollment_page
             def get(request_configuration = nil)
@@ -29,7 +29,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::EnrollmentPage.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+            # List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
             def to_get_request_information(request_configuration = nil)
@@ -55,7 +55,7 @@ module Sphericon
               EnrollmentsRequestBuilder.new(raw_url, @request_adapter)
             end
 
-            # List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+            # List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
             class EnrollmentsRequestBuilderGetQueryParameters
               # The number of the page, from 1: 1 when absent. A page past the last one is empty
               attr_accessor :page

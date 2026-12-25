@@ -26,9 +26,9 @@ func TestMCPPathPreviewReadsTheContactAndWrapsRenderedContent(t *testing.T) {
 	assert.Equal(t, wrapped("First"), send["subject"])
 }
 
-func TestMCPEnrollmentTimelineUsesAutomationsRead(t *testing.T) {
+func TestMCPEnrollmentTimelineReadsTheEnrollmentAndTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
+	session := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
 	res := call(t, session, "enrollments_timeline", map[string]any{
 		"enrollmentId": testhelper.ID(fixtures.AutomationRunWelcomeWaitingID),
 	})

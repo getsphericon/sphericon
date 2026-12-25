@@ -636,19 +636,19 @@ type Handler interface {
 	EngagementTrackingRefusalsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EnrollmentsGet implements Enrollments_get operation.
 	//
-	// Get one Enrollment. Needs the enrollments:read scope.
+	// Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
 	//
 	// GET /enrollments/{enrollmentId}
 	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResource, error)
 	// EnrollmentsList implements Enrollments_list operation.
 	//
-	// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+	// List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
 	//
 	// GET /automations/{automationId}/enrollments
 	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentPage, error)
 	// EnrollmentsTimeline implements Enrollments_timeline operation.
 	//
-	// Read an Enrollment's recorded path. Needs the automations:read scope.
+	// Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
 	//
 	// GET /enrollments/{enrollmentId}/timeline
 	EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (*EnrollmentTimeline, error)

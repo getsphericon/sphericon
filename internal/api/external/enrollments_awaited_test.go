@@ -36,7 +36,7 @@ func recordFor(t *testing.T, env *testhelper.TestEnv, action string, properties 
 func TestExternalEnrollmentsReturnTheKeptEventWhileTheEnrollmentRuns(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
 	// Eli's Enrollment in AutomationEnrollingPurchase stands on its Wait for event, for an hour (fixtures).
 	automationID, runID := int64(fixtures.AutomationEnrollingPurchaseID), int64(fixtures.AutomationRunEnrollingPurchaseWaitingID)
 	get := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)}

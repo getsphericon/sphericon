@@ -243066,7 +243066,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Get one Enrollment. Needs the enrollments:read scope."
+								"text": "Get one Enrollment. Needs the enrollments:read and contacts:read scopes."
 							}
 						],
 						"blockTags": [
@@ -243151,7 +243151,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List an Automation's Enrollments, newest first. Needs the enrollments:read scope."
+								"text": "List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes."
 							}
 						],
 						"blockTags": [
@@ -243251,7 +243251,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Read an Enrollment's recorded path. Needs the automations:read scope."
+								"text": "Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes."
 							}
 						],
 						"blockTags": [

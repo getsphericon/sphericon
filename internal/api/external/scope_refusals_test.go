@@ -3,6 +3,7 @@ package external_test
 import (
 	"context"
 	"net/http"
+	"slices"
 	"testing"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -64,6 +65,28 @@ func audienceScopeRefusals(t *testing.T) []scopeRefusal {
 		}},
 		{"EventPropertiesList", []apitokens.Scope{apitokens.ScopeEventsWrite}, func(ctx context.Context, c *externalapi.Client) error {
 			_, err := c.EventPropertiesList(ctx, externalapi.EventPropertiesListParams{Action: "a"})
+			return err
+		}},
+	}
+}
+
+func enrollmentScopeRefusals(t *testing.T) []scopeRefusal {
+	t.Helper()
+	return []scopeRefusal{
+		{"EnrollmentsList", []apitokens.Scope{apitokens.ScopeEnrollmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(1)})
+			return err
+		}},
+		{"EnrollmentsGet", []apitokens.Scope{apitokens.ScopeEnrollmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(1)})
+			return err
+		}},
+		{"EnrollmentsTimeline", []apitokens.Scope{apitokens.ScopeEnrollmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentID: entityIDString(1)})
+			return err
+		}},
+		{"EnrollmentsTimeline by a reader of Automations", []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentID: entityIDString(1)})
 			return err
 		}},
 	}
@@ -181,14 +204,6 @@ func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
 			// test writes: a token without the scope is refused before anything is written
 			return c.RulesDelete(ctx, externalapi.RulesDeleteParams{RuleID: entityIDString(1)})
 		}},
-		{"EnrollmentsList", []apitokens.Scope{apitokens.ScopeAutomationsRead}, func(ctx context.Context, c *externalapi.Client) error {
-			_, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(1)})
-			return err
-		}},
-		{"EnrollmentsGet", []apitokens.Scope{apitokens.ScopeAutomationsRead}, func(ctx context.Context, c *externalapi.Client) error {
-			_, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(1)})
-			return err
-		}},
 		{"CapturedMessagesList", []apitokens.Scope{apitokens.ScopeCapturedMessagesWrite}, func(ctx context.Context, c *externalapi.Client) error {
 			_, err := c.CapturedMessagesList(ctx, externalapi.CapturedMessagesListParams{})
 			return err
@@ -244,7 +259,7 @@ func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
 // other half of the same resource included, is refused.
 func TestExternalOperationsRefuseATokenWithoutTheirScope(t *testing.T) {
 	env := testhelper.Setup(t)
-	for _, tc := range append(audienceScopeRefusals(t), deliveryScopeRefusals(t)...) {
+	for _, tc := range slices.Concat(audienceScopeRefusals(t), enrollmentScopeRefusals(t), deliveryScopeRefusals(t)) {
 		t.Run(tc.operation, func(t *testing.T) {
 			err := tc.call(t.Context(), env.ExternalScoped(t, tc.scopes...))
 

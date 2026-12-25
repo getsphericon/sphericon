@@ -111,7 +111,7 @@ func TestExternalAutomationBranchTestsOnlyAnEarlierHTTPStepsResponse(t *testing.
 func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
 	automationID, runID := int64(fixtures.AutomationEnrollingCouponID), int64(fixtures.AutomationRunEnrollingCouponCallingID)
 	get := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)}
 
@@ -141,7 +141,7 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 // A body the step could not keep is returned as dropped, with why, and no body.
 func TestExternalEnrollmentsSayWhyAnHTTPStepDroppedTheBody(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
 	runID := int64(fixtures.AutomationRunEnrollingCouponArrayID)
 
 	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)})

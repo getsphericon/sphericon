@@ -16261,7 +16261,7 @@ func (s *Server) handleEngagementTrackingRefusalsCreateRequest(args [0]string, a
 
 // handleEnrollmentsGetRequest handles Enrollments_get operation.
 //
-// Get one Enrollment. Needs the enrollments:read scope.
+// Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
 //
 // GET /enrollments/{enrollmentId}
 func (s *Server) handleEnrollmentsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -16466,7 +16466,7 @@ func (s *Server) handleEnrollmentsGetRequest(args [1]string, argsEscaped bool, w
 
 // handleEnrollmentsListRequest handles Enrollments_list operation.
 //
-// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+// List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
 //
 // GET /automations/{automationId}/enrollments
 func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -16683,7 +16683,7 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 
 // handleEnrollmentsTimelineRequest handles Enrollments_timeline operation.
 //
-// Read an Enrollment's recorded path. Needs the automations:read scope.
+// Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
 //
 // GET /enrollments/{enrollmentId}/timeline
 func (s *Server) handleEnrollmentsTimelineRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

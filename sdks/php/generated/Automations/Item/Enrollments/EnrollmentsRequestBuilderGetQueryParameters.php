@@ -5,7 +5,7 @@ namespace Sphericon\Generated\Automations\Item\Enrollments;
 use Sphericon\Generated\Models\EnrollmentProgressState;
 
 /**
- * List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+ * List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
 */
 class EnrollmentsRequestBuilderGetQueryParameters 
 {

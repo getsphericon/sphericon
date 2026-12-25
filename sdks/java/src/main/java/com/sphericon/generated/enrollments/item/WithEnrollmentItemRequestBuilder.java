@@ -45,7 +45,7 @@ public class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/enrollments/{enrollmentId}", rawUrl);
     }
     /**
-     * Get one Enrollment. Needs the enrollments:read scope.
+     * Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
      * @return a {@link EnrollmentResource}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -55,7 +55,7 @@ public class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Get one Enrollment. Needs the enrollments:read scope.
+     * Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link EnrollmentResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -70,7 +70,7 @@ public class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, EnrollmentResource::createFromDiscriminatorValue);
     }
     /**
-     * Get one Enrollment. Needs the enrollments:read scope.
+     * Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -78,7 +78,7 @@ public class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Get one Enrollment. Needs the enrollments:read scope.
+     * Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

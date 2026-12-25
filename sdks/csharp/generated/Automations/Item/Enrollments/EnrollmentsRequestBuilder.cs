@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
         {
         }
         /// <summary>
-        /// List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
+        /// List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.EnrollmentPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EnrollmentPage>(requestInfo, global::Sphericon.Generated.Models.EnrollmentPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
+        /// List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -87,7 +87,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
             return new global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
+        /// List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class EnrollmentsRequestBuilderGetQueryParameters 

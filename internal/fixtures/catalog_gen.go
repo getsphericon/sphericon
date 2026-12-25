@@ -17572,7 +17572,7 @@ const (
 	// SxCursorTokenAutomationsEnrollmentsID is from fixtures/api_tokens.
 	SxCursorTokenAutomationsEnrollmentsID = 949918
 	// SxCursorTokenAutomationsEnrollmentsName is from fixtures/api_tokens.
-	SxCursorTokenAutomationsEnrollmentsName = "scoped automations:read,enrollments:read"
+	SxCursorTokenAutomationsEnrollmentsName = "scoped automations:read,contacts:read,enrollments:read"
 	// SxCursorTokenAutomationsEnrollmentsPrefix is from fixtures/api_tokens.
 	SxCursorTokenAutomationsEnrollmentsPrefix = "sc0000949918"
 	// SxCursorTokenAutomationsEnrollmentsSecret is from fixtures/api_tokens.
@@ -17628,7 +17628,7 @@ const (
 	// SxCursorTokenEnrollmentsID is from fixtures/api_tokens.
 	SxCursorTokenEnrollmentsID = 909452
 	// SxCursorTokenEnrollmentsName is from fixtures/api_tokens.
-	SxCursorTokenEnrollmentsName = "scoped enrollments:read"
+	SxCursorTokenEnrollmentsName = "scoped contacts:read,enrollments:read"
 	// SxCursorTokenEnrollmentsPrefix is from fixtures/api_tokens.
 	SxCursorTokenEnrollmentsPrefix = "sc0000909452"
 	// SxCursorTokenEnrollmentsSecret is from fixtures/api_tokens.

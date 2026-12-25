@@ -27,7 +27,7 @@ import (
 func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 
 	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{
 		AutomationID:  entityIDString(fixtures.AutomationNotifySlackID),
@@ -55,7 +55,7 @@ func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
 func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 
 	completed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{
 		AutomationID:  entityIDString(fixtures.AutomationWelcomeSeriesID),
@@ -83,7 +83,7 @@ func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
 func TestExternalEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 
 	dated, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
 		EnrollmentID: entityIDString(fixtures.AutomationRunBirthdayGreetingAliceID),
@@ -105,7 +105,7 @@ func TestExternalEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 // (fixture Renewal notice: Alice's).
 func TestExternalEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 
 	listed, err := c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.AutomationRenewalNoticeID)})
 	require.NoError(t, err)
@@ -130,7 +130,7 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 		return effect(ctx)
 	}
 	step := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil), unfenced, time.Now)
-	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
 	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)}
 	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_THROTTLED, 0)
@@ -162,7 +162,7 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 
 func TestExternalEnrollmentTimelineShowsTheReachedStepAndItsDueMoment(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 	one, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{
 		EnrollmentID: entityIDString(fixtures.AutomationRunWelcomeWaitingID),
 	})

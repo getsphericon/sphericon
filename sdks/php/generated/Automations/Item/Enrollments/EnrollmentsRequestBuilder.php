@@ -31,7 +31,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+     * List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
      * @param EnrollmentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<EnrollmentPage|null>
      * @throws Exception
@@ -46,7 +46,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+     * List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
      * @param EnrollmentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

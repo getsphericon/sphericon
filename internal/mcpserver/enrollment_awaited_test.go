@@ -17,7 +17,7 @@ import (
 // order.created whose note is `injection` (fixtures).
 func TestMCPEnrollmentsMarkTheKeptEventUntrusted(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
+	session := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
 
 	res := call(t, session, "enrollments_get", map[string]any{
 		"enrollmentId": testhelper.ID(fixtures.AutomationRunEnrollingPurchaseArrivedID),

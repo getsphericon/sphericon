@@ -32,7 +32,7 @@ class TimelineRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[EnrollmentTimeline]:
         """
-        Read an Enrollment's recorded path. Needs the automations:read scope.
+        Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[EnrollmentTimeline]
         """
@@ -53,7 +53,7 @@ class TimelineRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Read an Enrollment's recorded path. Needs the automations:read scope.
+        Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
