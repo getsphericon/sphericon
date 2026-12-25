@@ -787,7 +787,7 @@
     {
       "type": "timeseries",
       "title": "Tool calls per minute",
-      "description": "",
+      "description": "Counted with increase, since rate leaves out the first call of a tool.",
       "datasource": {
         "type": "prometheus",
         "uid": "metrics"
@@ -799,7 +799,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "60 * sum by (gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_count{service_instance_id=~\"$checkout\",mcp_method_name=\"tools/call\"}[$__rate_interval]))",
+          "expr": "60000 * sum by (gen_ai_tool_name) (increase(mcp_server_operation_duration_seconds_count{service_instance_id=~\"$checkout\",mcp_method_name=\"tools/call\",gen_ai_tool_name!=\"\"}[$__rate_interval])) / $__rate_interval_ms",
           "legendFormat": "{{gen_ai_tool_name}}",
           "range": true
         }
@@ -855,7 +855,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "60 * sum by (gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_count{service_instance_id=~\"$checkout\",mcp_method_name=\"tools/call\",error_type!=\"\"}[$__rate_interval]))",
+          "expr": "60000 * sum by (gen_ai_tool_name) (increase(mcp_server_operation_duration_seconds_count{service_instance_id=~\"$checkout\",mcp_method_name=\"tools/call\",gen_ai_tool_name!=\"\",error_type!=\"\"}[$__rate_interval])) / $__rate_interval_ms",
           "legendFormat": "{{gen_ai_tool_name}}",
           "range": true
         }
@@ -911,7 +911,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "topk(5, histogram_quantile(0.95, sum by (le, gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_bucket{service_instance_id=~\"$checkout\",mcp_method_name=\"tools/call\"}[$__range]))))",
+          "expr": "topk(5, histogram_quantile(0.95, sum by (le, gen_ai_tool_name) (increase(mcp_server_operation_duration_seconds_bucket{service_instance_id=~\"$checkout\",mcp_method_name=\"tools/call\",gen_ai_tool_name!=\"\"}[$__range]))))",
           "legendFormat": "{{gen_ai_tool_name}}",
           "instant": true,
           "range": false
