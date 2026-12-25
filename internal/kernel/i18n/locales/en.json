@@ -522,6 +522,8 @@
   "errors.agent_connection_not_found": "agent connection not found",
   "errors.personal_token_not_found": "personal token not found",
   "brandkit.logo_alt": "Logo",
+  "brandkit.sender_setup.subject": "Sender setup",
+  "brandkit.sender_setup.body": "This is a test from Sphericon's sender setup.",
   "brandkit.footer.unsubscribe_before": "If you no longer wish to receive these emails, ",
   "brandkit.footer.unsubscribe_link": "unsubscribe or change your preferences",
   "brandkit.footer.unsubscribe_after": ".",

@@ -27,6 +27,8 @@ var (
 	BrandkitReceiptOrder                                  = ID{key: "brandkit.receipt.order"}
 	BrandkitReceiptSubject                                = ID{key: "brandkit.receipt.subject"}
 	BrandkitReceiptTotal                                  = ID{key: "brandkit.receipt.total"}
+	BrandkitSenderSetupBody                               = ID{key: "brandkit.sender_setup.body"}
+	BrandkitSenderSetupSubject                            = ID{key: "brandkit.sender_setup.subject"}
 	BrandkitWelcomeBody                                   = ID{key: "brandkit.welcome.body"}
 	BrandkitWelcomeButton                                 = ID{key: "brandkit.welcome.button"}
 	BrandkitWelcomeHeading                                = ID{key: "brandkit.welcome.heading"}

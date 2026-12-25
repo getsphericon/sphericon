@@ -8,6 +8,7 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -30,24 +31,21 @@ const typeKey = "type"
 // Starters builds the four starter Templates (a welcome, a receipt, a digest and a one-button
 // message) in the Brand kit's brand: each takes the kit's style, its logo and its footer, so the
 // stored Template is the brand as it was when it was made (ADR 0218): the kit is not read again, and
-// editing it later never changes these. Names and copy are in the instance locale.
+// editing it later never changes these. Names and copy are English (ADR 0381).
 func Starters(k Kit) []Starter {
 	return []Starter{
 		k.starter(i18n.BrandkitWelcomeName, i18n.BrandkitWelcomeSubject,
-			k.logo(),
 			heading(1, english(i18n.BrandkitWelcomeHeading, mergeTags)),
 			paragraph(english(i18n.BrandkitWelcomeBody, nil)),
 			k.button(english(i18n.BrandkitWelcomeButton, nil)),
 		),
 		k.starter(i18n.BrandkitReceiptName, i18n.BrandkitReceiptSubject,
-			k.logo(),
 			heading(1, english(i18n.BrandkitReceiptHeading, nil)),
 			paragraph(english(i18n.BrandkitReceiptBody, nil)),
 			paragraph(english(i18n.BrandkitReceiptOrder, mergeTags)),
 			paragraph(english(i18n.BrandkitReceiptTotal, mergeTags)),
 		),
 		k.starter(i18n.BrandkitDigestName, i18n.BrandkitDigestSubject,
-			k.logo(),
 			heading(1, english(i18n.BrandkitDigestHeading, nil)),
 			paragraph(english(i18n.BrandkitDigestIntro, nil)),
 			heading(2, english(i18n.BrandkitDigestFirstTitle, nil)),
@@ -57,7 +55,6 @@ func Starters(k Kit) []Starter {
 			paragraph(english(i18n.BrandkitDigestSecondBody, nil)),
 		),
 		k.starter(i18n.BrandkitButtonName, i18n.BrandkitButtonSubject,
-			k.logo(),
 			paragraph(english(i18n.BrandkitButtonBody, nil)),
 			k.button(english(i18n.BrandkitButtonButton, nil)),
 		),
@@ -76,29 +73,45 @@ var mergeTags = map[string]any{
 	"Total":       variableMark + "total" + variableMark,
 }
 
-func (k Kit) starter(name, subject i18n.ID, blocks ...node) Starter {
-	var footer []json.RawMessage
-	if err := json.Unmarshal(k.FooterOrDefault(), &footer); err != nil {
-		// The footer was checked as a document when it was saved.
-		panic(fmt.Sprintf("brandkit: the footer of the %s starter: %v", name.Key(), err))
-	}
-	content := slices.DeleteFunc(blocks, func(n node) bool { return n == nil })
-	raw, err := json.Marshal(slices.Concat(lo.ToAnySlice(content), lo.ToAnySlice(footer)))
-	if err != nil {
-		// A map of strings and numbers always marshals, and so does a block just unmarshaled.
-		panic(fmt.Sprintf("brandkit: marshal the %s starter: %v", name.Key(), err))
-	}
+func (k Kit) starter(name, subject i18n.ID, content ...node) Starter {
 	return Starter{
 		Name:    english(name, nil),
 		Subject: english(subject, nil),
 		Style:   k.Style(),
-		Doc:     raw,
+		Doc:     k.document(content...),
 	}
 }
 
+// SenderSetupTest is the content of the mail that tries a sender's setup: one sentence, started in
+// the brand as a starter Template is.
+func (k Kit) SenderSetupTest() emailrender.Written {
+	return emailrender.Written{
+		Subject: new(english(i18n.BrandkitSenderSetupSubject, nil)),
+		Style:   k.Style(),
+		Doc:     k.document(paragraph(english(i18n.BrandkitSenderSetupBody, nil))),
+	}
+}
+
+// document is how a message starts in the brand: the kit's logo when it has one, content, then the
+// kit's footer.
+func (k Kit) document(content ...node) json.RawMessage {
+	var footer []json.RawMessage
+	if err := json.Unmarshal(k.FooterOrDefault(), &footer); err != nil {
+		// The footer was checked as a document when it was saved.
+		panic(fmt.Sprintf("brandkit: unmarshal the footer: %v", err))
+	}
+	blocks := slices.DeleteFunc(append([]node{k.logo()}, content...), func(n node) bool { return n == nil })
+	raw, err := json.Marshal(slices.Concat(lo.ToAnySlice(blocks), lo.ToAnySlice(footer)))
+	if err != nil {
+		// A map of strings and numbers always marshals, and so does a block just unmarshaled.
+		panic(fmt.Sprintf("brandkit: marshal a document: %v", err))
+	}
+	return raw
+}
+
 // DefaultFooter is the footer of a Workspace that has set none (ADR 0255): two paragraphs, the
-// unsubscribe sentence with its link on {{ unsubscribe_url }}, then {{ postal_address }}, in the
-// Instance's language.
+// unsubscribe sentence with its link on {{ unsubscribe_url }}, then {{ postal_address }}, in
+// English (ADR 0381).
 func DefaultFooter() json.RawMessage {
 	raw, err := json.Marshal(defaultFooter())
 	if err != nil {
@@ -163,7 +176,7 @@ func (k Kit) button(label string) node {
 	return node{typeKey: "button", "props": node{"text": label, "url": k.link(), "alignment": "left"}}
 }
 
-// logoWidth is the width of the logo in the starters, in pixels.
+// logoWidth is the width of the logo, in pixels.
 const logoWidth = 120
 
 // logo is the kit's logo as an image, or nil when it has none.

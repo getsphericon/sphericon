@@ -3278,7 +3278,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # SqConsent*: the Test inbox each consent Workspace's Broadcast goes through.
-- id: 1060030
+- id: 1060030 # fixture: IntegrationSqConsentDeniedInbox
   revision: 1
   ingest_key: omik_test_integrationsqconsentdeniedinbox
   name: Test inbox
@@ -3289,7 +3289,7 @@
   workspace_id: 1060030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 1060031
+- id: 1060031 # fixture: IntegrationSqConsentDontTrackInbox
   revision: 1
   ingest_key: omik_test_integrationsqconsentdonttrackinbox
   name: Test inbox
@@ -3300,7 +3300,7 @@
   workspace_id: 1060031
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 1060032
+- id: 1060032 # fixture: IntegrationSqConsentGrantedInbox
   revision: 1
   ingest_key: omik_test_integrationsqconsentgrantedinbox
   name: Test inbox
