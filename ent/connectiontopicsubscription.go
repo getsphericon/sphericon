@@ -35,6 +35,10 @@ type ConnectionTopicSubscription struct {
 	DisplayName string `json:"display_name,omitempty"`
 	// Parameters holds the value of the "parameters" field.
 	Parameters map[string]string `json:"-"`
+	// AskedParameters holds the value of the "asked_parameters" field.
+	AskedParameters []map[string]string `json:"-"`
+	// VerificationSettingsEncrypted holds the value of the "verification_settings_encrypted" field.
+	VerificationSettingsEncrypted string `json:"-"`
 	// DesiredActive holds the value of the "desired_active" field.
 	DesiredActive bool `json:"desired_active,omitempty"`
 	// Active holds the value of the "active" field.
@@ -47,6 +51,8 @@ type ConnectionTopicSubscription struct {
 	LeaseEndsAt *time.Time `json:"lease_ends_at,omitempty"`
 	// Issue holds the value of the "issue" field.
 	Issue string `json:"issue,omitempty"`
+	// ReapplyAt holds the value of the "reapply_at" field.
+	ReapplyAt *time.Time `json:"reapply_at,omitempty"`
 	// RegisteredAt holds the value of the "registered_at" field.
 	RegisteredAt time.Time `json:"registered_at,omitempty"`
 	// CallbackKey holds the value of the "callback_key" field.
@@ -97,15 +103,15 @@ func (*ConnectionTopicSubscription) scanValues(columns []string) ([]any, error) 
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case connectiontopicsubscription.FieldParameters:
+		case connectiontopicsubscription.FieldParameters, connectiontopicsubscription.FieldAskedParameters:
 			values[i] = new([]byte)
 		case connectiontopicsubscription.FieldDesiredActive, connectiontopicsubscription.FieldActive:
 			values[i] = new(sql.NullBool)
 		case connectiontopicsubscription.FieldID, connectiontopicsubscription.FieldWorkspaceID, connectiontopicsubscription.FieldConnectionID:
 			values[i] = new(sql.NullInt64)
-		case connectiontopicsubscription.FieldTopicID, connectiontopicsubscription.FieldDisplayName, connectiontopicsubscription.FieldSubscriptionState, connectiontopicsubscription.FieldOperation, connectiontopicsubscription.FieldIssue, connectiontopicsubscription.FieldCallbackKey, connectiontopicsubscription.FieldCallbackURL:
+		case connectiontopicsubscription.FieldTopicID, connectiontopicsubscription.FieldDisplayName, connectiontopicsubscription.FieldVerificationSettingsEncrypted, connectiontopicsubscription.FieldSubscriptionState, connectiontopicsubscription.FieldOperation, connectiontopicsubscription.FieldIssue, connectiontopicsubscription.FieldCallbackKey, connectiontopicsubscription.FieldCallbackURL:
 			values[i] = new(sql.NullString)
-		case connectiontopicsubscription.FieldCreatedAt, connectiontopicsubscription.FieldUpdatedAt, connectiontopicsubscription.FieldLeaseEndsAt, connectiontopicsubscription.FieldRegisteredAt:
+		case connectiontopicsubscription.FieldCreatedAt, connectiontopicsubscription.FieldUpdatedAt, connectiontopicsubscription.FieldLeaseEndsAt, connectiontopicsubscription.FieldReapplyAt, connectiontopicsubscription.FieldRegisteredAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -172,6 +178,20 @@ func (_m *ConnectionTopicSubscription) assignValues(columns []string, values []a
 					return fmt.Errorf("unmarshal field parameters: %w", err)
 				}
 			}
+		case connectiontopicsubscription.FieldAskedParameters:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field asked_parameters", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.AskedParameters); err != nil {
+					return fmt.Errorf("unmarshal field asked_parameters: %w", err)
+				}
+			}
+		case connectiontopicsubscription.FieldVerificationSettingsEncrypted:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field verification_settings_encrypted", values[i])
+			} else if value.Valid {
+				_m.VerificationSettingsEncrypted = value.String
+			}
 		case connectiontopicsubscription.FieldDesiredActive:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field desired_active", values[i])
@@ -208,6 +228,13 @@ func (_m *ConnectionTopicSubscription) assignValues(columns []string, values []a
 				return fmt.Errorf("unexpected type %T for field issue", values[i])
 			} else if value.Valid {
 				_m.Issue = value.String
+			}
+		case connectiontopicsubscription.FieldReapplyAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field reapply_at", values[i])
+			} else if value.Valid {
+				_m.ReapplyAt = new(time.Time)
+				*_m.ReapplyAt = value.Time
 			}
 		case connectiontopicsubscription.FieldRegisteredAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -293,6 +320,10 @@ func (_m *ConnectionTopicSubscription) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("parameters=<sensitive>")
 	builder.WriteString(", ")
+	builder.WriteString("asked_parameters=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("verification_settings_encrypted=<sensitive>")
+	builder.WriteString(", ")
 	builder.WriteString("desired_active=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DesiredActive))
 	builder.WriteString(", ")
@@ -311,6 +342,11 @@ func (_m *ConnectionTopicSubscription) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("issue=")
 	builder.WriteString(_m.Issue)
+	builder.WriteString(", ")
+	if v := _m.ReapplyAt; v != nil {
+		builder.WriteString("reapply_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("registered_at=")
 	builder.WriteString(_m.RegisteredAt.Format(time.ANSIC))

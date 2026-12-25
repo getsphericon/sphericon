@@ -33912,6 +33912,32 @@ func (x *ConnectionTopicSubscriptionScopedCreate) SetParameters(v map[string]str
 
 const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetParameters = RoleStep
 
+// SetAskedParameters sets the "asked_parameters" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetAskedParameters(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetAskedParameters = RoleStep
+
+// SetVerificationSettingsEncrypted sets the "verification_settings_encrypted" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetVerificationSettingsEncrypted(v string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetVerificationSettingsEncrypted(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetVerificationSettingsEncrypted = RoleStep
+
+// SetNillableVerificationSettingsEncrypted sets the "verification_settings_encrypted" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableVerificationSettingsEncrypted(v *string) *ConnectionTopicSubscriptionScopedCreate {
+	if v != nil {
+		x.SetVerificationSettingsEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableVerificationSettingsEncrypted = RoleStep
+
 // SetDesiredActive sets the "desired_active" field.
 func (x *ConnectionTopicSubscriptionScopedCreate) SetDesiredActive(v bool) *ConnectionTopicSubscriptionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetDesiredActive(v) })
@@ -33989,6 +34015,24 @@ func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableIssue(v *string) *C
 }
 
 const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableIssue = RoleStep
+
+// SetReapplyAt sets the "reapply_at" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetReapplyAt(v time.Time) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetReapplyAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetReapplyAt = RoleStep
+
+// SetNillableReapplyAt sets the "reapply_at" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableReapplyAt(v *time.Time) *ConnectionTopicSubscriptionScopedCreate {
+	if v != nil {
+		x.SetReapplyAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableReapplyAt = RoleStep
 
 // SetRegisteredAt sets the "registered_at" field.
 func (x *ConnectionTopicSubscriptionScopedCreate) SetRegisteredAt(v time.Time) *ConnectionTopicSubscriptionScopedCreate {
@@ -34178,6 +34222,56 @@ func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearParameters() *Connecti
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearParameters = RoleStep
 
+// SetAskedParameters sets the "asked_parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetAskedParameters(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetAskedParameters = RoleStep
+
+// AppendAskedParameters appends value to the "asked_parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) AppendAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.AppendAskedParameters(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_AppendAskedParameters = RoleStep
+
+// ClearAskedParameters clears the value of the "asked_parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearAskedParameters() *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.ClearAskedParameters() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearAskedParameters = RoleStep
+
+// SetVerificationSettingsEncrypted sets the "verification_settings_encrypted" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetVerificationSettingsEncrypted(v string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetVerificationSettingsEncrypted(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetVerificationSettingsEncrypted = RoleStep
+
+// SetNillableVerificationSettingsEncrypted sets the "verification_settings_encrypted" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableVerificationSettingsEncrypted(v *string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetVerificationSettingsEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableVerificationSettingsEncrypted = RoleStep
+
+// ClearVerificationSettingsEncrypted clears the value of the "verification_settings_encrypted" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearVerificationSettingsEncrypted() *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.ClearVerificationSettingsEncrypted() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearVerificationSettingsEncrypted = RoleStep
+
 // SetDesiredActive sets the "desired_active" field.
 func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetDesiredActive(v bool) *ConnectionTopicSubscriptionScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetDesiredActive(v) })
@@ -34314,6 +34408,32 @@ func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearIssue() *ConnectionTop
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearIssue = RoleStep
 
+// SetReapplyAt sets the "reapply_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetReapplyAt(v time.Time) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetReapplyAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetReapplyAt = RoleStep
+
+// SetNillableReapplyAt sets the "reapply_at" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableReapplyAt(v *time.Time) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetReapplyAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableReapplyAt = RoleStep
+
+// ClearReapplyAt clears the value of the "reapply_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearReapplyAt() *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.ClearReapplyAt() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearReapplyAt = RoleStep
+
 // Save updates the ConnectionTopicSubscription.
 func (x *ConnectionTopicSubscriptionScopedUpdateOne) Save(ctx context.Context) (*ConnectionTopicSubscription, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -34437,6 +34557,56 @@ func (x *ConnectionTopicSubscriptionScopedUpdate) ClearParameters() *ConnectionT
 }
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearParameters = RoleStep
+
+// SetAskedParameters sets the "asked_parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetAskedParameters(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetAskedParameters = RoleStep
+
+// AppendAskedParameters appends value to the "asked_parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) AppendAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.AppendAskedParameters(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_AppendAskedParameters = RoleStep
+
+// ClearAskedParameters clears the value of the "asked_parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) ClearAskedParameters() *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.ClearAskedParameters() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearAskedParameters = RoleStep
+
+// SetVerificationSettingsEncrypted sets the "verification_settings_encrypted" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetVerificationSettingsEncrypted(v string) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetVerificationSettingsEncrypted(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetVerificationSettingsEncrypted = RoleStep
+
+// SetNillableVerificationSettingsEncrypted sets the "verification_settings_encrypted" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableVerificationSettingsEncrypted(v *string) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetVerificationSettingsEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableVerificationSettingsEncrypted = RoleStep
+
+// ClearVerificationSettingsEncrypted clears the value of the "verification_settings_encrypted" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) ClearVerificationSettingsEncrypted() *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.ClearVerificationSettingsEncrypted() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearVerificationSettingsEncrypted = RoleStep
 
 // SetDesiredActive sets the "desired_active" field.
 func (x *ConnectionTopicSubscriptionScopedUpdate) SetDesiredActive(v bool) *ConnectionTopicSubscriptionScopedUpdate {
@@ -34573,6 +34743,32 @@ func (x *ConnectionTopicSubscriptionScopedUpdate) ClearIssue() *ConnectionTopicS
 }
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearIssue = RoleStep
+
+// SetReapplyAt sets the "reapply_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetReapplyAt(v time.Time) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetReapplyAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetReapplyAt = RoleStep
+
+// SetNillableReapplyAt sets the "reapply_at" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableReapplyAt(v *time.Time) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetReapplyAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableReapplyAt = RoleStep
+
+// ClearReapplyAt clears the value of the "reapply_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) ClearReapplyAt() *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.ClearReapplyAt() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearReapplyAt = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *ConnectionTopicSubscriptionScopedUpdate) build(s *Scoped) *ConnectionTopicSubscriptionUpdate {

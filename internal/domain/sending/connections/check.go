@@ -129,7 +129,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 // one URL): its answer and the report of it.
 func (m *Module) checkAccount(ctx context.Context, account SMSAccount, hook string) (*integrationv1.CheckConnectionResponse, CheckReport) {
 	raw := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
-		Version: account.Version, Credentials: account.SendCredentials(), ExpectedHookURL: hook,
+		Version: account.Version, Credentials: account.SendCredentials(), AccountID: account.AccountID, ExpectedHookURL: hook,
 	})
 	return raw, checkReport(raw, account.Setup.Capabilities, len(account.CallbackCredentials()) != 0)
 }
@@ -139,7 +139,7 @@ func (m *Module) checkAccount(ctx context.Context, account SMSAccount, hook stri
 // cannot check says nothing.
 func (m *Module) SenderWarnings(ctx context.Context, auth SMSAccount, use map[string]string) []CheckWarning {
 	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
-		Version: auth.Version, Credentials: auth.SendCredentials(), UseSettings: use,
+		Version: auth.Version, Credentials: auth.SendCredentials(), AccountID: auth.AccountID, UseSettings: use,
 	})
 	return checkReport(report, nil, false).Warnings
 }

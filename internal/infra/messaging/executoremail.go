@@ -161,6 +161,7 @@ func (s ExecutorEmailSender) requestCheck(ctx context.Context, req *integrationv
 		return nil, ErrNoProvider
 	}
 	req.ProviderId, req.SettingsVersion, req.Credentials = string(s.Authorization.Provider), s.Authorization.SettingsVersion, s.Authorization.Credentials
+	req.AccountId = s.Authorization.AccountID
 	return s.Checker.CheckConnection(ctx, req)
 }
 

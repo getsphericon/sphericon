@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -59,6 +60,44 @@ func (_u *ConnectionTopicSubscriptionUpdate) SetParameters(v map[string]string) 
 // ClearParameters clears the value of the "parameters" field.
 func (_u *ConnectionTopicSubscriptionUpdate) ClearParameters() *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.ClearParameters()
+	return _u
+}
+
+// SetAskedParameters sets the "asked_parameters" field.
+func (_u *ConnectionTopicSubscriptionUpdate) SetAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.SetAskedParameters(v)
+	return _u
+}
+
+// AppendAskedParameters appends value to the "asked_parameters" field.
+func (_u *ConnectionTopicSubscriptionUpdate) AppendAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.AppendAskedParameters(v)
+	return _u
+}
+
+// ClearAskedParameters clears the value of the "asked_parameters" field.
+func (_u *ConnectionTopicSubscriptionUpdate) ClearAskedParameters() *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.ClearAskedParameters()
+	return _u
+}
+
+// SetVerificationSettingsEncrypted sets the "verification_settings_encrypted" field.
+func (_u *ConnectionTopicSubscriptionUpdate) SetVerificationSettingsEncrypted(v string) *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.SetVerificationSettingsEncrypted(v)
+	return _u
+}
+
+// SetNillableVerificationSettingsEncrypted sets the "verification_settings_encrypted" field if the given value is not nil.
+func (_u *ConnectionTopicSubscriptionUpdate) SetNillableVerificationSettingsEncrypted(v *string) *ConnectionTopicSubscriptionUpdate {
+	if v != nil {
+		_u.SetVerificationSettingsEncrypted(*v)
+	}
+	return _u
+}
+
+// ClearVerificationSettingsEncrypted clears the value of the "verification_settings_encrypted" field.
+func (_u *ConnectionTopicSubscriptionUpdate) ClearVerificationSettingsEncrypted() *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.ClearVerificationSettingsEncrypted()
 	return _u
 }
 
@@ -164,6 +203,26 @@ func (_u *ConnectionTopicSubscriptionUpdate) ClearIssue() *ConnectionTopicSubscr
 	return _u
 }
 
+// SetReapplyAt sets the "reapply_at" field.
+func (_u *ConnectionTopicSubscriptionUpdate) SetReapplyAt(v time.Time) *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.SetReapplyAt(v)
+	return _u
+}
+
+// SetNillableReapplyAt sets the "reapply_at" field if the given value is not nil.
+func (_u *ConnectionTopicSubscriptionUpdate) SetNillableReapplyAt(v *time.Time) *ConnectionTopicSubscriptionUpdate {
+	if v != nil {
+		_u.SetReapplyAt(*v)
+	}
+	return _u
+}
+
+// ClearReapplyAt clears the value of the "reapply_at" field.
+func (_u *ConnectionTopicSubscriptionUpdate) ClearReapplyAt() *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.ClearReapplyAt()
+	return _u
+}
+
 // Mutation returns the ConnectionTopicSubscriptionMutation object of the builder.
 func (_u *ConnectionTopicSubscriptionUpdate) Mutation() *ConnectionTopicSubscriptionMutation {
 	return _u.mutation
@@ -256,6 +315,23 @@ func (_u *ConnectionTopicSubscriptionUpdate) sqlSave(ctx context.Context) (_node
 	if _u.mutation.ParametersCleared() {
 		_spec.ClearField(connectiontopicsubscription.FieldParameters, field.TypeJSON)
 	}
+	if value, ok := _u.mutation.AskedParameters(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldAskedParameters, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedAskedParameters(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, connectiontopicsubscription.FieldAskedParameters, value)
+		})
+	}
+	if _u.mutation.AskedParametersCleared() {
+		_spec.ClearField(connectiontopicsubscription.FieldAskedParameters, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.VerificationSettingsEncrypted(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldVerificationSettingsEncrypted, field.TypeString, value)
+	}
+	if _u.mutation.VerificationSettingsEncryptedCleared() {
+		_spec.ClearField(connectiontopicsubscription.FieldVerificationSettingsEncrypted, field.TypeString)
+	}
 	if value, ok := _u.mutation.DesiredActive(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldDesiredActive, field.TypeBool, value)
 	}
@@ -282,6 +358,12 @@ func (_u *ConnectionTopicSubscriptionUpdate) sqlSave(ctx context.Context) (_node
 	}
 	if _u.mutation.IssueCleared() {
 		_spec.ClearField(connectiontopicsubscription.FieldIssue, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReapplyAt(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldReapplyAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReapplyAtCleared() {
+		_spec.ClearField(connectiontopicsubscription.FieldReapplyAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -334,6 +416,44 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) SetParameters(v map[string]strin
 // ClearParameters clears the value of the "parameters" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) ClearParameters() *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.ClearParameters()
+	return _u
+}
+
+// SetAskedParameters sets the "asked_parameters" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) SetAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.SetAskedParameters(v)
+	return _u
+}
+
+// AppendAskedParameters appends value to the "asked_parameters" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) AppendAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.AppendAskedParameters(v)
+	return _u
+}
+
+// ClearAskedParameters clears the value of the "asked_parameters" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) ClearAskedParameters() *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.ClearAskedParameters()
+	return _u
+}
+
+// SetVerificationSettingsEncrypted sets the "verification_settings_encrypted" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) SetVerificationSettingsEncrypted(v string) *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.SetVerificationSettingsEncrypted(v)
+	return _u
+}
+
+// SetNillableVerificationSettingsEncrypted sets the "verification_settings_encrypted" field if the given value is not nil.
+func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableVerificationSettingsEncrypted(v *string) *ConnectionTopicSubscriptionUpdateOne {
+	if v != nil {
+		_u.SetVerificationSettingsEncrypted(*v)
+	}
+	return _u
+}
+
+// ClearVerificationSettingsEncrypted clears the value of the "verification_settings_encrypted" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) ClearVerificationSettingsEncrypted() *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.ClearVerificationSettingsEncrypted()
 	return _u
 }
 
@@ -436,6 +556,26 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableIssue(v *string) *Con
 // ClearIssue clears the value of the "issue" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) ClearIssue() *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.ClearIssue()
+	return _u
+}
+
+// SetReapplyAt sets the "reapply_at" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) SetReapplyAt(v time.Time) *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.SetReapplyAt(v)
+	return _u
+}
+
+// SetNillableReapplyAt sets the "reapply_at" field if the given value is not nil.
+func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableReapplyAt(v *time.Time) *ConnectionTopicSubscriptionUpdateOne {
+	if v != nil {
+		_u.SetReapplyAt(*v)
+	}
+	return _u
+}
+
+// ClearReapplyAt clears the value of the "reapply_at" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) ClearReapplyAt() *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.ClearReapplyAt()
 	return _u
 }
 
@@ -561,6 +701,23 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) sqlSave(ctx context.Context) (_n
 	if _u.mutation.ParametersCleared() {
 		_spec.ClearField(connectiontopicsubscription.FieldParameters, field.TypeJSON)
 	}
+	if value, ok := _u.mutation.AskedParameters(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldAskedParameters, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedAskedParameters(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, connectiontopicsubscription.FieldAskedParameters, value)
+		})
+	}
+	if _u.mutation.AskedParametersCleared() {
+		_spec.ClearField(connectiontopicsubscription.FieldAskedParameters, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.VerificationSettingsEncrypted(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldVerificationSettingsEncrypted, field.TypeString, value)
+	}
+	if _u.mutation.VerificationSettingsEncryptedCleared() {
+		_spec.ClearField(connectiontopicsubscription.FieldVerificationSettingsEncrypted, field.TypeString)
+	}
 	if value, ok := _u.mutation.DesiredActive(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldDesiredActive, field.TypeBool, value)
 	}
@@ -587,6 +744,12 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) sqlSave(ctx context.Context) (_n
 	}
 	if _u.mutation.IssueCleared() {
 		_spec.ClearField(connectiontopicsubscription.FieldIssue, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReapplyAt(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldReapplyAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReapplyAtCleared() {
+		_spec.ClearField(connectiontopicsubscription.FieldReapplyAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ConnectionTopicSubscription{config: _u.config}

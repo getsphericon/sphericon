@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -82,7 +83,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 	}
 	accepted := receptionSettings{ConsentQuestions: consentQuestions}
 	var key string
-	var renewed []*ent.ConnectionTopicSubscription
+	var renewed []topicCall
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		current, err := readConnection(ctx, ts, id, []string{connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldManaged, connection.FieldCanChangeAuthorization})
@@ -109,7 +110,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 			return err
 		}
 		if !maps.Equal(saved.Verification, accepted.Verification) {
-			renewed, err = m.renewSubscriptions(ctx, ts, id, topics)
+			renewed, err = m.renewSubscriptions(ctx, ts, id, topics, changedSettings(saved.Verification, accepted.Verification))
 			if err != nil {
 				return err
 			}
@@ -174,12 +175,22 @@ type Verification struct {
 	Headers  []string
 }
 
-// ReceptionVerification opens only the material that the callback signature needs.
-func (m *Module) ReceptionVerification(ctx context.Context, row *ent.Connection) (Verification, error) {
+// ReceptionVerification opens only the material that the signature of a callback needs, at the
+// address key names.
+func (m *Module) ReceptionVerification(ctx context.Context, s *ent.Scoped, row *ent.Connection, key string) (Verification, error) {
 	if _, err := m.catalog.DirectReception(ctx, row.ProviderID); err != nil {
 		return Verification{}, err
 	}
-	settings, err := m.savedReception(row)
+	var subscription *ent.ConnectionTopicSubscription
+	if key != row.ReceptionKey {
+		var err error
+		subscription, err = s.ConnectionTopicSubscription().Query().
+			Where(connectiontopicsubscription.ConnectionID(row.ID), connectiontopicsubscription.CallbackKey(key)).Only(ctx)
+		if err != nil {
+			return Verification{}, err
+		}
+	}
+	settings, err := m.topicVerification(row, subscription)
 	if err != nil {
 		return Verification{}, err
 	}
@@ -187,7 +198,7 @@ func (m *Module) ReceptionVerification(ctx context.Context, row *ent.Connection)
 	if err != nil {
 		return Verification{}, err
 	}
-	return Verification{Settings: settings.Verification, Headers: manifest.GetRequestHeaders()}, nil
+	return Verification{Settings: settings, Headers: manifest.GetRequestHeaders()}, nil
 }
 
 type ConsentSelection struct {

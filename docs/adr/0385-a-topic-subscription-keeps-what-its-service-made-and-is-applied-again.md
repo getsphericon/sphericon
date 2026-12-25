@@ -1,0 +1,36 @@
+---
+status: accepted
+build: done
+---
+
+# A topic subscription keeps what its service made and is applied again
+
+Amends [[0336-data-sources-receive-events-independently-of-imports]] and
+[[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]].
+
+## Context
+
+Some services make the signing secret of a webhook themselves and say it once, in the answer that registers it.
+A service removes or disables a registration on its own, and nothing told the app: asking for an unchanged active
+topic did nothing. An adapter keeps no state, so it cannot tell which earlier registrations a change of parameters
+left behind, and a credential that reaches several accounts does not say which one a Connection is.
+
+## Decision
+
+- **The verification settings a service made are sealed on the subscription's row**, also when they come beside an
+  issue. They stand over the Connection's reception settings, for the callbacks to that address and for every later
+  call of the subscription. A setting the Member then changes in the form replaces the made one of the same name.
+  No screen, API, log or trace shows them.
+- **A Provider that asks the person for no reception setting needs no saved form** to subscribe.
+- **One verification secret at a time.** The contract has a callback verified with one set of settings, so the old
+  secret verifies until the answer with the new one is recorded, and nothing signed with it verifies after.
+- **The row keeps each distinct set of parameters asked for since the last confirmed change**, that one's
+  included, and sends them. They take at most half of a request; past it the oldest unconfirmed sets are dropped,
+  and what only they named stays at the service until the subscription is removed.
+- **A confirmed subscription is applied again every six hours** by a periodic job that spreads the calls, under
+  the share of workers and the breakers of [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]].
+  Paused, removed and unauthorized Connections are left alone. It keeps its state while it is asked, fails only
+  when the service says why, and is asked again in 15 minutes when the service could not answer. The interval
+  bounds how long a removed registration stays silent against four checks and changes a day of each subscription.
+- **Every check of a Connection names the account it is bound to**, so that a credential reaching several accounts
+  answers for that one.

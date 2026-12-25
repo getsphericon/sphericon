@@ -81,6 +81,26 @@ func (_c *ConnectionTopicSubscriptionCreate) SetParameters(v map[string]string) 
 	return _c
 }
 
+// SetAskedParameters sets the "asked_parameters" field.
+func (_c *ConnectionTopicSubscriptionCreate) SetAskedParameters(v []map[string]string) *ConnectionTopicSubscriptionCreate {
+	_c.mutation.SetAskedParameters(v)
+	return _c
+}
+
+// SetVerificationSettingsEncrypted sets the "verification_settings_encrypted" field.
+func (_c *ConnectionTopicSubscriptionCreate) SetVerificationSettingsEncrypted(v string) *ConnectionTopicSubscriptionCreate {
+	_c.mutation.SetVerificationSettingsEncrypted(v)
+	return _c
+}
+
+// SetNillableVerificationSettingsEncrypted sets the "verification_settings_encrypted" field if the given value is not nil.
+func (_c *ConnectionTopicSubscriptionCreate) SetNillableVerificationSettingsEncrypted(v *string) *ConnectionTopicSubscriptionCreate {
+	if v != nil {
+		_c.SetVerificationSettingsEncrypted(*v)
+	}
+	return _c
+}
+
 // SetDesiredActive sets the "desired_active" field.
 func (_c *ConnectionTopicSubscriptionCreate) SetDesiredActive(v bool) *ConnectionTopicSubscriptionCreate {
 	_c.mutation.SetDesiredActive(v)
@@ -137,6 +157,20 @@ func (_c *ConnectionTopicSubscriptionCreate) SetIssue(v string) *ConnectionTopic
 func (_c *ConnectionTopicSubscriptionCreate) SetNillableIssue(v *string) *ConnectionTopicSubscriptionCreate {
 	if v != nil {
 		_c.SetIssue(*v)
+	}
+	return _c
+}
+
+// SetReapplyAt sets the "reapply_at" field.
+func (_c *ConnectionTopicSubscriptionCreate) SetReapplyAt(v time.Time) *ConnectionTopicSubscriptionCreate {
+	_c.mutation.SetReapplyAt(v)
+	return _c
+}
+
+// SetNillableReapplyAt sets the "reapply_at" field if the given value is not nil.
+func (_c *ConnectionTopicSubscriptionCreate) SetNillableReapplyAt(v *time.Time) *ConnectionTopicSubscriptionCreate {
+	if v != nil {
+		_c.SetReapplyAt(*v)
 	}
 	return _c
 }
@@ -341,6 +375,14 @@ func (_c *ConnectionTopicSubscriptionCreate) createSpec() (*ConnectionTopicSubsc
 		_spec.SetField(connectiontopicsubscription.FieldParameters, field.TypeJSON, value)
 		_node.Parameters = value
 	}
+	if value, ok := _c.mutation.AskedParameters(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldAskedParameters, field.TypeJSON, value)
+		_node.AskedParameters = value
+	}
+	if value, ok := _c.mutation.VerificationSettingsEncrypted(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldVerificationSettingsEncrypted, field.TypeString, value)
+		_node.VerificationSettingsEncrypted = value
+	}
 	if value, ok := _c.mutation.DesiredActive(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldDesiredActive, field.TypeBool, value)
 		_node.DesiredActive = value
@@ -364,6 +406,10 @@ func (_c *ConnectionTopicSubscriptionCreate) createSpec() (*ConnectionTopicSubsc
 	if value, ok := _c.mutation.Issue(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldIssue, field.TypeString, value)
 		_node.Issue = value
+	}
+	if value, ok := _c.mutation.ReapplyAt(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldReapplyAt, field.TypeTime, value)
+		_node.ReapplyAt = &value
 	}
 	if value, ok := _c.mutation.RegisteredAt(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldRegisteredAt, field.TypeTime, value)

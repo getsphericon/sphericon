@@ -245,6 +245,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
 	river.AddWorker(workers, NewProcessBusinessEventDeliveryWorker(unscoped, deps.BusinessEvents))
 	river.AddWorker(workers, &QueueStreamReconciliationWorker{})
+	river.AddWorker(workers, NewReapplyTopicSubscriptionWorker(deps.Unscoped, deps.Connections))
 	river.AddWorker(workers, NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
@@ -432,6 +433,8 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[SweepConnectionSettingsArgs](every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Integrations)),
 		scheduled[SweepStreamReconciliationsArgs](every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
 		scheduled(every(time.Minute), NewPeriodicWorker[SweepStreamImportsArgs](deps)),
+		// Apply the confirmed topic subscriptions again, so that one a service removed comes back.
+		scheduled[SweepTopicSubscriptionsArgs](every(topicSweep), NewSweepTopicSubscriptionsWorker(unscoped, deps.Connections, deps.Clock)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
 		scheduled(every(15*time.Minute), NewPeriodicWorker[RecheckSendingDomainsArgs](deps)),

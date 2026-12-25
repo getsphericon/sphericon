@@ -49,6 +49,8 @@ type AccountAuthorization struct {
 	Provider        providers.ID
 	SettingsVersion uint32
 	Credentials     map[string]string
+	// AccountID is the account the Connection is bound to, empty where it is bound to none.
+	AccountID       string
 	DeliveryReports bool
 }
 

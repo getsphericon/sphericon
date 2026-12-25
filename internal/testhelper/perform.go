@@ -169,6 +169,8 @@ func (env *TestEnv) widenForWork() (narrow func()) {
 func addStreamImportWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, unscoped *ent.Unscoped) {
 	tb.Helper()
 	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.SweepStreamImportsArgs](jobs.Deps{Unscoped: unscoped, Connections: do.MustInvoke[*connections.Module](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewSweepTopicSubscriptionsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewReapplyTopicSubscriptionWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewStreamReadWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
 }
 

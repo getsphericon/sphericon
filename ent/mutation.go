@@ -11158,6 +11158,40 @@ func (m *ConnectionTopicSubscriptionMutation) OldParameters(ctx context.Context)
 	return oldValue.Parameters, nil
 }
 
+// OldAskedParameters returns the old "asked_parameters" field's value of the ConnectionTopicSubscription entity.
+// If the ConnectionTopicSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionTopicSubscriptionMutation) OldAskedParameters(ctx context.Context) (v []map[string]string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAskedParameters is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAskedParameters requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAskedParameters: %w", err)
+	}
+	return oldValue.AskedParameters, nil
+}
+
+// OldVerificationSettingsEncrypted returns the old "verification_settings_encrypted" field's value of the ConnectionTopicSubscription entity.
+// If the ConnectionTopicSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionTopicSubscriptionMutation) OldVerificationSettingsEncrypted(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVerificationSettingsEncrypted is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVerificationSettingsEncrypted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVerificationSettingsEncrypted: %w", err)
+	}
+	return oldValue.VerificationSettingsEncrypted, nil
+}
+
 // OldDesiredActive returns the old "desired_active" field's value of the ConnectionTopicSubscription entity.
 // If the ConnectionTopicSubscription object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -11260,6 +11294,23 @@ func (m *ConnectionTopicSubscriptionMutation) OldIssue(ctx context.Context) (v s
 	return oldValue.Issue, nil
 }
 
+// OldReapplyAt returns the old "reapply_at" field's value of the ConnectionTopicSubscription entity.
+// If the ConnectionTopicSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionTopicSubscriptionMutation) OldReapplyAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReapplyAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReapplyAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReapplyAt: %w", err)
+	}
+	return oldValue.ReapplyAt, nil
+}
+
 // OldRegisteredAt returns the old "registered_at" field's value of the ConnectionTopicSubscription entity.
 // If the ConnectionTopicSubscription object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -11330,6 +11381,10 @@ func (m *ConnectionTopicSubscriptionMutation) OldField(ctx context.Context, name
 		return m.OldDisplayName(ctx)
 	case connectiontopicsubscription.FieldParameters:
 		return m.OldParameters(ctx)
+	case connectiontopicsubscription.FieldAskedParameters:
+		return m.OldAskedParameters(ctx)
+	case connectiontopicsubscription.FieldVerificationSettingsEncrypted:
+		return m.OldVerificationSettingsEncrypted(ctx)
 	case connectiontopicsubscription.FieldDesiredActive:
 		return m.OldDesiredActive(ctx)
 	case connectiontopicsubscription.FieldActive:
@@ -11342,6 +11397,8 @@ func (m *ConnectionTopicSubscriptionMutation) OldField(ctx context.Context, name
 		return m.OldLeaseEndsAt(ctx)
 	case connectiontopicsubscription.FieldIssue:
 		return m.OldIssue(ctx)
+	case connectiontopicsubscription.FieldReapplyAt:
+		return m.OldReapplyAt(ctx)
 	case connectiontopicsubscription.FieldRegisteredAt:
 		return m.OldRegisteredAt(ctx)
 	case connectiontopicsubscription.FieldCallbackKey:

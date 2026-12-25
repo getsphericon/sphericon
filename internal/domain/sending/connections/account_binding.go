@@ -102,11 +102,13 @@ type authorizationCheck struct {
 	accountID string
 }
 
-func (m *Module) checkNewAuthorization(ctx context.Context, setup providercatalog.Setup, values map[string]string) (authorizationCheck, error) {
+// checkNewAuthorization checks an authorization to be saved: bound is the account of the Connection
+// that takes it, empty for a new Connection.
+func (m *Module) checkNewAuthorization(ctx context.Context, setup providercatalog.Setup, values map[string]string, bound string) (authorizationCheck, error) {
 	if setup.AccountFree {
 		return authorizationCheck{}, nil
 	}
-	account := SMSAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: values}
+	account := SMSAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: values, AccountID: bound}
 	raw, report := m.checkAccount(ctx, account, "")
 	if report.Issue == IssueInvalidCredentials {
 		return authorizationCheck{}, errAuthorizationRejected
@@ -173,10 +175,15 @@ func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) pro
 	if binding.accountFree {
 		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE}}
 	}
-	inspection := m.catalog.InspectConnection(ctx, &v1.CheckConnectionRequest{
+	request := &v1.CheckConnectionRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version,
 		Credentials: binding.Credentials, Oauth: binding.OAuth,
-	})
+	}
+	// An OAuth grant names its account itself; no check of it ever returned one.
+	if binding.OAuth == nil {
+		request.AccountId = binding.AccountID
+	}
+	inspection := m.catalog.InspectConnection(ctx, request)
 	report := inspection.Report
 	if binding.OAuth == nil && report.GetAccess() == v1.CheckState_CHECK_STATE_AVAILABLE && report.GetAccountId() != binding.AccountID {
 		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}}

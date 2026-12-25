@@ -36,6 +36,12 @@ func (ConnectionTopicSubscription) Fields() []ent.Field {
 		// The name the manifest last gave the topic, which still names it once no manifest does.
 		field.String("display_name").NotEmpty(),
 		field.JSON("parameters", map[string]string{}).Optional().Sensitive(),
+		// The distinct sets of parameters asked for since the last change the Provider confirmed, that
+		// one's included: an adapter is told them, to remove what an earlier call registered.
+		field.JSON("asked_parameters", []map[string]string{}).Optional().Sensitive(),
+		// The verification settings the service made for this address, such as its signing secret,
+		// sealed. They stand over the reception settings of the Connection.
+		field.String("verification_settings_encrypted").Optional().Sensitive(),
 		field.Bool("desired_active").
 			Annotations(Attribute("what the Member last asked for")),
 		field.Bool("active").
@@ -51,6 +57,8 @@ func (ConnectionTopicSubscription) Fields() []ent.Field {
 			Annotations(Attribute("how long the change in flight may still wait for its answer; subscription_state is the state")),
 		// Why the Provider did not confirm the last change.
 		field.String("issue").Optional(),
+		field.Time("reapply_at").Optional().Nillable().
+			Annotations(Attribute("when a confirmed subscription is applied again")),
 		field.Time("registered_at").Immutable().
 			Annotations(Attribute("cutoff between imported history and live deliveries")),
 		// The key of the subscription's own address, /hooks/connections/{key}: like an ingest_key it

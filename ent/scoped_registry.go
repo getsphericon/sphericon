@@ -2452,6 +2452,12 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.Parameters).IsZero() {
 					b.SetParameters(src.Parameters)
 				}
+				if !reflect.ValueOf(src.AskedParameters).IsZero() {
+					b.SetAskedParameters(src.AskedParameters)
+				}
+				if !reflect.ValueOf(src.VerificationSettingsEncrypted).IsZero() {
+					b.SetVerificationSettingsEncrypted(src.VerificationSettingsEncrypted)
+				}
 				b.SetDesiredActive(src.DesiredActive)
 				b.SetActive(src.Active)
 				b.SetSubscriptionState(src.SubscriptionState)
@@ -2463,6 +2469,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if !reflect.ValueOf(src.Issue).IsZero() {
 					b.SetIssue(src.Issue)
+				}
+				if src.ReapplyAt != nil {
+					b.SetReapplyAt(*src.ReapplyAt)
 				}
 				b.SetRegisteredAt(src.RegisteredAt)
 				b.SetCallbackKey(src.CallbackKey + "-replanted")

@@ -30,6 +30,10 @@ const (
 	FieldDisplayName = "display_name"
 	// FieldParameters holds the string denoting the parameters field in the database.
 	FieldParameters = "parameters"
+	// FieldAskedParameters holds the string denoting the asked_parameters field in the database.
+	FieldAskedParameters = "asked_parameters"
+	// FieldVerificationSettingsEncrypted holds the string denoting the verification_settings_encrypted field in the database.
+	FieldVerificationSettingsEncrypted = "verification_settings_encrypted"
 	// FieldDesiredActive holds the string denoting the desired_active field in the database.
 	FieldDesiredActive = "desired_active"
 	// FieldActive holds the string denoting the active field in the database.
@@ -42,6 +46,8 @@ const (
 	FieldLeaseEndsAt = "lease_ends_at"
 	// FieldIssue holds the string denoting the issue field in the database.
 	FieldIssue = "issue"
+	// FieldReapplyAt holds the string denoting the reapply_at field in the database.
+	FieldReapplyAt = "reapply_at"
 	// FieldRegisteredAt holds the string denoting the registered_at field in the database.
 	FieldRegisteredAt = "registered_at"
 	// FieldCallbackKey holds the string denoting the callback_key field in the database.
@@ -80,12 +86,15 @@ var Columns = []string{
 	FieldTopicID,
 	FieldDisplayName,
 	FieldParameters,
+	FieldAskedParameters,
+	FieldVerificationSettingsEncrypted,
 	FieldDesiredActive,
 	FieldActive,
 	FieldSubscriptionState,
 	FieldOperation,
 	FieldLeaseEndsAt,
 	FieldIssue,
+	FieldReapplyAt,
 	FieldRegisteredAt,
 	FieldCallbackKey,
 	FieldCallbackURL,
@@ -166,6 +175,11 @@ func ByDisplayName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDisplayName, opts...).ToFunc()
 }
 
+// ByVerificationSettingsEncrypted orders the results by the verification_settings_encrypted field.
+func ByVerificationSettingsEncrypted(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVerificationSettingsEncrypted, opts...).ToFunc()
+}
+
 // ByDesiredActive orders the results by the desired_active field.
 func ByDesiredActive(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDesiredActive, opts...).ToFunc()
@@ -194,6 +208,11 @@ func ByLeaseEndsAt(opts ...sql.OrderTermOption) OrderOption {
 // ByIssue orders the results by the issue field.
 func ByIssue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIssue, opts...).ToFunc()
+}
+
+// ByReapplyAt orders the results by the reapply_at field.
+func ByReapplyAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReapplyAt, opts...).ToFunc()
 }
 
 // ByRegisteredAt orders the results by the registered_at field.
