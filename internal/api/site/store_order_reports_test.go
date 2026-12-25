@@ -294,6 +294,7 @@ func TestStoreOrderReportsRecordEachFactOnce(t *testing.T) {
 	// told of.
 	missed := same
 	missed.updatedAt, missed.refunds = store.at(7), []string{"5.00", "6.00"}
+	full.processedAt, missed.processedAt = store.at(0), store.at(0)
 	store.mu.Lock()
 	store.orders["50"], store.orders["51"] = full, missed
 	store.mu.Unlock()

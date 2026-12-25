@@ -39,5 +39,7 @@ func TestAReportedLineTakesNamesOnlyFromTheSameProduct(t *testing.T) {
 	}, at.Add(time.Hour))
 
 	require.NoError(t, err)
+	// A correction states its decimals in canonical form.
+	staying[string(conditiontree.LineKeyQuantity)], staying[string(conditiontree.LineKeyPrice)] = "1e0", "5e0"
 	assert.Equal(t, []map[string]string{staying}, correction.Purchase.Lines)
 }
