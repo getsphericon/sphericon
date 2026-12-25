@@ -18,6 +18,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/cors"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel/codes"
 	semconv "go.opentelemetry.io/otel/semconv/v1.41.0"
 	"go.opentelemetry.io/otel/trace"
@@ -45,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
@@ -115,7 +117,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	if err != nil {
 		return nil, err
 	}
-	mux.Handle(paths.Site+"/", response.Middleware[siteapi.Handler](apisite.Responses(siteSrv)))
+	mux.Handle(paths.Site+"/", response.Middleware[siteapi.Handler](apisite.Responses(httptelemetry.APIRoute(paths.Site, siteSrv))))
 
 	// The Account link's public key set: published only when the link is configured.
 	if site.AccountLink != nil {
@@ -144,7 +146,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 
 	// MCP — /mcp (ADR 0016): tools projected from the external contract and
 	// dispatched in-process through the handler above with the caller's own token.
-	mux.Handle(paths.MCP, surfaces.MCP)
+	mux.Handle(paths.MCP, httptelemetry.EntryRoute(surfaces.MCP))
 
 	// OAuth 2.1 for MCP connectors (ADR 0016): discovery, dynamic client
 	// registration, authorize (hands off to the SPA consent screen) and token.
@@ -163,7 +165,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	if err != nil {
 		return nil, err
 	}
-	mux.Handle(paths.Collect+"/", response.Middleware[collectapi.Handler](colSrv))
+	mux.Handle(paths.Collect+"/", response.Middleware[collectapi.Handler](httptelemetry.APIRoute(paths.Collect, colSrv)))
 
 	// Liveness/readiness probes (no auth) for orchestrators and load balancers.
 	mux.Handle(paths.Healthz, healthzHandler())
@@ -239,7 +241,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 		failures.noNUL(routes.files),
 		guard,
 	}
-	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, routes.mux, routes.links)), nil
+	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, otelhttp.RouteMiddleware(routes.mux), otelhttp.RouteMiddleware(routes.links))), nil
 }
 
 // ExternalSecurity is the Bearer-token handler of /api and of /mcp, which rides the same token
@@ -268,7 +270,7 @@ func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandl
 	// The Idempotency-Key is answered before the server runs the operation, and inside the
 	// deprecation headers and the version header so a replay carries them too.
 	keyed := apiexternal.Idempotency{Server: srv, Security: security, Keys: deps.Idempotency}
-	return DeprecationHeaders(srv, externalDeprecations, response.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(srv)))), nil
+	return DeprecationHeaders(srv, externalDeprecations, response.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(httptelemetry.APIRoute(paths.API, srv))))), nil
 }
 
 // StaffSections is the Enterprise part of the Staff member API (ee/api/staff), served under the
@@ -299,13 +301,13 @@ func NewStaffAPI(core *apistaff.Surface, sessions *staffmembers.Sessions, sectio
 		if err != nil {
 			return nil, err
 		}
-		rest = response.Middleware[staffeeapi.Handler](h)
+		rest = response.Middleware[staffeeapi.Handler](httptelemetry.APIRoute(paths.Staff, h))
 	}
 	srv, err := core.Server(staffapi.WithNotFound(rest.ServeHTTP))
 	if err != nil {
 		return nil, err
 	}
-	api := response.Middleware[staffapi.Handler](srv)
+	api := response.Middleware[staffapi.Handler](httptelemetry.APIRoute(paths.Staff, srv))
 	if jobs == nil {
 		return api, nil
 	}
@@ -317,7 +319,7 @@ func NewStaffAPI(core *apistaff.Surface, sessions *staffmembers.Sessions, sectio
 	jobsHandler := staffJobsHandler(sessions, ui)
 	mux.Handle(paths.StaffJobs, jobsHandler)
 	mux.Handle(paths.StaffJobsRoot, jobsHandler)
-	mux.Handle("/", api)
+	mux.Handle(paths.Staff+"/", api)
 	return mux, nil
 }
 
@@ -343,10 +345,10 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		if err != nil {
 			return nil, err
 		}
-		mux.Handle(paths.Service+"/", response.Middleware[serviceapi.Handler](srv))
+		mux.Handle(paths.Service+"/", response.Middleware[serviceapi.Handler](httptelemetry.APIRoute(paths.Service, srv)))
 	}
 	failures := requestFailures{service: surface}
-	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{})).Handler(mux), nil
+	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{})).Handler(otelhttp.RouteMiddleware(mux)), nil
 }
 
 // --- cross-cutting net/http middleware ---

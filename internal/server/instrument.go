@@ -34,6 +34,8 @@ func instrument(app origin.Origin, public bool) func(http.Handler) http.Handler 
 		// domain is a Workspace's, which ADR 0018 keeps out of labels, and a client may send any Host,
 		// each of which would be a series of its own.
 		otelhttp.WithServerName(serverName(app)),
+		// The route comes from the RouteMiddleware around each router (httptelemetry.APIRoute for an API's).
+		otelhttp.WithRouteTracking(),
 		// The probes are not measured, as they are not logged (accessLog).
 		otelhttp.WithFilter(filters.None(filters.Path(paths.Healthz), filters.Path(paths.Readyz))),
 	}

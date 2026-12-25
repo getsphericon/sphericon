@@ -1,6 +1,7 @@
 // Package httptelemetry builds every outbound HTTP client of the app (ADR 0224): traced, with client
 // metrics, and without the full URL on a span, since a URL can carry a credential in its path or in
-// any query parameter. otelhttp's own default only redacts recognized keys.
+// any query parameter. otelhttp's own default only redacts recognized keys. It also names the inbound
+// requests by the route that answered them (ADR 0204).
 package httptelemetry
 
 import (

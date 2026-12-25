@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/forms/resources"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -45,7 +46,7 @@ func New(keys *auth.CollectSecurityHandler, forms *onsiteforms.Module, submissio
 	if err != nil {
 		return nil, err
 	}
-	handler := response.Middleware[formsapi.Handler](srv)
+	handler := response.Middleware[formsapi.Handler](httptelemetry.APIRoute(paths.Forms, srv))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		handler.ServeHTTP(w, r)
