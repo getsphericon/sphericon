@@ -18,6 +18,10 @@ var _ = db.Declare(
 	db.Fault("workspace_standing_workspace_id_key", "a standing is written ON CONFLICT (workspace_id), by Module.CreateIn and the feed"),
 )
 
+// NewAttributionWindowDays is the attribution window a new Workspace starts with, and the one the
+// tombstone of an erased Workspace goes back to.
+const NewAttributionWindowDays = workspacebounds.NewAttributionWindowDaysDefault
+
 // CreateIn writes a new Workspace named name in tx, with a fresh collect key and the Send cap it
 // starts with (ADR 0067; nil for none), and its standing beside it (ADR 0168). It writes no sending rule:
 // the Frequency caps and Sending windows of a Workspace with no row are the defaults of their owners
@@ -36,7 +40,7 @@ func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, send
 		SetName(name).
 		SetCollectKey(credentials.GenerateCollectKey()).
 		SetEngagementTrackingDefault(trackingdecision.Track).
-		SetAttributionWindowDays(workspacebounds.NewAttributionWindowDaysDefault).
+		SetAttributionWindowDays(NewAttributionWindowDays).
 		SetNillableSendCap(sendCap).
 		Save(ctx)
 	if err != nil {
