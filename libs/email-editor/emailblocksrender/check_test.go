@@ -460,8 +460,8 @@ func TestCheckTakesTheVariableNamesTheEditorOffers(t *testing.T) {
 	raw, err := os.ReadFile("testdata/variableNames.json")
 	require.NoError(t, err)
 	var cases []struct {
-		Name  string
-		Valid bool
+		Name  string `json:"name"`
+		Valid bool   `json:"valid"`
 	}
 	require.NoError(t, json.Unmarshal(raw, &cases))
 

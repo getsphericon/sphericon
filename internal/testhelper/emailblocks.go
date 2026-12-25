@@ -25,15 +25,15 @@ func Blocks[D ~[]B, B ~map[string]jx.Raw](tb testing.TB, doc string) D {
 
 // ParagraphBlocks is a document of one paragraph of text, as the JSON the editor stores.
 func ParagraphBlocks(text string) string {
-	return paragraphOf([]any{map[string]any{"type": "text", "text": text, "styles": map[string]any{}}})
+	return paragraphOf([]any{textInline(text)})
 }
 
 // VariableBlocks is a document of one paragraph: text, then each variable, a space between them.
 func VariableBlocks(text string, names ...string) string {
-	inline := []any{map[string]any{"type": "text", "text": text, "styles": map[string]any{}}}
+	inline := []any{textInline(text)}
 	for i, name := range names {
 		if i > 0 {
-			inline = append(inline, map[string]any{"type": "text", "text": " ", "styles": map[string]any{}})
+			inline = append(inline, textInline(" "))
 		}
 		inline = append(inline, map[string]any{"type": "variable", "props": map[string]any{"name": name}})
 	}
@@ -42,8 +42,11 @@ func VariableBlocks(text string, names ...string) string {
 
 // LinkBlocks is a document of one paragraph holding a link to href, whose Liquid runs at send.
 func LinkBlocks(href string) string {
-	label := map[string]any{"type": "text", "text": "Read", "styles": map[string]any{}}
-	return paragraphOf([]any{map[string]any{"type": "link", "href": href, "content": []any{label}}})
+	return paragraphOf([]any{map[string]any{"type": "link", "href": href, "content": []any{textInline("Read")}}})
+}
+
+func textInline(text string) map[string]any {
+	return map[string]any{"type": "text", "text": text, "styles": map[string]any{}}
 }
 
 func paragraphOf(inline []any) string {
