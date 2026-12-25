@@ -100,11 +100,12 @@ function ChannelFilter({
 }) {
   const { t } = useTranslation()
   const { table } = useDataGridContext()
-  const [chosen, setChosen] = useState<ChannelStateChannel>()
+  const [chosen, setChosen] = useState(filtered)
   const channel = states.length > 0 ? filtered : chosen
-  // Both params change in one navigation.
+  // Both params change in one navigation, which ends once the new list is in: until then the chip
+  // keeps the Channel itself, so a second state picked meanwhile is asked on it too.
   const filterBy = (next: ChannelStateChannel | undefined, nextStates: ChannelState[]) => {
-    setChosen(nextStates.length > 0 ? undefined : next)
+    setChosen(next)
     table.setColumnFilters((filters) => [
       ...filters.filter(({ id }) => id !== 'channel' && id !== 'channelState'),
       ...(nextStates.length > 0 ? columnFilters({ channel: next, channelState: nextStates }) : []),
@@ -150,10 +151,11 @@ function ChannelFilter({
         />
         <Checkbox.Group
           label={t(($) => $.contacts.channelFilter.state)}
+          withBlockChildren
           value={states}
           onChange={(next) => filterBy(channel, next)}
         >
-          <Stack gap="xs" mt="xs">
+          <Stack gap="xs">
             {zChannelState.options.map((state) => (
               <Checkbox key={state} value={state} label={t(($) => $.channelStates[state])} />
             ))}

@@ -139,8 +139,20 @@ func TestTheContactsListFiltersByAStateOnAnyChannel(t *testing.T) {
 		testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaTwoBotsID),
 		testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaBotlessStopID),
 	}
+	salAndStopped := append([]siteapi.EntityID{sal}, stopped...)
 	assert.Equal(t, stopped, optedOut)
-	assert.Equal(t, append([]siteapi.EntityID{sal}, stopped...), blocked, "any of several states")
+	assert.Equal(t, salAndStopped, blocked, "any of several states")
+}
+
+// Without a Channel an opt-out on any of a Contact's several Channels keeps it, and one who may receive
+// on every Channel is left out.
+func TestTheContactsListLeavesOutWhoMayReceiveEverywhere(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+
+	optedOut := vantageListed(t, c, siteapi.SiteContactsListParams{ChannelState: []siteapi.ChannelState{siteapi.ChannelStateOptedOut}})
+
+	assert.Equal(t, []string{vantageBroadcasts, vantageEverything}, optedOut)
 }
 
 // Without a Channel, none is a Contact nothing can be sent to: not one that lacks a Channel, as three
