@@ -4677,7 +4677,7 @@ func (c *ConverterImpl) LintCodeToResource(source emailrender.Code) site.LintCod
 func (c *ConverterImpl) LintFindingToResource(source emailrender.Finding) site.LintFinding {
 	var siteapiLintFinding site.LintFinding
 	siteapiLintFinding.Code = c.LintCodeToResource(source.Code)
-	siteapiLintFinding.Message = source.Message
+	siteapiLintFinding.Message = lintMessage(source)
 	siteapiLintFinding.Element = optNonEmpty(source.Element)
 	siteapiLintFinding.Detail = optNonEmpty(source.Detail)
 	return siteapiLintFinding

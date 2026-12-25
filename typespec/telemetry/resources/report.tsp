@@ -26,11 +26,9 @@ enum TelemetryDeployShape {
   `unknown`,
 }
 
-enum TelemetryLocale {
-  en,
-  ru,
-  es,
-}
+/** A language tag of two letters, such as `en`: which languages an Instance has is its release's. */
+@pattern("^[a-z]{2}$")
+scalar TelemetryLocale extends string;
 
 enum TelemetrySendingChannel {
   email,

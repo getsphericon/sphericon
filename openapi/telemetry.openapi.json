@@ -61,7 +61,8 @@
       },
       "TelemetryLocale": {
         "type": "string",
-        "enum": ["en", "ru", "es"]
+        "pattern": "^[a-z]{2}$",
+        "description": "A language tag of two letters, such as `en`: which languages an Instance has is its release's."
       },
       "TelemetryReport": {
         "type": "object",

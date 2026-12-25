@@ -109,7 +109,7 @@ func refused(err error) error {
 		return fields.Under(fieldname.Condition)
 	}
 	if errors.Is(err, condition.ErrInvalid) {
-		return ErrInvalidCondition.With(i18n.TextOf(err))
+		return ErrInvalidCondition.With(validation.TextOf(err))
 	}
 	return err
 }

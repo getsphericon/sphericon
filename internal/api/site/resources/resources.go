@@ -793,6 +793,7 @@ type Converter interface {
 	// A lint finding (ADR 0040) names its element and detail only when the check has one.
 	// goverter:map Element | optNonEmpty
 	// goverter:map Detail | optNonEmpty
+	// goverter:map . Message | lintMessage
 	LintFindingToResource(source emailrender.Finding) siteapi.LintFinding
 	LintFindingsToResource(source []emailrender.Finding) []siteapi.LintFinding
 
@@ -3271,6 +3272,9 @@ func authorClient(c Converter, a ent.AuthorRecord) siteapi.OptAuthorClient {
 func reviewRefusals(rs []broadcasts.Refusal) []siteapi.SiteReviewRefusal {
 	return lo.Map(rs, func(r broadcasts.Refusal, _ int) siteapi.SiteReviewRefusal { return siteerror.ReviewRefusal(r.Err) })
 }
+
+// lintMessage is a finding's message in the console's language.
+func lintMessage(f emailrender.Finding) string { return f.MessageIn(i18n.Instance()) }
 
 // optLintFinding is the lint finding behind a Content check, absent for any other warning.
 func optLintFinding(c Converter, f *emailrender.Finding) siteapi.OptLintFinding {

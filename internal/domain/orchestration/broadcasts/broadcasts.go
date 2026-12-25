@@ -423,7 +423,7 @@ func checkWritten(b *ent.Broadcast) error {
 	case errors.Is(err, outboundmessages.ErrNothingToSend):
 		return ErrTextBlank
 	}
-	return ErrTextTooLong.With(i18n.TextOf(err))
+	return ErrTextTooLong.With(validation.TextOf(err))
 }
 
 // Unschedule returns a scheduled Broadcast to draft and drops its schedule. The

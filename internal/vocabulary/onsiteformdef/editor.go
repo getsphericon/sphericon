@@ -1,6 +1,8 @@
 package onsiteformdef
 
-import "encoding/json"
+import (
+	"encoding/json"
+)
 
 type editorField struct {
 	MaxLength int    `json:"maxLength,omitempty"`

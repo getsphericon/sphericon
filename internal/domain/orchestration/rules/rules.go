@@ -473,7 +473,7 @@ func (m *Module) validateCondition(ctx context.Context, s *ent.Scoped, cond cond
 	}
 	_, err := m.conditions.RulePredicate(ctx, s, cond, nil)
 	if errors.Is(err, condition.ErrInvalid) {
-		return ErrInvalid.With(i18n.TextOf(err))
+		return ErrInvalid.With(validation.TextOf(err))
 	}
 	if err != nil {
 		return err

@@ -189,54 +189,7 @@ func (s *TelemetryEdition) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/TelemetryLocale
 type TelemetryLocale string
-
-const (
-	TelemetryLocaleEn TelemetryLocale = "en"
-	TelemetryLocaleRu TelemetryLocale = "ru"
-	TelemetryLocaleEs TelemetryLocale = "es"
-)
-
-// AllValues returns all TelemetryLocale values.
-func (TelemetryLocale) AllValues() []TelemetryLocale {
-	return []TelemetryLocale{
-		TelemetryLocaleEn,
-		TelemetryLocaleRu,
-		TelemetryLocaleEs,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelemetryLocale) MarshalText() ([]byte, error) {
-	switch s {
-	case TelemetryLocaleEn:
-		return []byte(s), nil
-	case TelemetryLocaleRu:
-		return []byte(s), nil
-	case TelemetryLocaleEs:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelemetryLocale) UnmarshalText(data []byte) error {
-	switch TelemetryLocale(data) {
-	case TelemetryLocaleEn:
-		*s = TelemetryLocaleEn
-		return nil
-	case TelemetryLocaleRu:
-		*s = TelemetryLocaleRu
-		return nil
-	case TelemetryLocaleEs:
-		*s = TelemetryLocaleEs
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
 
 // What an Instance reports about itself. It carries no name, domain, address, host, error text,
 // licence key or exact number, and nothing that identifies a Workspace or a person. A new field is a

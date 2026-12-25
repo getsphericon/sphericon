@@ -81,7 +81,7 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 					if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
 						return refuseContent(st, fields.Under(at))
 					}
-					return refuseAt(st, at, i18n.Msg(i18n.ReasonsAwaitedEventFilter, map[string]any{i18n.ArgWhy: i18n.TextOf(err)}))
+					return refuseAt(st, at, i18n.Msg(i18n.ReasonsAwaitedEventFilter, map[string]any{i18n.ArgWhy: validation.TextOf(err)}))
 				}
 			}
 			if slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return sameMatcher(o, matcher) }) {

@@ -191,7 +191,7 @@ func renderChecked(subject, body string) (renderedSubject string, root *html.Nod
 		root, err = html.Parse(strings.NewReader(rendered.HTML))
 	}
 	if err != nil {
-		return "", nil, ErrInvalidContent.With(i18n.TextOf(err))
+		return "", nil, ErrInvalidContent.With(validation.TextOf(err))
 	}
 	return rendered.Subject, root, nil
 }

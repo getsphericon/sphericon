@@ -7,7 +7,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 
 	"github.com/samber/lo"
 
@@ -349,7 +349,7 @@ var ErrNoAudience = errors.New("broadcasts: the audience of the broadcast cannot
 // uncountable answers ErrNoAudience as ErrAudienceUncountable; every other answer is its own.
 func uncountable(err error) error {
 	if errors.Is(err, ErrNoAudience) {
-		return ErrAudienceUncountable.With(i18n.TextOf(err))
+		return ErrAudienceUncountable.With(validation.TextOf(err))
 	}
 	return err
 }

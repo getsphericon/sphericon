@@ -302,7 +302,6 @@
   "errors.permission.tracking_domains_manage": "your role in this workspace does not allow managing tracking domains",
   "errors.permission.onsite_forms_publish": "your role in this workspace does not allow publishing on-site forms",
   "errors.onsite_form.not_found": "on-site form not found",
-  "errors.onsite_form.content_invalid": "{{.Reason}}",
   "errors.onsite_form.archived": "the on-site form is archived",
   "errors.onsite_form.nothing_to_publish": "the on-site form has no version to publish",
   "errors.onsite_form.observation_kind_invalid": "Choose a supported form interaction.",
@@ -856,5 +855,26 @@
   "reasons.branch_condition_too_big": {
     "one": "a condition has at most {{.Count}} group or test, this one has {{.Got}}",
     "other": "a condition has at most {{.Count}} groups and tests, this one has {{.Got}}"
-  }
+  },
+  "lint.invalid_content": "the message cannot be rendered",
+  "lint.missing_alt": "this image has no alt attribute",
+  "lint.low_contrast": "the text and its background are below the WCAG AA contrast ratio",
+  "lint.no_reply_sender": "the From address refuses replies; replies tell mailbox providers the message is wanted",
+  "lint.reserved_host": "this address is a name reserved for examples and tests, not a real site",
+  "lint.hidden_text": "this element is hidden from the reader but holds text",
+  "lint.hidden_characters": "this text holds an invisible character, which filters read as hidden words",
+  "lint.insecure_url": "this address is on http, not https, so it loads insecurely",
+  "lint.url_shortener": "this link goes through a URL shortener, which hides where it goes",
+  "lint.images_only": "this message is only images, with no text of its own, so it reads as nothing when images are off",
+  "lint.missing_unsubscribe_url": "the message has no `unsubscribe_url`: the send will add an unsubscribe line",
+  "lint.missing_postal_address": "the message has no `postal_address`: the send will add the Postal address",
+  "errors.onsite_form.document": "Enter a form document.",
+  "errors.onsite_form.block": "Check this block's type and fields.",
+  "errors.onsite_form.block_ids": "Give each block a unique ID.",
+  "errors.onsite_form.plain_text": "Use plain text in this block.",
+  "errors.onsite_form.url": "Enter an absolute HTTP or HTTPS URL without credentials.",
+  "errors.onsite_form.once": "Use this control only once.",
+  "errors.onsite_form.email_field": "Add an email field.",
+  "errors.onsite_form.submit_button": "Add a submit button.",
+  "errors.onsite_form.success": "Add content to the success step."
 }

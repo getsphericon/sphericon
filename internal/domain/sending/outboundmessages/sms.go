@@ -328,7 +328,7 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 	rendered, err := smsChannel{m}.render(ctx, s, rendering{req: Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, dest: to, ws: ws}, !content.NoLinkTracking)
 	if err != nil {
 		if isContentError(err) {
-			return emailrender.InvalidContent("", i18n.TextOf(err))
+			return emailrender.InvalidContent("", validation.TextOf(err))
 		}
 		return err
 	}
@@ -337,7 +337,7 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 			return ErrTestRefused.With(i18n.Raw(refused.Reason()))
 		}
 		if errors.Is(err, messaging.ErrAmbiguous) {
-			return ErrTestRefused.With(i18n.TextOf(err))
+			return ErrTestRefused.With(validation.TextOf(err))
 		}
 		if messaging.AccountRefused(err) ||
 			errors.Is(err, messaging.ErrNoProvider) || deferralBackoff(err) > 0 {
@@ -373,7 +373,7 @@ func previewVariables() map[string]any {
 func (m *Module) PreviewSMS(ctx context.Context, s *ent.Scoped, content SMSContent) (SMSPreview, error) {
 	text, err := liquid.Render(content.Text, previewVariables())
 	if err != nil {
-		return SMSPreview{}, emailrender.InvalidContent("text", i18n.TextOf(err))
+		return SMSPreview{}, emailrender.InvalidContent("text", validation.TextOf(err))
 	}
 	linkLength := 0
 	if !content.NoLinkTracking {

@@ -20,7 +20,7 @@ func sampleReport() telemetryapi.TelemetryReport {
 		Arch:               "arm64",
 		DeployShape:        telemetryapi.TelemetryDeployShapeContainer,
 		PostgresMajor:      17,
-		Locale:             telemetryapi.TelemetryLocaleEn,
+		Locale:             "en",
 		InstanceAgeDays:    42,
 		Workspaces:         telemetryapi.OrderOfMagnitude19,
 		Contacts:           telemetryapi.OrderOfMagnitude100999,

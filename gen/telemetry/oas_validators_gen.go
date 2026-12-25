@@ -59,16 +59,23 @@ func (s TelemetryEdition) Validate() error {
 }
 
 func (s TelemetryLocale) Validate() error {
-	switch s {
-	case "en":
-		return nil
-	case "ru":
-		return nil
-	case "es":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
+	alias := (string)(s)
+	if err := (validate.String{
+		MinLength:     0,
+		MinLengthSet:  false,
+		MaxLength:     0,
+		MaxLengthSet:  false,
+		Email:         false,
+		Hostname:      false,
+		Regex:         regexMap["^[a-z]{2}$"],
+		MinNumeric:    0,
+		MinNumericSet: false,
+		MaxNumeric:    0,
+		MaxNumericSet: false,
+	}).Validate(string(alias)); err != nil {
+		return errors.Wrap(err, "string")
 	}
+	return nil
 }
 
 func (s *TelemetryReport) Validate() error {

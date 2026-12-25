@@ -46,9 +46,9 @@ type StepError struct {
 }
 
 func (e *StepError) Error() string {
-	why := i18n.TextOf(e.Err)
-	if e.Err == nil {
-		why = e.Why
+	why := e.Why
+	if e.Err != nil {
+		why = i18n.TextOf(e.Err)
 	}
 	return fmt.Sprintf("stepcheck: step %s (%s): %s", e.Step.ID, e.Step.Kind(), why.In(i18n.English))
 }

@@ -3,7 +3,6 @@ package i18n
 import (
 	"errors"
 	"maps"
-	"strconv"
 	"strings"
 )
 
@@ -38,9 +37,6 @@ func Raw(s string) Text { return raw(s) }
 type raw string
 
 func (r raw) In(Language) string { return string(r) }
-
-// Number is n as a text.
-func Number(n int) Text { return raw(strconv.Itoa(n)) }
 
 // Concat is the texts one after the other.
 func Concat(texts ...Text) Text { return joined{texts: texts} }

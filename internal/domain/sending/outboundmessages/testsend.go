@@ -295,7 +295,7 @@ func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content Email
 	}
 	msg, err := m.renderForShow(ctx, s, ws, content, testVariables(testSampleEmail), destination(testSampleEmail))
 	if isContentError(err) {
-		return messaging.EmailMessage{}, emailrender.InvalidContent("", i18n.TextOf(err))
+		return messaging.EmailMessage{}, emailrender.InvalidContent("", validation.TextOf(err))
 	}
 	return msg, err
 }

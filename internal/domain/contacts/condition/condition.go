@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
@@ -129,7 +130,7 @@ func emailPart(test func(string, string) func(*sql.Selector)) func(string) predi
 // refusal, which a person reads.
 type boundError struct{ refusal error }
 
-func (e boundError) Error() string { return validation.Message(e.refusal) }
+func (e boundError) Error() string { return validation.MessageIn(i18n.English, e.refusal) }
 func (e boundError) Unwrap() error { return e.refusal }
 
 // Module compiles Conditions to Contact predicates. now is the Instance clock a relative date (in

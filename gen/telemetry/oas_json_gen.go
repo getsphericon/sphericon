@@ -149,7 +149,9 @@ func (s *TelemetryEdition) UnmarshalJSON(data []byte) error {
 
 // Encode encodes TelemetryLocale as json.
 func (s TelemetryLocale) Encode(e *jx.Encoder) {
-	e.Str(string(s))
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
 }
 
 // Decode decodes TelemetryLocale from json.
@@ -157,22 +159,18 @@ func (s *TelemetryLocale) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode TelemetryLocale to nil")
 	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
 	}
-	// Try to use constant string.
-	switch TelemetryLocale(v) {
-	case TelemetryLocaleEn:
-		*s = TelemetryLocaleEn
-	case TelemetryLocaleRu:
-		*s = TelemetryLocaleRu
-	case TelemetryLocaleEs:
-		*s = TelemetryLocaleEs
-	default:
-		*s = TelemetryLocale(v)
-	}
-
+	*s = TelemetryLocale(unwrapped)
 	return nil
 }
 

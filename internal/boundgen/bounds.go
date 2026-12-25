@@ -554,6 +554,7 @@ var transportReads = []TransportBound{
 	},
 	{Spec: telemetry, Schema: telemetryReport, Property: "appVersion", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "arch", Doc: telemetryDoc},
+	{Spec: telemetry, Schema: "TelemetryLocale", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "instanceAgeDays", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "instanceId", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "sendingChannels", Doc: telemetryDoc},

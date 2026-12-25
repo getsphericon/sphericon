@@ -1196,6 +1196,8 @@ func (env *TestEnv) Earlier(by time.Duration, ask func()) {
 // the test that asks for it is not parallel, and English is restored when it ends.
 func WithLocale(t *testing.T, locale string) Option {
 	t.Helper()
+	// The language is the process's, set by the app's entry points, which a test does not go through.
+	i18n.Configure(locale)
 	t.Cleanup(func() { i18n.Configure(string(i18n.English)) })
 	return WithConfig(func(c *config.Config) { c.Locale = locale })
 }

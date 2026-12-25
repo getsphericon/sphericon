@@ -130,7 +130,7 @@ func (m *Module) checkTriggerFilter(ctx context.Context, s *ent.Scoped, t eventm
 		return errors.Join(fields.Under(at), ErrInvalid)
 	}
 	if err != nil {
-		return ErrInvalid.Reason(at, i18n.TextOf(err), nil)
+		return ErrInvalid.Reason(at, validation.TextOf(err), nil)
 	}
 	unknown, err := m.senders.Unknown(ctx, s, condition.FilterSenders(*t.Filter))
 	if err != nil {

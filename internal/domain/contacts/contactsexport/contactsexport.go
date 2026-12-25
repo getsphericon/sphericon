@@ -193,7 +193,7 @@ func refusal(err error) error {
 	case errors.Is(err, segments.ErrNotFound):
 		return ErrSegmentNotFound
 	case errors.Is(err, segments.ErrInvalidCondition):
-		return ErrInvalidCondition.With(i18n.TextOf(err))
+		return ErrInvalidCondition.With(validation.TextOf(err))
 	default:
 		return err
 	}

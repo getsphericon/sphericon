@@ -216,14 +216,26 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 	return v.ID, nil
 }
 
+// issueMessages words each reason a form's document is refused for.
+var issueMessages = map[onsiteformdef.Reason]i18n.ID{
+	onsiteformdef.ReasonDocument:     i18n.ErrorsOnsiteFormDocument,
+	onsiteformdef.ReasonBlock:        i18n.ErrorsOnsiteFormBlock,
+	onsiteformdef.ReasonBlockIDs:     i18n.ErrorsOnsiteFormBlockIds,
+	onsiteformdef.ReasonPlainText:    i18n.ErrorsOnsiteFormPlainText,
+	onsiteformdef.ReasonURL:          i18n.ErrorsOnsiteFormUrl,
+	onsiteformdef.ReasonOnce:         i18n.ErrorsOnsiteFormOnce,
+	onsiteformdef.ReasonEmailField:   i18n.ErrorsOnsiteFormEmailField,
+	onsiteformdef.ReasonSubmitButton: i18n.ErrorsOnsiteFormSubmitButton,
+	onsiteformdef.ReasonSuccess:      i18n.ErrorsOnsiteFormSuccess,
+}
+
 func (versioned) Publishable(_ context.Context, _ *ent.WorkspaceLocked, form *ent.OnsiteForm, version *ent.OnsiteFormVersion) error {
 	issue, err := version.Content.Check(form.Format == onsiteformdef.FormatPopup)
 	if err != nil || issue == nil {
 		return err
 	}
 	field := fieldname.Definition + "." + fieldname.Content + issue.Path
-	return validation.RefuseField(field, "onsiteforms: invalid document", i18n.ErrorsOnsiteFormContentInvalid).
-		Args(map[string]any{"Reason": issue.Reason})
+	return validation.RefuseField(field, "onsiteforms: invalid document", issueMessages[issue.Reason])
 }
 
 func (versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, form *ent.OnsiteForm) error {

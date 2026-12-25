@@ -582,7 +582,20 @@ func under(err error, field, label string) error {
 	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
 		return fields.Under(field)
 	}
-	return fmt.Errorf("%s: %w", label, err)
+	return &labeledError{label: label, err: err}
+}
+
+// labeledError is an error prefixed with the place it is about, which its words keep in the reader's
+// language.
+type labeledError struct {
+	label string
+	err   error
+}
+
+func (e *labeledError) Error() string { return e.label + ": " + e.err.Error() }
+func (e *labeledError) Unwrap() error { return e.err }
+func (e *labeledError) MessageIn(l i18n.Language) string {
+	return e.label + ": " + validation.MessageIn(l, e.err)
 }
 
 func eventFieldError(path, message string) *validation.FieldsError {

@@ -63,14 +63,17 @@ func (h ownHost) route(w http.ResponseWriter, r *http.Request, next http.Handler
 // linkHostRoot says what the address in a message is and where to report abuse, as the M3AAWG sender
 // practices ask of every domain a message names. supportEmail is empty when the operator set none.
 func linkHostRoot(supportEmail string) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		text := i18n.T(i18n.LinkHostAbout, nil)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A page a person opens in a browser is in the browser's language (ADR 0381).
+		l := i18n.Preferred(r.Header.Get("Accept-Language"))
+		text := i18n.TIn(l, i18n.LinkHostAbout, nil)
 		if supportEmail != "" {
-			text += "\n" + i18n.T(i18n.LinkHostReportAbuse, map[string]any{"Email": supportEmail})
+			text += "\n" + i18n.TIn(l, i18n.LinkHostReportAbuse, map[string]any{"Email": supportEmail})
 		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Robots-Tag", "noindex")
-		_, _ = w.Write([]byte(text + "\n"))
+		// The text is the catalog's and the operator's own support address, served as text/plain with nosniff.
+		_, _ = w.Write([]byte(text + "\n")) //nolint:gosec // G705: nothing of the request is written, only which catalog is read.
 	})
 }

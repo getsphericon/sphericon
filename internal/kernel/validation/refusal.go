@@ -203,7 +203,7 @@ func (r *RefusalError) MessageIn(l i18n.Language) string { return i18n.TIn(l, r.
 // is wrong with it. errors.Is still matches the sentinel, and errors.As finds it for its kind.
 func (r *RefusalError) With(detail i18n.Text) error { return &detailedError{base: r, detail: detail} }
 
-// text is the refusal's message as a text.
+// words is the refusal's message as a text.
 func (r *RefusalError) words() i18n.Text { return i18n.Msg(r.key, r.args) }
 
 type detailedError struct {

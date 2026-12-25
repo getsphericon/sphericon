@@ -578,7 +578,7 @@ func (c conditionCheck) validate(ctx context.Context, s *ent.Scoped, senders *me
 	}
 	err := c.check(ctx, s)
 	if errors.Is(err, condition.ErrInvalid) {
-		return c.refusal(i18n.Concat(c.at, i18n.TextOf(err)))
+		return c.refusal(i18n.Concat(c.at, validation.TextOf(err)))
 	}
 	if err != nil {
 		return err
@@ -626,7 +626,7 @@ func validateMatcher(m eventmatcher.Matcher, use systemevent.Use, at string, ref
 		return errors.Join(fields.Under(at), refusal)
 	}
 	if err != nil {
-		return refusal.Reason(at, i18n.Msg(i18n.ReasonsFilter, map[string]any{i18n.ArgWhy: i18n.TextOf(err)}), nil)
+		return refusal.Reason(at, i18n.Msg(i18n.ReasonsFilter, map[string]any{i18n.ArgWhy: validation.TextOf(err)}), nil)
 	}
 	return nil
 }
@@ -733,7 +733,7 @@ func (m *DefinitionChecks) checkDate(ctx context.Context, s *ent.Scoped, d datet
 		if bound, ok := boundRefusal(err); ok {
 			return bound.On(validation.Nested(fieldname.Trigger, bound.Field()))
 		}
-		return errDateTriggerRefused.With(i18n.TextOf(err))
+		return errDateTriggerRefused.With(validation.TextOf(err))
 	}
 	problem, err := m.dateFieldProblem(ctx, s, d)
 	if err != nil {
@@ -1470,7 +1470,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 			return err
 		}
 		if err := content.CheckWritten(); err != nil {
-			return refuse(&st.Step, i18n.TextOf(err))
+			return refuse(&st.Step, validation.TextOf(err))
 		}
 	}
 	asked := map[sendRoute]bool{}
