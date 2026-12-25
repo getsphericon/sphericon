@@ -73,9 +73,9 @@ other value stops the start.
   introduced (`SPHERICON_SIGNUP_OPEN`, `SPHERICON_SIGNUP_SURVEY`,
   `SPHERICON_REQUIRE_EMAIL_VERIFICATION`, `SPHERICON_TELEMETRY`, `SPHERICON_RELEASE_CHECK`) are
   removed from the configuration, with no fallback (the project is greenfield).
-- The test harness defaults to `saas`, since its test License carries every feature and the existing
+- The test harness defaults to `saas`, since its test Edition grants the `staff` feature and the existing
   tests exercise the gates the SaaS has on (verification, the Sign-up survey, open sign-up); a test
   of `selfhosted` sets the Mode (`testhelper.WithMode`). The end-to-end suite runs `saas` too, with
-  the development License key.
+  the same grant.
 - ADR 0032 rejected "a this-is-the-SaaS flag" because it would only turn the report off. The Mode
   now decides much more than that, which is why it is accepted here.

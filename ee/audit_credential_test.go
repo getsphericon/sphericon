@@ -101,3 +101,23 @@ func TestTheAuditLogReadsAPersonalTokenAsItself(t *testing.T) {
 		ClientHost: externalapi.NilString{Null: true},
 	}), got)
 }
+
+// The Workspace's API token is its own credential, beside being the actor.
+func TestTheAuditLogReadsAnAPITokenAsActorAndCredential(t *testing.T) {
+	env := eetest.Setup(t)
+	// test writes: the tag's creation through the token is the operation under test
+	_, err := env.ExternalAnchor(t).TagsApply(t.Context(), &externalapi.ApplyTagInput{Name: "api-tag"},
+		externalapi.TagsApplyParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactBobID)})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, eetest.EditionJobs...)
+
+	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	require.NoError(t, err)
+	entry, found := lo.Find(page.Items, func(e siteapi.AuditEntryResource) bool { return e.Action == siteapi.AuditActionTagCreate })
+	require.True(t, found)
+	assert.Equal(t, siteapi.AuditActorKindAPIToken, entry.Actor.Kind)
+	assert.Equal(t, testhelper.ID(fixtures.AnchorTokenID), entry.Actor.ID.Value)
+	assert.Equal(t, siteapi.AuditCredentialKindAPIToken, entry.Credential.Value.Kind)
+	assert.Equal(t, testhelper.ID(fixtures.AnchorTokenID), entry.Credential.Value.TokenID.Value)
+	assert.Equal(t, fixtures.AnchorTokenName, entry.Credential.Value.TokenName.Value)
+}

@@ -303,7 +303,7 @@ func TestAContactAndAStaffMemberWithTheUsersAddressAreUntouched(t *testing.T) {
 	assert.Equal(t, staffBefore.TotpSecretEncrypted, staffAfter.TotpSecretEncrypted)
 }
 
-func TestAuditEntriesOfTheDeletedUserKeepTheirIdAndName(t *testing.T) {
+func TestDeletingAUserRecordsTheirRemovalFromEveryWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	err := deleteUser(t, env, env.SiteActor(t, fixtures.MemberMaryEmail), &deleteUserInput{
 		Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),

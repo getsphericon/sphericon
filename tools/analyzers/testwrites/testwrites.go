@@ -30,8 +30,8 @@
 // interface or a function value is not followed: the analysis reads a package before the packages
 // that implement its interfaces or hand it its functions.
 //
-// Generated files (moq's mocks) are not checked. The test harness (internal/testhelper) is checked like
-// a test: a helper writes a row only when that write is what its caller checks, and names that reason.
+// Generated files (moq's mocks) are not checked. The test harnesses (internal/testhelper, ee/eetest) are
+// checked like a test: a helper writes a row only when that write is what its caller checks, and names that reason.
 // The end-to-end suite sits behind the `e2e` build tag, which the lint run sets (`.golangci.yml`), so it
 // is read here.
 package testwrites
@@ -40,6 +40,7 @@ import (
 	"go/ast"
 	"go/constant"
 	"go/types"
+	"slices"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
@@ -148,16 +149,17 @@ func describe(path Path) string {
 	}
 }
 
-// harness is the import path of the test harness, whose helpers are checked like tests.
-const harness = tier.Module + "internal/testhelper"
+// harnesses are the import paths of the test harnesses, the core's and the Edition's, whose helpers are
+// checked like tests.
+var harnesses = []string{tier.Module + "internal/testhelper", tier.Module + "ee/eetest"}
 
 // inScope reports whether a creation in the file needs a reason: a test file that is not generated,
-// or a file of the test harness.
+// or a file of a test harness.
 func inScope(pass *analysis.Pass, file *ast.File) bool {
 	if ast.IsGenerated(file) {
 		return false
 	}
-	return analysisx.InTestFile(pass, file.FileStart) || pass.Pkg.Path() == harness
+	return analysisx.InTestFile(pass, file.FileStart) || slices.Contains(harnesses, pass.Pkg.Path())
 }
 
 // isWrite reports whether the call writes rows: it starts a create, an update or a delete through ent,
@@ -271,7 +273,7 @@ func pathOf(path string) (Path, bool) {
 			return "", false
 		}
 		return API, true
-	case path == harness:
+	case slices.Contains(harnesses, path):
 		return Helper, true
 	default:
 		return "", false

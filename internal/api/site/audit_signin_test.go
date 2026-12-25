@@ -21,8 +21,8 @@ func diffOf(t *testing.T, e *events.AuditEntry) string {
 	return string(diff)
 }
 
-// entriesInMarysWorkspaces are the entries of one action in the logs of Acme and Globex,
-// the two Workspaces Mary belongs to, read by each one's Owner.
+// entriesInMarysWorkspaces are the entries of one action published for Acme and Globex,
+// the two Workspaces Mary belongs to.
 func entriesInMarysWorkspaces(t *testing.T, env *testhelper.TestEnv, action string) (acme, globex []*events.AuditEntry) {
 	t.Helper()
 	return env.AuditEntries(t, fixtures.AcmeID, action),

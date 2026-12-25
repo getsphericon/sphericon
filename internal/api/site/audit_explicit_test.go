@@ -3,10 +3,7 @@ package site_test
 import (
 	"encoding/json"
 	"net/http"
-	"os"
-	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -43,7 +40,7 @@ func auditActions(entries []*events.AuditEntry) []string {
 func promoteMary(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	// test writes: the membership role change is the audited seam under test: every caller asserts the membership.update audit entry it records, in the list, the export or the explicit audit paths
+	// test writes: the membership role change is the audited seam under test: every caller asserts the membership.update audit entry it records
 	_, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
 		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: idStr(fixtures.AcmeMemberMembershipID)})
@@ -232,7 +229,7 @@ func deactivateReactivateAndDeleteAcmeAdmin(t *testing.T, owner *siteapi.Client)
 // it is added to the list (and driven below) or this test fails. An explicit entry is
 // recorded one way, events.RecordAudit in the transaction of the change (or Bus.RecordAuditIn,
 // which records it through that transaction's publisher), and the call-site scan catches such a
-// call in a file this list does not know about.
+// call in a file this list does not know about; an Edition scans its own files.
 func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	registry := checkRotationRegistry(t)
 	require.NoError(t, registry.Register(&integrationstest.CustomerFeed{}))
@@ -388,7 +385,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	slices.Sort(want)
 	assert.Equal(t, want, seen)
 
-	callSites := recordAuditCallSites(t)
+	callSites := testhelper.RecordAuditCallSites(t, "../../..", "internal", "cmd")
 	assert.Equal(t, []string{"internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/contacts/eligibility/controlgroupsetting.go", "internal/domain/contacts/unsubscribes/return_email.go", "internal/domain/identity/apitokens/bootstrap.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/joinlinks/joinlinks.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/businesseventdeliveries/deliveries.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/sendingrules/sendingrules.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
 		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
 }
@@ -428,38 +425,4 @@ func TestAuditBootstrapIsRecorded(t *testing.T) {
 	diff, err := json.Marshal(e.Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"scopes":{"to":["tokens:write"]}}`, string(diff))
-}
-
-func recordAuditCallSites(t *testing.T) []string {
-	t.Helper()
-	root := filepath.Join("..", "..", "..")
-	var sites []string
-	for _, dir := range []string{"internal", "cmd"} {
-		require.NoError(t, filepath.WalkDir(filepath.Join(root, dir), func(path string, d os.DirEntry, err error) error {
-			if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
-				return err
-			}
-			src, rerr := os.ReadFile(path)
-			if rerr != nil {
-				return rerr
-			}
-			rel, relErr := filepath.Rel(root, path)
-			if relErr != nil {
-				return relErr
-			}
-			rel = filepath.ToSlash(rel)
-			// Package events calls RecordAudit unqualified only on the automatic path (the
-			// generated scoped-client wrappers publish through it), never an explicit entry, and
-			// declares Bus.RecordAuditIn.
-			if strings.HasPrefix(rel, "internal/infra/events/") {
-				return nil
-			}
-			if strings.Contains(string(src), "events.RecordAudit(") || strings.Contains(string(src), ".RecordAuditIn(") {
-				sites = append(sites, rel)
-			}
-			return nil
-		}))
-	}
-	slices.Sort(sites)
-	return sites
 }

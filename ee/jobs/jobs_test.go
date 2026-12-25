@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	entusage "github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -33,6 +34,21 @@ func TestTheRunnerRegistersTheAbuseDetectorNextToTheOtherJobs(t *testing.T) {
 	assert.Equal(t, []string{"ee_retention_prune", "ee_usage_refresh", "ee_abuse_detector"}, kinds,
 		"retention, usage and the abuse detector; no Erasure is deleted by age (ADR 0215)")
 	assert.NotPanics(t, func() { ext.Workers(river.NewWorkers()) })
+}
+
+// The Audit log's consumer takes the Audit entries alone, so no other event queues a job of its own.
+func TestTheAuditLogsConsumerWantsOnlyAuditEntries(t *testing.T) {
+	consumers := jobs.EventConsumers()
+	wanted := func(name string) bool {
+		return lo.SomeBy(consumers, func(c events.Consumer) bool {
+			return c.Wants(events.Published{Envelope: events.Envelope{Name: name}})
+		})
+	}
+
+	entry, collected := wanted(events.NameAuditEntry), wanted(events.NameCollected)
+
+	assert.True(t, entry)
+	assert.False(t, collected)
 }
 
 var errBoom = errors.New("boom")

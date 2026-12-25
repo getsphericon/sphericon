@@ -46,7 +46,6 @@ func auditPage(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) *s
 	return page
 }
 
-// auditEntryIDs are the ids of listed Audit entries, in their order.
 // entriesNamed works the audit jobs and returns the entries of
 // one action as the Workspace's owner sees them, newest first.
 func entriesNamed(t *testing.T, env *testhelper.TestEnv, ownerEmail string, workspaceID siteapi.EntityID, action string) []siteapi.AuditEntryResource {
@@ -66,6 +65,7 @@ func auditTargetIDs(entries []siteapi.AuditEntryResource) []string {
 	return lo.Map(entries, func(e siteapi.AuditEntryResource, _ int) string { return e.Target.ID.Value })
 }
 
+// auditEntryIDs are the ids of listed Audit entries, in their order.
 func auditEntryIDs(items []siteapi.AuditEntryResource) []int64 {
 	return lo.Map(items, func(e siteapi.AuditEntryResource, _ int) int64 { return testhelper.Key(e.ID) })
 }
@@ -297,4 +297,32 @@ func TestAuditStaffIdCannotBeProbed(t *testing.T) {
 	assert.Equal(t, 1, list(siteapi.SiteAuditListParams{ActorKind: staff, ActorID: probe}))
 	assert.Equal(t, 1, list(siteapi.SiteAuditListParams{ActorKind: staff, ActorID: other}), "a wrong id changes nothing: the id is ignored")
 	assert.Equal(t, 1, export(siteapi.SiteAuditExportParams{ActorKind: staff, ActorID: other}))
+}
+
+// An explicit entry of the Edition is recorded in one place, the export, which the export's tests drive.
+func TestTheEditionsExplicitAuditPathsAreAllListed(t *testing.T) {
+	callSites := testhelper.RecordAuditCallSites(t, "..", "ee")
+
+	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go"}, callSites, "a new explicit RecordAudit call site: list it and test its entry")
+}
+
+func TestAuditEntriesOfTheDeletedUserKeepTheirIdAndName(t *testing.T) {
+	env := eetest.Setup(t)
+	// test writes: the proof is the step a deletion needs
+	proof, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteUserPasswordProofsCreate(t.Context(),
+		&siteapi.SitePasswordProofInput{CurrentPassword: fixtures.MemberMaryPassword})
+	require.NoError(t, err)
+	session, err := http.ParseSetCookie(proof.SetCookie)
+	require.NoError(t, err)
+	// test writes: the User's deletion is the operation under test
+	_, err = env.SiteWithToken(t, session.Value).SiteUserDeleteMe(t.Context())
+	require.NoError(t, err)
+
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDelete)
+
+	targets := auditTargetIDs(got)
+	require.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, targets)
+	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
+	assert.Equal(t, fixtures.MemberMaryName, got[0].Actor.Name.Value)
+	assert.Equal(t, testhelper.ID(fixtures.MemberMaryID), got[0].Actor.ID.Value)
 }

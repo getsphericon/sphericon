@@ -2,6 +2,7 @@ package wiring_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/assert"
@@ -46,4 +47,18 @@ func TestASelfHostedInstanceRunsWithoutAKey(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, granted.Licensed)
 	assert.Empty(t, granted.Features)
+}
+
+// The Staff console shows when the key expired, and a gauge counts it (ADR 0035).
+func TestAnExpiredKeyGrantsNothingAndSaysWhenItLapsed(t *testing.T) {
+	expiredOn := time.Now().Add(-24 * time.Hour).Truncate(time.Second)
+	key, err := licensekey.Issue(licensekey.DevPrivateKey(), &expiredOn, licensekey.FeatureStaff)
+	require.NoError(t, err)
+
+	granted, err := grantOf(config.ModeSelfHosted, key)
+
+	require.NoError(t, err)
+	assert.False(t, granted.Licensed)
+	assert.Empty(t, granted.Features)
+	assert.True(t, granted.LapsedAt.Equal(expiredOn), "lapsed at %s", granted.LapsedAt)
 }
