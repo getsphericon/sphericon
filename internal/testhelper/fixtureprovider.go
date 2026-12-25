@@ -109,6 +109,7 @@ func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 			integrationv1.Capability_CAPABILITY_SMS_SEND.String():     `{` + draft + `,"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From number"}}}`,
 			integrationv1.Capability_CAPABILITY_TELEGRAM_BOT.String(): `{` + draft + `,"required":["chat"],"x-identity":["chat"],"properties":{"chat":{"type":"string","title":"Chat","readOnly":true}}}`,
 		},
+		RequestHeaders: []string{FixtureHookSignatureHeader},
 		InboundAdapters: []*integrationv1.InboundAdapter{{
 			Name: "fixture-hook", SigningScheme: "hmac-sha256",
 			SecretSchemaJson: `{` + draft + `,"required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`,
@@ -291,6 +292,7 @@ func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
 		UseSchemasJson: map[string]string{
 			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String(): `{` + draft + `,"required":["username"],"x-identity":["username"],"properties":{"username":{"type":"string","title":"Username"}}}`,
 		},
+		RequestHeaders: []string{FixtureHookSignatureHeader},
 		InboundAdapters: []*integrationv1.InboundAdapter{{
 			Name: "fixture-hook", SigningScheme: "hmac-sha256",
 			SecretSchemaJson: `{` + draft + `,"required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`,

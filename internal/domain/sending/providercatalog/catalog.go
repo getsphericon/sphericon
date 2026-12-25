@@ -5,7 +5,6 @@ import (
 	"cmp"
 	"context"
 	"errors"
-	"github.com/samber/lo"
 	"log/slog"
 	"net/url"
 	"slices"
@@ -14,6 +13,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 	"github.com/tidwall/sjson"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"

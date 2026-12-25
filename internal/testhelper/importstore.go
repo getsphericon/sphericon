@@ -59,7 +59,7 @@ func (s ImportStore) ReadImportPage(_ context.Context, req *v1.ReadImportPageReq
 	default:
 		return &v1.ReadImportPageResponse{Complete: true, Operations: []*v1.ImportOperation{
 			{Effect: &v1.ImportOperation_Event{Event: &v1.EventSourceResult{Operation: &v1.EventSourceResult_Order{Order: &v1.Order{
-				ExternalId: "order-1", Email: fixtures.ContactAliceEmail, OccurredAt: at.Format(time.RFC3339), Currency: "USD", Total: "9.00",
+				ExternalId: "order-1", Email: fixtures.ContactAliceEmail, OccurredAt: at.Format(time.RFC3339), UpdatedAt: at.Format(time.RFC3339), Currency: "USD", Total: "9.00",
 			}}}}},
 		}}, nil
 	}

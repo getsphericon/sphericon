@@ -2,16 +2,18 @@ package hooks_test
 
 import (
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // What holds for the hook whichever adapter reads the request: a failure of ours is a 5xx that
@@ -20,7 +22,7 @@ import (
 
 // factRecipients are the addresses of an event of n recipients.
 func factRecipients(n int) []string {
-	return lo.Times(n, func(i int) string { return "r" + strconv.Itoa(i) + "@example.com" })
+	return lo.Times(n, func(i int) string { return "r" + strconv.Itoa(i) + "@limit.example.com" })
 }
 
 // facts is a SendGrid callback of n deliveries: a Provider that reports many messages in one request.
@@ -66,11 +68,14 @@ func TestARequestOfMoreFactsThanTheLimitIsRefusedWholeAndOneAtTheLimitIsTaken(t 
 		rec := postSendGrid(t, env, facts(inboundfacts.MaxFacts))
 
 		assert.Equal(t, http.StatusOK, rec.Code)
-		// raw sql: the queue's reader in testhelper stops at 1000 jobs, short of the limit.
-		var recorded int
-		require.NoError(t, env.SQLDB.QueryRowContext(t.Context(),
-			`SELECT count(DISTINCT substring(args::text FROM 'r[0-9]+@example[.]com')) FROM river_job`).Scan(&recorded))
-		assert.Equal(t, inboundfacts.MaxFacts, recorded)
+		want := factRecipients(inboundfacts.MaxFacts)
+		recorded := lo.FilterMap(env.StoredEvents(t, systemevent.MessageDelivered), func(e *ent.Event, _ int) (string, bool) {
+			email := lo.FromPtr(e.Email).String()
+			return email, strings.HasSuffix(email, "@limit.example.com")
+		})
+		slices.Sort(want)
+		slices.Sort(recorded)
+		assert.Equal(t, want, recorded, "each recipient's delivery is recorded once")
 	})
 	t.Run("over the limit", func(t *testing.T) {
 		env := setupHooks(t)
