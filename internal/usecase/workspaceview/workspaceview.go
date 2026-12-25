@@ -1,6 +1,6 @@
 // Package workspaceview is the use case of the Workspace view (ADR 0111, amended by #1218): the
 // operations of the Workspace screens, each of which answers with the Workspace summary (GLOSSARY)
-// as the caller sees it. The summary is built once below /site and /api, which map the same values
+// as the caller sees it. The summary is built once below /ui and /api, which map the same values
 // into their own contracts. It reads identity (the Workspace and, for a User, the Memberships) and
 // sending (the Holds on the Workspace, its Send cap with the last 24 hours of sends and the lengths
 // a message is written against), so it is a use case, not a module of either context.

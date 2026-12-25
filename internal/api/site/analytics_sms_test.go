@@ -46,7 +46,7 @@ func TestSiteAnalyticsSmsMapsTheModule(t *testing.T) {
 // A report is a path of its own per Channel, so a Channel the app does not know has none.
 func TestSiteAnalyticsOfAnUnknownChannelIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	path := fmt.Sprintf("/site/workspaces/%d/analytics/whatsapp", fixtures.AcmeID)
+	path := fmt.Sprintf("/ui/workspaces/%d/analytics/whatsapp", fixtures.AcmeID)
 
 	status, _ := siteGet(t, env, fixtures.OwnerJohnEmail, path)
 

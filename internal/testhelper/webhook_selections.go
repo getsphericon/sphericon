@@ -5,21 +5,21 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
-// SiteSystemWebhook selects a system action on /site.
+// SiteSystemWebhook selects a system action on /ui.
 func SiteSystemWebhook(action siteapi.SystemEventAction) siteapi.WebhookEventSelectionInput {
 	return siteapi.WebhookEventSelectionInput{OneOf: siteapi.NewSystemWebhookSelectionInputWebhookEventSelectionInputSum(siteapi.SystemWebhookSelectionInput{
 		Kind: siteapi.SystemWebhookSelectionInputKindSystem, Action: action,
 	})}
 }
 
-// SiteOperationalWebhook selects a operational action on /site.
+// SiteOperationalWebhook selects a operational action on /ui.
 func SiteOperationalWebhook(action siteapi.WebhookOperationalAction) siteapi.WebhookEventSelectionInput {
 	return siteapi.WebhookEventSelectionInput{OneOf: siteapi.NewOperationalWebhookSelectionInputWebhookEventSelectionInputSum(siteapi.OperationalWebhookSelectionInput{
 		Kind: siteapi.OperationalWebhookSelectionInputKindOperational, Action: action,
 	})}
 }
 
-// SiteCustomerWebhook selects a customer action on /site.
+// SiteCustomerWebhook selects a customer action on /ui.
 func SiteCustomerWebhook(action string) siteapi.WebhookEventSelectionInput {
 	return siteapi.WebhookEventSelectionInput{OneOf: siteapi.NewCustomerWebhookSelectionInputWebhookEventSelectionInputSum(siteapi.CustomerWebhookSelectionInput{
 		Kind: siteapi.CustomerWebhookSelectionInputKindCustomer, Action: action,

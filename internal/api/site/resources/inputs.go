@@ -401,7 +401,7 @@ type Inputs interface {
 	ChannelStateChannelIn(source siteapi.ChannelStateChannel) channels.Channel
 	// goverter:enum:transform value
 	EngagementTrackingState(source siteapi.EngagementTrackingState) trackingconsent.State
-	// Where an email Broadcast's Test send goes. OnlyTo is an Agent connection's (ADR 0132), which /site has
+	// Where an email Broadcast's Test send goes. OnlyTo is an Agent connection's (ADR 0132), which /ui has
 	// none of.
 	// goverter:ignore OnlyTo
 	EmailTestAddress(source *siteapi.SiteTestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
@@ -418,7 +418,7 @@ type Inputs interface {
 	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	EmailBroadcastUpdate(source *siteapi.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput
 
-	// Where an SMS Broadcast's Test send goes. EmailOnly is an Agent connection's (ADR 0132), which /site
+	// Where an SMS Broadcast's Test send goes. EmailOnly is an Agent connection's (ADR 0132), which /ui
 	// has none of.
 	// goverter:ignore EmailOnly
 	SMSTestAddress(source *siteapi.SiteTestSendSMSBroadcastInput) outboundmessages.SMSTestAddress
@@ -1699,7 +1699,7 @@ func revisionIn(v siteapi.Revision) int64 {
 	return int64(v)
 }
 
-// noRevision is the revision of a console write, as the module takes it: none. A /site write
+// noRevision is the revision of a console write, as the module takes it: none. A /ui write
 // names no revision and the server compares none, so the last write wins (ADR 0205); a body that
 // is the resource as read carries its revision, which is ignored (ADR 0206).
 func noRevision(jx.Raw) *int64 {

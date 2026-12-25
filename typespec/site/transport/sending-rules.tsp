@@ -1,5 +1,5 @@
 // The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.
-// /site reads and replaces them; /api and MCP read them with the Workspace and change nothing.
+// /ui reads and replaces them; /api and MCP read them with the Workspace and change nothing.
 
 import "./local-calendar.tsp";
 

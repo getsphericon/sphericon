@@ -30,7 +30,7 @@ export const getStaffMembersListResponseMock = (overrideResponse: Partial<Extrac
 
 
 export const getStaffMembersListMockHandler = (overrideResponse?: StaffMemberList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffMemberList> | StaffMemberList), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/members', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/members', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -42,7 +42,7 @@ export const getStaffMembersListMockHandler = (overrideResponse?: StaffMemberLis
 }
 
 export const getStaffMembersDisableMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ memberId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ memberId: string }>('*/staff/members/:memberId/disable', async (info: Parameters<HttpResponseResolver<{ memberId: string }>>[0]) => {
+  return http.post<{ memberId: string }>('*/ui-staff/members/:memberId/disable', async (info: Parameters<HttpResponseResolver<{ memberId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -52,7 +52,7 @@ export const getStaffMembersDisableMockHandler = (overrideResponse?: void | ((in
 }
 
 export const getStaffMembersGrantMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ memberId: string; permission: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.put<{ memberId: string; permission: string }>('*/staff/members/:memberId/grants/:permission', async (info: Parameters<HttpResponseResolver<{ memberId: string; permission: string }>>[0]) => {
+  return http.put<{ memberId: string; permission: string }>('*/ui-staff/members/:memberId/grants/:permission', async (info: Parameters<HttpResponseResolver<{ memberId: string; permission: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -62,7 +62,7 @@ export const getStaffMembersGrantMockHandler = (overrideResponse?: void | ((info
 }
 
 export const getStaffMembersRevokeMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ memberId: string; permission: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ memberId: string; permission: string }>('*/staff/members/:memberId/grants/:permission', async (info: Parameters<HttpResponseResolver<{ memberId: string; permission: string }>>[0]) => {
+  return http.delete<{ memberId: string; permission: string }>('*/ui-staff/members/:memberId/grants/:permission', async (info: Parameters<HttpResponseResolver<{ memberId: string; permission: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

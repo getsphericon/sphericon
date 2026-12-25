@@ -1,6 +1,6 @@
 // Package auditentries owns the Audit entries of the Enterprise Audit log (ADR 0022): the consumer that persists
 // `audit.entry` domain events into the append-only audit_entries table, and the read
-// side behind the /site page. It runs only under a license that includes the audit
+// side behind the /ui page. It runs only under a license that includes the audit
 // feature; without one nothing is stored and nothing is readable.
 //
 // Governed by ee/LICENSE.

@@ -23,7 +23,7 @@ import (
 // A Mailbox provider that rejects a Sending domain's mail is a Needs attention item (ADR 0267): the
 // domain has at least 20 Sender rejections from recipient domains at the provider over the last 7
 // days, and they are at least 10% of what it sent there. The mail is sent through /api, the
-// rejections come back through the Ingest hook, and the item is read on /site and /api.
+// rejections come back through the Ingest hook, and the item is read on /ui and /api.
 
 // rejectionDomains are the recipient domains of these tests and where their mail is hosted.
 var rejectionDomains = map[string]string{
@@ -75,7 +75,7 @@ func setupRejections(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
 // were made, less the hour they precede the clock by.
 const fixturesRejectionAge = 2400 * time.Hour
 
-// degradedItems are the items of the Workspace's Needs attention report on /site whose kind is the
+// degradedItems are the items of the Workspace's Needs attention report on /ui whose kind is the
 // provider rejection, once the lookup job has run.
 func degradedItems(t *testing.T, env *testhelper.TestEnv) []siteapi.SiteAttentionItem {
 	t.Helper()
@@ -129,10 +129,10 @@ func countsOf(items []siteapi.SiteAttentionItem) []int32 {
 	return lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) int32 { return i.Count })
 }
 
-// providerOf is the Mailbox provider of a /site item.
+// providerOf is the Mailbox provider of a /ui item.
 func providerOf(i *siteapi.SiteAttentionItem) siteapi.MailboxProvider { return i.MailboxProvider.Value }
 
-// The item names the Sending domain, the provider, the most frequent code, the count and, on /site
+// The item names the Sending domain, the provider, the most frequent code, the count and, on /ui
 // only, the provider's latest answer; a second provider rejecting the domain is a second item, and
 // /api carries the same items without the answer, in a field nowhere.
 func TestTheItemNamesTheProviderTheCodeAndTheCountAndAnApiItemHasNoAnswer(t *testing.T) {

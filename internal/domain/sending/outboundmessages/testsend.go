@@ -191,7 +191,7 @@ func (m *Module) sendEmailTest(ctx context.Context, s *ent.Scoped, req TestReque
 // Failed (the content did not render) or Held; there is no replay.
 //
 // The Test send goes through the Send route of the Integration the request names, else of the
-// email default, as a real send does (#663). Asked for by a User (the scope's actor: a /site
+// email default, as a real send does (#663). Asked for by a User (the scope's actor: a /ui
 // session, never a token), with no verified Sending domain in the Workspace and that route either
 // delivering outside or held for want of a default, it goes from the System sender instead
 // (ADR 0041, ADR 0058): after the same freeze check, only to the User's own address, and Refused

@@ -26,7 +26,7 @@ import (
 )
 
 const (
-	signinStartPath = "/site/sign-in-providers/google/authorization"
+	signinStartPath = "/ui/sign-in-providers/google/authorization"
 	loginErrorPath  = "/sign-in"
 )
 
@@ -85,10 +85,10 @@ func refusalCode(t *testing.T, resp testhelper.Reply, page string) signinreason.
 	return signinreason.Reason(u.Query().Get("error"))
 }
 
-// meStatus is what /site/me answers the browser: 200 when its session is live.
+// meStatus is what /ui/me answers the browser: 200 when its session is live.
 func meStatus(t *testing.T, b *testhelper.RedirectBrowser) int {
 	t.Helper()
-	return b.Get(t, "/site/me").StatusCode
+	return b.Get(t, "/ui/me").StatusCode
 }
 
 func TestSigninANewPersonIsSignedUpVerifiedWithNoMail(t *testing.T) {
@@ -286,7 +286,7 @@ func TestSigninStartKeepsTheFlowInAHttpOnlyLaxCookieScopedToTheSigninPrefix(t *t
 	require.Equal(t, []string{"SIGNIN"}, names)
 	assert.True(t, cookies[0].HttpOnly)
 	assert.Equal(t, http.SameSiteLaxMode, cookies[0].SameSite)
-	assert.Equal(t, "/site/sign-in-providers", cookies[0].Path)
+	assert.Equal(t, "/ui/sign-in-providers", cookies[0].Path)
 	assert.Positive(t, cookies[0].MaxAge)
 }
 
@@ -313,7 +313,7 @@ func TestSigninReturnToAnAbsoluteOrForeignUrlIsIgnored(t *testing.T) {
 func TestSigninAnUnknownProviderIsNotFoundAtStart(t *testing.T) {
 	env, _ := signinEnv(t)
 
-	resp := env.NewRedirectBrowser(t).Get(t, "/site/sign-in-providers/gitlab/authorization")
+	resp := env.NewRedirectBrowser(t).Get(t, "/ui/sign-in-providers/gitlab/authorization")
 
 	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 }
@@ -321,7 +321,7 @@ func TestSigninAnUnknownProviderIsNotFoundAtStart(t *testing.T) {
 func TestSigninACallbackForAProviderThatIsNotEnabledLandsOnLogin(t *testing.T) {
 	env, _ := signinEnv(t)
 
-	resp := env.NewRedirectBrowser(t).Get(t, "/site/sign-in-providers/gitlab/callback?code=x&state=y")
+	resp := env.NewRedirectBrowser(t).Get(t, "/ui/sign-in-providers/gitlab/callback?code=x&state=y")
 
 	code := refusalCode(t, resp, loginErrorPath)
 	assert.Equal(t, signinreason.ProviderUnavailable, code)
@@ -446,8 +446,8 @@ func TestSigninProvidersAreListedOnlyWhenConfigured(t *testing.T) {
 	with, _ := signinEnv(t)
 	without := testhelper.Setup(t)
 
-	listed := with.NewRedirectBrowser(t).Get(t, "/site/sign-in-providers")
-	none := without.NewRedirectBrowser(t).Get(t, "/site/sign-in-providers")
+	listed := with.NewRedirectBrowser(t).Get(t, "/ui/sign-in-providers")
+	none := without.NewRedirectBrowser(t).Get(t, "/ui/sign-in-providers")
 
 	assert.Equal(t, http.StatusOK, listed.StatusCode)
 	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"}],"signUpOpen":true}`, listed.Body)

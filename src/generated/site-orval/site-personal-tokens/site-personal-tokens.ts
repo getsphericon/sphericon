@@ -80,7 +80,7 @@ export const getSitePersonalTokensGrantableScopesUrl = (workspaceId: string,) =>
 
 
 
-  return `/site/workspaces/${workspaceId}/personal-token-scopes`
+  return `/ui/workspaces/${workspaceId}/personal-token-scopes`
 }
 
 /**
@@ -123,7 +123,7 @@ export const sitePersonalTokensGrantableScopes = async (workspaceId: string, opt
 
 export const getSitePersonalTokensGrantableScopesQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/personal-token-scopes`
+    `/ui/workspaces/${workspaceId}/personal-token-scopes`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -296,7 +296,7 @@ export const getSitePersonalTokensListUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/personal-tokens`
+  return `/ui/workspaces/${workspaceId}/personal-tokens`
 }
 
 /**
@@ -339,7 +339,7 @@ export const sitePersonalTokensList = async (workspaceId: string, options?: Requ
 
 export const getSitePersonalTokensListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/personal-tokens`
+    `/ui/workspaces/${workspaceId}/personal-tokens`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -512,7 +512,7 @@ export const getSitePersonalTokensCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/personal-tokens`
+  return `/ui/workspaces/${workspaceId}/personal-tokens`
 }
 
 /**
@@ -621,7 +621,7 @@ export const useSitePersonalTokensCreate = <TError = globalThis.Error & { info?:
 
 
 
-  return `/site/workspaces/${workspaceId}/personal-tokens/${personalTokenId}`
+  return `/ui/workspaces/${workspaceId}/personal-tokens/${personalTokenId}`
 }
 
 /**

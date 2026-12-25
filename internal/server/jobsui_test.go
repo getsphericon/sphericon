@@ -26,11 +26,11 @@ func TestTheJobQueueUIServesItsPagesAndHidesArguments(t *testing.T) {
 	t.Cleanup(stop)
 	require.NoError(t, ui.Start(ctx))
 
-	page := serve(t, ui, "/staff/jobs/")
+	page := serve(t, ui, "/ui-staff/jobs/")
 	assert.Equal(t, http.StatusOK, page.Code)
 	assert.Contains(t, page.Header().Get("Content-Type"), "text/html")
 
-	features := serve(t, ui, "/staff/jobs/api/features")
+	features := serve(t, ui, "/ui-staff/jobs/api/features")
 	require.Equal(t, http.StatusOK, features.Code)
 	var body struct {
 		HideArgs bool `json:"job_list_hide_args_by_default"`
@@ -60,8 +60,8 @@ func TestTheJobQueueProxyKeepsTheAllowlistedFieldsAndNothingElse(t *testing.T) {
 	t.Cleanup(stop)
 	require.NoError(t, ui.Start(ctx))
 
-	list := serve(t, ui, "/staff/jobs/api/jobs?state=available&ids="+id)
-	detail := serve(t, ui, "/staff/jobs/api/jobs/"+id)
+	list := serve(t, ui, "/ui-staff/jobs/api/jobs?state=available&ids="+id)
+	detail := serve(t, ui, "/ui-staff/jobs/api/jobs/"+id)
 	for name, response := range map[string]*httptest.ResponseRecorder{"list": list, "detail": detail} {
 		require.Equal(t, http.StatusOK, response.Code, name+": "+response.Body.String())
 		for _, leaked := range []string{

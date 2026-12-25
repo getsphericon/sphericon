@@ -23,7 +23,7 @@ import {
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 
-// The Custom field the form edits is the /site Custom field as it is (ADR 0203, ADR 0206): its name
+// The Custom field the form edits is the /ui Custom field as it is (ADR 0203, ADR 0206): its name
 // and its type are edited, its key never changes, and the update takes the read's other members
 // and ignores them.
 type CustomFieldValues = z.input<typeof zSiteUpdateCustomFieldInput>

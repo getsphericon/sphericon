@@ -17,7 +17,7 @@ import { worker } from '../../test/worker.ts'
 import { TagsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(tagsRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /site/workspaces/101/tags?page=1&pageSize=10'
+const LIST_REQUEST = 'GET /ui/workspaces/101/tags?page=1&pageSize=10'
 
 const VIP = { id: testId(1), name: 'vip', createdAt: '2026-01-01T00:00:00Z' }
 const TRIAL = { id: testId(2), name: 'trial', createdAt: '2026-01-02T00:00:00Z' }

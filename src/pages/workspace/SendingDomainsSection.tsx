@@ -303,7 +303,7 @@ function useReplyToFieldProps() {
 // What a new domain starts from: no default reply-to.
 const createDefaults: CreateSendingDomainInput = { domain: '', defaultReplyTo: null }
 
-// What the reply-to form starts from: the resource as /site reads it.
+// What the reply-to form starts from: the resource as /ui reads it.
 function replyToDefaults(record: SendingDomainResource): UpdateSiteSendingDomainInput {
   return { defaultReplyTo: record.defaultReplyTo }
 }

@@ -28,7 +28,7 @@ func TestOwnerResetsAMembersSecondFactorAndEndsTheirSessions(t *testing.T) {
 	reese := env.SiteToken(t, fixtures.SecondFactorReeseEmail, nil)
 	olga := env.SiteToken(t, fixtures.ResetOwnerOlgaEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPost, fmt.Sprintf("/site/workspaces/%d/memberships/%s/reset-second-factor", fixtures.OllivandersID, testhelper.ID(fixtures.OllivandersReeseMembershipID)), olga, "")
+	res := sendWithSession(t, env, http.MethodPost, fmt.Sprintf("/ui/workspaces/%d/memberships/%s/reset-second-factor", fixtures.OllivandersID, testhelper.ID(fixtures.OllivandersReeseMembershipID)), olga, "")
 	require.Equal(t, http.StatusNoContent, res.Code)
 
 	reissuedToken := reissued(t, res)

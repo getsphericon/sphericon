@@ -14,7 +14,7 @@ import (
 )
 
 func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.AutomationsListParams) (*externalapi.AutomationPage, error) {
-	// The module's one list, the one /site's Automations list reads, in its default order (ADR 0342).
+	// The module's one list, the one /ui's Automations list reads, in its default order (ADR 0342).
 	listed, err := h.Automations.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.AutomationsListFilter(params))
 	if err != nil {
 		return nil, err

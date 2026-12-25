@@ -79,7 +79,7 @@ func TestSiteAutomationKeepsASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	testhelper.SiteRefusal(t, refused, http.StatusBadRequest)
 }
 
-// A Set field step's `awaited` subject round-trips through /site with the Wait for event's name in a
+// A Set field step's `awaited` subject round-trips through /ui with the Wait for event's name in a
 // field of its own, and one naming no Wait for event before it is refused.
 func TestSiteAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingNoWait(t *testing.T) {
 	env := testhelper.Setup(t)

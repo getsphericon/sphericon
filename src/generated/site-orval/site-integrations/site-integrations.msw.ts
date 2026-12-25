@@ -145,7 +145,7 @@ export const getSiteIntegrationsTestSendResponseMock = (overrideResponse: Partia
 
 
 export const getSiteIntegrationsListMockHandler = (overrideResponse?: SiteIntegrationResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteIntegrationResource[]> | SiteIntegrationResource[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/integrations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/integrations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -157,7 +157,7 @@ export const getSiteIntegrationsListMockHandler = (overrideResponse?: SiteIntegr
 }
 
 export const getSiteIntegrationsCreateMockHandler = (overrideResponse?: SiteIntegrationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateIntegrationInput>>[0]) => Promise<SiteIntegrationResource> | SiteIntegrationResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateIntegrationInput>('*/site/workspaces/:workspaceId/integrations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateIntegrationInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateIntegrationInput>('*/ui/workspaces/:workspaceId/integrations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateIntegrationInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -169,7 +169,7 @@ export const getSiteIntegrationsCreateMockHandler = (overrideResponse?: SiteInte
 }
 
 export const getSiteIntegrationsGetMockHandler = (overrideResponse?: SiteIntegrationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<SiteIntegrationResource> | SiteIntegrationResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; integrationId: string }>('*/site/workspaces/:workspaceId/integrations/:integrationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; integrationId: string }>('*/ui/workspaces/:workspaceId/integrations/:integrationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -181,7 +181,7 @@ export const getSiteIntegrationsGetMockHandler = (overrideResponse?: SiteIntegra
 }
 
 export const getSiteIntegrationsUpdateMockHandler = (overrideResponse?: SiteIntegrationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>>[0]) => Promise<SiteIntegrationResource> | SiteIntegrationResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>('*/site/workspaces/:workspaceId/integrations/:integrationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>>[0]) => {
+  return http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>('*/ui/workspaces/:workspaceId/integrations/:integrationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -193,7 +193,7 @@ export const getSiteIntegrationsUpdateMockHandler = (overrideResponse?: SiteInte
 }
 
 export const getSiteIntegrationsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; integrationId: string }>('*/site/workspaces/:workspaceId/integrations/:integrationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; integrationId: string }>('*/ui/workspaces/:workspaceId/integrations/:integrationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -203,7 +203,7 @@ export const getSiteIntegrationsDeleteMockHandler = (overrideResponse?: void | (
 }
 
 export const getSiteIntegrationsSaveCredentialsMockHandler = (overrideResponse?: SiteIntegrationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>>[0]) => Promise<SiteIntegrationResource> | SiteIntegrationResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>('*/site/workspaces/:workspaceId/integrations/:integrationId/credentials', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>>[0]) => {
+  return http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>('*/ui/workspaces/:workspaceId/integrations/:integrationId/credentials', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -215,7 +215,7 @@ export const getSiteIntegrationsSaveCredentialsMockHandler = (overrideResponse?:
 }
 
 export const getSiteIntegrationsInspectHookMockHandler = (overrideResponse?: HookStatus | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<HookStatus> | HookStatus), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; integrationId: string }>('*/site/workspaces/:workspaceId/integrations/:integrationId/hook', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; integrationId: string }>('*/ui/workspaces/:workspaceId/integrations/:integrationId/hook', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -227,7 +227,7 @@ export const getSiteIntegrationsInspectHookMockHandler = (overrideResponse?: Hoo
 }
 
 export const getSiteIntegrationsConfigureHookMockHandler = (overrideResponse?: HookStatus | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, HookActionInput>>[0]) => Promise<HookStatus> | HookStatus), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; integrationId: string }, HookActionInput>('*/site/workspaces/:workspaceId/integrations/:integrationId/hook', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, HookActionInput>>[0]) => {
+  return http.put<{ workspaceId: string; integrationId: string }, HookActionInput>('*/ui/workspaces/:workspaceId/integrations/:integrationId/hook', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, HookActionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -239,7 +239,7 @@ export const getSiteIntegrationsConfigureHookMockHandler = (overrideResponse?: H
 }
 
 export const getSiteIntegrationsCreateKeyRotationMockHandler = (overrideResponse?: SiteIntegrationKeyRotationResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<SiteIntegrationKeyRotationResponse> | SiteIntegrationKeyRotationResponse), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; integrationId: string }>('*/site/workspaces/:workspaceId/integrations/:integrationId/key-rotations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; integrationId: string }>('*/ui/workspaces/:workspaceId/integrations/:integrationId/key-rotations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -251,7 +251,7 @@ export const getSiteIntegrationsCreateKeyRotationMockHandler = (overrideResponse
 }
 
 export const getSiteIntegrationsTestSendMockHandler = (overrideResponse?: TestSendEmailBroadcastResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<TestSendEmailBroadcastResult> | TestSendEmailBroadcastResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; integrationId: string }>('*/site/workspaces/:workspaceId/integrations/:integrationId/test-send', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; integrationId: string }>('*/ui/workspaces/:workspaceId/integrations/:integrationId/test-send', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

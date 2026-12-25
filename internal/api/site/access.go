@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// access is what an operation of /site declares in the contract (ADR 0061); tools/scopegen
+// access is what an operation of /ui declares in the contract (ADR 0061); tools/scopegen
 // generates one per operation into operationAccess.
 type access struct {
 	// workspace is an operation of the Workspace its workspaceId path parameter names.
@@ -32,7 +32,7 @@ type access struct {
 // errUndeclared refuses an operation the generated table has no entry for: refused to everyone.
 var errUndeclared = validation.Denied("site: the operation declares no access", i18n.ErrorsPermissionUnknown).Coded(validation.CodePermissionRequired)
 
-// Access is the ogen middleware of /site (ADR 0061), and the site's construction point of the
+// Access is the ogen middleware of /ui (ADR 0061), and the site's construction point of the
 // scoped client (ADR 0017). It admits the signed-in User to the operation (admission.Module.Admit:
 // for an operation of a Workspace, the caller's Membership of the Workspace its workspaceId names,
 // then the Workspace's Two-factor requirement, unless the operation lets it through), checks the

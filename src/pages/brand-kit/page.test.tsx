@@ -155,7 +155,7 @@ test('a saved kit is recreated into starter templates only after a confirmation'
   await screen.getByRole('button', { name: 'Recreate', exact: true }).click()
   await expect
     .poll(() => recreateRequests)
-    .toEqual(['POST /site/workspaces/1/brand-kit/starter-templates'])
+    .toEqual(['POST /ui/workspaces/1/brand-kit/starter-templates'])
 })
 
 test('the recreation waits while the form holds a change, and a Save makes the form clean', async () => {
@@ -333,7 +333,7 @@ test('an uploaded logo fills the logo address, shows, and is saved', async () =>
   await expect
     .element(screen.getByRole('img', { name: 'Logo' }))
     .toHaveAttribute('src', UPLOADED_PICTURE)
-  expect(uploads).toEqual(['POST /site/workspaces/1/images 4'])
+  expect(uploads).toEqual(['POST /ui/workspaces/1/images 4'])
   await expectAccessible()
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => bodies).toEqual([{ ...KIT, logoUrl: UPLOADED_PICTURE }])

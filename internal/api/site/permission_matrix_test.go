@@ -22,7 +22,7 @@ const (
 	rejected = http.StatusBadRequest
 )
 
-// guarded is one operation of /site that declares a Permission, sent as each Role of Acme.
+// guarded is one operation of /ui that declares a Permission, sent as each Role of Acme.
 // Each request is one that passes the gate without changing anything worth keeping (a missing
 // row, a mismatched name), so the answer of a Role that holds the Permission is the operation's
 // own and the answer of one that does not is the refusal.
@@ -32,9 +32,9 @@ type guarded struct {
 	owner, admin, member int
 }
 
-// acmePath is the /site path of a Workspace operation of Acme.
+// acmePath is the /ui path of a Workspace operation of Acme.
 func acmePath(rest string) string {
-	return "/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + rest
+	return "/ui/workspaces/" + testhelper.ID(fixtures.AcmeID) + rest
 }
 
 // permissionMatrix holds one operation per Permission, so every cell of the access table of
@@ -68,7 +68,7 @@ var permissionMatrix = []guarded{
 	{siteapi.PermissionOwnersManage, http.MethodPut, acmePath("/memberships/" + testhelper.ID(fixtures.AcmeOwnerMembershipID)), `{"role":"owner"}`, ok, refused, refused},
 	// release:read is asked of the caller's Memberships in every Workspace; Acme's admin and member
 	// own no Workspace anywhere (ADR 0032).
-	{siteapi.PermissionReleaseRead, http.MethodGet, "/site/instance/release", "", ok, refused, refused},
+	{siteapi.PermissionReleaseRead, http.MethodGet, "/ui/instance/release", "", ok, refused, refused},
 }
 
 // shownOnly is the Permissions no operation asks for: the client alone reads them, from the
@@ -126,7 +126,7 @@ func TestAnUnknownOrForeignWorkspaceIsNotFoundBeforeAPermissionIsChecked(t *test
 
 	outsiderGot := send(t, env, fixtures.OutsiderOscarEmail, http.MethodGet, acmePath("/audit-entries"), "")
 	assert.Equal(t, noRecord, outsiderGot)
-	unknownGot := send(t, env, fixtures.MemberMaryEmail, http.MethodGet, "/site/workspaces/999999/audit-entries", "")
+	unknownGot := send(t, env, fixtures.MemberMaryEmail, http.MethodGet, "/ui/workspaces/999999/audit-entries", "")
 	assert.Equal(t, noRecord, unknownGot)
 }
 

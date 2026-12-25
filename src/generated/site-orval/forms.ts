@@ -246,7 +246,7 @@ export const AuditAction = zod.enum(['api_token.bootstrap', 'connection.configur
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
 
-export const AuditActorKind = zod.enum(['user', 'api_token', 'staff', 'system']).describe('Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console\nspreads them and names one more');
+export const AuditActorKind = zod.enum(['user', 'api_token', 'staff', 'system']).describe('Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console\nspreads them and names one more');
 
 export type AuditActorKind = zod.input<typeof AuditActorKind>;
 export type AuditActorKindOutput = zod.output<typeof AuditActorKind>;
@@ -3473,7 +3473,7 @@ export const BroadcastFigures = zod.object({
   "clickRate": zod.number().describe('Unique clicks ÷ tracked messages sent (0–1)'),
   "unsubscribeRate": zod.number().describe('Unsubscribes ÷ messages sent (0–1)'),
   "failureRate": zod.number().describe('Send failures ÷ recipients targeted (0–1)')
-}).describe('The delivery figures every Channel reports of a broadcast, derived from its recipients and their\nmessages: a Broadcast\'s summary answers them, and each Channel\'s figures on /site spread them beside\nthe figures of its own (ADR 0210).');
+}).describe('The delivery figures every Channel reports of a broadcast, derived from its recipients and their\nmessages: a Broadcast\'s summary answers them, and each Channel\'s figures on /ui spread them beside\nthe figures of its own (ADR 0210).');
 
 export type BroadcastFigures = zod.input<typeof BroadcastFigures>;
 export type BroadcastFiguresOutput = zod.output<typeof BroadcastFigures>;
@@ -6654,7 +6654,7 @@ export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:confi
 export type Permission = zod.input<typeof Permission>;
 export type PermissionOutput = zod.output<typeof Permission>;
 
-export const PersonalScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /site names it,\nso it is declared here and not with the external vocabulary.');
+export const PersonalScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /ui names it,\nso it is declared here and not with the external vocabulary.');
 
 export type PersonalScope = zod.input<typeof PersonalScope>;
 export type PersonalScopeOutput = zod.output<typeof PersonalScope>;
@@ -11370,7 +11370,7 @@ export const SiteSendingRulesResource = zod.object({
   "frequencyCaps": zod.array(FrequencyCap).describe('The Frequency caps'),
   "sendingWindows": zod.array(SiteSendingWindow).describe('The Sending windows'),
   "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a replacement of the rules may carry it, and it is ignored (ADR 0205)')
-}).describe('The Workspace\'s sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace\'s\nrevision. Every member reads them.');
+}).describe('The Workspace\'s sending rules as /ui shows them (ADR 0134, ADR 0137), with the Workspace\'s\nrevision. Every member reads them.');
 
 export type SiteSendingRulesResource = zod.input<typeof SiteSendingRulesResource>;
 export type SiteSendingRulesResourceOutput = zod.output<typeof SiteSendingRulesResource>;
@@ -13639,7 +13639,7 @@ export const SiteAuthSignInProvidersListResponse = SiteSigninProviders
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -13700,7 +13700,7 @@ export const SiteLegalDocumentsSignUpItemsListResponse = SiteSignupItemList
  * (ADR 0223). An address wait refuses the request with 429, Retry-After, and the
  * problem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the
  * owner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
- * scoped to `/site`, which holds verify and resend), which binds the link to this browser, so the
+ * scoped to `/ui`, which holds verify and resend), which binds the link to this browser, so the
  * header does not say whether the address is taken either. The password is required
  * (400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no
  * mail to carry that notice and no link: the request creates a Verified User with its

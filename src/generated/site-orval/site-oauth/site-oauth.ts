@@ -88,7 +88,7 @@ export const getSiteOAuthDescribeUrl = (params: SiteOAuthDescribeParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/oauth/authorization?${stringifiedParams}` : `/site/oauth/authorization`
+  return stringifiedParams.length > 0 ? `/ui/oauth/authorization?${stringifiedParams}` : `/ui/oauth/authorization`
 }
 
 /**
@@ -128,7 +128,7 @@ export const siteOAuthDescribe = async (params: SiteOAuthDescribeParams, options
 
 export const getSiteOAuthDescribeQueryKey = (params?: SiteOAuthDescribeParams,) => {
     const queryKey = [
-    `/site/oauth/authorization`, ...(params ? [params] : [])
+    `/ui/oauth/authorization`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteOAuthDescribe>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -261,7 +261,7 @@ export const getSiteOAuthConsentUrl = () => {
 
 
 
-  return `/site/oauth/authorization`
+  return `/ui/oauth/authorization`
 }
 
 /**
@@ -349,7 +349,7 @@ export const useSiteOAuthConsent = <TError = globalThis.Error & { info?: SiteErr
 
 
 
-  return `/site/oauth/denials`
+  return `/ui/oauth/denials`
 }
 
 /**

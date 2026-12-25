@@ -18,7 +18,7 @@ import { formatDate, formatLocalTime, formatRelative } from '../../utils/datetim
 import { BroadcastsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /site/workspaces/101/broadcasts?page=1&pageSize=10'
+const LIST_REQUEST = 'GET /ui/workspaces/101/broadcasts?page=1&pageSize=10'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 // The audience is counted when the send is planned: a draft and a held send have no count yet.

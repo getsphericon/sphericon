@@ -29,7 +29,7 @@ export const getSiteIdentitySecretRegenerateResponseMock = (overrideResponse: Pa
 
 
 export const getSiteIdentitySecretGetMockHandler = (overrideResponse?: SiteIdentitySecretResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteIdentitySecretResource> | SiteIdentitySecretResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/identity-secret', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/identity-secret', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -41,7 +41,7 @@ export const getSiteIdentitySecretGetMockHandler = (overrideResponse?: SiteIdent
 }
 
 export const getSiteIdentitySecretRegenerateMockHandler = (overrideResponse?: SiteIdentitySecretResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteIdentitySecretResource> | SiteIdentitySecretResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }>('*/site/workspaces/:workspaceId/identity-secret/regenerate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.post<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/identity-secret/regenerate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

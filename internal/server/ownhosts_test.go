@@ -18,7 +18,7 @@ func TestAHostOfItsOwnServesOnlyItsPaths(t *testing.T) {
 	link, unsubscribe := request{http.MethodGet, "/e/o/token"}, request{http.MethodPost, "/e/u/token"}
 	hook, source := request{http.MethodPost, "/hooks/unknown"}, request{http.MethodPost, "/sources/segment"}
 	collect, mcp := request{http.MethodPost, "/collect/events"}, request{http.MethodPost, "/mcp"}
-	app := []request{{http.MethodGet, "/sign-in"}, {http.MethodGet, "/api/contacts"}, {http.MethodGet, "/site/me"}, {http.MethodGet, "/oauth/authorize"}}
+	app := []request{{http.MethodGet, "/sign-in"}, {http.MethodGet, "/api/contacts"}, {http.MethodGet, "/ui/me"}, {http.MethodGet, "/oauth/authorize"}}
 	all := append([]request{link, unsubscribe, hook, source, collect, mcp}, app...)
 
 	apart := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {

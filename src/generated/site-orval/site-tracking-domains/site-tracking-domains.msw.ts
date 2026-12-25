@@ -37,7 +37,7 @@ export const getSiteTrackingDomainsVerifyResponseMock = (overrideResponse: Parti
 
 
 export const getSiteTrackingDomainsListMockHandler = (overrideResponse?: TrackingDomainResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<TrackingDomainResource[]> | TrackingDomainResource[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/tracking-domains', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/tracking-domains', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -49,7 +49,7 @@ export const getSiteTrackingDomainsListMockHandler = (overrideResponse?: Trackin
 }
 
 export const getSiteTrackingDomainsCreateMockHandler = (overrideResponse?: TrackingDomainResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SetTrackingDomainInput>>[0]) => Promise<TrackingDomainResource> | TrackingDomainResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SetTrackingDomainInput>('*/site/workspaces/:workspaceId/tracking-domains', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SetTrackingDomainInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SetTrackingDomainInput>('*/ui/workspaces/:workspaceId/tracking-domains', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SetTrackingDomainInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -61,7 +61,7 @@ export const getSiteTrackingDomainsCreateMockHandler = (overrideResponse?: Track
 }
 
 export const getSiteTrackingDomainsRemoveMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; trackingDomainId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; trackingDomainId: string }>('*/site/workspaces/:workspaceId/tracking-domains/:trackingDomainId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; trackingDomainId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; trackingDomainId: string }>('*/ui/workspaces/:workspaceId/tracking-domains/:trackingDomainId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; trackingDomainId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -71,7 +71,7 @@ export const getSiteTrackingDomainsRemoveMockHandler = (overrideResponse?: void 
 }
 
 export const getSiteTrackingDomainsVerifyMockHandler = (overrideResponse?: TrackingDomainResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; trackingDomainId: string }>>[0]) => Promise<TrackingDomainResource> | TrackingDomainResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; trackingDomainId: string }>('*/site/workspaces/:workspaceId/tracking-domains/:trackingDomainId/verify', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; trackingDomainId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; trackingDomainId: string }>('*/ui/workspaces/:workspaceId/tracking-domains/:trackingDomainId/verify', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; trackingDomainId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

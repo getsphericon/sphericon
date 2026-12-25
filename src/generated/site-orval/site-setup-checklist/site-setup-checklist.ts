@@ -58,7 +58,7 @@ export const getSiteSetupChecklistGetUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/setup-checklist`
+  return `/ui/workspaces/${workspaceId}/setup-checklist`
 }
 
 /**
@@ -100,7 +100,7 @@ export const siteSetupChecklistGet = async (workspaceId: string, options?: Reque
 
 export const getSiteSetupChecklistGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/setup-checklist`
+    `/ui/workspaces/${workspaceId}/setup-checklist`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSetupChecklistGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -265,7 +265,7 @@ export const getSiteSetupChecklistDismissUrl = (workspaceId: EntityId,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/setup-checklist/dismiss`
+  return `/ui/workspaces/${workspaceId}/setup-checklist/dismiss`
 }
 
 /**

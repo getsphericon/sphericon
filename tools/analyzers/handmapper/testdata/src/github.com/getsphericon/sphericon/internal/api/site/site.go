@@ -1,4 +1,4 @@
-// Package site stands in for the /site handlers.
+// Package site stands in for the /ui handlers.
 package site
 
 import (

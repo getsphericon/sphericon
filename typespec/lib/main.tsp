@@ -119,7 +119,7 @@ extern dec closedRequestBodies(target: Reflection.Namespace);
 extern dec openMap(target: Reflection.Model);
 
 /**
- * A /site update takes the resource as read (ADR 0206): every member of `read` the update does not
+ * A /ui update takes the resource as read (ADR 0206): every member of `read` the update does not
  * declare (its id, revision, timestamps, what the server derives) is taken, of any value, and
  * ignored. A member the read does not have is still refused (ADR 0148).
  */

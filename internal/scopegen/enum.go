@@ -634,7 +634,7 @@ var CredentialScopes = Table{
 // UserScopes is the vocabulary of the scopes a User may give a credential of their own (ADR 0061),
 // in the kernel package tokenscope: what an OAuth client is granted by default (GrantableScope),
 // what needs the User's explicit opt-in (SendScope, SetupScope), and their union a Personal token
-// is minted from (PersonalScope). A core package reads it from there and never from the /site
+// is minted from (PersonalScope). A core package reads it from there and never from the /ui
 // surface's generated code.
 var UserScopes = Table{
 	Spec:    siteSpec,

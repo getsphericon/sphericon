@@ -78,7 +78,7 @@ export const getStaffInstanceGetWriteOptionsResponseMock = (overrideResponse: Pa
 
 
 export const getStaffInstanceGetStateMockHandler = (overrideResponse?: StaffInstanceState | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInstanceState> | StaffInstanceState), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -90,7 +90,7 @@ export const getStaffInstanceGetStateMockHandler = (overrideResponse?: StaffInst
 }
 
 export const getStaffInstanceGetActivityDestinationMockHandler = (overrideResponse?: StaffActivityDestination | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffActivityDestination> | StaffActivityDestination), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/activity-destination', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/activity-destination', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -102,7 +102,7 @@ export const getStaffInstanceGetActivityDestinationMockHandler = (overrideRespon
 }
 
 export const getStaffInstanceSetActivityDestinationMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, StaffActivityDestinationInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, StaffActivityDestinationInput>('*/staff/instance/activity-destination', async (info: Parameters<HttpResponseResolver<PathParams, StaffActivityDestinationInput>>[0]) => {
+  return http.put<PathParams, StaffActivityDestinationInput>('*/ui-staff/instance/activity-destination', async (info: Parameters<HttpResponseResolver<PathParams, StaffActivityDestinationInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -112,7 +112,7 @@ export const getStaffInstanceSetActivityDestinationMockHandler = (overrideRespon
 }
 
 export const getStaffInstanceClearActivityDestinationMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete('*/staff/instance/activity-destination', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.delete('*/ui-staff/instance/activity-destination', async (info: Parameters<HttpResponseResolver>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -122,7 +122,7 @@ export const getStaffInstanceClearActivityDestinationMockHandler = (overrideResp
 }
 
 export const getStaffInstanceListActivityWorkspacesMockHandler = (overrideResponse?: StaffActivityWorkspaceList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffActivityWorkspaceList> | StaffActivityWorkspaceList), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/activity-workspaces', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/activity-workspaces', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -134,7 +134,7 @@ export const getStaffInstanceListActivityWorkspacesMockHandler = (overrideRespon
 }
 
 export const getStaffInstanceListAuditEntriesMockHandler = (overrideResponse?: StaffInstanceListAuditEntries200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInstanceListAuditEntries200> | StaffInstanceListAuditEntries200), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/audit-entries', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/audit-entries', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -146,7 +146,7 @@ export const getStaffInstanceListAuditEntriesMockHandler = (overrideResponse?: S
 }
 
 export const getStaffInstanceGetDefaultSendCapMockHandler = (overrideResponse?: StaffDefaultSendCap | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffDefaultSendCap> | StaffDefaultSendCap), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/default-send-cap', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/default-send-cap', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -158,7 +158,7 @@ export const getStaffInstanceGetDefaultSendCapMockHandler = (overrideResponse?: 
 }
 
 export const getStaffInstanceSetDefaultSendCapMockHandler = (overrideResponse?: StaffDefaultSendCapChange | ((info: Parameters<HttpResponseResolver<PathParams, StaffDefaultSendCapInput>>[0]) => Promise<StaffDefaultSendCapChange> | StaffDefaultSendCapChange), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, StaffDefaultSendCapInput>('*/staff/instance/default-send-cap', async (info: Parameters<HttpResponseResolver<PathParams, StaffDefaultSendCapInput>>[0]) => {
+  return http.put<PathParams, StaffDefaultSendCapInput>('*/ui-staff/instance/default-send-cap', async (info: Parameters<HttpResponseResolver<PathParams, StaffDefaultSendCapInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -170,7 +170,7 @@ export const getStaffInstanceSetDefaultSendCapMockHandler = (overrideResponse?: 
 }
 
 export const getStaffInstanceClearDefaultSendCapMockHandler = (overrideResponse?: StaffDefaultSendCapChange | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffDefaultSendCapChange> | StaffDefaultSendCapChange), options?: RequestHandlerOptions) => {
-  return http.delete('*/staff/instance/default-send-cap', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.delete('*/ui-staff/instance/default-send-cap', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -182,7 +182,7 @@ export const getStaffInstanceClearDefaultSendCapMockHandler = (overrideResponse?
 }
 
 export const getStaffInstanceGetEmailFiguresMockHandler = (overrideResponse?: StaffInstanceEmailFigures | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInstanceEmailFigures> | StaffInstanceEmailFigures), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/email-figures', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/email-figures', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -194,7 +194,7 @@ export const getStaffInstanceGetEmailFiguresMockHandler = (overrideResponse?: St
 }
 
 export const getStaffInstanceGetLicenseMockHandler = (overrideResponse?: StaffLicense | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffLicense> | StaffLicense), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/license', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/license', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -206,7 +206,7 @@ export const getStaffInstanceGetLicenseMockHandler = (overrideResponse?: StaffLi
 }
 
 export const getStaffInstanceAcknowledgeNoticeMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post('*/staff/instance/notice/acknowledge', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.post('*/ui-staff/instance/notice/acknowledge', async (info: Parameters<HttpResponseResolver>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -216,7 +216,7 @@ export const getStaffInstanceAcknowledgeNoticeMockHandler = (overrideResponse?: 
 }
 
 export const getStaffInstanceGetSignUpMockHandler = (overrideResponse?: StaffInstanceSignUp | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInstanceSignUp> | StaffInstanceSignUp), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/sign-up', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/sign-up', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -228,7 +228,7 @@ export const getStaffInstanceGetSignUpMockHandler = (overrideResponse?: StaffIns
 }
 
 export const getStaffInstanceSetSignUpMockHandler = (overrideResponse?: StaffInstanceSignUp | ((info: Parameters<HttpResponseResolver<PathParams, StaffInstanceSignUpInput>>[0]) => Promise<StaffInstanceSignUp> | StaffInstanceSignUp), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, StaffInstanceSignUpInput>('*/staff/instance/sign-up', async (info: Parameters<HttpResponseResolver<PathParams, StaffInstanceSignUpInput>>[0]) => {
+  return http.put<PathParams, StaffInstanceSignUpInput>('*/ui-staff/instance/sign-up', async (info: Parameters<HttpResponseResolver<PathParams, StaffInstanceSignUpInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -240,7 +240,7 @@ export const getStaffInstanceSetSignUpMockHandler = (overrideResponse?: StaffIns
 }
 
 export const getStaffInstanceGetTelemetryMockHandler = (overrideResponse?: StaffInstanceTelemetry | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInstanceTelemetry> | StaffInstanceTelemetry), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/telemetry', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/telemetry', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -252,7 +252,7 @@ export const getStaffInstanceGetTelemetryMockHandler = (overrideResponse?: Staff
 }
 
 export const getStaffInstanceSetTelemetryMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, StaffInstanceTelemetryInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, StaffInstanceTelemetryInput>('*/staff/instance/telemetry', async (info: Parameters<HttpResponseResolver<PathParams, StaffInstanceTelemetryInput>>[0]) => {
+  return http.put<PathParams, StaffInstanceTelemetryInput>('*/ui-staff/instance/telemetry', async (info: Parameters<HttpResponseResolver<PathParams, StaffInstanceTelemetryInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -262,7 +262,7 @@ export const getStaffInstanceSetTelemetryMockHandler = (overrideResponse?: void 
 }
 
 export const getStaffInstancePreviewTelemetryReportMockHandler = (overrideResponse?: JsonObject | ((info: Parameters<HttpResponseResolver>[0]) => Promise<JsonObject> | JsonObject), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/telemetry/preview', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/telemetry/preview', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -274,7 +274,7 @@ export const getStaffInstancePreviewTelemetryReportMockHandler = (overrideRespon
 }
 
 export const getStaffInstanceGetWriteOptionsMockHandler = (overrideResponse?: StaffInstanceWriteOptions | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInstanceWriteOptions> | StaffInstanceWriteOptions), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/instance/write-options', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/instance/write-options', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

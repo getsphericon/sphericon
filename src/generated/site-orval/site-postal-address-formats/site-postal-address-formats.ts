@@ -55,7 +55,7 @@ export const getSitePostalAddressFormatsListCountriesUrl = () => {
 
 
 
-  return `/site/postal-address-formats`
+  return `/ui/postal-address-formats`
 }
 
 /**
@@ -95,7 +95,7 @@ export const sitePostalAddressFormatsListCountries = async ( options?: RequestIn
 
 export const getSitePostalAddressFormatsListCountriesQueryKey = () => {
     const queryKey = [
-    `/site/postal-address-formats`
+    `/ui/postal-address-formats`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -228,7 +228,7 @@ export const getSitePostalAddressFormatsGetUrl = (country: CountryCode,) => {
 
 
 
-  return `/site/postal-address-formats/${country}`
+  return `/ui/postal-address-formats/${country}`
 }
 
 /**
@@ -268,7 +268,7 @@ export const sitePostalAddressFormatsGet = async (country: CountryCode, options?
 
 export const getSitePostalAddressFormatsGetQueryKey = (country: CountryCode,) => {
     const queryKey = [
-    `/site/postal-address-formats/${country}`
+    `/ui/postal-address-formats/${country}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

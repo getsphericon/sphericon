@@ -159,14 +159,14 @@ func TestGraceEndsSevenDaysAfterTheLaterOfTheRequirementAndTheMembership(t *test
 	initech := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), testhelper.EID[siteapi.EntityID](fixtures.InitechID))
 	assert.True(t, initech.SecondFactorGraceEndsAt.Null, "a Workspace without the requirement")
 
-	code, _ := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/site/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
+	code, _ := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/ui/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
 	assert.Equal(t, http.StatusOK, code, "in grace the Workspace is reachable")
 }
 
 func TestAfterGraceTheRequiringWorkspaceAloneIsWithheld(t *testing.T) {
 	env := requirementEnv(t, ritaGraceEnds.Add(time.Hour))
 
-	code, body := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/site/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
+	code, body := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/ui/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
 	assert.Equal(t, http.StatusForbidden, code)
 	problem := problemCode(t, body)
 	assert.Equal(t, "second_factor_required", problem)
@@ -177,10 +177,10 @@ func TestAfterGraceTheRequiringWorkspaceAloneIsWithheld(t *testing.T) {
 	assert.False(t, initech.SecondFactorWithheld, "a Workspace without the requirement")
 
 	for _, path := range []string{
-		"/site/workspaces/" + testhelper.ID(fixtures.InitechID) + "/tags",
-		"/site/workspaces",
-		"/site/me",
-		"/site/me/second-factor",
+		"/ui/workspaces/" + testhelper.ID(fixtures.InitechID) + "/tags",
+		"/ui/workspaces",
+		"/ui/me",
+		"/ui/me/second-factor",
 	} {
 		code, _ := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, path)
 		assert.Equal(t, http.StatusOK, code, path)
@@ -219,13 +219,13 @@ func TestAWithheldOwnerCanStillTurnTheRequirementOff(t *testing.T) {
 	_, err := tryLiftRequirement(t, env.SiteActor(t, fixtures.UmbrellaMemberNinaEmail), testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID))
 	testhelper.SiteRefusal(t, err, http.StatusForbidden, "a withheld member still may not")
 
-	code, _ := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/site/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
+	code, _ := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/ui/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
 	require.Equal(t, http.StatusForbidden, code, "Rita is withheld")
 
 	res := liftRequirement(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID))
 	assert.True(t, res.SecondFactorRequiredAt.Null)
 
-	code, _ = siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/site/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
+	code, _ = siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/ui/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
 	assert.Equal(t, http.StatusOK, code, "without the requirement Umbrella is reachable again")
 }
 
@@ -239,7 +239,7 @@ func TestAWithheldOwnerCannotSwitchTheRequirementOn(t *testing.T) {
 
 func TestAStrongSessionMeetsTheRequirementWithoutASecondFactor(t *testing.T) {
 	env := requirementEnv(t, ritaGraceEnds.Add(time.Hour))
-	path := "/site/workspaces/" + testhelper.ID(fixtures.UmbrellaID) + "/tags"
+	path := "/ui/workspaces/" + testhelper.ID(fixtures.UmbrellaID) + "/tags"
 	get := func(method sessions.Method) int {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 		token := env.SiteToken(t, fixtures.UmbrellaOwnerRitaEmail, func(c *apiauth.SessionClaims) {
@@ -263,7 +263,7 @@ func TestTheGraceEndFollowsTheStrengthOfTheSession(t *testing.T) {
 	c := testhelper.NewClock(time.Date(2026, 6, 2, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	graceEnds := func(method sessions.Method) any {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/workspaces", nil)
 		token := env.SiteToken(t, fixtures.KeysOwnerEmail, func(c *apiauth.SessionClaims) {
 			c.Method = method
 		})

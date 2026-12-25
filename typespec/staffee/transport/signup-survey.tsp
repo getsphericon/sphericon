@@ -1,4 +1,4 @@
-// The choices of the Sign-up survey: /site takes the answers, the Staff console counts them.
+// The choices of the Sign-up survey: /ui takes the answers, the Staff console counts them.
 
 namespace Sphericon;
 

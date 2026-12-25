@@ -97,7 +97,7 @@ func TestAUserWithAPasswordDeletesThemself(t *testing.T) {
 
 	exists := userExists(t, env, fixtures.MemberMaryEmail)
 	assert.False(t, exists)
-	old := sendWithSession(t, env, http.MethodGet, "/site/me", session, "")
+	old := sendWithSession(t, env, http.MethodGet, "/ui/me", session, "")
 	assert.Equal(t, http.StatusUnauthorized, old.Code, "a deleted User's session is dead")
 	mail := env.SystemMail.Messages()
 	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })

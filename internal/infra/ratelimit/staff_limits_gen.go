@@ -4,7 +4,7 @@ package ratelimit
 
 import "github.com/getsphericon/sphericon/internal/kernel/paths"
 
-// staffLimits are the operations of /staff the contract marks `@rateLimited`: the ServeMux
+// staffLimits are the operations of /ui-staff the contract marks `@rateLimited`: the ServeMux
 // pattern of each, under its surface's prefix, and the policy it is limited under.
 var staffLimits = map[string]RouteLimit{
 	"POST " + paths.Staff + "/activation-confirmations":     RouteLimitLogin,

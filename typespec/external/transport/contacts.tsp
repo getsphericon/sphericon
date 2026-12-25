@@ -1,4 +1,4 @@
-// The Contact write bodies: /site and /api take the same attributes.
+// The Contact write bodies: /ui and /api take the same attributes.
 
 namespace Sphericon;
 

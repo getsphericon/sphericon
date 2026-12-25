@@ -235,7 +235,7 @@ func TestTheVerifyLinkSetsThePasswordCreatesTheWorkspaceAndAllowsLogin(t *testin
 	assert.Equal(t, "Personal", spaces[0].Name)
 }
 
-// The link starts the session: the cookie it sets works on an authenticated /site call
+// The link starts the session: the cookie it sets works on an authenticated /ui call
 // and the session epoch bump ended every session issued before it.
 func TestTheVerifyLinkStartsASessionIntoTheFirstWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -392,7 +392,7 @@ func gateOff(t *testing.T) *testhelper.TestEnv {
 func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks(t *testing.T) {
 	env := gateOff(t)
 
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(
 		signUpJSON(t, "grace@example.com", "grace-password-1")))
 	req.Header.Set("Content-Type", "application/json")
 	accepted := env.Serve(req)
@@ -779,7 +779,7 @@ func TestASignUpSetsAScopedStrictHttpOnlyCookieForTheLifeOfTheLink(t *testing.T)
 	assert.NotEmpty(t, cookie.Value)
 	assert.True(t, cookie.HttpOnly)
 	assert.Equal(t, http.SameSiteStrictMode, cookie.SameSite)
-	assert.Equal(t, "/site", cookie.Path)
+	assert.Equal(t, "/ui", cookie.Path)
 	assert.Equal(t, 24*60*60, cookie.MaxAge)
 }
 
@@ -832,7 +832,7 @@ func signUpJSON(t *testing.T, email, password string) string {
 // signUpHTTP reads the wire response, including the absence of a Sign-up cookie.
 func signUpHTTP(t *testing.T, env *testhelper.TestEnv, email string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/sign-ups", strings.NewReader(signUpJSON(t, email, "another-password-1")))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(signUpJSON(t, email, "another-password-1")))
 	req.Header.Set("Content-Type", "application/json")
 	return env.Serve(req)
 }

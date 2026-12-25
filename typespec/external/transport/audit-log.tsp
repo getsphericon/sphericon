@@ -2,7 +2,7 @@ import "./audit.tsp";
 
 using TypeSpec.Http;
 
-// A Workspace's Audit log as /site and /api show and filter it. The Staff console names one more
+// A Workspace's Audit log as /ui and /api show and filter it. The Staff console names one more
 // kind of actor and declares its own.
 
 namespace Sphericon;

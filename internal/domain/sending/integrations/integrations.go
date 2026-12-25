@@ -1,7 +1,7 @@
 // Package integrations is the domain module of a Workspace's sending-provider Integrations:
 // config validation, credential sealing, the default-per-channel rule, the provider's send quota
 // stored on the row and the View every surface answers with (the redacted config and Inbound adapter, the
-// hook URL and the Provider limit). /site and /api only map it, so the two surfaces cannot diverge
+// hook URL and the Provider limit). /ui and /api only map it, so the two surfaces cannot diverge
 // on how a credential is stored, what is refused or what is shown. Deleting one is the use case
 // internal/usecase/integrationdeletion, which checks its Live use first (ADR 0102).
 //

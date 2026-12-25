@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
-// A Split's paths are compared with the first on the goal rate on /api as on /site (ADR 0192): a
+// A Split's paths are compared with the first on the goal rate on /api as on /ui (ADR 0192): a
 // shop reports shoppers, enrolls them by an Event, the goal Event arrives later, the module clock
 // moves on and the report is read with its Splits.
 const (

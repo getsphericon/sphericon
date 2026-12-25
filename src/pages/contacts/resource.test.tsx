@@ -54,7 +54,7 @@ beforeEach(() => {
   worker.use(getSiteTagsListMockHandler(page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }])))
 })
 
-const LIST_REQUEST = 'GET /site/workspaces/101/contacts'
+const LIST_REQUEST = 'GET /ui/workspaces/101/contacts'
 
 // Stands in for the contacts list screen: an active list query, so invalidation after a save
 // is observable as a refetch.
@@ -162,7 +162,7 @@ test('a refused email address shows under its field and the modal stays open', a
 })
 
 const EDIT_ROUTE = routeMount(contactsEditRoute, { workspaceId: '101', contactId: testId(7) })
-const DETAIL_REQUEST = `GET /site/workspaces/101/contacts/${testId(7)}`
+const DETAIL_REQUEST = `GET /ui/workspaces/101/contacts/${testId(7)}`
 
 const LOADED_CONTACT: SiteContactResource = {
   ...NO_CONTACT_FIELDS,

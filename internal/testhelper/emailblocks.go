@@ -32,7 +32,7 @@ func ParagraphBlocks(text string) string {
 	return `[{"type":"paragraph","content":[{"type":"text","text":` + string(quoted) + `,"styles":{}}]}]`
 }
 
-// SiteBlocks is a document of Email blocks as a /site write of a Template gives it.
+// SiteBlocks is a document of Email blocks as a /ui write of a Template gives it.
 func SiteBlocks(tb testing.TB, doc string) siteapi.OptNilEmailBlockArray {
 	tb.Helper()
 	return siteapi.NewOptNilEmailBlockArray(Blocks[[]siteapi.EmailBlock](tb, doc))
@@ -51,7 +51,7 @@ func ParagraphDocument[D ~[]B, B ~map[string]jx.Raw](text string) D {
 	return convert.Blocks[D](json.RawMessage(ParagraphBlocks(text)))
 }
 
-// SiteKitStyle is the message style a /site Brand kit gives a message written without one.
+// SiteKitStyle is the message style a /ui Brand kit gives a message written without one.
 func SiteKitStyle(kit *siteapi.BrandKitResource) siteapi.MessageStyle {
 	return siteapi.MessageStyle{
 		BackgroundColor: siteapi.HexColor(kit.BackgroundColor), TextColor: siteapi.HexColor(kit.TextColor),

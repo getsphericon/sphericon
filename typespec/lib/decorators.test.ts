@@ -89,7 +89,7 @@ await test('a decorator typed by a contract enum takes only its members, once', 
   await assertDiagnostics('arguments.tsp')
 })
 
-await test('on /site an operation of a Workspace declares its Permissions, and only it', async () => {
+await test('on /ui an operation of a Workspace declares its Permissions, and only it', async () => {
   const program = await assertDiagnostics('site.tsp')
   assert.deepEqual(extension(program, 'Fixture.members', 'x-required-permissions'), [
     'members:manage',
@@ -99,7 +99,7 @@ await test('on /site an operation of a Workspace declares its Permissions, and o
   assert.equal(extension(program, 'Fixture.login', 'x-rate-limit'), 'login')
 })
 
-await test('on /staff an operation that takes a sign-in declares its Staff permissions', async () => {
+await test('on /ui-staff an operation that takes a sign-in declares its Staff permissions', async () => {
   const program = await assertDiagnostics('staff.tsp')
   assert.deepEqual(extension(program, 'Fixture.jobs', 'x-required-permissions'), ['jobs.read'])
   assert.deepEqual(extension(program, 'Fixture.me', 'x-required-permissions'), [])

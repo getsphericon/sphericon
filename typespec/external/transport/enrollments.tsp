@@ -1,4 +1,4 @@
-// A Contact's progress through an Automation: /site and /api show the same.
+// A Contact's progress through an Automation: /ui and /api show the same.
 
 namespace Sphericon;
 

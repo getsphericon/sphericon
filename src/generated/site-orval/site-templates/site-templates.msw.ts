@@ -49,7 +49,7 @@ export const getSiteTemplatesUpdateResponseMock = (overrideResponse: Partial<Ext
 
 
 export const getSiteTemplatesListMockHandler = (overrideResponse?: SiteTemplatesList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteTemplatesList200> | SiteTemplatesList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/templates', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/templates', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -61,7 +61,7 @@ export const getSiteTemplatesListMockHandler = (overrideResponse?: SiteTemplates
 }
 
 export const getSiteTemplatesCreateMockHandler = (overrideResponse?: SiteEmailTemplateResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateTemplateInput>>[0]) => Promise<SiteEmailTemplateResource> | SiteEmailTemplateResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateTemplateInput>('*/site/workspaces/:workspaceId/templates', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateTemplateInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateTemplateInput>('*/ui/workspaces/:workspaceId/templates', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateTemplateInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -73,7 +73,7 @@ export const getSiteTemplatesCreateMockHandler = (overrideResponse?: SiteEmailTe
 }
 
 export const getSiteTemplatesGetMockHandler = (overrideResponse?: SiteEmailTemplateResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; templateId: string }>>[0]) => Promise<SiteEmailTemplateResource> | SiteEmailTemplateResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; templateId: string }>('*/site/workspaces/:workspaceId/templates/:templateId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; templateId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; templateId: string }>('*/ui/workspaces/:workspaceId/templates/:templateId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; templateId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -85,7 +85,7 @@ export const getSiteTemplatesGetMockHandler = (overrideResponse?: SiteEmailTempl
 }
 
 export const getSiteTemplatesUpdateMockHandler = (overrideResponse?: SiteEmailTemplateResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>>[0]) => Promise<SiteEmailTemplateResource> | SiteEmailTemplateResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>('*/site/workspaces/:workspaceId/templates/:templateId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>>[0]) => {
+  return http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>('*/ui/workspaces/:workspaceId/templates/:templateId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -97,7 +97,7 @@ export const getSiteTemplatesUpdateMockHandler = (overrideResponse?: SiteEmailTe
 }
 
 export const getSiteTemplatesDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; templateId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; templateId: string }>('*/site/workspaces/:workspaceId/templates/:templateId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; templateId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; templateId: string }>('*/ui/workspaces/:workspaceId/templates/:templateId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; templateId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

@@ -1,4 +1,4 @@
-// The Integration models /site and /api show and take the same way: its Channel, provider and
+// The Integration models /ui and /api show and take the same way: its Channel, provider and
 // config as returned and as written, its write bodies.
 
 namespace Sphericon;

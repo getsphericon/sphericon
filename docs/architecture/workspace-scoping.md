@@ -97,7 +97,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Personal token, which names none; `internal/domain/identity/apitokens/kinds.go` tells them apart) is looked up
    with its Membership by `apitokens.Module.Authenticate`, which refuses a revoked, expired or
    mismatched token: the scope acts as its User, the Two-factor requirement applies
-   (`admission.Module.AdmitMembership`, as on /site: 403 `second_factor_required`), and the Role bounds its scopes on every request (`memberships.MayGrant`,
+   (`admission.Module.AdmitMembership`, as on /ui: 403 `second_factor_required`), and the Role bounds its scopes on every request (`memberships.MayGrant`,
    the bound the OAuth consent and the minting of a Personal token apply too); the Workspace's API
    token meets neither;
 3. collect and public On-site forms: `CollectSecurityHandler` in `internal/api/auth/auth.go`, from the collect key; and the
@@ -183,7 +183,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    and sender (ADR 0292);
 8. the platform Staff member (ADR 0026): `ee/domain/insights/workspaceoversight` scopes over the one Workspace the console
    is looking at, in three reads, each after the Workspace row is loaded and each through
-   the module that already serves `/site`: its Audit log (`Module.AuditEntries`, via
+   the module that already serves `/ui`: its Audit log (`Module.AuditEntries`, via
    `auditentries.Log.Entries`), its deliverability rates (`Module.WorkspaceDeliverability`, via
    `reputation.Rates`) and its sends of the last 24 hours shown next to its Send cap
    (`Module.SentLast24h`, via `providerlimit.Module.SentLast24h`, ADR 0067). It scopes the Staff

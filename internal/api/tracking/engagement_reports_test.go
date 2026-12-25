@@ -65,7 +65,7 @@ func TestTheEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *test
 	assert.Equal(t, int32(2), sent, "the series reconciles with the cards")
 }
 
-// A Broadcast's figures report its untracked count beside what it sent, on /site and on /api, and
+// A Broadcast's figures report its untracked count beside what it sent, on /ui and on /api, and
 // its open and click rates are over its tracked messages: none here.
 func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	env := testhelper.Setup(t)

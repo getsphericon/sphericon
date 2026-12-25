@@ -1,4 +1,4 @@
-// The Workspace models /site and /api show the same way.
+// The Workspace models /ui and /api show the same way.
 
 namespace Sphericon;
 

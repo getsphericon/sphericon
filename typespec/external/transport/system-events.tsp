@@ -1,4 +1,4 @@
-// The actions of the System events: /site and /api show and filter by them next to a customer's own
+// The actions of the System events: /ui and /api show and filter by them next to a customer's own
 // actions, and /collect refuses a customer's action in their namespaces.
 
 namespace Sphericon;

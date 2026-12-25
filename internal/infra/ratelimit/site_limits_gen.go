@@ -4,7 +4,7 @@ package ratelimit
 
 import "github.com/getsphericon/sphericon/internal/kernel/paths"
 
-// siteLimits are the operations of /site the contract marks `@rateLimited`: the ServeMux
+// siteLimits are the operations of /ui the contract marks `@rateLimited`: the ServeMux
 // pattern of each, under its surface's prefix, and the policy it is limited under.
 var siteLimits = map[string]RouteLimit{
 	"GET " + paths.Site + "/confirmations/{token}":                             RouteLimitHuman,

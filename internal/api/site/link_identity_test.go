@@ -41,7 +41,7 @@ func TestLinkIdentityTokensAreOffUntilTurnedOn(t *testing.T) {
 }
 
 // An Owner turns them on for the Workspace's sites, each host normalized as a Sending domain is, and
-// the Workspace reads them on /site and /api.
+// the Workspace reads them on /ui and /api.
 func TestAnOwnerTurnsOnLinkIdentityTokensForTheWorkspacesSites(t *testing.T) {
 	env := testhelper.Setup(t)
 

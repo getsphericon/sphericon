@@ -86,7 +86,7 @@ export const getStaffActivationConfirmationCreateUrl = () => {
 
 
 
-  return `/staff/activation-confirmations`
+  return `/ui-staff/activation-confirmations`
 }
 
 /**
@@ -174,7 +174,7 @@ export const useStaffActivationConfirmationCreate = <TError = globalThis.Error &
 
 
 
-  return `/staff/activation-lookups`
+  return `/ui-staff/activation-lookups`
 }
 
 /**
@@ -214,7 +214,7 @@ export const staffActivationLookupCreate = async (staffInvitationLinkInput: Staf
 
 export const getStaffActivationLookupCreateQueryKey = (staffInvitationLinkInput?: StaffInvitationLinkInput,) => {
     const queryKey = [
-    'POST', `/staff/activation-lookups`, staffInvitationLinkInput
+    'POST', `/ui-staff/activation-lookups`, staffInvitationLinkInput
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -347,7 +347,7 @@ export const getStaffActivationCreateUrl = () => {
 
 
 
-  return `/staff/activations`
+  return `/ui-staff/activations`
 }
 
 /**
@@ -435,7 +435,7 @@ export const useStaffActivationCreate = <TError = globalThis.Error & { info?: Pr
 
 
 
-  return `/staff/session`
+  return `/ui-staff/session`
 }
 
 /**
@@ -527,7 +527,7 @@ export const useStaffSessionCreate = <TError = globalThis.Error & { info?: Probl
 
 
 
-  return `/staff/session`
+  return `/ui-staff/session`
 }
 
 /**
@@ -619,7 +619,7 @@ export const useStaffSessionDelete = <TError = globalThis.Error & { info?: Probl
 
 
 
-  return `/staff/session/second-factor`
+  return `/ui-staff/session/second-factor`
 }
 
 /**
@@ -715,7 +715,7 @@ export const useStaffSessionSecondFactorCreate = <TError = globalThis.Error & { 
 
 
 
-  return `/staff/session/totp-confirmations`
+  return `/ui-staff/session/totp-confirmations`
 }
 
 /**

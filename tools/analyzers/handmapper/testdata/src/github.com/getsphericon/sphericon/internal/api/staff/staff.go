@@ -1,4 +1,4 @@
-// Package staff stands in for the core /staff handlers.
+// Package staff stands in for the core /ui-staff handlers.
 package staff
 
 import (

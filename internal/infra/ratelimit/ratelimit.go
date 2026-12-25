@@ -467,7 +467,7 @@ type RouteLimit string
 
 // The policies of `@rateLimited`.
 const (
-	// RouteLimitLogin is one budget every step of a login shares, on /site and /staff.
+	// RouteLimitLogin is one budget every step of a login shares, on /ui and /ui-staff.
 	RouteLimitLogin RouteLimit = "login"
 	// RouteLimitForgotPassword is the budget of the password reset requests.
 	RouteLimitForgotPassword RouteLimit = "forgot_password"

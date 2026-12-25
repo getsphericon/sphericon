@@ -24,7 +24,7 @@ test('logout calls the site logout operation and navigates to login', async () =
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
 
-  await expect.poll(() => requests).toEqual(['DELETE /site/session'])
+  await expect.poll(() => requests).toEqual(['DELETE /ui/session'])
   await expect.poll(() => router.state.location.pathname).toBe('/sign-in')
 })
 

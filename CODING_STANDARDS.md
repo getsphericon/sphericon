@@ -47,7 +47,7 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   on success. Callers can then use the usual error check.
 - **A link the Instance hands out is built from the route it leads to, never joined from strings.**
   A page of the app is the generated function of `internal/kernel/pagelinks` (from
-  `src/routeTree.gen.ts`); an operation of `/site` is the generated function of
+  `src/routeTree.gen.ts`); an operation of `/ui` is the generated function of
   `internal/kernel/sitelinks` (from the contract); a route the server registers on a `ServeMux` is
   an `applink.Endpoint`, whose `Pattern` registers the handler and whose `Link` builds the link (the
   link surface and the hooks are in `paths`).
@@ -147,7 +147,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `Converter` method (a list method for a slice), with a value the row does not hold as a `goverter:map ... | helper`
   or a `goverter:context` argument.
   The input direction is checked too: a struct literal of a module input (a struct named `...Input` of a package
-  of the domain or the use case tier, `tier.IsCore`) in a handler package (`/site`, `/api`, `/staff`, and the Enterprise `/staff` and `/service` in
+  of the domain or the use case tier, `tier.IsCore`) in a handler package (`/ui`, `/api`, `/ui-staff`, and the Enterprise `/ui-staff` and `/service` in
   `ee/api/staff`) is a finding. Add a method to the surface's `Inputs` (`resources/inputs.go`; `ServiceInputs` for the service
   API) and call it; a field the request does not carry (the actor) is a `goverter:ignore` with
   its reason, assigned by the handler after the call, and a value of the request outside the mapped part (a

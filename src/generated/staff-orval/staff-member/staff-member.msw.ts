@@ -36,7 +36,7 @@ export const getStaffMeStartAuthenticatorReplacementResponseMock = (overrideResp
 
 
 export const getStaffMeGetMockHandler = (overrideResponse?: StaffMeResource | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffMeResource> | StaffMeResource), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/me', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/me', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -48,7 +48,7 @@ export const getStaffMeGetMockHandler = (overrideResponse?: StaffMeResource | ((
 }
 
 export const getStaffMeReplaceAuthenticatorMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, StaffReplaceAuthenticatorInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StaffReplaceAuthenticatorInput>('*/staff/me/authenticator', async (info: Parameters<HttpResponseResolver<PathParams, StaffReplaceAuthenticatorInput>>[0]) => {
+  return http.post<PathParams, StaffReplaceAuthenticatorInput>('*/ui-staff/me/authenticator', async (info: Parameters<HttpResponseResolver<PathParams, StaffReplaceAuthenticatorInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -58,7 +58,7 @@ export const getStaffMeReplaceAuthenticatorMockHandler = (overrideResponse?: voi
 }
 
 export const getStaffMeStartAuthenticatorReplacementMockHandler = (overrideResponse?: StaffAuthenticatorReplacement | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffAuthenticatorReplacement> | StaffAuthenticatorReplacement), options?: RequestHandlerOptions) => {
-  return http.post('*/staff/me/authenticator/replacement', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.post('*/ui-staff/me/authenticator/replacement', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -70,7 +70,7 @@ export const getStaffMeStartAuthenticatorReplacementMockHandler = (overrideRespo
 }
 
 export const getStaffMeChangePasswordMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, StaffChangePasswordInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, StaffChangePasswordInput>('*/staff/me/password', async (info: Parameters<HttpResponseResolver<PathParams, StaffChangePasswordInput>>[0]) => {
+  return http.put<PathParams, StaffChangePasswordInput>('*/ui-staff/me/password', async (info: Parameters<HttpResponseResolver<PathParams, StaffChangePasswordInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

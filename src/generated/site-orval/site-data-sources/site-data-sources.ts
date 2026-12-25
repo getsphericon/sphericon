@@ -53,7 +53,7 @@ export const getSiteDataSourcesListUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/data-sources`
+  return `/ui/workspaces/${workspaceId}/data-sources`
 }
 
 /**
@@ -95,7 +95,7 @@ export const siteDataSourcesList = async (workspaceId: string, options?: Request
 
 export const getSiteDataSourcesListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/data-sources`
+    `/ui/workspaces/${workspaceId}/data-sources`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

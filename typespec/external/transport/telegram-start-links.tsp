@@ -1,4 +1,4 @@
-// The Telegram start link of a Contact: /site and /api take the same input and answer the same
+// The Telegram start link of a Contact: /ui and /api take the same input and answer the same
 // resource.
 
 namespace Sphericon;

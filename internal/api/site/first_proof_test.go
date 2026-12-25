@@ -68,7 +68,7 @@ func enrollFactor(t *testing.T, env *testhelper.TestEnv) {
 // meEmail is the login email of the account the browser's session is in, "" without a session.
 func meEmail(t *testing.T, b *testhelper.RedirectBrowser) string {
 	t.Helper()
-	resp := b.Get(t, "/site/me")
+	resp := b.Get(t, "/ui/me")
 	var me struct {
 		Email string `json:"email"`
 	}

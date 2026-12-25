@@ -14,13 +14,13 @@ import (
 // users.Links.SignUpBrowser's.
 const SignUpBrowserCookie = "SIGN_UP_BROWSER"
 
-// signUpBrowserCookiePath is the `/site` prefix: the operations that set the cookie and the ones
+// signUpBrowserCookiePath is the `/ui` prefix: the operations that set the cookie and the ones
 // that read it (verify, password reset) share no narrower one. The cookie is httpOnly and SameSite=Strict, so the
 // browser still sends it to nothing else.
 const signUpBrowserCookiePath = paths.Site
 
 // SignUpBrowser is the cookie that carries a Sign-up browser's value (httpOnly,
-// SameSite=Strict, scoped to `/site`, living for ttl).
+// SameSite=Strict, scoped to `/ui`, living for ttl).
 func (s *Sessions) SignUpBrowser(value string, ttl time.Duration) *http.Cookie {
 	return s.cookie(SignUpBrowserCookie, value, signUpBrowserCookiePath, int(ttl.Seconds()), http.SameSiteStrictMode)
 }

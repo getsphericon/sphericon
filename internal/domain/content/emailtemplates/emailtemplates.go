@@ -1,5 +1,5 @@
 // Package emailtemplates is the one place an email Template is listed, read, written
-// and deleted. Handlers on /site and /api stay thin adapters: scope check, call,
+// and deleted. Handlers on /ui and /api stay thin adapters: scope check, call,
 // map. Transactional send reads a Template through Get, by reference (ADR 0005);
 // copy-at-author-time (ADR 0003) is marketing only and lives elsewhere.
 package emailtemplates
@@ -187,7 +187,7 @@ type ListFilter struct {
 }
 
 // List returns a page of the Workspace's Templates with their authors, ascending by id (a
-// catalogue): the one list /site and /api both read (ADR 0342).
+// catalogue): the one list /ui and /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, in ListFilter) (pagination.Page[*ent.EmailTemplate], error) {
 	return pagination.List(ctx, p, listQuery(s, in).Order(ent.Asc(emailtemplate.FieldID)))
 }

@@ -18,7 +18,7 @@ import (
 )
 
 // A Quiet Event source input is a Needs attention item (GLOSSARY). These tests move the clock
-// around deliveries to /sources and read the resulting history and report on /site.
+// around deliveries to /sources and read the resulting history and report on /ui.
 
 // hushedKey is the Key of Hushed's Segment Event source (fixtures/event_sources.yml).
 const hushedKey = "omes_hushedsegmnt_hushed-segment-secret-000000000000000000"

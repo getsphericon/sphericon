@@ -113,7 +113,7 @@ export const getSiteContactsListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/contacts?${stringifiedParams}` : `/site/workspaces/${workspaceId}/contacts`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/contacts?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/contacts`
 }
 
 /**
@@ -157,7 +157,7 @@ export const siteContactsList = async (workspaceId: string,
 export const getSiteContactsListQueryKey = (workspaceId: string,
     params?: SiteContactsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/contacts`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/contacts`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -332,7 +332,7 @@ export const getSiteContactsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts`
+  return `/ui/workspaces/${workspaceId}/contacts`
 }
 
 /**
@@ -429,7 +429,7 @@ export const useSiteContactsCreate = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}`
 }
 
 /**
@@ -474,7 +474,7 @@ export const siteContactsGet = async (workspaceId: string,
 export const getSiteContactsGetQueryKey = (workspaceId: string,
     contactId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/contacts/${contactId}`
+    `/ui/workspaces/${workspaceId}/contacts/${contactId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -658,7 +658,7 @@ export const getSiteContactsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}`
 }
 
 /**
@@ -759,7 +759,7 @@ export const useSiteContactsUpdate = <TError = globalThis.Error & { info?: SiteE
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}`
 }
 
 /**
@@ -876,7 +876,7 @@ export const getSiteContactDataExportsCreateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/data-exports`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/data-exports`
 }
 
 /**
@@ -991,7 +991,7 @@ export const useSiteContactDataExportsCreate = <TError = globalThis.Error & { in
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/csv-exports?${stringifiedParams}` : `/site/workspaces/${workspaceId}/csv-exports`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/csv-exports?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/csv-exports`
 }
 
 /**
@@ -1099,7 +1099,7 @@ export const useSiteContactCsvExportsCreate = <TError = globalThis.Error & { inf
 
 
 
-  return `/site/workspaces/${workspaceId}/csv-exports/${token}`
+  return `/ui/workspaces/${workspaceId}/csv-exports/${token}`
 }
 
 /**
@@ -1144,7 +1144,7 @@ export const siteContactCsvExportsDownload = async (workspaceId: EntityId,
 export const getSiteContactCsvExportsDownloadQueryKey = (workspaceId: EntityId,
     token: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/csv-exports/${token}`
+    `/ui/workspaces/${workspaceId}/csv-exports/${token}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactCsvExportsDownload>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1344,7 +1344,7 @@ export const getSitePrivacyDataExportsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/privacy-data-exports`
+  return `/ui/workspaces/${workspaceId}/privacy-data-exports`
 }
 
 /**
@@ -1444,7 +1444,7 @@ export const useSitePrivacyDataExportsCreate = <TError = globalThis.Error & { in
 
 
 
-  return `/site/workspaces/${workspaceId}/privacy-erasures`
+  return `/ui/workspaces/${workspaceId}/privacy-erasures`
 }
 
 /**
@@ -1548,7 +1548,7 @@ export const useSitePrivacyErasuresCreate = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/privacy-lookups`
+  return `/ui/workspaces/${workspaceId}/privacy-lookups`
 }
 
 /**
@@ -1595,7 +1595,7 @@ export const sitePrivacyLookupsCreate = async (workspaceId: string,
 export const getSitePrivacyLookupsCreateQueryKey = (workspaceId: string,
     sitePrivacyLookupInput?: SitePrivacyLookupInput,) => {
     const queryKey = [
-    'POST', `/site/workspaces/${workspaceId}/privacy-lookups`, sitePrivacyLookupInput
+    'POST', `/ui/workspaces/${workspaceId}/privacy-lookups`, sitePrivacyLookupInput
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

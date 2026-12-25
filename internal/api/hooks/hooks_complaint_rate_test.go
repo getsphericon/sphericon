@@ -66,14 +66,14 @@ func apiRatesOf(t *testing.T, env *testhelper.TestEnv, domain string) externalap
 	return externalapi.SendingDomainRatesResource{}
 }
 
-// siteCodebasicsRates is codebasics.dev's rates on the /site email report's Deliverability page,
+// siteCodebasicsRates is codebasics.dev's rates on the /ui email report's Deliverability page,
 // over the last 7 days.
 func siteCodebasicsRates(t *testing.T, env *testhelper.TestEnv) siteapi.SiteSendingDomainRates {
 	t.Helper()
 	return siteRatesOf(t, env, fixtures.SendingDomainCodebasicsDomain)
 }
 
-// siteRatesOf is domain's rates on the /site email report's Deliverability page.
+// siteRatesOf is domain's rates on the /ui email report's Deliverability page.
 func siteRatesOf(t *testing.T, env *testhelper.TestEnv, domain string) siteapi.SiteSendingDomainRates {
 	t.Helper()
 	report, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsDeliverability(t.Context(),
@@ -88,7 +88,7 @@ func siteRatesOf(t *testing.T, env *testhelper.TestEnv, domain string) siteapi.S
 	return siteapi.SiteSendingDomainRates{}
 }
 
-// triple is a rate as /api and /site both show it.
+// triple is a rate as /api and /ui both show it.
 type triple struct {
 	Numerator, Denominator int32
 	Rate                   float64
@@ -105,7 +105,7 @@ func siteTriple(r siteapi.RateTriple) triple {
 
 // A delivery and a complaint at each provider of the table, and a second delivery at the Yahoo
 // family: only Yahoo's and Outlook.com's count, so the rate is 2 complaints over 3 deliveries, in
-// [0, 1] although 5 complaints came in, and it covers 3 of the 6 deliveries. /api and /site agree.
+// [0, 1] although 5 complaints came in, and it covers 3 of the 6 deliveries. /api and /ui agree.
 func TestTheComplaintRateCountsOnlyTheProvidersThatReportComplaints(t *testing.T) {
 	env, clock := setupComplaintRate(t, 1)
 	postMailgun(t, env, "delivered", "dlv-yahoo-1", "pat@yahoo-family.test")
@@ -131,7 +131,7 @@ func TestTheComplaintRateCountsOnlyTheProvidersThatReportComplaints(t *testing.T
 	assert.EqualValues(t, 3, api.ComplaintCoverage.Numerator)
 	assert.EqualValues(t, 6, api.ComplaintCoverage.Denominator)
 	assert.InDelta(t, 0.5, api.ComplaintCoverage.Rate.Value, 1e-9)
-	assert.Equal(t, apiTriple(api.ComplaintRate), siteTriple(site.ComplaintRate), "/site shows the rate /api does")
+	assert.Equal(t, apiTriple(api.ComplaintRate), siteTriple(site.ComplaintRate), "/ui shows the rate /api does")
 	assert.Equal(t, apiTriple(api.ComplaintCoverage), siteTriple(site.ComplaintCoverage), "and the same share")
 }
 

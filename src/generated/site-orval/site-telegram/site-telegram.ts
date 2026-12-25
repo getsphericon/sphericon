@@ -80,7 +80,7 @@ export const getSiteTelegramListBindingsUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/bindings`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/bindings`
 }
 
 /**
@@ -125,7 +125,7 @@ export const siteTelegramListBindings = async (workspaceId: string,
 export const getSiteTelegramListBindingsQueryKey = (workspaceId: string,
     contactId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/contacts/${contactId}/bindings`
+    `/ui/workspaces/${workspaceId}/contacts/${contactId}/bindings`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -309,7 +309,7 @@ export const getSiteTelegramCreateStartLinkUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/telegram-start-links`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/telegram-start-links`
 }
 
 /**

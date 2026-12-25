@@ -54,7 +54,7 @@ func TestARussianInstanceAnswersARecipientInTheBrowsersLanguage(t *testing.T) {
 
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
-			response := recipientGet(t, env, "/site/preferences/garbage", c.language)
+			response := recipientGet(t, env, "/ui/preferences/garbage", c.language)
 
 			require.Contains(t, response.Body.String(), c.want)
 		})
@@ -65,8 +65,8 @@ func TestARussianInstanceAnswersARecipientInTheBrowsersLanguage(t *testing.T) {
 func TestARussianInstanceWordsTheAnswersOfTheMiddleware(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"), withSmallBodyCap())
 
-	unsigned := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/me", nil))
-	large := postJSON(t, env, "/site/session", `{"password":"`+strings.Repeat("x", bodyCap)+`"}`, nil)
+	unsigned := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/me", nil))
+	large := postJSON(t, env, "/ui/session", `{"password":"`+strings.Repeat("x", bodyCap)+`"}`, nil)
 
 	assert.JSONEq(t, `{"fields":{},"form":"Требуется вход"}`, unsigned.Body.String())
 	assert.JSONEq(t, `{"fields":{},"form":"тело запроса больше предела в 4096 байт"}`, large.Body.String())

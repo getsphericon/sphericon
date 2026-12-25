@@ -48,15 +48,15 @@ const EDIT_ROUTE = routeMount(templatesEditRoute, {
   templateId: testId(7),
 })
 
-// A Template as /site reads it: its style and document, and the body the server rendered from them
+// A Template as /ui reads it: its style and document, and the body the server rendered from them
 // (ADR 0218).
 const STORED = emailTemplate({
   body: '<p>Welcome to the course</p>',
   doc: paragraphBlocks('Welcome to the course'),
 })
 
-const LIST_REQUEST = 'GET /site/workspaces/101/templates'
-const DETAIL_REQUEST = `GET /site/workspaces/101/templates/${testId(7)}`
+const LIST_REQUEST = 'GET /ui/workspaces/101/templates'
+const DETAIL_REQUEST = `GET /ui/workspaces/101/templates/${testId(7)}`
 
 function ListProbe() {
   useQuery(getSiteTemplatesListQueryOptions('101'))

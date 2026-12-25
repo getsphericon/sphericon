@@ -48,7 +48,7 @@ export const getStaffSessionSecondFactorCreateResponseMock = (overrideResponse: 
 
 
 export const getStaffActivationConfirmationCreateMockHandler = (overrideResponse?: StaffResource | ((info: Parameters<HttpResponseResolver<PathParams, StaffActivationConfirmInput>>[0]) => Promise<StaffResource> | StaffResource), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StaffActivationConfirmInput>('*/staff/activation-confirmations', async (info: Parameters<HttpResponseResolver<PathParams, StaffActivationConfirmInput>>[0]) => {
+  return http.post<PathParams, StaffActivationConfirmInput>('*/ui-staff/activation-confirmations', async (info: Parameters<HttpResponseResolver<PathParams, StaffActivationConfirmInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -60,7 +60,7 @@ export const getStaffActivationConfirmationCreateMockHandler = (overrideResponse
 }
 
 export const getStaffActivationLookupCreateMockHandler = (overrideResponse?: StaffInvitationRecipient | ((info: Parameters<HttpResponseResolver<PathParams, StaffInvitationLinkInput>>[0]) => Promise<StaffInvitationRecipient> | StaffInvitationRecipient), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StaffInvitationLinkInput>('*/staff/activation-lookups', async (info: Parameters<HttpResponseResolver<PathParams, StaffInvitationLinkInput>>[0]) => {
+  return http.post<PathParams, StaffInvitationLinkInput>('*/ui-staff/activation-lookups', async (info: Parameters<HttpResponseResolver<PathParams, StaffInvitationLinkInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -72,7 +72,7 @@ export const getStaffActivationLookupCreateMockHandler = (overrideResponse?: Sta
 }
 
 export const getStaffActivationCreateMockHandler = (overrideResponse?: StaffActivationStartResult | ((info: Parameters<HttpResponseResolver<PathParams, StaffActivationStartInput>>[0]) => Promise<StaffActivationStartResult> | StaffActivationStartResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StaffActivationStartInput>('*/staff/activations', async (info: Parameters<HttpResponseResolver<PathParams, StaffActivationStartInput>>[0]) => {
+  return http.post<PathParams, StaffActivationStartInput>('*/ui-staff/activations', async (info: Parameters<HttpResponseResolver<PathParams, StaffActivationStartInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -84,7 +84,7 @@ export const getStaffActivationCreateMockHandler = (overrideResponse?: StaffActi
 }
 
 export const getStaffSessionCreateMockHandler = (overrideResponse?: StaffLoginResult | ((info: Parameters<HttpResponseResolver<PathParams, StaffLoginInput>>[0]) => Promise<StaffLoginResult> | StaffLoginResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StaffLoginInput>('*/staff/session', async (info: Parameters<HttpResponseResolver<PathParams, StaffLoginInput>>[0]) => {
+  return http.post<PathParams, StaffLoginInput>('*/ui-staff/session', async (info: Parameters<HttpResponseResolver<PathParams, StaffLoginInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -96,7 +96,7 @@ export const getStaffSessionCreateMockHandler = (overrideResponse?: StaffLoginRe
 }
 
 export const getStaffSessionDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete('*/staff/session', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.delete('*/ui-staff/session', async (info: Parameters<HttpResponseResolver>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -106,7 +106,7 @@ export const getStaffSessionDeleteMockHandler = (overrideResponse?: void | ((inf
 }
 
 export const getStaffSessionSecondFactorCreateMockHandler = (overrideResponse?: StaffResource | ((info: Parameters<HttpResponseResolver<PathParams, StaffSecondFactorInput>>[0]) => Promise<StaffResource> | StaffResource), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StaffSecondFactorInput>('*/staff/session/second-factor', async (info: Parameters<HttpResponseResolver<PathParams, StaffSecondFactorInput>>[0]) => {
+  return http.post<PathParams, StaffSecondFactorInput>('*/ui-staff/session/second-factor', async (info: Parameters<HttpResponseResolver<PathParams, StaffSecondFactorInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -118,7 +118,7 @@ export const getStaffSessionSecondFactorCreateMockHandler = (overrideResponse?: 
 }
 
 export const getStaffSessionTotpConfirmationCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, StaffReconfirmTOTPInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StaffReconfirmTOTPInput>('*/staff/session/totp-confirmations', async (info: Parameters<HttpResponseResolver<PathParams, StaffReconfirmTOTPInput>>[0]) => {
+  return http.post<PathParams, StaffReconfirmTOTPInput>('*/ui-staff/session/totp-confirmations', async (info: Parameters<HttpResponseResolver<PathParams, StaffReconfirmTOTPInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

@@ -34,10 +34,10 @@ func recipientGet(t *testing.T, env *testhelper.TestEnv, path, acceptLanguage st
 func TestARecipientPagesRefusalIsInTheBrowsersLanguage(t *testing.T) {
 	env := testhelper.Setup(t)
 	cases := map[string]struct{ path, language, want string }{
-		"russian preference page":   {"/site/preferences/garbage", "ru-RU", "недействительная ссылка"},
-		"spanish confirmation page": {"/site/confirmations/garbage", "es-MX", "enlace no válido"},
-		"the second preference":     {"/site/preferences/garbage", "de, ru", "недействительная ссылка"},
-		"a language not written":    {"/site/preferences/garbage", "de", "invalid link"},
+		"russian preference page":   {"/ui/preferences/garbage", "ru-RU", "недействительная ссылка"},
+		"spanish confirmation page": {"/ui/confirmations/garbage", "es-MX", "enlace no válido"},
+		"the second preference":     {"/ui/preferences/garbage", "de, ru", "недействительная ссылка"},
+		"a language not written":    {"/ui/preferences/garbage", "de", "invalid link"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -51,7 +51,7 @@ func TestARecipientPagesRefusalIsInTheBrowsersLanguage(t *testing.T) {
 func TestAConsoleRefusalKeepsTheInstancesLanguage(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	response := recipientGet(t, env, "/site/me", "ru-RU")
+	response := recipientGet(t, env, "/ui/me", "ru-RU")
 
 	require.Equal(t, http.StatusUnauthorized, response.Code)
 	assert.NotRegexp(t, `\p{Cyrillic}`, response.Body.String())

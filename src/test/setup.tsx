@@ -51,7 +51,7 @@ function isApiFrame({ data }: { data: unknown }) {
     return false
   }
   const { pathname } = new URL(request.url)
-  return pathname.startsWith('/site/') || pathname.startsWith('/staff/')
+  return pathname.startsWith('/ui/') || pathname.startsWith('/ui-staff/')
 }
 
 beforeAll(async () =>

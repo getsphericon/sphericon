@@ -64,7 +64,7 @@ func confirmPath(t *testing.T, tr *messagetoken.Tracker, target linktarget.Confi
 }
 
 // Double opt-in (ADR 0013): GET /e/confirm/{token} renders the SPA page and records
-// nothing (scanner-safe); only the site API's POST /site/confirmations/{token}
+// nothing (scanner-safe); only the site API's POST /ui/confirmations/{token}
 // records the confirmation, and it is idempotent and publishes exactly one
 // email.confirmed event.
 func TestConfirmEndpoint(t *testing.T) {
@@ -110,7 +110,7 @@ func TestConfirmEndpoint(t *testing.T) {
 
 	// Performing it through the site API records the confirmation with provenance
 	// double_opt_in.
-	sitePath := "/site/confirmations/" + strings.TrimPrefix(cPath, "/e/confirm/")
+	sitePath := "/ui/confirmations/" + strings.TrimPrefix(cPath, "/e/confirm/")
 	resp = post(sitePath)
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	assert.True(t, confirmed(), "the site operation records the confirmation")

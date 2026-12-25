@@ -1,4 +1,4 @@
-// The closed lists of an Outbound send's Outcomes (ADR 0178): /site and /api show the same ones.
+// The closed lists of an Outbound send's Outcomes (ADR 0178): /ui and /api show the same ones.
 
 namespace Sphericon;
 

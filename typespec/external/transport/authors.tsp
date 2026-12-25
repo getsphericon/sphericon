@@ -1,6 +1,6 @@
 import "../../lib/main.tsp";
 
-// The author and review vocabulary shared by /site and /api (ADR 0132).
+// The author and review vocabulary shared by /ui and /api (ADR 0132).
 
 namespace Sphericon;
 

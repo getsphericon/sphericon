@@ -186,7 +186,7 @@ test('an invitation offers each enabled provider and hands the provider flow its
 
   await expect
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
-    .toHaveAttribute('href', '/site/sign-in-providers/google/authorization?invitation=inv-1')
+    .toHaveAttribute('href', '/ui/sign-in-providers/google/authorization?invitation=inv-1')
 })
 
 // The Sign-up items of an Instance that has them (ADR 0062): one of each kind.

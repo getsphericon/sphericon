@@ -262,7 +262,7 @@ namespace SiteAuth {
    * (ADR 0223). An address wait refuses the request with 429, Retry-After, and the
    * problem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the
    * owner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
-   * scoped to `/site`, which holds verify and resend), which binds the link to this browser, so the
+   * scoped to `/ui`, which holds verify and resend), which binds the link to this browser, so the
    * header does not say whether the address is taken either. The password is required
    * (400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no
    * mail to carry that notice and no link: the request creates a Verified User with its
@@ -352,7 +352,7 @@ namespace SiteAuth {
 
   /** Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
    * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
-   * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+   * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
    * the provider. `return_to` is honoured only as a relative in-app path; anything else
    * is dropped. 404 for a provider that is not configured. */
   @useAuth(NoAuth)

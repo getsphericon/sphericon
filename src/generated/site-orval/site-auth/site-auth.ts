@@ -100,7 +100,7 @@ export const getSiteAuthEmailChangeConfirmationsCreateUrl = () => {
 
 
 
-  return `/site/email-change-confirmations`
+  return `/ui/email-change-confirmations`
 }
 
 /**
@@ -198,7 +198,7 @@ export const useSiteAuthEmailChangeConfirmationsCreate = <TError = globalThis.Er
 
 
 
-  return `/site/email-change-reversals`
+  return `/ui/email-change-reversals`
 }
 
 /**
@@ -286,7 +286,7 @@ export const useSiteAuthEmailChangeReversalsCreate = <TError = globalThis.Error 
 
 
 
-  return `/site/email-verifications`
+  return `/ui/email-verifications`
 }
 
 /**
@@ -398,7 +398,7 @@ export const useSiteAuthEmailVerificationsCreate = <TError = globalThis.Error & 
 
 
 
-  return `/site/linked-identity-revocations`
+  return `/ui/linked-identity-revocations`
 }
 
 /**
@@ -494,7 +494,7 @@ export const useSiteAuthLinkedIdentityRevocationsCreate = <TError = globalThis.E
 
 
 
-  return `/site/password`
+  return `/ui/password`
 }
 
 /**
@@ -596,7 +596,7 @@ export const useSiteAuthPasswordUpdate = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/password-resets`
+  return `/ui/password-resets`
 }
 
 /**
@@ -699,7 +699,7 @@ export const useSiteAuthPasswordResetsCreate = <TError = globalThis.Error & { in
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/pending-sign-up?${stringifiedParams}` : `/site/pending-sign-up`
+  return stringifiedParams.length > 0 ? `/ui/pending-sign-up?${stringifiedParams}` : `/ui/pending-sign-up`
 }
 
 /**
@@ -741,7 +741,7 @@ export const siteAuthPendingSignUpGet = async (params: SiteAuthPendingSignUpGetP
 
 export const getSiteAuthPendingSignUpGetQueryKey = (params?: SiteAuthPendingSignUpGetParams,) => {
     const queryKey = [
-    `/site/pending-sign-up`, ...(params ? [params] : [])
+    `/ui/pending-sign-up`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAuthPendingSignUpGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -906,7 +906,7 @@ export const getSiteAuthPendingSignUpAcceptUrl = () => {
 
 
 
-  return `/site/pending-sign-up/accept`
+  return `/ui/pending-sign-up/accept`
 }
 
 /**
@@ -1008,7 +1008,7 @@ export const useSiteAuthPendingSignUpAccept = <TError = globalThis.Error & { inf
 
 
 
-  return `/site/pending-sign-up/decline`
+  return `/ui/pending-sign-up/decline`
 }
 
 /**
@@ -1100,7 +1100,7 @@ export const useSiteAuthPendingSignUpDecline = <TError = globalThis.Error & { in
 
 
 
-  return `/site/session`
+  return `/ui/session`
 }
 
 /**
@@ -1204,7 +1204,7 @@ export const useSiteAuthSessionCreate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/session`
+  return `/ui/session`
 }
 
 /**
@@ -1292,7 +1292,7 @@ export const useSiteAuthSessionDelete = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/session/passkey`
+  return `/ui/session/passkey`
 }
 
 /**
@@ -1394,7 +1394,7 @@ export const useSiteAuthSessionPasskeyCreate = <TError = globalThis.Error & { in
 
 
 
-  return `/site/session/passkey-challenge`
+  return `/ui/session/passkey-challenge`
 }
 
 /**
@@ -1490,7 +1490,7 @@ export const useSiteAuthSessionPasskeyChallengeCreate = <TError = globalThis.Err
 
 
 
-  return `/site/session/second-factor`
+  return `/ui/session/second-factor`
 }
 
 /**
@@ -1588,7 +1588,7 @@ export const useSiteAuthSessionSecondFactorCreate = <TError = globalThis.Error &
 
 
 
-  return `/site/sign-in-confirmations`
+  return `/ui/sign-in-confirmations`
 }
 
 /**
@@ -1692,7 +1692,7 @@ export const useSiteAuthSignInConfirmationsCreate = <TError = globalThis.Error &
 
 
 
-  return `/site/sign-in-providers`
+  return `/ui/sign-in-providers`
 }
 
 /**
@@ -1733,7 +1733,7 @@ export const siteAuthSignInProvidersList = async ( options?: RequestInit): Promi
 
 export const getSiteAuthSignInProvidersListQueryKey = () => {
     const queryKey = [
-    `/site/sign-in-providers`
+    `/ui/sign-in-providers`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAuthSignInProvidersList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1898,13 +1898,13 @@ export const getSiteAuthSignInProviderAuthorizationGetUrl = (provider: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/sign-in-providers/${provider}/authorization?${stringifiedParams}` : `/site/sign-in-providers/${provider}/authorization`
+  return stringifiedParams.length > 0 ? `/ui/sign-in-providers/${provider}/authorization?${stringifiedParams}` : `/ui/sign-in-providers/${provider}/authorization`
 }
 
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -1944,7 +1944,7 @@ export const siteAuthSignInProviderAuthorizationGet = async (provider: string,
 export const getSiteAuthSignInProviderAuthorizationGetQueryKey = (provider: string,
     params?: SiteAuthSignInProviderAuthorizationGetParams,) => {
     const queryKey = [
-    `/site/sign-in-providers/${provider}/authorization`, ...(params ? [params] : [])
+    `/ui/sign-in-providers/${provider}/authorization`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAuthSignInProviderAuthorizationGet>>, globalThis.Error & { info?: void | SiteError; status?: number }>;
     }
@@ -1976,7 +1976,7 @@ export type SiteAuthSignInProviderAuthorizationGetQueryError = globalThis.Error 
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -1994,7 +1994,7 @@ export function useSiteAuthSignInProviderAuthorizationGet<TData = Awaited<Return
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -2012,7 +2012,7 @@ export function useSiteAuthSignInProviderAuthorizationGet<TData = Awaited<Return
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -2024,7 +2024,7 @@ export function useSiteAuthSignInProviderAuthorizationGet<TData = Awaited<Return
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -2072,7 +2072,7 @@ export type SiteAuthSignInProviderAuthorizationGetSuspenseQueryError = globalThi
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -2084,7 +2084,7 @@ export function useSiteAuthSignInProviderAuthorizationGetSuspense<TData = Awaite
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -2096,7 +2096,7 @@ export function useSiteAuthSignInProviderAuthorizationGetSuspense<TData = Awaite
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -2108,7 +2108,7 @@ export function useSiteAuthSignInProviderAuthorizationGetSuspense<TData = Awaite
 /**
  * Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
  * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
- * (httpOnly, SameSite=Lax, scoped to `/site/sign-in-providers`) and redirects (302) the browser to
+ * (httpOnly, SameSite=Lax, scoped to `/ui/sign-in-providers`) and redirects (302) the browser to
  * the provider. `return_to` is honoured only as a relative in-app path; anything else
  * is dropped. 404 for a provider that is not configured.
  */
@@ -2143,7 +2143,7 @@ export const getSiteAuthSignInProviderCallbackUrl = (provider: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/sign-in-providers/${provider}/callback?${stringifiedParams}` : `/site/sign-in-providers/${provider}/callback`
+  return stringifiedParams.length > 0 ? `/ui/sign-in-providers/${provider}/callback?${stringifiedParams}` : `/ui/sign-in-providers/${provider}/callback`
 }
 
 /**
@@ -2200,7 +2200,7 @@ export const siteAuthSignInProviderCallback = async (provider: string,
 export const getSiteAuthSignInProviderCallbackQueryKey = (provider: string,
     params?: SiteAuthSignInProviderCallbackParams,) => {
     const queryKey = [
-    `/site/sign-in-providers/${provider}/callback`, ...(params ? [params] : [])
+    `/ui/sign-in-providers/${provider}/callback`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAuthSignInProviderCallback>>, globalThis.Error & { info?: void | SiteError; status?: number }>;
     }
@@ -2479,7 +2479,7 @@ export const getSiteAuthSignUpsCreateUrl = () => {
 
 
 
-  return `/site/sign-ups`
+  return `/ui/sign-ups`
 }
 
 /**
@@ -2488,7 +2488,7 @@ export const getSiteAuthSignUpsCreateUrl = () => {
  * (ADR 0223). An address wait refuses the request with 429, Retry-After, and the
  * problem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the
  * owner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
- * scoped to `/site`, which holds verify and resend), which binds the link to this browser, so the
+ * scoped to `/ui`, which holds verify and resend), which binds the link to this browser, so the
  * header does not say whether the address is taken either. The password is required
  * (400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no
  * mail to carry that notice and no link: the request creates a Verified User with its
@@ -2573,7 +2573,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * (ADR 0223). An address wait refuses the request with 429, Retry-After, and the
  * problem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the
  * owner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
- * scoped to `/site`, which holds verify and resend), which binds the link to this browser, so the
+ * scoped to `/ui`, which holds verify and resend), which binds the link to this browser, so the
  * header does not say whether the address is taken either. The password is required
  * (400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no
  * mail to carry that notice and no link: the request creates a Verified User with its
@@ -2601,7 +2601,7 @@ export const useSiteAuthSignUpsCreate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/verification-emails`
+  return `/ui/verification-emails`
 }
 
 /**

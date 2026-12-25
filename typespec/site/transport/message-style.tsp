@@ -1,4 +1,4 @@
-// The style of an email message (ADR 0218): /site and /api write the same.
+// The style of an email message (ADR 0218): /ui and /api write the same.
 
 namespace Sphericon;
 

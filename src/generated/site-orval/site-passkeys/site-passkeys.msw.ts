@@ -43,7 +43,7 @@ export const getSitePasskeysRenameResponseMock = (overrideResponse: Partial<Extr
 
 
 export const getSitePasskeysChallengeCreateMockHandler = (overrideResponse?: SitePasskeyRegistrationBegun | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SitePasskeyRegistrationBegun> | SitePasskeyRegistrationBegun), options?: RequestHandlerOptions) => {
-  return http.post('*/site/me/passkey-challenge', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.post('*/ui/me/passkey-challenge', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -55,7 +55,7 @@ export const getSitePasskeysChallengeCreateMockHandler = (overrideResponse?: Sit
 }
 
 export const getSitePasskeysCheckChallengeCreateMockHandler = (overrideResponse?: SitePasskeyCheckBegun | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SitePasskeyCheckBegun> | SitePasskeyCheckBegun), options?: RequestHandlerOptions) => {
-  return http.post('*/site/me/passkey-check-challenge', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.post('*/ui/me/passkey-check-challenge', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -67,7 +67,7 @@ export const getSitePasskeysCheckChallengeCreateMockHandler = (overrideResponse?
 }
 
 export const getSitePasskeysChecksCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SitePasskeyCheckInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SitePasskeyCheckInput>('*/site/me/passkey-checks', async (info: Parameters<HttpResponseResolver<PathParams, SitePasskeyCheckInput>>[0]) => {
+  return http.post<PathParams, SitePasskeyCheckInput>('*/ui/me/passkey-checks', async (info: Parameters<HttpResponseResolver<PathParams, SitePasskeyCheckInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -77,7 +77,7 @@ export const getSitePasskeysChecksCreateMockHandler = (overrideResponse?: void |
 }
 
 export const getSitePasskeysListMockHandler = (overrideResponse?: SitePasskeyList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SitePasskeyList> | SitePasskeyList), options?: RequestHandlerOptions) => {
-  return http.get('*/site/me/passkeys', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/me/passkeys', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -89,7 +89,7 @@ export const getSitePasskeysListMockHandler = (overrideResponse?: SitePasskeyLis
 }
 
 export const getSitePasskeysCreateMockHandler = (overrideResponse?: SitePasskey | ((info: Parameters<HttpResponseResolver<PathParams, SitePasskeyRegistrationInput>>[0]) => Promise<SitePasskey> | SitePasskey), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SitePasskeyRegistrationInput>('*/site/me/passkeys', async (info: Parameters<HttpResponseResolver<PathParams, SitePasskeyRegistrationInput>>[0]) => {
+  return http.post<PathParams, SitePasskeyRegistrationInput>('*/ui/me/passkeys', async (info: Parameters<HttpResponseResolver<PathParams, SitePasskeyRegistrationInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -101,7 +101,7 @@ export const getSitePasskeysCreateMockHandler = (overrideResponse?: SitePasskey 
 }
 
 export const getSitePasskeysRenameMockHandler = (overrideResponse?: SitePasskey | ((info: Parameters<HttpResponseResolver<{ passkeyId: string }, SitePasskeyRenameInput>>[0]) => Promise<SitePasskey> | SitePasskey), options?: RequestHandlerOptions) => {
-  return http.patch<{ passkeyId: string }, SitePasskeyRenameInput>('*/site/me/passkeys/:passkeyId', async (info: Parameters<HttpResponseResolver<{ passkeyId: string }, SitePasskeyRenameInput>>[0]) => {
+  return http.patch<{ passkeyId: string }, SitePasskeyRenameInput>('*/ui/me/passkeys/:passkeyId', async (info: Parameters<HttpResponseResolver<{ passkeyId: string }, SitePasskeyRenameInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -113,7 +113,7 @@ export const getSitePasskeysRenameMockHandler = (overrideResponse?: SitePasskey 
 }
 
 export const getSitePasskeysRemoveMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ passkeyId: string }, SitePasskeyRemoveInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ passkeyId: string }, SitePasskeyRemoveInput>('*/site/me/passkeys/:passkeyId', async (info: Parameters<HttpResponseResolver<{ passkeyId: string }, SitePasskeyRemoveInput>>[0]) => {
+  return http.delete<{ passkeyId: string }, SitePasskeyRemoveInput>('*/ui/me/passkeys/:passkeyId', async (info: Parameters<HttpResponseResolver<{ passkeyId: string }, SitePasskeyRemoveInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

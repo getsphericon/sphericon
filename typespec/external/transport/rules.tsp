@@ -1,4 +1,4 @@
-// The Rule models /site and /api show and take the same way: its Actions, versions, write bodies,
+// The Rule models /ui and /api show and take the same way: its Actions, versions, write bodies,
 // dry run and firings.
 
 import "./segments.tsp";

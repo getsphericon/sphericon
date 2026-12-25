@@ -27,7 +27,7 @@ export const getSiteDataSourcesListResponseMock = (overrideResponse?: SiteDataSo
 
 
 export const getSiteDataSourcesListMockHandler = (overrideResponse?: SiteDataSourceSummary[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteDataSourceSummary[]> | SiteDataSourceSummary[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/data-sources', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/data-sources', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

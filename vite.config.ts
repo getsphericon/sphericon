@@ -60,8 +60,8 @@ function mswWorkerPlugin(): Plugin {
 
 // The app is reached via Caddy at https://sphericon.localhost (a linked worktree has its own
 // origin, see .mise.toml), which terminates TLS
-// and is the single place that routes API paths (/site, /collect, /auth, /mcp, /oauth, /.well-known,
-// /avatar, /api) to the Go backend. Vite serves only the SPA + HMR here.
+// and is the single place that routes API paths (/ui, /ui-staff, /api, /collect, /mcp, /oauth,
+// /.well-known, the links, hooks, sources and media) to the Go backend. Vite serves only the SPA + HMR here.
 // The logic tests that need a page: MSW's worker, the DOM or window, or src/i18n.ts, which reads
 // the page's locale when it loads.
 const BROWSER_LOGIC = [

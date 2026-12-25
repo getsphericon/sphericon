@@ -1394,7 +1394,7 @@ export const getSiteAutomationsCreateUnknownPathCheckResponseMock = (overrideRes
 
 
 export const getSiteAutomationsListMockHandler = (overrideResponse?: SiteAutomationsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAutomationsList200> | SiteAutomationsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/automations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/automations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1406,7 +1406,7 @@ export const getSiteAutomationsListMockHandler = (overrideResponse?: SiteAutomat
 }
 
 export const getSiteAutomationsCreateMockHandler = (overrideResponse?: SiteAutomationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateAutomationInput>>[0]) => Promise<SiteAutomationResource> | SiteAutomationResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, CreateAutomationInput>('*/site/workspaces/:workspaceId/automations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateAutomationInput>>[0]) => {
+  return http.post<{ workspaceId: string }, CreateAutomationInput>('*/ui/workspaces/:workspaceId/automations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateAutomationInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1418,7 +1418,7 @@ export const getSiteAutomationsCreateMockHandler = (overrideResponse?: SiteAutom
 }
 
 export const getSiteAutomationEnrollmentTargetsListMockHandler = (overrideResponse?: SiteAutomationEnrollmentTargetsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAutomationEnrollmentTargetsList200> | SiteAutomationEnrollmentTargetsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/automations/enrollment-targets', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/automations/enrollment-targets', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1430,7 +1430,7 @@ export const getSiteAutomationEnrollmentTargetsListMockHandler = (overrideRespon
 }
 
 export const getSiteAutomationEnrollmentTargetsGetMockHandler = (overrideResponse?: SavedEnrollmentTarget | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; targetId: string }>>[0]) => Promise<SavedEnrollmentTarget> | SavedEnrollmentTarget), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; targetId: string }>('*/site/workspaces/:workspaceId/automations/enrollment-targets/:targetId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; targetId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; targetId: string }>('*/ui/workspaces/:workspaceId/automations/enrollment-targets/:targetId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; targetId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1442,7 +1442,7 @@ export const getSiteAutomationEnrollmentTargetsGetMockHandler = (overrideRespons
 }
 
 export const getSiteAutomationsGetMockHandler = (overrideResponse?: SiteAutomationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => Promise<SiteAutomationResource> | SiteAutomationResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; automationId: string }>('*/site/workspaces/:workspaceId/automations/:automationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; automationId: string }>('*/ui/workspaces/:workspaceId/automations/:automationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1454,7 +1454,7 @@ export const getSiteAutomationsGetMockHandler = (overrideResponse?: SiteAutomati
 }
 
 export const getSiteAutomationsUpdateMockHandler = (overrideResponse?: SiteAutomationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>>[0]) => Promise<SiteAutomationResource> | SiteAutomationResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>('*/site/workspaces/:workspaceId/automations/:automationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>>[0]) => {
+  return http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>('*/ui/workspaces/:workspaceId/automations/:automationId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1466,7 +1466,7 @@ export const getSiteAutomationsUpdateMockHandler = (overrideResponse?: SiteAutom
 }
 
 export const getSiteAutomationsArchiveMockHandler = (overrideResponse?: SiteAutomationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => Promise<SiteAutomationResource> | SiteAutomationResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; automationId: string }>('*/site/workspaces/:workspaceId/automations/:automationId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; automationId: string }>('*/ui/workspaces/:workspaceId/automations/:automationId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1478,7 +1478,7 @@ export const getSiteAutomationsArchiveMockHandler = (overrideResponse?: SiteAuto
 }
 
 export const getSiteAutomationsDeactivateMockHandler = (overrideResponse?: SiteAutomationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => Promise<SiteAutomationResource> | SiteAutomationResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; automationId: string }>('*/site/workspaces/:workspaceId/automations/:automationId/deactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; automationId: string }>('*/ui/workspaces/:workspaceId/automations/:automationId/deactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1490,7 +1490,7 @@ export const getSiteAutomationsDeactivateMockHandler = (overrideResponse?: SiteA
 }
 
 export const getSiteEnrollmentsListMockHandler = (overrideResponse?: SiteEnrollmentsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => Promise<SiteEnrollmentsList200> | SiteEnrollmentsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; automationId: string }>('*/site/workspaces/:workspaceId/automations/:automationId/enrollments', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; automationId: string }>('*/ui/workspaces/:workspaceId/automations/:automationId/enrollments', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1502,7 +1502,7 @@ export const getSiteEnrollmentsListMockHandler = (overrideResponse?: SiteEnrollm
 }
 
 export const getSiteAutomationPathPreviewsPreviewMockHandler = (overrideResponse?: PathPreviewResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }, PathPreviewInput>>[0]) => Promise<PathPreviewResult> | PathPreviewResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; automationId: string }, PathPreviewInput>('*/site/workspaces/:workspaceId/automations/:automationId/path-preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }, PathPreviewInput>>[0]) => {
+  return http.post<{ workspaceId: string; automationId: string }, PathPreviewInput>('*/ui/workspaces/:workspaceId/automations/:automationId/path-preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }, PathPreviewInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1514,7 +1514,7 @@ export const getSiteAutomationPathPreviewsPreviewMockHandler = (overrideResponse
 }
 
 export const getSiteAutomationsPublishMockHandler = (overrideResponse?: SiteAutomationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }, RevisionInput>>[0]) => Promise<SiteAutomationResource> | SiteAutomationResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; automationId: string }, RevisionInput>('*/site/workspaces/:workspaceId/automations/:automationId/publish', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }, RevisionInput>>[0]) => {
+  return http.post<{ workspaceId: string; automationId: string }, RevisionInput>('*/ui/workspaces/:workspaceId/automations/:automationId/publish', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }, RevisionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1526,7 +1526,7 @@ export const getSiteAutomationsPublishMockHandler = (overrideResponse?: SiteAuto
 }
 
 export const getSiteAutomationReportsGetMockHandler = (overrideResponse?: AutomationReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => Promise<AutomationReport> | AutomationReport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; automationId: string }>('*/site/workspaces/:workspaceId/automations/:automationId/report', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; automationId: string }>('*/ui/workspaces/:workspaceId/automations/:automationId/report', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1538,7 +1538,7 @@ export const getSiteAutomationReportsGetMockHandler = (overrideResponse?: Automa
 }
 
 export const getSiteAutomationsRevertMockHandler = (overrideResponse?: SiteAutomationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => Promise<SiteAutomationResource> | SiteAutomationResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; automationId: string }>('*/site/workspaces/:workspaceId/automations/:automationId/revert', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; automationId: string }>('*/ui/workspaces/:workspaceId/automations/:automationId/revert', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1550,7 +1550,7 @@ export const getSiteAutomationsRevertMockHandler = (overrideResponse?: SiteAutom
 }
 
 export const getSiteAutomationsReviewMockHandler = (overrideResponse?: SiteAutomationDraftReview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => Promise<SiteAutomationDraftReview> | SiteAutomationDraftReview), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; automationId: string }>('*/site/workspaces/:workspaceId/automations/:automationId/review', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; automationId: string }>('*/ui/workspaces/:workspaceId/automations/:automationId/review', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1562,7 +1562,7 @@ export const getSiteAutomationsReviewMockHandler = (overrideResponse?: SiteAutom
 }
 
 export const getSiteSkippedEntriesListMockHandler = (overrideResponse?: SiteSkippedEntriesList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => Promise<SiteSkippedEntriesList200> | SiteSkippedEntriesList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; automationId: string }>('*/site/workspaces/:workspaceId/automations/:automationId/skipped-entries', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; automationId: string }>('*/ui/workspaces/:workspaceId/automations/:automationId/skipped-entries', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1574,7 +1574,7 @@ export const getSiteSkippedEntriesListMockHandler = (overrideResponse?: SiteSkip
 }
 
 export const getSiteAutomationsUnarchiveMockHandler = (overrideResponse?: SiteAutomationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => Promise<SiteAutomationResource> | SiteAutomationResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; automationId: string }>('*/site/workspaces/:workspaceId/automations/:automationId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; automationId: string }>('*/ui/workspaces/:workspaceId/automations/:automationId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; automationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1586,7 +1586,7 @@ export const getSiteAutomationsUnarchiveMockHandler = (overrideResponse?: SiteAu
 }
 
 export const getSiteEnrollmentsGetMockHandler = (overrideResponse?: EnrollmentResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; enrollmentId: string }>>[0]) => Promise<EnrollmentResource> | EnrollmentResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; enrollmentId: string }>('*/site/workspaces/:workspaceId/enrollments/:enrollmentId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; enrollmentId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; enrollmentId: string }>('*/ui/workspaces/:workspaceId/enrollments/:enrollmentId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; enrollmentId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1598,7 +1598,7 @@ export const getSiteEnrollmentsGetMockHandler = (overrideResponse?: EnrollmentRe
 }
 
 export const getSiteAutomationsCreateHttpStepPreviewMockHandler = (overrideResponse?: DryRunHttpStepResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, DryRunHttpStepInput>>[0]) => Promise<DryRunHttpStepResult> | DryRunHttpStepResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, DryRunHttpStepInput>('*/site/workspaces/:workspaceId/http-step-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, DryRunHttpStepInput>>[0]) => {
+  return http.post<{ workspaceId: string }, DryRunHttpStepInput>('*/ui/workspaces/:workspaceId/http-step-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, DryRunHttpStepInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -1610,7 +1610,7 @@ export const getSiteAutomationsCreateHttpStepPreviewMockHandler = (overrideRespo
 }
 
 export const getSiteAutomationsCreateUnknownPathCheckMockHandler = (overrideResponse?: BranchUnknownPathResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, BranchUnknownPathInput>>[0]) => Promise<BranchUnknownPathResult> | BranchUnknownPathResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, BranchUnknownPathInput>('*/site/workspaces/:workspaceId/unknown-path-checks', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, BranchUnknownPathInput>>[0]) => {
+  return http.post<{ workspaceId: string }, BranchUnknownPathInput>('*/ui/workspaces/:workspaceId/unknown-path-checks', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, BranchUnknownPathInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

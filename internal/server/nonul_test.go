@@ -100,7 +100,7 @@ func TestAJSONBodyNestedTooDeepNeverReachesTheHandler(t *testing.T) {
 func TestAnUploadedFileIsNotReadBeforeTheSessionCheck(t *testing.T) {
 	env := testhelper.Setup(t)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost,
-		"/site/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-imports", strings.NewReader("name\n\x00"+strings.Repeat("Ann :[\n", 201)))
+		"/ui/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-imports", strings.NewReader("name\n\x00"+strings.Repeat("Ann :[\n", 201)))
 	req.Header.Set("Content-Type", "text/csv")
 
 	rec := env.Serve(req)

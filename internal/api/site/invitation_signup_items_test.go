@@ -54,7 +54,7 @@ func TestAnInvitationForANewAccountWithoutTheAnswersListIsRefused(t *testing.T) 
 	}
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/invitations/"+token+"/accept", strings.NewReader(body))
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/invitations/"+token+"/accept", strings.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
 
 			rec := env.Serve(req)

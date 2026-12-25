@@ -27,7 +27,7 @@ export const getSiteInstanceGetReleaseResponseMock = (overrideResponse: Partial<
 
 
 export const getSiteInstanceGetReleaseMockHandler = (overrideResponse?: SiteInstanceRelease | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteInstanceRelease> | SiteInstanceRelease), options?: RequestHandlerOptions) => {
-  return http.get('*/site/instance/release', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/instance/release', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

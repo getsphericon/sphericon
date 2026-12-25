@@ -1,4 +1,4 @@
-// Package surface holds what the /site and /api handlers are both built from (Shared): the code the
+// Package surface holds what the /ui and /api handlers are both built from (Shared): the code the
 // two surfaces share besides the security handlers (internal/api/auth) and the Problem mapping
 // (internal/api/problem).
 package surface
@@ -49,7 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
-// Shared is what the /site and /api handlers are both built from: each surface's Deps embeds it,
+// Shared is what the /ui and /api handlers are both built from: each surface's Deps embeds it,
 // and the container provides it once, so a module both surfaces call is added here, never to each.
 type Shared struct {
 	EventDeliveries *businesseventdeliveries.Module
@@ -61,7 +61,7 @@ type Shared struct {
 
 	// Attention reads the current Needs attention report.
 	Attention *needsattentionreport.UseCase
-	// Clock is the Instance clock (app.Clock) the handlers read: on /site the session's expiry and a
+	// Clock is the Instance clock (app.Clock) the handlers read: on /ui the session's expiry and a
 	// Two-factor requirement's grace among others (ADR 0020). Required; tests inject one to move
 	// past a session's lifetime or a grace period.
 	Clock func() time.Time

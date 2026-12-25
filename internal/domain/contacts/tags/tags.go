@@ -3,7 +3,7 @@
 // auto-created the first time it is applied (Module.EnsureIn), like a Custom field. Applying
 // and removing one writes the Contact, so it is the contacts module's (contacts.Module.ApplyTagIn,
 // RemoveTagIn, ADR 0102: only the owner writes a table), which returns this
-// package's refusals. Handlers on /site and /api stay thin adapters: scope check, call,
+// package's refusals. Handlers on /ui and /api stay thin adapters: scope check, call,
 // map. Tag-based targeting is not here — it is the has-Tag rule of the segments engine. Deleting a Tag from the
 // catalogue is the use case internal/usecase/tagdeletion (ADR 0102): the modules
 // that name a Tag sit above this one, so the check of their Live use is not here.
@@ -43,7 +43,7 @@ type Module struct{}
 // New builds the tags module.
 func New() *Module { return &Module{} }
 
-// List returns one page of the Workspace's Tag catalogue ascending by id, the one list /site and
+// List returns one page of the Workspace's Tag catalogue ascending by id, the one list /ui and
 // /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, search string, p pagination.Params) (pagination.Page[*ent.Tag], error) {
 	q := s.Tag().Query()
@@ -53,7 +53,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, search string, p pagin
 	return pagination.List(ctx, p, q.Order(ent.Asc(tag.FieldID)))
 }
 
-// ForContact returns one page of the Tags a Contact has, ordered by name, the one list /site and
+// ForContact returns one page of the Tags a Contact has, ordered by name, the one list /ui and
 // /api both read (ADR 0342). ErrNotFound when the Workspace has no such Contact.
 func (m *Module) ForContact(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.Tag], error) {
 	if err := requireContact(ctx, s, contactID); err != nil {

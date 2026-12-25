@@ -1,6 +1,6 @@
 // Package applink builds the links the Instance hands out from the routes they lead to: an
 // Endpoint the server registers on a ServeMux (the link surface, the hooks, OAuth), and the
-// generated links of the /site and /api operations (sitelinks, apilinks) and of the app's pages
+// generated links of the /ui and /api operations (sitelinks, apilinks) and of the app's pages
 // (pagelinks). A Link is a path with its query and fragment, each parameter escaped as one path
 // segment; On makes it absolute on an origin. No caller joins a URL by hand.
 package applink

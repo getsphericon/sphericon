@@ -34,7 +34,7 @@ func TestExternalTagCreateIsAuditedUnderTheToken(t *testing.T) {
 	}, e.Actor)
 	assert.Equal(t, "api-tag", e.TargetName)
 
-	// The owner reads it on /site, attributed to the token.
+	// The owner reads it on /ui, attributed to the token.
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)

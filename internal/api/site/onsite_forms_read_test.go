@@ -17,7 +17,7 @@ import (
 
 func TestOnsiteFormReadsAreWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
-	collection := fmt.Sprintf("/site/workspaces/%d/onsite-forms", fixtures.AcmeID)
+	collection := fmt.Sprintf("/ui/workspaces/%d/onsite-forms", fixtures.AcmeID)
 	detail := fmt.Sprintf("%s/%d", collection, fixtures.OnsiteFormAcmeGraceID)
 
 	status, listed := siteGet(t, env, fixtures.MemberMaryEmail, collection+"?page=1&pageSize=1&search=under+TEST")
@@ -37,7 +37,7 @@ func TestOnsiteFormReadsAreWorkspaceScoped(t *testing.T) {
 	assert.EqualValues(t, 1, form.DraftVersion.Value)
 	assert.True(t, form.Definition.Set)
 
-	otherDetail := fmt.Sprintf("/site/workspaces/%d/onsite-forms/%d", fixtures.GlobexID, fixtures.OnsiteFormAcmeGraceID)
+	otherDetail := fmt.Sprintf("/ui/workspaces/%d/onsite-forms/%d", fixtures.GlobexID, fixtures.OnsiteFormAcmeGraceID)
 	status, _ = siteGet(t, env, fixtures.MemberMaryEmail, otherDetail)
 	require.Equal(t, http.StatusNotFound, status)
 

@@ -5,7 +5,7 @@ import {
   SiteUpdateContactInput as zSiteUpdateContactInput,
 } from '../../generated/site-orval/forms.ts'
 
-// The Contact the form edits is the /site Contact as it is (ADR 0203, ADR 0206): an edit starts
+// The Contact the form edits is the /ui Contact as it is (ADR 0203, ADR 0206): an edit starts
 // from the read Contact and a create from the create model's defaults, and Save sends the values as
 // they are. The update's schema checks them: it takes the read's members the form does not edit
 // (the id, the subject id, the custom fields, the revision, the timestamps) and the server ignores

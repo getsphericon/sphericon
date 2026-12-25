@@ -16,7 +16,7 @@ import (
 )
 
 func (h *Handlers) ContactsList(ctx context.Context, params externalapi.ContactsListParams) (*externalapi.ContactPage, error) {
-	// The module's one list of Contacts, ascending by id, the one /site reads, with no filter.
+	// The module's one list of Contacts, ascending by id, the one /ui reads, with no filter.
 	page, err := h.Contacts.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), contacts.Filter{})
 	if err != nil {
 		return nil, err

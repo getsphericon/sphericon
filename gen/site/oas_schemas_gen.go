@@ -2525,7 +2525,7 @@ func (s *AuditActor) SetName(val NilString) {
 	s.Name = val
 }
 
-// Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+// Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
 // spreads them and names one more.
 // Ref: #/components/schemas/AuditActorKind
 type AuditActorKind string
@@ -12497,7 +12497,7 @@ func (s *BroadcastChannel) UnmarshalText(data []byte) error {
 }
 
 // The delivery figures every Channel reports of a broadcast, derived from its recipients and their
-// messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+// messages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them beside
 // the figures of its own (ADR 0210).
 // Ref: #/components/schemas/BroadcastFigures
 type BroadcastFigures struct {
@@ -59258,8 +59258,8 @@ func (s *Permission) UnmarshalText(data []byte) error {
 // The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal
 // token by minting it (ADR 0061). The authorization server advertises these and no other, and the
 // Personal token form offers them. Each still needs the Permission its enum declares in
-// `x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it, so it
-// is declared here and not with the external vocabulary.
+// `x-grant-permissions`; the token-only scopes are never a User's to give. Only /ui names it, so it is
+// declared here and not with the external vocabulary.
 // Ref: #/components/schemas/PersonalScope
 type PersonalScope string
 
@@ -92193,8 +92193,8 @@ func (s *SiteSendingDomainsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's
-// revision. Every member reads them.
+// The Workspace's sending rules as /ui shows them (ADR 0134, ADR 0137), with the Workspace's revision.
+// Every member reads them.
 // Ref: #/components/schemas/SiteSendingRulesResource
 type SiteSendingRulesResource struct {
 	// The Frequency caps.

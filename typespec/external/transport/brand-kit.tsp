@@ -1,4 +1,4 @@
-// The Workspace's Brand kit: /site and /api show the same.
+// The Workspace's Brand kit: /ui and /api show the same.
 
 namespace Sphericon;
 

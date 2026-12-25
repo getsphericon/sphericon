@@ -72,7 +72,7 @@ export const getSiteAnalyticsTelegramReportResponseMock = (overrideResponse: Par
 
 
 export const getSiteAnalyticsClicksByLinkMockHandler = (overrideResponse?: SiteAnalyticsClicksByLink | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsClicksByLink> | SiteAnalyticsClicksByLink), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/clicks-by-link', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/clicks-by-link', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -84,7 +84,7 @@ export const getSiteAnalyticsClicksByLinkMockHandler = (overrideResponse?: SiteA
 }
 
 export const getSiteAnalyticsEmailReportMockHandler = (overrideResponse?: SiteAnalyticsEmailReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsEmailReport> | SiteAnalyticsEmailReport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/email', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/email', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -96,7 +96,7 @@ export const getSiteAnalyticsEmailReportMockHandler = (overrideResponse?: SiteAn
 }
 
 export const getSiteAnalyticsDeliverabilityMockHandler = (overrideResponse?: SiteAnalyticsDeliverabilityReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsDeliverabilityReport> | SiteAnalyticsDeliverabilityReport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/email/deliverability', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/email/deliverability', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -108,7 +108,7 @@ export const getSiteAnalyticsDeliverabilityMockHandler = (overrideResponse?: Sit
 }
 
 export const getSiteAnalyticsOpensByHourMockHandler = (overrideResponse?: SiteAnalyticsOpensByHour | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsOpensByHour> | SiteAnalyticsOpensByHour), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/email/opens-by-hour', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/email/opens-by-hour', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -120,7 +120,7 @@ export const getSiteAnalyticsOpensByHourMockHandler = (overrideResponse?: SiteAn
 }
 
 export const getSiteAnalyticsEventsMockHandler = (overrideResponse?: SiteAnalyticsEvents | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsEvents> | SiteAnalyticsEvents), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/events', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/events', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -132,7 +132,7 @@ export const getSiteAnalyticsEventsMockHandler = (overrideResponse?: SiteAnalyti
 }
 
 export const getSiteAnalyticsNewPeopleMockHandler = (overrideResponse?: SiteNewPeopleReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteNewPeopleReport> | SiteNewPeopleReport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/new-people', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/new-people', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -144,7 +144,7 @@ export const getSiteAnalyticsNewPeopleMockHandler = (overrideResponse?: SiteNewP
 }
 
 export const getSiteAnalyticsOverviewMockHandler = (overrideResponse?: SiteAnalyticsOverview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsOverview> | SiteAnalyticsOverview), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/overview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/overview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -156,7 +156,7 @@ export const getSiteAnalyticsOverviewMockHandler = (overrideResponse?: SiteAnaly
 }
 
 export const getSiteAnalyticsRecentActivityMockHandler = (overrideResponse?: SiteRecentActivity | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteRecentActivity> | SiteRecentActivity), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/recent-activity', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/recent-activity', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -168,7 +168,7 @@ export const getSiteAnalyticsRecentActivityMockHandler = (overrideResponse?: Sit
 }
 
 export const getSiteAnalyticsRevenueMockHandler = (overrideResponse?: SiteAnalyticsRevenue | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsRevenue> | SiteAnalyticsRevenue), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/revenue', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/revenue', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -180,7 +180,7 @@ export const getSiteAnalyticsRevenueMockHandler = (overrideResponse?: SiteAnalyt
 }
 
 export const getSiteAnalyticsSmsReportMockHandler = (overrideResponse?: SiteAnalyticsSmsReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsSmsReport> | SiteAnalyticsSmsReport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/sms', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/sms', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -192,7 +192,7 @@ export const getSiteAnalyticsSmsReportMockHandler = (overrideResponse?: SiteAnal
 }
 
 export const getSiteAnalyticsSubscribedPeopleMockHandler = (overrideResponse?: SiteAnalyticsSubscribedPeople | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsSubscribedPeople> | SiteAnalyticsSubscribedPeople), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/subscribed-people', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/subscribed-people', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -204,7 +204,7 @@ export const getSiteAnalyticsSubscribedPeopleMockHandler = (overrideResponse?: S
 }
 
 export const getSiteAnalyticsTelegramReportMockHandler = (overrideResponse?: SiteAnalyticsTelegramReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsTelegramReport> | SiteAnalyticsTelegramReport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/analytics/telegram', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/telegram', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

@@ -43,7 +43,7 @@ export const getSiteOAuthDenialsCreateResponseMock = (overrideResponse: Partial<
 
 
 export const getSiteOAuthDescribeMockHandler = (overrideResponse?: SiteOAuthAuthorizationRequest | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteOAuthAuthorizationRequest> | SiteOAuthAuthorizationRequest), options?: RequestHandlerOptions) => {
-  return http.get('*/site/oauth/authorization', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/oauth/authorization', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -55,7 +55,7 @@ export const getSiteOAuthDescribeMockHandler = (overrideResponse?: SiteOAuthAuth
 }
 
 export const getSiteOAuthConsentMockHandler = (overrideResponse?: SiteOAuthDecisionResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteOAuthConsentInput>>[0]) => Promise<SiteOAuthDecisionResult> | SiteOAuthDecisionResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteOAuthConsentInput>('*/site/oauth/authorization', async (info: Parameters<HttpResponseResolver<PathParams, SiteOAuthConsentInput>>[0]) => {
+  return http.post<PathParams, SiteOAuthConsentInput>('*/ui/oauth/authorization', async (info: Parameters<HttpResponseResolver<PathParams, SiteOAuthConsentInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -67,7 +67,7 @@ export const getSiteOAuthConsentMockHandler = (overrideResponse?: SiteOAuthDecis
 }
 
 export const getSiteOAuthDenialsCreateMockHandler = (overrideResponse?: SiteOAuthDecisionResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteOAuthDenialInput>>[0]) => Promise<SiteOAuthDecisionResult> | SiteOAuthDecisionResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteOAuthDenialInput>('*/site/oauth/denials', async (info: Parameters<HttpResponseResolver<PathParams, SiteOAuthDenialInput>>[0]) => {
+  return http.post<PathParams, SiteOAuthDenialInput>('*/ui/oauth/denials', async (info: Parameters<HttpResponseResolver<PathParams, SiteOAuthDenialInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

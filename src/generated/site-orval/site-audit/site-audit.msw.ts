@@ -45,7 +45,7 @@ export const getSiteAuditSetRetentionResponseMock = (overrideResponse: Partial<E
 
 
 export const getSiteAuditListMockHandler = (overrideResponse?: SiteAuditList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAuditList200> | SiteAuditList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/audit-entries', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/audit-entries', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -57,7 +57,7 @@ export const getSiteAuditListMockHandler = (overrideResponse?: SiteAuditList200 
 }
 
 export const getSiteAuditExportMockHandler = (overrideResponse?: string | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<string> | string), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/audit-entries/export', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/audit-entries/export', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
   const resolvedBody = overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
@@ -70,7 +70,7 @@ export const getSiteAuditExportMockHandler = (overrideResponse?: string | ((info
 }
 
 export const getSiteAuditFacetsMockHandler = (overrideResponse?: SiteAuditFacets | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAuditFacets> | SiteAuditFacets), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/audit-entries/facets', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/audit-entries/facets', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -82,7 +82,7 @@ export const getSiteAuditFacetsMockHandler = (overrideResponse?: SiteAuditFacets
 }
 
 export const getSiteAuditGetRetentionMockHandler = (overrideResponse?: SiteAuditRetention | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAuditRetention> | SiteAuditRetention), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/audit-entries/retention', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/audit-entries/retention', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -94,7 +94,7 @@ export const getSiteAuditGetRetentionMockHandler = (overrideResponse?: SiteAudit
 }
 
 export const getSiteAuditSetRetentionMockHandler = (overrideResponse?: SiteAuditRetention | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteAuditRetentionInput>>[0]) => Promise<SiteAuditRetention> | SiteAuditRetention), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string }, SiteAuditRetentionInput>('*/site/workspaces/:workspaceId/audit-entries/retention', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteAuditRetentionInput>>[0]) => {
+  return http.put<{ workspaceId: string }, SiteAuditRetentionInput>('*/ui/workspaces/:workspaceId/audit-entries/retention', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteAuditRetentionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

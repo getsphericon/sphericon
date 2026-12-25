@@ -93,8 +93,8 @@ const CREATE_ROUTE = routeMount(segmentsCreateRoute, { workspaceId: '101' })
 
 const EDIT_ROUTE = routeMount(segmentsEditRoute, { workspaceId: '101', segmentId: testId(7) })
 
-const LIST_REQUEST = 'GET /site/workspaces/101/segments'
-const DETAIL_REQUEST = `GET /site/workspaces/101/segments/${testId(7)}`
+const LIST_REQUEST = 'GET /ui/workspaces/101/segments'
+const DETAIL_REQUEST = `GET /ui/workspaces/101/segments/${testId(7)}`
 
 // Stands in for the segments list screen: an active list query, so invalidation after a save
 // is observable as a refetch.

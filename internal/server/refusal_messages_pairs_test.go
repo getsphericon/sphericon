@@ -215,7 +215,7 @@ type pairCase struct {
 	ext  func(c *externalapi.Client) error
 }
 
-// runPairs asks each case of an Acme owner on /site and of an Acme token holding scopes on /api,
+// runPairs asks each case of an Acme owner on /ui and of an Acme token holding scopes on /api,
 // and compares both messages with the one the case wants.
 func runPairs(t *testing.T, scopes []apitokens.Scope, cases []pairCase) {
 	t.Helper()

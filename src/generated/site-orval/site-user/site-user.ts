@@ -87,7 +87,7 @@ export const getSiteUserGetMeUrl = () => {
 
 
 
-  return `/site/me`
+  return `/ui/me`
 }
 
 /**
@@ -127,7 +127,7 @@ export const siteUserGetMe = async ( options?: RequestInit): Promise<SiteUserRes
 
 export const getSiteUserGetMeQueryKey = () => {
     const queryKey = [
-    `/site/me`
+    `/ui/me`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteUserGetMe>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -260,7 +260,7 @@ export const getSiteUserUpdateMeUrl = () => {
 
 
 
-  return `/site/me`
+  return `/ui/me`
 }
 
 /**
@@ -356,7 +356,7 @@ export const useSiteUserUpdateMe = <TError = globalThis.Error & { info?: SiteErr
 
 
 
-  return `/site/me`
+  return `/ui/me`
 }
 
 /**
@@ -460,7 +460,7 @@ export const useSiteUserDeleteMe = <TError = globalThis.Error & { info?: SiteErr
 
 
 
-  return `/site/me/deletion-link-proofs`
+  return `/ui/me/deletion-link-proofs`
 }
 
 /**
@@ -558,7 +558,7 @@ export const useSiteUserDeletionLinkProofsCreate = <TError = globalThis.Error & 
 
 
 
-  return `/site/me/deletion-links`
+  return `/ui/me/deletion-links`
 }
 
 /**
@@ -654,7 +654,7 @@ export const useSiteUserDeletionLinksCreate = <TError = globalThis.Error & { inf
 
 
 
-  return `/site/me/email-changes`
+  return `/ui/me/email-changes`
 }
 
 /**
@@ -748,7 +748,7 @@ export const useSiteUserEmailChangesCreate = <TError = globalThis.Error & { info
 
 
 
-  return `/site/me/optional-consents`
+  return `/ui/me/optional-consents`
 }
 
 /**
@@ -791,7 +791,7 @@ export const siteOptionalConsentsList = async ( options?: RequestInit): Promise<
 
 export const getSiteOptionalConsentsListQueryKey = () => {
     const queryKey = [
-    `/site/me/optional-consents`
+    `/ui/me/optional-consents`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -964,7 +964,7 @@ export const getSiteOptionalConsentsAcceptUrl = (key: SignupItemKey,) => {
 
 
 
-  return `/site/me/optional-consents/${key}`
+  return `/ui/me/optional-consents/${key}`
 }
 
 /**
@@ -1061,7 +1061,7 @@ export const useSiteOptionalConsentsAccept = <TError = globalThis.Error & { info
 
 
 
-  return `/site/me/optional-consents/${key}`
+  return `/ui/me/optional-consents/${key}`
 }
 
 /**
@@ -1156,7 +1156,7 @@ export const useSiteOptionalConsentsWithdraw = <TError = globalThis.Error & { in
 
 
 
-  return `/site/me/password-proofs`
+  return `/ui/me/password-proofs`
 }
 
 /**
@@ -1254,7 +1254,7 @@ export const useSiteUserPasswordProofsCreate = <TError = globalThis.Error & { in
 
 
 
-  return `/site/me/sessions`
+  return `/ui/me/sessions`
 }
 
 /**
@@ -1346,7 +1346,7 @@ export const useSiteUserSessionsDelete = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/me/sign-up-survey-answers`
+  return `/ui/me/sign-up-survey-answers`
 }
 
 /**

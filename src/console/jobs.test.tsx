@@ -92,7 +92,7 @@ test('a Staff member confirms a job cancellation before it is requested', async 
   await expect.element(confirm).toBeVisible()
   expect(cancellations).toEqual([])
   await confirm.click()
-  await expect.poll(() => cancellations).toEqual([`POST /staff/job-queue/jobs/${job.id}/cancel`])
+  await expect.poll(() => cancellations).toEqual([`POST /ui-staff/job-queue/jobs/${job.id}/cancel`])
 })
 
 test('the job list loads its second page with Load more and a click on a row opens its job', async () => {

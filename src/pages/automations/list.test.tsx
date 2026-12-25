@@ -51,7 +51,7 @@ import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10&sort=updatedAt'
+const LIST_REQUEST = 'GET /ui/workspaces/101/automations?page=1&pageSize=10&sort=updatedAt'
 
 const PUBLISH_DIALOG = 'Publish this automation?'
 
@@ -564,7 +564,7 @@ test('the Archived chip keeps the kept rows until the archived list is in', asyn
   await expect.element(current).not.toBeInTheDocument()
   expect(requests).toEqual([
     LIST_REQUEST,
-    'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=true&sort=updatedAt',
+    'GET /ui/workspaces/101/automations?page=1&pageSize=10&archived=true&sort=updatedAt',
   ])
 })
 

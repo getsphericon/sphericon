@@ -51,7 +51,7 @@ export const getSiteEngagementTrackingGrantsCreateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/engagement-tracking-grants`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/engagement-tracking-grants`
 }
 
 /**
@@ -158,7 +158,7 @@ export const useSiteEngagementTrackingGrantsCreate = <TError = globalThis.Error 
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/engagement-tracking-refusals`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/engagement-tracking-refusals`
 }
 
 /**

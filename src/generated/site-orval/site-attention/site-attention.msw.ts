@@ -60,7 +60,7 @@ export const getSiteAttentionGetResponseMock = (overrideResponse: Partial<Extrac
 
 
 export const getSiteAttentionGetMockHandler = (overrideResponse?: SiteAttentionList | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAttentionList> | SiteAttentionList), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/attention', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/attention', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

@@ -1,6 +1,6 @@
 // Package contacterasure is the use case that erases a Contact's personal data (GDPR Art. 17,
 // ADR 0021, ADR 0102). Deleting a Contact is Erasure: there is no softer variant. Every surface
-// (the /site SPA API, the external /api and so MCP) hands it a Workspace-scoped client
+// (the /ui SPA API, the external /api and so MCP) hands it a Workspace-scoped client
 // and an Identifier and gets back nil or a domain error; none re-implements what is
 // removed, anonymized or kept.
 //

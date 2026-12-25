@@ -386,7 +386,7 @@ test('shows the default Send cap and removes it only after the confirm button', 
 
   await screen.getByRole('dialog').getByRole('button', { name: 'Remove default' }).click()
 
-  await expect.poll(() => clearRequests).toEqual(['DELETE /staff/instance/default-send-cap'])
+  await expect.poll(() => clearRequests).toEqual(['DELETE /ui-staff/instance/default-send-cap'])
   await expect.element(screen.getByText('Default Send cap removed')).toBeInTheDocument()
 })
 

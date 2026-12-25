@@ -17,20 +17,20 @@ import (
 
 func TestRedactedPathKeepsTheRestOfThePath(t *testing.T) {
 	for path, want := range map[string]string{
-		"/e/u/signed.token":                               "/e/u/{redacted}",
-		"/hooks/connections/key":                          "/hooks/{redacted}",
-		"/site/join-links/abc":                            "/site/join-links/{redacted}",
-		"/site/join-links/abc/accept":                     "/site/join-links/{redacted}/accept",
-		"/site/preferences/abc/opt-outs":                  "/site/preferences/{redacted}/opt-outs",
-		"/site/workspaces/7/csv-exports/abc":              "/site/workspaces/7/csv-exports/{redacted}",
-		"/site/workspaces/7/contact-imports/9/report/abc": "/site/workspaces/7/contact-imports/9/report/{redacted}",
-		"/join/abc":                      "/join/{redacted}",
-		"/invitations/abc":               "/invitations/{redacted}",
-		"/site/workspaces/7/csv-exports": "/site/workspaces/7/csv-exports",
-		"/site/workspaces/7/settings/team/invitations/new": "/site/workspaces/7/settings/team/invitations/new",
-		"/console/invitations/new":                         "/console/invitations/new",
-		"/workspaces/7/settings/team/invitations":          "/workspaces/7/settings/team/invitations",
-		"/site/workspaces/7/contact-imports/9":             "/site/workspaces/7/contact-imports/9",
+		"/e/u/signed.token":                             "/e/u/{redacted}",
+		"/hooks/connections/key":                        "/hooks/{redacted}",
+		"/ui/join-links/abc":                            "/ui/join-links/{redacted}",
+		"/ui/join-links/abc/accept":                     "/ui/join-links/{redacted}/accept",
+		"/ui/preferences/abc/opt-outs":                  "/ui/preferences/{redacted}/opt-outs",
+		"/ui/workspaces/7/csv-exports/abc":              "/ui/workspaces/7/csv-exports/{redacted}",
+		"/ui/workspaces/7/contact-imports/9/report/abc": "/ui/workspaces/7/contact-imports/9/report/{redacted}",
+		"/join/abc":                    "/join/{redacted}",
+		"/invitations/abc":             "/invitations/{redacted}",
+		"/ui/workspaces/7/csv-exports": "/ui/workspaces/7/csv-exports",
+		"/ui/workspaces/7/settings/team/invitations/new": "/ui/workspaces/7/settings/team/invitations/new",
+		"/console/invitations/new":                       "/console/invitations/new",
+		"/workspaces/7/settings/team/invitations":        "/workspaces/7/settings/team/invitations",
+		"/ui/workspaces/7/contact-imports/9":             "/ui/workspaces/7/contact-imports/9",
 	} {
 		got := logging.RedactedPath(path)
 
@@ -44,13 +44,13 @@ func TestRedactedPathHidesEveryCredentialParameter(t *testing.T) {
 	credentialName := regexp.MustCompile(`(?i)token|key|secret|code`)
 	// Parameters whose name matches but which identify a record or a public document.
 	public := []string{
-		"/site/legal-documents/{key}", "/site/me/optional-consents/{key}", "/legal/{key}",
-		"/site/me/passkeys/{passkeyId}",
-		"/site/workspaces/{workspaceId}/tokens/{tokenId}",
-		"/site/workspaces/{workspaceId}/personal-tokens/{personalTokenId}",
-		"/site/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}",
+		"/ui/legal-documents/{key}", "/ui/me/optional-consents/{key}", "/legal/{key}",
+		"/ui/me/passkeys/{passkeyId}",
+		"/ui/workspaces/{workspaceId}/tokens/{tokenId}",
+		"/ui/workspaces/{workspaceId}/personal-tokens/{personalTokenId}",
+		"/ui/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}",
 		"/api/tokens/{tokenId}",
-		"/staff/workspaces/{workspaceId}/holds/{holdKey}", "/service/workspaces/{workspaceId}/holds/{holdKey}",
+		"/ui-staff/workspaces/{workspaceId}/holds/{holdKey}", "/service/workspaces/{workspaceId}/holds/{holdKey}",
 	}
 	routes := make([]string, 0, 1024)
 	for contract, prefix := range map[string]string{

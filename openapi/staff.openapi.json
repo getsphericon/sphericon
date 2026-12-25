@@ -4818,7 +4818,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3000/staff",
+      "url": "http://localhost:3000/ui-staff",
       "description": "Local development staff API",
       "variables": {}
     }

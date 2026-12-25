@@ -93,7 +93,7 @@ func TestAStaffMembersEntryShowsAsSphericonStaffWithoutTheStaffId(t *testing.T) 
 	assert.Equal(t, "Sphericon staff", staff.Actor.Name.Value)
 	assert.True(t, staff.Actor.ID.IsNull(), "no StaffMember id")
 
-	rec := get(t, h.env.Server, "/staff/workspaces/"+testhelper.ID(fixtures.InitechID)+"/audit-entries", cookie)
+	rec := get(t, h.env.Server, "/ui-staff/workspaces/"+testhelper.ID(fixtures.InitechID)+"/audit-entries", cookie)
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.NotContains(t, rec.Body.String(), "op-fixture")
 	assert.NotContains(t, rec.Body.String(), "Jane Staff")
@@ -113,7 +113,7 @@ func TestTheWorkspaceAuditLogRefusesAPageSizeOverTheMaximumAndAnUnknownWorkspace
 func TestTheWorkspaceAuditLogRequiresAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 	userToken := h.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	path := "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/audit-entries"
+	path := "/ui-staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/audit-entries"
 
 	anonymous := get(t, h.env.Server, path)
 	assert.Equal(t, http.StatusUnauthorized, anonymous.Code)

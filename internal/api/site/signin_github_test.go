@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
-const signinGitHubStartPath = "/site/sign-in-providers/github/authorization"
+const signinGitHubStartPath = "/ui/sign-in-providers/github/authorization"
 
 // octo is a GitHub account whose primary email GitHub verified.
 var octo = testhelper.SigninIdentity{Subject: "583231", Login: "octo", Name: "Octo Cat", Email: "octo@corp.test", EmailVerified: true}
@@ -168,7 +168,7 @@ func TestSigninProvidersListsBothWhenBothAreConfigured(t *testing.T) {
 	fake := testhelper.NewFakeSignin(t)
 	env := testhelper.Setup(t, testhelper.WithSignin(fake), testhelper.WithSigninGitHub(fake))
 
-	listed := env.NewRedirectBrowser(t).Get(t, "/site/sign-in-providers")
+	listed := env.NewRedirectBrowser(t).Get(t, "/ui/sign-in-providers")
 
 	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"},{"name":"github","displayName":"GitHub"}],"signUpOpen":true}`, listed.Body)
 }

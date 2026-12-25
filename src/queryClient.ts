@@ -37,7 +37,7 @@ function isStaffKey(key: readonly unknown[] | undefined) {
   const operation = head === 'infinite' ? key?.[1] : head
   return (
     typeof operation === 'string' &&
-    (operation.startsWith('/staff/') || /^staff[A-Z]/.test(operation))
+    (operation.startsWith('/ui-staff/') || /^staff[A-Z]/.test(operation))
   )
 }
 

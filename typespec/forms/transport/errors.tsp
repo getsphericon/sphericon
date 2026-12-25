@@ -148,7 +148,7 @@ enum ProblemCode {
   botCheckUnavailable: "bot_check_unavailable",
 
   /** A development server's database has not run the migrations this build needs
-   * (ADR 0033); `POST /site/schema/migrations` runs them. A production Instance never
+   * (ADR 0033); `POST /ui/schema/migrations` runs them. A production Instance never
    * sends it: its start guard refuses to start instead */
   migrationsPending: "migrations_pending",
 

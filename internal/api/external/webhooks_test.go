@@ -148,7 +148,7 @@ func TestExternalWebhooksAreWorkspaceScoped(t *testing.T) {
 }
 
 // audit.entry is selectable on a Webhook endpoint only with an Enterprise license,
-// through /api as through /site (ADR 0022).
+// through /api as through /ui (ADR 0022).
 func TestExternalWebhookSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 	ctx := t.Context()
 	auditTypes := []externalapi.WebhookEventSelectionInput{testhelper.ExternalOperationalWebhook("audit.entry")}

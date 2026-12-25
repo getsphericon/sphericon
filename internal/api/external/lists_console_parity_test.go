@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// assertSameAsConsole reads the same pages of a list on /api and on /site and holds that each page
+// assertSameAsConsole reads the same pages of a list on /api and on /ui and holds that each page
 // has the same rows in the same order, and that the totals are the same (ADR 0342): both read the
 // module's one list. The rows are compared by a label both APIs show; the list of the Workspace the
 // test reads has to fill the first page, or the comparison holds nothing.

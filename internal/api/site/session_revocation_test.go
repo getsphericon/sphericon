@@ -58,7 +58,7 @@ func TestPasswordChangeEndsOtherSessionsAndKeepsTheActingOne(t *testing.T) {
 	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPut, "/site/me", acting,
+	res := sendWithSession(t, env, http.MethodPut, "/ui/me", acting,
 		`{"currentPassword":"`+fixtures.OwnerJohnPassword+`","newPassword":"brandnewpass1"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
@@ -80,7 +80,7 @@ func TestRenamingKeepsEverySession(t *testing.T) {
 	env := testhelper.Setup(t)
 	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPut, "/site/me", other, `{"name":"Johnny"}`)
+	res := sendWithSession(t, env, http.MethodPut, "/ui/me", other, `{"name":"Johnny"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
 	otherStatus := workspacesStatus(t, env, other)
@@ -93,13 +93,13 @@ func TestPasswordResetEndsEverySession(t *testing.T) {
 	env := testhelper.Setup(t)
 	old := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPost, "/site/password-resets", "",
+	res := sendWithSession(t, env, http.MethodPost, "/ui/password-resets", "",
 		`{"email":"`+fixtures.OwnerJohnEmail+`"}`)
 	require.Equal(t, http.StatusAccepted, res.Code)
 	_, body := lastSystemEmail(t, env)
 
 	// Even when the resetting browser still carries a session, no session survives.
-	res = sendWithSession(t, env, http.MethodPut, "/site/password", old,
+	res = sendWithSession(t, env, http.MethodPut, "/ui/password", old,
 		`{"token":"`+tokenFromEmail(t, body)+`","password":"brandnewpass1"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
@@ -113,7 +113,7 @@ func TestPasswordResetEndsEverySession(t *testing.T) {
 // the confirmation token mailed to it.
 func emailChangeLink(t *testing.T, env *testhelper.TestEnv, newEmail string) string {
 	t.Helper()
-	res := sendWithSession(t, env, http.MethodPost, "/site/me/email-changes", env.SiteToken(t, fixtures.OwnerJohnEmail, nil),
+	res := sendWithSession(t, env, http.MethodPost, "/ui/me/email-changes", env.SiteToken(t, fixtures.OwnerJohnEmail, nil),
 		`{"newEmail":"`+newEmail+`","currentPassword":"`+fixtures.OwnerJohnPassword+`"}`)
 	require.Equal(t, http.StatusAccepted, res.Code)
 	_, body := lastSystemEmail(t, env)
@@ -126,7 +126,7 @@ func TestEmailChangeEndsOtherSessionsAndKeepsTheConfirmingOne(t *testing.T) {
 	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	link := emailChangeLink(t, env, "moved@example.com")
 
-	res := sendWithSession(t, env, http.MethodPost, "/site/email-change-confirmations", acting, `{"token":"`+link+`"}`)
+	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", acting, `{"token":"`+link+`"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
 	otherStatus := workspacesStatus(t, env, other)
@@ -150,7 +150,7 @@ func TestEmailChangeConfirmedWithoutASessionSignsNobodyIn(t *testing.T) {
 	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	link := emailChangeLink(t, env, "moved@example.com")
 
-	res := sendWithSession(t, env, http.MethodPost, "/site/email-change-confirmations", "", `{"token":"`+link+`"}`)
+	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", "", `{"token":"`+link+`"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
 	otherStatus := workspacesStatus(t, env, other)
@@ -164,7 +164,7 @@ func TestEmailChangeConfirmedUnderAnotherUsersSessionKeepsThatSession(t *testing
 	link := emailChangeLink(t, env, "moved@example.com")
 	someoneElse := env.SiteToken(t, fixtures.MemberMaryEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPost, "/site/email-change-confirmations", someoneElse, `{"token":"`+link+`"}`)
+	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", someoneElse, `{"token":"`+link+`"}`)
 	require.Equal(t, http.StatusOK, res.Code)
 
 	reissuedToken := reissued(t, res)
@@ -178,7 +178,7 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodDelete, "/site/me/sessions", acting, "")
+	res := sendWithSession(t, env, http.MethodDelete, "/ui/me/sessions", acting, "")
 	require.Equal(t, http.StatusNoContent, res.Code)
 
 	otherStatus := workspacesStatus(t, env, other)
@@ -200,6 +200,6 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 
 func TestSignOutEverywhereNeedsASession(t *testing.T) {
 	env := testhelper.Setup(t)
-	res := sendWithSession(t, env, http.MethodDelete, "/site/me/sessions", "", "")
+	res := sendWithSession(t, env, http.MethodDelete, "/ui/me/sessions", "", "")
 	assert.Equal(t, http.StatusUnauthorized, res.Code)
 }

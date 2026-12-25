@@ -28,7 +28,7 @@ export const getSiteEmailPreviewCreateResponseMock = (overrideResponse: Partial<
 
 
 export const getSiteEmailPreviewCreateMockHandler = (overrideResponse?: SitePreviewEmailResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewEmailInput>>[0]) => Promise<SitePreviewEmailResult> | SitePreviewEmailResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SitePreviewEmailInput>('*/site/workspaces/:workspaceId/email-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewEmailInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SitePreviewEmailInput>('*/ui/workspaces/:workspaceId/email-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewEmailInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

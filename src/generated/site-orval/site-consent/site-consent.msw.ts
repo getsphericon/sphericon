@@ -76,7 +76,7 @@ export const getSiteContactConsentsGetResponseMock = (overrideResponse: Partial<
 
 
 export const getSitePublicConfirmationsPerformMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }>('*/site/confirmations/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.post<{ token: string }>('*/ui/confirmations/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -86,7 +86,7 @@ export const getSitePublicConfirmationsPerformMockHandler = (overrideResponse?: 
 }
 
 export const getSitePublicConfirmationsReadMockHandler = (overrideResponse?: SiteConfirmationPage | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SiteConfirmationPage> | SiteConfirmationPage), options?: RequestHandlerOptions) => {
-  return http.get<{ token: string }>('*/site/confirmations/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.get<{ token: string }>('*/ui/confirmations/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -98,7 +98,7 @@ export const getSitePublicConfirmationsReadMockHandler = (overrideResponse?: Sit
 }
 
 export const getSitePublicConfirmationsCreateRenewalMockHandler = (overrideResponse?: ConfirmationRequestResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<ConfirmationRequestResult> | ConfirmationRequestResult), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }>('*/site/confirmations/:token/renewals', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.post<{ token: string }>('*/ui/confirmations/:token/renewals', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -110,7 +110,7 @@ export const getSitePublicConfirmationsCreateRenewalMockHandler = (overrideRespo
 }
 
 export const getSitePublicPreferencesReadMockHandler = (overrideResponse?: SitePreferencePage | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferencePage> | SitePreferencePage), options?: RequestHandlerOptions) => {
-  return http.get<{ token: string }>('*/site/preferences/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.get<{ token: string }>('*/ui/preferences/:token', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -122,7 +122,7 @@ export const getSitePublicPreferencesReadMockHandler = (overrideResponse?: SiteP
 }
 
 export const getSitePublicPreferencesCreateConfirmationRequestMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }>('*/site/preferences/:token/confirmation-requests', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.post<{ token: string }>('*/ui/preferences/:token/confirmation-requests', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -134,7 +134,7 @@ export const getSitePublicPreferencesCreateConfirmationRequestMockHandler = (ove
 }
 
 export const getSitePublicPreferencesCreateEngagementTrackingGrantMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }>('*/site/preferences/:token/engagement-tracking-grants', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.post<{ token: string }>('*/ui/preferences/:token/engagement-tracking-grants', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -146,7 +146,7 @@ export const getSitePublicPreferencesCreateEngagementTrackingGrantMockHandler = 
 }
 
 export const getSitePublicPreferencesCreateEngagementTrackingRefusalMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }>('*/site/preferences/:token/engagement-tracking-refusals', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.post<{ token: string }>('*/ui/preferences/:token/engagement-tracking-refusals', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -158,7 +158,7 @@ export const getSitePublicPreferencesCreateEngagementTrackingRefusalMockHandler 
 }
 
 export const getSitePublicPreferencesCreateFreshLinkMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }>('*/site/preferences/:token/fresh-links', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
+  return http.post<{ token: string }>('*/ui/preferences/:token/fresh-links', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -170,7 +170,7 @@ export const getSitePublicPreferencesCreateFreshLinkMockHandler = (overrideRespo
 }
 
 export const getSitePublicPreferencesCreateOptOutMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceOptOutInput>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }, SitePreferenceOptOutInput>('*/site/preferences/:token/opt-outs', async (info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceOptOutInput>>[0]) => {
+  return http.post<{ token: string }, SitePreferenceOptOutInput>('*/ui/preferences/:token/opt-outs', async (info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceOptOutInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -182,7 +182,7 @@ export const getSitePublicPreferencesCreateOptOutMockHandler = (overrideResponse
 }
 
 export const getSitePublicPreferencesCreateReturnMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceReturnInput>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
-  return http.post<{ token: string }, SitePreferenceReturnInput>('*/site/preferences/:token/returns', async (info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceReturnInput>>[0]) => {
+  return http.post<{ token: string }, SitePreferenceReturnInput>('*/ui/preferences/:token/returns', async (info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceReturnInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -194,7 +194,7 @@ export const getSitePublicPreferencesCreateReturnMockHandler = (overrideResponse
 }
 
 export const getSiteConfirmationRequestsCreateMockHandler = (overrideResponse?: ConfirmationRequestResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<ConfirmationRequestResult> | ConfirmationRequestResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; contactId: string }>('*/site/workspaces/:workspaceId/contacts/:contactId/confirmation-requests', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId/confirmation-requests', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -206,7 +206,7 @@ export const getSiteConfirmationRequestsCreateMockHandler = (overrideResponse?: 
 }
 
 export const getSiteContactConsentsGetMockHandler = (overrideResponse?: ContactConsent | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<ContactConsent> | ContactConsent), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; contactId: string }>('*/site/workspaces/:workspaceId/contacts/:contactId/consent', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId/consent', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -218,7 +218,7 @@ export const getSiteContactConsentsGetMockHandler = (overrideResponse?: ContactC
 }
 
 export const getSiteContactOptOutsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ContactOptOutInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; contactId: string }, ContactOptOutInput>('*/site/workspaces/:workspaceId/contacts/:contactId/opt-outs', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ContactOptOutInput>>[0]) => {
+  return http.post<{ workspaceId: string; contactId: string }, ContactOptOutInput>('*/ui/workspaces/:workspaceId/contacts/:contactId/opt-outs', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ContactOptOutInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

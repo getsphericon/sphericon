@@ -25,7 +25,7 @@ Security fixes are released for the latest minor release of the current major ve
 
 In scope:
 
-- the sphericon server and its three API surfaces (`/site`, `/api`, `/collect`);
+- the sphericon server and its three API surfaces (`/ui`, `/api`, `/collect`);
 - the web application and the tracker snippet (`/t.js`, `@sphericon/analytics`);
 - authentication, authorization and workspace isolation (cross-tenant access);
 - the Enterprise code under `ee/`;

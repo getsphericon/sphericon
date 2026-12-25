@@ -80,7 +80,7 @@ export const getStaffMeGetUrl = () => {
 
 
 
-  return `/staff/me`
+  return `/ui-staff/me`
 }
 
 /**
@@ -120,7 +120,7 @@ export const staffMeGet = async ( options?: RequestInit): Promise<StaffMeResourc
 
 export const getStaffMeGetQueryKey = () => {
     const queryKey = [
-    `/staff/me`
+    `/ui-staff/me`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffMeGet>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
@@ -253,7 +253,7 @@ export const getStaffMeReplaceAuthenticatorUrl = () => {
 
 
 
-  return `/staff/me/authenticator`
+  return `/ui-staff/me/authenticator`
 }
 
 /**
@@ -341,7 +341,7 @@ export const useStaffMeReplaceAuthenticator = <TError = globalThis.Error & { inf
 
 
 
-  return `/staff/me/authenticator/replacement`
+  return `/ui-staff/me/authenticator/replacement`
 }
 
 /**
@@ -429,7 +429,7 @@ export const useStaffMeStartAuthenticatorReplacement = <TError = globalThis.Erro
 
 
 
-  return `/staff/me/password`
+  return `/ui-staff/me/password`
 }
 
 /**

@@ -11,7 +11,7 @@ import (
 
 // ContactDataExportsCreate streams the subject-access Data export of one contact (ADR 0021). It
 // needs the contacts:export scope, whose User holds the Permission of the same name, and the export
-// is audited as contact.export (ADR 0022). The CSV export of many Contacts is /site's only (ADR 0138).
+// is audited as contact.export (ADR 0022). The CSV export of many Contacts is /ui's only (ADR 0138).
 func (h *Handlers) ContactDataExportsCreate(ctx context.Context, params externalapi.ContactDataExportsCreateParams) (externalapi.ContactDataExportsCreateRes, error) {
 	d, err := h.Exports.Open(ctx, auth.TokenScoped(ctx), inputs.ContactDataExport(params))
 	if err != nil {

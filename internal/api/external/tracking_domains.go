@@ -11,7 +11,7 @@ import (
 )
 
 // The Tracking domain operations are thin adapters over internal/domain/sending/trackingdomains
-// (ADR 0071), the module /site shares. No operation can set a state: only the live check does.
+// (ADR 0071), the module /ui shares. No operation can set a state: only the live check does.
 
 // TrackingDomainsList returns the Workspace's Tracking domains with the CNAME to publish.
 func (h *Handlers) TrackingDomainsList(ctx context.Context) (*externalapi.TrackingDomainList, error) {

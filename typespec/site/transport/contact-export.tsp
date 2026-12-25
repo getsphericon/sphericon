@@ -1,4 +1,4 @@
-// The Contact export document and its downloads: /site and /api answer with the same.
+// The Contact export document and its downloads: /ui and /api answer with the same.
 
 using TypeSpec.Http;
 

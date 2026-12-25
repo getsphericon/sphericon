@@ -20,7 +20,7 @@ import (
 
 // The Split report's goal rate (ADR 0192): Acme's shoppers are enrolled by an Event and sent down a
 // path by the hash, the module clock moves on, the goal Event arrives on its own, and the Owner reads
-// the report on /site.
+// the report on /ui.
 
 // holdouts is a Split of the given paths, each sending nothing, whose goal is the plain Event
 // boughtAction.

@@ -25,7 +25,7 @@ func shownList(authors []siteapi.Author) []shown {
 	})
 }
 
-// segmentOf reads the Acme Segment id through /site, as its Owner.
+// segmentOf reads the Acme Segment id through /ui, as its Owner.
 func segmentOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteSegmentResource {
 	t.Helper()
 	s, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentsGet(t.Context(),

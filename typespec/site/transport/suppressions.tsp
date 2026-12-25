@@ -1,4 +1,4 @@
-// Why and on which Channel a destination is suppressed: /site and /api show the same.
+// Why and on which Channel a destination is suppressed: /ui and /api show the same.
 
 namespace Sphericon;
 

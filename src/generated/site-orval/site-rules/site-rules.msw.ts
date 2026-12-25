@@ -519,7 +519,7 @@ export const getSiteRulesReviewResponseMock = (overrideResponse: Partial<Extract
 
 
 export const getSiteRulesListMockHandler = (overrideResponse?: SiteRulesList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteRulesList200> | SiteRulesList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/rules', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/rules', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -531,7 +531,7 @@ export const getSiteRulesListMockHandler = (overrideResponse?: SiteRulesList200 
 }
 
 export const getSiteRulesCreateMockHandler = (overrideResponse?: SiteRuleResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateRuleInput>>[0]) => Promise<SiteRuleResource> | SiteRuleResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateRuleInput>('*/site/workspaces/:workspaceId/rules', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateRuleInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateRuleInput>('*/ui/workspaces/:workspaceId/rules', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateRuleInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -543,7 +543,7 @@ export const getSiteRulesCreateMockHandler = (overrideResponse?: SiteRuleResourc
 }
 
 export const getSiteRulesGetMockHandler = (overrideResponse?: SiteRuleResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => Promise<SiteRuleResource> | SiteRuleResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; ruleId: string }>('*/site/workspaces/:workspaceId/rules/:ruleId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; ruleId: string }>('*/ui/workspaces/:workspaceId/rules/:ruleId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -555,7 +555,7 @@ export const getSiteRulesGetMockHandler = (overrideResponse?: SiteRuleResource |
 }
 
 export const getSiteRulesUpdateMockHandler = (overrideResponse?: SiteRuleResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>>[0]) => Promise<SiteRuleResource> | SiteRuleResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>('*/site/workspaces/:workspaceId/rules/:ruleId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>>[0]) => {
+  return http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>('*/ui/workspaces/:workspaceId/rules/:ruleId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -567,7 +567,7 @@ export const getSiteRulesUpdateMockHandler = (overrideResponse?: SiteRuleResourc
 }
 
 export const getSiteRulesDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; ruleId: string }>('*/site/workspaces/:workspaceId/rules/:ruleId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; ruleId: string }>('*/ui/workspaces/:workspaceId/rules/:ruleId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -577,7 +577,7 @@ export const getSiteRulesDeleteMockHandler = (overrideResponse?: void | ((info: 
 }
 
 export const getSiteRulesDeactivateMockHandler = (overrideResponse?: SiteRuleResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => Promise<SiteRuleResource> | SiteRuleResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; ruleId: string }>('*/site/workspaces/:workspaceId/rules/:ruleId/deactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; ruleId: string }>('*/ui/workspaces/:workspaceId/rules/:ruleId/deactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -589,7 +589,7 @@ export const getSiteRulesDeactivateMockHandler = (overrideResponse?: SiteRuleRes
 }
 
 export const getSiteRulesCreateFiringPreviewMockHandler = (overrideResponse?: RuleDryRunResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }, DryRunRuleInput>>[0]) => Promise<RuleDryRunResource> | RuleDryRunResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>('*/site/workspaces/:workspaceId/rules/:ruleId/firing-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }, DryRunRuleInput>>[0]) => {
+  return http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>('*/ui/workspaces/:workspaceId/rules/:ruleId/firing-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }, DryRunRuleInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -601,7 +601,7 @@ export const getSiteRulesCreateFiringPreviewMockHandler = (overrideResponse?: Ru
 }
 
 export const getSiteRuleFiringsListMockHandler = (overrideResponse?: SiteRuleFiringsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => Promise<SiteRuleFiringsList200> | SiteRuleFiringsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; ruleId: string }>('*/site/workspaces/:workspaceId/rules/:ruleId/firings', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; ruleId: string }>('*/ui/workspaces/:workspaceId/rules/:ruleId/firings', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -613,7 +613,7 @@ export const getSiteRuleFiringsListMockHandler = (overrideResponse?: SiteRuleFir
 }
 
 export const getSiteRulesPublishMockHandler = (overrideResponse?: SiteRuleResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }, RevisionInput>>[0]) => Promise<SiteRuleResource> | SiteRuleResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; ruleId: string }, RevisionInput>('*/site/workspaces/:workspaceId/rules/:ruleId/publish', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }, RevisionInput>>[0]) => {
+  return http.post<{ workspaceId: string; ruleId: string }, RevisionInput>('*/ui/workspaces/:workspaceId/rules/:ruleId/publish', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }, RevisionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -625,7 +625,7 @@ export const getSiteRulesPublishMockHandler = (overrideResponse?: SiteRuleResour
 }
 
 export const getSiteRulesRevertMockHandler = (overrideResponse?: SiteRuleResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => Promise<SiteRuleResource> | SiteRuleResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; ruleId: string }>('*/site/workspaces/:workspaceId/rules/:ruleId/revert', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; ruleId: string }>('*/ui/workspaces/:workspaceId/rules/:ruleId/revert', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -637,7 +637,7 @@ export const getSiteRulesRevertMockHandler = (overrideResponse?: SiteRuleResourc
 }
 
 export const getSiteRulesReviewMockHandler = (overrideResponse?: SiteRuleDraftReview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => Promise<SiteRuleDraftReview> | SiteRuleDraftReview), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; ruleId: string }>('*/site/workspaces/:workspaceId/rules/:ruleId/review', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; ruleId: string }>('*/ui/workspaces/:workspaceId/rules/:ruleId/review', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; ruleId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

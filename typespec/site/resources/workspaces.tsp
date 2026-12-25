@@ -608,7 +608,7 @@ model SiteSendingWindow {
   days: SendingWindowWeek;
 }
 
-/** The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's
+/** The Workspace's sending rules as /ui shows them (ADR 0134, ADR 0137), with the Workspace's
  * revision. Every member reads them. */
 model SiteSendingRulesResource {
   /** The Frequency caps */

@@ -33,7 +33,7 @@ func feedbackBounce(id, destination, statusCode, reason string, hard bool) strin
 }
 
 // bounceKindsOf are the bounce kinds of the bounces recorded for address, as the Events list of
-// /site shows them.
+// /ui shows them.
 func bounceKindsOf(t *testing.T, env *testhelper.TestEnv, address string) []string {
 	t.Helper()
 	items := testhelper.EventsOfAddress(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, address, systemevent.EmailBounced)
@@ -44,7 +44,7 @@ func bounceKindsOf(t *testing.T, env *testhelper.TestEnv, address string) []stri
 	})
 }
 
-// isListedSuppressed is whether the Suppressions list of /site names address.
+// isListedSuppressed is whether the Suppressions list of /ui names address.
 func isListedSuppressed(t *testing.T, env *testhelper.TestEnv, address string) bool {
 	t.Helper()
 	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
@@ -235,7 +235,7 @@ func TestADomainWithNoSendsHasNoSenderRejectionRate(t *testing.T) {
 }
 
 // A Test send leaves no figure: neither its Sender rejection nor its hard bounce moves a rate, on
-// /site and on /api. Its hard bounce still suppresses the address, which does not exist.
+// /ui and on /api. Its hard bounce still suppresses the address, which does not exist.
 func TestATestSendsBounceMovesNoRate(t *testing.T) {
 	for _, tc := range []struct {
 		name, details, kind string

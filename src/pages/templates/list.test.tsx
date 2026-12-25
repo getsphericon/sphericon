@@ -16,7 +16,7 @@ import { TemplatesListPage } from './list.tsx'
 
 const WORKSPACE_ID = { workspaceId: '101' }
 const LIST_ROUTE = routeMount(templatesRoute, WORKSPACE_ID)
-const LIST_REQUEST = 'GET /site/workspaces/101/templates?page=1&pageSize=10'
+const LIST_REQUEST = 'GET /ui/workspaces/101/templates?page=1&pageSize=10'
 
 const WELCOME = emailTemplate({ id: testId(1), subject: 'Hello there', body: '', doc: null })
 const RECEIPT = emailTemplate({

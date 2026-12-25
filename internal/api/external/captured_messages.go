@@ -11,7 +11,7 @@ import (
 )
 
 // The Captured message operations are thin adapters over internal/domain/sending/capturedmessages,
-// the module /site shares. Reading needs captured_messages:read, deleting captured_messages:write.
+// the module /ui shares. Reading needs captured_messages:read, deleting captured_messages:write.
 
 // CapturedMessagesList returns the Workspace's Captured messages, newest first, without content.
 func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.CapturedMessagesListParams) (*externalapi.CapturedMessagePage, error) {

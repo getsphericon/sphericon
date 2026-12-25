@@ -85,7 +85,7 @@ export const getSiteAnalyticsClicksByLinkUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/clicks-by-link?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/clicks-by-link`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/clicks-by-link?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/clicks-by-link`
 }
 
 /**
@@ -127,7 +127,7 @@ export const siteAnalyticsClicksByLink = async (workspaceId: EntityId,
 export const getSiteAnalyticsClicksByLinkQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsClicksByLinkParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/clicks-by-link`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/clicks-by-link`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsClicksByLink>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -278,7 +278,7 @@ export const getSiteAnalyticsEmailReportUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/email?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/email`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/email?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/email`
 }
 
 /**
@@ -320,7 +320,7 @@ export const siteAnalyticsEmailReport = async (workspaceId: EntityId,
 export const getSiteAnalyticsEmailReportQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsEmailReportParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/email`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/email`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsEmailReport>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -471,7 +471,7 @@ export const getSiteAnalyticsDeliverabilityUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/email/deliverability?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/email/deliverability`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/email/deliverability?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/email/deliverability`
 }
 
 /**
@@ -513,7 +513,7 @@ export const siteAnalyticsDeliverability = async (workspaceId: EntityId,
 export const getSiteAnalyticsDeliverabilityQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsDeliverabilityParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/email/deliverability`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/email/deliverability`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsDeliverability>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -664,7 +664,7 @@ export const getSiteAnalyticsOpensByHourUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/email/opens-by-hour?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/email/opens-by-hour`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/email/opens-by-hour?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/email/opens-by-hour`
 }
 
 /**
@@ -706,7 +706,7 @@ export const siteAnalyticsOpensByHour = async (workspaceId: EntityId,
 export const getSiteAnalyticsOpensByHourQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsOpensByHourParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/email/opens-by-hour`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/email/opens-by-hour`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsOpensByHour>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -857,7 +857,7 @@ export const getSiteAnalyticsEventsUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/events?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/events`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/events?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/events`
 }
 
 /**
@@ -899,7 +899,7 @@ export const siteAnalyticsEvents = async (workspaceId: EntityId,
 export const getSiteAnalyticsEventsQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsEventsParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/events`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/events`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsEvents>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1050,7 +1050,7 @@ export const getSiteAnalyticsNewPeopleUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/new-people?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/new-people`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/new-people?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/new-people`
 }
 
 /**
@@ -1092,7 +1092,7 @@ export const siteAnalyticsNewPeople = async (workspaceId: EntityId,
 export const getSiteAnalyticsNewPeopleQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsNewPeopleParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/new-people`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/new-people`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1243,7 +1243,7 @@ export const getSiteAnalyticsOverviewUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/overview?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/overview`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/overview?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/overview`
 }
 
 /**
@@ -1285,7 +1285,7 @@ export const siteAnalyticsOverview = async (workspaceId: EntityId,
 export const getSiteAnalyticsOverviewQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsOverviewParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/overview`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/overview`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsOverview>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1436,7 +1436,7 @@ export const getSiteAnalyticsRecentActivityUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/recent-activity?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/recent-activity`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/recent-activity?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/recent-activity`
 }
 
 /**
@@ -1478,7 +1478,7 @@ export const siteAnalyticsRecentActivity = async (workspaceId: EntityId,
 export const getSiteAnalyticsRecentActivityQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsRecentActivityParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/recent-activity`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/recent-activity`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsRecentActivity>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1629,7 +1629,7 @@ export const getSiteAnalyticsRevenueUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/revenue?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/revenue`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/revenue?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/revenue`
 }
 
 /**
@@ -1672,7 +1672,7 @@ export const siteAnalyticsRevenue = async (workspaceId: EntityId,
 export const getSiteAnalyticsRevenueQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsRevenueParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/revenue`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/revenue`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsRevenue>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1847,7 +1847,7 @@ export const getSiteAnalyticsSmsReportUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/sms?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/sms`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/sms?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/sms`
 }
 
 /**
@@ -1889,7 +1889,7 @@ export const siteAnalyticsSmsReport = async (workspaceId: EntityId,
 export const getSiteAnalyticsSmsReportQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsSmsReportParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/sms`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/sms`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsSmsReport>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2040,7 +2040,7 @@ export const getSiteAnalyticsSubscribedPeopleUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/subscribed-people?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/subscribed-people`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/subscribed-people?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/subscribed-people`
 }
 
 /**
@@ -2082,7 +2082,7 @@ export const siteAnalyticsSubscribedPeople = async (workspaceId: EntityId,
 export const getSiteAnalyticsSubscribedPeopleQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsSubscribedPeopleParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/subscribed-people`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/subscribed-people`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsSubscribedPeople>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -2233,7 +2233,7 @@ export const getSiteAnalyticsTelegramReportUrl = (workspaceId: EntityId,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/analytics/telegram?${stringifiedParams}` : `/site/workspaces/${workspaceId}/analytics/telegram`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/telegram?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/telegram`
 }
 
 /**
@@ -2275,7 +2275,7 @@ export const siteAnalyticsTelegramReport = async (workspaceId: EntityId,
 export const getSiteAnalyticsTelegramReportQueryKey = (workspaceId: EntityId,
     params?: SiteAnalyticsTelegramReportParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/analytics/telegram`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/analytics/telegram`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

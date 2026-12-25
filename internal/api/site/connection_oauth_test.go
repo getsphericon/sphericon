@@ -332,7 +332,7 @@ func assertShopifyOAuthMetadata(t *testing.T, env *testhelper.TestEnv, params si
 	member := env.SiteActorVia(t, fixtures.MemberMaryEmail, capture.options()...)
 	_, err := member.SiteConnectionsGet(t.Context(), params)
 	require.NoError(t, err)
-	require.Equal(t, []string{"/site/workspaces/" + string(params.WorkspaceID) + "/connections/" + string(params.ConnectionID)}, capture.paths)
+	require.Equal(t, []string{"/ui/workspaces/" + string(params.WorkspaceID) + "/connections/" + string(params.ConnectionID)}, capture.paths)
 	body := capture.bodies[0]
 	var fields map[string]json.RawMessage
 	require.NoError(t, json.Unmarshal([]byte(body), &fields))

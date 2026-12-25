@@ -36,7 +36,7 @@ export const getSitePersonalTokensCreateResponseMock = (overrideResponse: Partia
 
 
 export const getSitePersonalTokensGrantableScopesMockHandler = (overrideResponse?: PersonalScope[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<PersonalScope[]> | PersonalScope[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/personal-token-scopes', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/personal-token-scopes', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -48,7 +48,7 @@ export const getSitePersonalTokensGrantableScopesMockHandler = (overrideResponse
 }
 
 export const getSitePersonalTokensListMockHandler = (overrideResponse?: SitePersonalTokenResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SitePersonalTokenResource[]> | SitePersonalTokenResource[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/personal-tokens', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/personal-tokens', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -60,7 +60,7 @@ export const getSitePersonalTokensListMockHandler = (overrideResponse?: SitePers
 }
 
 export const getSitePersonalTokensCreateMockHandler = (overrideResponse?: SiteCreatePersonalTokenResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreatePersonalTokenInput>>[0]) => Promise<SiteCreatePersonalTokenResponse> | SiteCreatePersonalTokenResponse), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreatePersonalTokenInput>('*/site/workspaces/:workspaceId/personal-tokens', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreatePersonalTokenInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreatePersonalTokenInput>('*/ui/workspaces/:workspaceId/personal-tokens', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreatePersonalTokenInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -72,7 +72,7 @@ export const getSitePersonalTokensCreateMockHandler = (overrideResponse?: SiteCr
 }
 
 export const getSitePersonalTokensDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; personalTokenId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; personalTokenId: string }>('*/site/workspaces/:workspaceId/personal-tokens/:personalTokenId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; personalTokenId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; personalTokenId: string }>('*/ui/workspaces/:workspaceId/personal-tokens/:personalTokenId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; personalTokenId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

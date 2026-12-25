@@ -239,7 +239,7 @@ SPHERICON_DIFF_DATABASE_URL = "postgres://{{ env.PGUSER }}@{{ env.PGHOST }}:{{ e
 # `port` is `auto`: the primary checkout gets the base port (today's ports), a linked worktree
 # a free slot (base + offset), exported as <NAME>_PORT and visible to `mise env` before any
 # daemon runs. `ready_port` cannot be templated, so readiness is a `ready_cmd` on that port.
-# Entry point is Caddy: it terminates TLS and routes /site, /api, /collect to the
+# Entry point is Caddy: it terminates TLS and routes /ui, /ui-staff, /api, /collect to the
 # backend and everything else to Vite (see Caddyfile). Run `caddy trust` once so the
 # browser accepts Caddy's local CA.
 

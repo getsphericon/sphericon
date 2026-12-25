@@ -1,4 +1,4 @@
-// Package staff is the core /staff surface (ADR 0026, ADR 0063): the Staff member's sign-in, the
+// Package staff is the core /ui-staff surface (ADR 0026, ADR 0063): the Staff member's sign-in, the
 // signed-in Staff member and the Instance's own settings (its Sign-up items and its Telemetry
 // report), served on every Instance in both Modes and without a License key.
 // The Enterprise sections of the console are a contract of their own (gen/staffee, ee/api/staff),
@@ -28,7 +28,7 @@ var (
 	inputs = &resources.InputsImpl{}
 )
 
-// Surface is the core /staff API: the handlers and the security handler over the Staff member
+// Surface is the core /ui-staff API: the handlers and the security handler over the Staff member
 // module, for the composition root to mount.
 type Surface struct {
 	handlers *Handlers
@@ -37,7 +37,7 @@ type Surface struct {
 
 // NewSurface builds the surface over the Staff member module, the Sign-up items and the Instance
 // state with its Telemetry report, or nil while the Staff sign-in is off (no Staff member secret),
-// in which case nothing under /staff is served.
+// in which case nothing under /ui-staff is served.
 func NewSurface(m *staffmembers.Module, items *signupitems.Module, inst *instancestates.Settings, telemetry *instancestates.Telemetry, activity *instancestates.Activity, queue *jobqueue.Queue) *Surface {
 	if m.Sessions() == nil {
 		return nil
@@ -48,7 +48,7 @@ func NewSurface(m *staffmembers.Module, items *signupitems.Module, inst *instanc
 	}
 }
 
-// Server builds the ogen server under the /staff prefix. opts carry what the composition root
+// Server builds the ogen server under the /ui-staff prefix. opts carry what the composition root
 // owns, including the not-found handler that serves the Enterprise sections.
 func (s *Surface) Server(opts ...staffapi.ServerOption) (http.Handler, error) {
 	return staffapi.NewServer(s.handlers, s.security,

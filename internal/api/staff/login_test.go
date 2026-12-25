@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The core /staff surface runs on every Instance without a License key (ADR 0063), so every
+// The core /ui-staff surface runs on every Instance without a License key (ADR 0063), so every
 // test here runs unlicensed unless it says otherwise.
 
 type harness struct {
@@ -134,12 +134,12 @@ func TestWithoutALicenseTheEnterpriseRoutesAnswer404AndTheCoreOnesAnswer(t *test
 	h := newHarness(t)
 	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
-	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID), "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/audit-entries", "/staff/sign-up-survey", "/staff/unknown"} {
+	for _, path := range []string{"/ui-staff/workspaces", "/ui-staff/workspaces/" + testhelper.ID(fixtures.AcmeID), "/ui-staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/audit-entries", "/ui-staff/sign-up-survey", "/ui-staff/unknown"} {
 		rec := get(t, h.env.Server, path, cookie)
 		assert.Equal(t, http.StatusNotFound, rec.Code, path)
 		assert.NotContains(t, rec.Header().Get("Content-Type"), "text/html", "%s must not fall through to the SPA shell", path)
 	}
-	me := get(t, h.env.Server, "/staff/me", cookie)
+	me := get(t, h.env.Server, "/ui-staff/me", cookie)
 	assert.Equal(t, http.StatusOK, me.Code)
 }
 
@@ -147,8 +147,8 @@ func TestWithTheLicenseTheEnterpriseRoutesNeedAStaffSession(t *testing.T) {
 	h := newLicensedHarness(t)
 	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
-	anonymous := get(t, h.env.Server, "/staff/workspaces")
-	signedIn := get(t, h.env.Server, "/staff/workspaces", cookie)
+	anonymous := get(t, h.env.Server, "/ui-staff/workspaces")
+	signedIn := get(t, h.env.Server, "/ui-staff/workspaces", cookie)
 
 	assert.Equal(t, http.StatusUnauthorized, anonymous.Code)
 	assert.Equal(t, http.StatusOK, signedIn.Code)
@@ -157,12 +157,12 @@ func TestWithTheLicenseTheEnterpriseRoutesNeedAStaffSession(t *testing.T) {
 func TestWithoutAStaffSecretTheWholeSurfaceIs404(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutStaffSecret())
 
-	for _, path := range []string{"/staff/me", "/staff/session/second-factor", "/staff/instance", "/staff/workspaces"} {
+	for _, path := range []string{"/ui-staff/me", "/ui-staff/session/second-factor", "/ui-staff/instance", "/ui-staff/workspaces"} {
 		rec := get(t, h.env.Server, path)
 		assert.Equal(t, http.StatusNotFound, rec.Code, path)
 		assert.NotContains(t, rec.Header().Get("Content-Type"), "text/html", "%s must not fall through to the SPA shell", path)
 	}
-	rec := post(t, h.env.Server, "/staff/session",
+	rec := post(t, h.env.Server, "/ui-staff/session",
 		`{"email":"`+fixtures.StaffEnrolledEmail+`","password":"`+fixtures.StaffEnrolledPassword+`"}`)
 	assert.Equal(t, http.StatusNotFound, rec.Code, "no StaffMember can sign in without the secret")
 }
@@ -324,7 +324,7 @@ func TestAUserSessionNeverOpensTheStaffSurface(t *testing.T) {
 	userToken := h.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
 	requireProblem(t, testhelper.ErrOf(h.me(t, userToken)), http.StatusUnauthorized)
-	rec := get(t, h.env.Server, "/staff/me", testhelper.RequestCookie("JWT", userToken))
+	rec := get(t, h.env.Server, "/ui-staff/me", testhelper.RequestCookie("JWT", userToken))
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }
 
@@ -333,7 +333,7 @@ func TestAnStaffSessionNeverOpensSite(t *testing.T) {
 	token := h.signedIn(t, fixtures.StaffEnrolledEmail).Value
 
 	for _, name := range []string{"JWT", "STAFF_JWT"} {
-		rec := get(t, h.env.Server, "/site/workspaces", testhelper.RequestCookie(name, token))
+		rec := get(t, h.env.Server, "/ui/workspaces", testhelper.RequestCookie(name, token))
 		assert.Equal(t, http.StatusUnauthorized, rec.Code, "cookie %s", name)
 	}
 }

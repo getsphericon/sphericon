@@ -3,7 +3,7 @@
 # Thresholds are starting points; tune them to your traffic.
 #
 # The three API surfaces share one set of HTTP metrics and are told apart by oas_operation:
-# Collect* is /collect, Site* is /site, everything else is the external /api.
+# Collect* is /collect, Site* is /ui, everything else is the external /api.
 groups:
   - name: sphericon.availability
     rules:
@@ -37,7 +37,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: /site is failing {{ $value | humanizePercentage }} of requests
+          summary: /ui is failing {{ $value | humanizePercentage }} of requests
           description: More than 5% of dashboard API requests answered 5xx for 10 minutes.
           runbook_url: https://getsphericon.com/docs/operations/runbook
 
@@ -61,7 +61,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: p95 /site and /api latency is {{ $value | humanize }} ms
+          summary: p95 /ui and /api latency is {{ $value | humanize }} ms
           description: The 95th percentile of request duration has been above 2 seconds for 15 minutes.
           runbook_url: https://getsphericon.com/docs/operations/runbook
 

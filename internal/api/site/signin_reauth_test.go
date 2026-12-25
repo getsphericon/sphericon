@@ -15,11 +15,11 @@ import (
 )
 
 const (
-	enrollmentPath = "/site/me/second-factor/enrollment"
-	confirmPath    = "/site/me/second-factor/enrollment/confirm"
-	regeneratePath = "/site/me/second-factor/recovery-codes"
-	disablePath    = "/site/me/second-factor"
-	statusPath     = "/site/me/second-factor"
+	enrollmentPath = "/ui/me/second-factor/enrollment"
+	confirmPath    = "/ui/me/second-factor/enrollment/confirm"
+	regeneratePath = "/ui/me/second-factor/recovery-codes"
+	disablePath    = "/ui/me/second-factor"
+	statusPath     = "/ui/me/second-factor"
 )
 
 // reauthEnv is a Sign-in provider env on a clock the test moves.

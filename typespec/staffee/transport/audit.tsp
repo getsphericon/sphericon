@@ -1,12 +1,12 @@
 import "../../lib/main.tsp";
 
-// The actions, targets and entries of a Workspace's Audit log: /site, /staff and /api show the
+// The actions, targets and entries of a Workspace's Audit log: /ui, /ui-staff and /api show the
 // same, and filter by action. An entry is a template, as the Staff console names one more kind of
-// actor; the actor /site and /api share is in audit-log.tsp.
+// actor; the actor /ui and /api share is in audit-log.tsp.
 
 namespace Sphericon;
 
-/** Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+/** Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
  * spreads them and names one more */
 enum AuditActorKind {
   user,

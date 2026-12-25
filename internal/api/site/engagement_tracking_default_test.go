@@ -31,7 +31,7 @@ func TestAWorkspaceTracksByDefault(t *testing.T) {
 	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, got.EngagementTrackingDefault)
 }
 
-// An Owner changes the Engagement tracking default, and the Workspace reads it on /site and /api.
+// An Owner changes the Engagement tracking default, and the Workspace reads it on /ui and /api.
 func TestAnOwnerSetsTheEngagementTrackingDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 

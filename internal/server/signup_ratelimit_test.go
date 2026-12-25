@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	signupPath  = "/site/sign-ups"
+	signupPath  = "/ui/sign-ups"
 	signupLimit = 5
 )
 

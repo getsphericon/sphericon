@@ -19,7 +19,7 @@ type AuditEntriesInput struct {
 
 // AuditEntries is one page of a Workspace's Audit log, newest first by id, as the console shows it
 // (staffView: a Service credential named), with the exact total of the entries that match (ADR
-// 0342). It rides the same read path as the /site page (auditentries.Log.List), through a scope over
+// 0342). It rides the same read path as the /ui page (auditentries.Log.List), through a scope over
 // the Workspace the Staff member is looking at, so the query carries no hand-written Workspace
 // predicate; ErrWorkspaceNotFound when the Workspace does not exist. With WorkspaceDeliverability
 // and SentLast24h it is one of the three console reads this package builds a Workspace scope for

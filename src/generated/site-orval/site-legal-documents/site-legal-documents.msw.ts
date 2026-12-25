@@ -33,7 +33,7 @@ export const getSiteLegalDocumentsSignUpItemsListResponseMock = (overrideRespons
 
 
 export const getSiteLegalDocumentsGetMockHandler = (overrideResponse?: SiteLegalDocument | ((info: Parameters<HttpResponseResolver<{ key: string }>>[0]) => Promise<SiteLegalDocument> | SiteLegalDocument), options?: RequestHandlerOptions) => {
-  return http.get<{ key: string }>('*/site/legal-documents/:key', async (info: Parameters<HttpResponseResolver<{ key: string }>>[0]) => {
+  return http.get<{ key: string }>('*/ui/legal-documents/:key', async (info: Parameters<HttpResponseResolver<{ key: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -45,7 +45,7 @@ export const getSiteLegalDocumentsGetMockHandler = (overrideResponse?: SiteLegal
 }
 
 export const getSiteLegalDocumentsSignUpItemsListMockHandler = (overrideResponse?: SiteSignupItemList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteSignupItemList> | SiteSignupItemList), options?: RequestHandlerOptions) => {
-  return http.get('*/site/sign-up-items', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/sign-up-items', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

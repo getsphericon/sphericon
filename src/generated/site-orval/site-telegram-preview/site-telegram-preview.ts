@@ -50,7 +50,7 @@ export const getSiteTelegramPreviewCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/telegram-previews`
+  return `/ui/workspaces/${workspaceId}/telegram-previews`
 }
 
 /**

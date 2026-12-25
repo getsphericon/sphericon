@@ -17,7 +17,7 @@ import type {
 
 
 export const getSiteSchemaApplyMigrationsMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post('*/site/schema/migrations', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.post('*/ui/schema/migrations', async (info: Parameters<HttpResponseResolver>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

@@ -150,7 +150,7 @@ type Environment struct {
 	// call is refused. Empty refuses every bootstrap.
 	BootstrapToken string `env:"SPHERICON_BOOTSTRAP_TOKEN"`
 	// Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
-	// (`/site`, `/staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
+	// (`/ui`, `/ui-staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
 	// surfaces answer any origin without credentials either way.
 	CORSOrigins []string `env:"SPHERICON_CORS_ORIGINS" envSeparator:","`
 	// Signs sessions and open and click tracking links. The start is refused without it, unless

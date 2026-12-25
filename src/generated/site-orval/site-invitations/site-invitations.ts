@@ -82,7 +82,7 @@ export const getSitePublicInvitationsLookupUrl = (token: string,) => {
 
 
 
-  return `/site/invitations/${token}`
+  return `/ui/invitations/${token}`
 }
 
 /**
@@ -122,7 +122,7 @@ export const sitePublicInvitationsLookup = async (token: string, options?: Reque
 
 export const getSitePublicInvitationsLookupQueryKey = (token: string,) => {
     const queryKey = [
-    `/site/invitations/${token}`
+    `/ui/invitations/${token}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -255,7 +255,7 @@ export const getSitePublicInvitationsAcceptUrl = (token: string,) => {
 
 
 
-  return `/site/invitations/${token}/accept`
+  return `/ui/invitations/${token}/accept`
 }
 
 /**
@@ -350,7 +350,7 @@ export const useSitePublicInvitationsAccept = <TError = globalThis.Error & { inf
 
 
 
-  return `/site/workspaces/${workspaceId}/invitations`
+  return `/ui/workspaces/${workspaceId}/invitations`
 }
 
 /**
@@ -392,7 +392,7 @@ export const siteInvitationsList = async (workspaceId: string, options?: Request
 
 export const getSiteInvitationsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/invitations`
+    `/ui/workspaces/${workspaceId}/invitations`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteInvitationsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -557,7 +557,7 @@ export const getSiteInvitationsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/invitations`
+  return `/ui/workspaces/${workspaceId}/invitations`
 }
 
 /**
@@ -660,7 +660,7 @@ export const useSiteInvitationsCreate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/invitations/${invitationId}`
+  return `/ui/workspaces/${workspaceId}/invitations/${invitationId}`
 }
 
 /**
@@ -760,7 +760,7 @@ export const useSiteInvitationsDelete = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/invitations/${invitationId}/resend`
+  return `/ui/workspaces/${workspaceId}/invitations/${invitationId}/resend`
 }
 
 /**

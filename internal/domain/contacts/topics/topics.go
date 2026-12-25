@@ -139,7 +139,7 @@ func (m *Module) Get(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Topic,
 }
 
 // List returns one page of the Workspace's Topics, ascending by id: the kept ones, or with Archived
-// the archived ones: the one list /site and /api both read (ADR 0342).
+// the archived ones: the one list /ui and /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Topic], error) {
 	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(topic.FieldID)))
 }

@@ -44,7 +44,7 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
     ]),
     http.get(getStaffMembersListUrl(), () => HttpResponse.json({ items: [member] })),
     http.put<{ memberId: string; permission: string }>(
-      '/staff/members/:memberId/grants/:permission',
+      '/ui-staff/members/:memberId/grants/:permission',
       ({ params: { memberId, permission } }) => {
         attempts.push({ id: memberId, permission })
         return grant()

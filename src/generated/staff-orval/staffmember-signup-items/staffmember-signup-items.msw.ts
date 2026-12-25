@@ -52,7 +52,7 @@ export const getStaffSignUpItemsCreateVersionResponseMock = (overrideResponse: P
 
 
 export const getStaffSignUpItemOrderReplaceMockHandler = (overrideResponse?: StaffSignupItemList | ((info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemOrder>>[0]) => Promise<StaffSignupItemList> | StaffSignupItemList), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, StaffSignupItemOrder>('*/staff/sign-up-item-order', async (info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemOrder>>[0]) => {
+  return http.put<PathParams, StaffSignupItemOrder>('*/ui-staff/sign-up-item-order', async (info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemOrder>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -64,7 +64,7 @@ export const getStaffSignUpItemOrderReplaceMockHandler = (overrideResponse?: Sta
 }
 
 export const getStaffSignUpItemsListMockHandler = (overrideResponse?: StaffSignupItemList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffSignupItemList> | StaffSignupItemList), options?: RequestHandlerOptions) => {
-  return http.get('*/staff/sign-up-items', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui-staff/sign-up-items', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -76,7 +76,7 @@ export const getStaffSignUpItemsListMockHandler = (overrideResponse?: StaffSignu
 }
 
 export const getStaffSignUpItemsCreateMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StaffSignupItemInput>('*/staff/sign-up-items', async (info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemInput>>[0]) => {
+  return http.post<PathParams, StaffSignupItemInput>('*/ui-staff/sign-up-items', async (info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -88,7 +88,7 @@ export const getStaffSignUpItemsCreateMockHandler = (overrideResponse?: StaffSig
 }
 
 export const getStaffSignUpItemsGetMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
-  return http.get<{ signUpItemId: string }>('*/staff/sign-up-items/:signUpItemId', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => {
+  return http.get<{ signUpItemId: string }>('*/ui-staff/sign-up-items/:signUpItemId', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -100,7 +100,7 @@ export const getStaffSignUpItemsGetMockHandler = (overrideResponse?: StaffSignup
 }
 
 export const getStaffSignUpItemsUpdateMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffSignupItemUpdate>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
-  return http.patch<{ signUpItemId: string }, StaffSignupItemUpdate>('*/staff/sign-up-items/:signUpItemId', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffSignupItemUpdate>>[0]) => {
+  return http.patch<{ signUpItemId: string }, StaffSignupItemUpdate>('*/ui-staff/sign-up-items/:signUpItemId', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffSignupItemUpdate>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -112,7 +112,7 @@ export const getStaffSignUpItemsUpdateMockHandler = (overrideResponse?: StaffSig
 }
 
 export const getStaffSignUpItemsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ signUpItemId: string }>('*/staff/sign-up-items/:signUpItemId', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => {
+  return http.delete<{ signUpItemId: string }>('*/ui-staff/sign-up-items/:signUpItemId', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -122,7 +122,7 @@ export const getStaffSignUpItemsDeleteMockHandler = (overrideResponse?: void | (
 }
 
 export const getStaffSignUpItemsSaveDraftMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentDraftInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
-  return http.put<{ signUpItemId: string }, StaffLegalDocumentDraftInput>('*/staff/sign-up-items/:signUpItemId/draft', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentDraftInput>>[0]) => {
+  return http.put<{ signUpItemId: string }, StaffLegalDocumentDraftInput>('*/ui-staff/sign-up-items/:signUpItemId/draft', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentDraftInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -134,7 +134,7 @@ export const getStaffSignUpItemsSaveDraftMockHandler = (overrideResponse?: Staff
 }
 
 export const getStaffSignUpItemsListVersionsMockHandler = (overrideResponse?: StaffLegalDocumentVersionList | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => Promise<StaffLegalDocumentVersionList> | StaffLegalDocumentVersionList), options?: RequestHandlerOptions) => {
-  return http.get<{ signUpItemId: string }>('*/staff/sign-up-items/:signUpItemId/versions', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => {
+  return http.get<{ signUpItemId: string }>('*/ui-staff/sign-up-items/:signUpItemId/versions', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -146,7 +146,7 @@ export const getStaffSignUpItemsListVersionsMockHandler = (overrideResponse?: St
 }
 
 export const getStaffSignUpItemsCreateVersionMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentPublishInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
-  return http.post<{ signUpItemId: string }, StaffLegalDocumentPublishInput>('*/staff/sign-up-items/:signUpItemId/versions', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentPublishInput>>[0]) => {
+  return http.post<{ signUpItemId: string }, StaffLegalDocumentPublishInput>('*/ui-staff/sign-up-items/:signUpItemId/versions', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentPublishInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

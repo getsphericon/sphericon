@@ -20,6 +20,9 @@ status: accepted
 > from the Staff console and grant permissions by resource and action. The CLI bootstraps the
 > first Staff member and provides password and TOTP recovery.
 
+> **Amended by [[0390-the-consoles-own-apis-are-under-ui-and-ui-staff]]:** the Staff API is under
+> `/ui-staff`, not `/staff`.
+
 [[0007-workspace-suspension-in-core]] left the Staff console and the automated detector as
 closed EE, and [[0008-operator-separate-identity]] fixed the Staff member as a separate identity. This
 ADR settles how both are built. It adds no new freeze path: both only set and clear the core

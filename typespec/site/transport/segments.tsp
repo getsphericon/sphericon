@@ -1,6 +1,6 @@
 import "./live-use.tsp";
 
-// The Segment write bodies: /site and /api take them the same way. A Segment's Condition is in
+// The Segment write bodies: /ui and /api take them the same way. A Segment's Condition is in
 // conditions.tsp.
 
 namespace Sphericon;

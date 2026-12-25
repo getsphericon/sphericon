@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Applying a new Tag on /site creates it, and the entry names the signed-in User.
+// Applying a new Tag on /ui creates it, and the entry names the signed-in User.
 func TestSiteTagCreateIsAuditedUnderTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

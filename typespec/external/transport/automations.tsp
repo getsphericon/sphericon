@@ -1,4 +1,4 @@
-// The Automation models /site and /api show and take the same way: its steps, versions, write
+// The Automation models /ui and /api show and take the same way: its steps, versions, write
 // bodies, HTTP step dry run and report.
 
 import "./engagement.tsp";

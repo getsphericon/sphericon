@@ -67,7 +67,7 @@ var ErrClosedToTokens = validation.Denied("external: the operation is not open t
 
 // permitted reports, as a refusal, whether the token of ctx may call op: the contract must declare op,
 // and the token must have the access op declares (auth.RequireAccess), so a User's own token does no
-// more than its User may on /site: a demotion takes effect on the next request.
+// more than its User may on /ui: a demotion takes effect on the next request.
 func permitted(ctx context.Context, op externalapi.OperationName) error {
 	required, declared := ExternalOperationScopes[op]
 	if !declared {

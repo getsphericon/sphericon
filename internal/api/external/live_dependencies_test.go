@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The external API refuses the same removals as /site with a 409 that names the users (ADR 0049).
+// The external API refuses the same removals as /ui with a 409 that names the users (ADR 0049).
 func TestExternalDeletesRefusedWhileLiveWorkUsesTheRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

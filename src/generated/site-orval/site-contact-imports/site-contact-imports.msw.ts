@@ -179,7 +179,7 @@ export const getSiteContactImportsRunResponseMock = (overrideResponse: Partial<E
 
 
 export const getSiteContactImportsCreateMockHandler = (overrideResponse?: SiteContactImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => Promise<SiteContactImport> | SiteContactImport), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, Blob>('*/site/workspaces/:workspaceId/contact-imports', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => {
+  return http.post<{ workspaceId: string }, Blob>('*/ui/workspaces/:workspaceId/contact-imports', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -191,7 +191,7 @@ export const getSiteContactImportsCreateMockHandler = (overrideResponse?: SiteCo
 }
 
 export const getSiteContactImportsGetMockHandler = (overrideResponse?: SiteContactImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => Promise<SiteContactImport> | SiteContactImport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; importId: string }>('*/site/workspaces/:workspaceId/contact-imports/:importId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; importId: string }>('*/ui/workspaces/:workspaceId/contact-imports/:importId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -203,7 +203,7 @@ export const getSiteContactImportsGetMockHandler = (overrideResponse?: SiteConta
 }
 
 export const getSiteContactImportsCancelMockHandler = (overrideResponse?: SiteContactImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => Promise<SiteContactImport> | SiteContactImport), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; importId: string }>('*/site/workspaces/:workspaceId/contact-imports/:importId/cancel', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; importId: string }>('*/ui/workspaces/:workspaceId/contact-imports/:importId/cancel', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -215,7 +215,7 @@ export const getSiteContactImportsCancelMockHandler = (overrideResponse?: SiteCo
 }
 
 export const getSiteContactImportsSaveMappingMockHandler = (overrideResponse?: SiteContactImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }, ContactImportMappingInput>>[0]) => Promise<SiteContactImport> | SiteContactImport), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>('*/site/workspaces/:workspaceId/contact-imports/:importId/mapping', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }, ContactImportMappingInput>>[0]) => {
+  return http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>('*/ui/workspaces/:workspaceId/contact-imports/:importId/mapping', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }, ContactImportMappingInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -227,7 +227,7 @@ export const getSiteContactImportsSaveMappingMockHandler = (overrideResponse?: S
 }
 
 export const getSiteContactImportsPreviewMockHandler = (overrideResponse?: SiteContactImportPreview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => Promise<SiteContactImportPreview> | SiteContactImportPreview), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; importId: string }>('*/site/workspaces/:workspaceId/contact-imports/:importId/preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; importId: string }>('*/ui/workspaces/:workspaceId/contact-imports/:importId/preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -239,7 +239,7 @@ export const getSiteContactImportsPreviewMockHandler = (overrideResponse?: SiteC
 }
 
 export const getSiteContactImportsCreateReportLinkMockHandler = (overrideResponse?: DownloadLink | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => Promise<DownloadLink> | DownloadLink), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; importId: string }>('*/site/workspaces/:workspaceId/contact-imports/:importId/report-links', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; importId: string }>('*/ui/workspaces/:workspaceId/contact-imports/:importId/report-links', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -251,7 +251,7 @@ export const getSiteContactImportsCreateReportLinkMockHandler = (overrideRespons
 }
 
 export const getSiteContactImportsReportMockHandler = (overrideResponse?: string | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string; token: string }>>[0]) => Promise<string> | string), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; importId: string; token: string }>('*/site/workspaces/:workspaceId/contact-imports/:importId/report/:token', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string; token: string }>>[0]) => {
+  return http.get<{ workspaceId: string; importId: string; token: string }>('*/ui/workspaces/:workspaceId/contact-imports/:importId/report/:token', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string; token: string }>>[0]) => {
 
   const resolvedBody = overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
@@ -264,7 +264,7 @@ export const getSiteContactImportsReportMockHandler = (overrideResponse?: string
 }
 
 export const getSiteContactImportsRunMockHandler = (overrideResponse?: SiteContactImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => Promise<SiteContactImport> | SiteContactImport), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; importId: string }>('*/site/workspaces/:workspaceId/contact-imports/:importId/run', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; importId: string }>('*/ui/workspaces/:workspaceId/contact-imports/:importId/run', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; importId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

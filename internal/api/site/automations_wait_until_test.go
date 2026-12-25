@@ -25,7 +25,7 @@ func createWaitUntil(t *testing.T, c *siteapi.Client, doc string) (*siteapi.Site
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
-// A Wait until round-trips through /site (ADR 0126): read, sent back as read and read again, it is
+// A Wait until round-trips through /ui (ADR 0126): read, sent back as read and read again, it is
 // the Step that was written.
 func TestSiteAutomationKeepsAWaitUntilThroughASaveOfWhatWasRead(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -69,7 +69,7 @@ func TestSiteAutomationRefusesAMalformedWaitUntil(t *testing.T) {
 	assert.Contains(t, detail, "(wait_until)")
 }
 
-// A Wait until on a date round-trips through /site as the console sends back what it read (ADR
+// A Wait until on a date round-trips through /ui as the console sends back what it read (ADR
 // 0126); one naming a Custom field the catalogue lacks is refused by the save (400), naming the
 // Step.
 func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing.T) {

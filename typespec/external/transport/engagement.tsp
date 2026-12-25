@@ -1,4 +1,4 @@
-// What a Broadcast's or an Automation's messages earned and how their links were clicked: /site
+// What a Broadcast's or an Automation's messages earned and how their links were clicked: /ui
 // and /api show the same.
 
 namespace Sphericon;

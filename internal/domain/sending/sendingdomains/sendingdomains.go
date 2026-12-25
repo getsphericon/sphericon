@@ -1,6 +1,6 @@
 // Package sendingdomains is the domain module of a Workspace's Sending domains (ADR 0010):
 // domain validation, DKIM keypair minting and sealing, the selector change rule, and the
-// verified moments a check stores. /site and /api are thin adapters over it.
+// verified moments a check stores. /ui and /api are thin adapters over it.
 //
 // Handlers hand in a *ent.Scoped and domain-typed input (not their DTOs) and get back
 // the row or a domain refusal: ErrInvalidDomain (a 400), ErrAlreadyExists (a

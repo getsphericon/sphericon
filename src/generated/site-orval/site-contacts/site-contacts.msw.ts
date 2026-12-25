@@ -82,7 +82,7 @@ export const getSitePrivacyLookupsCreateResponseMock = (overrideResponse: Partia
 
 
 export const getSiteContactsListMockHandler = (overrideResponse?: SiteContactsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteContactsList200> | SiteContactsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/contacts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/contacts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -94,7 +94,7 @@ export const getSiteContactsListMockHandler = (overrideResponse?: SiteContactsLi
 }
 
 export const getSiteContactsCreateMockHandler = (overrideResponse?: SiteContactResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateContactInput>>[0]) => Promise<SiteContactResource> | SiteContactResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteCreateContactInput>('*/site/workspaces/:workspaceId/contacts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateContactInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteCreateContactInput>('*/ui/workspaces/:workspaceId/contacts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateContactInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -106,7 +106,7 @@ export const getSiteContactsCreateMockHandler = (overrideResponse?: SiteContactR
 }
 
 export const getSiteContactsGetMockHandler = (overrideResponse?: SiteContactResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<SiteContactResource> | SiteContactResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; contactId: string }>('*/site/workspaces/:workspaceId/contacts/:contactId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -118,7 +118,7 @@ export const getSiteContactsGetMockHandler = (overrideResponse?: SiteContactReso
 }
 
 export const getSiteContactsUpdateMockHandler = (overrideResponse?: SiteContactResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>>[0]) => Promise<SiteContactResource> | SiteContactResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>('*/site/workspaces/:workspaceId/contacts/:contactId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>>[0]) => {
+  return http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>('*/ui/workspaces/:workspaceId/contacts/:contactId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -130,7 +130,7 @@ export const getSiteContactsUpdateMockHandler = (overrideResponse?: SiteContactR
 }
 
 export const getSiteContactsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ workspaceId: string; contactId: string }>('*/site/workspaces/:workspaceId/contacts/:contactId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
+  return http.delete<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -140,7 +140,7 @@ export const getSiteContactsDeleteMockHandler = (overrideResponse?: void | ((inf
 }
 
 export const getSiteContactDataExportsCreateMockHandler = (overrideResponse?: ContactExportDocument | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<ContactExportDocument> | ContactExportDocument), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; contactId: string }>('*/site/workspaces/:workspaceId/contacts/:contactId/data-exports', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId/data-exports', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -152,7 +152,7 @@ export const getSiteContactDataExportsCreateMockHandler = (overrideResponse?: Co
 }
 
 export const getSiteContactCsvExportsCreateMockHandler = (overrideResponse?: SiteContactCsvExportLink | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteContactCsvExportInput>>[0]) => Promise<SiteContactCsvExportLink> | SiteContactCsvExportLink), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteContactCsvExportInput>('*/site/workspaces/:workspaceId/csv-exports', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteContactCsvExportInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteContactCsvExportInput>('*/ui/workspaces/:workspaceId/csv-exports', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteContactCsvExportInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -164,7 +164,7 @@ export const getSiteContactCsvExportsCreateMockHandler = (overrideResponse?: Sit
 }
 
 export const getSiteContactCsvExportsDownloadMockHandler = (overrideResponse?: string | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; token: string }>>[0]) => Promise<string> | string), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; token: string }>('*/site/workspaces/:workspaceId/csv-exports/:token', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; token: string }>>[0]) => {
+  return http.get<{ workspaceId: string; token: string }>('*/ui/workspaces/:workspaceId/csv-exports/:token', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; token: string }>>[0]) => {
 
   const resolvedBody = overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
@@ -177,7 +177,7 @@ export const getSiteContactCsvExportsDownloadMockHandler = (overrideResponse?: s
 }
 
 export const getSitePrivacyDataExportsCreateMockHandler = (overrideResponse?: ContactExportDocument | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyRequestInput>>[0]) => Promise<ContactExportDocument> | ContactExportDocument), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SitePrivacyRequestInput>('*/site/workspaces/:workspaceId/privacy-data-exports', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyRequestInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SitePrivacyRequestInput>('*/ui/workspaces/:workspaceId/privacy-data-exports', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyRequestInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -189,7 +189,7 @@ export const getSitePrivacyDataExportsCreateMockHandler = (overrideResponse?: Co
 }
 
 export const getSitePrivacyErasuresCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyErasureInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SitePrivacyErasureInput>('*/site/workspaces/:workspaceId/privacy-erasures', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyErasureInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SitePrivacyErasureInput>('*/ui/workspaces/:workspaceId/privacy-erasures', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyErasureInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -199,7 +199,7 @@ export const getSitePrivacyErasuresCreateMockHandler = (overrideResponse?: void 
 }
 
 export const getSitePrivacyLookupsCreateMockHandler = (overrideResponse?: SiteContactHoldings | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyLookupInput>>[0]) => Promise<SiteContactHoldings> | SiteContactHoldings), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SitePrivacyLookupInput>('*/site/workspaces/:workspaceId/privacy-lookups', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyLookupInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SitePrivacyLookupInput>('*/ui/workspaces/:workspaceId/privacy-lookups', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyLookupInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

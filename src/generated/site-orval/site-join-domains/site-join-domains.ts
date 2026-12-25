@@ -81,7 +81,7 @@ export const getSiteDomainJoinGetUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/domain-join`
+  return `/ui/workspaces/${workspaceId}/domain-join`
 }
 
 /**
@@ -123,7 +123,7 @@ export const siteDomainJoinGet = async (workspaceId: string, options?: RequestIn
 
 export const getSiteDomainJoinGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/domain-join`
+    `/ui/workspaces/${workspaceId}/domain-join`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -288,7 +288,7 @@ export const getSiteDomainJoinSetUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/domain-join`
+  return `/ui/workspaces/${workspaceId}/domain-join`
 }
 
 /**
@@ -388,7 +388,7 @@ export const useSiteDomainJoinSet = <TError = globalThis.Error & { info?: SiteEr
 
 
 
-  return `/site/workspaces/${workspaceId}/join-domains`
+  return `/ui/workspaces/${workspaceId}/join-domains`
 }
 
 /**
@@ -430,7 +430,7 @@ export const siteJoinDomainsList = async (workspaceId: string, options?: Request
 
 export const getSiteJoinDomainsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/join-domains`
+    `/ui/workspaces/${workspaceId}/join-domains`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -595,7 +595,7 @@ export const getSiteJoinDomainsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/join-domains`
+  return `/ui/workspaces/${workspaceId}/join-domains`
 }
 
 /**
@@ -698,7 +698,7 @@ export const useSiteJoinDomainsCreate = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/join-domains/${joinDomainId}`
+  return `/ui/workspaces/${workspaceId}/join-domains/${joinDomainId}`
 }
 
 /**
@@ -788,7 +788,7 @@ export const useSiteJoinDomainsRemove = <TError = globalThis.Error & { info?: Si
 
 
 
-  return `/site/workspaces/${workspaceId}/join-domains/${joinDomainId}/verify`
+  return `/ui/workspaces/${workspaceId}/join-domains/${joinDomainId}/verify`
 }
 
 /**

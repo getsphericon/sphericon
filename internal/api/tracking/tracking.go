@@ -15,8 +15,8 @@
 // redirects to the confirmation page, so link scanners and security proxies that GET every URL
 // cannot unsubscribe or confirm anyone. The state change happens only on POST. Unsubscribe keeps
 // POST /e/u/{token} here because it is the target of the mailbox one-click POST (RFC 8058); every
-// other POST, from the pages' buttons, goes through the site API (POST /site/preferences/{token}/opt-outs,
-// /site/confirmations/{token}), so the SPA stays on the generated client. Confirmation tokens
+// other POST, from the pages' buttons, goes through the site API (POST /ui/preferences/{token}/opt-outs,
+// /ui/confirmations/{token}), so the SPA stays on the generated client. Confirmation tokens
 // additionally expire (~7 days).
 //
 // Tracking never refuses a recipient (ADR 0025): over the per-IP tracking guard an open still

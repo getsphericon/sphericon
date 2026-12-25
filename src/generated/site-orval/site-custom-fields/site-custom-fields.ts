@@ -81,7 +81,7 @@ export const getSiteCustomFieldsListUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/custom-fields`
+  return `/ui/workspaces/${workspaceId}/custom-fields`
 }
 
 /**
@@ -123,7 +123,7 @@ export const siteCustomFieldsList = async (workspaceId: string, options?: Reques
 
 export const getSiteCustomFieldsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/custom-fields`
+    `/ui/workspaces/${workspaceId}/custom-fields`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -289,7 +289,7 @@ export const getSiteCustomFieldsGetUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/custom-fields/${customFieldId}`
+  return `/ui/workspaces/${workspaceId}/custom-fields/${customFieldId}`
 }
 
 /**
@@ -334,7 +334,7 @@ export const siteCustomFieldsGet = async (workspaceId: string,
 export const getSiteCustomFieldsGetQueryKey = (workspaceId: string,
     customFieldId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/custom-fields/${customFieldId}`
+    `/ui/workspaces/${workspaceId}/custom-fields/${customFieldId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -518,7 +518,7 @@ export const getSiteCustomFieldsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/custom-fields/${customFieldId}`
+  return `/ui/workspaces/${workspaceId}/custom-fields/${customFieldId}`
 }
 
 /**
@@ -627,7 +627,7 @@ export const useSiteCustomFieldsUpdate = <TError = globalThis.Error & { info?: S
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/custom-fields/${customFieldId}/unread-count?${stringifiedParams}` : `/site/workspaces/${workspaceId}/custom-fields/${customFieldId}/unread-count`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/custom-fields/${customFieldId}/unread-count?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/custom-fields/${customFieldId}/unread-count`
 }
 
 /**
@@ -674,7 +674,7 @@ export const getSiteCustomFieldsUnreadCountQueryKey = (workspaceId: string,
     customFieldId: string,
     params?: SiteCustomFieldsUnreadCountParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/custom-fields/${customFieldId}/unread-count`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/custom-fields/${customFieldId}/unread-count`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

@@ -103,7 +103,7 @@ export const getSiteRulesListUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/rules?${stringifiedParams}` : `/site/workspaces/${workspaceId}/rules`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/rules?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/rules`
 }
 
 /**
@@ -147,7 +147,7 @@ export const siteRulesList = async (workspaceId: string,
 export const getSiteRulesListQueryKey = (workspaceId: string,
     params?: SiteRulesListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/rules`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/rules`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteRulesList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -322,7 +322,7 @@ export const getSiteRulesCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/rules`
+  return `/ui/workspaces/${workspaceId}/rules`
 }
 
 /**
@@ -419,7 +419,7 @@ export const useSiteRulesCreate = <TError = globalThis.Error & { info?: SiteErro
 
 
 
-  return `/site/workspaces/${workspaceId}/rules/${ruleId}`
+  return `/ui/workspaces/${workspaceId}/rules/${ruleId}`
 }
 
 /**
@@ -464,7 +464,7 @@ export const siteRulesGet = async (workspaceId: string,
 export const getSiteRulesGetQueryKey = (workspaceId: string,
     ruleId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/rules/${ruleId}`
+    `/ui/workspaces/${workspaceId}/rules/${ruleId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteRulesGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -648,7 +648,7 @@ export const getSiteRulesUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/rules/${ruleId}`
+  return `/ui/workspaces/${workspaceId}/rules/${ruleId}`
 }
 
 /**
@@ -749,7 +749,7 @@ export const useSiteRulesUpdate = <TError = globalThis.Error & { info?: SiteErro
 
 
 
-  return `/site/workspaces/${workspaceId}/rules/${ruleId}`
+  return `/ui/workspaces/${workspaceId}/rules/${ruleId}`
 }
 
 /**
@@ -849,7 +849,7 @@ export const useSiteRulesDelete = <TError = globalThis.Error & { info?: SiteErro
 
 
 
-  return `/site/workspaces/${workspaceId}/rules/${ruleId}/deactivate`
+  return `/ui/workspaces/${workspaceId}/rules/${ruleId}/deactivate`
 }
 
 /**
@@ -949,7 +949,7 @@ export const useSiteRulesDeactivate = <TError = globalThis.Error & { info?: Site
 
 
 
-  return `/site/workspaces/${workspaceId}/rules/${ruleId}/firing-previews`
+  return `/ui/workspaces/${workspaceId}/rules/${ruleId}/firing-previews`
 }
 
 /**
@@ -1058,7 +1058,7 @@ export const useSiteRulesCreateFiringPreview = <TError = globalThis.Error & { in
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/rules/${ruleId}/firings?${stringifiedParams}` : `/site/workspaces/${workspaceId}/rules/${ruleId}/firings`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/rules/${ruleId}/firings?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/rules/${ruleId}/firings`
 }
 
 /**
@@ -1105,7 +1105,7 @@ export const getSiteRuleFiringsListQueryKey = (workspaceId: string,
     ruleId: string,
     params?: SiteRuleFiringsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/rules/${ruleId}/firings`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/rules/${ruleId}/firings`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1299,7 +1299,7 @@ export const getSiteRulesPublishUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/rules/${ruleId}/publish`
+  return `/ui/workspaces/${workspaceId}/rules/${ruleId}/publish`
 }
 
 /**
@@ -1400,7 +1400,7 @@ export const useSiteRulesPublish = <TError = globalThis.Error & { info?: SiteErr
 
 
 
-  return `/site/workspaces/${workspaceId}/rules/${ruleId}/revert`
+  return `/ui/workspaces/${workspaceId}/rules/${ruleId}/revert`
 }
 
 /**
@@ -1500,7 +1500,7 @@ export const useSiteRulesRevert = <TError = globalThis.Error & { info?: SiteErro
 
 
 
-  return `/site/workspaces/${workspaceId}/rules/${ruleId}/review`
+  return `/ui/workspaces/${workspaceId}/rules/${ruleId}/review`
 }
 
 /**
@@ -1548,7 +1548,7 @@ export const siteRulesReview = async (workspaceId: string,
 export const getSiteRulesReviewQueryKey = (workspaceId: string,
     ruleId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/rules/${ruleId}/review`
+    `/ui/workspaces/${workspaceId}/rules/${ruleId}/review`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteRulesReview>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }

@@ -30,7 +30,7 @@ func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.Crea
 
 // SuppressionsList lists the Suppressions that stand, a page at a time.
 func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.SuppressionsListParams) (*externalapi.SuppressionPage, error) {
-	// The module's one list of Suppressions, newest first, the one /site reads; the standing ones, no search.
+	// The module's one list of Suppressions, newest first, the one /ui reads; the standing ones, no search.
 	page, err := h.Suppressions.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), suppressions.ListFilter{})
 	if err != nil {
 		return nil, err

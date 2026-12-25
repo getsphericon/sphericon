@@ -1,5 +1,5 @@
 // Package contacts is the one place a Contact is created, updated or upserted
-// (ADR 0016). Every surface — the /site SPA API, the external /api, the tracker's
+// (ADR 0016). Every surface — the /ui SPA API, the external /api, the tracker's
 // Identify — hands it Attributes and gets back a Contact or a domain error; none
 // re-implements what lies between "this person is wanted" and "the row is
 // committed":
@@ -1158,7 +1158,7 @@ func (f Filter) Where() []predicate.Contact {
 	return out
 }
 
-// List returns one page of the Workspace's Contacts, ascending by id, narrowed by f: the one list /site
+// List returns one page of the Workspace's Contacts, ascending by id, narrowed by f: the one list /ui
 // and /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[*ent.Contact], error) {
 	q := s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).Where(f.Where()...)

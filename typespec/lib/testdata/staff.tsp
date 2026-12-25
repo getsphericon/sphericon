@@ -1,4 +1,4 @@
-// `@everyOperationDeclares("staffPermissions")`, as /staff declares it (ADR 0230).
+// `@everyOperationDeclares("staffPermissions")`, as /ui-staff declares it (ADR 0230).
 import "@typespec/http";
 import "../../staff/transport/staff-permissions.tsp";
 

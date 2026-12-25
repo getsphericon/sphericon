@@ -150,7 +150,7 @@ func TestABatchItemStorageFailureHidesTheCause(t *testing.T) {
 	assert.Empty(t, problem.Detail.Or(""), "what the database said never reaches the caller")
 }
 
-// JSON Merge Patch on update, as on /site: an explicit null clears an optional field
+// JSON Merge Patch on update, as on /ui: an explicit null clears an optional field
 // and an absent key leaves it unchanged. The contract declares every field nullable.
 func TestExternalContactsUpdateNullClearsAbsentKeeps(t *testing.T) {
 	env := testhelper.Setup(t)

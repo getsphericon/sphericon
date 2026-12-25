@@ -1,5 +1,5 @@
 // The Workspace's Control group (ADR 0163): a share of its Contacts that receives no marketing
-// message, and the report that compares their Orders with everyone else's. /site reads and changes
+// message, and the report that compares their Orders with everyone else's. /ui reads and changes
 // the group and reads the report; /api and MCP read the report.
 
 import "./money.tsp";

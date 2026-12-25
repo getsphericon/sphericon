@@ -80,7 +80,7 @@ export const getSiteTokensListUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/tokens`
+  return `/ui/workspaces/${workspaceId}/tokens`
 }
 
 /**
@@ -122,7 +122,7 @@ export const siteTokensList = async (workspaceId: string, options?: RequestInit)
 
 export const getSiteTokensListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/tokens`
+    `/ui/workspaces/${workspaceId}/tokens`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTokensList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -287,7 +287,7 @@ export const getSiteTokensCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/tokens`
+  return `/ui/workspaces/${workspaceId}/tokens`
 }
 
 /**
@@ -384,7 +384,7 @@ export const useSiteTokensCreate = <TError = globalThis.Error & { info?: SiteErr
 
 
 
-  return `/site/workspaces/${workspaceId}/tokens/${tokenId}`
+  return `/ui/workspaces/${workspaceId}/tokens/${tokenId}`
 }
 
 /**
@@ -485,7 +485,7 @@ export const useSiteTokensUpdate = <TError = globalThis.Error & { info?: SiteErr
 
 
 
-  return `/site/workspaces/${workspaceId}/tokens/${tokenId}`
+  return `/ui/workspaces/${workspaceId}/tokens/${tokenId}`
 }
 
 /**

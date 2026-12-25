@@ -44,7 +44,7 @@ func grantingSMSReport(t *testing.T, env *testhelper.TestEnv, broadcastID int64)
 	return report
 }
 
-// turnGrantingDefaultOff turns Granting's Engagement tracking default to dont_track on /site, as its
+// turnGrantingDefaultOff turns Granting's Engagement tracking default to dont_track on /ui, as its
 // Owner does, and works the withdrawal it queues.
 func turnGrantingDefaultOff(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()

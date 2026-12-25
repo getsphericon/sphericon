@@ -11,6 +11,9 @@ status: accepted
 > **Amended by [[0362-links-and-inbound-addresses-have-origins-of-their-own]]:** links and inbound
 > addresses may have origins of their own, and the rule on `SPHERICON_APP_URL` below holds for each of them.
 
+> **Amended by [[0390-the-consoles-own-apis-are-under-ui-and-ui-staff]]:** the sign-in callback is
+> under `/ui`, and the path under `/site` is not kept.
+
 An Instance puts its own paths where it cannot update them: on customers' sites, in mail and messages
 already delivered, and in the settings of providers, stores, data platforms and agents. A Major may
 remove what earlier releases added (ADR 0033), but removing one of these paths breaks pages, inboxes
@@ -29,7 +32,7 @@ and integrations the Self-hoster does not control, long after the Upgrade.
   | Customers' sites                                  | `/t.js`, `/collect/*`, `/forms/*` with `/forms/display.js` and `/forms/solver.js`                                                                                                 |
   | Delivered mail and messages                       | `/e/o/`, `/e/c/`, `/e/u/`, `/e/confirm/`, `/c/`, `/media/`, and the pages `/invitations/{token}` and `/join/{token}`                                                              |
   | A provider's, store's or data platform's settings | `/hooks/{key}` (ADR 0037), `/hooks/connections/{key}` (ADR 0294), `/sources/{platform}` (ADR 0236)                                                                                |
-  | An application registered with a provider         | `/oauth/provider`, `/site/sign-in-providers/{provider}/callback`                                                                                                                  |
+  | An application registered with a provider         | `/oauth/provider`, `/ui/sign-in-providers/{provider}/callback`                                                                                                                    |
   | An agent's or a script's settings                 | `/mcp`, `/api/*`, `/oauth/register`, `/oauth/authorize`, `/oauth/token`, `/.well-known/oauth-protected-resource` (and `/mcp` under it), `/.well-known/oauth-authorization-server` |
 
 - **So do the names a customer's page holds**: the queue `window._spq` and its commands, the `sph_*` URL

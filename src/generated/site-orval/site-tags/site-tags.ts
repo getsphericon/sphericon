@@ -92,7 +92,7 @@ export const getSiteTagsListForContactUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/contacts/${contactId}/tags?${stringifiedParams}` : `/site/workspaces/${workspaceId}/contacts/${contactId}/tags`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/contacts/${contactId}/tags?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/contacts/${contactId}/tags`
 }
 
 /**
@@ -139,7 +139,7 @@ export const getSiteTagsListForContactQueryKey = (workspaceId: string,
     contactId: string,
     params?: SiteTagsListForContactParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/contacts/${contactId}/tags`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/contacts/${contactId}/tags`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -333,7 +333,7 @@ export const getSiteTagsApplyUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/tags`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/tags`
 }
 
 /**
@@ -435,7 +435,7 @@ export const useSiteTagsApply = <TError = globalThis.Error & { info?: SiteError;
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/tags/${tagId}`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/tags/${tagId}`
 }
 
 /**
@@ -533,7 +533,7 @@ export const useSiteTagsRemove = <TError = globalThis.Error & { info?: SiteError
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/tags?${stringifiedParams}` : `/site/workspaces/${workspaceId}/tags`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/tags?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/tags`
 }
 
 /**
@@ -577,7 +577,7 @@ export const siteTagsList = async (workspaceId: string,
 export const getSiteTagsListQueryKey = (workspaceId: string,
     params?: SiteTagsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/tags`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/tags`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTagsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -753,7 +753,7 @@ export const getSiteTagsDeleteUrl = (workspaceId: EntityId,
 
 
 
-  return `/site/workspaces/${workspaceId}/tags/${tagId}`
+  return `/ui/workspaces/${workspaceId}/tags/${tagId}`
 }
 
 /**

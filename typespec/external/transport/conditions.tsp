@@ -1,4 +1,4 @@
-// A Condition's tree, typed by the place it is used (ADR 0181): /site and /api show and take it the
+// A Condition's tree, typed by the place it is used (ADR 0181): /ui and /api show and take it the
 // same way. One group template, ConditionOf, takes the union of the entries a place admits; each
 // place declares that union once per form, the request's closed and the response's open (ADR
 // 0148). TypeSpec cannot spread one union into another, so a place's union lists the shared leaves

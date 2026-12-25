@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const loginPath = "/site/session"
+const loginPath = "/ui/session"
 
 // loginBody is the JSON body of the site login operation.
 func loginBody(email, password string) string {
@@ -62,7 +62,7 @@ func TestSiteLoginStartsASessionThatAuthorizes(t *testing.T) {
 	assert.Equal(t, int(cfg.SessionTTL.Seconds()), cookie.MaxAge, "the cookie lives as long as the session")
 
 	status := workspacesStatus(t, env, cookie.Value)
-	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /site")
+	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /ui")
 }
 
 // Unknown email and wrong password must not be told apart: same status, same body,
@@ -105,7 +105,7 @@ func TestSiteLogoutClearsTheSessionCookie(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, "/site/session", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, "/ui/session", nil)
 	env.Server.ServeHTTP(rec, req)
 
 	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
@@ -138,7 +138,7 @@ func TestSiteWorkspacesRequireAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/workspaces", nil)
 	env.Server.ServeHTTP(rec, req)
 
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)

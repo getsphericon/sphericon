@@ -536,7 +536,7 @@ export const getSiteSegmentVersionsGetResponseMock = (overrideResponse: Partial<
 
 
 export const getSiteSegmentErasureJobsGetMockHandler = (overrideResponse?: SiteSegmentErasureJob | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => Promise<SiteSegmentErasureJob> | SiteSegmentErasureJob), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; erasureId: string }>('*/site/workspaces/:workspaceId/segment-erasures/:erasureId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; erasureId: string }>('*/ui/workspaces/:workspaceId/segment-erasures/:erasureId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -548,7 +548,7 @@ export const getSiteSegmentErasureJobsGetMockHandler = (overrideResponse?: SiteS
 }
 
 export const getSiteSegmentErasureJobsStopMockHandler = (overrideResponse?: SiteSegmentErasureJob | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => Promise<SiteSegmentErasureJob> | SiteSegmentErasureJob), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; erasureId: string }>('*/site/workspaces/:workspaceId/segment-erasures/:erasureId/stop', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; erasureId: string }>('*/ui/workspaces/:workspaceId/segment-erasures/:erasureId/stop', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; erasureId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -560,7 +560,7 @@ export const getSiteSegmentErasureJobsStopMockHandler = (overrideResponse?: Site
 }
 
 export const getSiteSegmentsListMockHandler = (overrideResponse?: SiteSegmentsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteSegmentsList200> | SiteSegmentsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/segments', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/segments', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -572,7 +572,7 @@ export const getSiteSegmentsListMockHandler = (overrideResponse?: SiteSegmentsLi
 }
 
 export const getSiteSegmentsCreateMockHandler = (overrideResponse?: SiteSegmentResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateSegmentInput>>[0]) => Promise<SiteSegmentResource> | SiteSegmentResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, CreateSegmentInput>('*/site/workspaces/:workspaceId/segments', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateSegmentInput>>[0]) => {
+  return http.post<{ workspaceId: string }, CreateSegmentInput>('*/ui/workspaces/:workspaceId/segments', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, CreateSegmentInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -584,7 +584,7 @@ export const getSiteSegmentsCreateMockHandler = (overrideResponse?: SiteSegmentR
 }
 
 export const getSiteSegmentsPreviewMockHandler = (overrideResponse?: SitePreviewSegmentResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewSegmentInput>>[0]) => Promise<SitePreviewSegmentResult> | SitePreviewSegmentResult), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SitePreviewSegmentInput>('*/site/workspaces/:workspaceId/segments/preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewSegmentInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SitePreviewSegmentInput>('*/ui/workspaces/:workspaceId/segments/preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewSegmentInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -596,7 +596,7 @@ export const getSiteSegmentsPreviewMockHandler = (overrideResponse?: SitePreview
 }
 
 export const getSiteSegmentsGetMockHandler = (overrideResponse?: SiteSegmentResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => Promise<SiteSegmentResource> | SiteSegmentResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; segmentId: string }>('*/site/workspaces/:workspaceId/segments/:segmentId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; segmentId: string }>('*/ui/workspaces/:workspaceId/segments/:segmentId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -608,7 +608,7 @@ export const getSiteSegmentsGetMockHandler = (overrideResponse?: SiteSegmentReso
 }
 
 export const getSiteSegmentsUpdateMockHandler = (overrideResponse?: SiteSegmentResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>>[0]) => Promise<SiteSegmentResource> | SiteSegmentResource), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>('*/site/workspaces/:workspaceId/segments/:segmentId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>>[0]) => {
+  return http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>('*/ui/workspaces/:workspaceId/segments/:segmentId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -620,7 +620,7 @@ export const getSiteSegmentsUpdateMockHandler = (overrideResponse?: SiteSegmentR
 }
 
 export const getSiteSegmentsArchiveMockHandler = (overrideResponse?: SiteSegmentResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => Promise<SiteSegmentResource> | SiteSegmentResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; segmentId: string }>('*/site/workspaces/:workspaceId/segments/:segmentId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; segmentId: string }>('*/ui/workspaces/:workspaceId/segments/:segmentId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -632,7 +632,7 @@ export const getSiteSegmentsArchiveMockHandler = (overrideResponse?: SiteSegment
 }
 
 export const getSiteSegmentContactsListMockHandler = (overrideResponse?: SiteSegmentContactsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => Promise<SiteSegmentContactsList200> | SiteSegmentContactsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; segmentId: string }>('*/site/workspaces/:workspaceId/segments/:segmentId/contacts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; segmentId: string }>('*/ui/workspaces/:workspaceId/segments/:segmentId/contacts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -644,7 +644,7 @@ export const getSiteSegmentContactsListMockHandler = (overrideResponse?: SiteSeg
 }
 
 export const getSiteSegmentErasurePreviewsGetMockHandler = (overrideResponse?: SiteSegmentErasure | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => Promise<SiteSegmentErasure> | SiteSegmentErasure), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; segmentId: string }>('*/site/workspaces/:workspaceId/segments/:segmentId/erasure-preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; segmentId: string }>('*/ui/workspaces/:workspaceId/segments/:segmentId/erasure-preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -656,7 +656,7 @@ export const getSiteSegmentErasurePreviewsGetMockHandler = (overrideResponse?: S
 }
 
 export const getSiteSegmentErasuresCreateMockHandler = (overrideResponse?: SiteSegmentErasure | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }, SiteStartSegmentErasureInput>>[0]) => Promise<SiteSegmentErasure> | SiteSegmentErasure), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; segmentId: string }, SiteStartSegmentErasureInput>('*/site/workspaces/:workspaceId/segments/:segmentId/erasures', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }, SiteStartSegmentErasureInput>>[0]) => {
+  return http.post<{ workspaceId: string; segmentId: string }, SiteStartSegmentErasureInput>('*/ui/workspaces/:workspaceId/segments/:segmentId/erasures', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }, SiteStartSegmentErasureInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -668,7 +668,7 @@ export const getSiteSegmentErasuresCreateMockHandler = (overrideResponse?: SiteS
 }
 
 export const getSiteSegmentsUnarchiveMockHandler = (overrideResponse?: SiteSegmentResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => Promise<SiteSegmentResource> | SiteSegmentResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; segmentId: string }>('*/site/workspaces/:workspaceId/segments/:segmentId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; segmentId: string }>('*/ui/workspaces/:workspaceId/segments/:segmentId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -680,7 +680,7 @@ export const getSiteSegmentsUnarchiveMockHandler = (overrideResponse?: SiteSegme
 }
 
 export const getSiteSegmentUsesListMockHandler = (overrideResponse?: SegmentUseList | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => Promise<SegmentUseList> | SegmentUseList), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; segmentId: string }>('*/site/workspaces/:workspaceId/segments/:segmentId/uses', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; segmentId: string }>('*/ui/workspaces/:workspaceId/segments/:segmentId/uses', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -692,7 +692,7 @@ export const getSiteSegmentUsesListMockHandler = (overrideResponse?: SegmentUseL
 }
 
 export const getSiteSegmentVersionsListMockHandler = (overrideResponse?: SiteSegmentVersionsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => Promise<SiteSegmentVersionsList200> | SiteSegmentVersionsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; segmentId: string }>('*/site/workspaces/:workspaceId/segments/:segmentId/versions', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; segmentId: string }>('*/ui/workspaces/:workspaceId/segments/:segmentId/versions', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -704,7 +704,7 @@ export const getSiteSegmentVersionsListMockHandler = (overrideResponse?: SiteSeg
 }
 
 export const getSiteSegmentVersionsGetMockHandler = (overrideResponse?: SegmentVersionResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string; number: string }>>[0]) => Promise<SegmentVersionResource> | SegmentVersionResource), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; segmentId: string; number: string }>('*/site/workspaces/:workspaceId/segments/:segmentId/versions/:number', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string; number: string }>>[0]) => {
+  return http.get<{ workspaceId: string; segmentId: string; number: string }>('*/ui/workspaces/:workspaceId/segments/:segmentId/versions/:number', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string; number: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

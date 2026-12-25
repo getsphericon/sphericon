@@ -37,7 +37,7 @@ test('every enabled provider gets its own button, in the order the server lists 
 
   await expect
     .element(screen.getByRole('link', { name: 'Continue with GitHub' }))
-    .toHaveAttribute('href', '/site/sign-in-providers/github/authorization')
+    .toHaveAttribute('href', '/ui/sign-in-providers/github/authorization')
   await expectAccessible()
   await expect.element(screen.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
 })
@@ -51,7 +51,7 @@ test('the login page hands its return address to the provider flow', async () =>
 
   await expect
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
-    .toHaveAttribute('href', '/site/sign-in-providers/google/authorization?return_to=%2Fw%2Fabc')
+    .toHaveAttribute('href', '/ui/sign-in-providers/google/authorization?return_to=%2Fw%2Fabc')
 })
 
 test('the sign-up page offers the same buttons', async () => {

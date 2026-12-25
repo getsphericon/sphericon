@@ -79,7 +79,7 @@ export const getSiteTrackingDomainsListUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/tracking-domains`
+  return `/ui/workspaces/${workspaceId}/tracking-domains`
 }
 
 /**
@@ -121,7 +121,7 @@ export const siteTrackingDomainsList = async (workspaceId: string, options?: Req
 
 export const getSiteTrackingDomainsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/tracking-domains`
+    `/ui/workspaces/${workspaceId}/tracking-domains`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -286,7 +286,7 @@ export const getSiteTrackingDomainsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/tracking-domains`
+  return `/ui/workspaces/${workspaceId}/tracking-domains`
 }
 
 /**
@@ -383,7 +383,7 @@ export const useSiteTrackingDomainsCreate = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/tracking-domains/${trackingDomainId}`
+  return `/ui/workspaces/${workspaceId}/tracking-domains/${trackingDomainId}`
 }
 
 /**
@@ -473,7 +473,7 @@ export const useSiteTrackingDomainsRemove = <TError = globalThis.Error & { info?
 
 
 
-  return `/site/workspaces/${workspaceId}/tracking-domains/${trackingDomainId}/verify`
+  return `/ui/workspaces/${workspaceId}/tracking-domains/${trackingDomainId}/verify`
 }
 
 /**

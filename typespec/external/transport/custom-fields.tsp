@@ -1,4 +1,4 @@
-// The Custom field models /site and /api show and take the same way.
+// The Custom field models /ui and /api show and take the same way.
 
 namespace Sphericon;
 

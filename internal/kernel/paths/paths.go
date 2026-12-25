@@ -5,8 +5,8 @@ package paths
 
 import "github.com/getsphericon/sphericon/internal/kernel/applink"
 
-// Site is the prefix of the app's API, /site.
-const Site = "/site"
+// Site is the prefix of the app's API, /ui.
+const Site = "/ui"
 
 // API is the prefix of the external API, /api. The path names no version: a request names it in
 // the Sphericon-Version header and a credential pins it (ADR 0222).
@@ -19,7 +19,7 @@ const Collect = "/collect"
 const Forms = "/forms"
 
 // Staff member is the prefix of the platform Staff member API (ADR 0026).
-const Staff = "/staff"
+const Staff = "/ui-staff"
 
 // The operational endpoints, never authenticated nor limited: the liveness and readiness probes
 // and the metrics.

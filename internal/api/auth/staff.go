@@ -11,7 +11,7 @@ var staffSessionKey = struct{ name string }{"staffSession"}
 
 // AuthenticateStaff verifies a raw Staff member session token (staffmembers.Sessions.Verify)
 // and returns ctx carrying its Staff member, read back with StaffMember: what the security
-// handler of every /staff surface does.
+// handler of every /ui-staff surface does.
 func AuthenticateStaff(ctx context.Context, sessions *staffmembers.Sessions, raw string) (context.Context, error) {
 	session, err := sessions.Verify(ctx, raw)
 	if err != nil {
@@ -20,7 +20,7 @@ func AuthenticateStaff(ctx context.Context, sessions *staffmembers.Sessions, raw
 	return context.WithValue(ctx, staffSessionKey, session), nil
 }
 
-// StaffMember is the Staff member an authenticated /staff request belongs to: the actor, read
+// StaffMember is the Staff member an authenticated /ui-staff request belongs to: the actor, read
 // from the context (ADR 0111).
 func StaffMember(ctx context.Context) *ent.StaffMember {
 	if session := StaffSession(ctx); session != nil {

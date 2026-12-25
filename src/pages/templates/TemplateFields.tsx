@@ -14,7 +14,7 @@ import type {
 import { NOTHING_BOUND, usesFooterTag } from '../../utils/mergeTags.ts'
 import { BLANK_STYLE, brandStyle } from '../../utils/messageStyle.ts'
 
-// The Template the form edits is the /site Template as it is (ADR 0203, ADR 0206): an edit starts
+// The Template the form edits is the /ui Template as it is (ADR 0203, ADR 0206): an edit starts
 // from the read Template and a create from its blanks, and Save sends the values as they are. The
 // update's schema checks them: it takes the read's members the form does not edit (the id, the
 // purpose, the authors, the warnings, the revision, the timestamps, the rendered body) and the

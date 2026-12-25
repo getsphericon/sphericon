@@ -61,7 +61,7 @@ function browserClient(
   name: ConsoleSurface,
   operations: NonNullable<OverrideOutput['operations']>,
 ) {
-  const baseUrl = name === 'site' ? '/site' : '/staff'
+  const baseUrl = name === 'site' ? '/ui' : '/ui-staff'
   const input = {
     target: `./openapi/${name}.openapi.json`,
     override: { transformer: browserInput },

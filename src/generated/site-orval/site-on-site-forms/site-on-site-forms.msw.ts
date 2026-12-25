@@ -69,7 +69,7 @@ export const getSiteOnsiteFormsUnarchiveResponseMock = (overrideResponse: Partia
 
 
 export const getSiteOnsiteFormsListMockHandler = (overrideResponse?: SiteOnsiteFormsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteOnsiteFormsList200> | SiteOnsiteFormsList200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/onsite-forms', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/onsite-forms', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -81,7 +81,7 @@ export const getSiteOnsiteFormsListMockHandler = (overrideResponse?: SiteOnsiteF
 }
 
 export const getSiteOnsiteFormsCreateMockHandler = (overrideResponse?: SiteOnsiteFormResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteOnsiteFormCreateInput>>[0]) => Promise<SiteOnsiteFormResource> | SiteOnsiteFormResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SiteOnsiteFormCreateInput>('*/site/workspaces/:workspaceId/onsite-forms', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteOnsiteFormCreateInput>>[0]) => {
+  return http.post<{ workspaceId: string }, SiteOnsiteFormCreateInput>('*/ui/workspaces/:workspaceId/onsite-forms', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteOnsiteFormCreateInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -93,7 +93,7 @@ export const getSiteOnsiteFormsCreateMockHandler = (overrideResponse?: SiteOnsit
 }
 
 export const getSiteOnsiteFormsGetMockHandler = (overrideResponse?: SiteOnsiteFormDetail | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => Promise<SiteOnsiteFormDetail> | SiteOnsiteFormDetail), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; onsiteFormId: string }>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; onsiteFormId: string }>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -105,7 +105,7 @@ export const getSiteOnsiteFormsGetMockHandler = (overrideResponse?: SiteOnsiteFo
 }
 
 export const getSiteOnsiteFormsUpdateMockHandler = (overrideResponse?: SiteOnsiteFormDetail | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>>[0]) => Promise<SiteOnsiteFormDetail> | SiteOnsiteFormDetail), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>>[0]) => {
+  return http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -117,7 +117,7 @@ export const getSiteOnsiteFormsUpdateMockHandler = (overrideResponse?: SiteOnsit
 }
 
 export const getSiteOnsiteFormsArchiveMockHandler = (overrideResponse?: SiteOnsiteFormResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => Promise<SiteOnsiteFormResource> | SiteOnsiteFormResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; onsiteFormId: string }>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; onsiteFormId: string }>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId/archive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -129,7 +129,7 @@ export const getSiteOnsiteFormsArchiveMockHandler = (overrideResponse?: SiteOnsi
 }
 
 export const getSiteOnsiteFormsDeactivateMockHandler = (overrideResponse?: SiteOnsiteFormResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => Promise<SiteOnsiteFormResource> | SiteOnsiteFormResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; onsiteFormId: string }>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId/deactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; onsiteFormId: string }>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId/deactivate', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -141,7 +141,7 @@ export const getSiteOnsiteFormsDeactivateMockHandler = (overrideResponse?: SiteO
 }
 
 export const getSiteOnsiteFormsPreviewMockHandler = (overrideResponse?: SiteOnsiteFormPreview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, RevisionInput>>[0]) => Promise<SiteOnsiteFormPreview> | SiteOnsiteFormPreview), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId/preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, RevisionInput>>[0]) => {
+  return http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId/preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, RevisionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -153,7 +153,7 @@ export const getSiteOnsiteFormsPreviewMockHandler = (overrideResponse?: SiteOnsi
 }
 
 export const getSiteOnsiteFormsPublishMockHandler = (overrideResponse?: SiteOnsiteFormResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, RevisionInput>>[0]) => Promise<SiteOnsiteFormResource> | SiteOnsiteFormResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId/publish', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, RevisionInput>>[0]) => {
+  return http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId/publish', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, RevisionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -165,7 +165,7 @@ export const getSiteOnsiteFormsPublishMockHandler = (overrideResponse?: SiteOnsi
 }
 
 export const getSiteOnsiteFormReportsGetMockHandler = (overrideResponse?: OnsiteFormReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => Promise<OnsiteFormReport> | OnsiteFormReport), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; onsiteFormId: string }>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId/report', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; onsiteFormId: string }>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId/report', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -177,7 +177,7 @@ export const getSiteOnsiteFormReportsGetMockHandler = (overrideResponse?: Onsite
 }
 
 export const getSiteOnsiteFormsRevertMockHandler = (overrideResponse?: SiteOnsiteFormResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, RevisionInput>>[0]) => Promise<SiteOnsiteFormResource> | SiteOnsiteFormResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId/revert', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, RevisionInput>>[0]) => {
+  return http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId/revert', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }, RevisionInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -189,7 +189,7 @@ export const getSiteOnsiteFormsRevertMockHandler = (overrideResponse?: SiteOnsit
 }
 
 export const getSiteOnsiteFormsReviewMockHandler = (overrideResponse?: SiteOnsiteFormReview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => Promise<SiteOnsiteFormReview> | SiteOnsiteFormReview), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; onsiteFormId: string }>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId/review', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
+  return http.get<{ workspaceId: string; onsiteFormId: string }>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId/review', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -201,7 +201,7 @@ export const getSiteOnsiteFormsReviewMockHandler = (overrideResponse?: SiteOnsit
 }
 
 export const getSiteOnsiteFormsUnarchiveMockHandler = (overrideResponse?: SiteOnsiteFormResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => Promise<SiteOnsiteFormResource> | SiteOnsiteFormResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; onsiteFormId: string }>('*/site/workspaces/:workspaceId/onsite-forms/:onsiteFormId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
+  return http.post<{ workspaceId: string; onsiteFormId: string }>('*/ui/workspaces/:workspaceId/onsite-forms/:onsiteFormId/unarchive', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; onsiteFormId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

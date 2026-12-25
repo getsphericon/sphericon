@@ -179,7 +179,7 @@ func TestRemovingTheLastPasskeyWeakensTheActingSessionUnderTheRequirement(t *tes
 	c := testhelper.NewClock(time.Date(2026, 6, 9, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 
-	tags := "/site/workspaces/" + testhelper.ID(fixtures.KeysID) + "/tags"
+	tags := "/ui/workspaces/" + testhelper.ID(fixtures.KeysID) + "/tags"
 	session := env.SiteToken(t, fixtures.KeysOwnerEmail, func(claims *apiauth.SessionClaims) {
 		claims.Method = sessions.MethodPasskey
 	})

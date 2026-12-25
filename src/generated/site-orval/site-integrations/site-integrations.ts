@@ -84,7 +84,7 @@ export const getSiteIntegrationsListUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations`
+  return `/ui/workspaces/${workspaceId}/integrations`
 }
 
 /**
@@ -126,7 +126,7 @@ export const siteIntegrationsList = async (workspaceId: string, options?: Reques
 
 export const getSiteIntegrationsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/integrations`
+    `/ui/workspaces/${workspaceId}/integrations`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -291,7 +291,7 @@ export const getSiteIntegrationsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations`
+  return `/ui/workspaces/${workspaceId}/integrations`
 }
 
 /**
@@ -388,7 +388,7 @@ export const useSiteIntegrationsCreate = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations/${integrationId}`
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}`
 }
 
 /**
@@ -433,7 +433,7 @@ export const siteIntegrationsGet = async (workspaceId: string,
 export const getSiteIntegrationsGetQueryKey = (workspaceId: string,
     integrationId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/integrations/${integrationId}`
+    `/ui/workspaces/${workspaceId}/integrations/${integrationId}`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -617,7 +617,7 @@ export const getSiteIntegrationsUpdateUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations/${integrationId}`
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}`
 }
 
 /**
@@ -718,7 +718,7 @@ export const useSiteIntegrationsUpdate = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations/${integrationId}`
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}`
 }
 
 /**
@@ -818,7 +818,7 @@ export const useSiteIntegrationsDelete = <TError = globalThis.Error & { info?: S
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations/${integrationId}/credentials`
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}/credentials`
 }
 
 /**
@@ -919,7 +919,7 @@ export const useSiteIntegrationsSaveCredentials = <TError = globalThis.Error & {
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations/${integrationId}/hook`
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}/hook`
 }
 
 /**
@@ -964,7 +964,7 @@ export const siteIntegrationsInspectHook = async (workspaceId: string,
 export const getSiteIntegrationsInspectHookQueryKey = (workspaceId: string,
     integrationId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/integrations/${integrationId}/hook`
+    `/ui/workspaces/${workspaceId}/integrations/${integrationId}/hook`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -1148,7 +1148,7 @@ export const getSiteIntegrationsConfigureHookUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations/${integrationId}/hook`
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}/hook`
 }
 
 /**
@@ -1249,7 +1249,7 @@ export const useSiteIntegrationsConfigureHook = <TError = globalThis.Error & { i
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations/${integrationId}/key-rotations`
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}/key-rotations`
 }
 
 /**
@@ -1349,7 +1349,7 @@ export const useSiteIntegrationsCreateKeyRotation = <TError = globalThis.Error &
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations/${integrationId}/test-send`
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}/test-send`
 }
 
 /**

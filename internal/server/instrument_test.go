@@ -132,16 +132,16 @@ func TestTheEdgeNamesARequestByItsRoute(t *testing.T) {
 	spans := testhelper.RecordSpans(t)
 	env := testhelper.Setup(t)
 	requests := []struct{ method, target, name string }{
-		{http.MethodGet, paths.Site + "/workspaces/1/contacts", "GET /site/workspaces/{workspaceId}/contacts"},
+		{http.MethodGet, paths.Site + "/workspaces/1/contacts", "GET /ui/workspaces/{workspaceId}/contacts"},
 		{http.MethodGet, paths.API + "/contacts", "GET /api/contacts"},
 		{http.MethodPost, paths.Collect + "/events", "POST /collect/events"},
 		{http.MethodGet, env.AppURL + paths.Forms + "/config", "GET /forms/config"},
-		{http.MethodGet, paths.Staff + "/me", "GET /staff/me"},
+		{http.MethodGet, paths.Staff + "/me", "GET /ui-staff/me"},
 		{http.MethodGet, paths.Hooks + "missing", "GET /hooks/{key}"},
 		{http.MethodGet, paths.Media + "missing", "GET /media/{key}"},
 		{http.MethodGet, paths.LinkUnsubscribe + "missing", "GET /e/u/{token}"},
-		{http.MethodGet, paths.Site + "/no-such-route", "GET /site/"},
-		{http.MethodGet, paths.Staff + "/no-such-route", "GET /staff/"},
+		{http.MethodGet, paths.Site + "/no-such-route", "GET /ui/"},
+		{http.MethodGet, paths.Staff + "/no-such-route", "GET /ui-staff/"},
 		{http.MethodGet, "/preferences", "GET /"},
 	}
 	for _, request := range requests {

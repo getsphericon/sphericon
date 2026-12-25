@@ -99,7 +99,7 @@ func (w *Workspace) siteAs(cookie string) *siteapi.Client {
 // newSite is the SPA's API at the app's baseURL under the session cookie, none when it is empty.
 func newSite(tb testing.TB, baseURL, cookie string) *siteapi.Client {
 	tb.Helper()
-	site, err := siteapi.NewClient(baseURL+"/site", cookieSource(cookie))
+	site, err := siteapi.NewClient(baseURL+"/ui", cookieSource(cookie))
 	require.NoError(tb, err)
 	return site
 }

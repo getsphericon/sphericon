@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A /site update takes the resource as read (ADR 0206): the console sends what it read with its
+// A /ui update takes the resource as read (ADR 0206): the console sends what it read with its
 // edit, and the members it does not edit (the id, the revision, the timestamps, what the server
 // derives) are taken and ignored. Each test reads a resource, sends that read back through the
 // wire with one field changed (testhelper.Resend), and finds that field alone changed.

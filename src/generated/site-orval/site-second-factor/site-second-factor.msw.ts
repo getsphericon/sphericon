@@ -40,7 +40,7 @@ export const getSiteSecondFactorRegenerateRecoveryCodesResponseMock = (overrideR
 
 
 export const getSiteSecondFactorGetStatusMockHandler = (overrideResponse?: SiteSecondFactorStatus | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteSecondFactorStatus> | SiteSecondFactorStatus), options?: RequestHandlerOptions) => {
-  return http.get('*/site/me/second-factor', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/ui/me/second-factor', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -52,7 +52,7 @@ export const getSiteSecondFactorGetStatusMockHandler = (overrideResponse?: SiteS
 }
 
 export const getSiteSecondFactorDisableMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteSecondFactorDisableInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<PathParams, SiteSecondFactorDisableInput>('*/site/me/second-factor', async (info: Parameters<HttpResponseResolver<PathParams, SiteSecondFactorDisableInput>>[0]) => {
+  return http.delete<PathParams, SiteSecondFactorDisableInput>('*/ui/me/second-factor', async (info: Parameters<HttpResponseResolver<PathParams, SiteSecondFactorDisableInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -62,7 +62,7 @@ export const getSiteSecondFactorDisableMockHandler = (overrideResponse?: void | 
 }
 
 export const getSiteSecondFactorStartEnrollmentMockHandler = (overrideResponse?: SiteSecondFactorEnrollment | ((info: Parameters<HttpResponseResolver<PathParams, SiteSecondFactorStartInput>>[0]) => Promise<SiteSecondFactorEnrollment> | SiteSecondFactorEnrollment), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteSecondFactorStartInput>('*/site/me/second-factor/enrollment', async (info: Parameters<HttpResponseResolver<PathParams, SiteSecondFactorStartInput>>[0]) => {
+  return http.post<PathParams, SiteSecondFactorStartInput>('*/ui/me/second-factor/enrollment', async (info: Parameters<HttpResponseResolver<PathParams, SiteSecondFactorStartInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -74,7 +74,7 @@ export const getSiteSecondFactorStartEnrollmentMockHandler = (overrideResponse?:
 }
 
 export const getSiteSecondFactorConfirmEnrollmentMockHandler = (overrideResponse?: SiteRecoveryCodes | ((info: Parameters<HttpResponseResolver<PathParams, SiteSecondFactorConfirmInput>>[0]) => Promise<SiteRecoveryCodes> | SiteRecoveryCodes), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteSecondFactorConfirmInput>('*/site/me/second-factor/enrollment/confirm', async (info: Parameters<HttpResponseResolver<PathParams, SiteSecondFactorConfirmInput>>[0]) => {
+  return http.post<PathParams, SiteSecondFactorConfirmInput>('*/ui/me/second-factor/enrollment/confirm', async (info: Parameters<HttpResponseResolver<PathParams, SiteSecondFactorConfirmInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -86,7 +86,7 @@ export const getSiteSecondFactorConfirmEnrollmentMockHandler = (overrideResponse
 }
 
 export const getSiteSecondFactorRegenerateRecoveryCodesMockHandler = (overrideResponse?: SiteRecoveryCodes | ((info: Parameters<HttpResponseResolver<PathParams, SiteRecoveryCodesInput>>[0]) => Promise<SiteRecoveryCodes> | SiteRecoveryCodes), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteRecoveryCodesInput>('*/site/me/second-factor/recovery-codes', async (info: Parameters<HttpResponseResolver<PathParams, SiteRecoveryCodesInput>>[0]) => {
+  return http.post<PathParams, SiteRecoveryCodesInput>('*/ui/me/second-factor/recovery-codes', async (info: Parameters<HttpResponseResolver<PathParams, SiteRecoveryCodesInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

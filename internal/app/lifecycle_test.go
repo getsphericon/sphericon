@@ -81,7 +81,7 @@ func TestStartServesEveryAPISurfaceOnACallerProvidedListener(t *testing.T) {
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
 	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })
 
-	for _, path := range []string{"/healthz", "/api/me", "/site/workspaces", "/collect/events"} {
+	for _, path := range []string{"/healthz", "/api/me", "/ui/workspaces", "/collect/events"} {
 		require.Eventually(t, func() bool {
 			code, _, err := testhelper.TryHTTPGet(t.Context(), base+path)
 			return err == nil && code != http.StatusNotFound
@@ -154,7 +154,7 @@ func TestStartServesOnADatabaseThatHasNotRunItsMigrations(t *testing.T) {
 	a, base, _ := unmigratedApp(t)
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
 
-	code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/site/workspaces")
+	code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/ui/workspaces")
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusServiceUnavailable, code, "every request waits for the migrations")
 
@@ -172,7 +172,7 @@ func TestStartOnAnUnmigratedDatabaseServesOnceTheMigrationsRan(t *testing.T) {
 	require.NoError(t, err)
 
 	require.Eventually(t, func() bool {
-		code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/site/workspaces")
+		code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/ui/workspaces")
 		return err == nil && code == http.StatusUnauthorized
 	}, 10*time.Second, 50*time.Millisecond, "the API answers once the migrations ran")
 

@@ -180,7 +180,7 @@ namespace Suppressions {
    */
   @summary("Suppress a Destination")
   // The suppressions:write scope needs suppressions:manage to be granted, and an
-  // Agent connection's User holds it on every request, as on /site (ADR 0061).
+  // Agent connection's User holds it on every request, as on /ui (ADR 0061).
   @post
   @requiresScopes(#[ApiTokenScope.suppressionsWrite])
   @effect(Effect.create)

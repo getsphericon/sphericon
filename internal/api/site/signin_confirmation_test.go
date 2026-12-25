@@ -39,7 +39,7 @@ func postConfirmation(t *testing.T, b *testhelper.RedirectBrowser, token string)
 	t.Helper()
 	body, err := json.Marshal(siteapi.SiteSigninConfirmationInput{Token: token})
 	require.NoError(t, err)
-	return b.PostJSON(t, "/site/sign-in-confirmations", string(body))
+	return b.PostJSON(t, "/ui/sign-in-confirmations", string(body))
 }
 
 // confirmationLanding is the followed link as the redirect its page goes on with.

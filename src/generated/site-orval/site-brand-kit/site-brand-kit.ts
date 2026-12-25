@@ -80,7 +80,7 @@ export const getSiteBrandKitGetUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/brand-kit`
+  return `/ui/workspaces/${workspaceId}/brand-kit`
 }
 
 /**
@@ -122,7 +122,7 @@ export const siteBrandKitGet = async (workspaceId: string, options?: RequestInit
 
 export const getSiteBrandKitGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/brand-kit`
+    `/ui/workspaces/${workspaceId}/brand-kit`
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -287,7 +287,7 @@ export const getSiteBrandKitSaveUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/brand-kit`
+  return `/ui/workspaces/${workspaceId}/brand-kit`
 }
 
 /**
@@ -391,7 +391,7 @@ export const useSiteBrandKitSave = <TError = globalThis.Error & { info?: SiteErr
 
 
 
-  return `/site/workspaces/${workspaceId}/brand-kit/starter-templates`
+  return `/ui/workspaces/${workspaceId}/brand-kit/starter-templates`
 }
 
 /**

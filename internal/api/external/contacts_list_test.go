@@ -47,7 +47,7 @@ func TestExternalContactsListPagesByNumberInTheOrderOfTheConsole(t *testing.T) {
 	assert.Equal(t, int32(3), got.TotalPages)
 }
 
-// /api and /site list the same Contacts in the same order for the same page (ADR 0342): both read
+// /api and /ui list the same Contacts in the same order for the same page (ADR 0342): both read
 // the module's one list.
 func TestExternalContactsListIsInTheOrderOfTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)

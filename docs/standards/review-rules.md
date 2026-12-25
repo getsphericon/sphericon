@@ -79,7 +79,7 @@ or `AGENTS.md`.
    (path, method, name), request and response shapes, value constraints (length, range, format,
    pattern), enums and unions, error problems and which an operation returns, the auth scheme of a
    surface, query and header parameters, field and operation docs, the telemetry report schema, the
-   Service credential scopes, the scopes an external operation requires, the Permissions a `/site`
+   Service credential scopes, the scopes an external operation requires, the Permissions a `/ui`
    operation requires and the Permission each grantable scope needs (ADR 0061). (The persistence
    shape is the ent schema, not TypeSpec.) The console’s independent error enums stay under the
    Site contract (ADR 0332).
@@ -232,7 +232,7 @@ or `AGENTS.md`.
 ## Surfaces
 
 16. **The app covers every capability a User has, through a form** (ADR 0066). What a Workspace
-    member can do through `/site`, `/api` or MCP, and a Staff member through the Staff console, they
+    member can do through `/ui`, `/api` or MCP, and a Staff member through the Staff console, they
     can do in the app, in the same change that adds it. A value of known structure is edited in a
     form (generated from the schema when the schema is dynamic), never in a raw JSON editor; only
     text or code by nature (a template, an HTTP body, HTML source) may be a text editor. The

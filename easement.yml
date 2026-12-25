@@ -324,12 +324,12 @@ components:
         wiring,
       ]
     because: HTTP surfaces classify refusals here and render them through their own contracts
-  # What /site and /api are both built from (surface.Shared, which each surface's Deps embeds):
+  # What /ui and /api are both built from (surface.Shared, which each surface's Deps embeds):
   # shared surface code like the security handlers, so it sits among the drivers.
   api-surface:
     in: internal/api/surface
     allow_importers: [api-site, api-external, wiring]
-    because: the modules /site and /api are both built from are those two surfaces' own code; no other driver and no core package is built from them
+    because: the modules /ui and /api are both built from are those two surfaces' own code; no other driver and no core package is built from them
 
   # The wiring: the places that may build the whole program, and so may reach the Enterprise Edition.
   wiring:
@@ -933,7 +933,7 @@ rules:
   api-problem:
     because: refusal classification sits below the HTTP surfaces and reads the refusals the core returns
   api-surface:
-    because: the modules /site and /api are both built from sit below those two surfaces and hold the core's modules and use cases, never a handler
+    because: the modules /ui and /api are both built from sit below those two surfaces and hold the core's modules and use cases, never a handler
   runner:
     because: the job runner calls the core and the use cases, never a surface or the Enterprise Edition; the Enterprise runner (ee/jobs) hands its jobs in through the wiring
   cli:

@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A version saved through /site without ids comes back as a root path of typed Steps, the path and
+// A version saved through /ui without ids comes back as a root path of typed Steps, the path and
 // each Step given an id; the next save keeps the ids it sends, and a Step added then gets one of
 // its own (ADR 0122).
 func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {

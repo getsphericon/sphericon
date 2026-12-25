@@ -60,7 +60,7 @@ const AccessLockKey = 7_204_004
 // Config is what the Staff member needs from the instance.
 type Config struct {
 	// Secret signs the Staff member session and challenge tokens (SPHERICON_STAFF_JWT_SECRET). It
-	// is never the site's JWT secret. Empty turns the Staff sign-in off: the /staff surface is
+	// is never the site's JWT secret. Empty turns the Staff sign-in off: the /ui-staff surface is
 	// not served and no Staff member is created.
 	Secret string
 	// SessionTTL is the lifetime of a Staff member session (SPHERICON_STAFF_SESSION_TTL).

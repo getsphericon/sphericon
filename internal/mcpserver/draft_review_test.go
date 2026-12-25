@@ -15,7 +15,7 @@ import (
 
 // The review of an Automation's draft is an authoring read (ADR 0132): an Agent connection without
 // mcp:send that edited the draft reads it over MCP, its client wrapped as data, and it reads the
-// same through /site and /api. Fixture: Acme's Welcome series, with a live version and a draft.
+// same through /ui and /api. Fixture: Acme's Welcome series, with a live version and a draft.
 func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
@@ -47,7 +47,7 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityID(site.Authors[0].User.Value.ID.Value))
 }
 
-// The review of a Rule's draft reads the same over MCP, /site and /api. Fixture: Acme's "Tag a
+// The review of a Rule's draft reads the same over MCP, /ui and /api. Fixture: Acme's "Tag a
 // Contact who clicked", with a live version and a draft.
 func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) {
 	env := testhelper.Setup(t)

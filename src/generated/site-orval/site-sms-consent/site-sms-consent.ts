@@ -51,7 +51,7 @@ export const getSiteSmsConsentsCreateConfirmationUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/contacts/${contactId}/sms-confirmations`
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/sms-confirmations`
 }
 
 /**

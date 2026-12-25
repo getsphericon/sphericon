@@ -18,7 +18,7 @@ import (
 // publishing takes the send-class automations:publish (ADR 0016, ADR 0065).
 
 func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListParams) (*externalapi.RulePage, error) {
-	// The module's one list, the one /site's Rules list reads, in its default order (ADR 0342).
+	// The module's one list, the one /ui's Rules list reads, in its default order (ADR 0342).
 	listed, err := h.Rules.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), rules.ListFilter{})
 	if err != nil {
 		return nil, err

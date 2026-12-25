@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The refusals the server's error handler renders (review rule 15) retain the domain's message on /site and /api, with each surface's own body.
+// The refusals the server's error handler renders (review rule 15) retain the domain's message on /ui and /api, with each surface's own body.
 
 // answer is the status and raw body of the last response a client received.
 type answer struct {
@@ -66,12 +66,12 @@ func TestSiteDuplicateTopicNamesTheFormField(t *testing.T) {
 func TestSiteErrorsBeforeBusinessHandlersUseTheSiteContract(t *testing.T) {
 	env := testhelper.Setup(t, withSmallBodyCap())
 
-	unsigned := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/me", nil))
+	unsigned := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/me", nil))
 	assert.Equal(t, http.StatusUnauthorized, unsigned.Code)
 	assert.Contains(t, unsigned.Header().Get("Content-Type"), "application/json")
 	assert.JSONEq(t, `{"fields":{},"form":"Unauthorized"}`, unsigned.Body.String())
 
-	large := postJSON(t, env, "/site/session", `{"password":"`+strings.Repeat("x", bodyCap)+`"}`, nil)
+	large := postJSON(t, env, "/ui/session", `{"password":"`+strings.Repeat("x", bodyCap)+`"}`, nil)
 	assert.Equal(t, http.StatusRequestEntityTooLarge, large.Code)
 	assert.Equal(t, "application/json", large.Header().Get("Content-Type"))
 	assert.JSONEq(t, `{"fields":{},"form":"the request body is larger than the limit of 4096 bytes"}`, large.Body.String())
@@ -79,7 +79,7 @@ func TestSiteErrorsBeforeBusinessHandlersUseTheSiteContract(t *testing.T) {
 
 func TestSiteUnexpectedFailureHidesDiagnostics(t *testing.T) {
 	env := testhelper.Setup(t, development())
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/session",
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/session",
 		iotest.ErrReader(errors.New("private diagnostic")))
 	req.Header.Set("Content-Type", "application/json")
 	got := env.Serve(req)
@@ -134,7 +134,7 @@ func TestARemovalOfARowInUseAnswers409OnBothSurfaces(t *testing.T) {
 	assert.Contains(t, site.body, `"name":"`+fixtures.RuleVipOnlyName+`"`)
 }
 
-// /api has no Workspace in its paths (a token is bound to one), so only /site can address a
+// /api has no Workspace in its paths (a token is bound to one), so only /ui can address a
 // Workspace the caller cannot reach; an unknown one and a foreign one answer alike.
 func TestAWorkspaceTheCallerCannotReachAnswers404AlikeOnEveryOperation(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -171,7 +171,7 @@ func TestARoleWithoutThePermissionAnswers403WithItsReason(t *testing.T) {
 	assert.JSONEq(t, want, got.body)
 }
 
-// kindSurfaces is one Acme owner on /site and an Acme token on /api, each client keeping the last
+// kindSurfaces is one Acme owner on /ui and an Acme token on /api, each client keeping the last
 // answer it received.
 type kindSurfaces struct {
 	site       *siteapi.Client
@@ -324,7 +324,7 @@ func TestContentThatCannotRenderAnswers400OnBothSurfaces(t *testing.T) {
 	assert.Contains(t, k.extAnswer.body, `"detail":"the message content cannot be rendered: `)
 }
 
-// A blank Workspace name is refused by accounts on its field, as a create and as a rename (/site
+// A blank Workspace name is refused by accounts on its field, as a create and as a rename (/ui
 // only: /api has no Workspace operations).
 func TestABlankWorkspaceNameIsRefusedOnItsField(t *testing.T) {
 	k := newKindSurfaces(t)

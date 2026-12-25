@@ -80,7 +80,7 @@ export const getSiteSuppressionsCreateUrl = (workspaceId: string,) => {
 
 
 
-  return `/site/workspaces/${workspaceId}/suppressions`
+  return `/ui/workspaces/${workspaceId}/suppressions`
 }
 
 /**
@@ -188,7 +188,7 @@ export const useSiteSuppressionsCreate = <TError = globalThis.Error & { info?: S
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/suppressions?${stringifiedParams}` : `/site/workspaces/${workspaceId}/suppressions`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/suppressions?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/suppressions`
 }
 
 /**
@@ -232,7 +232,7 @@ export const siteSuppressionsList = async (workspaceId: string,
 export const getSiteSuppressionsListQueryKey = (workspaceId: string,
     params?: SiteSuppressionsListParams,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/suppressions`, ...(params ? [params] : [])
+    `/ui/workspaces/${workspaceId}/suppressions`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSuppressionsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
@@ -408,7 +408,7 @@ export const getSiteSuppressionsDeleteUrl = (workspaceId: string,
 
 
 
-  return `/site/workspaces/${workspaceId}/suppressions/${suppressionId}`
+  return `/ui/workspaces/${workspaceId}/suppressions/${suppressionId}`
 }
 
 /**
