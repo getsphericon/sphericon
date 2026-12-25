@@ -33,7 +33,7 @@ type compiledKey struct {
 // overhead. One that outweighs the whole cache weighs just more than it, and is not kept.
 func entryWeight(k compiledKey, _ render.Node) uint32 {
 	marks := strings.Count(k.source, "{{") + strings.Count(k.source, "{%")
-	return uint32(min(len(k.source)+marks*markWeight+entryOverhead, maxCachedWeight+1))
+	return uint32(min(len(k.source)+marks*markWeight+entryOverhead, maxCachedWeight+1)) //nolint:gosec // G115: at most maxCachedWeight+1
 }
 
 // compiledTrees are the trees the engines compiled. A Broadcast renders its subject and body once

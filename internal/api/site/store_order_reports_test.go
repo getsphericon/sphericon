@@ -99,6 +99,7 @@ func (s *standingStore) reply(t *testing.T, req *http.Request) (*http.Response, 
 // subscribedStore is a fixture Shopify store whose order webhooks reach the Capped Workspace.
 type subscribedStore struct {
 	*standingStore
+
 	env       *testhelper.TestEnv
 	owner     *siteapi.Client
 	workspace siteapi.EntityID
