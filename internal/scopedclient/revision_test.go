@@ -66,6 +66,18 @@ var revised = map[string]edited{
 			return err
 		},
 	},
+	"Connection": {
+		id: fixtures.ConnectionAcmeSmtpID,
+		read: func(ctx context.Context, s *ent.Scoped, id int64) (stamp, string) {
+			row := lo.Must(s.Connection().Get(ctx, id))
+			return at(row.Revision, row.UpdatedAt), row.Name
+		},
+		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a Connection is the subject
+			_, err := s.Connection().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			return err
+		},
+	},
 	"Contact": {
 		id: fixtures.ContactAliceID,
 		read: func(ctx context.Context, s *ent.Scoped, id int64) (stamp, string) {
