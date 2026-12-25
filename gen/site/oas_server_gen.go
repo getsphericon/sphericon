@@ -802,10 +802,11 @@ type Handler interface {
 	SiteContactConsentsGet(ctx context.Context, params SiteContactConsentsGetParams) (*ContactConsent, error)
 	// SiteContactCsvExportsCreate implements SiteContactCsvExports_create operation.
 	//
-	// Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
-	// answer is a one-time link the browser follows to download the file, which is written as it is read:
-	// no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
-	// segment's when one is named. An unknown segment is a 404, no column a 400. Owners and admins only.
+	// Ask for the CSV export of a segment's contacts, of chosen ones, or of all of them, with the columns
+	// chosen. The answer is a one-time link the browser follows to download the file, which is written as
+	// it is read: no file is kept. The query takes the Contacts list's filter, which narrows the contacts,
+	// the segment's when one is named. An unknown segment is a 404, no column a 400. Owners and admins
+	// only.
 	//
 	// POST /workspaces/{workspaceId}/csv-exports
 	SiteContactCsvExportsCreate(ctx context.Context, req *SiteContactCsvExportInput, params SiteContactCsvExportsCreateParams) (*SiteContactCsvExportLink, error)

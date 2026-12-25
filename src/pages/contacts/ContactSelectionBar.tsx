@@ -9,20 +9,27 @@ import {
   Text,
   Tooltip,
 } from '@mantine/core'
-import { IconTag, IconTagOff } from '@tabler/icons-react'
+import { useDisclosure } from '@mantine/hooks'
+import { IconDownload, IconTag, IconTagOff } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { countBy } from 'es-toolkit'
 import { useState } from 'react'
+import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { Icon } from '../../components/Icon.tsx'
+import type { Selected } from '../../components/PagedTable.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { ApplyTagInput as zApplyTagInput } from '../../generated/site-orval/forms.ts'
-import type { SiteContactListItem } from '../../generated/site-orval/models.ts'
+import type {
+  SiteContactCsvExportsCreateParams,
+  SiteContactListItem,
+} from '../../generated/site-orval/models.ts'
 import {
   getSiteTagsListQueryOptions,
   useSiteTagApplicationsCreate,
@@ -30,32 +37,126 @@ import {
 } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { tagSuggestionsParams } from '../../utils/listParams.ts'
+import { can } from '../../utils/permissions.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 
+// The Contacts ticked on the page, which the Tag actions are sent for.
 interface SelectionProps {
   workspaceId: string
   contacts: SiteContactListItem[]
   untick: (ids: string[]) => void
 }
 
-// ContactSelectionBar is the actions on the Contacts ticked in the list. An action that succeeded
-// unticks the Contacts it was sent for; a refused one keeps them.
-export function ContactSelectionBar({ workspaceId, contacts, untick }: SelectionProps) {
+type ExportOf = Pick<ComponentProps<typeof ContactCsvExportModal>, 'contactIds' | 'filter'>
+
+// ContactSelectionBar is the actions on the Contacts ticked in the list, or on everything its
+// `filter` matches once the selection is extended to it. An action that succeeded unticks the
+// Contacts it was sent for; a refused one keeps them.
+export function ContactSelectionBar({
+  workspaceId,
+  selected,
+  filter,
+}: {
+  workspaceId: string
+  selected: Selected<SiteContactListItem>
+  filter: SiteContactCsvExportsCreateParams
+}) {
   const { t } = useTranslation()
-  const count = t(($) => $.contacts.selection.count, { n: contacts.length })
+  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+  const canExport = can(workspace, 'contacts:export')
+  // What the export's modal is of, fixed as it opens: a refresh of the list or the end of the
+  // selection changes nothing in an open modal, which stands beside the bar so it outlives it.
+  const [exported, setExported] = useState<ExportOf>({ contactIds: [] })
+  const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
+  const { records: contacts, allCount, selectAll, untick } = selected
+  const ids = contacts.map(({ id }) => id)
+  const count = t(($) => $.contacts.selection.count, { n: allCount ?? contacts.length })
   return (
-    <ActionBar
-      opened={contacts.length > 0}
-      onClose={() => untick(contacts.map(({ id }) => id))}
-      shadow="md"
-      aria-label={t(($) => $.contacts.selection.label)}
-      announcement={count}
-    >
-      <Text size="sm">{count}</Text>
-      <ActionBar.Divider />
-      <AddTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
-      <RemoveTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
-      <ActionBar.CloseButton />
-    </ActionBar>
+    <>
+      <ActionBar
+        opened={contacts.length > 0}
+        onClose={() => untick(ids)}
+        shadow="md"
+        aria-label={t(($) => $.contacts.selection.label)}
+        announcement={count}
+      >
+        <Text size="sm">{count}</Text>
+        {/* The export is the one action on everything the filters match. */}
+        {selectAll && canExport ? (
+          <Button variant="subtle" size="compact-sm" onClick={selectAll.select}>
+            {t(($) => $.contacts.selection.selectAll, { n: selectAll.total })}
+          </Button>
+        ) : null}
+        <ActionBar.Divider />
+        {allCount === undefined ? (
+          <>
+            <AddTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
+            <RemoveTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
+          </>
+        ) : (
+          <>
+            <UnavailableAction
+              icon={IconTag}
+              label={t(($) => $.contacts.selection.addTag)}
+              reason={t(($) => $.contacts.selection.pageOnly)}
+            />
+            <UnavailableAction
+              icon={IconTagOff}
+              label={t(($) => $.contacts.selection.removeTag)}
+              reason={t(($) => $.contacts.selection.pageOnly)}
+            />
+          </>
+        )}
+        {canExport ? (
+          <Button
+            variant="default"
+            size="compact-sm"
+            leftSection={<Icon icon={IconDownload} />}
+            onClick={() => {
+              setExported(allCount === undefined ? { contactIds: ids } : { filter })
+              openExport()
+            }}
+          >
+            {t(($) => $.contactCsvExport.action)}
+          </Button>
+        ) : null}
+        <ActionBar.CloseButton />
+      </ActionBar>
+      <ContactCsvExportModal
+        workspaceId={workspaceId}
+        {...exported}
+        opened={exportOpened}
+        onClose={closeExport}
+        onExported={() => untick(exported.contactIds ?? ids)}
+      />
+    </>
+  )
+}
+
+// An action of the bar with nothing to act on yet: it looks disabled and says when it is available,
+// on hover and focus (docs/standards/ui.md, "Disabled actions").
+function UnavailableAction({
+  icon,
+  label,
+  reason,
+}: {
+  icon: ComponentProps<typeof Icon>['icon']
+  label: string
+  reason: string
+}) {
+  return (
+    <Tooltip label={reason} events={{ hover: true, focus: true, touch: true }}>
+      <Button
+        variant="default"
+        size="compact-sm"
+        leftSection={<Icon icon={icon} />}
+        data-disabled
+        aria-disabled
+        onClick={(event) => event.preventDefault()}
+      >
+        {label}
+      </Button>
+    </Tooltip>
   )
 }
 
@@ -161,25 +262,13 @@ function RemoveTag({ workspaceId, contacts, untick }: SelectionProps) {
     (tag) => tag,
   )
   const carried = Object.entries(having).toSorted(([a], [b]) => a.localeCompare(b))
-  // Nothing to remove: the button looks disabled and says when it is available, on hover and focus
-  // (docs/standards/ui.md, "Disabled actions").
   if (carried.length === 0) {
     return (
-      <Tooltip
-        label={t(($) => $.contacts.selection.noTags)}
-        events={{ hover: true, focus: true, touch: true }}
-      >
-        <Button
-          variant="default"
-          size="compact-sm"
-          leftSection={<Icon icon={IconTagOff} />}
-          data-disabled
-          aria-disabled
-          onClick={(event) => event.preventDefault()}
-        >
-          {t(($) => $.contacts.selection.removeTag)}
-        </Button>
-      </Tooltip>
+      <UnavailableAction
+        icon={IconTagOff}
+        label={t(($) => $.contacts.selection.removeTag)}
+        reason={t(($) => $.contacts.selection.noTags)}
+      />
     )
   }
   return (

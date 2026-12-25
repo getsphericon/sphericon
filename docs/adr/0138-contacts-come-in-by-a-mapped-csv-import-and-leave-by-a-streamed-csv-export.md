@@ -98,7 +98,7 @@ Workspace's image library (ADR 0078).
 ### Export
 
 - **A CSV export of Contacts is a streamed download in the app**, as one Contact's is (ADR 0021): a
-  Segment's Contacts or all of them, with the columns the Member chooses, read through a cursor and
+  Segment's Contacts, the ones chosen on a page of the list, or all of them, with the columns the Member chooses, read through a cursor and
   written as it is read, with no job and no file kept. It needs `contacts:export` and is audited (ADR
   0022). It is not on the external API or MCP: a Connection's `contacts:export` reaches the one-Contact
   export only, and bulk reads for a warehouse are Export streams (ADR 0045).

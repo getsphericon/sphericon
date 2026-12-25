@@ -3,6 +3,13 @@
 // Package contactsexportbounds is the bounds of the contract that its owner checks (ADR 0264).
 package contactsexportbounds
 
+// ContactCsvExportContacts are the Contacts chosen in the list that a CSV export writes, a page at most.
+// From site SiteContactCsvExportInput.contactIds.
+const (
+	ContactCsvExportContactsMinItems = 1
+	ContactCsvExportContactsMaxItems = 100
+)
+
 // ContactCsvExportColumns are the columns a CSV export of Contacts writes.
 // From site SiteContactCsvExportInput.columns.
 const (
@@ -12,5 +19,7 @@ const (
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"ContactCsvExportColumnsMinItems": {"internal/domain/contacts/contactsexport"},
+	"ContactCsvExportContactsMinItems": {"internal/domain/contacts/contactsexport"},
+	"ContactCsvExportContactsMaxItems": {"internal/domain/contacts/contactsexport"},
+	"ContactCsvExportColumnsMinItems":  {"internal/domain/contacts/contactsexport"},
 }

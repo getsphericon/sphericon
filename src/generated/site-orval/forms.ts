@@ -8452,14 +8452,18 @@ export const SiteConsentStatement = zod.object({
 export type SiteConsentStatement = zod.input<typeof SiteConsentStatement>;
 export type SiteConsentStatementOutput = zod.output<typeof SiteConsentStatement>;
 
+export const siteContactCsvExportInputContactIdsMin = 1;
+export const siteContactCsvExportInputContactIdsMax = 100;
+
 export const siteContactCsvExportInputColumnsMin = 1;
 
 
 
 export const SiteContactCsvExportInput = zod.object({
   "segmentId": EntityId.exactOptional().describe('The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent'),
+  "contactIds": zod.array(EntityId).min(siteContactCsvExportInputContactIdsMin).max(siteContactCsvExportInputContactIdsMax).exactOptional().describe('The contacts chosen in the list, a page of it at most; one that is no longer in the workspace is left out of the file. Without it the export is not limited to chosen contacts'),
   "columns": zod.array(ContactCsvColumn).min(siteContactCsvExportInputColumnsMin).describe('The columns, in the order the file has them; a column named twice comes once. At least one.')
-}).describe('What to export: a segment\'s contacts, or all of them, with the columns chosen; the request\'s query narrows them as the Contacts list\'s does');
+}).describe('What to export: a segment\'s contacts, chosen ones, or all of them, with the columns chosen; the request\'s query narrows them as the Contacts list\'s does');
 
 export type SiteContactCsvExportInput = zod.input<typeof SiteContactCsvExportInput>;
 export type SiteContactCsvExportInputOutput = zod.output<typeof SiteContactCsvExportInput>;
@@ -15636,7 +15640,7 @@ export const SiteWorkspacesGetControlGroupReportResponse = ControlGroupReport
 
 
 /**
- * Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen.
+ * Ask for the CSV export of a segment's contacts, of chosen ones, or of all of them, with the columns chosen.
  * The answer is a one-time link the browser follows to download the file, which is written as it
  * is read: no file is kept. The query takes the Contacts list's filter, which narrows the
  * contacts, the segment's when one is named. An unknown segment is a 404, no column a 400. Owners

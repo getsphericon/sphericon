@@ -2127,6 +2127,7 @@ export default interface Resources {
     "contactCsvExport": {
       "action": "Export CSV",
       "allDescription": "Every contact of the workspace, one row each, with the columns you choose. The link to the file works once, for a minute.",
+      "chosenDescription": "The {{count, number}} contact you selected, with the columns you choose. The link to the file works once, for a minute." | "The {{count, number}} contacts you selected, one row each, with the columns you choose. The link to the file works once, for a minute.",
       "columns": {
         "avatar": "Photo",
         "birthday": "Birthday",
@@ -2409,8 +2410,10 @@ export default interface Resources {
         "having": "{{having, number}} of {{total, number}}",
         "label": "Actions on the selected contacts",
         "noTags": "Available when a selected contact has a tag",
+        "pageOnly": "Available for the contacts of one page",
         "removeTag": "Remove tag",
         "removeTagError": "Failed to remove the tag",
+        "selectAll": "Select all {{n, number}}",
         "tag": "Tag",
         "tagAdded": "Tag added",
         "tagRemoved": "Tag removed"

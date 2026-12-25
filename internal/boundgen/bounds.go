@@ -400,6 +400,11 @@ var Bounds = []Bound{
 	{Name: "RuleTriggerEvents", Spec: external, Schema: "UpdateRuleInput", Property: "triggerEvents"},
 	{Name: "RuleTriggerEvents", Spec: site, Schema: "SiteUpdateRuleInput", Property: "triggerEvents"},
 	{
+		Name: "ContactCsvExportContacts", Doc: "are the Contacts chosen in the list that a CSV export writes, a page at most.",
+		Spec: site, Schema: "SiteContactCsvExportInput", Property: "contactIds",
+		Owners: []string{"internal/domain/contacts/contactsexport"},
+	},
+	{
 		Name: "ContactCsvExportColumns", Doc: "are the columns a CSV export of Contacts writes.",
 		Spec: site, Schema: "SiteContactCsvExportInput", Property: "columns",
 		Owners: []string{"internal/domain/contacts/contactsexport"},

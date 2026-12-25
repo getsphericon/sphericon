@@ -512,7 +512,9 @@ is ADR 0068: the User's, or the browser's while they chose none.
   default order is the absent search param, so the plain URL is the list as it first shows.
 - Paging clears the selection; so do sorting, a filter, the text search and a change of columns.
 - Selection: a header checkbox selects the rows of the page only, and an action applies to those
-  rows. The actions are in Mantine's `ActionBar` at the bottom of the screen, which stands while a
+  rows. With the whole page ticked, the bar may offer to select everything the list's filters match
+  ("Select all N"), which an action takes as the filter; an action that cannot looks disabled and
+  says so. The export of a list with a selection is an action of its bar, not of the toolbar. The actions are in Mantine's `ActionBar` at the bottom of the screen, which stands while a
   row is selected: the number selected, the actions, and a close button that clears the selection.
   A departure from Cloudscape, whose bulk actions are in the table's header: the bar is in view
   wherever the page is scrolled to, and the toolbar keeps its filters.

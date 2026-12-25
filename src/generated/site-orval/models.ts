@@ -13995,11 +13995,17 @@ export interface SiteConsentStatement {
 }
 
 /**
- * What to export: a segment's contacts, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does
+ * What to export: a segment's contacts, chosen ones, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does
  */
 export interface SiteContactCsvExportInput {
   /** The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent */
   segmentId?: EntityId;
+  /**
+     * The contacts chosen in the list, a page of it at most; one that is no longer in the workspace is left out of the file. Without it the export is not limited to chosen contacts
+     * @minItems 1
+     * @maxItems 100
+     */
+  contactIds?: EntityId[];
   /**
      * The columns, in the order the file has them; a column named twice comes once. At least one.
      * @minItems 1
