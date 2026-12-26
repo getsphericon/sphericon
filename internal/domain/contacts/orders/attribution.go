@@ -9,50 +9,31 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/lastclick"
 )
 
-// Credit records the human click that earned an Order its attribution (ADR 0064): what sent the
-// clicked message (Source), the message, the Channel it was on (ADR 0211) and the time of the click.
-type Credit struct {
-	Source    Source
-	MessageID int64
-	Channel   channels.Channel
-	At        time.Time
-}
+// Credit records the human click that earned an Order its attribution (ADR 0064): the Contact's
+// last click, as it was when the Order was recorded.
+type Credit = lastclick.Click
 
-// Source is what sent the clicked message of a credit: a Broadcast (BroadcastSource) or the send
-// Step of an Automation's version (AutomationSource), never both and never neither, as the
-// credit's checks require. Only this package implements it.
-type Source interface {
-	stamp(create *ent.OrderScopedCreate)
-}
+// What sent the clicked message of a Credit.
+type (
+	Source           = lastclick.Source
+	BroadcastSource  = lastclick.BroadcastSource
+	AutomationSource = lastclick.AutomationSource
+)
 
-// BroadcastSource is a Broadcast's message.
-type BroadcastSource struct {
-	BroadcastID int64
-}
-
-func (b BroadcastSource) stamp(create *ent.OrderScopedCreate) {
-	create.SetBroadcastID(b.BroadcastID)
-}
-
-// AutomationSource is an Automation's message, with the version and the Step that sent it (ADR
-// 0122), as the click Event names them, so a Step's revenue outlives the message (ADR 0191).
-type AutomationSource struct {
-	automationstep.Sender
-}
-
-func (a AutomationSource) stamp(create *ent.OrderScopedCreate) {
-	create.SetAutomationID(a.AutomationID).SetCreditedVersionID(a.VersionID).SetCreditedStepID(a.StepID)
-}
-
-func (c *Credit) apply(create *ent.OrderScopedCreate) {
+// applyCredit writes the Order's credit, none for a nil one.
+func applyCredit(c *Credit, create *ent.OrderScopedCreate) {
 	if c == nil {
 		return
 	}
-	c.Source.stamp(create)
+	switch source := c.Source.(type) {
+	case BroadcastSource:
+		create.SetBroadcastID(source.BroadcastID)
+	case AutomationSource:
+		create.SetAutomationID(source.AutomationID).SetCreditedVersionID(source.VersionID).SetCreditedStepID(source.StepID)
+	}
 	create.SetCreditedClickAt(c.At).SetCreditedMessageID(c.MessageID).SetCreditedChannel(c.Channel)
 }
 
