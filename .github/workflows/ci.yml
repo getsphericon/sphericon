@@ -575,8 +575,9 @@ jobs:
   # their place in `go list`, internal/api/site and internal/jobs, the two longest, shared a shard,
   # which ran 100 s past the others. Each package process leases a database of its own, so the
   # shards share nothing. internal/api/site runs its tests one after another (they ride one database
-  # in transactions, so they do not call t.Parallel: .golangci.yml, paralleltest), about a minute and
-  # a half that the split starts first. A shard is CPU-bound on its 4 vCPUs: it compiles and links
+  # in transactions, so they do not call t.Parallel: .golangci.yml, paralleltest), four to six minutes
+  # that no split by package shortens: two shards run a half of its tests each, by name
+  # (mise/scripts/go-test-parts.ts). A shard is CPU-bound on its 4 vCPUs: it compiles and links
   # its own test binaries, a link is never cached. go test's vet is off: lint-go runs govet with
   # every analyzer over the same files, tests included.
   test:
@@ -610,9 +611,7 @@ jobs:
       - name: Run tests
         env:
           SHARD: ${{ matrix.shard }}
-        run: |
-          # shellcheck disable=SC2046 # one argument per package
-          mise run test -- -vet=off $(node mise/scripts/go-test-shard.ts "$SHARD" 3)
+        run: mise run test:shard "$SHARD" 3
 
       - name: Prove embedded Provider installation with a module rebuild
         if: matrix.shard == 1 && needs.changes.outputs.provider == 'true'

@@ -1,13 +1,15 @@
 // Refresh mise/ci-go-test-times.json, the times go-test-shard.ts splits the CI Go suite by: each
 // package's test time from the `ok` lines of the test jobs of the last successful CI runs, the
-// newest that ran it (a cached result says nothing of its time). A package no run ran keeps its
-// time; one `go list` no longer lists is dropped.
+// newest that ran it (a cached result says nothing of its time). The package two shards share takes
+// the sum of its parts, from a run that ran both. A package no run ran keeps its time; one `go list` no longer lists is dropped.
 //
 //   mise run ci:go-test-times -- [<runs>]   (default 10)
 import { execFileSync, spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 import { z } from 'zod'
+
+import { split } from './go-test-parts.ts'
 
 const file = 'mise/ci-go-test-times.json'
 const runs = Number(process.argv[2] ?? '10')
@@ -29,8 +31,8 @@ const jobList = z.object({
 const old = z.record(z.string(), z.number()).parse(JSON.parse(readFileSync(file, 'utf8')))
 const packages = execFileSync('go', ['list', './...'], { encoding: 'utf8' }).trim().split('\n')
 const fresh = new Map<string, number>()
-// `ok  \t<package>\t12.345s`, after mise's task prefix; a cached result reads `(cached)`.
-const okLine = /\bok\s+(\S+)\s+(\d+(?:\.\d+)?)s\b/
+// `ok  \t<package>\t12.345s`, after mise's task prefix; a cached result reads `(cached)`, no time.
+const okLine = /\bok\s+(\S+)\s+(?:(\d+(?:\.\d+)?)s\b|\(cached\))/
 
 const { workflow_runs } = runList.parse(
   JSON.parse(
@@ -44,6 +46,7 @@ for (const run of workflow_runs) {
   const { jobs } = jobList.parse(
     JSON.parse(gh(['api', `repos/{owner}/{repo}/actions/runs/${run.id}/jobs?per_page=100`])),
   )
+  const parts: number[] = []
   for (const job of jobs) {
     if (!job.name.startsWith('test (') || job.conclusion !== 'success') {
       continue
@@ -53,12 +56,27 @@ for (const run of workflow_runs) {
       '--allow-escape-sequences',
       `repos/{owner}/{repo}/actions/jobs/${job.id}/logs`,
     ])
-    for (const line of log.split('\n')) {
+    const results = log.split('\n').flatMap((line) => {
       const m = okLine.exec(line)
-      if (m?.[1] && m[2] && !fresh.has(m[1])) {
-        fresh.set(m[1], Number(m[2]))
+      return m?.[1] ? [{ pkg: m[1], time: m[2] === undefined ? undefined : Number(m[2]) }] : []
+    })
+    // Only the job's first line of the split package is its part: the proof of an installed Provider
+    // runs one test of that package again, after the suite.
+    const part = results.find((r) => r.pkg === split.pkg)
+    if (part?.time !== undefined) {
+      parts.push(part.time)
+    }
+    for (const { pkg, time } of results) {
+      if (pkg !== split.pkg && time !== undefined && !fresh.has(pkg)) {
+        fresh.set(pkg, time)
       }
     }
+  }
+  if (parts.length === 2 && !fresh.has(split.pkg)) {
+    fresh.set(
+      split.pkg,
+      parts.reduce((sum, t) => sum + t, 0),
+    )
   }
 }
 
