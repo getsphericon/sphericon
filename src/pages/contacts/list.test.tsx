@@ -3,10 +3,10 @@ import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import type {
+  SiteBulkTagInput,
   SiteContactCsvExportInput,
   SiteContactErasure,
   SiteContactsTagInput,
-  SiteContactTagChangeInput,
   SiteStartContactErasureInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteContactImportsGetUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
@@ -22,9 +22,13 @@ import {
   getSiteContactsListUrl,
   getSiteContactCsvExportsCreateUrl,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
-import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import {
-  getSiteContactTagChangesCreateUrl,
+  getSiteContactTagCountsListMockHandler,
+  getSiteTagsListMockHandler,
+} from '../../generated/site-orval/site-tags/site-tags.msw.ts'
+import {
+  getSiteBulkTagApplicationsCreateUrl,
+  getSiteBulkTagRemovalsCreateUrl,
   getSiteContactTagCountsListUrl,
   getSiteTagApplicationsCreateUrl,
   getSiteTagRemovalsCreateUrl,
@@ -549,30 +553,27 @@ async function selectAllTwelve() {
   return { screen, bar }
 }
 
-// The changes of a Tag of Select all as they were sent, each with its query, answered with the count.
-function serveTagChanges(count: number) {
-  const sent: { query: Record<string, string>; body: SiteContactTagChangeInput }[] = []
+// The bulk requests as they were sent to the URL, each with its query, answered with the count.
+function serveBulkTag(url: string, count: number) {
+  const sent: { query: Record<string, string>; body: SiteBulkTagInput }[] = []
   worker.use(
-    http.post<{ workspaceId: string }, SiteContactTagChangeInput>(
-      getSiteContactTagChangesCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        const query = Object.fromEntries(new URL(request.url).searchParams)
-        sent.push({ query, body: await request.json() })
-        return HttpResponse.json({ count })
-      },
-    ),
+    http.post<{ workspaceId: string }, SiteBulkTagInput>(url, async ({ request }) => {
+      const query = Object.fromEntries(new URL(request.url).searchParams)
+      sent.push({ query, body: await request.json() })
+      return HttpResponse.json({ count })
+    }),
   )
   return sent
 }
 
 test('Add tag of Select all says how many it reaches and sends the filter of the list', async () => {
-  const sent = serveTagChanges(12)
+  const sent = serveBulkTag(getSiteBulkTagApplicationsCreateUrl(':workspaceId'), 12)
   worker.use(getSiteTagsListMockHandler(page([])))
   const { screen, bar } = await selectAllTwelve()
 
   await bar.getByRole('button', { name: 'Add tag' }).click()
   await expect
-    .element(screen.getByText('The tag is added to 12 contacts in the background.'))
+    .element(screen.getByText('The tag is added to 12 contacts in the background'))
     .toBeVisible()
   await expectAccessible()
   await screen.getByRole('combobox', { name: 'Tag' }).fill('win-back')
@@ -582,11 +583,11 @@ test('Add tag of Select all says how many it reaches and sends the filter of the
     .element(screen.getByText('Adding the tag to 12 contacts in the background'))
     .toBeVisible()
   await expect.element(bar).not.toBeInTheDocument()
-  expect(sent).toEqual([{ query: { tags: 'vip' }, body: { change: 'add', name: 'win-back' } }])
+  expect(sent).toEqual([{ query: { tags: 'vip' }, body: { name: 'win-back' } }])
 })
 
 test('Remove tag of Select all lists the Tags of everything the filter matches', async () => {
-  const sent = serveTagChanges(5)
+  const sent = serveBulkTag(getSiteBulkTagRemovalsCreateUrl(':workspaceId'), 5)
   const counted: Record<string, string>[] = []
   worker.use(
     http.get<{ workspaceId: string }>(
@@ -594,10 +595,13 @@ test('Remove tag of Select all lists the Tags of everything the filter matches',
       ({ request }) => {
         counted.push(Object.fromEntries(new URL(request.url).searchParams))
         return HttpResponse.json(
-          page([
-            { name: 'vip', count: 12 },
-            { name: 'webinar', count: 5 },
-          ]),
+          page(
+            [
+              { name: 'vip', count: 12 },
+              { name: 'webinar', count: 5 },
+            ],
+            3,
+          ),
         )
       },
     ),
@@ -606,6 +610,7 @@ test('Remove tag of Select all lists the Tags of everything the filter matches',
 
   await bar.getByRole('button', { name: 'Remove tag' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'vip 12 of 12' })).toBeVisible()
+  await expect.element(screen.getByText(/^Showing the 2 most common tags/)).toBeVisible()
   await screen.getByRole('menuitem', { name: 'webinar 5 of 12' }).click()
 
   await expect
@@ -613,7 +618,23 @@ test('Remove tag of Select all lists the Tags of everything the filter matches',
     .toBeVisible()
   await expect.element(bar).not.toBeInTheDocument()
   expect(counted[0]).toEqual({ tags: 'vip', pageSize: '100' })
-  expect(sent).toEqual([{ query: { tags: 'vip' }, body: { change: 'remove', name: 'webinar' } }])
+  expect(sent).toEqual([{ query: { tags: 'vip' }, body: { name: 'webinar' } }])
+})
+
+test('a refused removal from Select all keeps the selection', async () => {
+  worker.use(
+    getSiteContactTagCountsListMockHandler(page([{ name: 'vip', count: 12 }])),
+    http.post(getSiteBulkTagRemovalsCreateUrl(':workspaceId'), () =>
+      siteRefusal(409, { fields: {}, form: 'still under way' }),
+    ),
+  )
+  const { screen, bar } = await selectAllTwelve()
+
+  await bar.getByRole('button', { name: 'Remove tag' }).click()
+  await screen.getByRole('menuitem', { name: 'vip 12 of 12' }).click()
+
+  await expect.element(screen.getByText('still under way')).toBeVisible()
+  await expect.element(bar.getByText('12 selected')).toBeVisible()
 })
 
 test('a refused Tag keeps the selection and shows under the field', async () => {

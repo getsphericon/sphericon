@@ -8255,6 +8255,20 @@ export const SiteBroadcastsOrder = zod.enum(['newest', 'scheduledSoonest', 'sent
 export type SiteBroadcastsOrder = zod.input<typeof SiteBroadcastsOrder>;
 export type SiteBroadcastsOrderOutput = zod.output<typeof SiteBroadcastsOrder>;
 
+export const SiteBulkTagInput = zod.object({
+  "name": Name.describe('The label, matched without regard to case')
+}).describe('Request body for applying one tag to every contact the query matches, or removing it from them');
+
+export type SiteBulkTagInput = zod.input<typeof SiteBulkTagInput>;
+export type SiteBulkTagInputOutput = zod.output<typeof SiteBulkTagInput>;
+
+export const SiteBulkTagStart = zod.object({
+  "count": zod.int().describe('The contacts it reaches: all the query matches, or for a removal those of them that have the tag. With none, nothing starts')
+}).describe('The answer to a bulk application or removal of a tag');
+
+export type SiteBulkTagStart = zod.input<typeof SiteBulkTagStart>;
+export type SiteBulkTagStartOutput = zod.output<typeof SiteBulkTagStart>;
+
 export const SiteCapturedMessageFields = zod.object({
   "integrationId": EntityId.describe('The Test inbox (Integration) that captured the message'),
   "outboundMessageId": zod.union([EntityId,zod.null()]).describe('The Outbound message of the send; null for a Test send, which records none'),
@@ -8741,26 +8755,6 @@ export const SiteContactResource = zod.object({
 
 export type SiteContactResource = zod.input<typeof SiteContactResource>;
 export type SiteContactResourceOutput = zod.output<typeof SiteContactResource>;
-
-export const SiteContactTagChangeKind = zod.enum(['add', 'remove']).describe('Whether a tag is given to contacts or taken off them');
-
-export type SiteContactTagChangeKind = zod.input<typeof SiteContactTagChangeKind>;
-export type SiteContactTagChangeKindOutput = zod.output<typeof SiteContactTagChangeKind>;
-
-export const SiteContactTagChangeInput = zod.object({
-  "change": SiteContactTagChangeKind,
-  "name": Name.describe('The label, matched without regard to case; `add` creates it on first use')
-}).describe('Request body for changing one tag of every contact the query matches');
-
-export type SiteContactTagChangeInput = zod.input<typeof SiteContactTagChangeInput>;
-export type SiteContactTagChangeInputOutput = zod.output<typeof SiteContactTagChangeInput>;
-
-export const SiteContactTagChangeStart = zod.object({
-  "count": zod.int().describe('The contacts it reaches: all the query matches, or for `remove` those of them that have the tag. With none, nothing starts')
-}).describe('The answer to a change of one tag of many contacts');
-
-export type SiteContactTagChangeStart = zod.input<typeof SiteContactTagChangeStart>;
-export type SiteContactTagChangeStartOutput = zod.output<typeof SiteContactTagChangeStart>;
 
 export const SiteContactTagCount = zod.object({
   "name": zod.string().describe('The label'),
@@ -14771,6 +14765,52 @@ export const SiteBroadcastsUnscheduleResponse = SiteBroadcastSummary
 
 
 /**
+ * Apply one tag to every contact the query matches, in the background, creating the tag on first
+ * use. The contacts are fixed now: one who comes to match later is not reached. 409 while a bulk
+ * application or removal of the same tag is under way.
+ */
+export const SiteBulkTagApplicationsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteBulkTagApplicationsCreateQueryParams = zod.object({
+  "search": zod.string().exactOptional().describe('Keeps the contacts whose email address, first name or last name contains this text, ignoring case'),
+  "tags": zod.array(zod.string()).exactOptional().describe('Keeps the contacts that carry any of these Tags, by exact name'),
+  "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
+  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+})
+
+export const SiteBulkTagApplicationsCreateBody = SiteBulkTagInput
+
+export const SiteBulkTagApplicationsCreateResponse = SiteBulkTagStart
+
+
+/**
+ * Remove one tag from every contact the query matches, in the background; the tag stays in the
+ * catalogue. The contacts are fixed now, as for a bulk application. 409 while a bulk application
+ * or removal of the same tag is under way.
+ */
+export const SiteBulkTagRemovalsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteBulkTagRemovalsCreateQueryParams = zod.object({
+  "search": zod.string().exactOptional().describe('Keeps the contacts whose email address, first name or last name contains this text, ignoring case'),
+  "tags": zod.array(zod.string()).exactOptional().describe('Keeps the contacts that carry any of these Tags, by exact name'),
+  "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
+  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+})
+
+export const SiteBulkTagRemovalsCreateBody = SiteBulkTagInput
+
+export const SiteBulkTagRemovalsCreateResponse = SiteBulkTagStart
+
+
+/**
  * Acknowledge a Conflict, keeping the fact already accepted.
  */
 export const SiteConnectionsAcknowledgeBusinessEventDeliveryParams = zod.object({
@@ -15440,29 +15480,6 @@ export const SiteContactImportsRunResponse = SiteContactImport
 
 
 /**
- * Give one tag to every contact the query matches, or take it off them, in the background. The
- * contacts are fixed now: one who comes to match later is not reached. A contact that has the tag
- * already, or lacks it, changes nothing.
- */
-export const SiteContactTagChangesCreateParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
-})
-
-export const SiteContactTagChangesCreateQueryParams = zod.object({
-  "search": zod.string().exactOptional().describe('Keeps the contacts whose email address, first name or last name contains this text, ignoring case'),
-  "tags": zod.array(zod.string()).exactOptional().describe('Keeps the contacts that carry any of these Tags, by exact name'),
-  "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
-  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
-  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
-  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
-})
-
-export const SiteContactTagChangesCreateBody = SiteContactTagChangeInput
-
-export const SiteContactTagChangesCreateResponse = SiteContactTagChangeStart
-
-
-/**
  * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
  */
 export const SiteContactTagCountsListParams = zod.object({
@@ -15479,14 +15496,14 @@ export const siteContactTagCountsListQueryPageSizeMax = 100;
 
 
 export const SiteContactTagCountsListQueryParams = zod.object({
+  "page": zod.int().min(siteContactTagCountsListQueryPageMin).default(siteContactTagCountsListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteContactTagCountsListQueryPageSizeMin).max(siteContactTagCountsListQueryPageSizeMax).default(siteContactTagCountsListQueryPageSizeDefault).describe('Page size'),
   "search": zod.string().exactOptional().describe('Keeps the contacts whose email address, first name or last name contains this text, ignoring case'),
   "tags": zod.array(zod.string()).exactOptional().describe('Keeps the contacts that carry any of these Tags, by exact name'),
   "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
   "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
   "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
-  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent'),
-  "page": zod.int().min(siteContactTagCountsListQueryPageMin).default(siteContactTagCountsListQueryPageDefault).describe('Page number (1-based)'),
-  "pageSize": zod.int().min(siteContactTagCountsListQueryPageSizeMin).max(siteContactTagCountsListQueryPageSizeMax).default(siteContactTagCountsListQueryPageSizeDefault).describe('Page size')
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
 })
 
 export const SiteContactTagCountsListResponse = zod.object({

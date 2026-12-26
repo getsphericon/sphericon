@@ -734,81 +734,6 @@ func (c *InputsImpl) ContactOptOut(source *site.ContactOptOutInput) (unsubscribe
 	}
 	return unsubscriberecordingContactOptOutInput, nil
 }
-func (c *InputsImpl) ContactTagChange(source *site.SiteContactTagChangeInput) contacts.MatchingTagChange {
-	var contactsMatchingTagChange contacts.MatchingTagChange
-	if source != nil {
-		// contactsMatchingTagChange.Filter: ignore
-		contactsMatchingTagChange.Change = c.ContactTagChangeKindIn((*source).Change)
-		contactsMatchingTagChange.Name = nameIn((*source).Name)
-	}
-	return contactsMatchingTagChange
-}
-func (c *InputsImpl) ContactTagChangeFilter(source site.SiteContactTagChangesCreateParams) contacts.Filter {
-	var contactsFilter contacts.Filter
-	contactsFilter.Search = stringIn(source.Search)
-	if source.Tags != nil {
-		contactsFilter.Tags = make([]string, len(source.Tags))
-		for i := 0; i < len(source.Tags); i++ {
-			contactsFilter.Tags[i] = source.Tags[i]
-		}
-	}
-	if source.Country != nil {
-		contactsFilter.Countries = make([]string, len(source.Country))
-		for j := 0; j < len(source.Country); j++ {
-			contactsFilter.Countries[j] = string(source.Country[j])
-		}
-	}
-	contactsFilter.Channel = anyChannelIn(c, source.Channel)
-	if source.ChannelState != nil {
-		contactsFilter.States = make([]eligibility.State, len(source.ChannelState))
-		for k := 0; k < len(source.ChannelState); k++ {
-			contactsFilter.States[k] = c.ChannelStateIn(source.ChannelState[k])
-		}
-	}
-	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
-	// contactsFilter.CreatedAfter: ignore
-	// contactsFilter.UpdatedAfter: ignore
-	return contactsFilter
-}
-func (c *InputsImpl) ContactTagChangeKindIn(source site.SiteContactTagChangeKind) contacts.TagChange {
-	var contactsTagChange contacts.TagChange
-	switch source {
-	case site.SiteContactTagChangeKindAdd:
-		contactsTagChange = contacts.TagAdd
-	case site.SiteContactTagChangeKindRemove:
-		contactsTagChange = contacts.TagRemove
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return contactsTagChange
-}
-func (c *InputsImpl) ContactTagCountsFilter(source site.SiteContactTagCountsListParams) contacts.Filter {
-	var contactsFilter contacts.Filter
-	contactsFilter.Search = stringIn(source.Search)
-	if source.Tags != nil {
-		contactsFilter.Tags = make([]string, len(source.Tags))
-		for i := 0; i < len(source.Tags); i++ {
-			contactsFilter.Tags[i] = source.Tags[i]
-		}
-	}
-	if source.Country != nil {
-		contactsFilter.Countries = make([]string, len(source.Country))
-		for j := 0; j < len(source.Country); j++ {
-			contactsFilter.Countries[j] = string(source.Country[j])
-		}
-	}
-	contactsFilter.Channel = anyChannelIn(c, source.Channel)
-	if source.ChannelState != nil {
-		contactsFilter.States = make([]eligibility.State, len(source.ChannelState))
-		for k := 0; k < len(source.ChannelState); k++ {
-			contactsFilter.States[k] = c.ChannelStateIn(source.ChannelState[k])
-		}
-	}
-	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
-	// contactsFilter.CreatedAfter: ignore
-	// contactsFilter.UpdatedAfter: ignore
-	return contactsFilter
-}
 func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts.UpdateInput {
 	var contactsUpdateInput contacts.UpdateInput
 	if source != nil {
@@ -823,61 +748,34 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 	}
 	return contactsUpdateInput
 }
-func (c *InputsImpl) ContactsErasureFilter(source site.SiteContactErasuresCreateParams) contacts.Filter {
-	var contactsFilter contacts.Filter
-	contactsFilter.Search = stringIn(source.Search)
-	if source.Tags != nil {
-		contactsFilter.Tags = make([]string, len(source.Tags))
-		for i := 0; i < len(source.Tags); i++ {
-			contactsFilter.Tags[i] = source.Tags[i]
-		}
-	}
-	if source.Country != nil {
-		contactsFilter.Countries = make([]string, len(source.Country))
-		for j := 0; j < len(source.Country); j++ {
-			contactsFilter.Countries[j] = string(source.Country[j])
-		}
-	}
-	contactsFilter.Channel = anyChannelIn(c, source.Channel)
-	if source.ChannelState != nil {
-		contactsFilter.States = make([]eligibility.State, len(source.ChannelState))
-		for k := 0; k < len(source.ChannelState); k++ {
-			contactsFilter.States[k] = c.ChannelStateIn(source.ChannelState[k])
-		}
-	}
-	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
-	// contactsFilter.CreatedAfter: ignore
-	// contactsFilter.UpdatedAfter: ignore
-	return contactsFilter
-}
-func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreateParams) contacts.Filter {
-	var contactsFilter contacts.Filter
-	contactsFilter.Search = stringIn(source.Search)
-	if source.Tags != nil {
-		contactsFilter.Tags = make([]string, len(source.Tags))
-		for i := 0; i < len(source.Tags); i++ {
-			contactsFilter.Tags[i] = source.Tags[i]
-		}
-	}
-	if source.Country != nil {
-		contactsFilter.Countries = make([]string, len(source.Country))
-		for j := 0; j < len(source.Country); j++ {
-			contactsFilter.Countries[j] = string(source.Country[j])
-		}
-	}
-	contactsFilter.Channel = anyChannelIn(c, source.Channel)
-	if source.ChannelState != nil {
-		contactsFilter.States = make([]eligibility.State, len(source.ChannelState))
-		for k := 0; k < len(source.ChannelState); k++ {
-			contactsFilter.States[k] = c.ChannelStateIn(source.ChannelState[k])
-		}
-	}
-	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
-	// contactsFilter.CreatedAfter: ignore
-	// contactsFilter.UpdatedAfter: ignore
-	return contactsFilter
-}
 func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) contacts.Filter {
+	var contactsFilter contacts.Filter
+	contactsFilter.Search = stringIn(source.Search)
+	if source.Tags != nil {
+		contactsFilter.Tags = make([]string, len(source.Tags))
+		for i := 0; i < len(source.Tags); i++ {
+			contactsFilter.Tags[i] = source.Tags[i]
+		}
+	}
+	if source.Country != nil {
+		contactsFilter.Countries = make([]string, len(source.Country))
+		for j := 0; j < len(source.Country); j++ {
+			contactsFilter.Countries[j] = string(source.Country[j])
+		}
+	}
+	contactsFilter.Channel = anyChannelIn(c, source.Channel)
+	if source.ChannelState != nil {
+		contactsFilter.States = make([]eligibility.State, len(source.ChannelState))
+		for k := 0; k < len(source.ChannelState); k++ {
+			contactsFilter.States[k] = c.ChannelStateIn(source.ChannelState[k])
+		}
+	}
+	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
+	// contactsFilter.CreatedAfter: ignore
+	// contactsFilter.UpdatedAfter: ignore
+	return contactsFilter
+}
+func (c *InputsImpl) ContactsSelectionFilter(source site.SiteContactErasuresCreateParams) contacts.Filter {
 	var contactsFilter contacts.Filter
 	contactsFilter.Search = stringIn(source.Search)
 	if source.Tags != nil {

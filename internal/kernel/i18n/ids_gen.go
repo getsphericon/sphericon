@@ -354,6 +354,7 @@ var (
 	ErrorsContactNotFound                                 = ID{key: "errors.contact_not_found"}
 	ErrorsContactPhoneMissing                             = ID{key: "errors.contact_phone_missing"}
 	ErrorsContactRevisionChanged                          = ID{key: "errors.contact_revision_changed"}
+	ErrorsContactTagChangeActive                          = ID{key: "errors.contact_tag_change_active"}
 	ErrorsContentInvalid                                  = ID{key: "errors.content_invalid"}
 	ErrorsControlGroupOff                                 = ID{key: "errors.control_group_off"}
 	ErrorsControlGroupTurnedOff                           = ID{key: "errors.control_group_turned_off"}

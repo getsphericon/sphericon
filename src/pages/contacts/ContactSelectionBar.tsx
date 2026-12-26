@@ -34,12 +34,13 @@ import {
 import type {
   SiteContactCsvExportsCreateParams,
   SiteContactListItem,
-  SiteContactTagChangesCreateParams,
+  SiteBulkTagApplicationsCreateParams,
   SiteContactTagCount,
 } from '../../generated/site-orval/models.ts'
 import {
   getSiteTagsListQueryOptions,
-  useSiteContactTagChangesCreate,
+  useSiteBulkTagApplicationsCreate,
+  useSiteBulkTagRemovalsCreate,
   useSiteContactTagCountsListSuspense,
   useSiteTagApplicationsCreate,
   useSiteTagRemovalsCreate,
@@ -56,7 +57,7 @@ import type { ErasureOf } from './ContactErasures.tsx'
 interface SelectionProps {
   workspaceId: string
   contacts: SiteContactListItem[]
-  all: { filter: SiteContactTagChangesCreateParams; count: number } | undefined
+  all: { filter: SiteBulkTagApplicationsCreateParams; count: number } | undefined
   untick: (ids: string[]) => void
 }
 
@@ -241,25 +242,29 @@ function AddTagForm({ workspaceId, contacts, all, untick }: SelectionProps) {
         ),
     },
   })
-  const changeAll = useChangeTagOfAll({
-    contacts,
-    untick,
-    started: (count) => t(($) => $.contacts.selection.tagAdding, { count }),
-    onError: (error) =>
-      actionFeedback.error(
-        error,
-        t(($) => $.contacts.selection.addTagError),
-        form,
-      ),
+  const addToAll = useSiteBulkTagApplicationsCreate({
+    mutation: {
+      onMutate: () => contacts.map(({ id }) => id),
+      onSuccess: ({ count }, _, ids) => {
+        actionFeedback.success(
+          count > 0
+            ? t(($) => $.contacts.selection.tagAdding, { count })
+            : t(($) => $.contacts.selection.noneLeft),
+        )
+        untick(ids)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contacts.selection.addTagError),
+          form,
+        ),
+    },
   })
-  const pending = addMutation.isPending || changeAll.isPending
+  const pending = addMutation.isPending || addToAll.isPending
   async function addTag(value: z.input<typeof zApplyTagInput>) {
     if (all) {
-      await changeAll.mutateAsync({
-        workspaceId,
-        params: all.filter,
-        data: { ...value, change: 'add' },
-      })
+      await addToAll.mutateAsync({ workspaceId, params: all.filter, data: value })
       return
     }
     await addMutation.mutateAsync({
@@ -294,30 +299,6 @@ function AddTagForm({ workspaceId, contacts, all, untick }: SelectionProps) {
   )
 }
 
-// useChangeTagOfAll starts the change of a Tag of everything the list's filter matches. The answer
-// says how many Contacts it reaches, none when they went meanwhile.
-function useChangeTagOfAll({
-  contacts,
-  untick,
-  started,
-  onError,
-}: Pick<SelectionProps, 'contacts' | 'untick'> & {
-  started: (count: number) => string
-  onError: (error: Error) => void
-}) {
-  const { t } = useTranslation()
-  const actionFeedback = useMutationFeedback()
-  return useSiteContactTagChangesCreate({
-    mutation: {
-      onSuccess: ({ count }) => {
-        actionFeedback.success(count > 0 ? started(count) : t(($) => $.contacts.selection.noneLeft))
-        untick(contacts.map(({ id }) => id))
-      },
-      onError,
-    },
-  })
-}
-
 // The Tags the selected Contacts carry, each with how many of them have it.
 function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
   const { t } = useTranslation()
@@ -336,11 +317,19 @@ function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
       onError,
     },
   })
-  const changeAll = useChangeTagOfAll({
-    contacts,
-    untick,
-    started: (count) => t(($) => $.contacts.selection.tagRemoving, { count }),
-    onError,
+  const removeFromAll = useSiteBulkTagRemovalsCreate({
+    mutation: {
+      onMutate: () => contacts.map(({ id }) => id),
+      onSuccess: ({ count }, _, ids) => {
+        actionFeedback.success(
+          count > 0
+            ? t(($) => $.contacts.selection.tagRemoving, { count })
+            : t(($) => $.contacts.selection.tagRemoved),
+        )
+        untick(ids)
+      },
+      onError,
+    },
   })
   const having = countBy(
     contacts.flatMap((contact) => contact.tags),
@@ -365,7 +354,7 @@ function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
           variant="default"
           size="compact-sm"
           leftSection={<Icon icon={IconTagOff} />}
-          loading={removeMutation.isPending || changeAll.isPending}
+          loading={removeMutation.isPending || removeFromAll.isPending}
         >
           {t(($) => $.contacts.selection.removeTag)}
         </Button>
@@ -381,11 +370,7 @@ function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
                 workspaceId={workspaceId}
                 all={all}
                 onPick={(name) =>
-                  changeAll.mutate({
-                    workspaceId,
-                    params: all.filter,
-                    data: { name, change: 'remove' },
-                  })
+                  removeFromAll.mutate({ workspaceId, params: all.filter, data: { name } })
                 }
               />
             </QueryBoundary>
@@ -407,8 +392,8 @@ function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
   )
 }
 
-// The Tags of everything the filter matches, the hundred most carried: a filter by a Tag brings a
-// rarer one up.
+// The Tags of everything the filter matches, the most carried first. The hundred of one page are
+// enough: a filter by a Tag brings a rarer one up, as the last line says.
 function TagsOfAll({
   workspaceId,
   all,
@@ -423,10 +408,17 @@ function TagsOfAll({
     ...all.filter,
     pageSize: siteContactTagCountsListQueryPageSizeMax,
   })
-  return data.items.length > 0 ? (
-    <TagItems tags={data.items} total={all.count} onPick={onPick} />
-  ) : (
-    <Menu.Label>{t(($) => $.contacts.selection.noTags)}</Menu.Label>
+  const shown = data.items.length
+  if (shown === 0) {
+    return <Menu.Label>{t(($) => $.contacts.selection.noneTagged)}</Menu.Label>
+  }
+  return (
+    <>
+      <TagItems tags={data.items} total={all.count} onPick={onPick} />
+      {data.totalItems > shown ? (
+        <Menu.Label>{t(($) => $.contacts.selection.moreTags, { shown })}</Menu.Label>
+      ) : null}
+    </>
   )
 }
 

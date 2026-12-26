@@ -700,6 +700,7 @@
   "errors.sending_source_topic_unknown": "sendingSource не указывает ни на одну тему этого отправителя",
   "errors.sending_source_automation_sends_no_email": "sendingSource указывает на автоматизацию, которая в архиве или не отправляет писем",
   "errors.contact_destination_missing": "у контакта нет адреса в этом канале",
+  "errors.contact_tag_change_active": "массовое изменение этого тега ещё выполняется: повторите, когда оно закончится",
   "errors.signup_survey_not_due": "анкету при регистрации сейчас заполнять не нужно",
   "errors.member_not_found": "участник не найден",
   "errors.member_deactivated": "участник деактивирован",

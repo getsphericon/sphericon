@@ -360,6 +360,34 @@ func encodeSiteBroadcastsSendRequest(
 	return nil
 }
 
+func encodeSiteBulkTagApplicationsCreateRequest(
+	req *SiteBulkTagInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteBulkTagRemovalsCreateRequest(
+	req *SiteBulkTagInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteConnectionsCreateRequest(
 	req *SiteCreateConnectionInput,
 	r *http.Request,
@@ -540,20 +568,6 @@ func encodeSiteContactImportsSaveMappingRequest(
 
 func encodeSiteContactOptOutsCreateRequest(
 	req *ContactOptOutInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteContactTagChangesCreateRequest(
-	req *SiteContactTagChangeInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

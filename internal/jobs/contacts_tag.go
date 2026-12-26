@@ -9,18 +9,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 )
 
-// ChangeContactsTagWorker writes one batch of a change of a Tag of many Contacts.
-type ChangeContactsTagWorker struct {
-	river.WorkerDefaults[contacts.ChangeContactsTagArgs]
+// TagBatchWorker writes one batch of a bulk application or removal of a Tag.
+type TagBatchWorker struct {
+	river.WorkerDefaults[contacts.TagBatchArgs]
 
 	ent      *ent.Unscoped
 	contacts *contacts.Module
 }
 
-func NewChangeContactsTagWorker(unscoped *ent.Unscoped, module *contacts.Module) *ChangeContactsTagWorker {
-	return &ChangeContactsTagWorker{ent: unscoped, contacts: module}
+func NewTagBatchWorker(unscoped *ent.Unscoped, module *contacts.Module) *TagBatchWorker {
+	return &TagBatchWorker{ent: unscoped, contacts: module}
 }
 
-func (w *ChangeContactsTagWorker) Work(ctx context.Context, job *river.Job[contacts.ChangeContactsTagArgs]) error {
-	return w.contacts.ChangeContactsTag(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args)
+func (w *TagBatchWorker) Work(ctx context.Context, job *river.Job[contacts.TagBatchArgs]) error {
+	return w.contacts.RunTagBatch(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args)
 }

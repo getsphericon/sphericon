@@ -74078,6 +74078,41 @@ func (s *SiteBroadcastsOrder) UnmarshalText(data []byte) error {
 	}
 }
 
+// Request body for applying one tag to every contact the query matches, or removing it from them.
+// Ref: #/components/schemas/SiteBulkTagInput
+type SiteBulkTagInput struct {
+	// The label, matched without regard to case.
+	Name Name `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteBulkTagInput) GetName() Name {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *SiteBulkTagInput) SetName(val Name) {
+	s.Name = val
+}
+
+// The answer to a bulk application or removal of a tag.
+// Ref: #/components/schemas/SiteBulkTagStart
+type SiteBulkTagStart struct {
+	// The contacts it reaches: all the query matches, or for a removal those of them that have the tag.
+	// With none, nothing starts.
+	Count int32 `json:"count"`
+}
+
+// GetCount returns the value of Count.
+func (s *SiteBulkTagStart) GetCount() int32 {
+	return s.Count
+}
+
+// SetCount sets the value of Count.
+func (s *SiteBulkTagStart) SetCount(val int32) {
+	s.Count = val
+}
+
 // One header line of a Captured message.
 // Ref: #/components/schemas/SiteCapturedMessageHeader
 type SiteCapturedMessageHeader struct {
@@ -76468,95 +76503,6 @@ func (s *SiteContactResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteContactResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
-}
-
-// Request body for changing one tag of every contact the query matches.
-// Ref: #/components/schemas/SiteContactTagChangeInput
-type SiteContactTagChangeInput struct {
-	Change SiteContactTagChangeKind `json:"change"`
-	// The label, matched without regard to case; `add` creates it on first use.
-	Name Name `json:"name"`
-}
-
-// GetChange returns the value of Change.
-func (s *SiteContactTagChangeInput) GetChange() SiteContactTagChangeKind {
-	return s.Change
-}
-
-// GetName returns the value of Name.
-func (s *SiteContactTagChangeInput) GetName() Name {
-	return s.Name
-}
-
-// SetChange sets the value of Change.
-func (s *SiteContactTagChangeInput) SetChange(val SiteContactTagChangeKind) {
-	s.Change = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteContactTagChangeInput) SetName(val Name) {
-	s.Name = val
-}
-
-// Whether a tag is given to contacts or taken off them.
-// Ref: #/components/schemas/SiteContactTagChangeKind
-type SiteContactTagChangeKind string
-
-const (
-	SiteContactTagChangeKindAdd    SiteContactTagChangeKind = "add"
-	SiteContactTagChangeKindRemove SiteContactTagChangeKind = "remove"
-)
-
-// AllValues returns all SiteContactTagChangeKind values.
-func (SiteContactTagChangeKind) AllValues() []SiteContactTagChangeKind {
-	return []SiteContactTagChangeKind{
-		SiteContactTagChangeKindAdd,
-		SiteContactTagChangeKindRemove,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteContactTagChangeKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteContactTagChangeKindAdd:
-		return []byte(s), nil
-	case SiteContactTagChangeKindRemove:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteContactTagChangeKind) UnmarshalText(data []byte) error {
-	switch SiteContactTagChangeKind(data) {
-	case SiteContactTagChangeKindAdd:
-		*s = SiteContactTagChangeKindAdd
-		return nil
-	case SiteContactTagChangeKindRemove:
-		*s = SiteContactTagChangeKindRemove
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The answer to a change of one tag of many contacts.
-// Ref: #/components/schemas/SiteContactTagChangeStart
-type SiteContactTagChangeStart struct {
-	// The contacts it reaches: all the query matches, or for `remove` those of them that have the tag.
-	// With none, nothing starts.
-	Count int32 `json:"count"`
-}
-
-// GetCount returns the value of Count.
-func (s *SiteContactTagChangeStart) GetCount() int32 {
-	return s.Count
-}
-
-// SetCount sets the value of Count.
-func (s *SiteContactTagChangeStart) SetCount(val int32) {
-	s.Count = val
 }
 
 // A tag and how many of the contacts a query matches have it.

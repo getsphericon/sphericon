@@ -8796,6 +8796,174 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/bulk-tag-applications": {
+      "post": {
+        "operationId": "SiteBulkTagApplications_create",
+        "description": "Apply one tag to every contact the query matches, in the background, creating the tag on first\nuse. The contacts are fixed now: one who comes to match later is not reached. 409 while a bulk\napplication or removal of the same tag is under way.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.tags"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.country"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channel"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channelState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBulkTagStart"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Tags"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteBulkTagInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/bulk-tag-removals": {
+      "post": {
+        "operationId": "SiteBulkTagRemovals_create",
+        "description": "Remove one tag from every contact the query matches, in the background; the tag stays in the\ncatalogue. The contacts are fixed now, as for a bulk application. 409 while a bulk application\nor removal of the same tag is under way.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.tags"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.country"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channel"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channelState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBulkTagStart"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Tags"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteBulkTagInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge": {
       "post": {
         "operationId": "SiteConnections_acknowledgeBusinessEventDelivery",
@@ -12007,90 +12175,6 @@
         "x-required-permissions": ["contacts:import"]
       }
     },
-    "/workspaces/{workspaceId}/contact-tag-changes": {
-      "post": {
-        "operationId": "SiteContactTagChanges_create",
-        "description": "Give one tag to every contact the query matches, or take it off them, in the background. The\ncontacts are fixed now: one who comes to match later is not reached. A contact that has the tag\nalready, or lacks it, changes nothing.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactsListFilter.search"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactsListFilter.tags"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactsListFilter.country"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactsListFilter.channel"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactsListFilter.channelState"
-          },
-          {
-            "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteContactTagChangeStart"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Tags"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteContactTagChangeInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": []
-      }
-    },
     "/workspaces/{workspaceId}/contact-tag-counts": {
       "get": {
         "operationId": "SiteContactTagCounts_list",
@@ -12100,6 +12184,12 @@
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           },
           {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
             "$ref": "#/components/parameters/SiteContactsListFilter.search"
           },
           {
@@ -12116,12 +12206,6 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
-          },
-          {
-            "$ref": "#/components/parameters/PageQuery.page"
-          },
-          {
-            "$ref": "#/components/parameters/PageQuery.pageSize"
           }
         ],
         "responses": {
@@ -48310,6 +48394,35 @@
         "enum": ["newest", "scheduledSoonest", "sentLatest"],
         "description": "The order of the broadcast list"
       },
+      "SiteBulkTagInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The label, matched without regard to case"
+          }
+        },
+        "description": "Request body for applying one tag to every contact the query matches, or removing it from them",
+        "examples": [
+          {
+            "name": "vip"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "SiteBulkTagStart": {
+        "type": "object",
+        "required": ["count"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The contacts it reaches: all the query matches, or for a removal those of them that have the tag. With none, nothing starts"
+          }
+        },
+        "description": "The answer to a bulk application or removal of a tag"
+      },
       "SiteCapturedMessageFields": {
         "type": "object",
         "required": [
@@ -49715,44 +49828,6 @@
           }
         },
         "description": "Contact resource used by the site UI"
-      },
-      "SiteContactTagChangeInput": {
-        "type": "object",
-        "required": ["change", "name"],
-        "properties": {
-          "change": {
-            "$ref": "#/components/schemas/SiteContactTagChangeKind"
-          },
-          "name": {
-            "$ref": "#/components/schemas/Name",
-            "description": "The label, matched without regard to case; `add` creates it on first use"
-          }
-        },
-        "description": "Request body for changing one tag of every contact the query matches",
-        "examples": [
-          {
-            "change": "add",
-            "name": "vip"
-          }
-        ],
-        "additionalProperties": false
-      },
-      "SiteContactTagChangeKind": {
-        "type": "string",
-        "enum": ["add", "remove"],
-        "description": "Whether a tag is given to contacts or taken off them"
-      },
-      "SiteContactTagChangeStart": {
-        "type": "object",
-        "required": ["count"],
-        "properties": {
-          "count": {
-            "type": "integer",
-            "format": "int32",
-            "description": "The contacts it reaches: all the query matches, or for `remove` those of them that have the tag. With none, nothing starts"
-          }
-        },
-        "description": "The answer to a change of one tag of many contacts"
       },
       "SiteContactTagCount": {
         "type": "object",

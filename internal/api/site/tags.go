@@ -62,22 +62,30 @@ func (h *Handlers) SiteTagRemovalsCreate(ctx context.Context, req *siteapi.SiteC
 
 // SiteContactTagCountsList counts the Tags of the Contacts the list's filter matches.
 func (h *Handlers) SiteContactTagCountsList(ctx context.Context, params siteapi.SiteContactTagCountsListParams) (*siteapi.SiteContactTagCountsListOK, error) {
-	page, err := h.Contacts.TagCounts(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.ContactTagCountsFilter(params))
+	page, err := h.Contacts.TagCounts(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.ContactsListFilter(siteapi.SiteContactsListParams(params)))
 	if err != nil {
 		return nil, err
 	}
 	return mapper.ContactTagCountsListPage(page), nil
 }
 
-// SiteContactTagChangesCreate starts the change of a Tag of every Contact the list's filter matches.
-func (h *Handlers) SiteContactTagChangesCreate(ctx context.Context, req *siteapi.SiteContactTagChangeInput, params siteapi.SiteContactTagChangesCreateParams) (*siteapi.SiteContactTagChangeStart, error) {
-	in := inputs.ContactTagChange(req)
-	in.Filter = inputs.ContactTagChangeFilter(params)
-	count, err := h.Contacts.ChangeTagOfMatching(ctx, workspaceScope(ctx), in)
+// SiteBulkTagApplicationsCreate starts giving a Tag to every Contact the list's filter matches.
+func (h *Handlers) SiteBulkTagApplicationsCreate(ctx context.Context, req *siteapi.SiteBulkTagInput, params siteapi.SiteBulkTagApplicationsCreateParams) (*siteapi.SiteBulkTagStart, error) {
+	filter := inputs.ContactsSelectionFilter(siteapi.SiteContactErasuresCreateParams(params))
+	return bulkTagStart(h.Contacts.TagMatching(ctx, workspaceScope(ctx), filter, string(req.Name)))
+}
+
+// SiteBulkTagRemovalsCreate starts taking a Tag off every Contact the list's filter matches.
+func (h *Handlers) SiteBulkTagRemovalsCreate(ctx context.Context, req *siteapi.SiteBulkTagInput, params siteapi.SiteBulkTagRemovalsCreateParams) (*siteapi.SiteBulkTagStart, error) {
+	filter := inputs.ContactsSelectionFilter(siteapi.SiteContactErasuresCreateParams(params))
+	return bulkTagStart(h.Contacts.UntagMatching(ctx, workspaceScope(ctx), filter, string(req.Name)))
+}
+
+func bulkTagStart(count int, err error) (*siteapi.SiteBulkTagStart, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteContactTagChangeStart{Count: narrow.Int32(count)}, nil
+	return &siteapi.SiteBulkTagStart{Count: narrow.Int32(count)}, nil
 }
 
 // SiteTagsDelete deletes a Tag from the catalogue through the Tag deletion use case, which refuses

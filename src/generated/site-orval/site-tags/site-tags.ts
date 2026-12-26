@@ -31,9 +31,10 @@ import type {
 import type {
   ApplyTagInput,
   EntityId,
-  SiteContactTagChangeInput,
-  SiteContactTagChangeStart,
-  SiteContactTagChangesCreateParams,
+  SiteBulkTagApplicationsCreateParams,
+  SiteBulkTagInput,
+  SiteBulkTagRemovalsCreateParams,
+  SiteBulkTagStart,
   SiteContactTagCountsList200,
   SiteContactTagCountsListParams,
   SiteContactsTagInput,
@@ -84,8 +85,8 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteContactTagChangesCreateUrl = (workspaceId: string,
-    params?: SiteContactTagChangesCreateParams,) => {
+export const getSiteBulkTagApplicationsCreateUrl = (workspaceId: string,
+    params?: SiteBulkTagApplicationsCreateParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -105,26 +106,26 @@ export const getSiteContactTagChangesCreateUrl = (workspaceId: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/contact-tag-changes?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/contact-tag-changes`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/bulk-tag-applications?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/bulk-tag-applications`
 }
 
 /**
- * Give one tag to every contact the query matches, or take it off them, in the background. The
- * contacts are fixed now: one who comes to match later is not reached. A contact that has the tag
- * already, or lacks it, changes nothing.
+ * Apply one tag to every contact the query matches, in the background, creating the tag on first
+ * use. The contacts are fixed now: one who comes to match later is not reached. 409 while a bulk
+ * application or removal of the same tag is under way.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export const siteContactTagChangesCreate = async (workspaceId: string,
-    siteContactTagChangeInput: SiteContactTagChangeInput,
-    params?: SiteContactTagChangesCreateParams, options?: RequestInit): Promise<SiteContactTagChangeStart> => {
+export const siteBulkTagApplicationsCreate = async (workspaceId: string,
+    siteBulkTagInput: SiteBulkTagInput,
+    params?: SiteBulkTagApplicationsCreateParams, options?: RequestInit): Promise<SiteBulkTagStart> => {
 
-  const res = await fetch(getSiteContactTagChangesCreateUrl(workspaceId,params),
+  const res = await fetch(getSiteBulkTagApplicationsCreateUrl(workspaceId,params),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(siteContactTagChangeInput)
+    body: JSON.stringify(siteBulkTagInput)
   }
 )
 
@@ -132,7 +133,7 @@ export const siteContactTagChangesCreate = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteContactTagChangeStart, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteBulkTagStart, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -141,7 +142,7 @@ export const siteContactTagChangesCreate = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteContactTagChangeStart = body ? JSON.parse(body) : {}
+  const data: SiteBulkTagStart = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -149,13 +150,13 @@ export const siteContactTagChangesCreate = async (workspaceId: string,
 
 
 
-export const getSiteContactTagChangesCreateMutationKey = () => ['siteContactTagChangesCreate'] as const;
+export const getSiteBulkTagApplicationsCreateMutationKey = () => ['siteBulkTagApplicationsCreate'] as const;
 
-export const getSiteContactTagChangesCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactTagChangesCreate>>, TError,SiteContactTagChangesCreateMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteContactTagChangesCreate>>, TError,SiteContactTagChangesCreateMutationVariables, TContext> => {
+export const getSiteBulkTagApplicationsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBulkTagApplicationsCreate>>, TError,SiteBulkTagApplicationsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteBulkTagApplicationsCreate>>, TError,SiteBulkTagApplicationsCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteContactTagChangesCreateMutationKey();
+const mutationKey = getSiteBulkTagApplicationsCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -165,10 +166,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactTagChangesCreate>>, SiteContactTagChangesCreateMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteBulkTagApplicationsCreate>>, SiteBulkTagApplicationsCreateMutationVariables> = (props) => {
           const {workspaceId,data,params} = props ?? {};
 
-          return  siteContactTagChangesCreate(workspaceId,data,params,fetchOptions)
+          return  siteBulkTagApplicationsCreate(workspaceId,data,params,fetchOptions)
         }
 
 
@@ -178,30 +179,149 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteContactTagChangesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactTagChangesCreate>>>
-    export type SiteContactTagChangesCreateMutationBody = SiteContactTagChangeInput
-    export type SiteContactTagChangesCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactTagChangesCreateMutationVariables = {
+    export type SiteBulkTagApplicationsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteBulkTagApplicationsCreate>>>
+    export type SiteBulkTagApplicationsCreateMutationBody = SiteBulkTagInput
+    export type SiteBulkTagApplicationsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteBulkTagApplicationsCreateMutationVariables = {
 /**
    * The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043)
    */
-workspaceId: string;data: SiteContactTagChangeInput;params?: SiteContactTagChangesCreateParams}
+workspaceId: string;data: SiteBulkTagInput;params?: SiteBulkTagApplicationsCreateParams}
 
     /**
- * Give one tag to every contact the query matches, or take it off them, in the background. The
- * contacts are fixed now: one who comes to match later is not reached. A contact that has the tag
- * already, or lacks it, changes nothing.
+ * Apply one tag to every contact the query matches, in the background, creating the tag on first
+ * use. The contacts are fixed now: one who comes to match later is not reached. 409 while a bulk
+ * application or removal of the same tag is under way.
  */
-export const useSiteContactTagChangesCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactTagChangesCreate>>, TError,SiteContactTagChangesCreateMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteBulkTagApplicationsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBulkTagApplicationsCreate>>, TError,SiteBulkTagApplicationsCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteContactTagChangesCreate>>,
+        Awaited<ReturnType<typeof siteBulkTagApplicationsCreate>>,
         TError,
-        SiteContactTagChangesCreateMutationVariables,
+        SiteBulkTagApplicationsCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteContactTagChangesCreateMutationOptions(options), queryClient);
+      return useMutation(getSiteBulkTagApplicationsCreateMutationOptions(options), queryClient);
+    }
+    export const getSiteBulkTagRemovalsCreateUrl = (workspaceId: string,
+    params?: SiteBulkTagRemovalsCreateParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["tags","country","channelState","leftTopic"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/bulk-tag-removals?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/bulk-tag-removals`
+}
+
+/**
+ * Remove one tag from every contact the query matches, in the background; the tag stays in the
+ * catalogue. The contacts are fixed now, as for a bulk application. 409 while a bulk application
+ * or removal of the same tag is under way.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteBulkTagRemovalsCreate = async (workspaceId: string,
+    siteBulkTagInput: SiteBulkTagInput,
+    params?: SiteBulkTagRemovalsCreateParams, options?: RequestInit): Promise<SiteBulkTagStart> => {
+
+  const res = await fetch(getSiteBulkTagRemovalsCreateUrl(workspaceId,params),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteBulkTagInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteBulkTagStart, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteBulkTagStart = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteBulkTagRemovalsCreateMutationKey = () => ['siteBulkTagRemovalsCreate'] as const;
+
+export const getSiteBulkTagRemovalsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBulkTagRemovalsCreate>>, TError,SiteBulkTagRemovalsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteBulkTagRemovalsCreate>>, TError,SiteBulkTagRemovalsCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteBulkTagRemovalsCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteBulkTagRemovalsCreate>>, SiteBulkTagRemovalsCreateMutationVariables> = (props) => {
+          const {workspaceId,data,params} = props ?? {};
+
+          return  siteBulkTagRemovalsCreate(workspaceId,data,params,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteBulkTagRemovalsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteBulkTagRemovalsCreate>>>
+    export type SiteBulkTagRemovalsCreateMutationBody = SiteBulkTagInput
+    export type SiteBulkTagRemovalsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteBulkTagRemovalsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteBulkTagInput;params?: SiteBulkTagRemovalsCreateParams}
+
+    /**
+ * Remove one tag from every contact the query matches, in the background; the tag stays in the
+ * catalogue. The contacts are fixed now, as for a bulk application. 409 while a bulk application
+ * or removal of the same tag is under way.
+ */
+export const useSiteBulkTagRemovalsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBulkTagRemovalsCreate>>, TError,SiteBulkTagRemovalsCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteBulkTagRemovalsCreate>>,
+        TError,
+        SiteBulkTagRemovalsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteBulkTagRemovalsCreateMutationOptions(options), queryClient);
     }
     export const getSiteContactTagCountsListUrl = (workspaceId: string,
     params?: SiteContactTagCountsListParams,) => {

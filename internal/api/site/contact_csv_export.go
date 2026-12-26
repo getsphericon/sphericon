@@ -13,7 +13,7 @@ import (
 // them, narrowed by the Contacts list's filter (ADR 0138), and answers with its one-time link, bound to the request's session.
 func (h *Handlers) SiteContactCsvExportsCreate(ctx context.Context, req *siteapi.SiteContactCsvExportInput, params siteapi.SiteContactCsvExportsCreateParams) (*siteapi.SiteContactCsvExportLink, error) {
 	in := inputs.ContactCsvExport(req)
-	in.Filter = inputs.ContactsExportFilter(params)
+	in.Filter = inputs.ContactsSelectionFilter(siteapi.SiteContactErasuresCreateParams(params))
 	in.Session = auth.GetSiteAuth(ctx).Token
 	link, err := h.ContactsExport.Link(ctx, workspaceScope(ctx), in)
 	if err != nil {

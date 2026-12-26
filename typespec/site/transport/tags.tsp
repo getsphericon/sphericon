@@ -21,24 +21,16 @@ model SiteContactsTagInput {
   name: Name;
 }
 
-/** Whether a tag is given to contacts or taken off them */
-enum SiteContactTagChangeKind {
-  add,
-  remove,
-}
-
-/** Request body for changing one tag of every contact the query matches */
-@example(#{ change: SiteContactTagChangeKind.add, name: "vip" })
-model SiteContactTagChangeInput {
-  change: SiteContactTagChangeKind;
-
-  /** The label, matched without regard to case; `add` creates it on first use */
+/** Request body for applying one tag to every contact the query matches, or removing it from them */
+@example(#{ name: "vip" })
+model SiteBulkTagInput {
+  /** The label, matched without regard to case */
   name: Name;
 }
 
-/** The answer to a change of one tag of many contacts */
-model SiteContactTagChangeStart {
-  /** The contacts it reaches: all the query matches, or for `remove` those of them that have the tag. With none, nothing starts */
+/** The answer to a bulk application or removal of a tag */
+model SiteBulkTagStart {
+  /** The contacts it reaches: all the query matches, or for a removal those of them that have the tag. With none, nothing starts */
   count: int32;
 }
 
