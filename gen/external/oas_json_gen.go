@@ -47805,6 +47805,136 @@ func (s *EmailAddress) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *EmailAttachmentInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *EmailAttachmentInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("filename")
+		e.Str(s.Filename)
+	}
+	{
+		if s.ContentType.Set {
+			e.FieldStart("contentType")
+			s.ContentType.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("content")
+		e.Base64(s.Content)
+	}
+}
+
+var jsonFieldsNameOfEmailAttachmentInput = [3]string{
+	0: "filename",
+	1: "contentType",
+	2: "content",
+}
+
+// Decode decodes EmailAttachmentInput from json.
+func (s *EmailAttachmentInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EmailAttachmentInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "filename":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Filename = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"filename\"")
+			}
+		case "contentType":
+			if err := func() error {
+				s.ContentType.Reset()
+				if err := s.ContentType.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"contentType\"")
+			}
+		case "content":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Base64()
+				s.Content = []byte(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode EmailAttachmentInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000101,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfEmailAttachmentInput) {
+					name = jsonFieldsNameOfEmailAttachmentInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *EmailAttachmentInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EmailAttachmentInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s EmailBlock) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -98896,13 +99026,53 @@ func (s *SendTransactionalEmailInput) encodeFields(e *jx.Encoder) {
 			s.Track.Encode(e)
 		}
 	}
+	{
+		if s.ReplyTo.Set {
+			e.FieldStart("replyTo")
+			s.ReplyTo.Encode(e)
+		}
+	}
+	{
+		if s.Cc != nil {
+			e.FieldStart("cc")
+			e.ArrStart()
+			for _, elem := range s.Cc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Bcc != nil {
+			e.FieldStart("bcc")
+			e.ArrStart()
+			for _, elem := range s.Bcc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.Attachments != nil {
+			e.FieldStart("attachments")
+			e.ArrStart()
+			for _, elem := range s.Attachments {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfSendTransactionalEmailInput = [4]string{
+var jsonFieldsNameOfSendTransactionalEmailInput = [8]string{
 	0: "templateId",
 	1: "destination",
 	2: "variables",
 	3: "track",
+	4: "replyTo",
+	5: "cc",
+	6: "bcc",
+	7: "attachments",
 }
 
 // Decode decodes SendTransactionalEmailInput from json.
@@ -98954,6 +99124,67 @@ func (s *SendTransactionalEmailInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"track\"")
+			}
+		case "replyTo":
+			if err := func() error {
+				s.ReplyTo.Reset()
+				if err := s.ReplyTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"replyTo\"")
+			}
+		case "cc":
+			if err := func() error {
+				s.Cc = make([]EmailAddress, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailAddress
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Cc = append(s.Cc, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cc\"")
+			}
+		case "bcc":
+			if err := func() error {
+				s.Bcc = make([]EmailAddress, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailAddress
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Bcc = append(s.Bcc, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"bcc\"")
+			}
+		case "attachments":
+			if err := func() error {
+				s.Attachments = make([]EmailAttachmentInput, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailAttachmentInput
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Attachments = append(s.Attachments, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"attachments\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

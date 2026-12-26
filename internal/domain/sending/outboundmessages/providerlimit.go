@@ -49,7 +49,7 @@ func (m *Claims) reserve(ctx context.Context, s *ent.Scoped, req Request, r Rout
 
 // spendCall takes one token of the Provider limit for one more call to the provider within a
 // message already reserved: a Channel that sends one message to several targets calls the provider
-// once per target, and the limit counts calls. It never waits (the message is under way and its
+// once per target, and the limit counts calls; a copy of an email counts as one too. It never waits (the message is under way and its
 // first call is made), so the bucket may go negative and later sends wait longer. The Send cap
 // counts messages and is spent once, by reserve. A failed spend is logged and the call goes on:
 // retrying the message would send its first call again.

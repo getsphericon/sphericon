@@ -296,6 +296,29 @@ func TestSESEventPublishingHookLinksANoticeToTheOutboundMessageItNames(t *testin
 	assert.Equal(t, [][2]int64{{fixtures.OutboundMessageSesAliceEventPublishingID, fixtures.ContactAliceID}}, linked)
 }
 
+// A bounce or a complaint of a copy is of its own address: Suppression holds that address, and neither
+// the Message nor its Destination takes it (ADR 0397).
+func TestSESEventPublishingHookLeavesTheMessageAloneOnANoticeOfACopy(t *testing.T) {
+	for name, notice := range map[string]string{
+		"a hard bounce": `"eventType":"Bounce","bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"books@copies.example"}]}`,
+		"a complaint":   `"eventType":"Complaint","complaint":{"complainedRecipients":[{"emailAddress":"books@copies.example"}]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setupHooks(t)
+			body := eventBridge("copy", `{"mail":{"source":"hello@codebasics.dev","messageId":"ses-msg-alice-1"},`+notice+`}`)
+
+			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
+
+			require.Equal(t, http.StatusOK, rec.Code)
+			linked := lo.Map(failuresFor(t, env, "books@copies.example"), func(e sendingevents.MessageDelivery, _ int) int64 { return e.OutboundMessageID })
+			copySuppressed, destinationSuppressed := suppressed(t, env, "books@copies.example"), suppressed(t, env, fixtures.ContactAliceEmail)
+			assert.Equal(t, []int64{0}, linked, "the notice names no Message")
+			assert.True(t, copySuppressed)
+			assert.False(t, destinationSuppressed)
+		})
+	}
+}
+
 func TestSESEventPublishingHookAcceptsOnlyTheNewPasswordOnceTheOldOneIsRetired(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmeSesEventPublishingRotatingIngestKey

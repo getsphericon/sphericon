@@ -25,6 +25,7 @@ import (
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	events "github.com/getsphericon/sphericon/internal/infra/events"
 	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	reportday "github.com/getsphericon/sphericon/internal/kernel/reportday"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
@@ -1403,9 +1404,28 @@ func (c *InputsImpl) TransactionalRequest(source *external.SendTransactionalEmai
 	var outboundmessagesTransactionalRequest outboundmessages.TransactionalRequest
 	if source != nil {
 		outboundmessagesTransactionalRequest.TemplateID = EntityKey((*source).TemplateID)
-		outboundmessagesTransactionalRequest.Destination = string((*source).Destination)
+		outboundmessagesTransactionalRequest.Destination = c.externalapiEmailAddressToString((*source).Destination)
 		outboundmessagesTransactionalRequest.Variables = transactionalVariablesIn((*source).Variables)
 		outboundmessagesTransactionalRequest.Track = boolIn((*source).Track)
+		outboundmessagesTransactionalRequest.ReplyTo = optEmailPtrIn((*source).ReplyTo)
+		if (*source).Cc != nil {
+			outboundmessagesTransactionalRequest.Cc = make([]string, len((*source).Cc))
+			for i := 0; i < len((*source).Cc); i++ {
+				outboundmessagesTransactionalRequest.Cc[i] = c.externalapiEmailAddressToString((*source).Cc[i])
+			}
+		}
+		if (*source).Bcc != nil {
+			outboundmessagesTransactionalRequest.Bcc = make([]string, len((*source).Bcc))
+			for j := 0; j < len((*source).Bcc); j++ {
+				outboundmessagesTransactionalRequest.Bcc[j] = c.externalapiEmailAddressToString((*source).Bcc[j])
+			}
+		}
+		if (*source).Attachments != nil {
+			outboundmessagesTransactionalRequest.Attachments = make([]messaging.Attachment, len((*source).Attachments))
+			for k := 0; k < len((*source).Attachments); k++ {
+				outboundmessagesTransactionalRequest.Attachments[k] = c.externalapiEmailAttachmentInputToMessagingAttachment((*source).Attachments[k])
+			}
+		}
 	}
 	return outboundmessagesTransactionalRequest
 }
@@ -1532,6 +1552,21 @@ func (c *InputsImpl) externalapiConnectionSettingsToMapStringString(source exter
 		}
 	}
 	return mapStringString
+}
+func (c *InputsImpl) externalapiEmailAddressToString(source external.EmailAddress) string {
+	return string(source)
+}
+func (c *InputsImpl) externalapiEmailAttachmentInputToMessagingAttachment(source external.EmailAttachmentInput) messaging.Attachment {
+	var messagingAttachment messaging.Attachment
+	messagingAttachment.Filename = source.Filename
+	messagingAttachment.ContentType = stringIn(source.ContentType)
+	if source.Content != nil {
+		messagingAttachment.Content = make([]uint8, len(source.Content))
+		for i := 0; i < len(source.Content); i++ {
+			messagingAttachment.Content[i] = source.Content[i]
+		}
+	}
+	return messagingAttachment
 }
 func (c *InputsImpl) externalapiFontFamilyToString(source external.FontFamily) string {
 	return string(source)

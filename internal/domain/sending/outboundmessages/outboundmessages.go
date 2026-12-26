@@ -352,6 +352,9 @@ type Request struct {
 	// Outbound message (ADR 0053).
 	Track bool
 
+	// Extras are what a Transactional email carries beyond its content; zero on any other send.
+	Extras EmailExtras
+
 	// Ref is the surface record the message is sent for, and so its kind and its mode of
 	// Send-eligibility. Required.
 	Ref Ref
@@ -630,6 +633,7 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 		}
 		return *stopped, nil
 	}
+	call.spendCopies(ctx, s, rendered, handed.route, msg.ID)
 	return call.settle(ctx, s, msg, rendered, call.deliver(ctx, s, c, rendered, handed.route))
 }
 

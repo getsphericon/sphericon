@@ -11,10 +11,12 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -217,4 +219,23 @@ func listQuery(s *ent.Scoped, search string) *ent.CapturedMessageQuery {
 		q.Where(capturedmessage.Or(capturedmessage.RecipientContainsFold(search), capturedmessage.SubjectContainsFold(search)))
 	}
 	return q
+}
+
+// Naming matches the Captured messages that hold an address of addresses: as the recipient, or in the
+// headers as a visible copy or as where a reply goes. A hidden copy (Bcc) is not kept.
+func Naming(addresses ...string) predicate.CapturedMessage {
+	return capturedmessage.Or(append([]predicate.CapturedMessage{capturedmessage.RecipientIn(addresses...)},
+		lo.Map(addresses, func(address string, _ int) predicate.CapturedMessage { return inHeaders(address) })...)...)
+}
+
+// inHeaders matches the Captured messages whose Cc or Reply-To header names address. The mail builder writes an
+// address in angle brackets, so one that another ends with does not match.
+func inHeaders(address string) predicate.CapturedMessage {
+	return func(s *sql.Selector) {
+		// raw sql: ent has no predicate over the elements of a JSON array of objects.
+		s.Where(sql.P(func(b *sql.Builder) {
+			b.WriteString("EXISTS (SELECT 1 FROM jsonb_array_elements(").Ident(s.C(capturedmessage.FieldHeaders)).
+				WriteString(") AS h WHERE h->>'name' IN ('Cc', 'Reply-To') AND strpos(h->>'value', ").Arg("<" + address + ">").WriteString(") > 0)")
+		}))
+	}
 }

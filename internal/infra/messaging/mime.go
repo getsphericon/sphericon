@@ -39,6 +39,17 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 	if err := m.To(msg.To); err != nil {
 		return nil, fmt.Errorf("messaging: invalid to address: %w", err)
 	}
+	// An empty list sets no header.
+	if len(msg.Cc) > 0 {
+		if err := m.Cc(msg.Cc...); err != nil {
+			return nil, fmt.Errorf("messaging: invalid cc address: %w", err)
+		}
+	}
+	if len(msg.Bcc) > 0 {
+		if err := m.Bcc(msg.Bcc...); err != nil {
+			return nil, fmt.Errorf("messaging: invalid bcc address: %w", err)
+		}
+	}
 	if msg.ReplyTo != "" {
 		if err := m.ReplyTo(msg.ReplyTo); err != nil {
 			return nil, fmt.Errorf("messaging: invalid reply-to address: %w: %w", ErrSenderConfiguration, err)
@@ -73,6 +84,14 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 		m.SetBodyString(mail.TypeTextPlain, msg.Text)
 	}
 
+	for _, a := range msg.Attachments {
+		var opts []mail.FileOption
+		if a.ContentType != "" {
+			opts = append(opts, mail.WithFileContentType(mail.ContentType(a.ContentType)))
+		}
+		m.AttachReadSeeker(a.Filename, bytes.NewReader(a.Content), opts...)
+	}
+
 	// RFC 8058 one-click unsubscribe (ADR 0012): the HTTPS URI plus the One-Click
 	// POST directive. Set only on marketing sends; BuildSignedMessage lists both
 	// headers in h= so they ride within the signature. One-click takes an https URI
@@ -89,6 +108,10 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 
 // signedHeaders are the header fields the DKIM signature covers on every signed message.
 var signedHeaders = []string{"From", "To", "Subject", "Date", "Message-ID", "Content-Type", "MIME-Version"}
+
+// carriedHeaders are the header fields the signature covers when the message carries them (RFC 6376
+// §5.4.1): who else it went to and where a reply goes.
+var carriedHeaders = []string{"Cc", "Reply-To"}
 
 // oneClickHeaders are the RFC 8058 one-click unsubscribe headers. RFC 8058 §5 (ADR 0012):
 // they must be inside the signed set (h=), or Gmail/Yahoo ignore one-click.
@@ -126,7 +149,7 @@ func BuildSignedMessage(msg EmailMessage) (Wire, error) {
 		return Wire{}, fmt.Errorf("messaging: missing envelope address: %w", ErrSenderConfiguration)
 	}
 	wire := Wire{MessageID: m.GetMessageID(), Sender: from[0].Address}
-	for _, recipient := range to {
+	for _, recipient := range slices.Concat(to, m.GetCc(), m.GetBcc()) {
 		wire.Recipients = append(wire.Recipients, recipient.Address)
 	}
 
@@ -149,9 +172,14 @@ func BuildSignedMessage(msg EmailMessage) (Wire, error) {
 	if err != nil {
 		return Wire{}, fmt.Errorf("messaging: read the built headers: %w", err)
 	}
-	headers := signedHeaders
+	headers := slices.Clone(signedHeaders)
+	for _, name := range carriedHeaders {
+		if head.Get(name) != "" {
+			headers = append(headers, name)
+		}
+	}
 	if head.Get(string(mail.HeaderListUnsubscribe)) != "" {
-		headers = slices.Concat(signedHeaders, oneClickHeaders)
+		headers = append(headers, oneClickHeaders...)
 	}
 	var signed bytes.Buffer
 	if err := dkim.Sign(&signed, &unsigned, &dkim.SignOptions{

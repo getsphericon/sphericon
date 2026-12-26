@@ -1,6 +1,7 @@
 # Captured messages (ADR 0058): what a Test inbox kept instead of sending it out. Globex's Test
 # inbox (integration 902) holds two, a Transactional one (the newer) and a Broadcast one whose From
-# is not a verified Sending domain; Umbrella's holds one, for the Workspace deletion step.
+# is not a verified Sending domain; Umbrella's holds one, for the Workspace deletion step,
+# whose headers name two visible copies and a reply address.
 # outbound_message_id is nullable: a Test send records no Outbound message.
 - id: 1 # fixture: CapturedMessageGlobexWelcome
   integration_id: 902
@@ -40,7 +41,7 @@
   subject: Hello from Umbrella
   html: '<p>Hello.</p>'
   text: 'Hello.'
-  headers: '[]'
+  headers: '[{"name":"To","value":"<sam@umbrella.test>"},{"name":"Cc","value":"<joann@umbrella.test>, <books@umbrella.test>"},{"name":"Reply-To","value":"<help@umbrella.test>"}]'
   links: '[]'
   from_unverified: true
   workspace_id: 4

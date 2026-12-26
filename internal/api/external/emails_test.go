@@ -504,3 +504,24 @@ func TestExternalMessagesListRefusesAnotherScope(t *testing.T) {
 
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
+
+// The reply address, the copies and the files of the request reach the provider.
+func TestExternalEmailsSendWithCopiesAndAttachments(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
+
+	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+		TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: "customer@example.com",
+		ReplyTo: externalapi.NewOptEmailAddress("support@example.com"),
+		Cc:      []externalapi.EmailAddress{"books@example.com"}, Bcc: []externalapi.EmailAddress{"audit@example.com"},
+		Attachments: []externalapi.EmailAttachmentInput{{Filename: "receipt.pdf", ContentType: externalapi.NewOptString("application/pdf"), Content: []byte("%PDF-1.7")}},
+	}, externalapi.EmailsSendParams{})
+	require.NoError(t, err)
+
+	sent := env.CustomerMail.Messages()
+	require.Equal(t, []string{"customer@example.com"}, testhelper.MailRecipients(sent))
+	assert.Equal(t, "support@example.com", sent[0].ReplyTo)
+	assert.Equal(t, []string{"books@example.com"}, sent[0].Cc)
+	assert.Equal(t, []string{"audit@example.com"}, sent[0].Bcc)
+	assert.Equal(t, []messaging.Attachment{{Filename: "receipt.pdf", ContentType: "application/pdf", Content: []byte("%PDF-1.7")}}, sent[0].Attachments)
+}

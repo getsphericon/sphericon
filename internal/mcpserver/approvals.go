@@ -88,7 +88,7 @@ type call struct {
 // run dispatches the call to /api when it needs no Approval or has one, and asks for it otherwise.
 func (c *call) run(ctx context.Context) *mcp.CallToolResult {
 	asks := c.op.approval
-	if asks == nil || c.refusedAnyway(ctx) || asks.oneAddress && hasPersistentApproval(ctx) || asks.free != nil && asks.free(ctx, c.args) {
+	if asks == nil || c.refusedAnyway(ctx) || asks.inAdvance(ctx, c.args) || asks.free != nil && asks.free(ctx, c.args) {
 		return c.dispatch(ctx)
 	}
 	if !c.answered() {
@@ -101,6 +101,16 @@ func (c *call) run(ctx context.Context) *mcp.CallToolResult {
 		return c.ask(ctx)
 	}
 	return c.settle(ctx)
+}
+
+// inAdvance reports a call the token's Persistent approval covers.
+func (r *approvalRule) inAdvance(ctx context.Context, args map[string]any) bool {
+	return hasPersistentApproval(ctx) && r.coverable(args)
+}
+
+// coverable reports a call a Persistent approval covers when the token has one: it goes to one address.
+func (r *approvalRule) coverable(args map[string]any) bool {
+	return r.oneAddress && (r.beyondOneAddress == nil || !r.beyondOneAddress(args))
 }
 
 // refusedAnyway reports a call /api refuses whatever a person says, and tells what is missing: the
@@ -234,7 +244,7 @@ func (c *call) cannotAsk(q question) string {
 	if q.page != "" {
 		text += " Ask them to do it in Sphericon: " + q.page
 	}
-	if c.op.approval.oneAddress {
+	if c.op.approval.coverable(c.args) {
 		text += " To send to single addresses without asking each time, they can connect this app again and allow it on the consent screen, or use an API token with the " +
 			string(apitokens.ScopeMcpPersistentApproval) + " scope."
 	}

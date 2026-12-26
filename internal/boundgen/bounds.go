@@ -15,34 +15,36 @@ const (
 
 // The names the lists repeat: a bound's, an owner's, a parameter's and a schema's.
 const (
-	visitorIDBound       = "VisitorID"
-	visitorIDProperty    = "visitorId"
-	onsiteFormDefinition = "SiteOnsiteFormDefinition"
-	onsiteFormOwner      = "internal/domain/orchestration/onsiteforms"
-	contactName          = "ContactName"
-	contactCity          = "ContactCity"
-	city                 = "city"
-	contactOwner         = "Contact"
-	createContactInput   = "SiteCreateContactInput"
-	updateContactInput   = "SiteUpdateContactInput"
-	brandKitOwner        = "BrandKit"
-	styleOwner           = "libs/email-editor/emailblocksrender"
-	limit                = "limit"
-	telemetryReport      = "TelemetryReport"
-	httpcallOwner        = "internal/infra/httpcall"
-	notifyOwner          = "internal/domain/orchestration/notifies"
-	consentDest          = "ConsentDestination"
-	destination          = "destination"
-	automationVersion    = "AutomationVersion"
-	workspaceOwner       = "Workspace"
-	conditionOwner       = "internal/domain/contacts/condition"
-	contactImportOwner   = "ContactImport"
-	emailAddress         = "EmailAddress"
-	email                = "email"
-	sendingWindowOwner   = "SendingWindow"
-	signupSurveyOther    = "SignupSurveyOther"
-	signupSurveyInput    = "SiteSignupSurveyInput"
-	secondFactorCode     = "code"
+	visitorIDBound        = "VisitorID"
+	visitorIDProperty     = "visitorId"
+	onsiteFormDefinition  = "SiteOnsiteFormDefinition"
+	onsiteFormOwner       = "internal/domain/orchestration/onsiteforms"
+	contactName           = "ContactName"
+	contactCity           = "ContactCity"
+	city                  = "city"
+	contactOwner          = "Contact"
+	createContactInput    = "SiteCreateContactInput"
+	updateContactInput    = "SiteUpdateContactInput"
+	brandKitOwner         = "BrandKit"
+	styleOwner            = "libs/email-editor/emailblocksrender"
+	limit                 = "limit"
+	telemetryReport       = "TelemetryReport"
+	httpcallOwner         = "internal/infra/httpcall"
+	notifyOwner           = "internal/domain/orchestration/notifies"
+	consentDest           = "ConsentDestination"
+	destination           = "destination"
+	automationVersion     = "AutomationVersion"
+	workspaceOwner        = "Workspace"
+	conditionOwner        = "internal/domain/contacts/condition"
+	contactImportOwner    = "ContactImport"
+	emailAddress          = "EmailAddress"
+	email                 = "email"
+	sendingWindowOwner    = "SendingWindow"
+	signupSurveyOther     = "SignupSurveyOther"
+	signupSurveyInput     = "SiteSignupSurveyInput"
+	secondFactorCode      = "code"
+	sendEmailInput        = "SendTransactionalEmailInput"
+	outboundMessagesOwner = "internal/domain/sending/outboundmessages"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -80,6 +82,23 @@ var Bounds = []Bound{
 	{
 		Name: "InvitationEmails", Doc: "is how many addresses one invite takes.",
 		Spec: site, Schema: "SiteCreateInvitationInput", Property: "emails", Owners: []string{"internal/domain/identity/invitations"},
+	},
+	{
+		Name: "EmailCopies", Doc: "is how many copies of either kind one Transactional email takes.",
+		Spec: external, Schema: sendEmailInput, Property: "cc", Owners: []string{outboundMessagesOwner},
+	},
+	{Name: "EmailCopies", Spec: external, Schema: sendEmailInput, Property: "bcc"},
+	{
+		Name: "EmailAttachments", Doc: "is how many files one Transactional email takes.",
+		Spec: external, Schema: sendEmailInput, Property: "attachments", Owners: []string{outboundMessagesOwner},
+	},
+	{
+		Name: "AttachmentFilename", Doc: "is the name of a file sent with an email.",
+		Spec: external, Schema: "EmailAttachmentInput", Property: "filename", Owners: []string{outboundMessagesOwner},
+	},
+	{
+		Name: "AttachmentContentType", Doc: "is the media type of a file sent with an email.",
+		Spec: external, Schema: "EmailAttachmentInput", Property: "contentType", Owners: []string{outboundMessagesOwner},
 	},
 	{
 		Name: "HoldReasonCode", Doc: "is the machine code of a Hold's reason.",

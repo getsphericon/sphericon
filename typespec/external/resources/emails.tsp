@@ -2,6 +2,29 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
+/** A file sent with a transactional email */
+@example(#{
+  filename: "receipt.pdf",
+  contentType: "application/pdf",
+  content: "JVBERi0xLjcK",
+})
+model EmailAttachmentInput {
+  /** The file's name as the recipient sees it, at most 255 bytes in UTF-8. A type mailbox providers refuse, such as a program
+   * or a script (`.exe`, `.js`), is refused (400) */
+  @minLength(1)
+  @maxLength(255)
+  filename: string;
+
+  /** The file's media type; left out, it is told from the name's extension */
+  @maxLength(127)
+  @pattern("^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*$")
+  contentType?: string;
+
+  /** The file, in base64. The files of one email are at most 2 MiB together, before base64 */
+  @format("byte")
+  content: string;
+}
+
 /** Send a single transactional email by rendering a referenced template. */
 @example(#{
   templateId: "7001",
@@ -26,6 +49,26 @@ model SendTransactionalEmailInput {
    * are kept by address.
    */
   track?: boolean = false;
+
+  /** Where a reply goes; left out, the Sending domain's default Reply-To */
+  replyTo?: EmailAddress;
+
+  /**
+   * Addresses that get a copy and that every recipient sees. The Message is the destination's
+   * alone and names no copy. A copy to an address in Suppression is left out and the rest goes; a
+   * suppressed `destination` sends nothing to anyone. Copies cannot go with `track`, which could not
+   * tell who opened the email.
+   */
+  @maxItems(5)
+  cc?: EmailAddress[];
+
+  /** Addresses that get a copy no other recipient sees, under the rules of `cc` */
+  @maxItems(5)
+  bcc?: EmailAddress[];
+
+  /** Files sent with the email. They are not kept: the Message does not name them */
+  @maxItems(10)
+  attachments?: EmailAttachmentInput[];
 }
 
 /** The message to lint */

@@ -304,7 +304,7 @@ _Avoid_: Backup, dump
 **Erasure**:
 Removing a Contact's personal data at the Workspace's request (GDPR Art. 17). It is what deleting
 a Contact _is_ — there is no softer delete that keeps personal data. The Contact, its Visitors,
-Custom field values, Tags and Confirmation are removed, as are its customer-tracked Events and the Captured messages sent to its Destinations; the
+Custom field values, Tags and Confirmation are removed, as are its customer-tracked Events and the Captured messages sent to its Destinations or naming them as a visible copy or a reply address; the
 reserved `email.*` Events and delivery records stay as anonymous rows, so deliverability and
 metering counts do not change. Its Orders and their financial history stay as Orders of no known Contact (ADR 0064), so revenue
 does not change either, and a **Business event delivery** not yet settled that names it loses the person but keeps its order (ADR 0337); they keep the shop's `order_id`, which a later refund matches. What survives
@@ -1088,8 +1088,9 @@ is the share of targeted recipients whose message the provider accepted.
 _Avoid_: Delivered (for the accepted-by-provider sense), Sent (for the receiving-server sense)
 
 **Transactional send**:
-A single-recipient email triggered by the customer's own application through the `/api`
-surface (e.g. password reset, receipt, OTP) — the third send surface alongside Broadcast and
+An email to one Destination triggered by the customer's own application through the `/api`
+surface (e.g. password reset, receipt, OTP), which may carry copies, a reply address and files that
+the Message does not keep (ADR 0397) — the third send surface alongside Broadcast and
 Automation, and what makes sphericon one service for marketing _and_ transactional. It carries no
 Sending source and is **never** authored as a campaign: the app supplies a Destination, a
 referenced Template id, and per-call variables, and the content is rendered at send time. It
@@ -1161,7 +1162,7 @@ _Avoid_: Confirmation (a Contact's consent), consent (what a User gives an **Age
 
 **Persistent approval**:
 An Approval given in advance to an **Agent connection** or an API token, for messages to one address
-only. It never covers a Schedule or a Publish, and ends with what it was given to.
+only. It never covers an email with copies, a Schedule or a Publish, and ends with what it was given to.
 _Avoid_: Always allow, pre-approval, auto-approval
 
 **Revert**:
@@ -1987,7 +1988,7 @@ from the domain, in the person's name, with the person's address as its `Reply-T
 _Avoid_: Reply-To address (that is a **Default Reply-To** or a reply token's address), support inbox
 
 **Default Reply-To**:
-The optional `Reply-To` address of a Sending domain, carried by its emails when **Reply handling** is off. Under Reply handling the reply token's address comes first; with neither there is none. An Integration, being only the transport, carries none; the **System sender** sets its own from the Instance's configuration. Not the **Reply mailbox**, which is where replies are forwarded to.
+The optional `Reply-To` address of a Sending domain, carried by its emails when **Reply handling** is off and the message names none of its own. Under Reply handling the reply token's address comes first; with neither there is none. An Integration, being only the transport, carries none; the **System sender** sets its own from the Instance's configuration. Not the **Reply mailbox**, which is where replies are forwarded to.
 _Avoid_: Reply-To address (unqualified)
 
 **Ingest hook** (inbound provider webhook):

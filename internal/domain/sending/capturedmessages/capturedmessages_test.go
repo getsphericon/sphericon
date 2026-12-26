@@ -168,3 +168,21 @@ func TestPurgeWithAZeroWindowDeletesNothing(t *testing.T) {
 	after := env.Unscoped.CapturedMessage.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, before, after)
 }
+
+// A Captured message holds its recipient, each visible copy and the reply address, found by the whole address.
+func TestNamingFindsTheRecipientTheCopiesAndTheReplyAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.UmbrellaID)
+	naming := func(addresses ...string) []int64 {
+		return s.CapturedMessage().Query().Where(capturedmessages.Naming(addresses...)).IDsX(t.Context())
+	}
+
+	recipient, copied := naming(fixtures.CapturedMessageUmbrellaRecipient), naming("nobody@umbrella.test", "books@umbrella.test")
+	reply, tail := naming("help@umbrella.test"), naming("ann@umbrella.test")
+
+	message := []int64{fixtures.CapturedMessageUmbrellaID}
+	assert.ElementsMatch(t, []int64{fixtures.CapturedMessageUmbrellaID, fixtures.CapturedMessageUmbrellaExpiredOneID, fixtures.CapturedMessageUmbrellaExpiredTwoID}, recipient)
+	assert.Equal(t, message, copied)
+	assert.Equal(t, message, reply)
+	assert.Empty(t, tail, "an address another one ends with is not it")
+}

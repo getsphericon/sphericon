@@ -60,6 +60,8 @@ type TransactionalMessage struct {
 	Variables map[string]any
 	// Track opts the send into open and click tracking; it stays Transactional (ADR 0053).
 	Track bool
+	// Extras are what the email carries beyond the Template.
+	Extras EmailExtras
 }
 
 // Transactional is the Request for a Transactional message (no unsubscribe Sending source).
@@ -75,6 +77,7 @@ func Transactional(m TransactionalMessage) Request {
 		Content:     m.Content,
 		Variables:   m.Variables,
 		Track:       m.Track,
+		Extras:      m.Extras,
 		Ref:         TransactionalRef{TemplateID: m.TemplateID},
 	}
 }

@@ -5,6 +5,9 @@ build: [2685, 2710, 2711]
 
 # Reply-To belongs to Reply handling and the Sending domain, never the Integration
 
+> **Amended by [[0397-a-transactional-email-carries-copies-a-reply-address-and-files]]:**
+> a Transactional request may name its own `Reply-To`, which comes before the Sending domain's default.
+
 > Amends [[0131-email-replies-arrive-through-the-providers-inbound-route]]: with Reply handling off,
 > the Integration's default `Reply-To` no longer applies. Greenfield: an Integration's `Reply-To`
 > config is removed, not kept as a fallback.

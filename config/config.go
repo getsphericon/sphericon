@@ -440,6 +440,9 @@ type BodyLimits struct {
 	// Default is the largest request body, in bytes, accepted on every surface but /collect; a larger
 	// one is answered 413.
 	Default int64
+	// Email is the largest POST /api/emails, in bytes: 2 MiB of files (ADR 0397) as base64, and the
+	// variables. A larger one is answered 413.
+	Email int64
 	// Collect is the largest /collect batch (POST /collect/events), in bytes; a larger one is answered 413.
 	Collect int64
 	// CollectEvent is the largest single /collect event, in bytes: an identify body, or each event of a
@@ -453,6 +456,7 @@ type BodyLimits struct {
 func (e *Environment) bodyLimits() BodyLimits {
 	return BodyLimits{
 		Default:      1 << 20,
+		Email:        4 << 20,
 		Collect:      512_000,
 		CollectEvent: 32 << 10,
 		CSVImport:    e.Uploads.CSVImport,
