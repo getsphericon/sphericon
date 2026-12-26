@@ -37,11 +37,14 @@ through a transactional API, and an application that needs one of them kept a se
   base64 makes 2.7 MiB of those 2. The body limit of the operation is 4 MiB; `/mcp` keeps its own.
 - **File types Gmail refuses are refused** (programs, scripts, disk images). The message would bounce, and
   the bounce would count against the Sending domain. The name's extension decides; content is not read.
+- **A file's name is at most 255 bytes**, as on a filesystem: a longer one outside ASCII makes a header line
+  over the 998 characters RFC 5322 takes.
 - **Nothing of it is kept.** The Message holds provenance and outcome, never what was sent (ADR 0005), so a
   file or a copy's address needs no retention and no Erasure of its own. A Test inbox keeps the headers,
-  `Cc` among them, and an Erasure deletes the Captured messages copied to the subject's address too.
-- **Over MCP the question names the copies, the reply address and the files**, and a Persistent approval,
-  which is of mail to one address, does not cover an email with copies.
+  `Cc` and `Reply-To` among them, and an Erasure deletes the Captured messages that name the subject's address
+  in either.
+- **Over MCP the question names every copy, the reply address and every file in full**, cutting none, and a
+  Persistent approval, which is of mail to one address, does not cover an email with copies.
 
 ## Considered options
 

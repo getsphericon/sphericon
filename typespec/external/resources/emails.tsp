@@ -9,7 +9,7 @@ namespace Sphericon;
   content: "JVBERi0xLjcK",
 })
 model EmailAttachmentInput {
-  /** The file's name as the recipient sees it. A type mailbox providers refuse, such as a program
+  /** The file's name as the recipient sees it, at most 255 bytes in UTF-8. A type mailbox providers refuse, such as a program
    * or a script (`.exe`, `.js`), is refused (400) */
   @minLength(1)
   @maxLength(255)

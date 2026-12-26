@@ -393,6 +393,7 @@
   "errors.transactional_template_marketing": "транзакционная отправка использует только транзакционные шаблоны; этот шаблон — маркетинговый",
   "errors.transactional_tracked_copies": "письмо с cc или bcc нельзя отслеживать",
   "errors.attachments_too_large": "вложения вместе больше 2 МиБ",
+  "errors.attachment_name_too_long": "имя вложения длиннее 255 байт",
   "errors.attachment_type_refused": "почтовые провайдеры не принимают файлы такого типа",
   "errors.message_not_found": "сообщение не найдено",
   "errors.automation_revision_changed": "автоматизация изменилась после того, как её открыли",

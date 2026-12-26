@@ -49403,7 +49403,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": "The file's name as the recipient sees it. A type mailbox providers refuse, such as a program\nor a script (`.exe`, `.js`), is refused (400)"
+            "description": "The file's name as the recipient sees it, at most 255 bytes in UTF-8. A type mailbox providers refuse, such as a program\nor a script (`.exe`, `.js`), is refused (400)"
           },
           "contentType": {
             "type": "string",

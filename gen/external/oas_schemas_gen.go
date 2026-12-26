@@ -26654,8 +26654,8 @@ type EmailAddress string
 // A file sent with a transactional email.
 // Ref: #/components/schemas/EmailAttachmentInput
 type EmailAttachmentInput struct {
-	// The file's name as the recipient sees it. A type mailbox providers refuse, such as a program or a
-	// script (`.exe`, `.js`), is refused (400).
+	// The file's name as the recipient sees it, at most 255 bytes in UTF-8. A type mailbox providers
+	// refuse, such as a program or a script (`.exe`, `.js`), is refused (400).
 	Filename string `json:"filename"`
 	// The file's media type; left out, it is told from the name's extension.
 	ContentType OptString `json:"contentType"`

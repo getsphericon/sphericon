@@ -20,12 +20,18 @@ import (
 // rest is for the body.
 const MaxAttachmentBytes = 2 << 20
 
+// maxFilenameBytes bounds a file's name as filesystems do. A header writes a byte outside ASCII as three
+// characters on one line, and RFC 5322 takes 998 in a line.
+const maxFilenameBytes = 255
+
 var (
 	// ErrTransactionalTrackedCopies: a link and a pixel name one Message, so an open by the holder of
 	// a copy would be recorded as the destination's (ADR 0397).
 	ErrTransactionalTrackedCopies = validation.RefuseField(fieldname.Track, "transactional: an email with copies cannot be tracked", i18n.ErrorsTransactionalTrackedCopies)
 	// ErrAttachmentsTooLarge: the files are over MaxAttachmentBytes together.
 	ErrAttachmentsTooLarge = validation.RefuseField(fieldname.Attachments, "transactional: the attachments are too large", i18n.ErrorsAttachmentsTooLarge)
+	// ErrAttachmentNameTooLong: a name is over maxFilenameBytes.
+	ErrAttachmentNameTooLong = validation.RefuseField(fieldname.Attachments, "transactional: an attachment's name is too long", i18n.ErrorsAttachmentNameTooLong)
 	// ErrAttachmentTypeRefused: mailbox providers refuse mail with a file of this type.
 	ErrAttachmentTypeRefused = validation.RefuseField(fieldname.Attachments, "transactional: attachment type refused", i18n.ErrorsAttachmentTypeRefused)
 )
@@ -92,6 +98,9 @@ func copiesOf(field string, raw []string, named *[]string) ([]string, error) {
 func checkAttachments(files []messaging.Attachment) error {
 	total := 0
 	for _, f := range files {
+		if len(f.Filename) > maxFilenameBytes {
+			return ErrAttachmentNameTooLong
+		}
 		// Windows drops trailing dots and spaces of a name, so "a.exe." opens as a.exe.
 		if slices.Contains(refusedExtensions, strings.ToLower(filepath.Ext(strings.TrimRight(f.Filename, ". ")))) {
 			return ErrAttachmentTypeRefused.With(i18n.Raw(f.Filename))

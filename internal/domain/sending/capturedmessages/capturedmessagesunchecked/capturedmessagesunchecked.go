@@ -27,6 +27,6 @@ func (m *Module) EraseTo(ctx context.Context, s *ent.Scoped, destinations []stri
 	if len(destinations) == 0 {
 		return nil
 	}
-	_, err := s.CapturedMessage().Delete().Where(capturedmessages.SentTo(destinations...)).Exec(ctx)
+	_, err := s.CapturedMessage().Delete().Where(capturedmessages.Naming(destinations...)).Exec(ctx)
 	return err
 }

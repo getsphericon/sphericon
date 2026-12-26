@@ -1,6 +1,7 @@
 package outboundmessages_test
 
 import (
+	"strings"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -92,6 +93,9 @@ func TestSendTransactionalRefusesExtrasThatCannotBeSent(t *testing.T) {
 		"a program with a trailing dot": {want: outboundmessages.ErrAttachmentTypeRefused, extras: func(r *outboundmessages.TransactionalRequest) {
 			r.Attachments = []messaging.Attachment{file("setup.exe. ", 1)}
 		}},
+		"a name one byte too long": {want: outboundmessages.ErrAttachmentNameTooLong, extras: func(r *outboundmessages.TransactionalRequest) {
+			r.Attachments = []messaging.Attachment{file(longestName+"a", 1)}
+		}},
 		"files too large together": {want: outboundmessages.ErrAttachmentsTooLarge, extras: func(r *outboundmessages.TransactionalRequest) {
 			r.Attachments = []messaging.Attachment{file("a.pdf", outboundmessages.MaxAttachmentBytes), file("b.pdf", 1)}
 		}},
@@ -114,6 +118,21 @@ func TestSendTransactionalRefusesExtrasThatCannotBeSent(t *testing.T) {
 }
 
 // The largest files the module takes fit the provider executor's bound on a built message.
+// longestName is a file name of 255 bytes, the most a file may have, in letters a header writes as six
+// characters each.
+var longestName = strings.Repeat("ж", 125) + "a.pdf"
+
+// RFC 5322 takes at most 998 characters in a line.
+func TestTheLongestAttachmentNameFitsAHeaderLine(t *testing.T) {
+	built, err := messaging.BuildSignedMessage(messaging.EmailMessage{
+		Unsigned: true, From: "sender@example.com", To: "a@example.com", Subject: "s", Text: "hi",
+		Attachments: []messaging.Attachment{{Filename: longestName, Content: []byte("%PDF-1.7")}},
+	})
+	require.NoError(t, err)
+
+	assert.NotRegexp(t, `[^\r\n]{999}`, string(built.Bytes))
+}
+
 func TestTheLargestAttachmentsFitTheExecutor(t *testing.T) {
 	built, err := messaging.BuildSignedMessage(messaging.EmailMessage{
 		Unsigned: true, From: "sender@example.com", To: "a@example.com", Subject: "s", Text: "hi",

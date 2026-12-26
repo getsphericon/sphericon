@@ -393,6 +393,7 @@
   "errors.transactional_template_marketing": "un envío transaccional solo usa plantillas transaccionales; esta plantilla es de marketing",
   "errors.transactional_tracked_copies": "un correo con cc o bcc no se puede rastrear",
   "errors.attachments_too_large": "los archivos adjuntos superan 2 MiB en total",
+  "errors.attachment_name_too_long": "el nombre de un archivo adjunto supera 255 bytes",
   "errors.attachment_type_refused": "los proveedores de correo rechazan archivos de este tipo",
   "errors.message_not_found": "mensaje no encontrado",
   "errors.automation_revision_changed": "la automatización cambió desde que se abrió",

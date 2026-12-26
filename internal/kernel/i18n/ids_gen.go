@@ -226,6 +226,7 @@ var (
 	ErrorsActivitySubjectId                               = ID{key: "errors.activity_subject_id"}
 	ErrorsAgentConnectionNotFound                         = ID{key: "errors.agent_connection_not_found"}
 	ErrorsAlreadyMember                                   = ID{key: "errors.already_member"}
+	ErrorsAttachmentNameTooLong                           = ID{key: "errors.attachment_name_too_long"}
 	ErrorsAttachmentTypeRefused                           = ID{key: "errors.attachment_type_refused"}
 	ErrorsAttachmentsTooLarge                             = ID{key: "errors.attachments_too_large"}
 	ErrorsAuditRetentionUnlicensed                        = ID{key: "errors.audit_retention_unlicensed"}

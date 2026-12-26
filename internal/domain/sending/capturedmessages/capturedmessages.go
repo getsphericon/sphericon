@@ -221,21 +221,21 @@ func listQuery(s *ent.Scoped, search string) *ent.CapturedMessageQuery {
 	return q
 }
 
-// SentTo matches the Captured messages an address of addresses got: as the recipient or as a visible
-// copy, which the message holds in its Cc header alone. A hidden copy (Bcc) is not kept.
-func SentTo(addresses ...string) predicate.CapturedMessage {
+// Naming matches the Captured messages that hold an address of addresses: as the recipient, or in the
+// headers as a visible copy or as where a reply goes. A hidden copy (Bcc) is not kept.
+func Naming(addresses ...string) predicate.CapturedMessage {
 	return capturedmessage.Or(append([]predicate.CapturedMessage{capturedmessage.RecipientIn(addresses...)},
-		lo.Map(addresses, func(address string, _ int) predicate.CapturedMessage { return copiedTo(address) })...)...)
+		lo.Map(addresses, func(address string, _ int) predicate.CapturedMessage { return inHeaders(address) })...)...)
 }
 
-// copiedTo matches the Captured messages whose Cc header names address. The mail builder writes an
+// inHeaders matches the Captured messages whose Cc or Reply-To header names address. The mail builder writes an
 // address in angle brackets, so one that another ends with does not match.
-func copiedTo(address string) predicate.CapturedMessage {
+func inHeaders(address string) predicate.CapturedMessage {
 	return func(s *sql.Selector) {
 		// raw sql: ent has no predicate over the elements of a JSON array of objects.
 		s.Where(sql.P(func(b *sql.Builder) {
 			b.WriteString("EXISTS (SELECT 1 FROM jsonb_array_elements(").Ident(s.C(capturedmessage.FieldHeaders)).
-				WriteString(") AS h WHERE h->>'name' = 'Cc' AND strpos(h->>'value', ").Arg("<" + address + ">").WriteString(") > 0)")
+				WriteString(") AS h WHERE h->>'name' IN ('Cc', 'Reply-To') AND strpos(h->>'value', ").Arg("<" + address + ">").WriteString(") > 0)")
 		}))
 	}
 }

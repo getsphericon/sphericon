@@ -240,7 +240,29 @@ func TestATransactionalEmailWithCopiesAsksInSpiteOfAPersistentApproval(t *testin
 
 	require.False(t, res.IsError, res.Text)
 	require.Equal(t, []string{askedToEmailAlice}, approver.acts())
-	assert.Contains(t, approver.asked[0], "Copies to: books@example.com\nHidden copies to: audit@example.com\nReplies go to: help@example.com\nFiles: receipt.pdf\n")
+	assert.Contains(t, approver.asked[0], "Copies to: books@example.com\nHidden copies to: audit@example.com\nReplies go to: help@example.com\nFiles: “receipt.pdf”\n")
+}
+
+// The question shows every address and file in full, however long the lists: one left out of it would
+// get the email without the person knowing.
+func TestTheQuestionOfATransactionalEmailCutsNoCopyAndNoFile(t *testing.T) {
+	env := testhelper.Setup(t)
+	approver := &person{action: "accept"}
+	s := env.MCPClientAsking(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, emailSender...), approver.answer)
+	copies := []string{
+		"accounting@customer-company.example", "anna.petersen@customer-company.example", "finance@customer-company.example",
+		"legal@customer-company.example", "outsider@elsewhere.example",
+	}
+	long := strings.Repeat("a", 150) + ".pdf"
+
+	res := call(t, s, "emails_send", map[string]any{
+		"templateId": testhelper.ID(fixtures.TemplateWithLinkID), "destination": fixtures.ContactAliceEmail, "cc": copies,
+		"attachments": []map[string]any{{"filename": long, "content": "JVBERi0xLjcK"}, {"filename": "last.pdf", "content": "JVBERi0xLjcK"}},
+	})
+
+	require.False(t, res.IsError, res.Text)
+	require.Equal(t, []string{askedToEmailAlice}, approver.acts())
+	assert.Contains(t, approver.asked[0], "Copies to: "+strings.Join(copies, ", ")+"\nFiles: “"+long+"”, “last.pdf”\n")
 }
 
 // A Test send to the User's own address asks nobody; one to another address does.

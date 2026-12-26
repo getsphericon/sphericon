@@ -123,7 +123,7 @@ func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Ho
 		return h, err
 	}
 	// Captured messages are of email alone, so a number finds none.
-	h.CapturedMessages, err = s.CapturedMessage().Query().Where(capturedmessages.SentTo(destination)).Count(ctx)
+	h.CapturedMessages, err = s.CapturedMessage().Query().Where(capturedmessages.Naming(destination)).Count(ctx)
 	if err != nil {
 		return h, err
 	}
