@@ -86,7 +86,9 @@ func TestRecipientJobsAreQueuedAStepApart(t *testing.T) {
 	require.Subset(t, lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
 		[]int64{fixtures.ContactPacedAnnID, fixtures.ContactPacedBenID, fixtures.ContactPacedCatID}, "three recipients at least, so two gaps")
 	times := e.recipientJobTimes(t)
-	for i := 1; i < len(times); i++ {
+	// The first goes at once, on the database's clock, a little after the app's read of its own.
+	assert.LessOrEqual(t, times[1].Sub(times[0]), 505*time.Millisecond, "the second is due a step after the plan")
+	for i := 2; i < len(times); i++ {
 		assert.InDelta(t, 500*time.Millisecond, times[i].Sub(times[i-1]), float64(5*time.Millisecond), "one over the rate")
 	}
 }

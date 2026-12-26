@@ -47,12 +47,19 @@ whole Broadcasts queue for as long as its backlog lasted, and a job due later wa
   that job asks again. A Continue puts its Recipients back in the backlog and fills the places, and
   the snoozed jobs find their Recipients decided.
 - **A route with a Provider limit is paced as it is queued**, one step per call, up to 10 seconds
-  ahead. Beside its places an account holds what those 10 seconds take, up to 1,000 jobs, so a limit
-  is reached up to 100 sends a second and no faster. The Broadcast keeps when its last queued send
-  goes (`paced_at`), so the next is timed from it after that job has ended, after a restart and by
-  another Broadcast of the account: a step longer than the 10 seconds is kept too. No Recipient holds
-  a slot from the plan. The plan still records when the last send is expected, for the estimate
-  ([[0023-send-rate-limit-per-integration]]).
+  ahead. Beside its places an account may hold what those 10 seconds take, up to 1,000 jobs, but
+  nothing is queued ahead while four of its jobs are due. So a high limit is not reached: an account
+  that falls behind drains its due jobs and waits for River's next pass of scheduled jobs, every 5
+  seconds. About 33 sends a second were measured at a limit of 50 (1,001 Recipients, calls of 20 ms,
+  one run). The rule is to be changed. The plan holds no slot for a Recipient; it still records when
+  the last send is expected, for the estimate ([[0023-send-rate-limit-per-integration]]).
+- **The Broadcast keeps when its last queued send goes** (`paced_at`) and how many calls it makes
+  (`paced_calls`), so the next is timed from it after that job has ended, after a restart and by
+  another Broadcast of the account: a step longer than the 10 seconds is kept too.
+- **These two columns are an exception to [[0168-state-written-by-jobs-lives-beside-the-edited-row]]**:
+  jobs write them on the Broadcast's own row, not in a table beside it. The cost is that each paced
+  fill moves the Broadcast's `revision`, so an action that names a revision read before the fill is
+  refused as made on an old one.
 - **A send counts as ahead of another only when it is queued**, in the wait of a spent limit.
 - **The wait in the worker of [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] stays.**
 - **No window per Workspace.** An account holds about four queued jobs, and jobs run in the order they

@@ -390,7 +390,8 @@ func TestAFastLimitQueuesWhatTheHorizonHolds(t *testing.T) {
 	last := lo.MaxBy(jobs, func(a, b *rivertype.JobRow) bool { return a.ScheduledAt.After(b.ScheduledAt) })
 	furthest := last.ScheduledAt.Sub(start)
 	assert.Greater(t, furthest, 9*time.Second)
-	assert.LessOrEqual(t, furthest, 10*time.Second)
+	// The database keeps a moment to the microsecond.
+	assert.LessOrEqual(t, furthest, 10*time.Second+time.Microsecond)
 }
 
 // Broadcasts of one account take turns, so a short one is not held up behind a large one; one

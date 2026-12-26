@@ -174,3 +174,79 @@ func TestAProbeIsQueuedBesideFullPlaces(t *testing.T) {
 
 	assert.Equal(t, []places.Pick{{Broadcast: 1, Recipient: 7, At: now}}, picks)
 }
+
+// The tally of a queue with a job of each kind, at the boundaries of each rule.
+func TestCountTellsThePlacesTakenFromTheReadyOnes(t *testing.T) {
+	job := func(recipient int64, scheduled time.Duration) places.Job {
+		return places.Job{Broadcast: 1, Recipient: recipient, Undecided: true, ScheduledAt: now.Add(scheduled)}
+	}
+	running := job(4, time.Hour)
+	running.Running, running.AttemptedAt = true, now.Add(-jobTimeout+time.Nanosecond)
+	dead := job(5, 0)
+	dead.Broadcast, dead.Running, dead.AttemptedAt = 2, true, now.Add(-jobTimeout)
+	queued := []places.Job{job(1, 0), job(2, time.Second), job(3, places.ShortSleep), running, dead, job(6, places.ShortSleep+time.Nanosecond)}
+
+	tally := places.Count(queued, open, jobTimeout, now)
+
+	assert.Equal(t, places.Tally{Taken: 4, Ready: 1, Live: map[int64]bool{1: true}, Last: 1}, tally)
+}
+
+func TestRoomIsThePlacesAndTheHorizonLessWhatIsTaken(t *testing.T) {
+	assert.Equal(t, 2, places.Room(places.Tally{Taken: 2}, 0))
+	assert.Equal(t, 12, places.Room(places.Tally{Taken: 2}, time.Second))
+	assert.Zero(t, places.Room(places.Tally{Taken: 20}, time.Second))
+}
+
+// Under a limit of one a second the places go to the sends that are due, and the horizon's ten jobs
+// only to later ones, while fewer than four are due.
+func TestTakeHoldsJobsAheadOnlyForALaterMoment(t *testing.T) {
+	waiting := []places.Backlog{{Broadcast: 1, Candidates: lo.Times(30, func(i int) places.Candidate {
+		return places.Candidate{Recipient: int64(i), From: now, Calls: 1}
+	})}}
+	seconds := func(from, to int) []time.Duration {
+		return lo.RepeatBy(to-from+1, func(i int) time.Duration { return time.Duration(from+i) * time.Second })
+	}
+	cases := []struct {
+		name  string
+		tally places.Tally
+		next  time.Duration
+		want  []time.Duration
+	}{
+		{"an empty account", places.Tally{}, 0, seconds(0, 10)},
+		{"one place left", places.Tally{Taken: 3, Ready: 3}, 0, seconds(0, 0)},
+		{"every place due", places.Tally{Taken: 4, Ready: 4}, time.Second, []time.Duration{}},
+		{"places full, none due", places.Tally{Taken: 4}, time.Second, seconds(1, 10)},
+		{"places full, the next one due", places.Tally{Taken: 4}, 0, []time.Duration{}},
+		{"the horizon's jobs full", places.Tally{Taken: 14}, time.Second, []time.Duration{}},
+	}
+	for _, c := range cases {
+		picks := places.Take(waiting, 0, c.tally, time.Second, now.Add(c.next), now)
+
+		at := lo.Map(picks, func(p places.Pick, _ int) time.Duration { return p.At.Sub(now) })
+		assert.Equal(t, c.want, append([]time.Duration{}, at...), c.name)
+	}
+}
+
+// With no limit a recipient not due yet holds up no other, and takes a place only within the
+// horizon.
+func TestARecipientNotYetDueHoldsUpNoOtherWithoutALimit(t *testing.T) {
+	one := func(broadcast int64, from time.Duration) places.Backlog {
+		return places.Backlog{Broadcast: broadcast, Candidates: []places.Candidate{{Recipient: broadcast, From: now.Add(from)}}}
+	}
+	recipients := func(picks []places.Pick) []int64 {
+		return lo.Map(picks, func(p places.Pick, _ int) int64 { return p.Recipient })
+	}
+
+	picks := places.Take([]places.Backlog{one(1, places.Horizon+time.Second), one(2, 0), one(3, places.Horizon)}, 0, places.Tally{}, 0, time.Time{}, now)
+	full := places.Take([]places.Backlog{one(1, time.Second)}, 0, places.Tally{Taken: places.PerAccount}, 0, time.Time{}, now)
+
+	assert.Equal(t, []int64{2, 3}, recipients(picks))
+	assert.Empty(t, full)
+}
+
+// A held Broadcast with nothing due gets no job.
+func TestAProbeWithNothingDueQueuesNothing(t *testing.T) {
+	picks := places.Take([]places.Backlog{{Broadcast: 1, Probe: true}}, 0, places.Tally{}, 0, time.Time{}, now)
+
+	assert.Empty(t, picks)
+}
