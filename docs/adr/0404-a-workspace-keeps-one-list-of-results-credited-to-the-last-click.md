@@ -1,13 +1,12 @@
 ---
 status: accepted
-build: none
-terms: [Results list, Result credit]
+build: [4009, 4010, 4011]
 ---
 
 # A Workspace keeps one list of Results, each credited to the last click on any Channel
 
 Extends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] and
-[[0083-every-channel-has-its-own-consent-and-one-attribution]] (their credit, of Orders alone, serves any Event the
+[[0083-clicks-on-every-channel-and-attribution-across-them]] (their credit, of Orders alone, serves any Event the
 Workspace names). Amends [[0192-a-splits-paths-are-compared-with-its-first-by-a-test-that-may-be-read-at-any-time]] and
 [[0163-a-workspaces-control-group-receives-no-marketing]] (what their reports compare).
 
@@ -42,12 +41,14 @@ every one claim the same trial, and their sum would exceed the trials there were
 - **The credit is found when the Event is recorded, and kept.** A later change of the Attribution window moves no credit,
   and a click that arrives late is not looked for.
 - **An Event of an unknown Visitor counts for the Workspace, credited to nothing.** Once Identify gives it a Contact, the
-  credit is looked for then, so a past day's figure may grow.
+  credit is looked for then, so a past day's figure may grow. A guest's Order stays uncredited, as before, and so does its
+  Result.
 - **An Event loaded as history is credited too**, as a Backfill's Order is. A Split still leaves it out (ADR 0192).
 - **A new Result is credited for the past**, in the background, with the window of that moment. A change of its matcher
   credits the whole past anew, and the console warns before it is saved: one chart never holds two meanings. Who needs the
   old figures adds a second Result. The report says so while that runs. Removing a Result removes its credits and no Event.
-- **A credit ends with its message's tracking**, as an Order's does, and with its Event at Erasure.
+- **A credit follows its message's tracking, as an Order's does**: a person's refusal removes it, and a Workspace default
+  turned to no tracking leaves it in the count and out of the rate. Erasure removes the credits of the person's Events.
 - **Reports show every Result; the rate counts messages.** Three lessons after one click are three Results. The rate is the
   share of tracked messages with at least one, so it stays within 100%.
 - **Over a period, a count is by the Result's day and a rate by the message's.** A trial of 2 December after an email of

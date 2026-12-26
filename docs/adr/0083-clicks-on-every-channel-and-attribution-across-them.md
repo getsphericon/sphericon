@@ -4,6 +4,9 @@ status: accepted
 
 # Clicks on every Channel, and attribution across them
 
+> **Extended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** the same credit serves any Event
+> the Workspace names a Result.
+
 > **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
 > Every tracked click uses `message.clicked` with its Channel.
 

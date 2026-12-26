@@ -5,6 +5,9 @@ build: [1466]
 
 # A Workspace's Control group receives no marketing
 
+> **Amended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** the report compares any Result too,
+> and only Orders are called significant.
+
 > Amends [[0001-send-eligibility-model]] (a layer for the Control group). The measure ADR 0152 (no
 > holdout in a Broadcast) and ADR 0157 (no send-time optimisation yet) point to.
 
