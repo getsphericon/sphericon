@@ -65,9 +65,3 @@ applicable law or agreed in writing, You provide Your Contributions on an "AS IS
 without warranties or conditions of any kind, express or implied, including any
 warranties of title, non-infringement, merchantability or fitness for a particular
 purpose. The Project Owner is not obliged to accept or use any Contribution.
-
-## 7. Enterprise Edition
-
-The directory `ee/` of the Project is licensed separately under the sphericon Enterprise
-Edition License and is not open source. Contributions to `ee/` are accepted only from
-people who have an additional written agreement with the Project Owner.
