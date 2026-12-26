@@ -79,6 +79,8 @@ type claim struct {
 type answer struct {
 	// externalID is the platform's id of the list, empty to clear it, nil to keep it.
 	externalID *string
+	// unmade says the call was not made.
+	unmade bool
 	// answered says the platform answered for the list, so it holds none the app does not know of.
 	answered bool
 	// sent is the list this call sent, processed the last list the platform has processed, and
@@ -101,6 +103,13 @@ type sentList struct {
 
 func failed(issue adaudiencestate.Issue, after time.Duration) answer {
 	return answer{issue: issue, after: &after}
+}
+
+// notMade is a call that failed before it was made, so that the platform holds no more than before.
+func notMade(issue adaudiencestate.Issue) answer {
+	result := failed(issue, retryAfter)
+	result.unmade = true
+	return result
 }
 
 // Sync makes the call due for the Ad audience, if one is. A call that reached no executor is left
@@ -203,7 +212,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 	}
 	executor, ok := m.executor.(providerexec.AdAudienceExecutor)
 	if !ok {
-		return failed(adaudiencestate.IssueUnsupported, retryAfter), nil
+		return notMade(adaudiencestate.IssueUnsupported), nil
 	}
 	binding, err := m.connections.GetAccountBinding(ctx, s, row.ConnectionID, true)
 	if err != nil {
@@ -211,7 +220,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 			return answer{}, err
 		}
 		slog.WarnContext(ctx, "ad audience: open the account", "ad_audience", row.ID, "error", err)
-		return failed(adaudiencestate.IssueConnectionUnavailable, retryAfter), nil
+		return notMade(adaudiencestate.IssueConnectionUnavailable), nil
 	}
 	switch c.step {
 	case adsync.Replace, adsync.Find:
@@ -418,14 +427,20 @@ func (m *Module) letGo(ctx context.Context, s *ent.Scoped, c *claim) error {
 	})
 }
 
+// unhand takes back the claim's word that a list was handed over.
+func unhand(ctx context.Context, s *ent.Scoped, c *claim, row *ent.AdAudience) error {
+	if c.row.CallState != adaudiencestate.CallAnswered {
+		return nil
+	}
+	return moveCall(ctx, s, row, triggerAnswer)
+}
+
 // putOff records a call that was not handed over: the audience stays due, the platform holds no more
 // than before, and one overdue for long says so.
 func (m *Module) putOff(ctx context.Context, s *ent.Scoped, c *claim) error {
 	return m.claimed(ctx, s, c, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) error {
-		if c.row.CallState == adaudiencestate.CallAnswered {
-			if err := moveCall(ctx, ts, row, triggerAnswer); err != nil {
-				return err
-			}
+		if err := unhand(ctx, ts, c, row); err != nil {
+			return err
 		}
 		update := release(ts, row.ID)
 		if row.Revision == c.row.Revision && m.now().Sub(*c.row.NextSyncAt) >= retryAfter {
@@ -443,6 +458,11 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, result ans
 		}
 		if result.answered || result.deleted {
 			if err := moveCall(ctx, ts, row, triggerAnswer); err != nil {
+				return err
+			}
+		}
+		if result.unmade {
+			if err := unhand(ctx, ts, c, row); err != nil {
 				return err
 			}
 		}

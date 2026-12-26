@@ -7151,7 +7151,7 @@ export type UsedByKindOutput = zod.output<typeof UsedByKind>;
 
 export const SegmentUse = zod.object({
   "id": EntityId.describe('The id of the broadcast or on-site form, by its kind'),
-  "kind": UsedByKind.describe('What kind of use this is: a scheduled or sending `broadcast` a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use'),
+  "kind": UsedByKind.describe('What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use'),
   "name": Name.describe('The name of the broadcast or on-site form; for an ad audience, the name of its connection'),
   "channel": zod.union([BroadcastChannel,zod.null()]).describe('The channel of a broadcast; null for an on-site form'),
   "segmentVersion": VersionNumber.describe('The number of the segment version the use pinned')
@@ -7500,6 +7500,7 @@ export const SiteAdAudienceResource = zod.object({
   "hold": zod.union([SiteAdAudienceHold,zod.null()]),
   "peopleSent": zod.int().describe('How many people the last list the platform processed had.'),
   "lastListAt": zod.union([Timestamp,zod.null()]).describe('When the last list the platform processed was sent; null while it keeps none.'),
+  "listMayStand": zod.boolean().describe('Whether the platform may keep a list of the audience: one it was sent, processed or not, or one whose\nmaking was never answered.'),
   "nextSyncAt": zod.union([Timestamp,zod.null()]).describe('When the next call is due; null while nothing is due.'),
   "statedAt": Timestamp.describe('When a Member last stated that these people may be passed on for advertising.'),
   "statedBy": zod.union([zod.string(),zod.null()]).describe('Who stated it; null once that User is deleted.')

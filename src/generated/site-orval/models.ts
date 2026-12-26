@@ -11881,7 +11881,7 @@ export const UsedByKind = {
 export interface SegmentUse {
   /** The id of the broadcast or on-site form, by its kind */
   id: EntityId;
-  /** What kind of use this is: a scheduled or sending `broadcast` a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use */
+  /** What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use */
   kind: UsedByKind;
   /** The name of the broadcast or on-site form; for an ad audience, the name of its connection */
   name: Name;
@@ -12460,6 +12460,11 @@ export interface SiteAdAudienceResource {
   peopleSent: number;
   /** When the last list the platform processed was sent; null while it keeps none. */
   lastListAt: Timestamp | null;
+  /**
+     * Whether the platform may keep a list of the audience: one it was sent, processed or not, or one whose
+     * making was never answered.
+     */
+  listMayStand: boolean;
   /** When the next call is due; null while nothing is due. */
   nextSyncAt: Timestamp | null;
   /** When a Member last stated that these people may be passed on for advertising. */

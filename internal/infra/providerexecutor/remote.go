@@ -35,7 +35,7 @@ func NewConn(target string, opts ...grpc.DialOption) (*grpc.ClientConn, error) {
 	return grpc.NewClient(target, append(opts, grpc.WithKeepaliveParams(pings),
 		grpc.WithDisableServiceConfig(), grpc.WithDisableRetry(), grpc.WithDefaultServiceConfig(remoteServiceConfig),
 		grpc.WithConnectParams(grpc.ConnectParams{Backoff: reconnect, MinConnectTimeout: 20 * time.Second}),
-		grpc.WithChainUnaryInterceptor(noteCall), grpc.WithStatsHandler(headerWatch{}))...)
+		grpc.WithChainUnaryInterceptor(noteCall), grpc.WithChainStreamInterceptor(noteStream), grpc.WithStatsHandler(headerWatch{}))...)
 }
 
 // errNeverSent marks a call of a remote executor of which nothing was written to any connection, so
@@ -57,10 +57,20 @@ func (h *handover) neverSent() bool { return h.called.Load() && !h.headers.Load(
 
 //nolint:revive // the signature is grpc.UnaryClientInterceptor's
 func noteCall(ctx context.Context, method string, req, reply any, conn *grpc.ClientConn, invoke grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+	markCalled(ctx)
+	return invoke(ctx, method, req, reply, conn, opts...)
+}
+
+// noteStream is noteCall for a call that streams.
+func noteStream(ctx context.Context, desc *grpc.StreamDesc, conn *grpc.ClientConn, method string, open grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+	markCalled(ctx)
+	return open(ctx, desc, conn, method, opts...)
+}
+
+func markCalled(ctx context.Context) {
 	if h, ok := ctx.Value(handoverKey{}).(*handover); ok {
 		h.called.Store(true)
 	}
-	return invoke(ctx, method, req, reply, conn, opts...)
 }
 
 // headerWatch tells whether anything of a call reached a connection, which a status code does not:

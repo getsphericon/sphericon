@@ -44,7 +44,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"tag","name":"newsletter","operator":"has"}]}]}'
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
-- segment_id: 7400
+- id: 7400 # fixture: SegmentVersionWithoutTelegram
+  segment_id: 7400
   workspace_id: 1
   number: 1
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"is","states":["none"]}]}'

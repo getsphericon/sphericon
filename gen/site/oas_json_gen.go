@@ -104828,6 +104828,10 @@ func (s *SiteAdAudienceResource) encodeFields(e *jx.Encoder) {
 		s.LastListAt.Encode(e)
 	}
 	{
+		e.FieldStart("listMayStand")
+		e.Bool(s.ListMayStand)
+	}
+	{
 		e.FieldStart("nextSyncAt")
 		s.NextSyncAt.Encode(e)
 	}
@@ -104841,7 +104845,7 @@ func (s *SiteAdAudienceResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAdAudienceResource = [17]string{
+var jsonFieldsNameOfSiteAdAudienceResource = [18]string{
 	0:  "id",
 	1:  "connectionId",
 	2:  "connectionName",
@@ -104856,9 +104860,10 @@ var jsonFieldsNameOfSiteAdAudienceResource = [17]string{
 	11: "hold",
 	12: "peopleSent",
 	13: "lastListAt",
-	14: "nextSyncAt",
-	15: "statedAt",
-	16: "statedBy",
+	14: "listMayStand",
+	15: "nextSyncAt",
+	16: "statedAt",
+	17: "statedBy",
 }
 
 // Decode decodes SiteAdAudienceResource from json.
@@ -105022,8 +105027,20 @@ func (s *SiteAdAudienceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lastListAt\"")
 			}
-		case "nextSyncAt":
+		case "listMayStand":
 			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				v, err := d.Bool()
+				s.ListMayStand = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"listMayStand\"")
+			}
+		case "nextSyncAt":
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.NextSyncAt.Decode(d); err != nil {
 					return err
@@ -105033,7 +105050,7 @@ func (s *SiteAdAudienceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"nextSyncAt\"")
 			}
 		case "statedAt":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.StatedAt.Decode(d); err != nil {
 					return err
@@ -105043,7 +105060,7 @@ func (s *SiteAdAudienceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"statedAt\"")
 			}
 		case "statedBy":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.StatedBy.Decode(d); err != nil {
 					return err
@@ -105064,7 +105081,7 @@ func (s *SiteAdAudienceResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

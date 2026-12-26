@@ -164,10 +164,8 @@ func replantRefusing(ctx context.Context, t *testing.T, env *testhelper.TestEnv,
 		err = inAcme(ctx, env, func(scoped *ent.Scoped) error {
 			clearSingleton(ctx, t, scoped, e, own)
 			if makeRoom {
-				for _, id := range own {
-					if err := e.Delete(ctx, scoped, id); err != nil {
-						return err
-					}
+				if err := deleteUnheld(ctx, scoped, e, own); err != nil {
+					return err
 				}
 			}
 			_, err := e.Replant(ctx, scoped, from, via, func(edge, target string, stored int64) int64 {
@@ -210,6 +208,22 @@ func clearSingleton(ctx context.Context, t *testing.T, scoped *ent.Scoped, e *en
 	}
 }
 
+// deleteUnheld deletes the rows of e that no row of another entity holds: a Segment version that an Ad
+// audience names stays, and the place of any other is room enough.
+func deleteUnheld(ctx context.Context, scoped *ent.Scoped, e *ent.ScopedEntity, ids []int64) error {
+	for _, id := range ids {
+		err := refusable.Write(ctx, scoped, func() error { return e.Delete(ctx, scoped, id) })
+		held, isPg := errors.AsType[*pgconn.PgError](err)
+		if isPg && held.Code == pgerrcode.RestrictViolation {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // replantMakingRoom is replantInAcme, for an entity of one row per row it references (an
 // Integration's provider state) too: when every Acme row it could reference has its own, those go to
 // make room, and the row is re-created again.
@@ -220,12 +234,7 @@ func replantMakingRoom(ctx context.Context, t *testing.T, env *testhelper.TestEn
 		return ws, err
 	}
 	if err := inAcme(ctx, env, func(scoped *ent.Scoped) error {
-		for _, id := range own {
-			if err := e.Delete(ctx, scoped, id); err != nil {
-				return err
-			}
-		}
-		return nil
+		return deleteUnheld(ctx, scoped, e, own)
 	}); err != nil {
 		return 0, err
 	}

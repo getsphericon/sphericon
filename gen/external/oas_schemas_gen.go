@@ -61705,9 +61705,9 @@ func (s *SegmentSummary) SetUpdatedAt(val Timestamp) {
 type SegmentUse struct {
 	// The id of the broadcast or on-site form, by its kind.
 	ID EntityID `json:"id"`
-	// What kind of use this is: a scheduled or sending `broadcast` a published `onsiteForm` whose audience
-	// is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other
-	// kind is a use.
+	// What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose
+	// audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform.
+	// No other kind is a use.
 	Kind UsedByKind `json:"kind"`
 	// The name of the broadcast or on-site form; for an ad audience, the name of its connection.
 	Name Name `json:"name"`

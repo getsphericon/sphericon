@@ -521,7 +521,15 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 	}
 	request := oauthRequest(leased.ProviderID, narrow.Uint32(int64(leased.SettingsVersion)), *leased.ExternalAccount, providercatalog.OAuthApp{},
 		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Revoke{Revoke: &v1.OAuthRevoke{AccessToken: auth.AccessToken}}})
-	_, err = m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, _ *ent.Connection, _ *v1.OAuthResponse) error {
+	// A Provider that takes back no grant leaves that to the account's owner, and the app forgets it.
+	ask := func(ctx context.Context) (*v1.OAuthResponse, error) {
+		response, err := m.askGrant(ctx, request)
+		if response.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED {
+			return response, nil
+		}
+		return response, err
+	}
+	_, err = m.changeGrantBy(ctx, s, leased, ask, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, _ *ent.Connection, _ *v1.OAuthResponse) error {
 		if err := ts.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
 			return err
 		}

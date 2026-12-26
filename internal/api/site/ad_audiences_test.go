@@ -17,6 +17,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/adaudience"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -425,7 +427,7 @@ func TestSiteAdAudienceTurnedOffWhileItsListIsSent(t *testing.T) {
 	// The call is made as the job makes it, outside the test's job transaction, which would hold the
 	// queued job's row against the turn off.
 	scoped := d.env.DB.Scoped(fixtures.AcmeID)
-	row, err := scoped.AdAudience().Query().Only(t.Context())
+	row, err := scoped.AdAudience().Query().Where(adaudience.SegmentID(fixtures.SegmentActiveID)).Only(t.Context())
 	require.NoError(t, err)
 	// test writes: the sync is the operation under test
 	require.NoError(t, testhelper.Module[*adaudiences.Module](d.env).Sync(t.Context(), scoped, row.ID))
@@ -474,6 +476,23 @@ func TestSiteAdPlatformUnsignedCallback(t *testing.T) {
 	renewed, err := d.authorize(d.owner, d.acme, "fixture-code", siteapi.NewOptEntityID(connection))
 	require.NoError(t, err)
 	assert.Equal(t, connection, renewed.ID)
+}
+
+// A platform that takes back no grant of its own accord leaves that to the account's owner: the app
+// forgets the tokens it holds, and the account can be authorized again.
+func TestSiteAdPlatformThatCannotRevoke(t *testing.T) {
+	d := newAdDriver(t)
+	account := d.connect()
+	// test writes: revoking is the operation under test
+	require.NoError(t, d.owner.SiteConnectionsDeleteAuthorization(t.Context(),
+		siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: d.acme, ConnectionID: account}))
+	row, err := d.env.DB.Scoped(fixtures.AcmeID).Connection().Query().Where(entconnection.ExternalAccount(integrationstest.AdPlatformAccount)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, row.AuthorizationEncrypted)
+
+	renewed, err := d.authorize(d.owner, d.acme, "fixture-code", siteapi.NewOptEntityID(account))
+	require.NoError(t, err)
+	assert.Equal(t, account, renewed.ID)
 }
 
 func TestSiteAdAudiencePermissions(t *testing.T) {

@@ -100,7 +100,7 @@ func (AdAudience) Edges() []ent.Edge {
 			Field("segment_version_id").
 			Unique().
 			Required().
-			Annotations(entsql.OnDelete(entsql.Restrict)),
+			Annotations(entsql.OnDelete(entsql.Restrict), OwnerKey{Field: "segment_id"}),
 		edge.To("stater", User.Type).
 			Field("stated_by").
 			Unique().

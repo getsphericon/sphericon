@@ -66566,9 +66566,9 @@ func (s *SegmentRef) SetVersion(val VersionNumber) {
 type SegmentUse struct {
 	// The id of the broadcast or on-site form, by its kind.
 	ID EntityID `json:"id"`
-	// What kind of use this is: a scheduled or sending `broadcast` a published `onsiteForm` whose audience
-	// is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other
-	// kind is a use.
+	// What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose
+	// audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform.
+	// No other kind is a use.
 	Kind UsedByKind `json:"kind"`
 	// The name of the broadcast or on-site form; for an ad audience, the name of its connection.
 	Name Name `json:"name"`
@@ -69714,6 +69714,9 @@ type SiteAdAudienceResource struct {
 	PeopleSent int64 `json:"peopleSent"`
 	// When the last list the platform processed was sent; null while it keeps none.
 	LastListAt NilTimestamp `json:"lastListAt"`
+	// Whether the platform may keep a list of the audience: one it was sent, processed or not, or one
+	// whose making was never answered.
+	ListMayStand bool `json:"listMayStand"`
 	// When the next call is due; null while nothing is due.
 	NextSyncAt NilTimestamp `json:"nextSyncAt"`
 	// When a Member last stated that these people may be passed on for advertising.
@@ -69790,6 +69793,11 @@ func (s *SiteAdAudienceResource) GetPeopleSent() int64 {
 // GetLastListAt returns the value of LastListAt.
 func (s *SiteAdAudienceResource) GetLastListAt() NilTimestamp {
 	return s.LastListAt
+}
+
+// GetListMayStand returns the value of ListMayStand.
+func (s *SiteAdAudienceResource) GetListMayStand() bool {
+	return s.ListMayStand
 }
 
 // GetNextSyncAt returns the value of NextSyncAt.
@@ -69875,6 +69883,11 @@ func (s *SiteAdAudienceResource) SetPeopleSent(val int64) {
 // SetLastListAt sets the value of LastListAt.
 func (s *SiteAdAudienceResource) SetLastListAt(val NilTimestamp) {
 	s.LastListAt = val
+}
+
+// SetListMayStand sets the value of ListMayStand.
+func (s *SiteAdAudienceResource) SetListMayStand(val bool) {
+	s.ListMayStand = val
 }
 
 // SetNextSyncAt sets the value of NextSyncAt.

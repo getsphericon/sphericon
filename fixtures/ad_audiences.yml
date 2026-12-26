@@ -1,5 +1,21 @@
 # Ad audiences (ADR 0402). Only the rows that stand for scoping and erasure: a test of the behaviour
-# turns its own on, since the platform must hold the list the row names. Nothing is due on either.
+# turns its own on, since the platform must hold the list the row names. Nothing is due on any.
+- id: 1 # fixture: AdAudienceAcme
+  workspace_id: 1
+  connection_id: 985102
+  segment_id: 7400
+  segment_version_id: 7400
+  name: Without telegram fixtureacme
+  external_id: fixture-list-acme
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 2
+  revision: 0
+  call_state: answered
+  stated_at: '{{daysAgo 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 # Globex's foreign row — DO NOT change.
 - id: 900 # fixture: AdAudienceGlobex
   workspace_id: 2

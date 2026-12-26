@@ -473,3 +473,18 @@ func TestASendIsHeldBackOnlyWhenNoCopyTookIt(t *testing.T) {
 		}
 	}, 5*time.Second, 10*time.Millisecond)
 }
+
+// A list goes over a stream, and one no copy was there to take is known not to have been handed over too.
+func TestAListNoCopyTookIsNotHandedOver(t *testing.T) {
+	all := newCopies()
+	gone := all.start(t, "a")
+	router, err := providerexecutor.New(all.connect(t, manual.NewBuilderWithScheme("copies"), "a"), nil, providerexecutor.Policy{Now: time.Now})
+	require.NoError(t, err)
+	_, err = router.Refresh(t.Context())
+	require.NoError(t, err)
+	gone.stop()
+
+	_, err = router.ReplaceAdAudience(t.Context(), &integrationv1.AdAudienceTarget{ProviderId: "vonage", SettingsVersion: 1, AccountId: "a", Name: "x"},
+		func(func(*integrationv1.AdAudienceMember, error) bool) {})
+	assert.True(t, providerexecutor.NotHandedOver(err), "%v", err)
+}

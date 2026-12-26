@@ -89,7 +89,7 @@ model SegmentUse {
   /** The id of the broadcast or on-site form, by its kind */
   id: EntityId;
 
-  /** What kind of use this is: a scheduled or sending `broadcast` a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use */
+  /** What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use */
   kind: UsedByKind;
 
   /** The name of the broadcast or on-site form; for an ad audience, the name of its connection */

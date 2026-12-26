@@ -45151,7 +45151,7 @@
           },
           "kind": {
             "$ref": "#/components/schemas/UsedByKind",
-            "description": "What kind of use this is: a scheduled or sending `broadcast` a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use"
+            "description": "What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use"
           },
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -46480,6 +46480,7 @@
           "hold",
           "peopleSent",
           "lastListAt",
+          "listMayStand",
           "nextSyncAt",
           "statedAt",
           "statedBy"
@@ -46554,6 +46555,10 @@
               }
             ],
             "description": "When the last list the platform processed was sent; null while it keeps none."
+          },
+          "listMayStand": {
+            "type": "boolean",
+            "description": "Whether the platform may keep a list of the audience: one it was sent, processed or not, or one whose\nmaking was never answered."
           },
           "nextSyncAt": {
             "anyOf": [

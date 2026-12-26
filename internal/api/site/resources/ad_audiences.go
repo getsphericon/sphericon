@@ -27,7 +27,7 @@ func AdAudience(c Converter, a adaudiences.Audience) *siteapi.SiteAdAudienceReso
 		Name:           row.Name, SegmentVersion: versionNumber(row.Edges.SegmentVersion.Number),
 		Wanted: c.AdAudienceWantedToResource(row.WantedState), State: c.AdAudienceStateToResource(row.PlatformState),
 		Issue: siteapi.NilSiteAdAudienceIssue{Null: true}, Hold: siteapi.NilSiteAdAudienceHold{Null: true},
-		PeopleSent: row.PeopleSent, LastListAt: nilTimestamp(row.LastListAt), NextSyncAt: nilTimestamp(row.NextSyncAt),
+		PeopleSent: row.PeopleSent, LastListAt: nilTimestamp(row.LastListAt), ListMayStand: a.ListMayStand(), NextSyncAt: nilTimestamp(row.NextSyncAt),
 		StatedAt: timestamp(row.StatedAt), StatedBy: siteapi.NewNilStringFromPtr(addressPtrString(a.StatedBy)),
 	}
 	if row.Issue != nil {

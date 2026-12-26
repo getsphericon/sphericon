@@ -57,6 +57,8 @@ ground, which the app cannot know.
   Member named. Only after that does the app look for a conflict, so what it says of a taken account is said to
   someone who holds the account. This is safe because such a Provider's new grant leaves the earlier ones
   working, which the manifest asserts too.
+- **Revoking an authorization the Provider cannot take back** makes the app forget its tokens. The console tells the
+  Member to end the access at the Provider.
 
 ## Considered options
 

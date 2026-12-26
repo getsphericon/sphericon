@@ -62223,7 +62223,7 @@
           },
           "kind": {
             "$ref": "#/components/schemas/UsedByKind",
-            "description": "What kind of use this is: a scheduled or sending `broadcast` a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use"
+            "description": "What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use"
           },
           "name": {
             "$ref": "#/components/schemas/Name",

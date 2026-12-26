@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -28,7 +29,7 @@ import (
 func (d *adDriver) job(ctx context.Context) error {
 	d.t.Helper()
 	scoped := d.env.DB.Scoped(fixtures.AcmeID)
-	row, err := scoped.AdAudience().Query().Only(ctx)
+	row, err := scoped.AdAudience().Query().Where(adaudience.SegmentID(fixtures.SegmentActiveID)).Only(ctx)
 	require.NoError(d.t, err)
 	ctx = providerexecutor.InWorkers(ctx, jobkind.QueueAdAudiences, jobs.Queues()[jobkind.QueueAdAudiences].MaxWorkers)
 	// test writes: the job is the operation under test
@@ -217,6 +218,40 @@ func TestSiteAdAudienceTurnedOffAfterALostAnswer(t *testing.T) {
 	d.sweep(time.Minute)
 	assert.Empty(t, d.standing())
 	assert.Empty(t, d.list(segment).Items)
+}
+
+// A list never handed over leaves nothing at the platform, so turning off removes the audience at once.
+func TestSiteAdAudienceTurnedOffBeforeItsConnectionCouldBeOpened(t *testing.T) {
+	d := newAdDriver(t)
+	segment := int64(fixtures.SegmentActiveID)
+	account := d.connect()
+	// The grant of the test platform ends in the meantime.
+	d.clock.Advance(31 * 24 * time.Hour)
+	d.owner = d.env.SiteActor(t, fixtures.OwnerJohnEmail)
+	turned, err := d.turnOn(segment, account)
+	require.NoError(t, err)
+	require.NoError(t, d.job(t.Context()))
+	row := d.only(segment)
+	require.Equal(t, siteapi.SiteAdAudienceIssueConnectionUnavailable, row.Issue.Value)
+	assert.False(t, row.ListMayStand)
+
+	d.turnOff(turned.ID)
+	assert.Empty(t, d.list(segment).Items)
+}
+
+// A list the platform took may hold people before it says that it processed it.
+func TestSiteAdAudienceFirstListMayStandBeforeItIsProcessed(t *testing.T) {
+	d := newAdDriver(t)
+	segment := int64(fixtures.SegmentActiveID)
+	d.platform.processing = true
+	_, err := d.turnOn(segment, d.connect())
+	require.NoError(t, err)
+	assert.False(t, d.only(segment).ListMayStand)
+
+	require.NoError(t, d.job(t.Context()))
+	row := d.only(segment)
+	assert.True(t, row.LastListAt.Null)
+	assert.True(t, row.ListMayStand)
 }
 
 func TestSiteAdAudienceOneJobAtATime(t *testing.T) {

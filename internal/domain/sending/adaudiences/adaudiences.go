@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -111,6 +112,11 @@ type Audience struct {
 	Hold Hold
 	// StatedBy is the email of the User who stated the ground, nil once that User is deleted.
 	StatedBy *emailaddress.Address
+}
+
+// ListMayStand says whether the platform may keep a list of the audience.
+func (a Audience) ListMayStand() bool {
+	return a.Row.ExternalID != "" || a.Row.CallState == adaudiencestate.CallUnanswered
 }
 
 // Platform is the Ad platform of a Connection. MinimumMembers is 0 when the Instance no longer has

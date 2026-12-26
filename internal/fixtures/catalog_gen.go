@@ -57,6 +57,10 @@ const (
 	ActivityDestinationOwnerName = "Activity destination owner"
 	// ActivityDestinationOwnerPassword is from fixtures/users.
 	ActivityDestinationOwnerPassword = "password"
+	// AdAudienceAcmeID is from fixtures/ad_audiences.
+	AdAudienceAcmeID = 1
+	// AdAudienceAcmeName is from fixtures/ad_audiences.
+	AdAudienceAcmeName = "Without telegram fixtureacme"
 	// AdAudienceGlobexID is from fixtures/ad_audiences.
 	AdAudienceGlobexID = 900
 	// AdAudienceGlobexName is from fixtures/ad_audiences.
@@ -16151,6 +16155,8 @@ const (
 	SegmentVersionGlobexID = 900
 	// SegmentVersionInRazedAllID is from fixtures/segment_versions.
 	SegmentVersionInRazedAllID = 985000
+	// SegmentVersionWithoutTelegramID is from fixtures/segment_versions.
+	SegmentVersionWithoutTelegramID = 7400
 	// SegmentWindowedAllID is from fixtures/segments.
 	SegmentWindowedAllID = 992009
 	// SegmentWindowedAllName is from fixtures/segments.

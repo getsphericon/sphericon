@@ -85,6 +85,12 @@ model SiteAdAudienceResource {
   /** When the last list the platform processed was sent; null while it keeps none. */
   lastListAt: Timestamp | null;
 
+  /**
+   * Whether the platform may keep a list of the audience: one it was sent, processed or not, or one whose
+   * making was never answered.
+   */
+  listMayStand: boolean;
+
   /** When the next call is due; null while nothing is due. */
   nextSyncAt: Timestamp | null;
 
