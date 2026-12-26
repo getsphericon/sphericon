@@ -1,18 +1,23 @@
 name: Go cache
 description: >
-  Restore the Go module cache and build cache, and save them on the default branch only. Go comes
-  from mise, so actions/setup-go (which would install a second toolchain) is not used. A pull
-  request only restores: the repository's cache is capped at 10 GB, and one entry per job per
-  pull request commit evicted main's entries, the only ones every pull request can read.
+  Restore the Go module cache and build cache. Both are saved on the default branch; a pull request
+  adds to them only what its slowest jobs built (`pull-request-part`). Go comes from mise, so
+  actions/setup-go (which would install a second toolchain) is not used.
 
   The two caches are kept apart. The module cache depends on go.sum alone, so it is one entry for
   every job, saved once per set of dependencies by the job given `save-modules` (one that reads
   every module). The build cache of the Go jobs is one entry too (scope `shared`): they compile the
-  same dependencies, and an entry per job held a copy of them each, about 7 GB a run against the
-  10 GB cap, so main's entries evicted each other and pull requests started cold. Every run
+  same dependencies, and an entry per job held a copy of them each, about 7 GB a run. Every run
   restores the newest entry for the same dependencies; the job's last step,
   .github/actions/go-cache-save, drops what the job did not use and, on main, hands the go-cache
   job of ci.yml what it built and what it used, and that job saves one entry for the commit.
+
+  Two of three pull request runs follow an earlier one of the same pull request, mostly within half
+  an hour, and compiled again what that one had compiled. So a job that names its `pull-request-part`
+  saves what it used beyond main's entry, 0.5 to 1 GB, and the job's next run lays it over main's
+  entry of the day. GitHub gives a pull request's entry to that pull request alone, so nothing it
+  builds reaches main or another pull request. The repository's cache limit is 30 GB, and what was
+  read longest ago goes first: main's entries, which every run reads, stay.
 
 inputs:
   scope:
@@ -29,6 +34,13 @@ inputs:
       what the entry holds.
     required: false
     default: 'false'
+  pull-request-part:
+    description: >
+      A name for what this job adds on a pull request, one for each job of the run: its next run on the
+      same pull request starts from it. Empty: the job only restores. For the jobs a pull request waits
+      for; each part takes up to 1 GB of the repository's cache.
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -86,6 +98,15 @@ runs:
           gobuild-${{ inputs.scope }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock') }}-
           gobuild-${{ inputs.scope }}-${{ runner.os }}-
 
+    - name: Restore what this pull request built
+      id: part
+      if: github.event_name == 'pull_request' && inputs.pull-request-part != ''
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/go-build-pull-request.tar.zst
+        key: gobuild-pr-${{ inputs.pull-request-part }}-${{ runner.os }}-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: gobuild-pr-${{ inputs.pull-request-part }}-${{ runner.os }}-${{ github.event.pull_request.number }}-
+
     # What go-cache-save needs. An entry is <hash>-a or <hash>-d, a file or, for an executable
     # `go tool` built, a directory (cmd/go/internal/cache). Go sets an entry's mtime when it uses
     # it, but only when the mtime is an hour old or more (markUsed, mtimeInterval). So every
@@ -94,7 +115,9 @@ runs:
     # last hour wrote outlived every job that did not use it, and with main taking a push every
     # quarter of an hour the test shards saved 12 to 15 GB each. Two hours, not more: Go's own
     # trim deletes entries unused for five days. The list of the restored entries is what tells
-    # the go-cache job which entries the job built.
+    # the go-cache job which entries the job built. It is made before the pull request's part is
+    # unpacked: the part the job saves then holds all that main's entry lacks, not only the last
+    # run's share of it.
     - name: Mark the restore time
       shell: bash
       env:
@@ -102,12 +125,22 @@ runs:
         KEY: ${{ steps.build.outputs.cache-primary-key }}
         RESTORED: ${{ steps.build.outputs.cache-matched-key }}
         SCOPE: ${{ inputs.scope }}
+        PART_KEY: ${{ steps.part.outputs.cache-primary-key }}
       run: |
         : > "$RUNNER_TEMP/go-cache-restored.list"
         if [ -d "$BUILD" ]; then
-          find "$BUILD" -mindepth 2 -maxdepth 2 -name '*-[ad]' -exec touch -d '2 hours ago' {} +
           (cd "$BUILD" && find . -mindepth 2 -maxdepth 2 -name '*-[ad]' -printf '%P\n' | sort) \
             > "$RUNNER_TEMP/go-cache-restored.list"
+        fi
+        part="$RUNNER_TEMP/go-build-pull-request.tar.zst"
+        if [ -f "$part" ]; then
+          echo "Go build cache: $(du -m "$part" | cut -f1) MB from the last run of this pull request"
+          mkdir -p "$BUILD"
+          tar -C "$BUILD" -I zstd -xf "$part"
+          rm "$part"
+        fi
+        if [ -d "$BUILD" ]; then
+          find "$BUILD" -mindepth 2 -maxdepth 2 -name '*-[ad]' -exec touch -d '2 hours ago' {} +
         fi
         touch "$RUNNER_TEMP/go-cache-restored"
         shared=false
@@ -119,4 +152,5 @@ runs:
           echo "GO_BUILD_CACHE_KEY=$KEY"
           echo "GO_BUILD_CACHE_RESTORED=$RESTORED"
           echo "GO_BUILD_CACHE_SHARED=$shared"
+          echo "GO_BUILD_CACHE_PART_KEY=$PART_KEY"
         } >> "$GITHUB_ENV"
