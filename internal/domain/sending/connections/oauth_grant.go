@@ -21,8 +21,8 @@ import (
 // work only once.
 
 const (
-	// grantLease outlasts the Provider's call and the record of its answer, so a change that still
-	// runs is never raced, and one whose process stopped frees the grant.
+	// grantLease outlasts the Provider's calls, two at most, and the record of the answer, so a change
+	// that still runs is never raced, and one whose process stopped frees the grant.
 	grantLease = time.Minute
 	// grantCallTimeout bounds the Provider's call, which outlives the request that needed it.
 	grantCallTimeout = 20 * time.Second
@@ -60,7 +60,7 @@ func lockConnection(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connecti
 // needsGrant judges, on the transaction of s, whether a change of the locked row's grant is needed.
 type needsGrant func(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error)
 
-// leaseGrant leases the grant of an OAuth account to a change that needs it, once no other is in
+// leaseGrant leases the grant of an account to a change that needs it, once no other is in
 // flight. leased is false when the change is not needed, with the row as it was then read.
 func (m *Module) leaseGrant(ctx context.Context, s *ent.Scoped, id int64, needs needsGrant) (row *ent.Connection, leased bool, err error) {
 	pauses := backoff.Backoff{Min: grantPollFirst, Max: grantPollMax, Factor: 2}
@@ -71,9 +71,6 @@ func (m *Module) leaseGrant(ctx context.Context, s *ent.Scoped, id int64, needs 
 			row, err = lockConnection(ctx, ts, id)
 			if err != nil {
 				return err
-			}
-			if row.ExternalAccount == nil {
-				return ErrNotFound
 			}
 			if busy = m.grantInFlight(row); busy {
 				return nil
@@ -128,7 +125,13 @@ type recordGrant func(ctx context.Context, s *ent.Scoped, pub events.Publisher, 
 // changeGrant asks the Provider for the change the lease was taken for, records its answer and ends
 // the lease. A refusal or a failure ends the lease too and leaves the grant as it is.
 func (m *Module) changeGrant(ctx context.Context, s *ent.Scoped, leased *ent.Connection, request *v1.OAuthRequest, record recordGrant) (*ent.Connection, error) {
-	response, err := m.askGrant(ctx, request)
+	ask := func(ctx context.Context) (*v1.OAuthResponse, error) { return m.askGrant(ctx, request) }
+	return m.changeGrantBy(ctx, s, leased, ask, record)
+}
+
+// changeGrantBy is changeGrant for a change that may ask the Provider twice.
+func (m *Module) changeGrantBy(ctx context.Context, s *ent.Scoped, leased *ent.Connection, ask func(context.Context) (*v1.OAuthResponse, error), record recordGrant) (*ent.Connection, error) {
+	response, err := ask(ctx)
 	var row *ent.Connection
 	if err == nil {
 		row, err = m.settleGrant(ctx, s, leased, func(ctx context.Context, ts *ent.Scoped, pub events.Publisher, current *ent.Connection) error {

@@ -124,6 +124,8 @@ type preparedCreate struct {
 	settingsVersion int32
 	setup           providercatalog.Setup
 	check           CheckReport
+	// token is the sealed token the keys of a keyed account brought.
+	token string
 	// identity is what names the account across the Instance when its Provider takes one sender per
 	// account: blank for any other.
 	identity string
@@ -168,11 +170,11 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 		return preparedCreate{}, err
 	}
 	// Outside any transaction: the Provider is asked before the account is written.
-	report, err := m.checkNewAuthorization(ctx, prepared.setup, input.Authorization, "")
+	report, err := m.checkNewAuthorization(ctx, newAccount(prepared.setup, input.Authorization))
 	if err != nil {
 		return preparedCreate{}, err
 	}
-	prepared.check, prepared.providerAccount = report.CheckReport, report.accountID
+	prepared.check, prepared.providerAccount, prepared.token = report.CheckReport, report.accountID, report.token
 	return prepared, nil
 }
 
@@ -301,6 +303,8 @@ type PreparedUpdate struct {
 	// previous is the sealed authorization the edit was checked against and sealed its replacement,
 	// both blank when the edit keeps the authorization.
 	previous, sealed string
+	// token is the sealed token of new keys, blank for keys that stay and an account that has none.
+	token string
 	// version is the settings version of sealed.
 	version  int32
 	outdated *OutdatedSenders
@@ -376,11 +380,16 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 			return nil, errDifferentAccount
 		}
 	}
+	if setup.Keyed && !unusable && !setup.Account.SameIdentity(previous, authorization) {
+		return nil, errDifferentAccount
+	}
 	sealed, err := m.sealEdited(setup, authorization, changes)
 	if err != nil {
 		return nil, err
 	}
-	report, err := m.checkNewAuthorization(ctx, setup, authorization, current.ProviderAccountID)
+	account := newAccount(setup, authorization)
+	account.ID, account.AccountID, account.sealed = id, current.ProviderAccountID, current.AuthorizationEncrypted
+	report, err := m.checkEdited(ctx, s, account, previous)
 	if err != nil {
 		if errors.Is(err, errAuthorizationRejected) {
 			if failure := m.recordConnectionSetupIssue(ctx, s, id, "rotateAuthorization", IssueInvalidCredentials); failure != nil {
@@ -393,7 +402,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		return nil, errDifferentAccount
 	}
 
-	prepared := &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed, version: narrow.Int32(int64(setup.Version))}
+	prepared := &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed, token: report.token, version: narrow.Int32(int64(setup.Version))}
 	if outdated {
 		target, err := m.setupTarget(ctx, setup)
 		if err != nil {
@@ -473,7 +482,10 @@ func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpda
 		return row, err
 	}
 	// The account may be another one's: what the provider said of the old credentials goes with them.
-	return row, m.RenewCredentials(ctx, s, row.ID)
+	if err := m.RenewCredentials(ctx, s, row.ID); err != nil || p.token == "" {
+		return row, err
+	}
+	return row, writeRefreshedGrant(ctx, s, row.ID, p.token)
 }
 
 func refuseDeleted(row *ent.Connection) error {

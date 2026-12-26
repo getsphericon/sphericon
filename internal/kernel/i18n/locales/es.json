@@ -223,6 +223,7 @@
   "errors.connection_different_account": "Crea una conexión nueva para usar otra cuenta.",
   "errors.connection_authorization_rejected": "El proveedor denegó el acceso con estas credenciales. Revísalas e inténtalo de nuevo.",
   "errors.connection_identity_taken": "Otra cuenta de este proveedor ya usa este dato: {{.Field}}.",
+  "errors.connection_token_limit": "El proveedor no emite más tokens de acceso para esta cuenta: ya tiene todos los que permite. Revoca los que no uses en la cuenta del proveedor e inténtalo de nuevo.",
   "errors.connection_replacement_rejected": "El proveedor denegó el acceso con estas credenciales. Revisa las credenciales de sustitución de la misma cuenta e inténtalo de nuevo.",
   "errors.connection_verification_unavailable": "El proveedor no pudo verificar las credenciales de sustitución. Inténtalo de nuevo más tarde.",
   "errors.connection_revision_changed": "la conexión cambió desde que se abrió",

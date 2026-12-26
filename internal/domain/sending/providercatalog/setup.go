@@ -105,11 +105,14 @@ type Setup struct {
 	ProviderID providers.ID
 	// Version is the settings version the manifest writes and VersionsRead those it reads, the
 	// written one among them (ADR 0349).
-	Version           uint32
-	VersionsRead      []uint32
-	Account           *Schema
-	DataSource        *integrationv1.DataSourceDefinition
-	AccountFree       bool
+	Version      uint32
+	VersionsRead []uint32
+	Account      *Schema
+	DataSource   *integrationv1.DataSourceDefinition
+	AccountFree  bool
+	// Keyed is an account whose settings hold a client ID and a secret of its own, for which the Provider
+	// issues the tokens its operations take (ADR 0401).
+	Keyed             bool
 	SMS               *Schema
 	DeliveryCallbacks bool
 	// AccountCapabilities are the Provider's Capabilities an account's check answers for.

@@ -80,7 +80,13 @@ export function ConnectionCheckReport({
         <Text>{t(($) => $.settings.connectionCheck.access)}</Text>
         <Text variant="strong">{states[report.access]}</Text>
       </Group>
-      {report.issue && <Alert color="yellow">{issues[report.issue]}</Alert>}
+      {report.issue && (
+        <Alert color="yellow">
+          {report.issue === 'setupRequired'
+            ? t(($) => $.settings.connectionCheck.accountSetupRequired)
+            : issues[report.issue]}
+        </Alert>
+      )}
       {report.permissions.map((entry) => (
         <Group key={entry.permission} justify="space-between">
           <Text>{permission(entry.permission)}</Text>

@@ -2,12 +2,14 @@ package providercatalog_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/ses"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
@@ -159,5 +161,40 @@ func TestCatalogLogo(t *testing.T) {
 		require.Empty(t, entries[0].LogoHash)
 		_, err = catalog.Logo(t.Context(), hash)
 		require.ErrorContains(t, err, "provider logo not found")
+	}
+}
+
+func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
+	manifest := func(change func(*integrationv1.ProviderManifest)) *integrationv1.ProviderManifest {
+		keyed := (&integrationstest.KeyedFeed{}).Manifest()
+		change(keyed)
+		return keyed
+	}
+	for name, tc := range map[string]struct {
+		manifest *integrationv1.ProviderManifest
+		status   providercatalog.SetupStatus
+	}{
+		"a Data source": {manifest(func(*integrationv1.ProviderManifest) {}), providercatalog.SetupAccountSchema},
+		"a Provider that sends": {manifest(func(m *integrationv1.ProviderManifest) {
+			m.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}
+		}), providercatalog.SetupUnsupportedProvider},
+		"a Provider that sends events": {manifest(func(m *integrationv1.ProviderManifest) {
+			m.DataSource.ReceiveEvents = &integrationv1.EventReception{}
+		}), providercatalog.SetupUnsupportedProvider},
+		"a Provider with topics": {manifest(func(m *integrationv1.ProviderManifest) {
+			m.DataSource.SubscriptionTopics = []*integrationv1.SubscriptionTopic{{Id: "leads"}}
+		}), providercatalog.SetupUnsupportedProvider},
+		"a setting with options of the account": {manifest(func(m *integrationv1.ProviderManifest) {
+			m.AccountSchemaJson = strings.Replace(m.GetAccountSchemaJson(), `"title":"Client ID"`, `"title":"Client ID","x-options":{"source":"clients"}`, 1)
+		}), providercatalog.SetupUnsupportedProvider},
+		"a grant of a later release": {manifest(func(m *integrationv1.ProviderManifest) { m.Oauth.Grant = 99 }), providercatalog.SetupUpgradeRequired},
+		"an authorization of a Member": {manifest(func(m *integrationv1.ProviderManifest) {
+			m.Oauth.Grant = integrationv1.OAuthGrant_O_AUTH_GRANT_UNSPECIFIED
+		}), providercatalog.SetupOAuth},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, status := providercatalog.ManifestSetup(tc.manifest)
+			require.Equal(t, tc.status, status)
+		})
 	}
 }
