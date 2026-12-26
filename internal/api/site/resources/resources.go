@@ -1022,6 +1022,7 @@ type Converter interface {
 	// goverter:map . EventSourceUrls | eventSourceURLs
 	// goverter:map IconURL IconURL | optNonZeroString
 	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
+	// goverter:map SendQuotaPermission SendQuotaPermission | optNonZeroString
 	// goverter:map EventSourceSetup | optEventSourceSetup
 	// goverter:map CanAddEventSourceInput CanAddEventSourceInput | optTrue
 	// goverter:map CanAuthorizeAccount CanAuthorizeAccount | optTrue

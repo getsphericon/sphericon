@@ -89357,6 +89357,9 @@ type SiteProviderCatalogEntry struct {
 	// The Provider's word for an account, singular.
 	AccountNoun       string `json:"accountNoun"`
 	AccountNounPlural string `json:"accountNounPlural"`
+	// The permission an account needs for its send quota to be read, named as the Provider names it;
+	// absent when the Provider names none.
+	SendQuotaPermission OptString `json:"sendQuotaPermission"`
 	// The app implements the Provider itself: it has no account to connect.
 	BuiltIn         bool                         `json:"builtIn"`
 	InboundAdapters []SiteProviderInboundAdapter `json:"inboundAdapters"`
@@ -89467,6 +89470,11 @@ func (s *SiteProviderCatalogEntry) GetAccountNoun() string {
 // GetAccountNounPlural returns the value of AccountNounPlural.
 func (s *SiteProviderCatalogEntry) GetAccountNounPlural() string {
 	return s.AccountNounPlural
+}
+
+// GetSendQuotaPermission returns the value of SendQuotaPermission.
+func (s *SiteProviderCatalogEntry) GetSendQuotaPermission() OptString {
+	return s.SendQuotaPermission
 }
 
 // GetBuiltIn returns the value of BuiltIn.
@@ -89617,6 +89625,11 @@ func (s *SiteProviderCatalogEntry) SetAccountNoun(val string) {
 // SetAccountNounPlural sets the value of AccountNounPlural.
 func (s *SiteProviderCatalogEntry) SetAccountNounPlural(val string) {
 	s.AccountNounPlural = val
+}
+
+// SetSendQuotaPermission sets the value of SendQuotaPermission.
+func (s *SiteProviderCatalogEntry) SetSendQuotaPermission(val OptString) {
+	s.SendQuotaPermission = val
 }
 
 // SetBuiltIn sets the value of BuiltIn.

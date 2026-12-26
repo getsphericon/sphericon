@@ -11014,6 +11014,7 @@ export const SiteProviderCatalogEntry = zod.object({
   "sendersPerAccount": ProviderSendersPerAccount,
   "accountNoun": zod.string().describe('The Provider\'s word for an account, singular.'),
   "accountNounPlural": zod.string(),
+  "sendQuotaPermission": zod.string().exactOptional().describe('The permission an account needs for its send quota to be read, named as the Provider names it; absent when the Provider names none.'),
   "builtIn": zod.boolean().describe('The app implements the Provider itself: it has no account to connect.'),
   "inboundAdapters": zod.array(SiteProviderInboundAdapter),
   "setupKind": ProviderSetupKind.describe('How an account is set up, in place of the per-Provider `setup`.'),

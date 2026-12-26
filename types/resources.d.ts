@@ -4707,11 +4707,12 @@ export default interface Resources {
           "standing": {
             "heading": "What the provider says",
             "probation": {
-              "body": "The provider reports the account on probation (SES enforcement status PROBATION). Mail through its integrations still goes out, but if its bounce or complaint rate stays high, the provider may stop the account.",
+              "body": "The provider has put the account under review. Mail through its integrations still goes out, but if its bounce or complaint rate stays high, the provider may stop the account.",
               "title": "Under review"
             },
             "quotaUnavailable": {
-              "body": "Without the provider quota, only the limit you set applies (or none). Grant the ses:GetAccount permission to the access key; it is retried hourly and when you save the provider. Sending is not affected.",
+              "body": "Without the provider quota, only the limit you set applies (or none). Check that the account’s credentials may read the quota; it is read again hourly and when you save the provider. Sending is not affected.",
+              "bodyPermission": "Without the provider quota, only the limit you set applies (or none). Check that the account’s credentials have the {{permission}} permission; the quota is read again hourly and when you save the provider. Sending is not affected.",
               "title": "Quota unread"
             },
             "refused": {
@@ -4719,7 +4720,7 @@ export default interface Resources {
               "title": "Credentials refused"
             },
             "sandbox": {
-              "body": "In the SES sandbox, mail is delivered only to verified addresses, at most 200 messages a day. Request production access from AWS to send to your contacts.",
+              "body": "The provider keeps this account in its sandbox: mail is delivered only to verified addresses. Request production access from the provider to send to your contacts.",
               "title": "Sandbox"
             },
             "settings": {
@@ -4730,7 +4731,7 @@ export default interface Resources {
               "unsupportedVersion": "The stored settings are of a version the provider no longer reads."
             },
             "stopped": {
-              "body": "The provider has paused sending from this account (SES enforcement status SHUTDOWN), so mail through all its integrations is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
+              "body": "The provider has paused sending from this account, so mail through all its integrations is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
               "title": "Stopped"
             }
           },

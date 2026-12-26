@@ -536,7 +536,6 @@
   "errors.regional_format_malformed": "not a regional format: use a language tag with a region such as de-DE",
   "errors.leave_only_owner": "you are the only owner: make another member an owner or delete the workspace first",
   "errors.integration_kind_mismatch": "kind must match the integration provider",
-  "errors.integration_provider_limit_required": "an SES-compatible service needs its Provider limit: enter what your provider account allows",
   "errors.integration_provider_unsupported": "this provider is not supported",
   "errors.integration_config_invalid": "{{.Detail}}",
   "errors.oauth_redirect_uris_count": "provide between 1 and {{.Max}} redirect_uris",

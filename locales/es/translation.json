@@ -4907,11 +4907,12 @@
         "standing": {
           "heading": "Lo que dice el proveedor",
           "probation": {
-            "body": "El proveedor informa de que la cuenta está a prueba (estado PROBATION de SES). El correo de sus integraciones sigue saliendo, pero si la tasa de rebotes o de quejas sigue alta, el proveedor puede detener la cuenta.",
+            "body": "El proveedor ha puesto la cuenta en revisión. El correo de sus integraciones sigue saliendo, pero si la tasa de rebotes o de quejas sigue alta, el proveedor puede detener la cuenta.",
             "title": "En revisión"
           },
           "quotaUnavailable": {
-            "body": "Sin la cuota del proveedor, solo se aplica el límite que definas (o ninguno). Concede el permiso ses:GetAccount a la clave de acceso; se reintenta cada hora y al guardar el proveedor. El envío no se ve afectado.",
+            "body": "Sin la cuota del proveedor, solo se aplica el límite que definas (o ninguno). Comprueba que las credenciales de la cuenta permitan leer la cuota; se vuelve a leer cada hora y al guardar el proveedor. El envío no se ve afectado.",
+            "bodyPermission": "Sin la cuota del proveedor, solo se aplica el límite que definas (o ninguno). Comprueba que las credenciales de la cuenta tengan el permiso {{permission}}; la cuota se vuelve a leer cada hora y al guardar el proveedor. El envío no se ve afectado.",
             "title": "Cuota sin leer"
           },
           "refused": {
@@ -4919,7 +4920,7 @@
             "title": "Credenciales rechazadas"
           },
           "sandbox": {
-            "body": "En el entorno de pruebas (sandbox) de SES, el correo solo se entrega a direcciones verificadas, con un máximo de 200 mensajes al día. Solicita acceso de producción a AWS para enviar a tus contactos.",
+            "body": "El proveedor mantiene esta cuenta en su entorno de pruebas (sandbox): el correo solo se entrega a direcciones verificadas. Solicita al proveedor acceso de producción para enviar a tus contactos.",
             "title": "Entorno de pruebas"
           },
           "settings": {
@@ -4930,7 +4931,7 @@
             "unsupportedVersion": "Los ajustes guardados son de una versión que el proveedor ya no lee."
           },
           "stopped": {
-            "body": "El proveedor ha pausado el envío desde esta cuenta (estado SHUTDOWN de SES), así que el correo de todas sus integraciones está retenido y no se pierde nada. Resuelve el problema con el proveedor: el envío se reanuda solo cuando rehabilite la cuenta, ya que se comprueba cada hora.",
+            "body": "El proveedor ha pausado el envío desde esta cuenta, así que el correo de todas sus integraciones está retenido y no se pierde nada. Resuelve el problema con el proveedor: el envío se reanuda solo cuando rehabilite la cuenta, ya que se comprueba cada hora.",
             "title": "Detenida"
           }
         },

@@ -133,7 +133,10 @@ type Entry struct {
 	SendersPerAccount SendersPerAccount
 	AccountNoun       string
 	AccountNounPlural string
-	InboundAdapters   []InboundAdapter
+	// SendQuotaPermission is what an account needs for its send quota to be read, in the Provider's own
+	// words; empty when it names none.
+	SendQuotaPermission string
+	InboundAdapters     []InboundAdapter
 	// SendPerSecond is the Provider's own send rate for one sender; nil when it names none.
 	SendPerSecond *int
 	// SetupSteps are the parts of an account's setup after its credentials, in the order the page
@@ -429,33 +432,34 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		}
 	}
 	return Entry{
-		LogoHash:          hash,
-		ProviderID:        id,
-		DisplayName:       manifest.GetDisplayName(),
-		Description:       manifest.GetDescription(),
-		DocumentationURL:  docslinks.ProviderGuide(manifest.GetDocumentationUrl()),
-		Maturity:          maturityOf(manifest.GetMaturity()),
-		Categories:        categoriesOf(manifest),
-		IconURL:           httpsURL(manifest.GetIconUrl()),
-		SetupInstructions: manifest.GetSetupInstructions(),
-		EventSourceSetup:  eventSetup,
-		DataSource:        manifest.GetDataSource(),
-		AdAudiences:       adAudiencesOf(manifest),
-		SetupSections:     setupSections(manifest),
-		Capabilities:      knownNames(manifest.GetCapabilities(), capabilityNames),
-		Setup:             status,
-		Unsupported:       unsupported,
-		AccountSchema:     accountJSON,
-		UseSchemas:        uses,
-		SendingChannels:   sendingChannels(uses),
-		SendersPerAccount: sendersPerAccount,
-		AccountNoun:       noun,
-		AccountNounPlural: nounPlural,
-		BuiltIn:           manifest.GetBuiltIn(),
-		InboundAdapters:   inboundAdapters(manifest),
-		SendPerSecond:     sendPerSecond(manifest),
-		SetupSteps:        setupSteps(manifest),
-		settings:          &settings,
+		LogoHash:            hash,
+		ProviderID:          id,
+		DisplayName:         manifest.GetDisplayName(),
+		Description:         manifest.GetDescription(),
+		DocumentationURL:    docslinks.ProviderGuide(manifest.GetDocumentationUrl()),
+		Maturity:            maturityOf(manifest.GetMaturity()),
+		Categories:          categoriesOf(manifest),
+		IconURL:             httpsURL(manifest.GetIconUrl()),
+		SetupInstructions:   manifest.GetSetupInstructions(),
+		EventSourceSetup:    eventSetup,
+		DataSource:          manifest.GetDataSource(),
+		AdAudiences:         adAudiencesOf(manifest),
+		SetupSections:       setupSections(manifest),
+		Capabilities:        knownNames(manifest.GetCapabilities(), capabilityNames),
+		Setup:               status,
+		Unsupported:         unsupported,
+		AccountSchema:       accountJSON,
+		UseSchemas:          uses,
+		SendingChannels:     sendingChannels(uses),
+		SendersPerAccount:   sendersPerAccount,
+		AccountNoun:         noun,
+		AccountNounPlural:   nounPlural,
+		SendQuotaPermission: manifest.GetSendQuotaPermission(),
+		BuiltIn:             manifest.GetBuiltIn(),
+		InboundAdapters:     inboundAdapters(manifest),
+		SendPerSecond:       sendPerSecond(manifest),
+		SetupSteps:          setupSteps(manifest),
+		settings:            &settings,
 	}
 }
 

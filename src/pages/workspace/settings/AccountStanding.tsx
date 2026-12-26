@@ -1,13 +1,21 @@
 import { Alert, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { ConnectionResource } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionResource,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site-orval/models.ts'
 
 // What holds the account or warns of it: settings the app cannot use (ADR 0349) and what its provider
 // says (ADR 0327). A stopped account or refused credentials hold
 // every sender through the Connection, the rest are warnings. It is the Connection's, shown once
 // here, and not on each sender.
-export function AccountStanding({ standing }: Pick<ConnectionResource, 'standing'>) {
+export function AccountStanding({
+  standing,
+  sendQuotaPermission,
+}: Pick<ConnectionResource, 'standing'> & {
+  sendQuotaPermission: SiteProviderCatalogEntry['sendQuotaPermission'] | undefined
+}) {
   const { t } = useTranslation()
   const words = {
     providerStopped: {
@@ -28,7 +36,12 @@ export function AccountStanding({ standing }: Pick<ConnectionResource, 'standing
     providerQuotaUnavailable: {
       color: 'yellow',
       title: t(($) => $.settings.sendingProviders.account.standing.quotaUnavailable.title),
-      body: t(($) => $.settings.sendingProviders.account.standing.quotaUnavailable.body),
+      body:
+        sendQuotaPermission === undefined
+          ? t(($) => $.settings.sendingProviders.account.standing.quotaUnavailable.body)
+          : t(($) => $.settings.sendingProviders.account.standing.quotaUnavailable.bodyPermission, {
+              permission: sendQuotaPermission,
+            }),
     },
   }
   const refused = {
