@@ -347,14 +347,16 @@ jobs:
       - name: Run golangci-lint
         run: mise run check:be
 
-      # On a pull request after a red run too: the push that fixes it is the next one.
+      # On main only: tar takes one to two minutes over its many small files, more than a pull
+      # request's next run would gain from it.
       - name: Save golangci-lint cache
-        if: success() || (failure() && github.event_name == 'pull_request')
+        if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
           key: ${{ steps.golangci-lint.outputs.cache-primary-key }}
 
+      # On a pull request after a red run too: the push that fixes it is the next one.
       - name: Save the Go build cache
         if: success() || (failure() && github.event_name == 'pull_request')
         uses: $/.github/actions/go-cache-save
