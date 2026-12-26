@@ -199,6 +199,46 @@ type FixtureHookRecorder struct {
 	calls     []FixtureHookCall
 	loseReply bool
 	failRead  bool
+	// meanwhileConfigure and meanwhileInspect run while the next call of their kind waits for its answer.
+	meanwhileConfigure, meanwhileInspect func()
+}
+
+// OnNextConfigure runs fn once, while the next ConfigureHook call waits for its answer: the Provider
+// has done what it was asked and has not said so yet.
+func (r *FixtureHookRecorder) OnNextConfigure(fn func()) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.meanwhileConfigure = fn
+}
+
+// OnNextInspect runs fn once, while the next InspectHook call waits for its answer.
+func (r *FixtureHookRecorder) OnNextInspect(fn func()) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.meanwhileInspect = fn
+}
+
+// wait runs what was set to happen while a call waits, outside the recorder's lock so fn may call the
+// Provider again.
+func (r *FixtureHookRecorder) wait(pending *func()) {
+	r.mu.Lock()
+	fn := *pending
+	*pending = nil
+	r.mu.Unlock()
+	if fn != nil {
+		fn()
+	}
+}
+
+// URL is the hook URL the Provider holds for the account's sender, blank when it holds none.
+func (r *FixtureHookRecorder) URL(account, sender string) string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	key := account
+	if sender != "" {
+		key += "/" + sender
+	}
+	return r.urls[key]
 }
 
 // Received is a copy of what the Provider was asked so far.
@@ -227,6 +267,7 @@ func (r *FixtureHookRecorder) LoseNextReply() {
 }
 
 func (r *FixtureHookRecorder) inspect(key string) *integrationv1.InspectHookResponse {
+	defer r.wait(&r.meanwhileInspect)
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.failRead {
@@ -260,6 +301,7 @@ func (r *FixtureHookRecorder) configure(key string, req *integrationv1.Configure
 
 // record keeps the ConfigureHook call, with the sender's username, and configures the hook under key.
 func (r *FixtureHookRecorder) record(key, username string, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
+	defer r.wait(&r.meanwhileConfigure)
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.calls = append(r.calls, FixtureHookCall{
@@ -355,7 +397,8 @@ func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
 			integrationv1.Capability_CAPABILITY_SMS_SEND,
 			integrationv1.Capability_CAPABILITY_HOOK_SETUP,
 		},
-		AccountSchemaJson: `{` + draft + `,"required":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true}}}`,
+		// The `apiKey` names the account and `token` is what a new authorization replaces.
+		AccountSchemaJson: `{` + draft + `,"required":["apiKey"],"x-identity":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true},"token":{"type":"string","title":"Token","writeOnly":true}}}`,
 		UseSchemasJson: map[string]string{
 			integrationv1.Capability_CAPABILITY_SMS_SEND.String(): `{` + draft + `,"additionalProperties":false,"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From number","x-options":{"source":"senders","exclusive":true}}}}`,
 		},

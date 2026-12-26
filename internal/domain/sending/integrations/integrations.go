@@ -254,7 +254,14 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		}
 	}
 	key := credentials.GenerateIngestKey()
-	var undo func()
+	if err := m.refuseSecondSender(ctx, s, use, senderConnection(&in.Config), 0); err != nil {
+		return View{}, err
+	}
+	c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled}
+	connected, hook, err := m.connectNewSender(ctx, s, kind.hooked, in.Config, c, account)
+	if err != nil {
+		return View{}, err
+	}
 
 	var row *ent.Integration
 	insert := func(ts *ent.Scoped, q events.Enqueuer, resolveDefault func() (bool, error)) error {
@@ -267,12 +274,9 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		if err := m.requireAccountVersion(ctx, ts, senderConnection(&in.Config), plaintext); err != nil {
 			return err
 		}
-		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled}
-		connected, release, err := m.connectNewSender(ctx, ts, kind.hooked, in.Config, c)
-		if err != nil {
+		if err := m.claimSMSSender(ctx, ts, 0, connected); err != nil {
 			return err
 		}
-		undo = release
 		isDefault, err := resolveDefault()
 		if err != nil {
 			return err
@@ -306,10 +310,8 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		input: &in, channel: channel, builtIn: use.BuiltIn, account: account,
 	}, insert)
 	if err != nil {
-		if undo != nil {
-			// The provider was pointed at a hook that was never saved.
-			undo()
-		}
+		// The provider was pointed at a hook that was never saved.
+		m.undoHook(ctx, s, 0, hook)
 		return View{}, err
 	}
 	return m.viewOf(ctx, s, row)
@@ -396,7 +398,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	}
 	var edit configEdit
 
-	asked, err := m.askAboutEdit(ctx, s, row, in)
+	asked, err := m.askAboutEdit(ctx, s, kind, row, in)
 	if err != nil {
 		return View{}, err
 	}
@@ -416,7 +418,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err := m.requireStillAsked(ctx, wl.Scope(), asked, row); err != nil {
 			return err
 		}
-		edit, err = m.prepareConfigEdit(ctx, wl.Scope(), kind, row, in, asked.sealed)
+		edit, err = m.prepareConfigEdit(kind, row, in, asked)
 		if err != nil {
 			return err
 		}
@@ -430,7 +432,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
-		connectionID, err := m.editSender(ctx, wl.Scope(), row, in.Config.Ptr(), &edit)
+		connectionID, err := m.editSender(ctx, wl.Scope(), row, in.Config.Ptr(), asked)
 		if err != nil {
 			return err
 		}
@@ -457,6 +459,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		return m.discoverQuota(ctx, q, updated)
 	})
 	if err != nil {
+		m.undoHook(ctx, s, id, asked.hook)
 		return View{}, err
 	}
 	if edit.afterCommit != nil {
@@ -517,20 +520,26 @@ func (m *Module) requireNewSender(ctx context.Context, s *ent.Scoped, channel ch
 	return account.RequireCapability(capability, field)
 }
 
-// askedEdit is what an edit asked the Provider before the Workspace lock was taken, and what it asked
-// about.
+// askedEdit is what a write of a sender (an edit, a Key rotation, a Member's change of the hook)
+// asked the Provider before the Workspace lock was taken, and what it asked about.
 type askedEdit struct {
-	// read is the sender as it was asked about, nil for an edit that asks nothing.
+	// read is the sender as it was asked about, nil for a write that asks nothing.
 	read  *ent.Integration
 	basis *connections.SMSAccount
-	// sealed is the edit's config, validated and sealed; nil when it sends none.
+	// sealed is the edit's config, validated and sealed, with what the Provider said of an SMS
+	// sender's callbacks; nil when it sends none.
 	sealed *string
+	// connected says that the sender's hook was registered, and claims that the edit's config is of
+	// an SMS sender, whose number the save claims.
+	connected, claims bool
+	// hook takes the registration back if the save does not commit.
+	hook *hookRegistration
 }
 
-// askAboutEdit asks the Provider every question the edit of row raises, so a slow answer holds up no
-// other write of the Workspace; requireStillAsked compares what it was asked about under the lock. A
-// hook is still registered under the lock, where its claim is made.
-func (m *Module) askAboutEdit(ctx context.Context, s *ent.Scoped, row *ent.Integration, in UpdateInput) (askedEdit, error) {
+// askAboutEdit asks the Provider every question the edit of row raises, the registration of its hook
+// among them, so a slow answer holds up no other write of the Workspace; requireStillAsked compares
+// what it was asked about under the lock.
+func (m *Module) askAboutEdit(ctx context.Context, s *ent.Scoped, kind providerKind, row *ent.Integration, in UpdateInput) (askedEdit, error) {
 	var asked askedEdit
 	if in.Config.Ptr() != nil || (in.Enabled.Or(false) && !row.Enabled) {
 		basis, err := m.accountBasis(ctx, s, cmp.Or(senderConnection(in.Config.Ptr()), row.ConnectionID))
@@ -543,8 +552,34 @@ func (m *Module) askAboutEdit(ctx context.Context, s *ent.Scoped, row *ent.Integ
 		return askedEdit{}, err
 	}
 	sealed, err := m.sealEditedConfig(ctx, s, row, in.Config.Ptr())
+	if err != nil {
+		return askedEdit{}, err
+	}
 	asked.sealed = sealed
-	return asked, err
+	// The registration is asked last: nothing after it here can refuse the edit and leave it behind.
+	if kind.hooked != nil {
+		return m.askToReconnect(ctx, s, *kind.hooked, row, in, asked)
+	}
+	return m.askToSetCallbacks(ctx, s, row, in.Config.Ptr(), asked)
+}
+
+// askToReconnect registers the hook of an edit that enables the sender or moves it to another account.
+func (m *Module) askToReconnect(ctx context.Context, s *ent.Scoped, h hooked, row *ent.Integration, in UpdateInput, asked askedEdit) (askedEdit, error) {
+	connectionID, moved, connects := h.connects(row, in)
+	if !connects {
+		return asked, nil
+	}
+	if moved {
+		if err := m.refuseSecondSender(ctx, s, h.use, connectionID, row.ID); err != nil {
+			return askedEdit{}, err
+		}
+	}
+	hook, err := h.reconnect(ctx, m, s, row, connectionID, asked.sealed)
+	if err != nil {
+		return askedEdit{}, err
+	}
+	asked.connected, asked.hook = true, hook
+	return asked, nil
 }
 
 // requireStillAsked is ErrRevisionChanged when the sender or its account is no longer what the
@@ -571,17 +606,18 @@ func (m *Module) requireSenderCapability(ctx context.Context, s *ent.Scoped, cha
 	return m.connections.CheckAuthorization(ctx, account).RequireCapability(capability, field)
 }
 
-func (m *Module) prepareConfigEdit(ctx context.Context, s *ent.Scoped, kind providerKind, row *ent.Integration, in UpdateInput, sealed *string) (configEdit, error) {
+func (m *Module) prepareConfigEdit(kind providerKind, row *ent.Integration, in UpdateInput, asked askedEdit) (configEdit, error) {
 	if kind.hooked != nil {
-		return kind.hooked.edit(ctx, m, s, row, in, sealed)
+		return kind.hooked.edit(m, row, in, asked.sealed, asked.connected)
 	}
-	return configEdit{sealed: sealed}, nil
+	return configEdit{sealed: asked.sealed}, nil
 }
 
 // sameSender reports whether now holds what the Provider was asked about when read was read.
 func sameSender(read, now *ent.Integration) bool {
 	return read.ConfigEncrypted == now.ConfigEncrypted && read.Enabled == now.Enabled &&
-		lo.FromPtr(read.ConnectionID) == lo.FromPtr(now.ConnectionID)
+		lo.FromPtr(read.ConnectionID) == lo.FromPtr(now.ConnectionID) && read.IngestKey == now.IngestKey &&
+		read.InboundSettingsEncrypted == now.InboundSettingsEncrypted
 }
 
 // accountBasis is the authorization of the account id as it stands when the Provider is about to be
@@ -845,23 +881,63 @@ func senderConnection(in *ConfigInput) *int64 {
 	return nil
 }
 
-func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, h *hooked, config ConfigInput, c connection) (plaintext []byte, undo func(), err error) {
-	if h != nil {
-		return h.connect(ctx, m, ts, c)
-	}
-	generic := config.Generic
-	if generic == nil || !generic.Channel.SetsUpSMSAccount() || c.connectionID == nil {
+// connectNewSender asks the Provider to point itself at a new sender, before the save: account is the
+// one the save inserts, nil for a sender of a saved Connection. It answers the settings to store and
+// what takes the registration back.
+func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked, config ConfigInput, c connection, account *connections.PreparedAccount) (plaintext []byte, hook *hookRegistration, err error) {
+	sms := config.Generic != nil && config.Generic.Channel.SetsUpSMSAccount()
+	if (h == nil && !sms) || (h != nil && !c.enabled) || (account == nil && c.connectionID == nil) {
 		return c.plaintext, nil, nil
 	}
-	account, err := m.connections.AuthorizeSMS(ctx, ts, *c.connectionID, false)
+	var opened connections.SMSAccount
+	switch {
+	case h != nil && account != nil:
+		opened, err = m.connections.AuthorizePrepared(ctx, s, account)
+	case h != nil:
+		opened, err = m.connections.Authorize(ctx, s, *c.connectionID, false)
+	case account != nil:
+		opened, err = m.connections.AuthorizePreparedSMS(ctx, s, account)
+	default:
+		opened, err = m.connections.AuthorizeSMS(ctx, s, *c.connectionID, false)
+	}
 	if err != nil {
 		return nil, nil, err
 	}
-	plaintext, err = m.prepareSMSSender(ctx, ts, 0, account, c.plaintext, *c.key)
-	return plaintext, nil, err
+	if h != nil {
+		hook, err = h.connect(ctx, m, s, opened, c)
+		return c.plaintext, hook, err
+	}
+	return m.prepareSMSSender(ctx, s, 0, opened, c.plaintext, *c.key)
 }
 
-func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, edit *configEdit) (*int64, error) {
+// askToSetCallbacks sets the callbacks of the SMS sender an edit writes the config of.
+func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (askedEdit, error) {
+	connectionID := senderConnection(cfg)
+	if connectionID == nil || cfg.Generic == nil || !cfg.Generic.Channel.SetsUpSMSAccount() || asked.sealed == nil {
+		return asked, nil
+	}
+	account, err := m.connections.AuthorizeSMS(ctx, s, *connectionID, false)
+	if err != nil {
+		return askedEdit{}, err
+	}
+	plaintext, err := m.cipher.Decrypt(*asked.sealed)
+	if err != nil {
+		return askedEdit{}, err
+	}
+	plaintext, hook, err := m.prepareSMSSender(ctx, s, row.ID, account, plaintext, row.IngestKey)
+	if err != nil {
+		return askedEdit{}, err
+	}
+	sealed, err := m.cipher.Encrypt(plaintext)
+	if err != nil {
+		m.undoHook(ctx, s, row.ID, hook)
+		return askedEdit{}, err
+	}
+	asked.sealed, asked.claims, asked.hook = &sealed, true, hook
+	return asked, nil
+}
+
+func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (*int64, error) {
 	connectionID := senderConnection(cfg)
 	if connectionID != nil && (row.ConnectionID == nil || *row.ConnectionID != *connectionID) {
 		use, err := m.providerCatalog.SenderUse(ctx, cfg.Generic.ProviderID, row.Channel)
@@ -872,36 +948,17 @@ func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Int
 			return nil, err
 		}
 	}
-	if cfg != nil && cfg.Generic != nil && cfg.Generic.Channel.SetsUpSMSAccount() && connectionID != nil {
-		if err := m.claimEditedSender(ctx, scope, row, *connectionID, edit); err != nil {
+	if asked.claims {
+		plaintext, err := m.cipher.Decrypt(*asked.sealed)
+		if err != nil {
+			return nil, err
+		}
+		if err := m.claimSMSSender(ctx, scope, row.ID, plaintext); err != nil {
 			return nil, err
 		}
 	}
 
 	return connectionID, nil
-}
-
-func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, connectionID int64, edit *configEdit) error {
-	account, err := m.connections.AuthorizeSMS(ctx, scope, connectionID, false)
-	if err != nil {
-		return err
-	}
-	if edit.sealed != nil {
-		raw, err := m.cipher.Decrypt(*edit.sealed)
-		if err != nil {
-			return err
-		}
-		raw, err = m.prepareSMSSender(ctx, scope, row.ID, account, raw, row.IngestKey)
-		if err != nil {
-			return err
-		}
-		value, err := m.cipher.Encrypt(raw)
-		if err != nil {
-			return err
-		}
-		edit.sealed = &value
-	}
-	return nil
 }
 
 func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate) (*ent.Integration, error) {

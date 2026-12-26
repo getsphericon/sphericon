@@ -40,6 +40,10 @@ import (
 // hookTimeout bounds the Provider calls of one write.
 const hookTimeout = 30 * time.Second
 
+// The Provider is asked about a hook before the save takes the Workspace lock, so no transaction
+// waits for its answer. The save compares what it was asked about under the lock
+// (requireStillAsked), and one that does not commit takes the registration back (undoHook).
+
 // hooked is a generic sender of a Provider that registers its hook URL at its side.
 type hooked struct {
 	provider providers.ID
@@ -257,39 +261,116 @@ func (m *Module) valuesOf(sealed string) (map[string]string, error) {
 	return stored.Values, nil
 }
 
-// connect registers the hook of a new sender that is created enabled, before the save commits, and
-// answers what undoes it if the save then fails. The first connect of a sender clears what the
-// Provider queued for it before, so a stale update is never read as news.
-func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, c connection) (plaintext []byte, undo func(), err error) {
-	if !c.enabled || c.connectionID == nil {
-		return c.plaintext, nil, nil
+// hookRegistration is a call that pointed the Provider at a sender before the save that stores it,
+// kept to take it back if that save does not commit.
+type hookRegistration struct {
+	call hookCall
+	// connectionID is the account the Provider was asked on, 0 for one the save inserts.
+	connectionID int64
+	// number is the SMS number whose callbacks were set, blank for any other sender.
+	number string
+}
+
+// stands reports whether the stored sender holds the registered hook anyway: an SMS sender whose
+// callbacks are registered for the same number of the same account, any other sender that is
+// enabled on that account. A registration that moved a hook the sender held (a rotation) stands for
+// its number however the sender is labelled now: an edit that landed meanwhile found the hook moved,
+// and stored it as not registered.
+func (r *hookRegistration) stands(row *ent.Integration) (bool, error) {
+	if row.DiscardedAt != nil || lo.FromPtr(row.ConnectionID) != r.connectionID {
+		return false, nil
 	}
-	account, err := m.connections.Authorize(ctx, s, *c.connectionID, false)
-	if err != nil {
-		return nil, nil, err
+	if r.number == "" {
+		return row.Enabled, nil
 	}
+	cfg, err := storedGeneric(r.call.module.cipher, row)
+	wanted := cfg.CallbackSetup == messaging.CallbacksRegistered || (r.call.previousKey != "" && cfg.Claimed)
+	return wanted && cfg.Address == r.number, err
+}
+
+// undoHook takes back a registration whose save did not commit, of the sender id (0 for a new one).
+// A sender stored as holding the hook keeps it, and a Provider pointed at another key than the
+// stored one is pointed back; any other lets it go. A sender that cannot be read is left as it is,
+// but for a moved hook, which goes back to the key it came from. A Provider changes only a hook that
+// is at the URL it was asked about, so one another route holds stays. It is best effort: a failure
+// is logged.
+func (m *Module) undoHook(ctx context.Context, s *ent.Scoped, id int64, r *hookRegistration) {
+	if r == nil {
+		return
+	}
+	ctx = context.WithoutCancel(ctx)
+	call, keep := m.takeBack(ctx, s, id, r)
+	if keep {
+		return
+	}
+	if err := call.run(ctx); err != nil {
+		slog.WarnContext(ctx, "take back the sender's hook failed", "provider", call.sender.provider, "err", err)
+	}
+}
+
+// takeBack is the call that takes the registration r back, or keep when the Provider is left as it is.
+func (m *Module) takeBack(ctx context.Context, s *ent.Scoped, id int64, r *hookRegistration) (call hookCall, keep bool) {
+	release := r.call
+	release.action, release.previousKey, release.secret, release.discardPending = integrationv1.HookAction_HOOK_ACTION_RELEASE, "", "", false
+	if id == 0 {
+		return release, false
+	}
+	row, err := m.Get(ctx, s, id)
+	stands := false
+	if err == nil {
+		stands, err = r.stands(row)
+	}
+	switch {
+	case err != nil && !errors.Is(err, ErrNotFound):
+		slog.WarnContext(ctx, "read the sender of a refused hook failed", "integration_id", id, "err", err)
+		if r.call.previousKey == "" {
+			return release, true
+		}
+		return r.pointAt(r.call.previousKey), false
+	case !stands:
+		return release, false
+	case row.IngestKey == r.call.key:
+		return release, true
+	}
+	return r.pointAt(row.IngestKey), false
+}
+
+// pointAt moves the hook the registration set to the URL of key.
+func (r *hookRegistration) pointAt(key string) hookCall {
+	call := r.call
+	call.action, call.key, call.previousKey, call.discardPending = integrationv1.HookAction_HOOK_ACTION_REGISTER, key, r.call.key, false
+	return call
+}
+
+// register asks the Provider to point the sender's hook as call says and answers what takes it back.
+func (c hookCall) register(ctx context.Context, connectionID int64) (*hookRegistration, error) {
+	if err := c.run(ctx); err != nil {
+		return nil, err
+	}
+	return &hookRegistration{call: c, connectionID: connectionID}, nil
+}
+
+// connect registers the hook of a new sender that is created enabled, on the account it is saved
+// with. The first connect of a sender clears what the Provider queued for it before, so a stale
+// update is never read as news.
+func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, account connections.SMSAccount, c connection) (*hookRegistration, error) {
 	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(c.plaintext, &stored); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	previousKey, err := h.previousHookKey(ctx, s, *c.connectionID)
-	if err != nil {
-		return nil, nil, err
+	var previousKey string
+	if c.connectionID != nil {
+		var err error
+		if previousKey, err = h.previousHookKey(ctx, s, *c.connectionID); err != nil {
+			return nil, err
+		}
 	}
-	secret := c.settings.Values[h.secret]
 	call := hookCall{
 		module: m, sender: h, version: account.Version, credentials: account.SendCredentials(), values: stored.Values,
 		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: *c.key,
-		previousKey: previousKey, secret: secret, discardPending: previousKey == "",
+		previousKey: previousKey, secret: c.settings.Values[h.secret], discardPending: previousKey == "",
 	}
-	if err := call.run(ctx); err != nil {
-		return nil, nil, err
-	}
-	return c.plaintext, func() {
-		if err := h.releaseKey(ctx, m, account, stored.Values, *c.key); err != nil {
-			slog.WarnContext(ctx, "release the sender's hook failed", "provider", h.provider, "err", err)
-		}
-	}, nil
+	return call.register(ctx, account.ID)
 }
 
 // previousHookKey allows an account with one sender to replace its own archived
@@ -321,23 +402,29 @@ func (h hooked) releaseKey(ctx context.Context, m *Module, account connections.S
 	return call.run(ctx)
 }
 
-// edit validates an Update of the sender's config and connects its Provider as the edit asks, before
-// the save commits: a sender that holds its hook after the edit registers it again when it was just
-// enabled or moved to another account, keeping what is pending. One that lets the hook go releases it
-// once the save commits.
-func (h hooked) edit(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, in UpdateInput, sealed *string) (configEdit, error) {
-	was := holdsHook(row)
-	will := holdsWebhook(in.Enabled.Or(row.Enabled), row.DiscardedAt) && row.ConnectionID != nil
-	connectionID := cmp.Or(senderConnection(in.Config.Ptr()), row.ConnectionID)
-	moved := connectionID != nil && (row.ConnectionID == nil || *connectionID != *row.ConnectionID)
-	out := configEdit{sealed: sealed}
-	if will && (!was || moved) {
-		if err := h.reconnect(ctx, m, s, row, connectionID, sealed); err != nil {
-			return configEdit{}, err
-		}
-		out.connected = true
+// connects reports whether the edit leaves a sender that must register its hook again: it holds the
+// hook after the edit, and was just enabled or moved to another account.
+func (h hooked) connects(row *ent.Integration, in UpdateInput) (connectionID *int64, moved, connects bool) {
+	connectionID = cmp.Or(senderConnection(in.Config.Ptr()), row.ConnectionID)
+	moved = connectionID != nil && (row.ConnectionID == nil || *connectionID != *row.ConnectionID)
+	return connectionID, moved, holdsAfter(row, in) && (!holdsHook(row) || moved)
+}
+
+// holdsAfter reports whether the sender holds its hook once the edit is saved.
+func holdsAfter(row *ent.Integration, in UpdateInput) bool {
+	return holdsWebhook(in.Enabled.Or(row.Enabled), row.DiscardedAt) && row.ConnectionID != nil
+}
+
+// edit is what an Update of the sender does to its hook beside the save: connected says that the
+// Provider was asked to register it before the lock, which the sender as it now stands must still
+// call for. One that lets the hook go releases it once the save commits.
+func (h hooked) edit(m *Module, row *ent.Integration, in UpdateInput, sealed *string, connected bool) (configEdit, error) {
+	_, moved, connects := h.connects(row, in)
+	if connects != connected {
+		return configEdit{}, ErrRevisionChanged
 	}
-	if was && (!will || moved) {
+	out := configEdit{sealed: sealed, connected: connected}
+	if holdsHook(row) && (!holdsAfter(row, in) || moved) {
 		out.afterCommit = func(ctx context.Context, s *ent.Scoped, _ *ent.Integration) {
 			if err := h.release(ctx, m, s, row); err != nil {
 				slog.WarnContext(ctx, "release the sender's hook failed", "integration_id", row.ID, "err", err)
@@ -348,24 +435,24 @@ func (h hooked) edit(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Int
 }
 
 // reconnect registers the sender's hook at the Provider with the values it holds after the edit.
-func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, connectionID *int64, sealed *string) error {
+func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, connectionID *int64, sealed *string) (*hookRegistration, error) {
 	account, err := m.connections.Authorize(ctx, s, *connectionID, false)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	values, err := m.valuesOf(lo.FromPtrOr(sealed, row.ConfigEncrypted))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	secret, err := m.hookSecret(row, h.secret)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	call := hookCall{
 		module: m, sender: h, version: account.Version, credentials: account.SendCredentials(), values: values,
 		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: row.IngestKey, secret: secret,
 	}
-	return call.run(ctx)
+	return call.register(ctx, account.ID)
 }
 
 // hookSecret is the secret the sender's adapter settings hold in field.
@@ -382,27 +469,27 @@ func (m *Module) hookSecret(row *ent.Integration, field string) (string, error) 
 
 // repoint registers the hook of a sender that holds it at the URL of a new key, keeping what is
 // pending; the Provider's refusal refuses the new key. The config stays as it is.
-func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, key string) error {
+func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, key string) (*hookRegistration, error) {
 	if !holdsHook(row) {
-		return nil
+		return nil, nil
 	}
 	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	values, err := m.valuesOf(row.ConfigEncrypted)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	secret, err := m.hookSecret(row, h.secret)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	call := hookCall{
 		module: m, sender: h, version: account.Version, credentials: account.SendCredentials(), values: values,
 		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: key, previousKey: row.IngestKey, secret: secret,
 	}
-	return call.run(ctx)
+	return call.register(ctx, account.ID)
 }
 
 // release lets the Provider go of the hook of a sender that is no longer kept or enabled.

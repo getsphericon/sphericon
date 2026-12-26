@@ -43,8 +43,10 @@ No integrator depends on the API yet, so it changes in place, under the one serv
   `200` with the Capabilities the account can use and records nothing.
 - **An Integration's hook key changes by Key rotation**: `POST /integrations/{integrationId}/key-rotations`.
   The new key takes over at once, and the previous hook URL keeps accepting callbacks for 24 hours; a
-  hook URL registered at the Provider moves to the new key at once, as before. A rotation during an
-  overlap is refused (`409`). It stays hidden from MCP.
+  hook URL registered at the Provider moves to the new key at once, as before, and before the
+  rotation takes the Workspace lock (ADR 0108). A rotation during an overlap is refused (`409`), as
+  is one whose sender or account changed while the Provider was asked; of two at once, one is
+  refused and the Provider is left at the stored key. It stays hidden from MCP.
 - **A Webhook endpoint's test is `POST /webhooks/{webhookId}/test-deliveries`**, synchronous, answering
   `200` with its outcome; it records a Webhook attempt and an Audit entry, as the test does today.
 - **A Segment version is addressed by `{segmentVersionNumber}`.** The `{<singular>Id}` rule of ADR 0330

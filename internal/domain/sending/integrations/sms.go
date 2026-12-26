@@ -9,6 +9,7 @@ import (
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -50,33 +51,50 @@ func (m *Ingest) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row
 	return CallbackVerification{Provider: account.Provider, Version: account.Version, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.RequestHeaders}, nil
 }
 
-// prepareSMSSender claims the exclusive resource an SMS sender names and sets its callbacks at the
-// hook of key, when the adapter declares Callback setup (ADR 0308); plaintext is the sender as
-// marshalGeneric made it, and the result what to store.
-func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, error) {
+// prepareSMSSender sets the callbacks of an SMS sender at the hook of key, when the adapter declares
+// Callback setup (ADR 0308), before the save; plaintext is the sender as marshalGeneric made it, and
+// the result what to store, with what takes the registration back. A number another sender has
+// claimed is refused before the Provider is asked; the save claims it (claimSMSSender).
+func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, *hookRegistration, error) {
 	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	options := account.Setup.SMS.Properties[account.Setup.SMS.AddressField(stored.Values)].Options
 	if options == nil || !options.Exclusive {
 		// A sender that is not an exclusive resource is never registered: its hook URL is pasted.
 		stored.CallbackSetup = messaging.CallbacksManual
-		return json.Marshal(stored)
+		plaintext, err := json.Marshal(stored)
+		return plaintext, nil, err
 	}
-	if err := m.claimSMS(ctx, s, id, account.Provider, stored.Address); err != nil {
-		return nil, err
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return m.claimSMS(ctx, ts, id, account.Provider, stored.Address)
+	})
+	if err != nil {
+		return nil, nil, err
 	}
 	stored.Claimed = true
+	var hook *hookRegistration
 	if account.Setup.HookSetup {
-		var err error
 		if stored.CallbackSetup, err = m.configureSMSCallback(ctx, account, stored.Values, key, ""); err != nil {
-			return nil, smsCallbackRefusal(err, account, stored.Values)
+			return nil, nil, smsCallbackRefusal(err, account, stored.Values)
 		}
+		hook = m.smsRegistration(account, stored, key, "")
 	} else {
 		stored.CallbackSetup = messaging.CallbacksManual
 	}
-	return json.Marshal(stored)
+	plaintext, err = json.Marshal(stored)
+	return plaintext, hook, err
+}
+
+// claimSMSSender claims, on the transaction that saves it, the number of the sender whose settings
+// plaintext holds, when it is an exclusive resource.
+func (m *Module) claimSMSSender(ctx context.Context, s *ent.Scoped, id int64, plaintext []byte) error {
+	var stored messaging.GenericSenderConfig
+	if err := json.Unmarshal(plaintext, &stored); err != nil || !stored.Claimed {
+		return err
+	}
+	return m.claimSMS(ctx, s, id, stored.ProviderID, stored.Address)
 }
 
 // claimSMS holds the resource lock until the sender write commits.

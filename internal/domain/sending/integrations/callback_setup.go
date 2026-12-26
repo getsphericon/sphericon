@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
@@ -16,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // providerKey is the display name in a refusal of the Provider.
@@ -119,38 +121,56 @@ func smsCallbackRefusal(err error, account connections.SMSAccount, values map[st
 	return refuse(fieldname.Config, i18n.ErrorsIntegrationSmsUnreachable, provider)
 }
 
+// smsRegistration is what takes back the callbacks set for the sender stored on the account.
+func (m *Module) smsRegistration(account connections.SMSAccount, stored messaging.GenericSenderConfig, key, previousKey string) *hookRegistration {
+	sender := hooked{
+		provider: account.Provider, channel: channels.SMS, capability: v1.Capability_CAPABILITY_SMS_SEND,
+		use: providercatalog.SenderUse{DisplayName: account.Setup.DisplayName},
+	}
+	return &hookRegistration{
+		call: hookCall{
+			module: m, sender: sender, version: account.Version, credentials: account.SendCredentials(), values: stored.Values,
+			key: key, previousKey: previousKey,
+		},
+		connectionID: account.ID, number: stored.Address,
+	}
+}
+
 // repointSMSCallback moves a registered sender to the hook of the new key before the key changes;
 // a refusal keeps the old key. A sender the app did not register is not touched: its hook URL is
 // shown to paste again.
-func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, error) {
+func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, *hookRegistration, error) {
 	if row.ConnectionID == nil {
-		return nil, nil
+		return nil, nil, nil
 	}
 	cfg, err := storedGeneric(m.cipher, row)
 	if err != nil || cfg.CallbackSetup != messaging.CallbacksRegistered {
-		return nil, err
+		return nil, nil, err
 	}
 	account, err := m.connections.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+	sealed, err := secrets.SealJSON(m.cipher, cfg)
+	if err != nil {
+		return nil, nil, err
 	}
 	state, err := m.configureSMSCallback(ctx, account, cfg.Values, key, row.IngestKey)
 	if err == nil && state != messaging.CallbacksRegistered {
 		err = errCallbackNotMoved
 	}
 	if err != nil {
-		return nil, smsCallbackRefusal(err, account, cfg.Values)
+		return nil, nil, smsCallbackRefusal(err, account, cfg.Values)
 	}
-	sealed, err := secrets.SealJSON(m.cipher, cfg)
-	return &sealed, err
+	return &sealed, m.smsRegistration(account, cfg, key, row.IngestKey), nil
 }
 
 // repointGeneric moves the callbacks of a generic sender to the hook of the new key, when its
 // Channel is one whose Provider registers them (SMS); any other generic sender is not pointed by
 // the app.
-func (m *Module) repointGeneric(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, error) {
+func (m *Module) repointGeneric(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, *hookRegistration, error) {
 	if !row.Channel.SetsUpSMSAccount() {
-		return nil, nil
+		return nil, nil, nil
 	}
 	return m.repointSMSCallback(ctx, s, row, key)
 }
