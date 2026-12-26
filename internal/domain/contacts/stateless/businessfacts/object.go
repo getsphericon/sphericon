@@ -5,6 +5,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"strings"
+
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 )
 
 // ParseObject decodes an optional JSON object while preserving the lexical form of numbers.
@@ -22,12 +24,17 @@ func ParseObject(raw []byte) (map[string]any, bool) {
 }
 
 // UsesIdentify reports whether an operation supplies no identity that contradicts its preceding Identify.
-func UsesIdentify(subject, identifiedSubject, anonymous string, email, phone *string) bool {
+func UsesIdentify(subject, identifiedSubject, anonymous string, email, number *string) bool {
 	subject = strings.TrimSpace(subject)
-	return (subject == "" || subject == identifiedSubject) && email == nil && phone == nil && anonymous == ""
+	return (subject == "" || subject == identifiedSubject) && email == nil && number == nil && anonymous == ""
 }
 
-// NamesPerson reports whether the operation can claim a Contact.
-func NamesPerson(subject, email string) bool {
-	return strings.TrimSpace(subject) != "" || strings.TrimSpace(email) != ""
+// NamesPerson reports whether the operation can claim a Contact. A phone does only as an international
+// number: one a person typed without a country code names nobody.
+func NamesPerson(subject, email, number string) bool {
+	if strings.TrimSpace(subject) != "" || strings.TrimSpace(email) != "" {
+		return true
+	}
+	_, err := phone.Normalize(number, "")
+	return err == nil
 }

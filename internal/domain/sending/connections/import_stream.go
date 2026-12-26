@@ -199,15 +199,30 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 		return err
 	}
 	step.initialCutoff = initialCutoff
+	liveSince, err := importLiveSince(ctx, s, step)
+	if err != nil {
+		return err
+	}
 	settings := step.next.Settings
 	step.page, step.err = m.readImportPage(ctx, step.access.account, step.target.StreamID,
 		ImportOptions{SyncMode: settings.SyncMode, Parameters: settings.Parameters}, step.next.Checkpoint, window)
 	if step.err == nil {
 		step.apply, step.err = m.prepareRecords(ctx, recordsSource{
-			target: step.target, reader: step.access.stream.GetReader(), account: step.access.account, settings: settings,
+			target: step.target, reader: step.access.stream.GetReader(), account: step.access.account, settings: settings, liveSince: liveSince,
 		}, step.page)
 	}
 	return nil
+}
+
+// importLiveSince is from when an Event the import reads is live (ADR 0399): the moment the
+// reconciliations of its stream go by, or will after this first import. It is nil of any other stream,
+// whose import brings history.
+func importLiveSince(ctx context.Context, s *ent.Scoped, step *importStep) (*time.Time, error) {
+	stream := step.access.stream
+	if stream.GetReader() != v1.ImportReader_IMPORT_READER_EVENTS || !reconciledByItself(stream) {
+		return nil, nil
+	}
+	return streamSince(ctx, s, step.target, step.next.Progress.StartedAt)
 }
 
 // commitStep commits a step's records, counts and position together. A page read before another write of the stream is dropped; so is, with

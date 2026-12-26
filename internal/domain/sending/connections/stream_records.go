@@ -26,8 +26,8 @@ type recordsSource struct {
 	reader   v1.ImportReader
 	account  AccountBinding
 	settings importstream.Settings
-	// liveSince is from when an order is live, in a reconciliation; nil in an import, where every
-	// order is history (ADR 0044).
+	// liveSince is from when an order or an Event is live, nil when all of them are history (ADR 0044):
+	// in an import, but of a stream of Events that is reconciled after it (ADR 0399).
 	liveSince *time.Time
 }
 
@@ -58,7 +58,7 @@ func (m *Module) prepareRecords(ctx context.Context, source recordsSource, page 
 		return m.applyOrders(source, page), nil
 	case v1.ImportReader_IMPORT_READER_EVENTS, v1.ImportReader_IMPORT_READER_UNSPECIFIED:
 	}
-	return m.applyEvents(source, page), nil
+	return m.prepareEvents(ctx, source, page)
 }
 
 func (m *Module) applyOrders(source recordsSource, page *v1.ReadImportPageResponse) applyRecords {
@@ -98,21 +98,50 @@ func (m *Module) applyOrders(source recordsSource, page *v1.ReadImportPageRespon
 	}
 }
 
-func (m *Module) applyEvents(source recordsSource, page *v1.ReadImportPageResponse) applyRecords {
+// prepareEvents reads what the page's Events need read before their transaction. An Identify describes
+// the person of the Track after it that has its message id, and is no record of its own.
+func (m *Module) prepareEvents(ctx context.Context, source recordsSource, page *v1.ReadImportPageResponse) (applyRecords, error) {
 	namespace := fmt.Sprintf("history:%s:%s:%s", url.QueryEscape(string(source.account.ProviderID)), url.QueryEscape(source.account.AccountID), source.target.StreamID)
+	var (
+		items    []eventrecording.SyncedEvent
+		identify *v1.EventSourceResult
+	)
+	for _, operation := range page.GetOperations() {
+		if operation.GetSkipped() != nil {
+			continue
+		}
+		event := operation.GetEvent()
+		if event == nil {
+			return nil, errRecordsRejected
+		}
+		if event.GetIdentify() != nil {
+			identify = event
+			continue
+		}
+		item := eventrecording.SyncedEvent{Track: event, Namespace: namespace, LiveSince: source.liveSince}
+		if identify.GetMessageId() == event.GetMessageId() {
+			item.Identify = identify
+		}
+		items = append(items, item)
+	}
+	record := m.recording.PrepareSyncedEvents(ctx, items)
 	return func(ctx context.Context, ts *ent.Scoped, applied *appliedPage) error {
+		// next is the item of the next Track: the page's records in their order, so that the last one
+		// skipped is the page's last.
+		next := 0
 		for _, operation := range page.GetOperations() {
-			if record := operation.GetSkipped(); record != nil {
-				applied.skip(record)
+			if skipped := operation.GetSkipped(); skipped != nil {
+				applied.skip(skipped)
 				continue
 			}
-			event := operation.GetEvent()
-			if event == nil {
-				return errRecordsRejected
+			if operation.GetEvent().GetIdentify() != nil {
+				continue
 			}
+			item := items[next]
+			next++
 			recorded := false
 			err := ts.Savepoint(ctx, func() (err error) {
-				recorded, err = m.recording.RecordHistoricalBusinessEventIn(ctx, ts, event, namespace)
+				recorded, err = record(ctx, ts, item)
 				return err
 			})
 			switch {
@@ -121,13 +150,13 @@ func (m *Module) applyEvents(source recordsSource, page *v1.ReadImportPageRespon
 			case err == nil:
 				applied.Skipped++
 			case refusesRecord(err):
-				applied.refuse(event.GetMessageId(), err)
+				applied.refuse(item.Track.GetMessageId(), err)
 			default:
 				return err
 			}
 		}
 		return nil
-	}
+	}, nil
 }
 
 // refuse counts the record of id, which the app refused with err, as skipped.

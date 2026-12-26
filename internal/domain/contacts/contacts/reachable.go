@@ -3,6 +3,7 @@ package contacts
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/samber/lo"
 
@@ -52,20 +53,34 @@ func (m *Module) WithReachableEmail(ctx context.Context, s *ent.Scoped, in Upser
 // WithReachableEmails is WithReachableEmail for each of rows: their domains are read together,
 // within the time of one lookup.
 func (m *Module) WithReachableEmails(ctx context.Context, s *ent.Scoped, rows []UpsertInput) ([]UpsertInput, error) {
-	out := lo.Map(rows, func(in UpsertInput, _ int) UpsertInput { return in.normalized() })
-	mail := addresscheck.Domains(ctx, m.mail, lo.Uniq(lo.FilterMap(out, func(in UpsertInput, _ int) (string, bool) {
-		domain := addresscheck.Domain(lo.FromPtr(in.Email))
-		return domain, domain != ""
-	})))
-	for i := range out {
-		err := admitAddress(ctx, s, out[i].Email, mail)
-		if errors.Is(err, ErrEmailDomainNoMail) {
-			out[i].Email = nil
-			continue
-		}
-		if err != nil {
+	reachable := m.PrepareReachable(ctx, lo.Map(rows, func(in UpsertInput, _ int) string { return lo.FromPtr(in.Email) }))
+	out := make([]UpsertInput, len(rows))
+	for i := range rows {
+		var err error
+		if out[i], err = reachable(ctx, s, rows[i]); err != nil {
 			return nil, err
 		}
 	}
 	return out, nil
+}
+
+// Reachable is an assertion as WithReachableEmail makes it, by the domains it was prepared with.
+type Reachable func(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error)
+
+// PrepareReachable reads the mail domains of emails together, within the time of one lookup, before
+// the transaction that writes their Contacts.
+func (m *Module) PrepareReachable(ctx context.Context, emails []string) Reachable {
+	mail := addresscheck.Domains(ctx, m.mail, lo.Uniq(lo.FilterMap(emails, func(email string, _ int) (string, bool) {
+		domain := addresscheck.Domain(canonicalEmail(strings.TrimSpace(email)))
+		return domain, domain != ""
+	})))
+	return func(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
+		in = in.normalized()
+		err := admitAddress(ctx, s, in.Email, mail)
+		if errors.Is(err, ErrEmailDomainNoMail) {
+			in.Email = nil
+			return in, nil
+		}
+		return in, err
+	}
 }

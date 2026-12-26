@@ -221,15 +221,41 @@ func (m *Module) liveUnchanged(ctx context.Context, s *ent.Scoped, current *ent.
 // change falls between the two. A stream kept live by a subscription is reconciled from the
 // subscription on (updateTopicReconciliation).
 func (m *Module) startReconciliation(ctx context.Context, s *ent.Scoped, target ImportTarget, stream *v1.ImportStream, startedAt *time.Time) error {
-	if !stream.GetReadsChanges() || stream.GetLiveTopicId() != "" || startedAt == nil {
+	if !reconciledByItself(stream) || startedAt == nil {
 		return nil
 	}
-	since := startedAt.UTC().Truncate(time.Second)
-	window := importstream.Reconciliation{Since: &since, From: since.Add(-reconciliationDelay)}
+	since, err := streamSince(ctx, s, target, startedAt)
+	if err != nil {
+		return err
+	}
+	window := importstream.Reconciliation{Since: since, From: startedAt.UTC().Truncate(time.Second).Add(-reconciliationDelay)}
 	if err := stopRun(ctx, s, target, syncrun.Reconciliation, m.now()); err != nil {
 		return err
 	}
 	return writeReconciliation(ctx, s, target.ConnectionID, target.StreamID, &window, m.now().Add(providerfeatures.ReconciliationInterval(stream)))
+}
+
+// reconciledByItself says whether the stream is reconciled after its import, with no live topic that
+// its subscription opens the window of.
+func reconciledByItself(stream *v1.ImportStream) bool {
+	return stream.GetReadsChanges() && stream.GetLiveTopicId() == ""
+}
+
+// streamSince is from when what a stream with no live topic reports is live: the start of its first
+// import, startedAt when this is the one. An import started again keeps it, or what the stream
+// reported since its last window would turn into history.
+func streamSince(ctx context.Context, s *ent.Scoped, target ImportTarget, startedAt *time.Time) (*time.Time, error) {
+	stored, err := streamRow(ctx, s, target.ConnectionID, target.StreamID)
+	if err != nil {
+		return nil, err
+	}
+	if window, _ := reconciliationOf(stored); window.Since != nil {
+		return window.Since, nil
+	}
+	if startedAt == nil {
+		return nil, nil
+	}
+	return new(startedAt.UTC().Truncate(time.Second)), nil
 }
 
 // failReconciliation puts off a window whose page was not read, for longer with every failure in a

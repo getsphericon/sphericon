@@ -4,6 +4,9 @@ status: accepted
 
 # History arrives as a Backfill, and a live Event never claims to be old
 
+> **Amended by [[0399-what-a-stream-reads-after-its-connection-is-live-and-a-phone-names-a-person]]:** an Event of a
+> reconciled stream is live when it happened after the stream's first import began.
+
 > **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** the live window is 72 hours and has no
 > variable.
 

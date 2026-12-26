@@ -1538,7 +1538,8 @@ orders as separate streams.
 
 **Data sync**:
 An import of external records into a Workspace that can continue from saved progress and reconcile
-later changes. A historical import is a Backfill by default. What a store records of a customer's email
+later changes. A historical import is a Backfill by default; an Event that happened after the first
+import of a reconciled stream began is live, as a **Business event** is. What a store records of a customer's email
 marketing comes with the customer: a subscription is a **Confirmation**, and an unsubscribe is an
 **Unsubscribe** from everything, which the store never lifts.
 
@@ -1551,8 +1552,8 @@ _Avoid_: Sync job, import (for one execution)
 **Business event**:
 An occurrence reported directly by a service, such as a store receiving an order or a support
 desk closing a ticket. It can identify a Contact and record an Event independently of a **Data sync**.
-It is always about one person: one it names by email or subject_id that the Workspace does not
-know yet becomes a new Contact, with no consent. Its Identify is a **claim**, never proven, since
+It is always about one person: one it names by email, subject_id or international phone that the
+Workspace does not know yet becomes a new Contact, with no consent. Its Identify is a **claim**, never proven, since
 the service vouches for the delivery and not for the address a customer typed into it. An
 occurrence of an account, a company or a deal with no one person is ignored. A **Backfill** creates
 no Contact: a past occurrence of someone the Workspace does not know is ignored, and people arrive
