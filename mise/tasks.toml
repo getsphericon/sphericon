@@ -1032,12 +1032,17 @@ eval "set -- $usage_packages"
 # golangci-lint keys its analysis cache by the packages and the config, not by the linters' own
 # code: after build:lint rebuilds the binary, the old cache replays the findings of the analyzers it
 # replaced (0 where a clean run finds 28). Each build of the binary gets a cache of its own, about
-# 200 MB; CI's restored cache brings the older ones along, and those unused for three days go.
+# 200 MB. Those of other builds go after three days unused, since checkouts on this machine may still
+# use them; in CI at once, since the job saves the directory and no later run reads them.
 gcl_cache="${GOLANGCI_LINT_CACHE:-$(dirname "$(go env GOCACHE)")/golangci-lint}"
 build_id="gcl-$(shasum -a 256 .bin/custom-gcl | cut -c1-16)"
 mkdir -p "$gcl_cache/$build_id"
 touch "$gcl_cache/$build_id"
-find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -mtime +3 -exec rm -rf {} +
+unused="-mtime +3"
+if [ -n "${CI:-}" ]; then
+  unused=""
+fi
+find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" $unused -exec rm -rf {} +
 export GOLANGCI_LINT_CACHE="$gcl_cache/$build_id"
 heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
 if [ "$*" != "./..." ]; then
