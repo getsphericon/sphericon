@@ -5,8 +5,9 @@ on:
     # ready_for_review: the release pull request is opened as a draft, and its full run starts when it
     # is marked ready (see the changes job).
     types: [opened, synchronize, reopened, ready_for_review]
-  # A pull request only restores caches saved on its own branch or on the default one, and it
-  # saves none (.github/actions/go-cache): a run on main is what seeds the caches for every pull request.
+  # A pull request restores the caches saved on the default branch and its own: a run on main seeds
+  # them for every pull request, and lint-go and test keep what they built for the next run of the same
+  # pull request (.github/actions/go-cache).
   push:
     branches: [main]
 
@@ -249,9 +250,8 @@ jobs:
       # arbitre, zizmor, ... all pinned in .mise.toml.
       - name: Setup mise
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        # Saved on main only, as the Go cache is (.github/actions/go-cache): the repository's cache is
-        # capped at 10 GB, and an entry a pull request saved evicted main's Go build caches, which every
-        # pull request reads. A pull request without them compiled every package from scratch.
+        # Saved on main only: an entry a pull request saved is read by that pull request alone, and takes
+        # its room from the caches every run reads.
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
           min_version: 2026.12.11
@@ -318,6 +318,7 @@ jobs:
           # golangci-lint builds both modules (the app and tools/analyzers): this job saves the
           # module cache every other one restores.
           save-modules: 'true'
+          pull-request-part: lint-go
 
       # golangci-lint with our analyzers (build:lint), keyed by the task's own sources. mise rebuilds
       # an output older than its sources, and the checkout is newer than any restored file: the
@@ -333,19 +334,8 @@ jobs:
         if: steps.custom-gcl.outputs.cache-hit == 'true'
         run: touch .bin/custom-gcl
 
-      # Saved on main only, as the Go cache is (.github/actions/go-cache).
-      - name: Cache golangci-lint
-        if: github.ref == 'refs/heads/main'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/golangci-lint
-          key: golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-${{ github.sha }}
-          restore-keys: |
-            golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-
-            golangci-lint-${{ runner.os }}-
-
       - name: Restore golangci-lint cache
-        if: github.ref != 'refs/heads/main'
+        id: golangci-lint
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
@@ -357,7 +347,16 @@ jobs:
       - name: Run golangci-lint
         run: mise run check:be
 
+      # On a pull request after a red run too: the push that fixes it is the next one.
+      - name: Save golangci-lint cache
+        if: success() || (failure() && github.event_name == 'pull_request')
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: ${{ steps.golangci-lint.outputs.cache-primary-key }}
+
       - name: Save the Go build cache
+        if: success() || (failure() && github.event_name == 'pull_request')
         uses: $/.github/actions/go-cache-save
 
   # Package boundaries (easement.yml). Its indexers, scip-go and scip-typescript, type-check both
@@ -586,6 +585,8 @@ jobs:
 
       - name: Cache Go
         uses: $/.github/actions/go-cache
+        with:
+          pull-request-part: test-${{ matrix.shard }}
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests
@@ -607,7 +608,9 @@ jobs:
         if: matrix.shard == 1
         run: mise run check:schema:last-release
 
+      # On a pull request after a red run too: the push that fixes it is the next one.
       - name: Save the Go build cache
+        if: success() || (failure() && github.event_name == 'pull_request')
         uses: $/.github/actions/go-cache-save
 
   # The suite drives the API in-process and serves no page of the SPA: a Go-side job.
