@@ -145,7 +145,7 @@ func TestSystemMailPausesWhileItsProviderHangs(t *testing.T) {
 		_, err = sender.Send(t.Context(), notice("later@example.test"))
 		require.ErrorIs(t, err, messaging.ErrAmbiguous)
 		asked = fixture.addresses()
-		assert.ElementsMatch(t, append(people, "later@example.test"), asked)
+		assert.ElementsMatch(t, slices.Concat(people, []string{"later@example.test"}), asked)
 	})
 }
 
