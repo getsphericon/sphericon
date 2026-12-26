@@ -39,6 +39,7 @@ package eligibility
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	"entgo.io/ent/dialect/sql"
@@ -348,6 +349,29 @@ func UnconfirmedMailable() predicate.Contact {
 			}
 		}
 		s.Where(sql.And(append(kept, sql.NotExists(match(r, confirmations, channels.Email, Marketing(sendingsource.Everything()).confirms())))...))
+	}
+}
+
+// Advertisable matches the Contacts whose identifiers may be passed to an Ad platform (ADR 0402): they
+// have an email address or a phone, neither of the two is suppressed or unsubscribed from
+// everything, and they are outside the Workspace's Control group. One such address leaves the whole
+// Contact out. An Unsubscribe of one source or Topic says nothing of ads.
+func Advertisable() predicate.Contact {
+	return func(s *sql.Selector) {
+		phone := ref{
+			workspace:   func(b *sql.Builder) { b.WriteString(s.C(contact.FieldWorkspaceID)) },
+			destination: func(b *sql.Builder) { b.WriteString(s.C(contact.FieldPhone)) },
+			contact:     contactID(s),
+		}
+		kept := []*sql.Predicate{sql.Or(sql.NotNull(s.C(contact.FieldEmail)), sql.NotNull(s.C(contact.FieldPhone)))}
+		mode := Marketing(sendingsource.Everything())
+		leavesOut := []skipreason.Reason{skipreason.Suppressed, skipreason.UnsubscribedEverything, skipreason.ControlGroup}
+		for _, l := range append(layers(contactRef(s), channels.Email, mode), layers(phone, channels.SMS, mode)...) {
+			if slices.Contains(leavesOut, l.reason) {
+				kept = append(kept, sql.Not(l.blocks))
+			}
+		}
+		s.Where(sql.And(kept...))
 	}
 }
 

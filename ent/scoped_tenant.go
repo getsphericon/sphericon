@@ -8,6 +8,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -1430,6 +1431,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.ConnectionTopicSubscription.Query().Where(connectiontopicsubscription.IDIn(ids...), connectiontopicsubscription.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("connection_topic_subscriptions: ConnectionTopicSubscription: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.AdAudiencesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.AdAudience.Query().Where(adaudience.IDIn(ids...), adaudience.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("ad_audiences: AdAudience: %w", ErrNotInWorkspace)
 			}
 		}
 	}

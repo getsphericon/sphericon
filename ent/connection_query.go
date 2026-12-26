@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
@@ -40,6 +41,7 @@ type ConnectionQuery struct {
 	withImportStreams           *ConnectionImportStreamQuery
 	withSyncRuns                *ConnectionSyncRunQuery
 	withTopicSubscriptions      *ConnectionTopicSubscriptionQuery
+	withAdAudiences             *AdAudienceQuery
 	withProviderState           *ConnectionProviderStateQuery
 	withSystemState             *ConnectionSystemStateQuery
 	modifiers                   []func(*sql.Selector)
@@ -226,6 +228,28 @@ func (_q *ConnectionQuery) QueryTopicSubscriptions() *ConnectionTopicSubscriptio
 			sqlgraph.From(connection.Table, connection.FieldID, selector),
 			sqlgraph.To(connectiontopicsubscription.Table, connectiontopicsubscription.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, connection.TopicSubscriptionsTable, connection.TopicSubscriptionsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAdAudiences chains the current query on the "ad_audiences" edge.
+func (_q *ConnectionQuery) QueryAdAudiences() *AdAudienceQuery {
+	query := (&AdAudienceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, selector),
+			sqlgraph.To(adaudience.Table, adaudience.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.AdAudiencesTable, connection.AdAudiencesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -476,6 +500,7 @@ func (_q *ConnectionQuery) Clone() *ConnectionQuery {
 		withImportStreams:           _q.withImportStreams.Clone(),
 		withSyncRuns:                _q.withSyncRuns.Clone(),
 		withTopicSubscriptions:      _q.withTopicSubscriptions.Clone(),
+		withAdAudiences:             _q.withAdAudiences.Clone(),
 		withProviderState:           _q.withProviderState.Clone(),
 		withSystemState:             _q.withSystemState.Clone(),
 		// clone intermediate query.
@@ -559,6 +584,17 @@ func (_q *ConnectionQuery) WithTopicSubscriptions(opts ...func(*ConnectionTopicS
 		opt(query)
 	}
 	_q.withTopicSubscriptions = query
+	return _q
+}
+
+// WithAdAudiences tells the query-builder to eager-load the nodes that are connected to
+// the "ad_audiences" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConnectionQuery) WithAdAudiences(opts ...func(*AdAudienceQuery)) *ConnectionQuery {
+	query := (&AdAudienceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAdAudiences = query
 	return _q
 }
 
@@ -662,7 +698,7 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 	var (
 		nodes       = []*Connection{}
 		_spec       = _q.querySpec()
-		loadedTypes = [9]bool{
+		loadedTypes = [10]bool{
 			_q.withWorkspace != nil,
 			_q.withBusinessEventDeliveries != nil,
 			_q.withIntegrations != nil,
@@ -670,6 +706,7 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 			_q.withImportStreams != nil,
 			_q.withSyncRuns != nil,
 			_q.withTopicSubscriptions != nil,
+			_q.withAdAudiences != nil,
 			_q.withProviderState != nil,
 			_q.withSystemState != nil,
 		}
@@ -745,6 +782,13 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 			func(n *Connection, e *ConnectionTopicSubscription) {
 				n.Edges.TopicSubscriptions = append(n.Edges.TopicSubscriptions, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAdAudiences; query != nil {
+		if err := _q.loadAdAudiences(ctx, query, nodes,
+			func(n *Connection) { n.Edges.AdAudiences = []*AdAudience{} },
+			func(n *Connection, e *AdAudience) { n.Edges.AdAudiences = append(n.Edges.AdAudiences, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -957,6 +1001,36 @@ func (_q *ConnectionQuery) loadTopicSubscriptions(ctx context.Context, query *Co
 	}
 	query.Where(predicate.ConnectionTopicSubscription(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(connection.TopicSubscriptionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ConnectionID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "connection_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ConnectionQuery) loadAdAudiences(ctx context.Context, query *AdAudienceQuery, nodes []*Connection, init func(*Connection), assign func(*Connection, *AdAudience)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Connection)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(adaudience.FieldConnectionID)
+	}
+	query.Where(predicate.AdAudience(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(connection.AdAudiencesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

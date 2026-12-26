@@ -38,6 +38,8 @@ import { Route as contactRoute } from './routes/workspaces/$workspaceId/contacts
 import { Route as importContactsRoute } from './routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
 import { Route as newOnsiteFormRoute } from './routes/workspaces/$workspaceId/onsite-forms/new.tsx'
 import { Route as workspaceRoute } from './routes/workspaces/$workspaceId/route.tsx'
+import { Route as newAdPlatformRoute } from './routes/workspaces/$workspaceId/settings/ad-platforms/new.tsx'
+import { Route as newAdConnectionRoute } from './routes/workspaces/$workspaceId/settings/ad-platforms/new_.$providerId.tsx'
 import { Route as newApiTokenRoute } from './routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
 import { Route as newPersonalTokenRoute } from './routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
 import { Route as dataSourcesRoute } from './routes/workspaces/$workspaceId/settings/data-sources.tsx'
@@ -293,6 +295,8 @@ test('a user who does not owe the Sign-up survey is never sent to it', async () 
 
 test.each([
   { address: 'data-sources/new', route: newDataSourceRoute },
+  { address: 'ad-platforms/new', route: newAdPlatformRoute },
+  { address: 'ad-platforms/new/fixture-ad-platform', route: newAdConnectionRoute },
   { address: 'domains/new', route: newSendingDomainRoute },
   { address: 'team/invitations/new', route: newTeamInvitationRoute },
   { address: 'team/access/join-domains/new', route: newJoinDomainRoute },

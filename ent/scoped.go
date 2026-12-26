@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -120,6 +121,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
@@ -228,6 +230,18 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"idempotency_keys", "api_token_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"idempotency_keys", "api_token_id"}]["APIToken"] = edgeRef{edge: "idempotency_keys", entity: "IdempotencyKey"}
+	if serves[column{"ad_audiences", "connection_id"}] == nil {
+		serves[column{"ad_audiences", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_audiences", "connection_id"}]["AdAudience"] = edgeRef{edge: "connection", entity: "Connection"}
+	if serves[column{"ad_audiences", "segment_id"}] == nil {
+		serves[column{"ad_audiences", "segment_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_audiences", "segment_id"}]["AdAudience"] = edgeRef{edge: "segment", entity: "Segment"}
+	if serves[column{"ad_audiences", "segment_version_id"}] == nil {
+		serves[column{"ad_audiences", "segment_version_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_audiences", "segment_version_id"}]["AdAudience"] = edgeRef{edge: "segment_version", entity: "SegmentVersion"}
 	if serves[column{"automation_versions", "automation_id"}] == nil {
 		serves[column{"automation_versions", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -404,6 +418,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"connection_topic_subscriptions", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"connection_topic_subscriptions", "connection_id"}]["Connection"] = edgeRef{edge: "topic_subscriptions", entity: "ConnectionTopicSubscription"}
+	if serves[column{"ad_audiences", "connection_id"}] == nil {
+		serves[column{"ad_audiences", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_audiences", "connection_id"}]["Connection"] = edgeRef{edge: "ad_audiences", entity: "AdAudience"}
 	if serves[column{"connection_provider_state", "connection_id"}] == nil {
 		serves[column{"connection_provider_state", "connection_id"}] = map[string]edgeRef{}
 	}
@@ -2119,6 +2137,1642 @@ const (
 	RoleOf_APITokenScopedUpdate_Modify = RoleStep
 	RoleOf_APITokenScopedUpdate_Save   = RoleStep
 	RoleOf_APITokenScopedUpdate_Exec   = RoleStep
+)
+
+// AdAudienceScoped reaches AdAudience entities of one Workspace.
+type AdAudienceScoped struct{ s *Scoped }
+
+// AdAudience returns the AdAudience entities of the Workspace.
+func (s *Scoped) AdAudience() *AdAudienceScoped { return &AdAudienceScoped{s: s} }
+
+const (
+	TypeOf_AdAudienceScoped             = TypeWrapper
+	EntityOf_AdAudienceScoped           = "AdAudience"
+	RoleOf_Scoped_AdAudience            = RoleNone
+	RoleOf_AdAudienceScoped_Query       = RoleRead
+	RoleOf_AdAudienceScoped_Get         = RoleRead
+	RoleOf_AdAudienceScoped_DeleteOneID = RoleStart
+	RoleOf_AdAudienceScoped_UpdateOneID = RoleStart
+	RoleOf_AdAudienceScoped_Delete      = RoleStart
+	RoleOf_AdAudienceScoped_Create      = RoleStart
+	RoleOf_AdAudienceScoped_CreateBulk  = RoleStart
+	RoleOf_AdAudienceScoped_Update      = RoleStart
+)
+
+// inAdAudience confines predicates of AdAudience rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAdAudience(ps ...predicate.AdAudience) []predicate.AdAudience {
+	return append([]predicate.AdAudience{adaudience.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AdAudience query already confined to the Workspace.
+func (t *AdAudienceScoped) Query() *AdAudienceQuery {
+	return t.s.c.AdAudience.Query().Where(t.s.inAdAudience()...)
+}
+
+// Get returns the AdAudience with the id; a row of another Workspace is not found.
+func (t *AdAudienceScoped) Get(ctx context.Context, id int64) (*AdAudience, error) {
+	return t.Query().Where(adaudience.ID(id)).Only(ctx)
+}
+
+// writeAdAudience runs a write of AdAudience rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeAdAudience(ctx context.Context, verb string, where []predicate.AdAudience, unchanged unchangedRows, run func(s *Scoped) (wrote[AdAudience], error)) error {
+	return refusedReference(s.unrefusedWriteAdAudience(ctx, verb, where, unchanged, run), "AdAudience")
+}
+
+// refusedParentsAdAudience is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// AdAudience rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsAdAudience(ctx context.Context, err error, ms ...*AdAudienceMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteAdAudience is writeAdAudience before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteAdAudience(ctx context.Context, verb string, where []predicate.AdAudience, unchanged unchangedRows, run func(s *Scoped) (wrote[AdAudience], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// AdAudienceScopedDeleteOne deletes one AdAudience: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AdAudienceScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdAudience
+}
+
+// DeleteOneID deletes the AdAudience with the id; a row of another Workspace is not found.
+func (t *AdAudienceScoped) DeleteOneID(id int64) *AdAudienceScopedDeleteOne {
+	return &AdAudienceScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdAudienceScopedDeleteOne) Where(ps ...predicate.AdAudience) *AdAudienceScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdAudienceScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AdAudienceScopedDeleteOne     = "AdAudience"
+	RoleOf_AdAudienceScopedDeleteOne_Where = RoleStep
+	RoleOf_AdAudienceScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AdAudienceScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAdAudience(x.where...)
+	return x.s.writeAdAudience(ctx, "delete", append([]predicate.AdAudience{adaudience.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AdAudience], error) {
+		return wrote[AdAudience]{gone: true}, s.c.AdAudience.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AdAudienceScopedDelete deletes the AdAudience rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AdAudienceScopedDelete struct {
+	s     *Scoped
+	where []predicate.AdAudience
+}
+
+// Delete deletes the AdAudience entities of the Workspace that match the predicates.
+func (t *AdAudienceScoped) Delete() *AdAudienceScopedDelete {
+	return &AdAudienceScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdAudienceScopedDelete) Where(ps ...predicate.AdAudience) *AdAudienceScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdAudienceScopedDelete       = TypeScopedDelete
+	EntityOf_AdAudienceScopedDelete     = "AdAudience"
+	RoleOf_AdAudienceScopedDelete_Where = RoleStep
+	RoleOf_AdAudienceScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AdAudienceScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAdAudience(x.where...)
+	var n int
+	err := x.s.writeAdAudience(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AdAudience], error) {
+		var err error
+		n, err = s.c.AdAudience.Delete().Where(where...).Exec(ctx)
+		return wrote[AdAudience]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AdAudienceScopedCreate creates a AdAudience of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AdAudienceScopedCreate struct {
+	s   *Scoped
+	set []func(*AdAudienceCreate)
+}
+
+// Create starts a AdAudience in the Workspace.
+func (t *AdAudienceScoped) Create() *AdAudienceScopedCreate {
+	return &AdAudienceScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *AdAudienceScopedCreate) raw(s *Scoped) *AdAudienceCreate {
+	b := s.c.AdAudience.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *AdAudienceScopedCreate) build(s *Scoped) *AdAudienceCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *AdAudienceScopedCreate) SetCreatedAt(v time.Time) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableCreatedAt(v *time.Time) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdAudienceScopedCreate) SetUpdatedAt(v time.Time) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableUpdatedAt(v *time.Time) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetConnectionID sets the "connection_id" field.
+func (x *AdAudienceScopedCreate) SetConnectionID(v int64) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetConnectionID = RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *AdAudienceScopedCreate) SetSegmentID(v int64) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetSegmentID = RoleStep
+
+// SetSegmentVersionID sets the "segment_version_id" field.
+func (x *AdAudienceScopedCreate) SetSegmentVersionID(v int64) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetSegmentVersionID(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetSegmentVersionID = RoleStep
+
+// SetName sets the "name" field.
+func (x *AdAudienceScopedCreate) SetName(v string) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetName = RoleStep
+
+// SetExternalID sets the "external_id" field.
+func (x *AdAudienceScopedCreate) SetExternalID(v string) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetExternalID(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetExternalID = RoleStep
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableExternalID(v *string) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetExternalID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableExternalID = RoleStep
+
+// SetWantedState sets the "wanted_state" field.
+func (x *AdAudienceScopedCreate) SetWantedState(v adaudiencestate.Wanted) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetWantedState(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetWantedState = RoleStep
+
+// SetPlatformState sets the "platform_state" field.
+func (x *AdAudienceScopedCreate) SetPlatformState(v adaudiencestate.State) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetPlatformState(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetPlatformState = RoleStep
+
+// SetIssue sets the "issue" field.
+func (x *AdAudienceScopedCreate) SetIssue(v adaudiencestate.Issue) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetIssue(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetIssue = RoleStep
+
+// SetNillableIssue sets the "issue" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableIssue(v *adaudiencestate.Issue) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetIssue(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableIssue = RoleStep
+
+// SetPeopleSent sets the "people_sent" field.
+func (x *AdAudienceScopedCreate) SetPeopleSent(v int64) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetPeopleSent(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetPeopleSent = RoleStep
+
+// SetLastListAt sets the "last_list_at" field.
+func (x *AdAudienceScopedCreate) SetLastListAt(v time.Time) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetLastListAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetLastListAt = RoleStep
+
+// SetNillableLastListAt sets the "last_list_at" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableLastListAt(v *time.Time) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetLastListAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableLastListAt = RoleStep
+
+// SetSentAt sets the "sent_at" field.
+func (x *AdAudienceScopedCreate) SetSentAt(v time.Time) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetSentAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetSentAt = RoleStep
+
+// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableSentAt(v *time.Time) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableSentAt = RoleStep
+
+// SetSentPeople sets the "sent_people" field.
+func (x *AdAudienceScopedCreate) SetSentPeople(v int64) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetSentPeople = RoleStep
+
+// SetNillableSentPeople sets the "sent_people" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableSentPeople(v *int64) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetSentPeople(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableSentPeople = RoleStep
+
+// SetNextSyncAt sets the "next_sync_at" field.
+func (x *AdAudienceScopedCreate) SetNextSyncAt(v time.Time) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetNextSyncAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNextSyncAt = RoleStep
+
+// SetNillableNextSyncAt sets the "next_sync_at" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableNextSyncAt(v *time.Time) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetNextSyncAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableNextSyncAt = RoleStep
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *AdAudienceScopedCreate) SetLeaseEndsAt(v time.Time) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableLeaseEndsAt(v *time.Time) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableLeaseEndsAt = RoleStep
+
+// SetOperation sets the "operation" field.
+func (x *AdAudienceScopedCreate) SetOperation(v string) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetOperation(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetOperation = RoleStep
+
+// SetNillableOperation sets the "operation" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableOperation(v *string) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableOperation = RoleStep
+
+// SetRevision sets the "revision" field.
+func (x *AdAudienceScopedCreate) SetRevision(v int64) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetRevision(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetRevision = RoleStep
+
+// SetCallState sets the "call_state" field.
+func (x *AdAudienceScopedCreate) SetCallState(v adaudiencestate.Call) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetCallState(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetCallState = RoleStep
+
+// SetStatedBy sets the "stated_by" field.
+func (x *AdAudienceScopedCreate) SetStatedBy(v int64) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetStatedBy(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetStatedBy = RoleStep
+
+// SetNillableStatedBy sets the "stated_by" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableStatedBy(v *int64) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetStatedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableStatedBy = RoleStep
+
+// SetStatedAt sets the "stated_at" field.
+func (x *AdAudienceScopedCreate) SetStatedAt(v time.Time) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetStatedAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetStatedAt = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *AdAudienceScopedCreate) SetConnection(v *Connection) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetConnection = RoleStep
+
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *AdAudienceScopedCreate) SetSegment(v *Segment) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetSegment = RoleStep
+
+// SetSegmentVersion sets the "segment_version" edge to the SegmentVersion entity.
+func (x *AdAudienceScopedCreate) SetSegmentVersion(v *SegmentVersion) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetSegmentVersion = RoleStep
+
+// SetStaterID sets the "stater" edge to the User entity by ID.
+func (x *AdAudienceScopedCreate) SetStaterID(id int64) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetStaterID(id) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetStaterID = RoleStep
+
+// SetNillableStaterID sets the "stater" edge to the User entity by ID if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableStaterID(id *int64) *AdAudienceScopedCreate {
+	if id != nil {
+		x.SetStaterID(*id)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableStaterID = RoleStep
+
+// SetStater sets the "stater" edge to the User entity.
+func (x *AdAudienceScopedCreate) SetStater(v *User) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetStater(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetStater = RoleStep
+
+const (
+	TypeOf_AdAudienceScopedCreate      = TypeScopedCreate
+	EntityOf_AdAudienceScopedCreate    = "AdAudience"
+	RoleOf_AdAudienceScopedCreate_Save = RoleStep
+	RoleOf_AdAudienceScopedCreate_Exec = RoleStep
+)
+
+// Save creates the AdAudience.
+func (x *AdAudienceScopedCreate) Save(ctx context.Context) (*AdAudience, error) {
+	var created *AdAudience
+	err := x.s.writeAdAudience(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdAudience], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsAdAudience(ctx, err, b.Mutation())
+			return wrote[AdAudience]{}, err
+		}
+		return wrote[AdAudience]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdAudienceScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AdAudienceScopedCreateBulk creates several AdAudience entities of one Workspace at once.
+type AdAudienceScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AdAudienceScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AdAudienceScoped) CreateBulk(xs ...*AdAudienceScopedCreate) *AdAudienceScopedCreateBulk {
+	return &AdAudienceScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AdAudienceScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AdAudience: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *AdAudienceScopedCreateBulk) build(s *Scoped) *AdAudienceCreateBulk {
+	builders := make([]*AdAudienceCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.AdAudience.CreateBulk(builders...)
+}
+
+// Save creates the AdAudience entities.
+func (b *AdAudienceScopedCreateBulk) Save(ctx context.Context) ([]*AdAudience, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AdAudience
+	err := b.s.writeAdAudience(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdAudience], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsAdAudience(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[AdAudience]{}, err
+		}
+		return wrote[AdAudience]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AdAudienceScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdAudienceScopedCreateBulk      = TypeScopedCreate
+	EntityOf_AdAudienceScopedCreateBulk    = "AdAudience"
+	RoleOf_AdAudienceScopedCreateBulk_Save = RoleStep
+	RoleOf_AdAudienceScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// AdAudienceScopedUpdateOne updates one AdAudience. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AdAudienceScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdAudience
+	set   []func(*AdAudienceUpdateOne)
+}
+
+// UpdateOneID updates the AdAudience with the id; a row of another Workspace is not found.
+func (t *AdAudienceScoped) UpdateOneID(id int64) *AdAudienceScopedUpdateOne {
+	return &AdAudienceScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdAudienceScopedUpdateOne) Where(ps ...predicate.AdAudience) *AdAudienceScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdAudienceScopedUpdateOne) SetUpdatedAt(v time.Time) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetSegmentVersionID sets the "segment_version_id" field.
+func (x *AdAudienceScopedUpdateOne) SetSegmentVersionID(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetSegmentVersionID(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetSegmentVersionID = RoleStep
+
+// SetNillableSegmentVersionID sets the "segment_version_id" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableSegmentVersionID(v *int64) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetSegmentVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableSegmentVersionID = RoleStep
+
+// SetExternalID sets the "external_id" field.
+func (x *AdAudienceScopedUpdateOne) SetExternalID(v string) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetExternalID(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetExternalID = RoleStep
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableExternalID(v *string) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetExternalID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableExternalID = RoleStep
+
+// ClearExternalID clears the value of the "external_id" field.
+func (x *AdAudienceScopedUpdateOne) ClearExternalID() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearExternalID() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearExternalID = RoleStep
+
+// SetWantedState sets the "wanted_state" field.
+func (x *AdAudienceScopedUpdateOne) SetWantedState(v adaudiencestate.Wanted) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetWantedState(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetWantedState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetWantedState = "WantedState"
+
+// SetNillableWantedState sets the "wanted_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableWantedState(v *adaudiencestate.Wanted) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetWantedState(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableWantedState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetNillableWantedState = "WantedState"
+
+// SetPlatformState sets the "platform_state" field.
+func (x *AdAudienceScopedUpdateOne) SetPlatformState(v adaudiencestate.State) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetPlatformState(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetPlatformState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetPlatformState = "PlatformState"
+
+// SetNillablePlatformState sets the "platform_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillablePlatformState(v *adaudiencestate.State) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetPlatformState(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillablePlatformState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetNillablePlatformState = "PlatformState"
+
+// SetIssue sets the "issue" field.
+func (x *AdAudienceScopedUpdateOne) SetIssue(v adaudiencestate.Issue) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetIssue(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetIssue = RoleStep
+
+// SetNillableIssue sets the "issue" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableIssue(v *adaudiencestate.Issue) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetIssue(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableIssue = RoleStep
+
+// ClearIssue clears the value of the "issue" field.
+func (x *AdAudienceScopedUpdateOne) ClearIssue() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearIssue() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearIssue = RoleStep
+
+// SetPeopleSent sets the "people_sent" field.
+func (x *AdAudienceScopedUpdateOne) SetPeopleSent(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetPeopleSent(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetPeopleSent = RoleStep
+
+// SetNillablePeopleSent sets the "people_sent" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillablePeopleSent(v *int64) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetPeopleSent(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillablePeopleSent = RoleStep
+
+// AddPeopleSent adds value to the "people_sent" field.
+func (x *AdAudienceScopedUpdateOne) AddPeopleSent(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.AddPeopleSent(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_AddPeopleSent = RoleStep
+
+// SetLastListAt sets the "last_list_at" field.
+func (x *AdAudienceScopedUpdateOne) SetLastListAt(v time.Time) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetLastListAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetLastListAt = RoleStep
+
+// SetNillableLastListAt sets the "last_list_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableLastListAt(v *time.Time) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetLastListAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableLastListAt = RoleStep
+
+// ClearLastListAt clears the value of the "last_list_at" field.
+func (x *AdAudienceScopedUpdateOne) ClearLastListAt() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearLastListAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearLastListAt = RoleStep
+
+// SetSentAt sets the "sent_at" field.
+func (x *AdAudienceScopedUpdateOne) SetSentAt(v time.Time) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetSentAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetSentAt = RoleStep
+
+// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableSentAt(v *time.Time) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableSentAt = RoleStep
+
+// ClearSentAt clears the value of the "sent_at" field.
+func (x *AdAudienceScopedUpdateOne) ClearSentAt() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearSentAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearSentAt = RoleStep
+
+// SetSentPeople sets the "sent_people" field.
+func (x *AdAudienceScopedUpdateOne) SetSentPeople(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetSentPeople = RoleStep
+
+// SetNillableSentPeople sets the "sent_people" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableSentPeople(v *int64) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetSentPeople(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableSentPeople = RoleStep
+
+// AddSentPeople adds value to the "sent_people" field.
+func (x *AdAudienceScopedUpdateOne) AddSentPeople(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.AddSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_AddSentPeople = RoleStep
+
+// ClearSentPeople clears the value of the "sent_people" field.
+func (x *AdAudienceScopedUpdateOne) ClearSentPeople() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearSentPeople() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearSentPeople = RoleStep
+
+// SetNextSyncAt sets the "next_sync_at" field.
+func (x *AdAudienceScopedUpdateOne) SetNextSyncAt(v time.Time) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetNextSyncAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNextSyncAt = RoleStep
+
+// SetNillableNextSyncAt sets the "next_sync_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableNextSyncAt(v *time.Time) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetNextSyncAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableNextSyncAt = RoleStep
+
+// ClearNextSyncAt clears the value of the "next_sync_at" field.
+func (x *AdAudienceScopedUpdateOne) ClearNextSyncAt() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearNextSyncAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearNextSyncAt = RoleStep
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *AdAudienceScopedUpdateOne) SetLeaseEndsAt(v time.Time) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableLeaseEndsAt = RoleStep
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (x *AdAudienceScopedUpdateOne) ClearLeaseEndsAt() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearLeaseEndsAt = RoleStep
+
+// SetOperation sets the "operation" field.
+func (x *AdAudienceScopedUpdateOne) SetOperation(v string) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetOperation(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetOperation = RoleStep
+
+// SetNillableOperation sets the "operation" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableOperation(v *string) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableOperation = RoleStep
+
+// ClearOperation clears the value of the "operation" field.
+func (x *AdAudienceScopedUpdateOne) ClearOperation() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearOperation() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearOperation = RoleStep
+
+// SetRevision sets the "revision" field.
+func (x *AdAudienceScopedUpdateOne) SetRevision(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetRevision(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetRevision = RoleStep
+
+// SetNillableRevision sets the "revision" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableRevision(v *int64) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetRevision(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableRevision = RoleStep
+
+// AddRevision adds value to the "revision" field.
+func (x *AdAudienceScopedUpdateOne) AddRevision(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.AddRevision(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_AddRevision = RoleStep
+
+// SetCallState sets the "call_state" field.
+func (x *AdAudienceScopedUpdateOne) SetCallState(v adaudiencestate.Call) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetCallState(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetCallState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetCallState = "CallState"
+
+// SetNillableCallState sets the "call_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableCallState(v *adaudiencestate.Call) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetCallState(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableCallState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetNillableCallState = "CallState"
+
+// SetStatedBy sets the "stated_by" field.
+func (x *AdAudienceScopedUpdateOne) SetStatedBy(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetStatedBy(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetStatedBy = RoleStep
+
+// SetNillableStatedBy sets the "stated_by" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableStatedBy(v *int64) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetStatedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableStatedBy = RoleStep
+
+// ClearStatedBy clears the value of the "stated_by" field.
+func (x *AdAudienceScopedUpdateOne) ClearStatedBy() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearStatedBy() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearStatedBy = RoleStep
+
+// SetStatedAt sets the "stated_at" field.
+func (x *AdAudienceScopedUpdateOne) SetStatedAt(v time.Time) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetStatedAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetStatedAt = RoleStep
+
+// SetNillableStatedAt sets the "stated_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableStatedAt(v *time.Time) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetStatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableStatedAt = RoleStep
+
+// SetSegmentVersion sets the "segment_version" edge to the SegmentVersion entity.
+func (x *AdAudienceScopedUpdateOne) SetSegmentVersion(v *SegmentVersion) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetSegmentVersion = RoleStep
+
+// ClearSegmentVersion clears the "segment_version" edge to the SegmentVersion entity.
+func (x *AdAudienceScopedUpdateOne) ClearSegmentVersion() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearSegmentVersion() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearSegmentVersion = RoleStep
+
+// SetStaterID sets the "stater" edge to the User entity by ID.
+func (x *AdAudienceScopedUpdateOne) SetStaterID(id int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetStaterID(id) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetStaterID = RoleStep
+
+// SetNillableStaterID sets the "stater" edge to the User entity by ID if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableStaterID(id *int64) *AdAudienceScopedUpdateOne {
+	if id != nil {
+		x.SetStaterID(*id)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableStaterID = RoleStep
+
+// SetStater sets the "stater" edge to the User entity.
+func (x *AdAudienceScopedUpdateOne) SetStater(v *User) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetStater(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetStater = RoleStep
+
+// ClearStater clears the "stater" edge to the User entity.
+func (x *AdAudienceScopedUpdateOne) ClearStater() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearStater() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearStater = RoleStep
+
+// Save updates the AdAudience.
+func (x *AdAudienceScopedUpdateOne) Save(ctx context.Context) (*AdAudience, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *AdAudienceScopedUpdateOne) build(s *Scoped) *AdAudienceUpdateOne {
+	b := s.c.AdAudience.UpdateOneID(x.id).Where(s.inAdAudience(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AdAudienceScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AdAudience, error) {
+	where := x.s.inAdAudience(x.where...)
+	var updated *AdAudience
+	err := x.s.writeAdAudience(ctx, verb, append([]predicate.AdAudience{adaudience.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AdAudience], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsAdAudience(ctx, err, b.Mutation())
+		return wrote[AdAudience]{rows: []*AdAudience{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdAudienceScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdAudienceScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AdAudienceScopedUpdateOne     = "AdAudience"
+	RoleOf_AdAudienceScopedUpdateOne_Where = RoleStep
+	RoleOf_AdAudienceScopedUpdateOne_Save  = RoleStep
+	RoleOf_AdAudienceScopedUpdateOne_Exec  = RoleStep
+)
+
+// AdAudienceScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AdAudienceScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AdAudience
+	set   []func(*AdAudienceUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AdAudience entities of the Workspace that match the predicates.
+func (t *AdAudienceScoped) Update() *AdAudienceScopedUpdate {
+	return &AdAudienceScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdAudienceScopedUpdate) Where(ps ...predicate.AdAudience) *AdAudienceScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AdAudienceScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AdAudienceScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(adaudience.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AdAudienceUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdAudienceScopedUpdate) SetUpdatedAt(v time.Time) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetSegmentVersionID sets the "segment_version_id" field.
+func (x *AdAudienceScopedUpdate) SetSegmentVersionID(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetSegmentVersionID(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetSegmentVersionID = RoleStep
+
+// SetNillableSegmentVersionID sets the "segment_version_id" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableSegmentVersionID(v *int64) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetSegmentVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableSegmentVersionID = RoleStep
+
+// SetExternalID sets the "external_id" field.
+func (x *AdAudienceScopedUpdate) SetExternalID(v string) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetExternalID(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetExternalID = RoleStep
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableExternalID(v *string) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetExternalID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableExternalID = RoleStep
+
+// ClearExternalID clears the value of the "external_id" field.
+func (x *AdAudienceScopedUpdate) ClearExternalID() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearExternalID() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearExternalID = RoleStep
+
+// SetWantedState sets the "wanted_state" field.
+func (x *AdAudienceScopedUpdate) SetWantedState(v adaudiencestate.Wanted) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetWantedState(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetWantedState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetWantedState = "WantedState"
+
+// SetNillableWantedState sets the "wanted_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableWantedState(v *adaudiencestate.Wanted) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetWantedState(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableWantedState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetNillableWantedState = "WantedState"
+
+// SetPlatformState sets the "platform_state" field.
+func (x *AdAudienceScopedUpdate) SetPlatformState(v adaudiencestate.State) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetPlatformState(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetPlatformState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetPlatformState = "PlatformState"
+
+// SetNillablePlatformState sets the "platform_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillablePlatformState(v *adaudiencestate.State) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetPlatformState(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillablePlatformState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetNillablePlatformState = "PlatformState"
+
+// SetIssue sets the "issue" field.
+func (x *AdAudienceScopedUpdate) SetIssue(v adaudiencestate.Issue) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetIssue(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetIssue = RoleStep
+
+// SetNillableIssue sets the "issue" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableIssue(v *adaudiencestate.Issue) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetIssue(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableIssue = RoleStep
+
+// ClearIssue clears the value of the "issue" field.
+func (x *AdAudienceScopedUpdate) ClearIssue() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearIssue() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearIssue = RoleStep
+
+// SetPeopleSent sets the "people_sent" field.
+func (x *AdAudienceScopedUpdate) SetPeopleSent(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetPeopleSent(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetPeopleSent = RoleStep
+
+// SetNillablePeopleSent sets the "people_sent" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillablePeopleSent(v *int64) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetPeopleSent(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillablePeopleSent = RoleStep
+
+// AddPeopleSent adds value to the "people_sent" field.
+func (x *AdAudienceScopedUpdate) AddPeopleSent(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.AddPeopleSent(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_AddPeopleSent = RoleStep
+
+// SetLastListAt sets the "last_list_at" field.
+func (x *AdAudienceScopedUpdate) SetLastListAt(v time.Time) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetLastListAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetLastListAt = RoleStep
+
+// SetNillableLastListAt sets the "last_list_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableLastListAt(v *time.Time) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetLastListAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableLastListAt = RoleStep
+
+// ClearLastListAt clears the value of the "last_list_at" field.
+func (x *AdAudienceScopedUpdate) ClearLastListAt() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearLastListAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearLastListAt = RoleStep
+
+// SetSentAt sets the "sent_at" field.
+func (x *AdAudienceScopedUpdate) SetSentAt(v time.Time) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetSentAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetSentAt = RoleStep
+
+// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableSentAt(v *time.Time) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableSentAt = RoleStep
+
+// ClearSentAt clears the value of the "sent_at" field.
+func (x *AdAudienceScopedUpdate) ClearSentAt() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearSentAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearSentAt = RoleStep
+
+// SetSentPeople sets the "sent_people" field.
+func (x *AdAudienceScopedUpdate) SetSentPeople(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetSentPeople = RoleStep
+
+// SetNillableSentPeople sets the "sent_people" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableSentPeople(v *int64) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetSentPeople(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableSentPeople = RoleStep
+
+// AddSentPeople adds value to the "sent_people" field.
+func (x *AdAudienceScopedUpdate) AddSentPeople(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.AddSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_AddSentPeople = RoleStep
+
+// ClearSentPeople clears the value of the "sent_people" field.
+func (x *AdAudienceScopedUpdate) ClearSentPeople() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearSentPeople() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearSentPeople = RoleStep
+
+// SetNextSyncAt sets the "next_sync_at" field.
+func (x *AdAudienceScopedUpdate) SetNextSyncAt(v time.Time) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetNextSyncAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNextSyncAt = RoleStep
+
+// SetNillableNextSyncAt sets the "next_sync_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableNextSyncAt(v *time.Time) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetNextSyncAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableNextSyncAt = RoleStep
+
+// ClearNextSyncAt clears the value of the "next_sync_at" field.
+func (x *AdAudienceScopedUpdate) ClearNextSyncAt() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearNextSyncAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearNextSyncAt = RoleStep
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *AdAudienceScopedUpdate) SetLeaseEndsAt(v time.Time) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableLeaseEndsAt(v *time.Time) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableLeaseEndsAt = RoleStep
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (x *AdAudienceScopedUpdate) ClearLeaseEndsAt() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearLeaseEndsAt = RoleStep
+
+// SetOperation sets the "operation" field.
+func (x *AdAudienceScopedUpdate) SetOperation(v string) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetOperation(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetOperation = RoleStep
+
+// SetNillableOperation sets the "operation" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableOperation(v *string) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableOperation = RoleStep
+
+// ClearOperation clears the value of the "operation" field.
+func (x *AdAudienceScopedUpdate) ClearOperation() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearOperation() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearOperation = RoleStep
+
+// SetRevision sets the "revision" field.
+func (x *AdAudienceScopedUpdate) SetRevision(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetRevision(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetRevision = RoleStep
+
+// SetNillableRevision sets the "revision" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableRevision(v *int64) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetRevision(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableRevision = RoleStep
+
+// AddRevision adds value to the "revision" field.
+func (x *AdAudienceScopedUpdate) AddRevision(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.AddRevision(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_AddRevision = RoleStep
+
+// SetCallState sets the "call_state" field.
+func (x *AdAudienceScopedUpdate) SetCallState(v adaudiencestate.Call) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetCallState(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetCallState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetCallState = "CallState"
+
+// SetNillableCallState sets the "call_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableCallState(v *adaudiencestate.Call) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetCallState(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableCallState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetNillableCallState = "CallState"
+
+// SetStatedBy sets the "stated_by" field.
+func (x *AdAudienceScopedUpdate) SetStatedBy(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetStatedBy(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetStatedBy = RoleStep
+
+// SetNillableStatedBy sets the "stated_by" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableStatedBy(v *int64) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetStatedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableStatedBy = RoleStep
+
+// ClearStatedBy clears the value of the "stated_by" field.
+func (x *AdAudienceScopedUpdate) ClearStatedBy() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearStatedBy() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearStatedBy = RoleStep
+
+// SetStatedAt sets the "stated_at" field.
+func (x *AdAudienceScopedUpdate) SetStatedAt(v time.Time) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetStatedAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetStatedAt = RoleStep
+
+// SetNillableStatedAt sets the "stated_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableStatedAt(v *time.Time) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetStatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableStatedAt = RoleStep
+
+// SetSegmentVersion sets the "segment_version" edge to the SegmentVersion entity.
+func (x *AdAudienceScopedUpdate) SetSegmentVersion(v *SegmentVersion) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetSegmentVersion = RoleStep
+
+// ClearSegmentVersion clears the "segment_version" edge to the SegmentVersion entity.
+func (x *AdAudienceScopedUpdate) ClearSegmentVersion() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearSegmentVersion() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearSegmentVersion = RoleStep
+
+// SetStaterID sets the "stater" edge to the User entity by ID.
+func (x *AdAudienceScopedUpdate) SetStaterID(id int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetStaterID(id) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetStaterID = RoleStep
+
+// SetNillableStaterID sets the "stater" edge to the User entity by ID if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableStaterID(id *int64) *AdAudienceScopedUpdate {
+	if id != nil {
+		x.SetStaterID(*id)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableStaterID = RoleStep
+
+// SetStater sets the "stater" edge to the User entity.
+func (x *AdAudienceScopedUpdate) SetStater(v *User) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetStater(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetStater = RoleStep
+
+// ClearStater clears the "stater" edge to the User entity.
+func (x *AdAudienceScopedUpdate) ClearStater() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearStater() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearStater = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *AdAudienceScopedUpdate) build(s *Scoped) *AdAudienceUpdate {
+	b := s.c.AdAudience.Update().Where(s.inAdAudience(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *AdAudienceScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAdAudience(x.where...)
+	var n int
+	err := x.s.writeAdAudience(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AdAudience], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsAdAudience(ctx, err, b.Mutation())
+		return wrote[AdAudience]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AdAudienceScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdAudienceScopedUpdate        = TypeScopedUpdate
+	EntityOf_AdAudienceScopedUpdate      = "AdAudience"
+	RoleOf_AdAudienceScopedUpdate_Where  = RoleStep
+	RoleOf_AdAudienceScopedUpdate_Modify = RoleStep
+	RoleOf_AdAudienceScopedUpdate_Save   = RoleStep
+	RoleOf_AdAudienceScopedUpdate_Exec   = RoleStep
 )
 
 // AttentionBaselineScoped reaches AttentionBaseline entities of one Workspace.
@@ -26503,6 +28157,19 @@ func (s *Scoped) refusedParentsConnection(ctx context.Context, err error, ms ...
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.AdAudiencesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.AdAudience.Query().Where(adaudience.IDIn(ids...), adaudience.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("ad_audiences: AdAudience: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			if id, ok := m.ProviderStateID(); ok {
 				ids = append(ids, id)
 			}
@@ -27124,6 +28791,22 @@ func (x *ConnectionScopedCreate) AddTopicSubscriptions(v ...*ConnectionTopicSubs
 }
 
 const RoleOf_ConnectionScopedCreate_AddTopicSubscriptions = RoleStep
+
+// AddAdAudienceIDs adds the "ad_audiences" edge to the AdAudience entity by IDs.
+func (x *ConnectionScopedCreate) AddAdAudienceIDs(ids ...int64) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.AddAdAudienceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_AddAdAudienceIDs = RoleStep
+
+// AddAdAudiences adds the "ad_audiences" edges to the AdAudience entity.
+func (x *ConnectionScopedCreate) AddAdAudiences(v ...*AdAudience) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.AddAdAudiences(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_AddAdAudiences = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedCreate) SetProviderStateID(id int64) *ConnectionScopedCreate {
@@ -27950,6 +29633,46 @@ func (x *ConnectionScopedUpdateOne) RemoveTopicSubscriptions(v ...*ConnectionTop
 
 const RoleOf_ConnectionScopedUpdateOne_RemoveTopicSubscriptions = RoleStep
 
+// AddAdAudienceIDs adds the "ad_audiences" edge to the AdAudience entity by IDs.
+func (x *ConnectionScopedUpdateOne) AddAdAudienceIDs(ids ...int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddAdAudienceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_AddAdAudienceIDs = RoleStep
+
+// AddAdAudiences adds the "ad_audiences" edges to the AdAudience entity.
+func (x *ConnectionScopedUpdateOne) AddAdAudiences(v ...*AdAudience) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddAdAudiences(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_AddAdAudiences = RoleStep
+
+// ClearAdAudiences clears the "ad_audiences" edges to the AdAudience entity.
+func (x *ConnectionScopedUpdateOne) ClearAdAudiences() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearAdAudiences() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearAdAudiences = RoleStep
+
+// RemoveAdAudienceIDs removes the "ad_audiences" edge to AdAudience entities by IDs.
+func (x *ConnectionScopedUpdateOne) RemoveAdAudienceIDs(ids ...int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveAdAudienceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_RemoveAdAudienceIDs = RoleStep
+
+// RemoveAdAudiences removes "ad_audiences" edges to AdAudience entities.
+func (x *ConnectionScopedUpdateOne) RemoveAdAudiences(v ...*AdAudience) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveAdAudiences(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_RemoveAdAudiences = RoleStep
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedUpdateOne) SetProviderStateID(id int64) *ConnectionScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetProviderStateID(id) })
@@ -28660,6 +30383,46 @@ func (x *ConnectionScopedUpdate) RemoveTopicSubscriptions(v ...*ConnectionTopicS
 }
 
 const RoleOf_ConnectionScopedUpdate_RemoveTopicSubscriptions = RoleStep
+
+// AddAdAudienceIDs adds the "ad_audiences" edge to the AdAudience entity by IDs.
+func (x *ConnectionScopedUpdate) AddAdAudienceIDs(ids ...int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddAdAudienceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_AddAdAudienceIDs = RoleStep
+
+// AddAdAudiences adds the "ad_audiences" edges to the AdAudience entity.
+func (x *ConnectionScopedUpdate) AddAdAudiences(v ...*AdAudience) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddAdAudiences(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_AddAdAudiences = RoleStep
+
+// ClearAdAudiences clears the "ad_audiences" edges to the AdAudience entity.
+func (x *ConnectionScopedUpdate) ClearAdAudiences() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearAdAudiences() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearAdAudiences = RoleStep
+
+// RemoveAdAudienceIDs removes the "ad_audiences" edge to AdAudience entities by IDs.
+func (x *ConnectionScopedUpdate) RemoveAdAudienceIDs(ids ...int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveAdAudienceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_RemoveAdAudienceIDs = RoleStep
+
+// RemoveAdAudiences removes "ad_audiences" edges to AdAudience entities.
+func (x *ConnectionScopedUpdate) RemoveAdAudiences(v ...*AdAudience) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveAdAudiences(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_RemoveAdAudiences = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedUpdate) SetProviderStateID(id int64) *ConnectionScopedUpdate {

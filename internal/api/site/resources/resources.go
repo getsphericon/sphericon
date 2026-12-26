@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -100,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -1004,6 +1006,14 @@ type Converter interface {
 	ConnectionsToResources(source []connections.Account) []siteapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) siteapi.ConnectionSender
 	// goverter:enum:transform value
+	AdAudienceWantedToResource(source adaudiencestate.Wanted) siteapi.SiteAdAudienceWanted
+	// goverter:enum:transform value
+	AdAudienceStateToResource(source adaudiencestate.State) siteapi.SiteAdAudienceState
+	// goverter:enum:transform value
+	AdAudienceIssueToResource(source adaudiencestate.Issue) siteapi.SiteAdAudienceIssue
+	// goverter:enum:transform value
+	AdAudienceHoldToResource(source adaudiences.Hold) siteapi.SiteAdAudienceHold
+	// goverter:enum:transform value
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
 	// goverter:map DeleteBlockedBy | connectionDeleteBlocker
 	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.SiteConnectionDependencies
@@ -1017,6 +1027,7 @@ type Converter interface {
 	// goverter:map CanAuthorizeAccount CanAuthorizeAccount | optTrue
 	// goverter:map CanCreateConnection CanCreateConnection | optTrue
 	// goverter:map DataSource | dataSourceOut
+	// goverter:map AdAudiences | adAudienceDefinition
 	// goverter:map UseSchemas | useSchemasOut
 	// goverter:map . SetupKind | setupKindOut
 	// goverter:context ingest

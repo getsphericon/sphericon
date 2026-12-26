@@ -1550,6 +1550,18 @@ its result and counts. A record the app refuses, or the adapter cannot return, i
 on in the same run, and the retries of a failing reconciliation are one run.
 _Avoid_: Sync job, import (for one execution)
 
+**Ad platform**:
+A **Provider** where a Workspace runs ads and that takes lists of people to show them to, or to keep them from.
+_Avoid_: Ad network, destination (that is an address)
+
+**Ad audience**:
+A use of a **Segment** that keeps a list at an **Ad platform** in step with the people of one **Segment version**,
+through a **Connection**. The whole list is replaced once a day. It holds hashes of email addresses and phone
+numbers and nobody the Workspace may not market to: a person with a Suppression, an Unsubscribe from everything or
+a place in the Control group is not in it. A Member turns it on by stating that these people may be passed on for
+advertising (ADR 0402).
+_Avoid_: Audience (alone), custom audience, retargeting list, ad segment
+
 **Business event**:
 An occurrence reported directly by a service, such as a store receiving an order or a support
 desk closing a ticket. It can identify a Contact and record an Event independently of a **Data sync**.

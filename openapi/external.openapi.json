@@ -62223,11 +62223,11 @@
           },
           "kind": {
             "$ref": "#/components/schemas/UsedByKind",
-            "description": "What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use"
+            "description": "What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use"
           },
           "name": {
             "$ref": "#/components/schemas/Name",
-            "description": "The name of the broadcast or on-site form"
+            "description": "The name of the broadcast or on-site form; for an ad audience, the name of its connection"
           },
           "channel": {
             "anyOf": [
@@ -62267,7 +62267,7 @@
             }
           }
         },
-        "description": "Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.",
+        "description": "Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.",
         "examples": [
           {
             "items": []
@@ -69176,7 +69176,8 @@
           "segmentErasure",
           "rule",
           "enrollment",
-          "onsiteForm"
+          "onsiteForm",
+          "adAudience"
         ],
         "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
       },

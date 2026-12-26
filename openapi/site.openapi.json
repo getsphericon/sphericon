@@ -40,6 +40,9 @@
       "name": "Site Segments"
     },
     {
+      "name": "Site Ad audiences"
+    },
+    {
       "name": "Site Tags"
     },
     {
@@ -21214,6 +21217,376 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/segments/{segmentId}/ad-audiences": {
+      "get": {
+        "operationId": "SiteAdAudiences_list",
+        "description": "List the Ad audiences of a Segment and the Connections one can be turned on in",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceParentKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceParentKey.segmentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdAudienceList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad audiences"],
+        "x-required-permissions": []
+      },
+      "post": {
+        "operationId": "SiteAdAudiences_turnOn",
+        "description": "Turn an Ad audience on with the statement. One being turned off, or whose list the platform lost,\nis turned on again.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceParentKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceParentKey.segmentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdAudienceResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad audiences"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteTurnOnAdAudienceInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["ad_audiences:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/segments/{segmentId}/ad-audiences/{adAudienceId}/leave": {
+      "post": {
+        "operationId": "SiteAdAudiences_leave",
+        "description": "Remove the Ad audience and leave its list at the platform",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.segmentId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.adAudienceId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad audiences"],
+        "x-required-permissions": ["ad_audiences:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/segments/{segmentId}/ad-audiences/{adAudienceId}/sync": {
+      "post": {
+        "operationId": "SiteAdAudiences_sync",
+        "description": "Send the list now, or try the deletion of a turned-off Ad audience now",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.segmentId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.adAudienceId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdAudienceResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad audiences"],
+        "x-required-permissions": ["ad_audiences:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/segments/{segmentId}/ad-audiences/{adAudienceId}/take-version": {
+      "post": {
+        "operationId": "SiteAdAudiences_takeVersion",
+        "description": "Move the Ad audience to the Segment's latest version, with the statement",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.segmentId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.adAudienceId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdAudienceResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad audiences"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteAdAudienceStatement"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["ad_audiences:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/segments/{segmentId}/ad-audiences/{adAudienceId}/turn-off": {
+      "post": {
+        "operationId": "SiteAdAudiences_turnOff",
+        "description": "Turn the Ad audience off: its list is deleted at the platform in the background, then it is removed",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.segmentId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdAudienceResourceKey.adAudienceId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad audiences"],
+        "x-required-permissions": ["ad_audiences:manage"]
+      }
+    },
     "/workspaces/{workspaceId}/segments/{segmentId}/archive": {
       "post": {
         "operationId": "SiteSegments_archive",
@@ -25956,6 +26329,50 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SiteAdAudienceResourceKey.adAudienceId": {
+        "name": "adAudienceId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteAdAudienceResourceKey.segmentId": {
+        "name": "segmentId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteAdAudienceResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteAdAudienceResourceParentKey.segmentId": {
+        "name": "segmentId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteAdAudienceResourceParentKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "SiteAgentConnectionResourceKey.agentConnectionId": {
         "name": "agentConnectionId",
         "in": "path",
@@ -27539,6 +27956,10 @@
       "AuditAction": {
         "type": "string",
         "enum": [
+          "ad_audience.enable",
+          "ad_audience.take_version",
+          "ad_audience.turn_off",
+          "ad_audience.leave",
           "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
@@ -31779,7 +32200,7 @@
       },
       "ConnectionDeleteBlocker": {
         "type": "string",
-        "enum": ["managed", "topicSubscriptions", "senders"],
+        "enum": ["managed", "topicSubscriptions", "adAudiences", "senders"],
         "description": "The first business rule preventing a Connection from being deleted."
       },
       "ConnectionDependencies": {
@@ -42840,6 +43261,7 @@
           "join_domains:manage",
           "tracking_domains:manage",
           "onsite_forms:publish",
+          "ad_audiences:manage",
           "holds:resolve",
           "account_link:open",
           "workspace:delete",
@@ -44729,11 +45151,11 @@
           },
           "kind": {
             "$ref": "#/components/schemas/UsedByKind",
-            "description": "What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use"
+            "description": "What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use"
           },
           "name": {
             "$ref": "#/components/schemas/Name",
-            "description": "The name of the broadcast or on-site form"
+            "description": "The name of the broadcast or on-site form; for an ad audience, the name of its connection"
           },
           "channel": {
             "anyOf": [
@@ -44773,7 +45195,7 @@
             }
           }
         },
-        "description": "Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.",
+        "description": "Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.",
         "examples": [
           {
             "items": []
@@ -45968,6 +46390,230 @@
           }
         },
         "description": "A short-lived signed token that proves who the Owner is to the external account\npage, with the address of that page."
+      },
+      "SiteAdAudienceConnection": {
+        "type": "object",
+        "required": ["connectionId", "name", "providerId", "providerName", "minimumMembers"],
+        "properties": {
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "providerName": {
+            "type": "string"
+          },
+          "minimumMembers": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "A Connection to an Ad platform, which a Segment has at most one Ad audience in."
+      },
+      "SiteAdAudienceDefinition": {
+        "type": "object",
+        "required": ["minimumMembers"],
+        "properties": {
+          "minimumMembers": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The smallest list the platform shows ads to."
+          }
+        },
+        "description": "What an Ad platform says of the lists it takes."
+      },
+      "SiteAdAudienceHold": {
+        "type": "string",
+        "enum": ["connectionPaused", "connectionRefused", "connectionSettings"],
+        "description": "Why nothing is sent, so that people who left stay in the list."
+      },
+      "SiteAdAudienceIssue": {
+        "type": "string",
+        "enum": [
+          "connectionUnavailable",
+          "unsupported",
+          "invalidCredentials",
+          "permissionDenied",
+          "setupRequired",
+          "temporarilyUnavailable"
+        ],
+        "description": "Why the last call did not do what it was made for. It is tried again. `setupRequired` says that\nsomething is to be done at the platform first: a deletion refused because something there is built\non the list, or terms not accepted."
+      },
+      "SiteAdAudienceList": {
+        "type": "object",
+        "required": ["items", "connections"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAdAudienceResource"
+            }
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAdAudienceConnection"
+            },
+            "description": "Every Connection to an Ad platform, those the Segment has an Ad audience in included."
+          }
+        },
+        "description": "The Ad audiences of a Segment, and the Workspace's Connections to an Ad platform."
+      },
+      "SiteAdAudienceResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "connectionId",
+          "connectionName",
+          "providerId",
+          "providerName",
+          "minimumMembers",
+          "name",
+          "segmentVersion",
+          "wanted",
+          "state",
+          "issue",
+          "hold",
+          "peopleSent",
+          "lastListAt",
+          "listMayStand",
+          "nextSyncAt",
+          "statedAt",
+          "statedBy"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "connectionName": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "providerName": {
+            "type": "string"
+          },
+          "minimumMembers": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The smallest list the platform shows ads to; 0 when the Instance no longer has the platform."
+          },
+          "name": {
+            "type": "string",
+            "description": "What the list is called at the platform."
+          },
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The number of the Segment version the list is of."
+          },
+          "wanted": {
+            "$ref": "#/components/schemas/SiteAdAudienceWanted"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SiteAdAudienceState"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteAdAudienceIssue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteAdAudienceHold"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "peopleSent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many people the last list the platform processed had."
+          },
+          "lastListAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last list the platform processed was sent; null while it keeps none."
+          },
+          "listMayStand": {
+            "type": "boolean",
+            "description": "Whether the platform may keep a list of the audience: one it was sent, processed or not, or one whose\nmaking was never answered."
+          },
+          "nextSyncAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the next call is due; null while nothing is due."
+          },
+          "statedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When a Member last stated that these people may be passed on for advertising."
+          },
+          "statedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who stated it; null once that User is deleted."
+          }
+        },
+        "description": "An Ad audience: a list at an Ad platform kept in step with the people of one Segment version (ADR 0402)."
+      },
+      "SiteAdAudienceState": {
+        "type": "string",
+        "enum": ["pending", "processing", "ready", "tooSmall", "failed", "missing"],
+        "description": "What the platform last said of the list."
+      },
+      "SiteAdAudienceStatement": {
+        "type": "object",
+        "required": ["segmentVersion", "statementAccepted"],
+        "properties": {
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The Segment's latest version, whose people the statement is about."
+          },
+          "statementAccepted": {
+            "type": "boolean",
+            "description": "That these people may be passed on to the platform for advertising."
+          }
+        },
+        "description": "The statement a Member makes for the people of one Segment version.",
+        "additionalProperties": false
+      },
+      "SiteAdAudienceWanted": {
+        "type": "string",
+        "enum": ["on", "removed"],
+        "description": "What a Member wants of an Ad audience: kept in step, or its list deleted at the platform and then the Ad audience removed."
       },
       "SiteAddJoinDomainInput": {
         "type": "object",
@@ -49027,7 +49673,7 @@
       },
       "SiteConnectionDependencies": {
         "type": "object",
-        "required": ["senders", "topicSubscriptions", "deleteBlockedBy"],
+        "required": ["senders", "topicSubscriptions", "adAudiences", "deleteBlockedBy"],
         "properties": {
           "senders": {
             "type": "array",
@@ -49038,6 +49684,10 @@
           "topicSubscriptions": {
             "type": "boolean",
             "description": "Topic subscriptions must be released before the Connection can be removed."
+          },
+          "adAudiences": {
+            "type": "boolean",
+            "description": "Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402)."
           },
           "deleteBlockedBy": {
             "anyOf": [
@@ -51594,7 +52244,8 @@
           "segmentErasure",
           "rule",
           "enrollment",
-          "onsiteForm"
+          "onsiteForm",
+          "adAudience"
         ]
       },
       "SiteErrorWorkspace": {
@@ -55161,6 +55812,10 @@
             "$ref": "#/components/schemas/SiteDataSourceDefinition",
             "description": "Data source actions declared by the installed Provider."
           },
+          "adAudiences": {
+            "$ref": "#/components/schemas/SiteAdAudienceDefinition",
+            "description": "Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402)."
+          },
           "canAddEventSourceInput": {
             "type": "boolean",
             "description": "Whether this Member can add an Event source input now."
@@ -56784,7 +57439,7 @@
           "uses": {
             "type": "integer",
             "format": "int32",
-            "description": "How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, as many as its uses list"
+            "description": "How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, as many as its uses list"
           }
         },
         "description": "A segment as the site's list shows it: with how many armed uses it has"
@@ -58885,6 +59540,24 @@
           "testIgnored",
           "testRejected"
         ]
+      },
+      "SiteTurnOnAdAudienceInput": {
+        "type": "object",
+        "required": ["connectionId", "segmentVersion", "statementAccepted"],
+        "properties": {
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The Segment's latest version, whose people the statement is about."
+          },
+          "statementAccepted": {
+            "type": "boolean",
+            "description": "That these people may be passed on to the platform for advertising."
+          }
+        },
+        "additionalProperties": false
       },
       "SiteUndoEmailChangeInput": {
         "type": "object",
@@ -63766,7 +64439,8 @@
           "segmentErasure",
           "rule",
           "enrollment",
-          "onsiteForm"
+          "onsiteForm",
+          "adAudience"
         ],
         "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
       },

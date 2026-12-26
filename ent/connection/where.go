@@ -1402,6 +1402,29 @@ func HasTopicSubscriptionsWith(preds ...predicate.ConnectionTopicSubscription) p
 	})
 }
 
+// HasAdAudiences applies the HasEdge predicate on the "ad_audiences" edge.
+func HasAdAudiences() predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AdAudiencesTable, AdAudiencesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAdAudiencesWith applies the HasEdge predicate on the "ad_audiences" edge with a given conditions (other predicates).
+func HasAdAudiencesWith(preds ...predicate.AdAudience) predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := newAdAudiencesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasProviderState applies the HasEdge predicate on the "provider_state" edge.
 func HasProviderState() predicate.Connection {
 	return predicate.Connection(func(s *sql.Selector) {

@@ -5,16 +5,19 @@ package segmentuses
 
 import (
 	"context"
+	"slices"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -23,8 +26,10 @@ import (
 // Kind is what a use is: the kind a refused removal names its live work by (liveuse.Kind).
 type Kind = liveuse.Kind
 
-// Use is one armed use of a Segment: its kind (liveuse.Broadcast or liveuse.OnsiteForm), the id and name of the Broadcast or On-site form
-// and the number of the Segment version it pinned. Channel is a Broadcast's, nil for the others.
+// Use is one armed use of a Segment: its kind (liveuse.Broadcast, liveuse.OnsiteForm or
+// liveuse.AdAudience), the id and name of the Broadcast, On-site form or Ad audience (an Ad audience
+// is named by its Connection) and the number of the Segment version it pinned. Channel is a
+// Broadcast's, nil for the others.
 type Use struct {
 	Kind    Kind
 	ID      int64
@@ -41,9 +46,9 @@ type UseCase struct {
 // New builds the reader over the module that answers for the Segment itself.
 func New(segs *segments.Module) *UseCase { return &UseCase{segments: segs} }
 
-// Run returns the armed uses of the Segment, a Broadcast before an On-site form and each kind in id
-// order, or segments.ErrNotFound for a Segment the Workspace does not have. A Broadcast is armed
-// while it is scheduled or sending; a form while its live version is published. A draft pins
+// Run returns the armed uses of the Segment, a Broadcast before an On-site form before an Ad audience
+// and each kind in id order, or segments.ErrNotFound for a Segment the Workspace does not have. A Broadcast is armed
+// while it is scheduled or sending; a form while its live version is published; an Ad audience until it is turned off. A draft pins
 // nothing and follows the Segment's latest version, so it is no use; neither is an archived
 // Broadcast or form.
 func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, segmentID int64) ([]Use, error) {
@@ -62,9 +67,22 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, segmentID int64) ([]Us
 	uses := lo.Map(broadcasts, func(b *ent.Broadcast, _ int) Use {
 		return Use{Kind: liveuse.Broadcast, ID: b.ID, Name: b.Name, Channel: &b.Channel, Version: *b.SegmentVersion}
 	})
-	return append(uses, lo.Map(forms, func(v *ent.OnsiteFormVersion, _ int) Use {
+	audiences, err := atWork(s, segmentID).WithConnection().WithSegmentVersion().Order(ent.Asc(adaudience.FieldID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	uses = append(uses, lo.Map(forms, func(v *ent.OnsiteFormVersion, _ int) Use {
 		return Use{Kind: liveuse.OnsiteForm, ID: v.OnsiteFormID, Name: v.Edges.OnsiteForm.Name, Version: *v.SegmentVersion}
+	})...)
+	return append(uses, lo.Map(audiences, func(a *ent.AdAudience, _ int) Use {
+		return Use{Kind: liveuse.AdAudience, ID: a.ID, Name: a.Edges.Connection.Name, Version: a.Edges.SegmentVersion.Number}
 	})...), nil
+}
+
+// atWork is the Ad audiences of the Segments that are not being turned off.
+func atWork(s *ent.Scoped, segmentIDs ...int64) *ent.AdAudienceQuery {
+	return s.AdAudience().Query().
+		Where(adaudience.SegmentIDIn(segmentIDs...), adaudience.WantedStateEQ(adaudiencestate.WantedOn))
 }
 
 // armedBroadcasts is the scheduled and sending Broadcasts that pinned a version of the Segments.
@@ -96,15 +114,18 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped, p pagination.Params, 
 		return pagination.Page[Listed]{}, err
 	}
 	ids := lo.Map(page.Items, func(seg *ent.Segment, _ int) int64 { return seg.ID })
-	var broadcasts, forms []segmentCount
+	var broadcasts, forms, audiences []segmentCount
 	if err := armedBroadcasts(s, ids...).GroupBy(broadcast.FieldSegmentID).Aggregate(ent.Count()).Scan(ctx, &broadcasts); err != nil {
 		return pagination.Page[Listed]{}, err
 	}
 	if err := liveForms(s, ids...).GroupBy(onsiteformversion.FieldSegmentID).Aggregate(ent.Count()).Scan(ctx, &forms); err != nil {
 		return pagination.Page[Listed]{}, err
 	}
+	if err := atWork(s, ids...).GroupBy(adaudience.FieldSegmentID).Aggregate(ent.Count()).Scan(ctx, &audiences); err != nil {
+		return pagination.Page[Listed]{}, err
+	}
 	uses := map[int64]int{}
-	for _, row := range append(broadcasts, forms...) {
+	for _, row := range slices.Concat(broadcasts, forms, audiences) {
 		uses[row.SegmentID] += row.Count
 	}
 	return page.Map(func(seg *ent.Segment) Listed { return Listed{Segment: seg, Uses: uses[seg.ID]} }), nil

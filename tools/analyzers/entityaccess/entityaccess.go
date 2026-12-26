@@ -100,6 +100,7 @@ const connectionsPath = "internal/domain/sending/connections"
 // migrations keep); a hook package owns the log it keeps; the Enterprise Edition owns its own.
 var owners = map[string]string{
 	"APIToken":                      "internal/domain/identity/apitokens",
+	"AdAudience":                    "internal/domain/sending/adaudiences",
 	"AuditEntry":                    "ee/domain/insights/auditentries",
 	"AuthAttempt":                   "internal/infra/throttle",
 	"Automation":                    automationsPath,

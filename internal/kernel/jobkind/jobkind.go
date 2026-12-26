@@ -44,6 +44,10 @@ const QueueHTTPCalls = "http_steps"
 // (ADR 0351): they may hold up each other, and nothing else.
 const QueueStreamReads = "stream_reads"
 
+// QueueAdAudiences isolates the calls of Ad platforms (ADR 0402): a list takes as long as its
+// longest call, so it must hold no other work.
+const QueueAdAudiences = "ad_audiences"
+
 // QueuedOnce is the uniqueness of work that may be queued again while it is still under way, by a
 // periodic tick, a recovery or a Member: one job of the args waits or runs at a time, and a job that
 // finished does not block the next one, as river's default states (which keep a completed job) would

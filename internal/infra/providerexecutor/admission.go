@@ -1,6 +1,7 @@
 package providerexecutor
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -258,6 +259,11 @@ type call struct {
 	check bool
 	// waits says a worker whose call finds no place at the account waits for one: a send.
 	waits bool
+	// timeout bounds the operation, operationTimeout when 0.
+	timeout time.Duration
+	// long says the operation may run far longer than any other, so it is no breaker's test call: every
+	// other call of the Provider would wait for it.
+	long bool
 }
 
 // keyOf retains only the digest of an account, never logs it, and omits sender and message settings
@@ -302,7 +308,7 @@ func execute[Request, Response any](ctx context.Context, g *guard, c call, opera
 		release(c.waits && said == answered)
 	}()
 	sent := &handover{}
-	callCtx, cancel := context.WithTimeout(context.WithValue(ctx, handoverKey{}, sent), operationTimeout)
+	callCtx, cancel := context.WithTimeout(context.WithValue(ctx, handoverKey{}, sent), cmp.Or(c.timeout, operationTimeout))
 	defer cancel()
 	response, err := operation(callCtx, req)
 	// A caller's own cancellation or deadline says nothing about the service.
@@ -340,7 +346,7 @@ func (g *guard) admit(ctx context.Context, c call) (pass, func(bool), error) {
 	for {
 		var admitted pass
 		if c.judge != nil {
-			if admitted, err = g.breakers.admit(ctx, identity); err != nil {
+			if admitted, err = g.breakers.admit(ctx, identity, c.long); err != nil {
 				return pass{}, nil, err
 			}
 			admitted.check = c.check

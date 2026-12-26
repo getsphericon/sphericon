@@ -14,7 +14,9 @@
 // erase function. What the foreign keys of the Contact row do is no step: deleting the row
 // cascades to its Automation runs and their Step records, Rule firings, Bindings, Start tokens,
 // Confirmations and Tag links, and sets null the Contact reference of its Broadcast recipients,
-// Unsubscribes and Suppressions. Extending Erasure (another identifier kind, another dependent table, another
+// Unsubscribes and Suppressions. An Ad audience (ADR 0402) needs no step: it keeps no record of who
+// was sent, and its next list, which takes the place of the one before, leaves the erased person out.
+// Extending Erasure (another identifier kind, another dependent table, another
 // signal published in the same transaction) means resolving the new identifier into a Target,
 // adding one step, or a foreign key that does the work, not a second code path. The Contact row
 // goes last, through the contacts module's unchecked removal contactsunchecked.Module.DeleteIn. Each step is

@@ -23,4 +23,7 @@ enum UsedByKind {
 
   /** A published On-site form whose Segment audience pins a version that names the row */
   onsiteForm,
+
+  /** An Ad audience whose pinned Segment version names the row, or that uses the Segment (ADR 0402) */
+  adAudience,
 }

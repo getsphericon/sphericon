@@ -218,7 +218,7 @@ function FirstUses({ workspaceId, segment }: OverviewProps) {
     <Stack gap="xs">
       {data.items.slice(0, USES_SHOWN).map((use) => (
         <Group key={`${use.kind}-${use.id}`} justify="space-between" wrap="nowrap">
-          <AnchorLink size="sm" {...segmentUseLink(workspaceId, use)}>
+          <AnchorLink size="sm" {...segmentUseLink(workspaceId, segment.id, use)}>
             {use.name}
           </AnchorLink>
           <Text size="sm" c="dimmed">

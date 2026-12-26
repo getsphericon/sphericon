@@ -491,6 +491,10 @@ export type AuditAction = typeof AuditAction[keyof typeof AuditAction];
 
 
 export const AuditAction = {
+  ad_audienceenable: 'ad_audience.enable',
+  ad_audiencetake_version: 'ad_audience.take_version',
+  ad_audienceturn_off: 'ad_audience.turn_off',
+  ad_audienceleave: 'ad_audience.leave',
   api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
@@ -6586,6 +6590,7 @@ export type ConnectionDeleteBlocker = typeof ConnectionDeleteBlocker[keyof typeo
 export const ConnectionDeleteBlocker = {
   managed: 'managed',
   topicSubscriptions: 'topicSubscriptions',
+  adAudiences: 'adAudiences',
   senders: 'senders',
 } as const;
 
@@ -11093,6 +11098,7 @@ export const Permission = {
   'join_domains:manage': 'join_domains:manage',
   'tracking_domains:manage': 'tracking_domains:manage',
   'onsite_forms:publish': 'onsite_forms:publish',
+  'ad_audiences:manage': 'ad_audiences:manage',
   'holds:resolve': 'holds:resolve',
   'account_link:open': 'account_link:open',
   'workspace:delete': 'workspace:delete',
@@ -11866,6 +11872,7 @@ export const UsedByKind = {
   rule: 'rule',
   enrollment: 'enrollment',
   onsiteForm: 'onsiteForm',
+  adAudience: 'adAudience',
 } as const;
 
 /**
@@ -11874,9 +11881,9 @@ export const UsedByKind = {
 export interface SegmentUse {
   /** The id of the broadcast or on-site form, by its kind */
   id: EntityId;
-  /** What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
+  /** What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use */
   kind: UsedByKind;
-  /** The name of the broadcast or on-site form */
+  /** The name of the broadcast or on-site form; for an ad audience, the name of its connection */
   name: Name;
   /** The channel of a broadcast; null for an on-site form */
   channel: BroadcastChannel | null;
@@ -11885,7 +11892,7 @@ export interface SegmentUse {
 }
 
 /**
- * Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.
+ * Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.
  */
 export interface SegmentUseList {
   items: SegmentUse[];
@@ -12354,6 +12361,135 @@ export interface SiteAccountLinkResource {
   token: string;
   /** When the token expires */
   expiresAt: Timestamp;
+}
+
+/**
+ * A Connection to an Ad platform, which a Segment has at most one Ad audience in.
+ */
+export interface SiteAdAudienceConnection {
+  connectionId: EntityId;
+  name: string;
+  providerId: string;
+  providerName: string;
+  minimumMembers: number;
+}
+
+/**
+ * What an Ad platform says of the lists it takes.
+ */
+export interface SiteAdAudienceDefinition {
+  /** The smallest list the platform shows ads to. */
+  minimumMembers: number;
+}
+
+/**
+ * Why nothing is sent, so that people who left stay in the list.
+ */
+export type SiteAdAudienceHold = typeof SiteAdAudienceHold[keyof typeof SiteAdAudienceHold];
+
+
+export const SiteAdAudienceHold = {
+  connectionPaused: 'connectionPaused',
+  connectionRefused: 'connectionRefused',
+  connectionSettings: 'connectionSettings',
+} as const;
+
+/**
+ * Why the last call did not do what it was made for. It is tried again. `setupRequired` says that
+ * something is to be done at the platform first: a deletion refused because something there is built
+ * on the list, or terms not accepted.
+ */
+export type SiteAdAudienceIssue = typeof SiteAdAudienceIssue[keyof typeof SiteAdAudienceIssue];
+
+
+export const SiteAdAudienceIssue = {
+  connectionUnavailable: 'connectionUnavailable',
+  unsupported: 'unsupported',
+  invalidCredentials: 'invalidCredentials',
+  permissionDenied: 'permissionDenied',
+  setupRequired: 'setupRequired',
+  temporarilyUnavailable: 'temporarilyUnavailable',
+} as const;
+
+/**
+ * What a Member wants of an Ad audience: kept in step, or its list deleted at the platform and then the Ad audience removed.
+ */
+export type SiteAdAudienceWanted = typeof SiteAdAudienceWanted[keyof typeof SiteAdAudienceWanted];
+
+
+export const SiteAdAudienceWanted = {
+  on: 'on',
+  removed: 'removed',
+} as const;
+
+/**
+ * What the platform last said of the list.
+ */
+export type SiteAdAudienceState = typeof SiteAdAudienceState[keyof typeof SiteAdAudienceState];
+
+
+export const SiteAdAudienceState = {
+  pending: 'pending',
+  processing: 'processing',
+  ready: 'ready',
+  tooSmall: 'tooSmall',
+  failed: 'failed',
+  missing: 'missing',
+} as const;
+
+/**
+ * An Ad audience: a list at an Ad platform kept in step with the people of one Segment version (ADR 0402).
+ */
+export interface SiteAdAudienceResource {
+  id: EntityId;
+  connectionId: EntityId;
+  connectionName: string;
+  providerId: string;
+  providerName: string;
+  /** The smallest list the platform shows ads to; 0 when the Instance no longer has the platform. */
+  minimumMembers: number;
+  /** What the list is called at the platform. */
+  name: string;
+  /** The number of the Segment version the list is of. */
+  segmentVersion: VersionNumber;
+  wanted: SiteAdAudienceWanted;
+  state: SiteAdAudienceState;
+  issue: SiteAdAudienceIssue | null;
+  hold: SiteAdAudienceHold | null;
+  /** How many people the last list the platform processed had. */
+  peopleSent: number;
+  /** When the last list the platform processed was sent; null while it keeps none. */
+  lastListAt: Timestamp | null;
+  /**
+     * Whether the platform may keep a list of the audience: one it was sent, processed or not, or one whose
+     * making was never answered.
+     */
+  listMayStand: boolean;
+  /** When the next call is due; null while nothing is due. */
+  nextSyncAt: Timestamp | null;
+  /** When a Member last stated that these people may be passed on for advertising. */
+  statedAt: Timestamp;
+  /** Who stated it; null once that User is deleted. */
+  statedBy: string | null;
+}
+
+/**
+ * The Ad audiences of a Segment, and the Workspace's Connections to an Ad platform.
+ */
+export interface SiteAdAudienceList {
+  items: SiteAdAudienceResource[];
+  /** Every Connection to an Ad platform, those the Segment has an Ad audience in included. */
+  connections: SiteAdAudienceConnection[];
+}
+
+/**
+ * The statement a Member makes for the people of one Segment version.
+ */
+export interface SiteAdAudienceStatement {
+  /** The Segment's latest version, whose people the statement is about. */
+  segmentVersion: VersionNumber;
+  /** That these people may be passed on to the platform for advertising. */
+  statementAccepted: boolean;
 }
 
 /**
@@ -13997,6 +14133,8 @@ export interface SiteConnectionDependencies {
   senders: ConnectionSender[];
   /** Topic subscriptions must be released before the Connection can be removed. */
   topicSubscriptions: boolean;
+  /** Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402). */
+  adAudiences: boolean;
   /** Null when there is no business blocker. */
   deleteBlockedBy: ConnectionDeleteBlocker | null;
 }
@@ -15499,6 +15637,7 @@ export const SiteErrorUsedByKind = {
   rule: 'rule',
   enrollment: 'enrollment',
   onsiteForm: 'onsiteForm',
+  adAudience: 'adAudience',
 } as const;
 
 export interface SiteErrorUsedBy {
@@ -17758,6 +17897,8 @@ export interface SiteProviderCatalogEntry {
   eventSourceSetup?: ProviderSetup;
   /** Data source actions declared by the installed Provider. */
   dataSource?: SiteDataSourceDefinition;
+  /** Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402). */
+  adAudiences?: SiteAdAudienceDefinition;
   /** Whether this Member can add an Event source input now. */
   canAddEventSourceInput?: boolean;
   /** Whether this Member can start account authorization now. */
@@ -18438,7 +18579,7 @@ export interface SiteSegmentListItem {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
-  /** How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, as many as its uses list */
+  /** How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, as many as its uses list */
   uses: number;
 }
 
@@ -19477,6 +19618,14 @@ export interface SiteTrackingAttempt {
   payload: JsonObject | null;
   identityTokenPresent: boolean;
   identityVerification: string;
+}
+
+export interface SiteTurnOnAdAudienceInput {
+  connectionId: EntityId;
+  /** The Segment's latest version, whose people the statement is about. */
+  segmentVersion: VersionNumber;
+  /** That these people may be passed on to the platform for advertising. */
+  statementAccepted: boolean;
 }
 
 /**

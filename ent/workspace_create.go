@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -2223,6 +2224,21 @@ func (_c *WorkspaceCreate) AddConnectionTopicSubscriptions(v ...*ConnectionTopic
 	return _c.AddConnectionTopicSubscriptionIDs(ids...)
 }
 
+// AddAdAudienceIDs adds the "ad_audiences" edge to the AdAudience entity by IDs.
+func (_c *WorkspaceCreate) AddAdAudienceIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddAdAudienceIDs(ids...)
+	return _c
+}
+
+// AddAdAudiences adds the "ad_audiences" edges to the AdAudience entity.
+func (_c *WorkspaceCreate) AddAdAudiences(v ...*AdAudience) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAdAudienceIDs(ids...)
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
 func (_c *WorkspaceCreate) AddSendingDomainEnvelopeIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddSendingDomainEnvelopeIDs(ids...)
@@ -4371,6 +4387,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AdAudiencesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdAudiencesTable,
+			Columns: []string{workspace.AdAudiencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

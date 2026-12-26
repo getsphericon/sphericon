@@ -1,6 +1,7 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { getSiteAdAudiencesListQueryOptions } from '../../../../../generated/site-orval/site-ad-audiences/site-ad-audiences.ts'
 import {
   getSiteSegmentContactsListQueryOptions,
   getSiteSegmentsGetQueryOptions,
@@ -21,7 +22,7 @@ import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 // The tab the page shows, in the route's search so that a reload or a shared link opens the same tab.
-export const TABS = ['overview', 'contacts', 'uses', 'versions'] as const
+export const TABS = ['overview', 'contacts', 'uses', 'versions', 'ads'] as const
 const tabParam = z.enum(TABS).default('overview').catch('overview')
 
 export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segmentId/')({
@@ -50,6 +51,11 @@ export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segment
             params.segmentId,
             segmentContactsListParams(deps),
           ),
+        ),
+      deps.tab === 'ads' &&
+        preload(
+          context.queryClient,
+          getSiteAdAudiencesListQueryOptions(params.workspaceId, params.segmentId),
         ),
       deps.tab === 'versions' &&
         preload(

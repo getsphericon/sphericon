@@ -1,0 +1,51 @@
+# Ad audiences (ADR 0402). Only the rows that stand for scoping and erasure: a test of the behaviour
+# turns its own on, since the platform must hold the list the row names. Nothing is due on any.
+- id: 1 # fixture: AdAudienceAcme
+  workspace_id: 1
+  connection_id: 985102
+  segment_id: 7400
+  segment_version_id: 7400
+  name: Without telegram fixtureacme
+  external_id: fixture-list-acme
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 2
+  revision: 0
+  call_state: answered
+  stated_at: '{{daysAgo 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Globex's foreign row — DO NOT change.
+- id: 900 # fixture: AdAudienceGlobex
+  workspace_id: 2
+  connection_id: 900
+  segment_id: 900
+  segment_version_id: 900
+  name: Globex only fixtureglobex
+  external_id: fixture-list-globex
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 2
+  revision: 0
+  call_state: answered
+  stated_at: '2026-01-01 00:00:00'
+  last_list_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 985000 # fixture: AdAudienceInRazedAll
+  workspace_id: 985000
+  connection_id: 985000
+  segment_id: 985000
+  segment_version_id: 985000
+  name: Completed a course fixturerazed
+  external_id: fixture-list-razed
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 2
+  revision: 0
+  call_state: answered
+  stated_at: '{{daysAgo 12}}'
+  last_list_at: '{{daysAgo 12}}'
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

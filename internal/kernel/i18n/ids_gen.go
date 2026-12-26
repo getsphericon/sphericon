@@ -224,6 +224,13 @@ var (
 	EmailrenderHtmlUnterminated                           = ID{key: "emailrender.html.unterminated"}
 	ErrorsAccountLinkNotConfigured                        = ID{key: "errors.account_link_not_configured"}
 	ErrorsActivitySubjectId                               = ID{key: "errors.activity_subject_id"}
+	ErrorsAdAudienceConnection                            = ID{key: "errors.ad_audience_connection"}
+	ErrorsAdAudienceExists                                = ID{key: "errors.ad_audience_exists"}
+	ErrorsAdAudienceNotFound                              = ID{key: "errors.ad_audience_not_found"}
+	ErrorsAdAudienceRemoving                              = ID{key: "errors.ad_audience_removing"}
+	ErrorsAdAudienceStatementRequired                     = ID{key: "errors.ad_audience_statement_required"}
+	ErrorsAdAudienceStopped                               = ID{key: "errors.ad_audience_stopped"}
+	ErrorsAdAudienceVersionChanged                        = ID{key: "errors.ad_audience_version_changed"}
 	ErrorsAgentConnectionNotFound                         = ID{key: "errors.agent_connection_not_found"}
 	ErrorsAlreadyMember                                   = ID{key: "errors.already_member"}
 	ErrorsAttachmentNameTooLong                           = ID{key: "errors.attachment_name_too_long"}
@@ -584,6 +591,7 @@ var (
 	ErrorsPasswordRequired                                = ID{key: "errors.password_required"}
 	ErrorsPatternMismatch                                 = ID{key: "errors.pattern_mismatch"}
 	ErrorsPermissionAccountLinkOpen                       = ID{key: "errors.permission.account_link_open"}
+	ErrorsPermissionAdAudiencesManage                     = ID{key: "errors.permission.ad_audiences_manage"}
 	ErrorsPermissionAuditConfigure                        = ID{key: "errors.permission.audit_configure"}
 	ErrorsPermissionAuditRead                             = ID{key: "errors.permission.audit_read"}
 	ErrorsPermissionBrandKitManage                        = ID{key: "errors.permission.brand_kit_manage"}

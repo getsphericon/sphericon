@@ -1,8 +1,14 @@
 import * as z from 'zod'
 
+// The settings page a return leads to, where it is not the Provider's page among Data sources.
+const accountPage = z.enum(['adPlatforms'])
+
+export type AccountPage = z.infer<typeof accountPage>
+
 const storeAttempt = z.object({
   state: z.string(),
   providerId: z.string(),
+  page: accountPage.optional(),
   draft: z.object({ name: z.string(), account: z.string() }).optional(),
 })
 

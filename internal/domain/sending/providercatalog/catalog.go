@@ -102,14 +102,16 @@ type SetupSection struct {
 
 // Entry describes a Provider's installed implementation and the setup this app understands.
 type Entry struct {
-	LogoHash               string
-	ProviderID             providers.ID
-	DisplayName            string
-	Description            string
-	DocumentationURL       string
-	IconURL                string
-	SetupInstructions      string
-	DataSource             *integrationv1.DataSourceDefinition
+	LogoHash          string
+	ProviderID        providers.ID
+	DisplayName       string
+	Description       string
+	DocumentationURL  string
+	IconURL           string
+	SetupInstructions string
+	DataSource        *integrationv1.DataSourceDefinition
+	// AdAudiences is what an Ad platform declares (ADR 0402), nil for every other Provider.
+	AdAudiences            *AdAudiences
 	BuiltIn                bool
 	CanAddEventSourceInput bool
 	CanAuthorizeAccount    bool
@@ -275,6 +277,11 @@ func (m *Module) Entries(ctx context.Context) ([]Entry, error) {
 	return m.entries(ctx, true)
 }
 
+// TakesAdAudiences reports an Ad platform whose accounts the app can set up (ADR 0402).
+func (e Entry) TakesAdAudiences() bool {
+	return e.AdAudiences != nil && (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema)
+}
+
 // EventSourceAvailable reports whether this app can accept the source's forwarded events.
 func (e Entry) EventSourceAvailable() bool {
 	return e.EventSourceSetup != nil && *e.EventSourceSetup == SetupEventSource
@@ -294,7 +301,7 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 		entry := &entries[i]
 		entry.CanAddEventSourceInput = canAddInput && entry.EventSourceAvailable()
 		entry.CanAuthorizeAccount = canAuthorize && (entry.Setup == SetupOAuth ||
-			entry.Setup == SetupAccountSchema && entry.DataSource != nil && !entry.settings.AccountFree)
+			entry.Setup == SetupAccountSchema && (entry.DataSource != nil || entry.AdAudiences != nil) && !entry.settings.AccountFree)
 		entry.CanCreateConnection = canAuthorize && entry.Setup == SetupAccountSchema && entry.settings.AccountFree
 		if entry.settings.Account == nil || entry.AccountSchema == "" {
 			continue
@@ -433,6 +440,7 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		SetupInstructions: manifest.GetSetupInstructions(),
 		EventSourceSetup:  eventSetup,
 		DataSource:        manifest.GetDataSource(),
+		AdAudiences:       adAudiencesOf(manifest),
 		SetupSections:     setupSections(manifest),
 		Capabilities:      knownNames(manifest.GetCapabilities(), capabilityNames),
 		Setup:             status,
@@ -671,6 +679,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		ProviderID:          ManifestID(manifest),
 		Account:             account,
 		DataSource:          manifest.GetDataSource(),
+		AdPlatform:          manifest.GetAdAudiences() != nil,
 		AccountFree:         connectionDataSource(manifest) && !sends(manifest) && manifest.GetOauth() == nil && manifest.GetAccountSchemaJson() == "",
 		Keyed:               keyedAccount(manifest),
 		SMS:                 sms,
@@ -768,6 +777,9 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	if connectionDataSource(manifest) && !sends(manifest) && manifest.GetSettingsVersion() != 0 {
 		return SetupAccountSchema
 	}
+	if manifest.GetAdAudiences() != nil && !sends(manifest) && manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
+		return SetupAccountSchema
+	}
 	if sends(manifest) {
 		if manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
 			return SetupAccountSchema
@@ -797,6 +809,20 @@ func keyedAccount(manifest *integrationv1.ProviderManifest) bool {
 	return manifest.GetOauth().GetGrant() == integrationv1.OAuthGrant_O_AUTH_GRANT_CLIENT_CREDENTIALS
 }
 
+// AdAudiences is what an Ad platform says of the lists it takes (ADR 0402).
+type AdAudiences struct {
+	// MinimumMembers is the smallest list the platform shows ads to.
+	MinimumMembers int
+}
+
+func adAudiencesOf(manifest *integrationv1.ProviderManifest) *AdAudiences {
+	definition := manifest.GetAdAudiences()
+	if definition == nil {
+		return nil
+	}
+	return &AdAudiences{MinimumMembers: int(definition.GetMinimumMembers())}
+}
+
 // oauthSetup is how an account is set up whose operations take a token: a Member authorizes it on the
 // Provider's site, or enters its own keys as the settings of any account. An account with keys only
 // imports: nothing else of the app replaces a token the Provider ends early.
@@ -808,7 +834,8 @@ func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupOAuth
 	case !keyedAccount(manifest):
 		return SetupUpgradeRequired
-	case sends(manifest) || !connectionDataSource(manifest) ||
+	// A keyed account with Ad audiences stays unsupported for now (ADR 0401).
+	case sends(manifest) || !connectionDataSource(manifest) || manifest.GetAdAudiences() != nil ||
 		len(manifest.GetDataSource().GetSubscriptionTopics()) != 0 || manifest.GetDataSource().GetReceiveEvents() != nil:
 		return SetupUnsupportedProvider
 	default:

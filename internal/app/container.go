@@ -100,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
@@ -576,6 +577,7 @@ var infraPackage = do.Package(
 			BusinessEvents:        do.MustInvoke[*businesseventintake.Module](i),
 			EventDeliveries:       do.MustInvoke[*businesseventdeliveries.Module](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
+			AdAudiences:           do.MustInvoke[*adaudiences.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			RuleHTTPExecution:     do.MustInvoke[*rules.HTTPExecution](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.Hand](i),
@@ -1540,6 +1542,13 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*segmentpreview.UseCase, error) {
 		return segmentpreview.New(do.MustInvoke[*segments.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*adaudiences.Module, error) {
+		return adaudiences.New(adaudiences.Deps{
+			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), Connections: do.MustInvoke[*connections.Module](i),
+			Catalog: do.MustInvoke[*providercatalog.Module](i), Segments: do.MustInvoke[*segments.Module](i),
+			Users: do.MustInvoke[*users.Module](i), Executor: do.MustInvoke[providerexec.Executor](i),
+		}), nil
+	}),
 	do.Lazy(func(i do.Injector) (*segmentuses.UseCase, error) {
 		return segmentuses.New(do.MustInvoke[*segments.Module](i)), nil
 	}),
@@ -1830,6 +1839,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		SegmentSaving:        do.MustInvoke[*segmentsaving.UseCase](i),
 		SegmentPreview:       do.MustInvoke[*segmentpreview.UseCase](i),
 		SegmentUses:          do.MustInvoke[*segmentuses.UseCase](i),
+		AdAudiences:          do.MustInvoke[*adaudiences.Module](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),

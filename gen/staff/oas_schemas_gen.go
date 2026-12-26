@@ -4473,6 +4473,7 @@ const (
 	UsedByKindRule           UsedByKind = "rule"
 	UsedByKindEnrollment     UsedByKind = "enrollment"
 	UsedByKindOnsiteForm     UsedByKind = "onsiteForm"
+	UsedByKindAdAudience     UsedByKind = "adAudience"
 )
 
 // AllValues returns all UsedByKind values.
@@ -4485,6 +4486,7 @@ func (UsedByKind) AllValues() []UsedByKind {
 		UsedByKindRule,
 		UsedByKindEnrollment,
 		UsedByKindOnsiteForm,
+		UsedByKindAdAudience,
 	}
 }
 
@@ -4504,6 +4506,8 @@ func (s UsedByKind) MarshalText() ([]byte, error) {
 	case UsedByKindEnrollment:
 		return []byte(s), nil
 	case UsedByKindOnsiteForm:
+		return []byte(s), nil
+	case UsedByKindAdAudience:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -4533,6 +4537,9 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return nil
 	case UsedByKindOnsiteForm:
 		*s = UsedByKindOnsiteForm
+		return nil
+	case UsedByKindAdAudience:
+		*s = UsedByKindAdAudience
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -69,6 +69,7 @@ import "./resources/sms-preview.tsp";
 import "./resources/telegram-preview.tsp";
 import "./resources/custom-fields.tsp";
 import "./resources/segments.tsp";
+import "./resources/ad-audiences.tsp";
 import "./resources/contact-csv-export.tsp";
 import "./resources/contact-erasures.tsp";
 import "./list-search.tsp";

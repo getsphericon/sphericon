@@ -660,6 +660,14 @@ func (s AttributionWindowDays) Validate() error {
 
 func (s AuditAction) Validate() error {
 	switch s {
+	case "ad_audience.enable":
+		return nil
+	case "ad_audience.take_version":
+		return nil
+	case "ad_audience.turn_off":
+		return nil
+	case "ad_audience.leave":
+		return nil
 	case "api_token.bootstrap":
 		return nil
 	case "connection.configure":
@@ -6907,6 +6915,8 @@ func (s ConnectionDeleteBlocker) Validate() error {
 	case "managed":
 		return nil
 	case "topicSubscriptions":
+		return nil
+	case "adAudiences":
 		return nil
 	case "senders":
 		return nil
@@ -22616,6 +22626,8 @@ func (s Permission) Validate() error {
 		return nil
 	case "onsite_forms:publish":
 		return nil
+	case "ad_audiences:manage":
+		return nil
 	case "holds:resolve":
 		return nil
 	case "account_link:open":
@@ -27608,6 +27620,251 @@ func (s *SiteAcceptInvitationInput) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *SiteAdAudienceConnection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ConnectionID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAdAudienceHold) Validate() error {
+	switch s {
+	case "connectionPaused":
+		return nil
+	case "connectionRefused":
+		return nil
+	case "connectionSettings":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SiteAdAudienceIssue) Validate() error {
+	switch s {
+	case "connectionUnavailable":
+		return nil
+	case "unsupported":
+		return nil
+	case "invalidCredentials":
+		return nil
+	case "permissionDenied":
+		return nil
+	case "setupRequired":
+		return nil
+	case "temporarilyUnavailable":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteAdAudienceList) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Connections == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Connections {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connections",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteAdAudienceResource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ConnectionID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Wanted.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "wanted",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.State.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "state",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Issue.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "issue",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Hold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "hold",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAdAudienceState) Validate() error {
+	switch s {
+	case "pending":
+		return nil
+	case "processing":
+		return nil
+	case "ready":
+		return nil
+	case "tooSmall":
+		return nil
+	case "failed":
+		return nil
+	case "missing":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SiteAdAudienceWanted) Validate() error {
+	switch s {
+	case "on":
+		return nil
+	case "removed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *SiteAgentConnectionResource) Validate() error {
@@ -34464,6 +34721,8 @@ func (s SiteErrorUsedByKind) Validate() error {
 	case "enrollment":
 		return nil
 	case "onsiteForm":
+		return nil
+	case "adAudience":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -44807,6 +45066,29 @@ func (s SiteTrackingOutcome) Validate() error {
 	}
 }
 
+func (s *SiteTurnOnAdAudienceInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ConnectionID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteUpdateAutomationInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -49807,6 +50089,8 @@ func (s UsedByKind) Validate() error {
 	case "enrollment":
 		return nil
 	case "onsiteForm":
+		return nil
+	case "adAudience":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

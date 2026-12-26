@@ -13,6 +13,61 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// SiteAdAudiencesLeave implements SiteAdAudiences_leave operation.
+//
+// Remove the Ad audience and leave its list at the platform.
+//
+// POST /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences/{adAudienceId}/leave
+func (UnimplementedHandler) SiteAdAudiencesLeave(ctx context.Context, params SiteAdAudiencesLeaveParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteAdAudiencesList implements SiteAdAudiences_list operation.
+//
+// List the Ad audiences of a Segment and the Connections one can be turned on in.
+//
+// GET /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences
+func (UnimplementedHandler) SiteAdAudiencesList(ctx context.Context, params SiteAdAudiencesListParams) (r *SiteAdAudienceList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdAudiencesSync implements SiteAdAudiences_sync operation.
+//
+// Send the list now, or try the deletion of a turned-off Ad audience now.
+//
+// POST /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences/{adAudienceId}/sync
+func (UnimplementedHandler) SiteAdAudiencesSync(ctx context.Context, params SiteAdAudiencesSyncParams) (r *SiteAdAudienceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdAudiencesTakeVersion implements SiteAdAudiences_takeVersion operation.
+//
+// Move the Ad audience to the Segment's latest version, with the statement.
+//
+// POST /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences/{adAudienceId}/take-version
+func (UnimplementedHandler) SiteAdAudiencesTakeVersion(ctx context.Context, req *SiteAdAudienceStatement, params SiteAdAudiencesTakeVersionParams) (r *SiteAdAudienceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdAudiencesTurnOff implements SiteAdAudiences_turnOff operation.
+//
+// Turn the Ad audience off: its list is deleted at the platform in the background, then it is removed.
+//
+// POST /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences/{adAudienceId}/turn-off
+func (UnimplementedHandler) SiteAdAudiencesTurnOff(ctx context.Context, params SiteAdAudiencesTurnOffParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteAdAudiencesTurnOn implements SiteAdAudiences_turnOn operation.
+//
+// Turn an Ad audience on with the statement. One being turned off, or whose list the platform lost, is
+// turned on again.
+//
+// POST /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences
+func (UnimplementedHandler) SiteAdAudiencesTurnOn(ctx context.Context, req *SiteTurnOnAdAudienceInput, params SiteAdAudiencesTurnOnParams) (r *SiteAdAudienceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAgentConnectionsDelete implements SiteAgentConnections_delete operation.
 //
 // Revoke an Agent connection: the caller's own, or anyone's with members:manage.

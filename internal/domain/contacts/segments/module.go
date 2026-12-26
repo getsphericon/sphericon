@@ -278,9 +278,12 @@ func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsLi
 // with their Tags when WithTags.
 type MembersInput struct {
 	SegmentID *int64
-	Where     []predicate.Contact
-	PageSize  int
-	WithTags  bool
+	// Version reads the Condition of that version of the Segment, archived or not, instead of the
+	// stored one: what a use that pinned it reads (ADR 0316). It needs SegmentID.
+	Version  *int64
+	Where    []predicate.Contact
+	PageSize int
+	WithTags bool
 }
 
 // CountMembers counts the Contacts Members reads for in, now: an unknown Segment is ErrNotFound and
@@ -301,7 +304,7 @@ func (s *Module) CountMembers(ctx context.Context, ws *ent.Scoped, in MembersInp
 // the sends use. An unknown Segment is ErrNotFound and a Condition that does not compile
 // ErrInvalidCondition, both before any page.
 func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (iter.Seq2[[]*ent.Contact, error], error) {
-	pred, err := s.matching(ctx, ws, in.SegmentID)
+	pred, err := s.membersMatching(ctx, ws, in)
 	if err != nil {
 		return nil, err
 	}
@@ -320,6 +323,18 @@ func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (
 			after = p.Next
 		}
 	}, nil
+}
+
+// membersMatching is the Condition Members reads for in, compiled.
+func (s *Module) membersMatching(ctx context.Context, ws *ent.Scoped, in MembersInput) (predicate.Contact, error) {
+	if in.Version == nil || in.SegmentID == nil {
+		return s.matching(ctx, ws, in.SegmentID)
+	}
+	cond, err := NewVersions().ConditionOf(ctx, ws, *in.SegmentID, in.Version)
+	if err != nil {
+		return nil, err
+	}
+	return s.MatchingCondition(ctx, ws, cond)
 }
 
 // matching is the Condition of the stored Segment segmentID, compiled, every Contact for nil.

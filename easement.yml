@@ -124,6 +124,7 @@ forbid_symbol:
       - internal/domain/identity/signup/*.go
       - internal/domain/identity/users/*.go
       - internal/domain/identity/workspacefeed/*.go
+      - internal/domain/sending/adaudiences/due.go # the audiences the sweep queues a call for, across Workspaces
       - internal/domain/sending/businesseventdeliveries/*.go
       - internal/domain/sending/businesseventintake/*.go
       - internal/domain/sending/callbackinterpretation/*.go
@@ -488,6 +489,10 @@ components:
     in: internal/domain/contacts/segments/segmentsuse
     allow_importers: &removalcheck [domain-orchestration-removalcheck]
     because: &reader-because a reader of what may hold a row is the Removal check's (internal/domain/orchestration/removalcheck, ADR 0049, ADR 0099), the one list of the holders; a removal that checks a row calls the Removal check under the Workspace lock
+  domain-sending-removalcheck-readers:
+    in: internal/domain/sending/adaudiences/adaudiencesuse
+    allow_importers: *removalcheck
+    because: *reader-because
   domain-orchestration-removalcheck-readers:
     in:
       [
@@ -735,6 +740,7 @@ layers:
   - domain-orchestration-unchecked
   - domain-orchestration
   # Sending.
+  - domain-sending-removalcheck-readers
   - domain-sending-unchecked
   - domain-sending
   # Content.
@@ -853,6 +859,8 @@ rules:
     because: orchestration sits above sending in the domain tier (ADR 0102), so an orchestration module imports the kernel, the infrastructure, ent, the other orchestration modules and those of identity, contacts, content and sending, never a module of a context above (the Setup checklist, the Instance state) nor a use case; an operation that needs one is a use case above both
   domain-sending:
     because: sending sits above content in the domain tier (ADR 0102), so a sending module imports the kernel, the infrastructure, ent, the other sending modules and those of identity, contacts and content, never a module of a context above (a Broadcast, an Automation, a Rule, a Webhook endpoint) nor a use case; an operation that needs one is a use case above both
+  domain-sending-removalcheck-readers:
+    because: a reader belongs to its owner's context (ADR 0102), so a sending reader imports its owner and the modules of sending and below, never a module of a context above nor a use case
   domain-content:
     because: content sits above contacts in the domain tier (ADR 0102), so a content module imports the kernel, the infrastructure, ent, the other content modules and those of identity and contacts, never a module of a context above (an Integration, an Outbound message, a Broadcast, an Automation, a Rule) nor a use case; an operation that needs one is a use case above both
   domain-contacts-removalcheck-readers:

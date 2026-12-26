@@ -459,6 +459,26 @@ func WorkspacesWorkspaceIdSettings(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdSettingsAdPlatforms is the link of the app's page /workspaces/$workspaceId/settings/ad-platforms.
+func WorkspacesWorkspaceIdSettingsAdPlatforms(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/ad-platforms").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsAdPlatformsConnectionId is the link of the app's page /workspaces/$workspaceId/settings/ad-platforms/$connectionId.
+func WorkspacesWorkspaceIdSettingsAdPlatformsConnectionId(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/ad-platforms/{connectionId}").Link(workspaceId, connectionId)
+}
+
+// WorkspacesWorkspaceIdSettingsAdPlatformsNew is the link of the app's page /workspaces/$workspaceId/settings/ad-platforms/new.
+func WorkspacesWorkspaceIdSettingsAdPlatformsNew(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/ad-platforms/new").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderId is the link of the app's page /workspaces/$workspaceId/settings/ad-platforms/new/$providerId.
+func WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderId(workspaceId, providerId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/ad-platforms/new/{providerId}").Link(workspaceId, providerId)
+}
+
 // WorkspacesWorkspaceIdSettingsAiAgents is the link of the app's page /workspaces/$workspaceId/settings/ai-agents.
 func WorkspacesWorkspaceIdSettingsAiAgents(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/ai-agents").Link(workspaceId)

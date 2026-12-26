@@ -109,7 +109,9 @@ type Setup struct {
 	VersionsRead []uint32
 	Account      *Schema
 	DataSource   *integrationv1.DataSourceDefinition
-	AccountFree  bool
+	// AdPlatform is a Provider that takes Ad audiences (ADR 0402).
+	AdPlatform  bool
+	AccountFree bool
 	// Keyed is an account whose settings hold a client ID and a secret of its own, for which the Provider
 	// issues the tokens its operations take (ADR 0401).
 	Keyed             bool

@@ -80,6 +80,9 @@ enum Permission {
   /** Publishing On-site forms on customer sites */
   onsiteFormsPublish: "onsite_forms:publish",
 
+  /** Turning Ad audiences on, syncing and turning them off (ADR 0402) */
+  adAudiencesManage: "ad_audiences:manage",
+
   /** Following a Hold's action link to resolve it (a member is told to ask an owner or admin) */
   holdsResolve: "holds:resolve",
 

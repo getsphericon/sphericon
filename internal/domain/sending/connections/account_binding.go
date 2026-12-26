@@ -85,7 +85,7 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 	if err != nil {
 		return AccountBinding{}, err
 	}
-	if err := account.Setup.RequireDataSource(); err != nil {
+	if err := account.Setup.RequireAccountOrigin(); err != nil {
 		return AccountBinding{}, err
 	}
 	origin := StableAccountID(row)
@@ -131,7 +131,7 @@ func (m *Module) checkNewAuthorization(ctx context.Context, account SMSAccount) 
 		return authorizationCheck{}, errAuthorizationRejected
 	}
 	var id string
-	if setup.DataSource != nil && setup.Account != nil {
+	if (setup.DataSource != nil || setup.AdPlatform) && setup.Account != nil {
 		id = raw.GetAccountId()
 		if report.Access == CheckUnavailable {
 			return authorizationCheck{}, errAuthorizationRejected

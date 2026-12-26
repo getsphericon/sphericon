@@ -42,6 +42,7 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	adaudiences "github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -81,6 +82,7 @@ import (
 	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	adaudiencestate "github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	businesseventprocessing "github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -178,6 +180,72 @@ func (c *ConverterImpl) AccountLinkToResource(source AccountLink) site.SiteAccou
 	siteapiSiteAccountLinkResource.Token = source.Token
 	siteapiSiteAccountLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return siteapiSiteAccountLinkResource
+}
+func (c *ConverterImpl) AdAudienceHoldToResource(source adaudiences.Hold) site.SiteAdAudienceHold {
+	var siteapiSiteAdAudienceHold site.SiteAdAudienceHold
+	switch source {
+	case adaudiences.HoldPaused:
+		siteapiSiteAdAudienceHold = site.SiteAdAudienceHoldConnectionPaused
+	case adaudiences.HoldRefused:
+		siteapiSiteAdAudienceHold = site.SiteAdAudienceHoldConnectionRefused
+	case adaudiences.HoldSettings:
+		siteapiSiteAdAudienceHold = site.SiteAdAudienceHoldConnectionSettings
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteAdAudienceHold
+}
+func (c *ConverterImpl) AdAudienceIssueToResource(source adaudiencestate.Issue) site.SiteAdAudienceIssue {
+	var siteapiSiteAdAudienceIssue site.SiteAdAudienceIssue
+	switch source {
+	case adaudiencestate.IssueConnectionUnavailable:
+		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssueConnectionUnavailable
+	case adaudiencestate.IssueInvalidCredentials:
+		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssueInvalidCredentials
+	case adaudiencestate.IssuePermissionDenied:
+		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssuePermissionDenied
+	case adaudiencestate.IssueSetupRequired:
+		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssueSetupRequired
+	case adaudiencestate.IssueUnavailable:
+		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssueTemporarilyUnavailable
+	case adaudiencestate.IssueUnsupported:
+		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssueUnsupported
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteAdAudienceIssue
+}
+func (c *ConverterImpl) AdAudienceStateToResource(source adaudiencestate.State) site.SiteAdAudienceState {
+	var siteapiSiteAdAudienceState site.SiteAdAudienceState
+	switch source {
+	case adaudiencestate.StateFailed:
+		siteapiSiteAdAudienceState = site.SiteAdAudienceStateFailed
+	case adaudiencestate.StateMissing:
+		siteapiSiteAdAudienceState = site.SiteAdAudienceStateMissing
+	case adaudiencestate.StatePending:
+		siteapiSiteAdAudienceState = site.SiteAdAudienceStatePending
+	case adaudiencestate.StateProcessing:
+		siteapiSiteAdAudienceState = site.SiteAdAudienceStateProcessing
+	case adaudiencestate.StateReady:
+		siteapiSiteAdAudienceState = site.SiteAdAudienceStateReady
+	case adaudiencestate.StateTooSmall:
+		siteapiSiteAdAudienceState = site.SiteAdAudienceStateTooSmall
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteAdAudienceState
+}
+func (c *ConverterImpl) AdAudienceWantedToResource(source adaudiencestate.Wanted) site.SiteAdAudienceWanted {
+	var siteapiSiteAdAudienceWanted site.SiteAdAudienceWanted
+	switch source {
+	case adaudiencestate.WantedOn:
+		siteapiSiteAdAudienceWanted = site.SiteAdAudienceWantedOn
+	case adaudiencestate.WantedRemoved:
+		siteapiSiteAdAudienceWanted = site.SiteAdAudienceWantedRemoved
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteAdAudienceWanted
 }
 func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.SitePostalAddress {
 	var siteapiSitePostalAddress site.SitePostalAddress
@@ -2128,6 +2196,8 @@ func (c *ConverterImpl) ConnectionCheckStateToResource(source accountcheck.Check
 func (c *ConverterImpl) ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) site.ConnectionDeleteBlocker {
 	var siteapiConnectionDeleteBlocker site.ConnectionDeleteBlocker
 	switch source {
+	case connections.DeleteBlockerAdAudiences:
+		siteapiConnectionDeleteBlocker = site.ConnectionDeleteBlockerAdAudiences
 	case connections.DeleteBlockerManaged:
 		siteapiConnectionDeleteBlocker = site.ConnectionDeleteBlockerManaged
 	case connections.DeleteBlockerSenders:
@@ -2146,6 +2216,7 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 		siteapiSiteConnectionDependencies.Senders[i] = c.ConnectionSenderToResource(source.Senders[i])
 	}
 	siteapiSiteConnectionDependencies.TopicSubscriptions = source.TopicSubscriptions
+	siteapiSiteConnectionDependencies.AdAudiences = source.AdAudiences
 	siteapiSiteConnectionDependencies.DeleteBlockedBy = connectionDeleteBlocker(c, source.DeleteBlockedBy)
 	return &siteapiSiteConnectionDependencies
 }
@@ -5565,6 +5636,8 @@ func (c *ConverterImpl) PermissionToResource(source memberships.Permission) site
 	switch source {
 	case memberships.PermAccountLinkOpen:
 		siteapiPermission = site.PermissionAccountLinkOpen
+	case memberships.PermAdAudiencesManage:
+		siteapiPermission = site.PermissionAdAudiencesManage
 	case memberships.PermAuditConfigure:
 		siteapiPermission = site.PermissionAuditConfigure
 	case memberships.PermAuditRead:
@@ -6070,6 +6143,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.EventSourceUrls = eventSourceURLs(source, context)
 	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
 	siteapiSiteProviderCatalogEntry.DataSource = dataSourceOut(source.DataSource)
+	siteapiSiteProviderCatalogEntry.AdAudiences = adAudienceDefinition(source.AdAudiences)
 	siteapiSiteProviderCatalogEntry.CanAddEventSourceInput = optTrue(source.CanAddEventSourceInput)
 	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
 	siteapiSiteProviderCatalogEntry.CanCreateConnection = optTrue(source.CanCreateConnection)
@@ -8712,6 +8786,8 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.Contac
 func (c *ConverterImpl) UsedByKindToResource(source liveuse.Kind) site.UsedByKind {
 	var siteapiUsedByKind site.UsedByKind
 	switch source {
+	case liveuse.AdAudience:
+		siteapiUsedByKind = site.UsedByKindAdAudience
 	case liveuse.Automation:
 		siteapiUsedByKind = site.UsedByKindAutomation
 	case liveuse.Broadcast:

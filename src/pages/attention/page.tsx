@@ -273,12 +273,13 @@ function AttentionRowItem({
 function AttentionRows({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const rows = useAttentionRows(workspaceId)
-  const { data: catalog } = useQuery({
-    ...getSiteConnectionsCatalogQueryOptions(workspaceId),
-    enabled: rows.some((row) => row.items[0].kind === 'eventSourceQuiet'),
-  })
   const hasSubject = (type: SiteAttentionSubject['type']) =>
     rows.some((row) => row.items.some((item) => item.subject?.type === type))
+  const { data: catalog } = useQuery({
+    ...getSiteConnectionsCatalogQueryOptions(workspaceId),
+    enabled:
+      hasSubject('connection') || rows.some((row) => row.items[0].kind === 'eventSourceQuiet'),
+  })
   const { data: senders = [] } = useQuery({
     ...getSiteIntegrationsListQueryOptions(workspaceId),
     enabled: hasSubject('integration'),
@@ -293,7 +294,12 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
   })
   const connectionPage = (connectionId: string) => {
     const record = connections.find(({ id }) => id === connectionId)
-    return record && connectionPageLink(workspaceId, record)
+    // Which page it is depends on what its Provider does, so there is no link before that is known.
+    return (
+      record &&
+      catalog &&
+      connectionPageLink(workspaceId, record, catalogEntry(catalog, record.providerId))
+    )
   }
   const [first] = rows
   if (!first) {

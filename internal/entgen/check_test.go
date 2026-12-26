@@ -231,6 +231,8 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"Notify.contact+firing":                                 "notifies.ForRule writes the Contact and the Firing of the Action that runs, both from the Firing the Runner hands over; no check compares the Firing's Contact with it",
 		"AutomationSkippedEntry.contact+firing":                 "automations.recordSkip checks that the Firing its cause names belongs to the entry's Contact and refuses the write otherwise (TestASkippedEntryOfAFiringOfAnotherContactIsRefused); no key, the table being written once per skip and never moved",
 		"BroadcastAuthor.user+broadcast":                        "two different people: an author is who changed the Broadcast, and the Broadcast's own User is who accepted its bounces (bounces_accepted_by, ADR 0269); they need not agree",
+		"AdAudience.stater+segment_version":                     "two different people: who stated that the version's people may be passed on for advertising (ADR 0402), and the author of the version; they need not agree",
+		"AdAudience.stater+workspace":                           consentStater,
 		"AutomationAuthor.user+workspace":                       consentStater,
 		"Broadcast.bounces_accepter+workspace":                  consentStater,
 		"BusinessEventDelivery.conflict_acknowledger+workspace": consentStater,

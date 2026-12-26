@@ -338,6 +338,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("connection_import_streams", ConnectionImportStream.Type),
 		edge.To("connection_sync_runs", ConnectionSyncRun.Type),
 		edge.To("connection_topic_subscriptions", ConnectionTopicSubscription.Type),
+		edge.To("ad_audiences", AdAudience.Type),
 		edge.To("sending_domain_envelopes", SendingDomainEnvelope.Type),
 		edge.To("webhook_attempts", WebhookAttempt.Type),
 		edge.To("webhook_deliveries", WebhookDelivery.Type),

@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -334,6 +335,8 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
 		stepOf((*ent.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
 		stepOf((*ent.Scoped).SegmentAuthor, segmentauthor.IDIn),
+		// Before the Segment versions they pin. Their lists stay at the platforms (ADR 0402).
+		stepOf((*ent.Scoped).AdAudience, adaudience.IDIn),
 		stepOf((*ent.Scoped).SegmentVersion, segmentversion.IDIn),
 		stepOf((*ent.Scoped).SegmentErasureCandidate, segmenterasurecandidate.IDIn),
 		stepOf((*ent.Scoped).SegmentErasure, segmenterasure.IDIn),

@@ -5,6 +5,7 @@ export type { HTTPStatusCode4xx } from './site-contacts/site-contacts.ts';
 export type { HTTPStatusCode5xx } from './site-contacts/site-contacts.ts';
 export type { HTTPStatusCodes } from './site-contacts/site-contacts.ts';
 export * from './live-events/live-events.ts';
+export * from './site-ad-audiences/site-ad-audiences.ts';
 export * from './site-agent-connections/site-agent-connections.ts';
 export * from './site-analytics/site-analytics.ts';
 export * from './site-attention/site-attention.ts';

@@ -1,0 +1,52 @@
+// Package adsync decides which call an Ad audience is due (ADR 0402).
+package adsync
+
+import "time"
+
+// Every is how often a list is replaced, so that nobody stays in it longer than a day after leaving.
+const Every = 22 * time.Hour
+
+// Step is the call a job makes.
+type Step int
+
+const (
+	// Replace sends the list.
+	Replace Step = iota
+	// Read reads the state of a list the platform is processing.
+	Read
+	// Delete deletes the list at the platform.
+	Delete
+	// Find sends an empty list, which names a list left by a call that was never answered.
+	Find
+	// Forget removes an audience that has no list at the platform.
+	Forget
+)
+
+// Audience is what the decision reads of an Ad audience.
+type Audience struct {
+	// Removed is a turned-off audience, whose list is to be deleted.
+	Removed bool
+	// Named is whether the app knows the platform's id of the list.
+	Named bool
+	// Unanswered is whether a list may stand at the platform that no answer named.
+	Unanswered bool
+	// Processing is whether the platform still processes the last list sent.
+	Processing bool
+	// SentAt is when the last list was sent, nil when none was.
+	SentAt *time.Time
+}
+
+// Next is the call due for the audience at now.
+func (a Audience) Next(now time.Time) Step {
+	switch {
+	case a.Removed && a.Named:
+		return Delete
+	case a.Removed && a.Unanswered:
+		return Find
+	case a.Removed:
+		return Forget
+	case a.Processing && a.SentAt != nil && now.Before(a.SentAt.Add(Every)):
+		return Read
+	}
+	return Replace
+}

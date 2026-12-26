@@ -12,6 +12,12 @@ import (
 // Two-factor requirement lets a withheld caller through. An operation with no entry is
 // refused to everyone.
 var operationAccess = map[siteapi.OperationName]access{
+	siteapi.SiteAdAudiencesLeaveOperation:                                 {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
+	siteapi.SiteAdAudiencesListOperation:                                  {workspace: true},
+	siteapi.SiteAdAudiencesSyncOperation:                                  {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
+	siteapi.SiteAdAudiencesTakeVersionOperation:                           {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
+	siteapi.SiteAdAudiencesTurnOffOperation:                               {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
+	siteapi.SiteAdAudiencesTurnOnOperation:                                {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
 	siteapi.SiteAgentConnectionsDeleteOperation:                           {workspace: true},
 	siteapi.SiteAgentConnectionsListOperation:                             {workspace: true},
 	siteapi.SiteAnalyticsClicksByLinkOperation:                            {workspace: true},

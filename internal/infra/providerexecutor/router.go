@@ -677,6 +677,63 @@ func (r *Router) ReadImportPage(ctx context.Context, request *integrationv1.Read
 	return nil, errUnavailable
 }
 
+// ReplaceAdAudience sends a list through the executor selected for the Provider. The call reads the
+// list while it runs, so it has the time the contract gives the longest call, not the usual one. That
+// long, it is never the test call of a paused Provider: a list held back by a pause has the account
+// checked, which is the test once one is due, so that a Provider whose only calls are lists leaves it.
+func (r *Router) ReplaceAdAudience(ctx context.Context, target *integrationv1.AdAudienceTarget, members providerexec.AdAudienceList) (*integrationv1.ReplaceAdAudienceResponse, error) {
+	selected := r.executor(ctx, target.GetProviderId())
+	executor, ok := selected.(providerexec.AdAudienceExecutor)
+	if !ok {
+		return nil, errUnavailable
+	}
+	checker, checks := selected.(providerexec.ConnectionChecker)
+	operation := namedCall(target)
+	// An executor that checks no account has no shorter call to test with.
+	operation.timeout, operation.long = providerexec.MaxCallDuration, checks
+	response, err := execute(ctx, &r.guard, operation, func(ctx context.Context, target *integrationv1.AdAudienceTarget) (*integrationv1.ReplaceAdAudienceResponse, error) {
+		return executor.ReplaceAdAudience(ctx, target, members)
+	}, target)
+	if _, paused := errors.AsType[*PausedError](err); paused && checks {
+		r.checkAccount(ctx, checker, target)
+	}
+	return response, err
+}
+
+// checkAccount checks the account of target as the breakers' test call. What it answers is heard by
+// the breakers alone.
+func (r *Router) checkAccount(ctx context.Context, checker providerexec.ConnectionChecker, target *integrationv1.AdAudienceTarget) {
+	request := &integrationv1.CheckConnectionRequest{
+		ProviderId: target.GetProviderId(), SettingsVersion: target.GetSettingsVersion(),
+		Credentials: target.GetCredentials(), Oauth: target.GetOauth(),
+	}
+	// A grant names its account itself.
+	if request.GetOauth() == nil {
+		request.AccountId = target.GetAccountId()
+	}
+	operation := namedCall(target)
+	operation.check = true
+	if _, err := execute(ctx, &r.guard, operation, checker.CheckConnection, request); err != nil {
+		slog.DebugContext(ctx, "the check of a paused account said nothing", "provider", target.GetProviderId(), "error", err)
+	}
+}
+
+// ReadAdAudience reads a list's state through the executor selected for the Provider.
+func (r *Router) ReadAdAudience(ctx context.Context, req *integrationv1.ReadAdAudienceRequest) (*integrationv1.ReadAdAudienceResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.AdAudienceExecutor); ok {
+		return execute(ctx, &r.guard, namedCall(req), executor.ReadAdAudience, req)
+	}
+	return nil, errUnavailable
+}
+
+// DeleteAdAudience deletes a list through the executor selected for the Provider.
+func (r *Router) DeleteAdAudience(ctx context.Context, req *integrationv1.DeleteAdAudienceRequest) (*integrationv1.DeleteAdAudienceResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.AdAudienceExecutor); ok {
+		return execute(ctx, &r.guard, namedCall(req), executor.DeleteAdAudience, req)
+	}
+	return nil, errUnavailable
+}
+
 // Manifest is what executor lists for the Provider id, nil when it does not list it, and why a
 // Router cannot run it: the zero Status for one it runs and for any other executor.
 func Manifest(ctx context.Context, executor interface {

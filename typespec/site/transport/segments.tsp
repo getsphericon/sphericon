@@ -89,10 +89,10 @@ model SegmentUse {
   /** The id of the broadcast or on-site form, by its kind */
   id: EntityId;
 
-  /** What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
+  /** What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use */
   kind: UsedByKind;
 
-  /** The name of the broadcast or on-site form */
+  /** The name of the broadcast or on-site form; for an ad audience, the name of its connection */
   name: Name;
 
   /** The channel of a broadcast; null for an on-site form */
@@ -102,7 +102,7 @@ model SegmentUse {
   segmentVersion: VersionNumber;
 }
 
-/** Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id. */
+/** Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id. */
 @example(#{ items: #[] })
 model SegmentUseList {
   items: SegmentUse[];

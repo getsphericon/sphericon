@@ -24,6 +24,7 @@ const (
 // Kinds is the Kind of every entity, by its schema name.
 var Kinds = map[string]Kind{
 	"APIToken":                      {Table: "api_tokens", Kind: schema.Kind{WorkspaceOwned: true}},
+	"AdAudience":                    {Table: "ad_audiences", Kind: schema.Kind{WorkspaceOwned: true}},
 	"AnalyticsRemoval":              {Table: "analytics_removals", Kind: schema.Kind{Streamed: true}},
 	"AttentionBaseline":             {Table: "attention_baselines", Kind: schema.Kind{WorkspaceOwned: true, Singleton: true}},
 	"AttentionItem":                 {Table: "attention_items", Kind: schema.Kind{WorkspaceOwned: true}},
@@ -166,6 +167,7 @@ var Kinds = map[string]Kind{
 // OwnerKeys are the owner keys of the schema: internal/infra/devdb writes them beside the Workspace
 // keys.
 var OwnerKeys = []tablecolumn.OwnerKey{
+	{Table: "ad_audiences", Field: "segment_version_id", Owner: "segment_id", Child: "segment_versions", ChildOwner: "segment_id"},
 	{Table: "automation_runs", Field: "version_id", Owner: "automation_id", Child: "automation_versions", ChildOwner: "automation_id"},
 	{Table: "automation_runs", Field: "firing_id", Owner: "contact_id", Child: "rule_firings", ChildOwner: "contact_id", OnUpdateCascade: true},
 	{Table: "automation_skipped_entries", Field: "trigger_version_id", Owner: "automation_id", Child: "automation_versions", ChildOwner: "automation_id"},

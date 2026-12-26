@@ -21,12 +21,17 @@ import {
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
+import type { AccountPage } from '../../../utils/storeOAuth.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { DirectReception } from './DirectReception.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { StreamImport } from './StreamImport.tsx'
 import { TopicSubscriptions } from './TopicSubscriptions.tsx'
-import { importStreamUnavailable, useConnectionCheck } from './useAccountAccess.ts'
+import {
+  hasConnectionAccount,
+  importStreamUnavailable,
+  useConnectionCheck,
+} from './useAccountAccess.ts'
 
 interface StoreConnectionDetailsProps {
   workspace: SiteWorkspaceResource
@@ -70,7 +75,7 @@ function StoreDetails({
   return (
     <Stack gap="xl">
       {hasAccount && (
-        <StoreAuthentication
+        <ConnectionAuthentication
           store={store}
           provider={provider}
           oauth={oauth || Boolean(store.oauthMetadata)}
@@ -117,10 +122,6 @@ function StoreDetails({
   )
 }
 
-function hasConnectionAccount(store: ConnectionDetails, oauth: boolean) {
-  return oauth || Boolean(store.oauthMetadata) || store.canChangeAuthorization
-}
-
 function ConnectionReception({
   workspaceId,
   store,
@@ -148,14 +149,19 @@ function ConnectionReception({
   )
 }
 
-function StoreAuthentication({
+// How the Connection holds its account. `oauthMethod` says who authorizes it, in the words of the
+// page it is on.
+export function ConnectionAuthentication({
   store,
   provider,
   oauth,
+  oauthMethod,
 }: {
   store: ConnectionDetails
-  provider: SiteProviderCatalogEntry
+  // `dataSource` is left out where the account's data is no part of the page.
+  provider: Pick<SiteProviderCatalogEntry, 'displayName' | 'dataSource'>
   oauth: boolean
+  oauthMethod?: string
 }) {
   const { t } = useTranslation()
   const metadata = store.oauthMetadata
@@ -164,7 +170,7 @@ function StoreAuthentication({
       <Title order={2}>{t(($) => $.settings.dataSources.authentication)}</Title>
       {oauth ? (
         <>
-          <Text>{t(($) => $.settings.store.oauthMethod)}</Text>
+          <Text>{oauthMethod ?? t(($) => $.settings.store.oauthMethod)}</Text>
           {metadata && (
             <Text>{t(($) => $.settings.store.oauthAccount, { account: metadata.account })}</Text>
           )}
@@ -254,13 +260,14 @@ function ImportStreamControl(props: {
   )
 }
 
-function StoreSettings({
+export function StoreSettings({
   workspaceId,
   store,
   canManage,
   oauth,
   hasAccount,
   accountSchema,
+  page,
   onDelete,
 }: {
   workspaceId: string
@@ -269,17 +276,18 @@ function StoreSettings({
   oauth: boolean
   hasAccount: boolean
   accountSchema: string
+  // Where a renewed authorization returns to.
+  page?: AccountPage
   onDelete: () => void
 }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const origin = { providerId: store.providerId, ...(page && { page }) }
   const start = useSiteConnectionsCreateOAuthAttempt({
     mutation: {
       onSuccess: ({ authorizationUrl }) => {
-        rememberStoreOAuth(workspaceId, authorizationUrl, {
-          providerId: store.providerId,
-        })
+        rememberStoreOAuth(workspaceId, authorizationUrl, origin)
         window.location.assign(authorizationUrl)
       },
       onError: (error) =>
@@ -337,7 +345,7 @@ function StoreSettings({
           draft={{ name: store.name, account: store.oauthMetadata?.account ?? '' }}
           onCancel={oauthEditor.close}
           onRedirect={(authorizationUrl) =>
-            rememberStoreOAuth(workspaceId, authorizationUrl, { providerId: store.providerId })
+            rememberStoreOAuth(workspaceId, authorizationUrl, origin)
           }
         />
       </Modal>

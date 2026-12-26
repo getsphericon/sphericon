@@ -241,7 +241,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -3863,7 +3863,7 @@ export const ConnectionCheck = zod.object({
 export type ConnectionCheck = zod.input<typeof ConnectionCheck>;
 export type ConnectionCheckOutput = zod.output<typeof ConnectionCheck>;
 
-export const ConnectionDeleteBlocker = zod.enum(['managed', 'topicSubscriptions', 'senders']).describe('The first business rule preventing a Connection from being deleted.');
+export const ConnectionDeleteBlocker = zod.enum(['managed', 'topicSubscriptions', 'adAudiences', 'senders']).describe('The first business rule preventing a Connection from being deleted.');
 
 export type ConnectionDeleteBlocker = zod.input<typeof ConnectionDeleteBlocker>;
 export type ConnectionDeleteBlockerOutput = zod.output<typeof ConnectionDeleteBlocker>;
@@ -6659,7 +6659,7 @@ export const PathPreviewResult = zod.object({
 export type PathPreviewResult = zod.input<typeof PathPreviewResult>;
 export type PathPreviewResultOutput = zod.output<typeof PathPreviewResult>;
 
-export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'holds:resolve', 'account_link:open', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
+export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'ad_audiences:manage', 'holds:resolve', 'account_link:open', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
 
 export type Permission = zod.input<typeof Permission>;
 export type PermissionOutput = zod.output<typeof Permission>;
@@ -7144,15 +7144,15 @@ export const SegmentRef = zod.object({
 export type SegmentRef = zod.input<typeof SegmentRef>;
 export type SegmentRefOutput = zod.output<typeof SegmentRef>;
 
-export const UsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm']).describe('What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text.');
+export const UsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience']).describe('What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text.');
 
 export type UsedByKind = zod.input<typeof UsedByKind>;
 export type UsedByKindOutput = zod.output<typeof UsedByKind>;
 
 export const SegmentUse = zod.object({
   "id": EntityId.describe('The id of the broadcast or on-site form, by its kind'),
-  "kind": UsedByKind.describe('What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use'),
-  "name": Name.describe('The name of the broadcast or on-site form'),
+  "kind": UsedByKind.describe('What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform. No other kind is a use'),
+  "name": Name.describe('The name of the broadcast or on-site form; for an ad audience, the name of its connection'),
   "channel": zod.union([BroadcastChannel,zod.null()]).describe('The channel of a broadcast; null for an on-site form'),
   "segmentVersion": VersionNumber.describe('The number of the segment version the use pinned')
 }).describe('One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is disarmed or adopts a newer one');
@@ -7162,7 +7162,7 @@ export type SegmentUseOutput = zod.output<typeof SegmentUse>;
 
 export const SegmentUseList = zod.object({
   "items": zod.array(SegmentUse)
-}).describe('Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.');
+}).describe('Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.');
 
 export type SegmentUseList = zod.input<typeof SegmentUseList>;
 export type SegmentUseListOutput = zod.output<typeof SegmentUseList>;
@@ -7446,6 +7446,84 @@ export const SiteAccountLinkResource = zod.object({
 
 export type SiteAccountLinkResource = zod.input<typeof SiteAccountLinkResource>;
 export type SiteAccountLinkResourceOutput = zod.output<typeof SiteAccountLinkResource>;
+
+export const SiteAdAudienceConnection = zod.object({
+  "connectionId": EntityId,
+  "name": zod.string(),
+  "providerId": zod.string(),
+  "providerName": zod.string(),
+  "minimumMembers": zod.int()
+}).describe('A Connection to an Ad platform, which a Segment has at most one Ad audience in.');
+
+export type SiteAdAudienceConnection = zod.input<typeof SiteAdAudienceConnection>;
+export type SiteAdAudienceConnectionOutput = zod.output<typeof SiteAdAudienceConnection>;
+
+export const SiteAdAudienceDefinition = zod.object({
+  "minimumMembers": zod.int().describe('The smallest list the platform shows ads to.')
+}).describe('What an Ad platform says of the lists it takes.');
+
+export type SiteAdAudienceDefinition = zod.input<typeof SiteAdAudienceDefinition>;
+export type SiteAdAudienceDefinitionOutput = zod.output<typeof SiteAdAudienceDefinition>;
+
+export const SiteAdAudienceHold = zod.enum(['connectionPaused', 'connectionRefused', 'connectionSettings']).describe('Why nothing is sent, so that people who left stay in the list.');
+
+export type SiteAdAudienceHold = zod.input<typeof SiteAdAudienceHold>;
+export type SiteAdAudienceHoldOutput = zod.output<typeof SiteAdAudienceHold>;
+
+export const SiteAdAudienceIssue = zod.enum(['connectionUnavailable', 'unsupported', 'invalidCredentials', 'permissionDenied', 'setupRequired', 'temporarilyUnavailable']).describe('Why the last call did not do what it was made for. It is tried again. `setupRequired` says that\nsomething is to be done at the platform first: a deletion refused because something there is built\non the list, or terms not accepted.');
+
+export type SiteAdAudienceIssue = zod.input<typeof SiteAdAudienceIssue>;
+export type SiteAdAudienceIssueOutput = zod.output<typeof SiteAdAudienceIssue>;
+
+export const SiteAdAudienceWanted = zod.enum(['on', 'removed']).describe('What a Member wants of an Ad audience: kept in step, or its list deleted at the platform and then the Ad audience removed.');
+
+export type SiteAdAudienceWanted = zod.input<typeof SiteAdAudienceWanted>;
+export type SiteAdAudienceWantedOutput = zod.output<typeof SiteAdAudienceWanted>;
+
+export const SiteAdAudienceState = zod.enum(['pending', 'processing', 'ready', 'tooSmall', 'failed', 'missing']).describe('What the platform last said of the list.');
+
+export type SiteAdAudienceState = zod.input<typeof SiteAdAudienceState>;
+export type SiteAdAudienceStateOutput = zod.output<typeof SiteAdAudienceState>;
+
+export const SiteAdAudienceResource = zod.object({
+  "id": EntityId,
+  "connectionId": EntityId,
+  "connectionName": zod.string(),
+  "providerId": zod.string(),
+  "providerName": zod.string(),
+  "minimumMembers": zod.int().describe('The smallest list the platform shows ads to; 0 when the Instance no longer has the platform.'),
+  "name": zod.string().describe('What the list is called at the platform.'),
+  "segmentVersion": VersionNumber.describe('The number of the Segment version the list is of.'),
+  "wanted": SiteAdAudienceWanted,
+  "state": SiteAdAudienceState,
+  "issue": zod.union([SiteAdAudienceIssue,zod.null()]),
+  "hold": zod.union([SiteAdAudienceHold,zod.null()]),
+  "peopleSent": zod.int().describe('How many people the last list the platform processed had.'),
+  "lastListAt": zod.union([Timestamp,zod.null()]).describe('When the last list the platform processed was sent; null while it keeps none.'),
+  "listMayStand": zod.boolean().describe('Whether the platform may keep a list of the audience: one it was sent, processed or not, or one whose\nmaking was never answered.'),
+  "nextSyncAt": zod.union([Timestamp,zod.null()]).describe('When the next call is due; null while nothing is due.'),
+  "statedAt": Timestamp.describe('When a Member last stated that these people may be passed on for advertising.'),
+  "statedBy": zod.union([zod.string(),zod.null()]).describe('Who stated it; null once that User is deleted.')
+}).describe('An Ad audience: a list at an Ad platform kept in step with the people of one Segment version (ADR 0402).');
+
+export type SiteAdAudienceResource = zod.input<typeof SiteAdAudienceResource>;
+export type SiteAdAudienceResourceOutput = zod.output<typeof SiteAdAudienceResource>;
+
+export const SiteAdAudienceList = zod.object({
+  "items": zod.array(SiteAdAudienceResource),
+  "connections": zod.array(SiteAdAudienceConnection).describe('Every Connection to an Ad platform, those the Segment has an Ad audience in included.')
+}).describe('The Ad audiences of a Segment, and the Workspace\'s Connections to an Ad platform.');
+
+export type SiteAdAudienceList = zod.input<typeof SiteAdAudienceList>;
+export type SiteAdAudienceListOutput = zod.output<typeof SiteAdAudienceList>;
+
+export const SiteAdAudienceStatement = zod.object({
+  "segmentVersion": VersionNumber.describe('The Segment\'s latest version, whose people the statement is about.'),
+  "statementAccepted": zod.boolean().describe('That these people may be passed on to the platform for advertising.')
+}).describe('The statement a Member makes for the people of one Segment version.');
+
+export type SiteAdAudienceStatement = zod.input<typeof SiteAdAudienceStatement>;
+export type SiteAdAudienceStatementOutput = zod.output<typeof SiteAdAudienceStatement>;
 
 export const SiteAddJoinDomainInput = zod.object({
   "domain": zod.string().describe('The domain, e.g. "acme.com"; any case or Unicode, stored canonical')
@@ -8422,6 +8500,7 @@ export type SiteConnectionActivityOutput = zod.output<typeof SiteConnectionActiv
 export const SiteConnectionDependencies = zod.object({
   "senders": zod.array(ConnectionSender),
   "topicSubscriptions": zod.boolean().describe('Topic subscriptions must be released before the Connection can be removed.'),
+  "adAudiences": zod.boolean().describe('Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402).'),
   "deleteBlockedBy": zod.union([ConnectionDeleteBlocker,zod.null()]).describe('Null when there is no business blocker.')
 });
 
@@ -9463,7 +9542,7 @@ export const SiteEngagementTrackingDefaultResource = zod.object({
 export type SiteEngagementTrackingDefaultResource = zod.input<typeof SiteEngagementTrackingDefaultResource>;
 export type SiteEngagementTrackingDefaultResourceOutput = zod.output<typeof SiteEngagementTrackingDefaultResource>;
 
-export const SiteErrorUsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm']);
+export const SiteErrorUsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience']);
 
 export type SiteErrorUsedByKind = zod.input<typeof SiteErrorUsedByKind>;
 export type SiteErrorUsedByKindOutput = zod.output<typeof SiteErrorUsedByKind>;
@@ -10943,6 +11022,7 @@ export const SiteProviderCatalogEntry = zod.object({
   "eventSourceUrls": SiteEventSourceUrls.exactOptional().describe('Where the platform posts, on the origin of the Instance\'s inbound addresses (SPHERICON_INGEST_URL).'),
   "eventSourceSetup": ProviderSetup.exactOptional().describe('The Event source setup status, independently of other Capabilities.'),
   "dataSource": SiteDataSourceDefinition.exactOptional().describe('Data source actions declared by the installed Provider.'),
+  "adAudiences": SiteAdAudienceDefinition.exactOptional().describe('Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402).'),
   "canAddEventSourceInput": zod.boolean().exactOptional().describe('Whether this Member can add an Event source input now.'),
   "canAuthorizeAccount": zod.boolean().exactOptional().describe('Whether this Member can start account authorization now.'),
   "canCreateConnection": zod.boolean().exactOptional().describe('Whether the Member may configure a Connection that requires no account authorization.'),
@@ -11418,7 +11498,7 @@ export const SiteSegmentListItem = zod.object({
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
-  "uses": zod.int().describe('How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, as many as its uses list')
+  "uses": zod.int().describe('How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, as many as its uses list')
 }).describe('A segment as the site\'s list shows it: with how many armed uses it has');
 
 export type SiteSegmentListItem = zod.input<typeof SiteSegmentListItem>;
@@ -12052,6 +12132,15 @@ export const SiteTrackingAttempt = zod.object({
 
 export type SiteTrackingAttempt = zod.input<typeof SiteTrackingAttempt>;
 export type SiteTrackingAttemptOutput = zod.output<typeof SiteTrackingAttempt>;
+
+export const SiteTurnOnAdAudienceInput = zod.object({
+  "connectionId": EntityId,
+  "segmentVersion": VersionNumber.describe('The Segment\'s latest version, whose people the statement is about.'),
+  "statementAccepted": zod.boolean().describe('That these people may be passed on to the platform for advertising.')
+});
+
+export type SiteTurnOnAdAudienceInput = zod.input<typeof SiteTurnOnAdAudienceInput>;
+export type SiteTurnOnAdAudienceInputOutput = zod.output<typeof SiteTurnOnAdAudienceInput>;
 
 export const SiteUndoEmailChangeInput = zod.object({
   "token": zod.string()
@@ -17451,6 +17540,81 @@ export const SiteSegmentsUpdateParams = zod.object({
 export const SiteSegmentsUpdateBody = SiteUpdateSegmentInput
 
 export const SiteSegmentsUpdateResponse = SiteSegmentResource
+
+
+/**
+ * List the Ad audiences of a Segment and the Connections one can be turned on in
+ */
+export const SiteAdAudiencesListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier')
+})
+
+export const SiteAdAudiencesListResponse = SiteAdAudienceList
+
+
+/**
+ * Turn an Ad audience on with the statement. One being turned off, or whose list the platform lost,
+ * is turned on again.
+ */
+export const SiteAdAudiencesTurnOnParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier')
+})
+
+export const SiteAdAudiencesTurnOnBody = SiteTurnOnAdAudienceInput
+
+export const SiteAdAudiencesTurnOnResponse = SiteAdAudienceResource
+
+
+/**
+ * Remove the Ad audience and leave its list at the platform
+ */
+export const SiteAdAudiencesLeaveParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier'),
+  "adAudienceId": EntityId
+})
+
+export const SiteAdAudiencesLeaveResponse = zod.void()
+
+
+/**
+ * Send the list now, or try the deletion of a turned-off Ad audience now
+ */
+export const SiteAdAudiencesSyncParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier'),
+  "adAudienceId": EntityId
+})
+
+export const SiteAdAudiencesSyncResponse = SiteAdAudienceResource
+
+
+/**
+ * Move the Ad audience to the Segment's latest version, with the statement
+ */
+export const SiteAdAudiencesTakeVersionParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier'),
+  "adAudienceId": EntityId
+})
+
+export const SiteAdAudiencesTakeVersionBody = SiteAdAudienceStatement
+
+export const SiteAdAudiencesTakeVersionResponse = SiteAdAudienceResource
+
+
+/**
+ * Turn the Ad audience off: its list is deleted at the platform in the background, then it is removed
+ */
+export const SiteAdAudiencesTurnOffParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier'),
+  "adAudienceId": EntityId
+})
+
+export const SiteAdAudiencesTurnOffResponse = zod.void()
 
 
 /**

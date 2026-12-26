@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -2463,6 +2464,21 @@ func (_u *WorkspaceUpdate) AddConnectionTopicSubscriptions(v ...*ConnectionTopic
 	return _u.AddConnectionTopicSubscriptionIDs(ids...)
 }
 
+// AddAdAudienceIDs adds the "ad_audiences" edge to the AdAudience entity by IDs.
+func (_u *WorkspaceUpdate) AddAdAudienceIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddAdAudienceIDs(ids...)
+	return _u
+}
+
+// AddAdAudiences adds the "ad_audiences" edges to the AdAudience entity.
+func (_u *WorkspaceUpdate) AddAdAudiences(v ...*AdAudience) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAdAudienceIDs(ids...)
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
 func (_u *WorkspaceUpdate) AddSendingDomainEnvelopeIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddSendingDomainEnvelopeIDs(ids...)
@@ -4670,6 +4686,27 @@ func (_u *WorkspaceUpdate) RemoveConnectionTopicSubscriptions(v ...*ConnectionTo
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionTopicSubscriptionIDs(ids...)
+}
+
+// ClearAdAudiences clears all "ad_audiences" edges to the AdAudience entity.
+func (_u *WorkspaceUpdate) ClearAdAudiences() *WorkspaceUpdate {
+	_u.mutation.ClearAdAudiences()
+	return _u
+}
+
+// RemoveAdAudienceIDs removes the "ad_audiences" edge to AdAudience entities by IDs.
+func (_u *WorkspaceUpdate) RemoveAdAudienceIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveAdAudienceIDs(ids...)
+	return _u
+}
+
+// RemoveAdAudiences removes "ad_audiences" edges to AdAudience entities.
+func (_u *WorkspaceUpdate) RemoveAdAudiences(v ...*AdAudience) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAdAudienceIDs(ids...)
 }
 
 // ClearSendingDomainEnvelopes clears all "sending_domain_envelopes" edges to the SendingDomainEnvelope entity.
@@ -9706,6 +9743,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AdAudiencesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdAudiencesTable,
+			Columns: []string{workspace.AdAudiencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAdAudiencesIDs(); len(nodes) > 0 && !_u.mutation.AdAudiencesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdAudiencesTable,
+			Columns: []string{workspace.AdAudiencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdAudiencesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdAudiencesTable,
+			Columns: []string{workspace.AdAudiencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.SendingDomainEnvelopesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -12289,6 +12371,21 @@ func (_u *WorkspaceUpdateOne) AddConnectionTopicSubscriptions(v ...*ConnectionTo
 	return _u.AddConnectionTopicSubscriptionIDs(ids...)
 }
 
+// AddAdAudienceIDs adds the "ad_audiences" edge to the AdAudience entity by IDs.
+func (_u *WorkspaceUpdateOne) AddAdAudienceIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddAdAudienceIDs(ids...)
+	return _u
+}
+
+// AddAdAudiences adds the "ad_audiences" edges to the AdAudience entity.
+func (_u *WorkspaceUpdateOne) AddAdAudiences(v ...*AdAudience) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAdAudienceIDs(ids...)
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
 func (_u *WorkspaceUpdateOne) AddSendingDomainEnvelopeIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddSendingDomainEnvelopeIDs(ids...)
@@ -14496,6 +14593,27 @@ func (_u *WorkspaceUpdateOne) RemoveConnectionTopicSubscriptions(v ...*Connectio
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionTopicSubscriptionIDs(ids...)
+}
+
+// ClearAdAudiences clears all "ad_audiences" edges to the AdAudience entity.
+func (_u *WorkspaceUpdateOne) ClearAdAudiences() *WorkspaceUpdateOne {
+	_u.mutation.ClearAdAudiences()
+	return _u
+}
+
+// RemoveAdAudienceIDs removes the "ad_audiences" edge to AdAudience entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveAdAudienceIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveAdAudienceIDs(ids...)
+	return _u
+}
+
+// RemoveAdAudiences removes "ad_audiences" edges to AdAudience entities.
+func (_u *WorkspaceUpdateOne) RemoveAdAudiences(v ...*AdAudience) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAdAudienceIDs(ids...)
 }
 
 // ClearSendingDomainEnvelopes clears all "sending_domain_envelopes" edges to the SendingDomainEnvelope entity.
@@ -19555,6 +19673,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AdAudiencesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdAudiencesTable,
+			Columns: []string{workspace.AdAudiencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAdAudiencesIDs(); len(nodes) > 0 && !_u.mutation.AdAudiencesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdAudiencesTable,
+			Columns: []string{workspace.AdAudiencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdAudiencesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdAudiencesTable,
+			Columns: []string{workspace.AdAudiencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -8,6 +8,7 @@ import {
   IconRobot,
   IconSettings,
   IconShieldLock,
+  IconSpeakerphone,
   IconUsers,
   IconWorldWww,
 } from '@tabler/icons-react'
@@ -16,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
+import { Route as adPlatformsRoute } from '../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
 import { Route as aiAgentsRoute } from '../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as apiKeysRoute } from '../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as auditLogRoute } from '../routes/workspaces/$workspaceId/settings/audit-log.tsx'
@@ -65,6 +67,11 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
       route: dataSourcesRoute,
       label: t(($) => $.settings.dataSources.title),
       icon: <Icon icon={resourceIcons.dataSource} />,
+    },
+    {
+      route: adPlatformsRoute,
+      label: t(($) => $.settings.adPlatforms.title),
+      icon: <Icon icon={IconSpeakerphone} />,
     },
     {
       route: aiAgentsRoute,

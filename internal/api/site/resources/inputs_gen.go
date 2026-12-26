@@ -36,6 +36,7 @@ import (
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	adaudiences "github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -92,6 +93,24 @@ func (c *InputsImpl) AccountOptionLookup(source site.AccountOptionsLookup) conne
 	connectionsSenderOptionsInput.Search = stringIn(source.Search)
 	connectionsSenderOptionsInput.PageToken = stringIn(source.PageToken)
 	return connectionsSenderOptionsInput
+}
+func (c *InputsImpl) AdAudienceStatement(source *site.SiteAdAudienceStatement) adaudiences.Statement {
+	var adaudiencesStatement adaudiences.Statement
+	if source != nil {
+		adaudiencesStatement.SegmentVersion = versionNumberIn((*source).SegmentVersion)
+		adaudiencesStatement.Stated = (*source).StatementAccepted
+		// adaudiencesStatement.UserID: ignore
+	}
+	return adaudiencesStatement
+}
+func (c *InputsImpl) AdAudienceTurnOn(source *site.SiteTurnOnAdAudienceInput) adaudiences.TurnOnInput {
+	var adaudiencesTurnOnInput adaudiences.TurnOnInput
+	if source != nil {
+		adaudiencesTurnOnInput.Statement = adAudienceTurnOnStatement(c, (*source))
+		// adaudiencesTurnOnInput.SegmentID: ignore
+		adaudiencesTurnOnInput.ConnectionID = EntityKey((*source).ConnectionID)
+	}
+	return adaudiencesTurnOnInput
 }
 func (c *InputsImpl) ApplyTagStepIn(source site.ApplyTagStepInput) automationstep.ApplyTag {
 	var automationstepApplyTag automationstep.ApplyTag

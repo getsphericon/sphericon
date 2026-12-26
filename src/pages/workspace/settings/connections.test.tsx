@@ -165,6 +165,7 @@ test('pauses an account and shows senders that block deletion', async () => {
     ),
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: false,
+      adAudiences: false,
       deleteBlockedBy: 'senders',
       senders: [{ id: testId(13), name: 'Main number' }],
     }),
@@ -206,6 +207,7 @@ test('refreshes affected uses when deletion is refused after a sender was attach
   const sender = { id: testId(13), name: 'Newly attached sender' }
   let uses: SiteConnectionDependencies = {
     topicSubscriptions: false,
+    adAudiences: false,
     deleteBlockedBy: null,
     senders: [],
   }
@@ -227,7 +229,12 @@ test('refreshes affected uses when deletion is refused after a sender was attach
   )
   const review = await openReviewUses(screen)
   await review.getByRole('button', { name: 'Delete connection' }).click()
-  uses = { topicSubscriptions: false, deleteBlockedBy: 'senders', senders: [sender] }
+  uses = {
+    topicSubscriptions: false,
+    adAudiences: false,
+    deleteBlockedBy: 'senders',
+    senders: [sender],
+  }
   const dialog = screen.getByRole('dialog', { name: 'Delete connection' })
   await expect.element(dialog.getByText(reviewedAccount.name, { exact: true })).toBeVisible()
   await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
@@ -269,6 +276,7 @@ test('lets a read-only Member review a clear account without offering removal', 
     getSiteConnectionsListMockHandler([reviewedAccount]),
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: false,
+      adAudiences: false,
       deleteBlockedBy: null,
       senders: [],
     }),
@@ -383,6 +391,7 @@ test('shows operator management and only permits the controls granted to the wor
     getSiteConnectionsListMockHandler([connection]),
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: false,
+      adAudiences: false,
       deleteBlockedBy: 'managed',
       senders: [],
     }),

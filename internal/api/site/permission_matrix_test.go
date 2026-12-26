@@ -63,6 +63,7 @@ var permissionMatrix = []guarded{
 	{siteapi.PermissionTrackingDomainsManage, http.MethodPost, acmePath("/tracking-domains"), `{"host":"acme.com"}`, rejected, rejected, refused},
 	{siteapi.PermissionOnsiteFormsPublish, http.MethodPost, acmePath("/onsite-forms/" + testhelper.ID(999999) + "/publish"), `{"revision":1}`, noRecord, noRecord, refused},
 	{siteapi.PermissionEventSourcesManage, http.MethodDelete, acmePath("/event-source-inputs/" + testhelper.ID(999999) + "/keys"), "", noRecord, noRecord, refused},
+	{siteapi.PermissionAdAudiencesManage, http.MethodPost, acmePath("/segments/" + testhelper.ID(fixtures.SegmentActiveID) + "/ad-audiences/" + testhelper.ID(999999) + "/sync"), "", noRecord, noRecord, refused},
 	{siteapi.PermissionAccountLinkOpen, http.MethodPost, acmePath("/account-link-tokens"), "", ok, refused, refused},
 	{siteapi.PermissionWorkspaceDelete, http.MethodDelete, acmePath(""), "", ok, refused, refused},
 	// owners:manage is asked by the operation for an owner's Membership (John, Acme's owner, stays

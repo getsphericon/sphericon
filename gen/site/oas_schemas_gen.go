@@ -1459,6 +1459,10 @@ type AttributionWindowDays int32
 type AuditAction string
 
 const (
+	AuditActionAdAudienceEnable                           AuditAction = "ad_audience.enable"
+	AuditActionAdAudienceTakeVersion                      AuditAction = "ad_audience.take_version"
+	AuditActionAdAudienceTurnOff                          AuditAction = "ad_audience.turn_off"
+	AuditActionAdAudienceLeave                            AuditAction = "ad_audience.leave"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -1608,6 +1612,10 @@ const (
 // AllValues returns all AuditAction values.
 func (AuditAction) AllValues() []AuditAction {
 	return []AuditAction{
+		AuditActionAdAudienceEnable,
+		AuditActionAdAudienceTakeVersion,
+		AuditActionAdAudienceTurnOff,
+		AuditActionAdAudienceLeave,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -1758,6 +1766,14 @@ func (AuditAction) AllValues() []AuditAction {
 // MarshalText implements encoding.TextMarshaler.
 func (s AuditAction) MarshalText() ([]byte, error) {
 	switch s {
+	case AuditActionAdAudienceEnable:
+		return []byte(s), nil
+	case AuditActionAdAudienceTakeVersion:
+		return []byte(s), nil
+	case AuditActionAdAudienceTurnOff:
+		return []byte(s), nil
+	case AuditActionAdAudienceLeave:
+		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
 	case AuditActionConnectionConfigure:
@@ -2054,6 +2070,18 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *AuditAction) UnmarshalText(data []byte) error {
 	switch AuditAction(data) {
+	case AuditActionAdAudienceEnable:
+		*s = AuditActionAdAudienceEnable
+		return nil
+	case AuditActionAdAudienceTakeVersion:
+		*s = AuditActionAdAudienceTakeVersion
+		return nil
+	case AuditActionAdAudienceTurnOff:
+		*s = AuditActionAdAudienceTurnOff
+		return nil
+	case AuditActionAdAudienceLeave:
+		*s = AuditActionAdAudienceLeave
+		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
 		return nil
@@ -14592,6 +14620,7 @@ type ConnectionDeleteBlocker string
 const (
 	ConnectionDeleteBlockerManaged            ConnectionDeleteBlocker = "managed"
 	ConnectionDeleteBlockerTopicSubscriptions ConnectionDeleteBlocker = "topicSubscriptions"
+	ConnectionDeleteBlockerAdAudiences        ConnectionDeleteBlocker = "adAudiences"
 	ConnectionDeleteBlockerSenders            ConnectionDeleteBlocker = "senders"
 )
 
@@ -14600,6 +14629,7 @@ func (ConnectionDeleteBlocker) AllValues() []ConnectionDeleteBlocker {
 	return []ConnectionDeleteBlocker{
 		ConnectionDeleteBlockerManaged,
 		ConnectionDeleteBlockerTopicSubscriptions,
+		ConnectionDeleteBlockerAdAudiences,
 		ConnectionDeleteBlockerSenders,
 	}
 }
@@ -14610,6 +14640,8 @@ func (s ConnectionDeleteBlocker) MarshalText() ([]byte, error) {
 	case ConnectionDeleteBlockerManaged:
 		return []byte(s), nil
 	case ConnectionDeleteBlockerTopicSubscriptions:
+		return []byte(s), nil
+	case ConnectionDeleteBlockerAdAudiences:
 		return []byte(s), nil
 	case ConnectionDeleteBlockerSenders:
 		return []byte(s), nil
@@ -14626,6 +14658,9 @@ func (s *ConnectionDeleteBlocker) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionDeleteBlockerTopicSubscriptions:
 		*s = ConnectionDeleteBlockerTopicSubscriptions
+		return nil
+	case ConnectionDeleteBlockerAdAudiences:
+		*s = ConnectionDeleteBlockerAdAudiences
 		return nil
 	case ConnectionDeleteBlockerSenders:
 		*s = ConnectionDeleteBlockerSenders
@@ -42929,6 +42964,138 @@ func (o NilSendingSource) Ptr() *SendingSource {
 	return &v
 }
 
+// NewNilSiteAdAudienceHold returns new NilSiteAdAudienceHold with value set to v.
+func NewNilSiteAdAudienceHold(v SiteAdAudienceHold) NilSiteAdAudienceHold {
+	return NilSiteAdAudienceHold{
+		Value: v,
+	}
+}
+
+// NilSiteAdAudienceHold is nullable SiteAdAudienceHold.
+type NilSiteAdAudienceHold struct {
+	Value SiteAdAudienceHold
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteAdAudienceHold) SetTo(v SiteAdAudienceHold) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteAdAudienceHold) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteAdAudienceHold) SetToNull() {
+	o.Null = true
+	var v SiteAdAudienceHold
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteAdAudienceHold) Get() (v SiteAdAudienceHold, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteAdAudienceHold) Or(d SiteAdAudienceHold) SiteAdAudienceHold {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteAdAudienceHoldFromPtr returns new NilSiteAdAudienceHold with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteAdAudienceHoldFromPtr(v *SiteAdAudienceHold) NilSiteAdAudienceHold {
+	if v == nil {
+		return NilSiteAdAudienceHold{
+			Null: true,
+		}
+	}
+	return NewNilSiteAdAudienceHold(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteAdAudienceHold) Ptr() *SiteAdAudienceHold {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteAdAudienceIssue returns new NilSiteAdAudienceIssue with value set to v.
+func NewNilSiteAdAudienceIssue(v SiteAdAudienceIssue) NilSiteAdAudienceIssue {
+	return NilSiteAdAudienceIssue{
+		Value: v,
+	}
+}
+
+// NilSiteAdAudienceIssue is nullable SiteAdAudienceIssue.
+type NilSiteAdAudienceIssue struct {
+	Value SiteAdAudienceIssue
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteAdAudienceIssue) SetTo(v SiteAdAudienceIssue) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteAdAudienceIssue) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteAdAudienceIssue) SetToNull() {
+	o.Null = true
+	var v SiteAdAudienceIssue
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteAdAudienceIssue) Get() (v SiteAdAudienceIssue, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteAdAudienceIssue) Or(d SiteAdAudienceIssue) SiteAdAudienceIssue {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteAdAudienceIssueFromPtr returns new NilSiteAdAudienceIssue with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteAdAudienceIssueFromPtr(v *SiteAdAudienceIssue) NilSiteAdAudienceIssue {
+	if v == nil {
+		return NilSiteAdAudienceIssue{
+			Null: true,
+		}
+	}
+	return NewNilSiteAdAudienceIssue(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteAdAudienceIssue) Ptr() *SiteAdAudienceIssue {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteAttentionSubject returns new NilSiteAttentionSubject with value set to v.
 func NewNilSiteAttentionSubject(v SiteAttentionSubject) NilSiteAttentionSubject {
 	return NilSiteAttentionSubject{
@@ -52682,6 +52849,71 @@ func (o OptSetFieldValueKind) Ptr() *SetFieldValueKind {
 	return &v
 }
 
+// NewOptSiteAdAudienceDefinition returns new OptSiteAdAudienceDefinition with value set to v.
+func NewOptSiteAdAudienceDefinition(v SiteAdAudienceDefinition) OptSiteAdAudienceDefinition {
+	return OptSiteAdAudienceDefinition{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteAdAudienceDefinition is optional SiteAdAudienceDefinition.
+type OptSiteAdAudienceDefinition struct {
+	Value SiteAdAudienceDefinition
+	Set   bool
+}
+
+// IsSet returns true if OptSiteAdAudienceDefinition was set.
+func (o OptSiteAdAudienceDefinition) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteAdAudienceDefinition) Reset() {
+	var v SiteAdAudienceDefinition
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteAdAudienceDefinition) SetTo(v SiteAdAudienceDefinition) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteAdAudienceDefinition) Get() (v SiteAdAudienceDefinition, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteAdAudienceDefinition) Or(d SiteAdAudienceDefinition) SiteAdAudienceDefinition {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteAdAudienceDefinitionFromPtr returns new OptSiteAdAudienceDefinition with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteAdAudienceDefinitionFromPtr(v *SiteAdAudienceDefinition) OptSiteAdAudienceDefinition {
+	if v == nil {
+		return OptSiteAdAudienceDefinition{}
+	}
+	return NewOptSiteAdAudienceDefinition(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteAdAudienceDefinition) Ptr() *SiteAdAudienceDefinition {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteAnalyticsRange returns new OptSiteAnalyticsRange with value set to v.
 func NewOptSiteAnalyticsRange(v SiteAnalyticsRange) OptSiteAnalyticsRange {
 	return OptSiteAnalyticsRange{
@@ -59359,6 +59591,7 @@ const (
 	PermissionJoinDomainsManage     Permission = "join_domains:manage"
 	PermissionTrackingDomainsManage Permission = "tracking_domains:manage"
 	PermissionOnsiteFormsPublish    Permission = "onsite_forms:publish"
+	PermissionAdAudiencesManage     Permission = "ad_audiences:manage"
 	PermissionHoldsResolve          Permission = "holds:resolve"
 	PermissionAccountLinkOpen       Permission = "account_link:open"
 	PermissionWorkspaceDelete       Permission = "workspace:delete"
@@ -59390,6 +59623,7 @@ func (Permission) AllValues() []Permission {
 		PermissionJoinDomainsManage,
 		PermissionTrackingDomainsManage,
 		PermissionOnsiteFormsPublish,
+		PermissionAdAudiencesManage,
 		PermissionHoldsResolve,
 		PermissionAccountLinkOpen,
 		PermissionWorkspaceDelete,
@@ -59442,6 +59676,8 @@ func (s Permission) MarshalText() ([]byte, error) {
 	case PermissionTrackingDomainsManage:
 		return []byte(s), nil
 	case PermissionOnsiteFormsPublish:
+		return []byte(s), nil
+	case PermissionAdAudiencesManage:
 		return []byte(s), nil
 	case PermissionHoldsResolve:
 		return []byte(s), nil
@@ -59523,6 +59759,9 @@ func (s *Permission) UnmarshalText(data []byte) error {
 		return nil
 	case PermissionOnsiteFormsPublish:
 		*s = PermissionOnsiteFormsPublish
+		return nil
+	case PermissionAdAudiencesManage:
+		*s = PermissionAdAudiencesManage
 		return nil
 	case PermissionHoldsResolve:
 		*s = PermissionHoldsResolve
@@ -66327,10 +66566,11 @@ func (s *SegmentRef) SetVersion(val VersionNumber) {
 type SegmentUse struct {
 	// The id of the broadcast or on-site form, by its kind.
 	ID EntityID `json:"id"`
-	// What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose
-	// audience is in or outside the segment. No other kind is a use.
+	// What kind of use this is: a scheduled or sending `broadcast`, a published `onsiteForm` whose
+	// audience is in or outside the segment, or an `adAudience` that keeps its people at an ad platform.
+	// No other kind is a use.
 	Kind UsedByKind `json:"kind"`
-	// The name of the broadcast or on-site form.
+	// The name of the broadcast or on-site form; for an ad audience, the name of its connection.
 	Name Name `json:"name"`
 	// The channel of a broadcast; null for an on-site form.
 	Channel NilBroadcastChannel `json:"channel"`
@@ -66388,9 +66628,9 @@ func (s *SegmentUse) SetSegmentVersion(val VersionNumber) {
 	s.SegmentVersion = val
 }
 
-// Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site
-// forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed.
-// Ordered by kind, then id.
+// Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the published on-site
+// forms and the ad audiences, each with the version it pinned. A sent broadcast and an unpublished
+// form are not listed. Ordered by kind, then id.
 // Ref: #/components/schemas/SegmentUseList
 type SegmentUseList struct {
 	Items []SegmentUse `json:"items"`
@@ -69222,6 +69462,598 @@ func (s *SiteAccountLinkResource) SetToken(val string) {
 func (s *SiteAccountLinkResource) SetExpiresAt(val Timestamp) {
 	s.ExpiresAt = val
 }
+
+// A Connection to an Ad platform, which a Segment has at most one Ad audience in.
+// Ref: #/components/schemas/SiteAdAudienceConnection
+type SiteAdAudienceConnection struct {
+	ConnectionID   EntityID `json:"connectionId"`
+	Name           string   `json:"name"`
+	ProviderID     string   `json:"providerId"`
+	ProviderName   string   `json:"providerName"`
+	MinimumMembers int32    `json:"minimumMembers"`
+}
+
+// GetConnectionID returns the value of ConnectionID.
+func (s *SiteAdAudienceConnection) GetConnectionID() EntityID {
+	return s.ConnectionID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAdAudienceConnection) GetName() string {
+	return s.Name
+}
+
+// GetProviderID returns the value of ProviderID.
+func (s *SiteAdAudienceConnection) GetProviderID() string {
+	return s.ProviderID
+}
+
+// GetProviderName returns the value of ProviderName.
+func (s *SiteAdAudienceConnection) GetProviderName() string {
+	return s.ProviderName
+}
+
+// GetMinimumMembers returns the value of MinimumMembers.
+func (s *SiteAdAudienceConnection) GetMinimumMembers() int32 {
+	return s.MinimumMembers
+}
+
+// SetConnectionID sets the value of ConnectionID.
+func (s *SiteAdAudienceConnection) SetConnectionID(val EntityID) {
+	s.ConnectionID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAdAudienceConnection) SetName(val string) {
+	s.Name = val
+}
+
+// SetProviderID sets the value of ProviderID.
+func (s *SiteAdAudienceConnection) SetProviderID(val string) {
+	s.ProviderID = val
+}
+
+// SetProviderName sets the value of ProviderName.
+func (s *SiteAdAudienceConnection) SetProviderName(val string) {
+	s.ProviderName = val
+}
+
+// SetMinimumMembers sets the value of MinimumMembers.
+func (s *SiteAdAudienceConnection) SetMinimumMembers(val int32) {
+	s.MinimumMembers = val
+}
+
+// What an Ad platform says of the lists it takes.
+// Ref: #/components/schemas/SiteAdAudienceDefinition
+type SiteAdAudienceDefinition struct {
+	// The smallest list the platform shows ads to.
+	MinimumMembers int32 `json:"minimumMembers"`
+}
+
+// GetMinimumMembers returns the value of MinimumMembers.
+func (s *SiteAdAudienceDefinition) GetMinimumMembers() int32 {
+	return s.MinimumMembers
+}
+
+// SetMinimumMembers sets the value of MinimumMembers.
+func (s *SiteAdAudienceDefinition) SetMinimumMembers(val int32) {
+	s.MinimumMembers = val
+}
+
+// Why nothing is sent, so that people who left stay in the list.
+// Ref: #/components/schemas/SiteAdAudienceHold
+type SiteAdAudienceHold string
+
+const (
+	SiteAdAudienceHoldConnectionPaused   SiteAdAudienceHold = "connectionPaused"
+	SiteAdAudienceHoldConnectionRefused  SiteAdAudienceHold = "connectionRefused"
+	SiteAdAudienceHoldConnectionSettings SiteAdAudienceHold = "connectionSettings"
+)
+
+// AllValues returns all SiteAdAudienceHold values.
+func (SiteAdAudienceHold) AllValues() []SiteAdAudienceHold {
+	return []SiteAdAudienceHold{
+		SiteAdAudienceHoldConnectionPaused,
+		SiteAdAudienceHoldConnectionRefused,
+		SiteAdAudienceHoldConnectionSettings,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAdAudienceHold) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAdAudienceHoldConnectionPaused:
+		return []byte(s), nil
+	case SiteAdAudienceHoldConnectionRefused:
+		return []byte(s), nil
+	case SiteAdAudienceHoldConnectionSettings:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAdAudienceHold) UnmarshalText(data []byte) error {
+	switch SiteAdAudienceHold(data) {
+	case SiteAdAudienceHoldConnectionPaused:
+		*s = SiteAdAudienceHoldConnectionPaused
+		return nil
+	case SiteAdAudienceHoldConnectionRefused:
+		*s = SiteAdAudienceHoldConnectionRefused
+		return nil
+	case SiteAdAudienceHoldConnectionSettings:
+		*s = SiteAdAudienceHoldConnectionSettings
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Why the last call did not do what it was made for. It is tried again. `setupRequired` says that
+// something is to be done at the platform first: a deletion refused because something there is built
+// on the list, or terms not accepted.
+// Ref: #/components/schemas/SiteAdAudienceIssue
+type SiteAdAudienceIssue string
+
+const (
+	SiteAdAudienceIssueConnectionUnavailable  SiteAdAudienceIssue = "connectionUnavailable"
+	SiteAdAudienceIssueUnsupported            SiteAdAudienceIssue = "unsupported"
+	SiteAdAudienceIssueInvalidCredentials     SiteAdAudienceIssue = "invalidCredentials"
+	SiteAdAudienceIssuePermissionDenied       SiteAdAudienceIssue = "permissionDenied"
+	SiteAdAudienceIssueSetupRequired          SiteAdAudienceIssue = "setupRequired"
+	SiteAdAudienceIssueTemporarilyUnavailable SiteAdAudienceIssue = "temporarilyUnavailable"
+)
+
+// AllValues returns all SiteAdAudienceIssue values.
+func (SiteAdAudienceIssue) AllValues() []SiteAdAudienceIssue {
+	return []SiteAdAudienceIssue{
+		SiteAdAudienceIssueConnectionUnavailable,
+		SiteAdAudienceIssueUnsupported,
+		SiteAdAudienceIssueInvalidCredentials,
+		SiteAdAudienceIssuePermissionDenied,
+		SiteAdAudienceIssueSetupRequired,
+		SiteAdAudienceIssueTemporarilyUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAdAudienceIssue) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAdAudienceIssueConnectionUnavailable:
+		return []byte(s), nil
+	case SiteAdAudienceIssueUnsupported:
+		return []byte(s), nil
+	case SiteAdAudienceIssueInvalidCredentials:
+		return []byte(s), nil
+	case SiteAdAudienceIssuePermissionDenied:
+		return []byte(s), nil
+	case SiteAdAudienceIssueSetupRequired:
+		return []byte(s), nil
+	case SiteAdAudienceIssueTemporarilyUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAdAudienceIssue) UnmarshalText(data []byte) error {
+	switch SiteAdAudienceIssue(data) {
+	case SiteAdAudienceIssueConnectionUnavailable:
+		*s = SiteAdAudienceIssueConnectionUnavailable
+		return nil
+	case SiteAdAudienceIssueUnsupported:
+		*s = SiteAdAudienceIssueUnsupported
+		return nil
+	case SiteAdAudienceIssueInvalidCredentials:
+		*s = SiteAdAudienceIssueInvalidCredentials
+		return nil
+	case SiteAdAudienceIssuePermissionDenied:
+		*s = SiteAdAudienceIssuePermissionDenied
+		return nil
+	case SiteAdAudienceIssueSetupRequired:
+		*s = SiteAdAudienceIssueSetupRequired
+		return nil
+	case SiteAdAudienceIssueTemporarilyUnavailable:
+		*s = SiteAdAudienceIssueTemporarilyUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The Ad audiences of a Segment, and the Workspace's Connections to an Ad platform.
+// Ref: #/components/schemas/SiteAdAudienceList
+type SiteAdAudienceList struct {
+	Items []SiteAdAudienceResource `json:"items"`
+	// Every Connection to an Ad platform, those the Segment has an Ad audience in included.
+	Connections []SiteAdAudienceConnection `json:"connections"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteAdAudienceList) GetItems() []SiteAdAudienceResource {
+	return s.Items
+}
+
+// GetConnections returns the value of Connections.
+func (s *SiteAdAudienceList) GetConnections() []SiteAdAudienceConnection {
+	return s.Connections
+}
+
+// SetItems sets the value of Items.
+func (s *SiteAdAudienceList) SetItems(val []SiteAdAudienceResource) {
+	s.Items = val
+}
+
+// SetConnections sets the value of Connections.
+func (s *SiteAdAudienceList) SetConnections(val []SiteAdAudienceConnection) {
+	s.Connections = val
+}
+
+// An Ad audience: a list at an Ad platform kept in step with the people of one Segment version (ADR
+// 0402).
+// Ref: #/components/schemas/SiteAdAudienceResource
+type SiteAdAudienceResource struct {
+	ID             EntityID `json:"id"`
+	ConnectionID   EntityID `json:"connectionId"`
+	ConnectionName string   `json:"connectionName"`
+	ProviderID     string   `json:"providerId"`
+	ProviderName   string   `json:"providerName"`
+	// The smallest list the platform shows ads to; 0 when the Instance no longer has the platform.
+	MinimumMembers int32 `json:"minimumMembers"`
+	// What the list is called at the platform.
+	Name string `json:"name"`
+	// The number of the Segment version the list is of.
+	SegmentVersion VersionNumber          `json:"segmentVersion"`
+	Wanted         SiteAdAudienceWanted   `json:"wanted"`
+	State          SiteAdAudienceState    `json:"state"`
+	Issue          NilSiteAdAudienceIssue `json:"issue"`
+	Hold           NilSiteAdAudienceHold  `json:"hold"`
+	// How many people the last list the platform processed had.
+	PeopleSent int64 `json:"peopleSent"`
+	// When the last list the platform processed was sent; null while it keeps none.
+	LastListAt NilTimestamp `json:"lastListAt"`
+	// Whether the platform may keep a list of the audience: one it was sent, processed or not, or one
+	// whose making was never answered.
+	ListMayStand bool `json:"listMayStand"`
+	// When the next call is due; null while nothing is due.
+	NextSyncAt NilTimestamp `json:"nextSyncAt"`
+	// When a Member last stated that these people may be passed on for advertising.
+	StatedAt Timestamp `json:"statedAt"`
+	// Who stated it; null once that User is deleted.
+	StatedBy NilString `json:"statedBy"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteAdAudienceResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetConnectionID returns the value of ConnectionID.
+func (s *SiteAdAudienceResource) GetConnectionID() EntityID {
+	return s.ConnectionID
+}
+
+// GetConnectionName returns the value of ConnectionName.
+func (s *SiteAdAudienceResource) GetConnectionName() string {
+	return s.ConnectionName
+}
+
+// GetProviderID returns the value of ProviderID.
+func (s *SiteAdAudienceResource) GetProviderID() string {
+	return s.ProviderID
+}
+
+// GetProviderName returns the value of ProviderName.
+func (s *SiteAdAudienceResource) GetProviderName() string {
+	return s.ProviderName
+}
+
+// GetMinimumMembers returns the value of MinimumMembers.
+func (s *SiteAdAudienceResource) GetMinimumMembers() int32 {
+	return s.MinimumMembers
+}
+
+// GetName returns the value of Name.
+func (s *SiteAdAudienceResource) GetName() string {
+	return s.Name
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteAdAudienceResource) GetSegmentVersion() VersionNumber {
+	return s.SegmentVersion
+}
+
+// GetWanted returns the value of Wanted.
+func (s *SiteAdAudienceResource) GetWanted() SiteAdAudienceWanted {
+	return s.Wanted
+}
+
+// GetState returns the value of State.
+func (s *SiteAdAudienceResource) GetState() SiteAdAudienceState {
+	return s.State
+}
+
+// GetIssue returns the value of Issue.
+func (s *SiteAdAudienceResource) GetIssue() NilSiteAdAudienceIssue {
+	return s.Issue
+}
+
+// GetHold returns the value of Hold.
+func (s *SiteAdAudienceResource) GetHold() NilSiteAdAudienceHold {
+	return s.Hold
+}
+
+// GetPeopleSent returns the value of PeopleSent.
+func (s *SiteAdAudienceResource) GetPeopleSent() int64 {
+	return s.PeopleSent
+}
+
+// GetLastListAt returns the value of LastListAt.
+func (s *SiteAdAudienceResource) GetLastListAt() NilTimestamp {
+	return s.LastListAt
+}
+
+// GetListMayStand returns the value of ListMayStand.
+func (s *SiteAdAudienceResource) GetListMayStand() bool {
+	return s.ListMayStand
+}
+
+// GetNextSyncAt returns the value of NextSyncAt.
+func (s *SiteAdAudienceResource) GetNextSyncAt() NilTimestamp {
+	return s.NextSyncAt
+}
+
+// GetStatedAt returns the value of StatedAt.
+func (s *SiteAdAudienceResource) GetStatedAt() Timestamp {
+	return s.StatedAt
+}
+
+// GetStatedBy returns the value of StatedBy.
+func (s *SiteAdAudienceResource) GetStatedBy() NilString {
+	return s.StatedBy
+}
+
+// SetID sets the value of ID.
+func (s *SiteAdAudienceResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetConnectionID sets the value of ConnectionID.
+func (s *SiteAdAudienceResource) SetConnectionID(val EntityID) {
+	s.ConnectionID = val
+}
+
+// SetConnectionName sets the value of ConnectionName.
+func (s *SiteAdAudienceResource) SetConnectionName(val string) {
+	s.ConnectionName = val
+}
+
+// SetProviderID sets the value of ProviderID.
+func (s *SiteAdAudienceResource) SetProviderID(val string) {
+	s.ProviderID = val
+}
+
+// SetProviderName sets the value of ProviderName.
+func (s *SiteAdAudienceResource) SetProviderName(val string) {
+	s.ProviderName = val
+}
+
+// SetMinimumMembers sets the value of MinimumMembers.
+func (s *SiteAdAudienceResource) SetMinimumMembers(val int32) {
+	s.MinimumMembers = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAdAudienceResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteAdAudienceResource) SetSegmentVersion(val VersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetWanted sets the value of Wanted.
+func (s *SiteAdAudienceResource) SetWanted(val SiteAdAudienceWanted) {
+	s.Wanted = val
+}
+
+// SetState sets the value of State.
+func (s *SiteAdAudienceResource) SetState(val SiteAdAudienceState) {
+	s.State = val
+}
+
+// SetIssue sets the value of Issue.
+func (s *SiteAdAudienceResource) SetIssue(val NilSiteAdAudienceIssue) {
+	s.Issue = val
+}
+
+// SetHold sets the value of Hold.
+func (s *SiteAdAudienceResource) SetHold(val NilSiteAdAudienceHold) {
+	s.Hold = val
+}
+
+// SetPeopleSent sets the value of PeopleSent.
+func (s *SiteAdAudienceResource) SetPeopleSent(val int64) {
+	s.PeopleSent = val
+}
+
+// SetLastListAt sets the value of LastListAt.
+func (s *SiteAdAudienceResource) SetLastListAt(val NilTimestamp) {
+	s.LastListAt = val
+}
+
+// SetListMayStand sets the value of ListMayStand.
+func (s *SiteAdAudienceResource) SetListMayStand(val bool) {
+	s.ListMayStand = val
+}
+
+// SetNextSyncAt sets the value of NextSyncAt.
+func (s *SiteAdAudienceResource) SetNextSyncAt(val NilTimestamp) {
+	s.NextSyncAt = val
+}
+
+// SetStatedAt sets the value of StatedAt.
+func (s *SiteAdAudienceResource) SetStatedAt(val Timestamp) {
+	s.StatedAt = val
+}
+
+// SetStatedBy sets the value of StatedBy.
+func (s *SiteAdAudienceResource) SetStatedBy(val NilString) {
+	s.StatedBy = val
+}
+
+// What the platform last said of the list.
+// Ref: #/components/schemas/SiteAdAudienceState
+type SiteAdAudienceState string
+
+const (
+	SiteAdAudienceStatePending    SiteAdAudienceState = "pending"
+	SiteAdAudienceStateProcessing SiteAdAudienceState = "processing"
+	SiteAdAudienceStateReady      SiteAdAudienceState = "ready"
+	SiteAdAudienceStateTooSmall   SiteAdAudienceState = "tooSmall"
+	SiteAdAudienceStateFailed     SiteAdAudienceState = "failed"
+	SiteAdAudienceStateMissing    SiteAdAudienceState = "missing"
+)
+
+// AllValues returns all SiteAdAudienceState values.
+func (SiteAdAudienceState) AllValues() []SiteAdAudienceState {
+	return []SiteAdAudienceState{
+		SiteAdAudienceStatePending,
+		SiteAdAudienceStateProcessing,
+		SiteAdAudienceStateReady,
+		SiteAdAudienceStateTooSmall,
+		SiteAdAudienceStateFailed,
+		SiteAdAudienceStateMissing,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAdAudienceState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAdAudienceStatePending:
+		return []byte(s), nil
+	case SiteAdAudienceStateProcessing:
+		return []byte(s), nil
+	case SiteAdAudienceStateReady:
+		return []byte(s), nil
+	case SiteAdAudienceStateTooSmall:
+		return []byte(s), nil
+	case SiteAdAudienceStateFailed:
+		return []byte(s), nil
+	case SiteAdAudienceStateMissing:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAdAudienceState) UnmarshalText(data []byte) error {
+	switch SiteAdAudienceState(data) {
+	case SiteAdAudienceStatePending:
+		*s = SiteAdAudienceStatePending
+		return nil
+	case SiteAdAudienceStateProcessing:
+		*s = SiteAdAudienceStateProcessing
+		return nil
+	case SiteAdAudienceStateReady:
+		*s = SiteAdAudienceStateReady
+		return nil
+	case SiteAdAudienceStateTooSmall:
+		*s = SiteAdAudienceStateTooSmall
+		return nil
+	case SiteAdAudienceStateFailed:
+		*s = SiteAdAudienceStateFailed
+		return nil
+	case SiteAdAudienceStateMissing:
+		*s = SiteAdAudienceStateMissing
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The statement a Member makes for the people of one Segment version.
+// Ref: #/components/schemas/SiteAdAudienceStatement
+type SiteAdAudienceStatement struct {
+	// The Segment's latest version, whose people the statement is about.
+	SegmentVersion VersionNumber `json:"segmentVersion"`
+	// That these people may be passed on to the platform for advertising.
+	StatementAccepted bool `json:"statementAccepted"`
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteAdAudienceStatement) GetSegmentVersion() VersionNumber {
+	return s.SegmentVersion
+}
+
+// GetStatementAccepted returns the value of StatementAccepted.
+func (s *SiteAdAudienceStatement) GetStatementAccepted() bool {
+	return s.StatementAccepted
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteAdAudienceStatement) SetSegmentVersion(val VersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetStatementAccepted sets the value of StatementAccepted.
+func (s *SiteAdAudienceStatement) SetStatementAccepted(val bool) {
+	s.StatementAccepted = val
+}
+
+// What a Member wants of an Ad audience: kept in step, or its list deleted at the platform and then
+// the Ad audience removed.
+// Ref: #/components/schemas/SiteAdAudienceWanted
+type SiteAdAudienceWanted string
+
+const (
+	SiteAdAudienceWantedOn      SiteAdAudienceWanted = "on"
+	SiteAdAudienceWantedRemoved SiteAdAudienceWanted = "removed"
+)
+
+// AllValues returns all SiteAdAudienceWanted values.
+func (SiteAdAudienceWanted) AllValues() []SiteAdAudienceWanted {
+	return []SiteAdAudienceWanted{
+		SiteAdAudienceWantedOn,
+		SiteAdAudienceWantedRemoved,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAdAudienceWanted) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAdAudienceWantedOn:
+		return []byte(s), nil
+	case SiteAdAudienceWantedRemoved:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAdAudienceWanted) UnmarshalText(data []byte) error {
+	switch SiteAdAudienceWanted(data) {
+	case SiteAdAudienceWantedOn:
+		*s = SiteAdAudienceWantedOn
+		return nil
+	case SiteAdAudienceWantedRemoved:
+		*s = SiteAdAudienceWantedRemoved
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// SiteAdAudiencesLeaveNoContent is response for SiteAdAudiencesLeave operation.
+type SiteAdAudiencesLeaveNoContent struct{}
+
+// SiteAdAudiencesTurnOffNoContent is response for SiteAdAudiencesTurnOff operation.
+type SiteAdAudiencesTurnOffNoContent struct{}
 
 // Request body for adding a Join domain.
 // Ref: #/components/schemas/SiteAddJoinDomainInput
@@ -75073,6 +75905,8 @@ type SiteConnectionDependencies struct {
 	Senders []ConnectionSender `json:"senders"`
 	// Topic subscriptions must be released before the Connection can be removed.
 	TopicSubscriptions bool `json:"topicSubscriptions"`
+	// Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402).
+	AdAudiences bool `json:"adAudiences"`
 	// Null when there is no business blocker.
 	DeleteBlockedBy NilConnectionDeleteBlocker `json:"deleteBlockedBy"`
 }
@@ -75085,6 +75919,11 @@ func (s *SiteConnectionDependencies) GetSenders() []ConnectionSender {
 // GetTopicSubscriptions returns the value of TopicSubscriptions.
 func (s *SiteConnectionDependencies) GetTopicSubscriptions() bool {
 	return s.TopicSubscriptions
+}
+
+// GetAdAudiences returns the value of AdAudiences.
+func (s *SiteConnectionDependencies) GetAdAudiences() bool {
+	return s.AdAudiences
 }
 
 // GetDeleteBlockedBy returns the value of DeleteBlockedBy.
@@ -75100,6 +75939,11 @@ func (s *SiteConnectionDependencies) SetSenders(val []ConnectionSender) {
 // SetTopicSubscriptions sets the value of TopicSubscriptions.
 func (s *SiteConnectionDependencies) SetTopicSubscriptions(val bool) {
 	s.TopicSubscriptions = val
+}
+
+// SetAdAudiences sets the value of AdAudiences.
+func (s *SiteConnectionDependencies) SetAdAudiences(val bool) {
+	s.AdAudiences = val
 }
 
 // SetDeleteBlockedBy sets the value of DeleteBlockedBy.
@@ -79985,6 +80829,7 @@ const (
 	SiteErrorUsedByKindRule           SiteErrorUsedByKind = "rule"
 	SiteErrorUsedByKindEnrollment     SiteErrorUsedByKind = "enrollment"
 	SiteErrorUsedByKindOnsiteForm     SiteErrorUsedByKind = "onsiteForm"
+	SiteErrorUsedByKindAdAudience     SiteErrorUsedByKind = "adAudience"
 )
 
 // AllValues returns all SiteErrorUsedByKind values.
@@ -79997,6 +80842,7 @@ func (SiteErrorUsedByKind) AllValues() []SiteErrorUsedByKind {
 		SiteErrorUsedByKindRule,
 		SiteErrorUsedByKindEnrollment,
 		SiteErrorUsedByKindOnsiteForm,
+		SiteErrorUsedByKindAdAudience,
 	}
 }
 
@@ -80016,6 +80862,8 @@ func (s SiteErrorUsedByKind) MarshalText() ([]byte, error) {
 	case SiteErrorUsedByKindEnrollment:
 		return []byte(s), nil
 	case SiteErrorUsedByKindOnsiteForm:
+		return []byte(s), nil
+	case SiteErrorUsedByKindAdAudience:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -80045,6 +80893,9 @@ func (s *SiteErrorUsedByKind) UnmarshalText(data []byte) error {
 		return nil
 	case SiteErrorUsedByKindOnsiteForm:
 		*s = SiteErrorUsedByKindOnsiteForm
+		return nil
+	case SiteErrorUsedByKindAdAudience:
+		*s = SiteErrorUsedByKindAdAudience
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -88521,6 +89372,8 @@ type SiteProviderCatalogEntry struct {
 	EventSourceSetup OptProviderSetup `json:"eventSourceSetup"`
 	// Data source actions declared by the installed Provider.
 	DataSource OptSiteDataSourceDefinition `json:"dataSource"`
+	// Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402).
+	AdAudiences OptSiteAdAudienceDefinition `json:"adAudiences"`
 	// Whether this Member can add an Event source input now.
 	CanAddEventSourceInput OptBool `json:"canAddEventSourceInput"`
 	// Whether this Member can start account authorization now.
@@ -88653,6 +89506,11 @@ func (s *SiteProviderCatalogEntry) GetEventSourceSetup() OptProviderSetup {
 // GetDataSource returns the value of DataSource.
 func (s *SiteProviderCatalogEntry) GetDataSource() OptSiteDataSourceDefinition {
 	return s.DataSource
+}
+
+// GetAdAudiences returns the value of AdAudiences.
+func (s *SiteProviderCatalogEntry) GetAdAudiences() OptSiteAdAudienceDefinition {
+	return s.AdAudiences
 }
 
 // GetCanAddEventSourceInput returns the value of CanAddEventSourceInput.
@@ -88798,6 +89656,11 @@ func (s *SiteProviderCatalogEntry) SetEventSourceSetup(val OptProviderSetup) {
 // SetDataSource sets the value of DataSource.
 func (s *SiteProviderCatalogEntry) SetDataSource(val OptSiteDataSourceDefinition) {
 	s.DataSource = val
+}
+
+// SetAdAudiences sets the value of AdAudiences.
+func (s *SiteProviderCatalogEntry) SetAdAudiences(val OptSiteAdAudienceDefinition) {
+	s.AdAudiences = val
 }
 
 // SetCanAddEventSourceInput sets the value of CanAddEventSourceInput.
@@ -92404,8 +93267,8 @@ type SiteSegmentListItem struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
-	// How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the
-	// published on-site forms, as many as its uses list.
+	// How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts, the published
+	// on-site forms and the ad audiences, as many as its uses list.
 	Uses int32 `json:"uses"`
 }
 
@@ -96644,6 +97507,45 @@ func (s *SiteTrackingOutcome) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/SiteTurnOnAdAudienceInput
+type SiteTurnOnAdAudienceInput struct {
+	ConnectionID EntityID `json:"connectionId"`
+	// The Segment's latest version, whose people the statement is about.
+	SegmentVersion VersionNumber `json:"segmentVersion"`
+	// That these people may be passed on to the platform for advertising.
+	StatementAccepted bool `json:"statementAccepted"`
+}
+
+// GetConnectionID returns the value of ConnectionID.
+func (s *SiteTurnOnAdAudienceInput) GetConnectionID() EntityID {
+	return s.ConnectionID
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteTurnOnAdAudienceInput) GetSegmentVersion() VersionNumber {
+	return s.SegmentVersion
+}
+
+// GetStatementAccepted returns the value of StatementAccepted.
+func (s *SiteTurnOnAdAudienceInput) GetStatementAccepted() bool {
+	return s.StatementAccepted
+}
+
+// SetConnectionID sets the value of ConnectionID.
+func (s *SiteTurnOnAdAudienceInput) SetConnectionID(val EntityID) {
+	s.ConnectionID = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteTurnOnAdAudienceInput) SetSegmentVersion(val VersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetStatementAccepted sets the value of StatementAccepted.
+func (s *SiteTurnOnAdAudienceInput) SetStatementAccepted(val bool) {
+	s.StatementAccepted = val
 }
 
 // Restore the login address using the recovery link mailed to the former address.
@@ -108952,6 +109854,7 @@ const (
 	UsedByKindRule           UsedByKind = "rule"
 	UsedByKindEnrollment     UsedByKind = "enrollment"
 	UsedByKindOnsiteForm     UsedByKind = "onsiteForm"
+	UsedByKindAdAudience     UsedByKind = "adAudience"
 )
 
 // AllValues returns all UsedByKind values.
@@ -108964,6 +109867,7 @@ func (UsedByKind) AllValues() []UsedByKind {
 		UsedByKindRule,
 		UsedByKindEnrollment,
 		UsedByKindOnsiteForm,
+		UsedByKindAdAudience,
 	}
 }
 
@@ -108983,6 +109887,8 @@ func (s UsedByKind) MarshalText() ([]byte, error) {
 	case UsedByKindEnrollment:
 		return []byte(s), nil
 	case UsedByKindOnsiteForm:
+		return []byte(s), nil
+	case UsedByKindAdAudience:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -109012,6 +109918,9 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return nil
 	case UsedByKindOnsiteForm:
 		*s = UsedByKindOnsiteForm
+		return nil
+	case UsedByKindAdAudience:
+		*s = UsedByKindAdAudience
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

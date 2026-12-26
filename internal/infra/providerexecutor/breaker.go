@@ -90,14 +90,14 @@ type pass struct {
 }
 
 // admit lets a call through both breakers, the account's first: an account that is paused takes
-// no test call of its Provider.
-func (b *breakers) admit(ctx context.Context, key accountKey) (pass, error) {
+// no test call of its Provider. A long call is no test call.
+func (b *breakers) admit(ctx context.Context, key accountKey, long bool) (pass, error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	account, wait := b.enter(key)
+	account, wait := b.enter(key, long)
 	if wait == 0 {
 		var provider ticket
-		if provider, wait = b.enter(accountKey{provider: key.provider}); wait == 0 {
+		if provider, wait = b.enter(accountKey{provider: key.provider}, long); wait == 0 {
 			return pass{account: account, provider: provider}, nil
 		}
 		b.leave(account)
@@ -107,7 +107,7 @@ func (b *breakers) admit(ctx context.Context, key accountKey) (pass, error) {
 }
 
 // enter admits a call past one breaker, or answers how long it waits.
-func (b *breakers) enter(key accountKey) (ticket, time.Duration) {
+func (b *breakers) enter(key accountKey, long bool) (ticket, time.Duration) {
 	t := ticket{key: key, openings: b.openings[key]}
 	c := b.circuits[key]
 	if c == nil || c.pause == 0 {
@@ -116,7 +116,7 @@ func (b *breakers) enter(key accountKey) (ticket, time.Duration) {
 	if wait := c.until.Sub(b.now()); wait > 0 {
 		return t, wait
 	}
-	if c.testing {
+	if c.testing || long {
 		return t, testWait
 	}
 	c.testing, t.test = true, true

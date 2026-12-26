@@ -42,6 +42,8 @@ const (
 	Enrollment Kind = "enrollment"
 	// OnsiteForm is an On-site form whose published version pins a Segment version that names the row.
 	OnsiteForm Kind = "onsiteForm"
+	// AdAudience is an Ad audience whose pinned Segment version names the row (ADR 0402).
+	AdAudience Kind = "adAudience"
 )
 
 // Subject is the row a refused removal was for.
@@ -113,6 +115,11 @@ func Broadcasts(rows []*ent.Broadcast) []User {
 // OnsiteForms maps On-site forms to their Users, in the order given.
 func OnsiteForms(rows []*ent.OnsiteForm) []User {
 	return lo.Map(rows, func(f *ent.OnsiteForm, _ int) User { return User{Kind: OnsiteForm, ID: f.ID, Name: f.Name} })
+}
+
+// AdAudiences maps Ad audiences to their Users, in the order given, each by its name at the platform.
+func AdAudiences(rows []*ent.AdAudience) []User {
+	return lo.Map(rows, func(a *ent.AdAudience, _ int) User { return User{Kind: AdAudience, ID: a.ID, Name: a.Name} })
 }
 
 // Rules maps Rules to their Users, in the order given.

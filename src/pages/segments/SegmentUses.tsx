@@ -31,7 +31,7 @@ export function SegmentUses({
     <DataTable
       data={data.items}
       getRowId={(use) => `${use.kind}-${use.id}`}
-      rowClick={{ link: (use) => segmentUseLink(workspaceId, use) }}
+      rowClick={{ link: (use) => segmentUseLink(workspaceId, segmentId, use) }}
       search={false}
       switches={<Text variant="strong">{t(($) => $.segments.uses.title)}</Text>}
       emptyState={<EmptyState title={t(($) => $.segments.uses.empty)} />}
@@ -41,7 +41,7 @@ export function SegmentUses({
           accessorKey: 'name',
           header: t(($) => $.segments.uses.name),
           cell: ({ row: { original: use } }) => (
-            <RowLink link={segmentUseLink(workspaceId, use)}>{use.name}</RowLink>
+            <RowLink link={segmentUseLink(workspaceId, segmentId, use)}>{use.name}</RowLink>
           ),
         },
         {

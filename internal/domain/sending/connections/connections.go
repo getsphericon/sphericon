@@ -11,6 +11,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
@@ -583,12 +584,14 @@ type DeleteBlocker string
 const (
 	DeleteBlockerManaged            DeleteBlocker = "managed"
 	DeleteBlockerTopicSubscriptions DeleteBlocker = "topicSubscriptions"
+	DeleteBlockerAdAudiences        DeleteBlocker = "adAudiences"
 	DeleteBlockerSenders            DeleteBlocker = "senders"
 )
 
 type Dependencies struct {
 	Senders            []*ent.Integration
 	TopicSubscriptions bool
+	AdAudiences        bool
 	DeleteBlockedBy    DeleteBlocker
 }
 
@@ -606,10 +609,15 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 	if err != nil {
 		return Dependencies{}, err
 	}
+	audiences, err := adAudiencesInUse(ctx, s, id)
+	if err != nil {
+		return Dependencies{}, err
+	}
 	return Dependencies{
 		Senders:            rows,
 		TopicSubscriptions: subscribed,
-		DeleteBlockedBy:    deleteBlocker(current, subscribed, len(rows) > 0),
+		AdAudiences:        audiences,
+		DeleteBlockedBy:    deleteBlocker(current, usesOf{subscribed: subscribed, adAudiences: audiences, senders: len(rows) > 0}),
 	}, nil
 }
 
@@ -630,10 +638,14 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err != nil {
 			return err
 		}
-		switch deleteBlocker(current, subscribed, used) {
+		audiences, err := adAudiencesInUse(ctx, scope, id)
+		if err != nil {
+			return err
+		}
+		switch deleteBlocker(current, usesOf{subscribed: subscribed, adAudiences: audiences, senders: used}) {
 		case DeleteBlockerManaged:
 			return errManagedAction
-		case DeleteBlockerTopicSubscriptions, DeleteBlockerSenders:
+		case DeleteBlockerTopicSubscriptions, DeleteBlockerAdAudiences, DeleteBlockerSenders:
 			return errInUse
 		}
 		// Archived senders retain their account reference for delivery history. Remove
@@ -655,13 +667,24 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 	})
 }
 
-func deleteBlocker(current *ent.Connection, subscribed, hasSenders bool) DeleteBlocker {
+// adAudiencesInUse tells whether any Ad audience keeps a list through the Connection, or has one
+// still to be deleted there (ADR 0402).
+func adAudiencesInUse(ctx context.Context, s *ent.Scoped, connectionID int64) (bool, error) {
+	return s.AdAudience().Query().Where(adaudience.ConnectionID(connectionID)).Exist(ctx)
+}
+
+// usesOf is what uses a Connection.
+type usesOf struct{ subscribed, adAudiences, senders bool }
+
+func deleteBlocker(current *ent.Connection, uses usesOf) DeleteBlocker {
 	switch {
 	case !current.CanDelete:
 		return DeleteBlockerManaged
-	case subscribed:
+	case uses.subscribed:
 		return DeleteBlockerTopicSubscriptions
-	case hasSenders:
+	case uses.adAudiences:
+		return DeleteBlockerAdAudiences
+	case uses.senders:
 		return DeleteBlockerSenders
 	default:
 		return ""

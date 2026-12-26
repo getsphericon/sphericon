@@ -129,6 +129,70 @@ const (
 	RoleOf_APIToken_Update                     = RoleStart
 )
 
+// The types ent generates for AdAudience.
+const (
+	TypeOf_AdAudience             = TypeEntity
+	TypeOf_AdAudiences            = TypeOther
+	TypeOf_AdAudienceEdges        = TypeOther
+	EntityOf_AdAudienceEdges      = "AdAudience"
+	TypeOf_AdAudienceMutation     = TypeOther
+	TypeOf_AdAudienceClient       = TypeClient
+	TypeOf_AdAudienceQuery        = TypeQuery
+	TypeOf_AdAudienceSelect       = TypeQuery
+	TypeOf_AdAudienceGroupBy      = TypeQuery
+	TypeOf_AdAudienceCreate       = TypeCreate
+	TypeOf_AdAudienceCreateBulk   = TypeCreate
+	TypeOf_AdAudienceUpdate       = TypeUpdate
+	TypeOf_AdAudienceUpdateOne    = TypeUpdate
+	TypeOf_AdAudienceDelete       = TypeDelete
+	TypeOf_AdAudienceDeleteOne    = TypeDelete
+	EntityOf_AdAudiences          = "AdAudience"
+	EntityOf_AdAudience           = "AdAudience"
+	EntityOf_AdAudienceMutation   = "AdAudience"
+	EntityOf_AdAudienceClient     = "AdAudience"
+	EntityOf_AdAudienceQuery      = "AdAudience"
+	EntityOf_AdAudienceSelect     = "AdAudience"
+	EntityOf_AdAudienceGroupBy    = "AdAudience"
+	EntityOf_AdAudienceCreate     = "AdAudience"
+	EntityOf_AdAudienceCreateBulk = "AdAudience"
+	EntityOf_AdAudienceUpdate     = "AdAudience"
+	EntityOf_AdAudienceUpdateOne  = "AdAudience"
+	EntityOf_AdAudienceDelete     = "AdAudience"
+	EntityOf_AdAudienceDeleteOne  = "AdAudience"
+)
+
+// The reads and the writes ent's methods for AdAudience start.
+const (
+	RoleOf_AdAudienceClient_Create              = RoleStart
+	RoleOf_AdAudienceClient_CreateBulk          = RoleStart
+	RoleOf_AdAudienceClient_MapCreateBulk       = RoleStart
+	RoleOf_AdAudienceClient_Update              = RoleStart
+	RoleOf_AdAudienceClient_UpdateOne           = RoleStart
+	RoleOf_AdAudienceClient_Delete              = RoleStart
+	RoleOf_AdAudienceClient_Query               = RoleRead
+	RoleOf_AdAudienceClient_UpdateOneID         = RoleStart
+	RoleOf_AdAudienceClient_DeleteOne           = RoleStart
+	RoleOf_AdAudienceClient_DeleteOneID         = RoleStart
+	RoleOf_AdAudienceClient_Get                 = RoleRead
+	RoleOf_AdAudienceClient_GetX                = RoleRead
+	RoleOf_AdAudienceClient_QueryWorkspace      = RoleRead
+	RoleOf_AdAudience_QueryWorkspace            = RoleRead
+	RoleOf_AdAudienceQuery_QueryWorkspace       = RoleRead
+	RoleOf_AdAudienceClient_QueryConnection     = RoleRead
+	RoleOf_AdAudience_QueryConnection           = RoleRead
+	RoleOf_AdAudienceQuery_QueryConnection      = RoleRead
+	RoleOf_AdAudienceClient_QuerySegment        = RoleRead
+	RoleOf_AdAudience_QuerySegment              = RoleRead
+	RoleOf_AdAudienceQuery_QuerySegment         = RoleRead
+	RoleOf_AdAudienceClient_QuerySegmentVersion = RoleRead
+	RoleOf_AdAudience_QuerySegmentVersion       = RoleRead
+	RoleOf_AdAudienceQuery_QuerySegmentVersion  = RoleRead
+	RoleOf_AdAudienceClient_QueryStater         = RoleRead
+	RoleOf_AdAudience_QueryStater               = RoleRead
+	RoleOf_AdAudienceQuery_QueryStater          = RoleRead
+	RoleOf_AdAudience_Update                    = RoleStart
+)
+
 // The types ent generates for AnalyticsRemoval.
 const (
 	TypeOf_AnalyticsRemoval             = TypeEntity
@@ -1529,6 +1593,9 @@ const (
 	RoleOf_ConnectionClient_QueryTopicSubscriptions      = RoleRead
 	RoleOf_Connection_QueryTopicSubscriptions            = RoleRead
 	RoleOf_ConnectionQuery_QueryTopicSubscriptions       = RoleRead
+	RoleOf_ConnectionClient_QueryAdAudiences             = RoleRead
+	RoleOf_Connection_QueryAdAudiences                   = RoleRead
+	RoleOf_ConnectionQuery_QueryAdAudiences              = RoleRead
 	RoleOf_ConnectionClient_QueryProviderState           = RoleRead
 	RoleOf_Connection_QueryProviderState                 = RoleRead
 	RoleOf_ConnectionQuery_QueryProviderState            = RoleRead
@@ -8666,6 +8733,9 @@ const (
 	RoleOf_WorkspaceClient_QueryConnectionTopicSubscriptions   = RoleRead
 	RoleOf_Workspace_QueryConnectionTopicSubscriptions         = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnectionTopicSubscriptions    = RoleRead
+	RoleOf_WorkspaceClient_QueryAdAudiences                    = RoleRead
+	RoleOf_Workspace_QueryAdAudiences                          = RoleRead
+	RoleOf_WorkspaceQuery_QueryAdAudiences                     = RoleRead
 	RoleOf_WorkspaceClient_QuerySendingDomainEnvelopes         = RoleRead
 	RoleOf_Workspace_QuerySendingDomainEnvelopes               = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendingDomainEnvelopes          = RoleRead

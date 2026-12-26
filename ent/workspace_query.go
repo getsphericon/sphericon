@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -233,6 +234,7 @@ type WorkspaceQuery struct {
 	withConnectionImportStreams        *ConnectionImportStreamQuery
 	withConnectionSyncRuns             *ConnectionSyncRunQuery
 	withConnectionTopicSubscriptions   *ConnectionTopicSubscriptionQuery
+	withAdAudiences                    *AdAudienceQuery
 	withSendingDomainEnvelopes         *SendingDomainEnvelopeQuery
 	withWebhookAttempts                *WebhookAttemptQuery
 	withWebhookDeliveries              *WebhookDeliveryQuery
@@ -2520,6 +2522,28 @@ func (_q *WorkspaceQuery) QueryConnectionTopicSubscriptions() *ConnectionTopicSu
 	return query
 }
 
+// QueryAdAudiences chains the current query on the "ad_audiences" edge.
+func (_q *WorkspaceQuery) QueryAdAudiences() *AdAudienceQuery {
+	query := (&AdAudienceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(adaudience.Table, adaudience.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AdAudiencesTable, workspace.AdAudiencesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QuerySendingDomainEnvelopes chains the current query on the "sending_domain_envelopes" edge.
 func (_q *WorkspaceQuery) QuerySendingDomainEnvelopes() *SendingDomainEnvelopeQuery {
 	query := (&SendingDomainEnvelopeClient{config: _q.config}).Query()
@@ -2946,6 +2970,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withConnectionImportStreams:        _q.withConnectionImportStreams.Clone(),
 		withConnectionSyncRuns:             _q.withConnectionSyncRuns.Clone(),
 		withConnectionTopicSubscriptions:   _q.withConnectionTopicSubscriptions.Clone(),
+		withAdAudiences:                    _q.withAdAudiences.Clone(),
 		withSendingDomainEnvelopes:         _q.withSendingDomainEnvelopes.Clone(),
 		withWebhookAttempts:                _q.withWebhookAttempts.Clone(),
 		withWebhookDeliveries:              _q.withWebhookDeliveries.Clone(),
@@ -4081,6 +4106,17 @@ func (_q *WorkspaceQuery) WithConnectionTopicSubscriptions(opts ...func(*Connect
 	return _q
 }
 
+// WithAdAudiences tells the query-builder to eager-load the nodes that are connected to
+// the "ad_audiences" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithAdAudiences(opts ...func(*AdAudienceQuery)) *WorkspaceQuery {
+	query := (&AdAudienceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAdAudiences = query
+	return _q
+}
+
 // WithSendingDomainEnvelopes tells the query-builder to eager-load the nodes that are connected to
 // the "sending_domain_envelopes" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithSendingDomainEnvelopes(opts ...func(*SendingDomainEnvelopeQuery)) *WorkspaceQuery {
@@ -4225,7 +4261,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [108]bool{
+		loadedTypes = [109]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4328,6 +4364,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withConnectionImportStreams != nil,
 			_q.withConnectionSyncRuns != nil,
 			_q.withConnectionTopicSubscriptions != nil,
+			_q.withAdAudiences != nil,
 			_q.withSendingDomainEnvelopes != nil,
 			_q.withWebhookAttempts != nil,
 			_q.withWebhookDeliveries != nil,
@@ -5133,6 +5170,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace, e *ConnectionTopicSubscription) {
 				n.Edges.ConnectionTopicSubscriptions = append(n.Edges.ConnectionTopicSubscriptions, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAdAudiences; query != nil {
+		if err := _q.loadAdAudiences(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.AdAudiences = []*AdAudience{} },
+			func(n *Workspace, e *AdAudience) { n.Edges.AdAudiences = append(n.Edges.AdAudiences, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -8235,6 +8279,36 @@ func (_q *WorkspaceQuery) loadConnectionTopicSubscriptions(ctx context.Context, 
 	}
 	query.Where(predicate.ConnectionTopicSubscription(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.ConnectionTopicSubscriptionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadAdAudiences(ctx context.Context, query *AdAudienceQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AdAudience)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(adaudience.FieldWorkspaceID)
+	}
+	query.Where(predicate.AdAudience(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.AdAudiencesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

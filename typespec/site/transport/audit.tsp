@@ -18,6 +18,18 @@ enum AuditActorKind {
 /** What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
  * own, or the create, update or delete of an audited object */
 enum AuditAction {
+  /** An Ad audience was turned on, with the statement that its people may be passed on (ADR 0402). */
+  adAudienceEnable: "ad_audience.enable",
+
+  /** An Ad audience took a newer Segment version, with the statement. */
+  adAudienceTakeVersion: "ad_audience.take_version",
+
+  /** An Ad audience was turned off. */
+  adAudienceTurnOff: "ad_audience.turn_off",
+
+  /** An Ad audience was removed and its list left at the platform. */
+  adAudienceLeave: "ad_audience.leave",
+
   /** Created the first API token with the bootstrap token */
   apiTokenBootstrap: "api_token.bootstrap",
 
