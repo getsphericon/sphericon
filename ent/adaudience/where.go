@@ -96,6 +96,11 @@ func ExternalID(v string) predicate.AdAudience {
 	return predicate.AdAudience(sql.FieldEQ(FieldExternalID, v))
 }
 
+// Progress applies equality check predicate on the "progress" field. It's identical to ProgressEQ.
+func Progress(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldEQ(FieldProgress, v))
+}
+
 // PeopleSent applies equality check predicate on the "people_sent" field. It's identical to PeopleSentEQ.
 func PeopleSent(v int64) predicate.AdAudience {
 	return predicate.AdAudience(sql.FieldEQ(FieldPeopleSent, v))
@@ -444,6 +449,81 @@ func ExternalIDEqualFold(v string) predicate.AdAudience {
 // ExternalIDContainsFold applies the ContainsFold predicate on the "external_id" field.
 func ExternalIDContainsFold(v string) predicate.AdAudience {
 	return predicate.AdAudience(sql.FieldContainsFold(FieldExternalID, v))
+}
+
+// ProgressEQ applies the EQ predicate on the "progress" field.
+func ProgressEQ(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldEQ(FieldProgress, v))
+}
+
+// ProgressNEQ applies the NEQ predicate on the "progress" field.
+func ProgressNEQ(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldNEQ(FieldProgress, v))
+}
+
+// ProgressIn applies the In predicate on the "progress" field.
+func ProgressIn(vs ...string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldIn(FieldProgress, vs...))
+}
+
+// ProgressNotIn applies the NotIn predicate on the "progress" field.
+func ProgressNotIn(vs ...string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldNotIn(FieldProgress, vs...))
+}
+
+// ProgressGT applies the GT predicate on the "progress" field.
+func ProgressGT(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldGT(FieldProgress, v))
+}
+
+// ProgressGTE applies the GTE predicate on the "progress" field.
+func ProgressGTE(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldGTE(FieldProgress, v))
+}
+
+// ProgressLT applies the LT predicate on the "progress" field.
+func ProgressLT(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldLT(FieldProgress, v))
+}
+
+// ProgressLTE applies the LTE predicate on the "progress" field.
+func ProgressLTE(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldLTE(FieldProgress, v))
+}
+
+// ProgressContains applies the Contains predicate on the "progress" field.
+func ProgressContains(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldContains(FieldProgress, v))
+}
+
+// ProgressHasPrefix applies the HasPrefix predicate on the "progress" field.
+func ProgressHasPrefix(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldHasPrefix(FieldProgress, v))
+}
+
+// ProgressHasSuffix applies the HasSuffix predicate on the "progress" field.
+func ProgressHasSuffix(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldHasSuffix(FieldProgress, v))
+}
+
+// ProgressIsNil applies the IsNil predicate on the "progress" field.
+func ProgressIsNil() predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldIsNull(FieldProgress))
+}
+
+// ProgressNotNil applies the NotNil predicate on the "progress" field.
+func ProgressNotNil() predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldNotNull(FieldProgress))
+}
+
+// ProgressEqualFold applies the EqualFold predicate on the "progress" field.
+func ProgressEqualFold(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldEqualFold(FieldProgress, v))
+}
+
+// ProgressContainsFold applies the ContainsFold predicate on the "progress" field.
+func ProgressContainsFold(v string) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldContainsFold(FieldProgress, v))
 }
 
 // WantedStateEQ applies the EQ predicate on the "wanted_state" field.

@@ -71,6 +71,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "name", Type: field.TypeString},
 		{Name: "external_id", Type: field.TypeString, Nullable: true},
+		{Name: "progress", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "wanted_state", Type: field.TypeEnum, Enums: []string{"on", "removed"}},
 		{Name: "platform_state", Type: field.TypeEnum, Enums: []string{"pending", "processing", "ready", "tooSmall", "failed", "missing"}},
 		{Name: "issue", Type: field.TypeEnum, Nullable: true, Enums: []string{"connectionUnavailable", "invalidCredentials", "permissionDenied", "setupRequired", "temporarilyUnavailable", "unsupported"}},
@@ -98,31 +99,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "ad_audiences_segments_segment",
-				Columns:    []*schema.Column{AdAudiencesColumns[18]},
+				Columns:    []*schema.Column{AdAudiencesColumns[19]},
 				RefColumns: []*schema.Column{SegmentsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "ad_audiences_segment_versions_segment_version",
-				Columns:    []*schema.Column{AdAudiencesColumns[19]},
+				Columns:    []*schema.Column{AdAudiencesColumns[20]},
 				RefColumns: []*schema.Column{SegmentVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "ad_audiences_users_stater",
-				Columns:    []*schema.Column{AdAudiencesColumns[20]},
+				Columns:    []*schema.Column{AdAudiencesColumns[21]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "ad_audiences_connections_ad_audiences",
-				Columns:    []*schema.Column{AdAudiencesColumns[21]},
+				Columns:    []*schema.Column{AdAudiencesColumns[22]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "ad_audiences_workspaces_ad_audiences",
-				Columns:    []*schema.Column{AdAudiencesColumns[22]},
+				Columns:    []*schema.Column{AdAudiencesColumns[23]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -131,27 +132,27 @@ var (
 			{
 				Name:    "adaudience_workspace_id_connection_id_segment_id",
 				Unique:  true,
-				Columns: []*schema.Column{AdAudiencesColumns[22], AdAudiencesColumns[21], AdAudiencesColumns[18]},
+				Columns: []*schema.Column{AdAudiencesColumns[23], AdAudiencesColumns[22], AdAudiencesColumns[19]},
 			},
 			{
 				Name:    "adaudience_workspace_id_segment_id_segment_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdAudiencesColumns[22], AdAudiencesColumns[18], AdAudiencesColumns[19]},
+				Columns: []*schema.Column{AdAudiencesColumns[23], AdAudiencesColumns[19], AdAudiencesColumns[20]},
 			},
 			{
 				Name:    "adaudience_workspace_id_segment_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdAudiencesColumns[22], AdAudiencesColumns[19]},
+				Columns: []*schema.Column{AdAudiencesColumns[23], AdAudiencesColumns[20]},
 			},
 			{
 				Name:    "adaudience_stated_by",
 				Unique:  false,
-				Columns: []*schema.Column{AdAudiencesColumns[20]},
+				Columns: []*schema.Column{AdAudiencesColumns[21]},
 			},
 			{
 				Name:    "adaudience_next_sync_at",
 				Unique:  false,
-				Columns: []*schema.Column{AdAudiencesColumns[12]},
+				Columns: []*schema.Column{AdAudiencesColumns[13]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "next_sync_at IS NOT NULL",
 				},

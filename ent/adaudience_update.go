@@ -72,6 +72,26 @@ func (_u *AdAudienceUpdate) ClearExternalID() *AdAudienceUpdate {
 	return _u
 }
 
+// SetProgress sets the "progress" field.
+func (_u *AdAudienceUpdate) SetProgress(v string) *AdAudienceUpdate {
+	_u.mutation.SetProgress(v)
+	return _u
+}
+
+// SetNillableProgress sets the "progress" field if the given value is not nil.
+func (_u *AdAudienceUpdate) SetNillableProgress(v *string) *AdAudienceUpdate {
+	if v != nil {
+		_u.SetProgress(*v)
+	}
+	return _u
+}
+
+// ClearProgress clears the value of the "progress" field.
+func (_u *AdAudienceUpdate) ClearProgress() *AdAudienceUpdate {
+	_u.mutation.ClearProgress()
+	return _u
+}
+
 // SetWantedState sets the "wanted_state" field.
 func (_u *AdAudienceUpdate) SetWantedState(v adaudiencestate.Wanted) *AdAudienceUpdate {
 	_u.mutation.SetWantedState(v)
@@ -493,6 +513,12 @@ func (_u *AdAudienceUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.ExternalIDCleared() {
 		_spec.ClearField(adaudience.FieldExternalID, field.TypeString)
 	}
+	if value, ok := _u.mutation.Progress(); ok {
+		_spec.SetField(adaudience.FieldProgress, field.TypeString, value)
+	}
+	if _u.mutation.ProgressCleared() {
+		_spec.ClearField(adaudience.FieldProgress, field.TypeString)
+	}
 	if value, ok := _u.mutation.WantedState(); ok {
 		_spec.SetField(adaudience.FieldWantedState, field.TypeEnum, value)
 	}
@@ -679,6 +705,26 @@ func (_u *AdAudienceUpdateOne) SetNillableExternalID(v *string) *AdAudienceUpdat
 // ClearExternalID clears the value of the "external_id" field.
 func (_u *AdAudienceUpdateOne) ClearExternalID() *AdAudienceUpdateOne {
 	_u.mutation.ClearExternalID()
+	return _u
+}
+
+// SetProgress sets the "progress" field.
+func (_u *AdAudienceUpdateOne) SetProgress(v string) *AdAudienceUpdateOne {
+	_u.mutation.SetProgress(v)
+	return _u
+}
+
+// SetNillableProgress sets the "progress" field if the given value is not nil.
+func (_u *AdAudienceUpdateOne) SetNillableProgress(v *string) *AdAudienceUpdateOne {
+	if v != nil {
+		_u.SetProgress(*v)
+	}
+	return _u
+}
+
+// ClearProgress clears the value of the "progress" field.
+func (_u *AdAudienceUpdateOne) ClearProgress() *AdAudienceUpdateOne {
+	_u.mutation.ClearProgress()
 	return _u
 }
 
@@ -1132,6 +1178,12 @@ func (_u *AdAudienceUpdateOne) sqlSave(ctx context.Context) (_node *AdAudience, 
 	}
 	if _u.mutation.ExternalIDCleared() {
 		_spec.ClearField(adaudience.FieldExternalID, field.TypeString)
+	}
+	if value, ok := _u.mutation.Progress(); ok {
+		_spec.SetField(adaudience.FieldProgress, field.TypeString, value)
+	}
+	if _u.mutation.ProgressCleared() {
+		_spec.ClearField(adaudience.FieldProgress, field.TypeString)
 	}
 	if value, ok := _u.mutation.WantedState(); ok {
 		_spec.SetField(adaudience.FieldWantedState, field.TypeEnum, value)

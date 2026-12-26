@@ -39,6 +39,8 @@ type AdAudience struct {
 	Name string `json:"name,omitempty"`
 	// ExternalID holds the value of the "external_id" field.
 	ExternalID string `json:"external_id,omitempty"`
+	// Progress holds the value of the "progress" field.
+	Progress string `json:"progress,omitempty"`
 	// WantedState holds the value of the "wanted_state" field.
 	WantedState adaudiencestate.Wanted `json:"wanted_state,omitempty"`
 	// PlatformState holds the value of the "platform_state" field.
@@ -152,7 +154,7 @@ func (*AdAudience) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case adaudience.FieldID, adaudience.FieldWorkspaceID, adaudience.FieldConnectionID, adaudience.FieldSegmentID, adaudience.FieldSegmentVersionID, adaudience.FieldPeopleSent, adaudience.FieldSentPeople, adaudience.FieldRevision, adaudience.FieldStatedBy:
 			values[i] = new(sql.NullInt64)
-		case adaudience.FieldName, adaudience.FieldExternalID, adaudience.FieldWantedState, adaudience.FieldPlatformState, adaudience.FieldIssue, adaudience.FieldOperation, adaudience.FieldCallState:
+		case adaudience.FieldName, adaudience.FieldExternalID, adaudience.FieldProgress, adaudience.FieldWantedState, adaudience.FieldPlatformState, adaudience.FieldIssue, adaudience.FieldOperation, adaudience.FieldCallState:
 			values[i] = new(sql.NullString)
 		case adaudience.FieldCreatedAt, adaudience.FieldUpdatedAt, adaudience.FieldLastListAt, adaudience.FieldSentAt, adaudience.FieldNextSyncAt, adaudience.FieldLeaseEndsAt, adaudience.FieldStatedAt:
 			values[i] = new(sql.NullTime)
@@ -224,6 +226,12 @@ func (_m *AdAudience) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field external_id", values[i])
 			} else if value.Valid {
 				_m.ExternalID = value.String
+			}
+		case adaudience.FieldProgress:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field progress", values[i])
+			} else if value.Valid {
+				_m.Progress = value.String
 			}
 		case adaudience.FieldWantedState:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -400,6 +408,9 @@ func (_m *AdAudience) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("external_id=")
 	builder.WriteString(_m.ExternalID)
+	builder.WriteString(", ")
+	builder.WriteString("progress=")
+	builder.WriteString(_m.Progress)
 	builder.WriteString(", ")
 	builder.WriteString("wanted_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WantedState))

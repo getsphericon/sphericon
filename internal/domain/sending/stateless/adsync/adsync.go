@@ -6,6 +6,11 @@ import "time"
 // Every is how often a list is replaced, so that nobody stays in it longer than a day after leaving.
 const Every = 22 * time.Hour
 
+// Within is how long a list that the platform replaces in steps is read before the next one is sent. A
+// platform may take a day to take the list in and only then lets the people who left be removed, which the
+// next list would put off.
+const Within = 48 * time.Hour
+
 // Step is the call a job makes.
 type Step int
 
@@ -34,6 +39,8 @@ type Audience struct {
 	Unanswered bool
 	// Processing is whether the platform still processes the last list sent.
 	Processing bool
+	// Underway is whether the platform still has a step of the replacement to be made.
+	Underway bool
 	// SentAt is when the last list was sent, nil when none was.
 	SentAt *time.Time
 }
@@ -47,8 +54,16 @@ func (a Audience) Next(now time.Time) Step {
 		return Find
 	case a.Removed || a.Missing:
 		return Forget
-	case a.Processing && a.SentAt != nil && now.Before(a.SentAt.Add(Every)):
+	case a.Processing && a.SentAt != nil && now.Before(a.SentAt.Add(a.patience())):
 		return Read
 	}
 	return Replace
+}
+
+// patience is how long after a list was sent the platform's state is read before another is sent.
+func (a Audience) patience() time.Duration {
+	if a.Underway {
+		return Within
+	}
+	return Every
 }

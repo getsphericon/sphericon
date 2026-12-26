@@ -94,9 +94,10 @@
       "ready": "{{provider}} can show ads to this list. Choose it there by its name.",
       "setupRequired": "Something has to be done at {{provider}} first, such as accepting its terms or taking the list out of what uses it. The call is tried again.",
       "temporarilyUnavailable": "The call to {{provider}} did not go through. It is tried again.",
+      "tooFewPeople": "{{provider}} has too few people of this list to show ads to. Widen the segment; the list is sent again at the next sync.",
       "tooSmall_one": "{{provider}} shows ads only to a list of at least {{count, number}} person. Widen the segment; the list is sent again at the next sync.",
       "tooSmall_other": "{{provider}} shows ads only to a list of at least {{count, number}} people. Widen the segment; the list is sent again at the next sync.",
-      "unsupported": "This instance cannot do this at {{provider}}. Ask your instance operator to upgrade it."
+      "unsupported": "This instance cannot do this at {{provider}}: the list may be too long for it, or the instance needs an upgrade. Ask your instance operator."
     },
     "lastList": "Processed list sent",
     "leave": "Leave list at platform",

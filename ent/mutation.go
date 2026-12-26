@@ -986,6 +986,23 @@ func (m *AdAudienceMutation) OldExternalID(ctx context.Context) (v string, err e
 	return oldValue.ExternalID, nil
 }
 
+// OldProgress returns the old "progress" field's value of the AdAudience entity.
+// If the AdAudience object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdAudienceMutation) OldProgress(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProgress is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProgress requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProgress: %w", err)
+	}
+	return oldValue.Progress, nil
+}
+
 // OldWantedState returns the old "wanted_state" field's value of the AdAudience entity.
 // If the AdAudience object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -1245,6 +1262,8 @@ func (m *AdAudienceMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldName(ctx)
 	case adaudience.FieldExternalID:
 		return m.OldExternalID(ctx)
+	case adaudience.FieldProgress:
+		return m.OldProgress(ctx)
 	case adaudience.FieldWantedState:
 		return m.OldWantedState(ctx)
 	case adaudience.FieldPlatformState:
