@@ -100,28 +100,30 @@ const BROWSER_LOGIC = [
   'src/utils/rowClick.test.ts',
 ]
 
-// The Chromium the UI tests render in.
-const BROWSER = {
-  enabled: true,
-  // An action that cannot happen (no element, or one covered) fails at 7s with
-  // Playwright's reason, not at the test's timeout with none; Playwright has no bound of
-  // its own.
-  // The page prefers reduced motion, which the theme respects: no transition runs, and no
-  // action waits for an element to stop moving (src/test/renderWithProviders.tsx).
-  provider: playwright({
-    actionTimeout: 7_000,
-    contextOptions: { reducedMotion: 'reduce' },
-    ...(singleProcess && singleProcessBrowser()),
-  }),
-  instances: [{ browser: 'chromium' }],
-  // A locator that finds nothing prints the page's ARIA tree (roles and names), not its
-  // HTML too: Mantine's markup buries the tree in a CI log.
-  locators: { errorFormat: 'aria' },
-  // No Playwright trace (Vitest's default, off): recording one for every test, as
-  // retain-on-failure does, doubled the shards' time on CI. A failing test is rerun with
-  // --browser.trace=on to see its trace.
-  headless: true, // the dev/CI container has no display
-} satisfies BrowserConfigOptions
+// The Chromium the UI tests render in, made for each project: Vitest writes the project's name into the
+// instances it is given.
+const browser = () =>
+  ({
+    enabled: true,
+    // An action that cannot happen (no element, or one covered) fails at 7s with
+    // Playwright's reason, not at the test's timeout with none; Playwright has no bound of
+    // its own.
+    // The page prefers reduced motion, which the theme respects: no transition runs, and no
+    // action waits for an element to stop moving (src/test/renderWithProviders.tsx).
+    provider: playwright({
+      actionTimeout: 7_000,
+      contextOptions: { reducedMotion: 'reduce' },
+      ...(singleProcess && singleProcessBrowser()),
+    }),
+    instances: [{ browser: 'chromium' }],
+    // A locator that finds nothing prints the page's ARIA tree (roles and names), not its
+    // HTML too: Mantine's markup buries the tree in a CI log.
+    locators: { errorFormat: 'aria' },
+    // No Playwright trace (Vitest's default, off): recording one for every test, as
+    // retain-on-failure does, doubled the shards' time on CI. A failing test is rerun with
+    // --browser.trace=on to see its trace.
+    headless: true, // the dev/CI container has no display
+  }) satisfies BrowserConfigOptions
 
 // What an Edition's build replaces: the directory that stands in for src/edition/ (`#edition/`), and
 // the routes, its own over the core's (ee/console/vite.config.ts).
@@ -146,7 +148,7 @@ const editionTests = (directory: string): TestProjectConfiguration => ({
     include: ['**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test/setup.tsx'],
     fileParallelism: !singleProcess,
-    browser: BROWSER,
+    browser: browser(),
   },
 })
 
@@ -342,7 +344,7 @@ export const appConfig = (edition?: EditionBuild) =>
             include: ['src/**/*.test.tsx', ...BROWSER_LOGIC],
             setupFiles: ['./src/test/setup.tsx'],
             fileParallelism: !singleProcess,
-            browser: BROWSER,
+            browser: browser(),
           },
         },
         editionTests(edition?.directory ?? `${import.meta.dirname}/ee/console`),
