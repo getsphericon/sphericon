@@ -6,6 +6,7 @@
 package wiring
 
 import (
+	"fmt"
 	"log/slog"
 
 	"github.com/samber/do/v2"
@@ -44,23 +45,26 @@ func Edition(injector do.Injector) {
 // services are the License, the Edition it switches on (ADR 0014) and the Edition's operations
 // that its jobs and commands run, each of which does nothing or refuses unlicensed.
 var services = do.Package(
+	do.Lazy(func(do.Injector) (*Settings, error) { return LoadSettings() }),
 	// The runtime license key (ADR 0014). An empty or expired key is the plain core
 	// (ADR 0035); a malformed or forged one fails boot.
 	do.Lazy(func(i do.Injector) (*licensekey.License, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		lic, err := licensekey.Load(cfg.LicenseKey, licensekey.VerifyingKey(cfg.TrustsDevLicense()), do.MustInvoke[app.Clock](i)(), slog.Default())
+		settings, err := do.Invoke[*Settings](i)
+		if err != nil {
+			return nil, err
+		}
+		lic, err := licensekey.Load(settings.LicenseKey, licensekey.VerifyingKey(cfg.IsDevBuild()), do.MustInvoke[app.Clock](i)(), slog.Default())
 		if err != nil {
 			return nil, err
 		}
 		if err := app.RequireStaffForSaaS(cfg.Mode, lic.Has(licensekey.FeatureStaff)); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("%w: set SPHERICON_LICENSE_KEY to a license key that has it", err)
 		}
 		return lic, nil
 	}),
 	do.Lazy(func(i do.Injector) (*ee.Edition, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		abuse := abusedetector.DefaultLimits()
-		abuse.VolumeFloor = cfg.AbuseVolumeFloor
+		settings := do.MustInvoke[*Settings](i)
 		return ee.New(ee.Deps{
 			Client:         do.MustInvoke[*ent.Client](i),
 			Unscoped:       do.MustInvoke[*ent.Unscoped](i),
@@ -74,9 +78,9 @@ var services = do.Package(
 			ConsentRecords: do.MustInvoke[*consentrecords.Module](i),
 			Holds:          do.MustInvoke[*holds.Holds](i),
 			ProviderLimits: do.MustInvoke[*providerlimit.Module](i),
-			AnalyticsStore: analyticsclient.Config{URL: cfg.AnalyticsStoreURL, Token: cfg.AnalyticsStoreToken, Lag: cfg.AnalyticsStoreLag, Timeout: cfg.AnalyticsStoreTimeout},
+			AnalyticsStore: analyticsclient.Config{URL: settings.AnalyticsStoreURL, Token: settings.AnalyticsStoreToken, Lag: settings.AnalyticsStoreLag, Timeout: settings.AnalyticsStoreTimeout},
 		}, workspaceoversight.Config{
-			Abuse:    abuse,
+			Abuse:    settings.Abuse,
 			Clock:    do.MustInvoke[app.Clock](i),
 			SendCaps: do.MustInvoke[providerlimit.SendCaps](i),
 		})

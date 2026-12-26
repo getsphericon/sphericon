@@ -244,6 +244,8 @@ type setup struct {
 	// edition is what the Instance adds to the core, with the workers of its jobs (WithEdition).
 	edition        app.Edition
 	editionWorkers func(do.Injector, Workers)
+	// editionOverride replaces services the Edition registered (WithEditionOverride).
+	editionOverride func(do.Injector)
 	// version is the running version the Instance module judges releases against; the
 	// test build is "dev", which is no release.
 	version string
@@ -543,6 +545,12 @@ func WithEdition(edition app.Edition, workers func(do.Injector, Workers)) Option
 	return func(s *setup) { s.edition, s.editionWorkers = edition, workers }
 }
 
+// WithEditionOverride replaces services the Instance's Edition registered, whichever option gave the
+// Edition. A Setup takes one: the last replaces the others.
+func WithEditionOverride(override func(do.Injector)) Option {
+	return func(s *setup) { s.editionOverride = override }
+}
+
 // grants is an Edition that switches grant on and adds no part of its own.
 func grants(grant app.EditionGrant) app.Edition {
 	return func(i do.Injector) { do.OverrideValue(i, grant) }
@@ -554,10 +562,6 @@ var staffGrant = grants(app.EditionGrant{Licensed: true, Features: []instancesta
 // WithoutStaffSecret builds the instance without SPHERICON_STAFF_JWT_SECRET, so the Staff
 // sign-in is off. It needs WithoutLicense: the `staff` feature refuses to start without it.
 func WithoutStaffSecret() Option { return func(s *setup) { s.cfg.StaffJWTSecret = "" } }
-
-// WithStaffVolumeFloor sets the fewest sends in the Staff console's window for a
-// rate to be defined, so a test crosses the floor with a handful of fixture Events.
-func WithStaffVolumeFloor(n int) Option { return func(s *setup) { s.cfg.AbuseVolumeFloor = n } }
 
 // WithComplaintRateFloor sets the fewest counted deliveries in a window for the Complaint rate
 // to be defined (ADR 0185), so a test crosses the floor with a handful of Events.
@@ -675,6 +679,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	injector := app.Container(&cfg)
 	st.edition(injector)
+	if st.editionOverride != nil {
+		st.editionOverride(injector)
+	}
 	st.provideEnvironment(injector)
 	do.OverrideValue(injector, app.Database{DB: txDB})
 	do.OverrideValue(injector, Passwords())

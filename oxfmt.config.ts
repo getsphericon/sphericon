@@ -12,6 +12,7 @@ export default defineConfig({
     'dist',
     'CHANGELOG.md',
     'docs/configuration.md',
+    'ee/CONFIGURATION.md',
     'libs/email-editor/editor/src/generated',
     'src/generated',
     'src/routeTree.gen.ts',

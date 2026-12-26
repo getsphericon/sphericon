@@ -31,6 +31,7 @@ const telemetryFlushTimeout = 10 * time.Second
 // Serve is `sphericon` without a subcommand: it runs the server of env until ctx ends or the
 // server stops by itself. An error means the server could not start.
 func Serve(ctx context.Context, env string, opts ...Option) error {
+	o := optionsOf(opts)
 	made, err := makeKeys(ctx)
 	if err != nil {
 		return fmt.Errorf("make the keys: %w", err)
@@ -44,7 +45,7 @@ func Serve(ctx context.Context, env string, opts ...Option) error {
 	logging.Setup(cfg)
 	build := buildinfo.Current()
 	slog.InfoContext(ctx, "starting sphericon", "version", build.Version, "commit", build.Commit)
-	if unknown := config.UnknownVariables(); len(unknown) > 0 && !cfg.IsDev {
+	if unknown := config.UnknownVariables(o.variables...); len(unknown) > 0 && !cfg.IsDev {
 		slog.WarnContext(ctx, "nothing reads these variables: a typo, or a setting a release removed or renamed", "variables", unknown, "reference", docslinks.Configuration)
 	}
 	if len(made) > 0 {
@@ -72,7 +73,7 @@ func Serve(ctx context.Context, env string, opts ...Option) error {
 		return err
 	}
 
-	application, err := newApp(cfg, optionsOf(opts))
+	application, err := newApp(cfg, o)
 	if err != nil {
 		return fmt.Errorf("init app: %w", err)
 	}

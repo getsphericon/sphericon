@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -39,10 +40,13 @@ func NewServiceSurface(m *workspaceoversight.Module, creds *servicecredentials.M
 	}
 }
 
-// Server builds the ogen server under the /service prefix.
-func (s *ServiceSurface) Server(opts ...serviceapi.ServerOption) (http.Handler, error) {
-	return serviceapi.NewServer(s.handlers, s.security,
-		append([]serviceapi.ServerOption{serviceapi.WithPathPrefix(paths.Service), serviceapi.WithErrorHandler(serviceerror.ErrorHandler)}, opts...)...)
+// Handler builds the ogen server under the /service prefix.
+func (s *ServiceSurface) Handler() (http.Handler, error) {
+	srv, err := serviceapi.NewServer(s.handlers, s.security, serviceapi.WithPathPrefix(paths.Service), serviceapi.WithErrorHandler(serviceerror.ErrorHandler))
+	if err != nil {
+		return nil, err
+	}
+	return response.Middleware[serviceapi.Handler](httptelemetry.APIRoute(paths.Service, srv)), nil
 }
 
 // WriteFailure renders the internal listener's refusals in the Service contract.

@@ -35,10 +35,9 @@ func TestTheDoctorReportsTheLicenseKeysState(t *testing.T) {
 		"invalid": {key: "not.a.key", status: doctor.Fail, detail: "not valid"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			own := *cfg
-			own.LicenseKey = tc.key
+			t.Setenv("SPHERICON_LICENSE_KEY", tc.key)
 
-			c := wiring.CheckLicense(&own, now)
+			c := wiring.CheckLicense(cfg, now)
 
 			assert.Equal(t, "license key", c.Name)
 			assert.Equal(t, tc.status, c.Status)

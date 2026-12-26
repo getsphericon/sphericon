@@ -19,7 +19,7 @@ func DevPrivateKey() ed25519.PrivateKey {
 
 // VerifyingKey is the public key an Instance verifies its license key against: the production
 // key, or with trustDev the development one, so the dev stack and the test suites can run a
-// licensed Instance. The caller says when that is safe (config.Config.TrustsDevLicense).
+// licensed Instance. The caller says when that is safe (config.Config.IsDevBuild).
 func VerifyingKey(trustDev bool) ed25519.PublicKey {
 	if trustDev {
 		return ed25519.PublicKey(DevPrivateKey()[ed25519.SeedSize:])

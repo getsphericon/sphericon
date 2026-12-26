@@ -29,6 +29,8 @@ import (
 type Edition struct {
 	// App is added to the program every command calls (app.WithEdition).
 	App app.Edition
+	// Variables are the names of the variables of the environment the Edition reads besides the core's.
+	Variables []string
 	// License is the doctor's line on the License key (doctor.Seams.License).
 	License func(cfg *config.Config, now time.Time) doctor.Check
 	// Commands builds the Edition's own commands, listed after the core's.
@@ -63,7 +65,7 @@ func newRoot(p Program) *cli.Command {
 		// not through urfave's os.Exit inside Run.
 		ExitErrHandler: func(context.Context, *cli.Command, error) {},
 		Action: func(ctx context.Context, _ *cli.Command) error {
-			return app.Serve(ctx, p.env, app.WithEdition(p.edition.App))
+			return app.Serve(ctx, p.env, app.WithEdition(p.edition.App), app.WithEditionVariables(p.edition.Variables...))
 		},
 		Commands: []*cli.Command{
 			versionCommand(),

@@ -810,8 +810,8 @@ description = "internal/kernel/i18n/locales/en.json -> Go (one i18n.ID per messa
 run = "go run ./tools/i18ngen"
 
 ["generate:configdoc"]
-description = "config (config.Environment's env tags and doc comments, through envdoc) -> docs/configuration.md (the configuration reference)"
-run = "go generate ./config"
+description = "config and ee/wiring (the env tags and doc comments of each Environment, through envdoc) -> docs/configuration.md (the configuration reference) and ee/CONFIGURATION.md (the Edition's)"
+run = "go generate ./config ./ee/wiring"
 
 ["generate:scopes"]
 description = "Core vocabulary and openapi/{service,external,site,staff} (x-required-scopes, x-required-permissions, x-grant-permissions, the Permission, ApiTokenScope, ServiceScope, user scope, SystemEventAction and ProblemCode enums, x-rate-limit; the request field names of every document) -> Go (scopegen.Tables, scopegen.FieldNames)"
@@ -867,7 +867,7 @@ run = [
   { task = "generate:scopes" },
   { task = "generate:bounds" },
   # Side by side, about half a minute of each: the Go branch writes only Go files and
-  # docs/configuration.md, which oxfmt ignores, and the other reads none of them. The heavy steps
+  # the configuration references, which oxfmt ignores, and the other reads none of them. The heavy steps
   # take turns (heavy has one slot on a four-core runner), so the server SDKs build ogen's last.
   { tasks = ["generate:go-side", "generate:other-side"] },
 ]

@@ -141,7 +141,7 @@ func TestTheWarnedFilterListsAWorkspaceTheCoreWarnsOf(t *testing.T) {
 }
 
 func TestTheDetailShowsTheWarningAndTheStandingWithTheDetector(t *testing.T) {
-	h := newHarness(t, testhelper.WithStaffVolumeFloor(8), testhelper.WithComplaintRateFloor(6)) // Soylent: 8 sent, 6 delivered, 1 hard bounce, 1 complaint
+	h := newHarness(t, eetest.WithStaffVolumeFloor(8), testhelper.WithComplaintRateFloor(6)) // Soylent: 8 sent, 6 delivered, 1 hard bounce, 1 complaint
 	c, _ := h.staffSession(t)
 	notified := h.env.FixturesNow().Add(-time.Hour) // the fixture's warning notice of Soylent, an hour before the fixtures load
 
@@ -157,7 +157,7 @@ func TestTheDetailShowsTheWarningAndTheStandingWithTheDetector(t *testing.T) {
 }
 
 func TestAnExemptWorkspaceHasNoWarningButKeepsItsRates(t *testing.T) {
-	h := newHarness(t, testhelper.WithStaffVolumeFloor(8))
+	h := newHarness(t, eetest.WithStaffVolumeFloor(8))
 	c, _ := h.staffSession(t)
 
 	detail := h.workspaceDetail(t, c, fixtures.KramericaID)
@@ -173,7 +173,7 @@ func TestAnExemptWorkspaceHasNoWarningButKeepsItsRates(t *testing.T) {
 func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
 	// The pass runs at the moment of the scenario: the env's clock is three days back.
 	scenario := time.Now().Add(-3 * 24 * time.Hour)
-	h := newHarness(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return scenario }))
+	h := newHarness(t, eetest.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return scenario }))
 	// test writes: the detector's judgement is the operation under test: its Freeze verdict is what the send is refused for
 	frozen, err := testhelper.Module[*abusedetector.Detector](h.env).Judge(t.Context(), fixtures.VandelayID)
 	require.NoError(t, err)

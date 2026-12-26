@@ -68,12 +68,6 @@ type Config struct {
 // Fixed are the bounds of the product that no variable sets (ADR 0392): Load gives every Instance the
 // same ones (fixed), and a test changes them to reach a bound with a handful of rows.
 type Fixed struct {
-	// AnalyticsStoreLag is how far behind the Events the Analytics store may be for the app to read
-	// from it; a store further behind is skipped and Postgres answers.
-	AnalyticsStoreLag time.Duration
-	// AnalyticsStoreTimeout is how long the app waits for the Analytics store before Postgres answers.
-	AnalyticsStoreTimeout time.Duration
-
 	// StaffSessionTTL is the lifetime of a Staff member session: no refresh and no "remember me".
 	StaffSessionTTL time.Duration
 
@@ -81,9 +75,6 @@ type Fixed struct {
 	// providers that report complaints for the Complaint rate to be defined (ADR 0185); below it the
 	// rate is undefined everywhere, and the abuse detector (`staff` license) does not judge it.
 	ComplaintRateFloor int
-	// AbuseVolumeFloor is the fewest sends in the trailing 24 hours, per Sending domain, for the abuse
-	// detector (ADR 0026) to judge its Bounce rate.
-	AbuseVolumeFloor int
 
 	// UnverifiedUserRetention is the age past which an Unverified User with no Membership is deleted by
 	// a daily job, freeing the address (ADR 0030); 0 deletes none.
@@ -100,11 +91,8 @@ type Fixed struct {
 // fixed are the values of Fixed in every Instance.
 func fixed() Fixed {
 	return Fixed{
-		AnalyticsStoreLag:       15 * time.Minute,
-		AnalyticsStoreTimeout:   3 * time.Second,
 		StaffSessionTTL:         4 * time.Hour,
 		ComplaintRateFloor:      1000,
-		AbuseVolumeFloor:        1000,
 		UnverifiedUserRetention: 7 * 24 * time.Hour,
 		EventLiveWindow:         72 * time.Hour,
 		TestInboxRetention:      7 * 24 * time.Hour,
@@ -211,17 +199,6 @@ type Environment struct {
 	// The lifetime of a site session, a Go duration such as `12h`: both the token's expiry and the
 	// cookie's, with no refresh (ADR 0020).
 	SessionTTL time.Duration `env:"SPHERICON_SESSION_TTL" envDefault:"24h"`
-	// The Enterprise Edition license key (ADR 0014), a JWT signed with Ed25519. Empty runs the free
-	// core. An expired key also runs the free core and logs a warning (ADR 0035); a malformed key or
-	// one whose signature does not verify stops the start.
-	LicenseKey string `env:"SPHERICON_LICENSE_KEY"`
-	// The address of the Analytics store (ADR 0347), such as `http://analytics-store:8090`. With the
-	// `analytics_store` license feature, Segment previews and counts read their Event tests from it;
-	// empty, or without the feature, Postgres answers them.
-	AnalyticsStoreURL string `env:"SPHERICON_ANALYTICS_STORE_URL"`
-	// The shared token the app sends the Analytics store, which must be the store's own
-	// `SPHERICON_ANALYTICS_STORE_TOKEN`.
-	AnalyticsStoreToken string `env:"SPHERICON_ANALYTICS_STORE_TOKEN"`
 
 	// The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
 	// Workspace Owner sees an Account link that opens it with a signed token. The app never calls
@@ -726,17 +703,18 @@ const (
 // doctor` redacts. A new secret variable is named to match it.
 var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_(DATABASE_URL|SYSTEM_EMAIL_CREDENTIALS|SYSTEM_EMAIL_SETTINGS|SYSTEM_EMAIL_URL|PROVIDER_OAUTH_APPS)$`)
 
-// SecretValues lists every secret value of the process environment and of the key files, including OAuth client secrets and the password inside
+// SecretValues lists every secret value of the process environment, the variables an Edition reads
+// included (edition), and of the key files, including OAuth client secrets and the password inside
 // SPHERICON_DATABASE_URL, raw and as the URL spells it. `sphericon doctor` redacts them from
 // everything it prints.
-func SecretValues() []string {
+func SecretValues(edition ...string) []string {
 	vars, err := environment()
 	if err != nil {
 		// A key file that cannot be read gave the process no value, so there is nothing of it to hide.
 		vars = env.ToMap(os.Environ())
 	}
 	var values []string
-	for _, name := range Variables() {
+	for _, name := range append(Variables(), edition...) {
 		if secretVariable.MatchString(name) {
 			v := vars[name]
 			values = append(append(values, v), secretsWithin(name, v)...)

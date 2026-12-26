@@ -15,11 +15,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/analyticsstore"
 	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
 	"github.com/getsphericon/sphericon/ee/eetest"
 	"github.com/getsphericon/sphericon/ee/licensekey"
+	"github.com/getsphericon/sphericon/ee/wiring"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -270,7 +270,7 @@ func TestASegmentPreviewReadsItsEventCountFromTheStore(t *testing.T) {
 	without := previewClicked(t, eetest.Setup(t))
 	require.Zero(t, asked.Load(), "no store is configured, so none is asked")
 
-	with := previewClicked(t, eetest.Setup(t, testhelper.WithConfig(func(c *config.Config) {
+	with := previewClicked(t, eetest.Setup(t, eetest.WithSettings(func(c *wiring.Settings) {
 		c.AnalyticsStoreURL, c.AnalyticsStoreToken = srv.URL, token
 		c.AnalyticsStoreLag, c.AnalyticsStoreTimeout = time.Hour, 30*time.Second
 	})))

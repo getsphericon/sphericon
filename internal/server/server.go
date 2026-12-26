@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -27,10 +28,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
 	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
@@ -75,6 +74,8 @@ type Surfaces struct {
 	MCP http.Handler
 	// Staff is the Staff member API (`/ui-staff`, NewStaffAPI); nil without the Staff sign-in.
 	Staff http.Handler
+	// Frontend is the built SPA an Edition serves in place of the embedded one; nil leaves that.
+	Frontend fs.FS
 }
 
 // PublicRoutes holds the public listener's mounted routes and the request policies that
@@ -198,9 +199,9 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	// client loads them.
 	mux.Handle(paths.Media, surfaces.Media)
 
-	// Catch-all: the embedded SPA (release builds with -tags embed_spa). Most
+	// Catch-all: the SPA, an Edition's or the embedded one (release builds with -tags embed_spa). Most
 	// specific pattern wins, so this never shadows the API prefixes above.
-	mux.Handle("/", spaHandler(spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification, SentryDSN: cfg.SentryDSN}))
+	mux.Handle("/", spaHandler(surfaces.Frontend, spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification, SentryDSN: cfg.SentryDSN}))
 
 	return &PublicRoutes{mux: mux, files: NewUploads(siteSrv, cfg.BodyLimits), now: site.Clock, links: surfaces.Links}, nil
 }
@@ -274,15 +275,15 @@ func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandl
 	return DeprecationHeaders(srv, externalDeprecations, response.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(httptelemetry.APIRoute(paths.API, srv))))), nil
 }
 
-// StaffSections is the Enterprise part of the Staff member API (ee/api/staff), served under the
-// same prefix behind the core one.
+// StaffSections is an Edition's part of the Staff member API, served under the same prefix behind the
+// core one.
 type StaffSections interface {
-	Server(opts ...staffeeapi.ServerOption) (http.Handler, error)
+	Handler() (http.Handler, error)
 }
 
 // NewStaffAPI builds the /ui-staff handler with RFC 7807 errors: the core ogen server
 // (internal/api/staff) over the Staff member module, the Sign-up items and the Instance state with
-// its Telemetry report, whose not-found handler is the Enterprise ogen server, so each contract routes
+// its Telemetry report, whose not-found handler is the Edition's sections, so each contract routes
 // its own paths and none is restated here. While the Staff sign-in is off (no Staff member secret) there is
 // no handler, which New mounts as a 404; nil sections (no `staff` license) leave every path the
 // core does not route a 404.
@@ -298,11 +299,11 @@ func NewStaffAPI(core *apistaff.Surface, sessions *staffmembers.Sessions, sectio
 	}
 	rest := http.NotFoundHandler()
 	if sections != nil {
-		h, err := sections.Server()
+		h, err := sections.Handler()
 		if err != nil {
 			return nil, err
 		}
-		rest = response.Middleware[staffeeapi.Handler](httptelemetry.APIRoute(paths.Staff, h))
+		rest = h
 	}
 	srv, err := core.Server(staffapi.WithNotFound(rest.ServeHTTP))
 	if err != nil {
@@ -324,10 +325,10 @@ func NewStaffAPI(core *apistaff.Surface, sessions *staffmembers.Sessions, sectio
 	return mux, nil
 }
 
-// ServiceSurface is the service endpoints of the Enterprise Edition (ee/api/service), built
-// into an ogen server here so it renders errors like the other surfaces.
+// ServiceSurface is the service endpoints of an Edition, and how a failure outside its own handler is
+// rendered in their contract.
 type ServiceSurface interface {
-	Server(opts ...serviceapi.ServerOption) (http.Handler, error)
+	Handler() (http.Handler, error)
 	WriteFailure(ctx context.Context, w http.ResponseWriter, failure response.Failure)
 }
 
@@ -342,11 +343,11 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 	mux := http.NewServeMux()
 	mux.Handle("GET "+paths.TLSAsk, tlsAsk)
 	if surface != nil {
-		srv, err := surface.Server()
+		h, err := surface.Handler()
 		if err != nil {
 			return nil, err
 		}
-		mux.Handle(paths.Service+"/", response.Middleware[serviceapi.Handler](httptelemetry.APIRoute(paths.Service, srv)))
+		mux.Handle(paths.Service+"/", h)
 	}
 	failures := requestFailures{service: surface}
 	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{})).Handler(otelhttp.RouteMiddleware(mux)), nil

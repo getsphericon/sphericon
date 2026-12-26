@@ -2,6 +2,7 @@ package app
 
 import (
 	"errors"
+	"io/fs"
 	"slices"
 	"time"
 
@@ -26,6 +27,12 @@ type Edition func(do.Injector)
 // WithEdition builds the App with what edition adds to the core; nil adds nothing.
 func WithEdition(edition Edition) Option {
 	return func(o *options) { o.edition = edition }
+}
+
+// WithEditionVariables names the variables of the environment the Edition reads, which Serve then does
+// not report as read by nothing.
+func WithEditionVariables(names ...string) Option {
+	return func(o *options) { o.variables = names }
 }
 
 // EditionGrant is what the Edition switches on in this Instance. It is read before any module is
@@ -67,6 +74,9 @@ type EditionParts struct {
 	Service server.ServiceSurface
 	// Jobs are worked beside the core's (ADR 0111).
 	Jobs jobextension.Extension
+	// Frontend is the built SPA with the Edition's own screens, served in place of the one the core
+	// embeds; nil leaves that.
+	Frontend fs.FS
 }
 
 // editionPackage provides the Edition of the core alone, which adds nothing.
@@ -82,7 +92,7 @@ var editionPackage = do.Package(
 // provider of each EditionGrant asks it.
 func RequireStaffForSaaS(mode config.Mode, staff bool) error {
 	if mode.SaaS() && !staff {
-		return errors.New("SPHERICON_MODE=saas needs a license key with the `staff` feature in SPHERICON_LICENSE_KEY")
+		return errors.New("SPHERICON_MODE=saas needs an Edition that grants the `staff` feature")
 	}
 	return nil
 }

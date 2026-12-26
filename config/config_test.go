@@ -94,7 +94,7 @@ func TestConfigLoadEnvironmentSetsOnlyTheDevFlags(t *testing.T) {
 		cfg, err := config.Load(envName)
 		require.NoError(t, err)
 		require.Equal(t, want.dev, cfg.IsDev, "SPHERICON_ENV=%q", envName)
-		require.Equal(t, want.devLicense, cfg.TrustsDevLicense(), "SPHERICON_ENV=%q", envName)
+		require.Equal(t, want.devLicense, cfg.IsDevBuild(), "SPHERICON_ENV=%q", envName)
 	}
 }
 
@@ -158,7 +158,7 @@ func TestThePublicListenerTakesABindAddress(t *testing.T) {
 func TestUnknownVariablesAreThoseNothingReads(t *testing.T) {
 	unknown := []string{"SPHERICON_APP_ULR", "SPHERICON_CORS_ORIGINS"}
 	known := []string{
-		"SPHERICON_APP_URL", "SPHERICON_ENV", "SPHERICON_VERSION", "SPHERICON_ANALYTICS_STORE_THREADS", "NOT_OURS",
+		"SPHERICON_APP_URL", "SPHERICON_ENV", "SPHERICON_VERSION", "SPHERICON_OF_THE_EDITION", "NOT_OURS",
 		// What Kubernetes sets for a Service named `sphericon`.
 		"SPHERICON_SERVICE_HOST", "SPHERICON_SERVICE_PORT_HTTP", "SPHERICON_PORT", "SPHERICON_PORT_3000_TCP", "SPHERICON_PORT_3000_TCP_ADDR",
 	}
@@ -166,7 +166,7 @@ func TestUnknownVariablesAreThoseNothingReads(t *testing.T) {
 		t.Setenv(name, "x")
 	}
 
-	got := config.UnknownVariables()
+	got := config.UnknownVariables("SPHERICON_OF_THE_EDITION")
 
 	require.Subset(t, got, unknown)
 	for _, name := range known {
@@ -295,6 +295,18 @@ func TestSecretValuesRedactOnlyTheSecretVariables(t *testing.T) {
 	for _, name := range public {
 		require.NotContainsf(t, values, "value-of-"+name, "%s is redacted", name)
 	}
+}
+
+func TestSecretValuesHoldTheSecretsAnEditionReads(t *testing.T) {
+	t.Setenv("SPHERICON_EDITION_TOKEN", "edition-token")
+	t.Setenv("SPHERICON_EDITION_URL", "http://edition.example")
+
+	core := config.SecretValues()
+	edition := config.SecretValues("SPHERICON_EDITION_TOKEN", "SPHERICON_EDITION_URL")
+
+	require.NotContains(t, core, "edition-token")
+	require.Contains(t, edition, "edition-token")
+	require.NotContains(t, edition, "http://edition.example", "a name that says no secret")
 }
 
 func TestSecretValuesRedactThePasswordInsideAURL(t *testing.T) {

@@ -1747,6 +1747,7 @@ var surfacesPackage = do.Package(
 				External:   do.MustInvoke[*externalAPI](i).Handler,
 				MCP:        mcp,
 				Staff:      staff,
+				Frontend:   do.MustInvoke[EditionParts](i).Frontend,
 			}, do.MustInvoke[*oauth.Server](i))
 	}),
 	// The public listener's middleware.

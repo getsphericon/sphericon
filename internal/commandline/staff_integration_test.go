@@ -222,7 +222,6 @@ func staffRecoveryInstance(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock
 func setStaffCLIEnv(t *testing.T, databaseURL string) {
 	t.Helper()
 	t.Setenv("SPHERICON_DATABASE_URL", databaseURL)
-	t.Setenv("SPHERICON_LICENSE_KEY", "")
 	t.Setenv("SPHERICON_MODE", "selfhosted")
 	t.Setenv("SPHERICON_ENV", "test")
 }

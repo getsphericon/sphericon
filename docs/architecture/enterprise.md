@@ -12,7 +12,8 @@ the core's container and overrides the two values the core reads. `app.EditionGr
 switched on (the License features in effect, when the key lapsed, the ent hooks, the event
 consumers), read before any module is built; `app.EditionParts` is what the Edition fills over the
 core's modules (the Audit log, the Condition's event sets, the Staff console's sections, the
-service endpoints, the jobs). Their defaults add nothing, and the core alone refuses the `saas`
+service endpoints, the jobs). The Edition's own variables are `wiring.Settings`, whose reference is
+`ee/CONFIGURATION.md`; the core is told their names alone (`commands.Edition.Variables`). The defaults add nothing, and the core alone refuses the `saas`
 Mode. The core's tests build with no Edition: `testhelper.Setup` grants the `staff` feature the
 `saas` Mode needs and no part (`WithoutLicense()` grants nothing), and a test of an operation reads
 the Audit entries it published with `env.AuditEntries`. A test of what the Edition does is under

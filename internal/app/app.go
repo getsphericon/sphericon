@@ -75,6 +75,8 @@ type options struct {
 	listener net.Listener
 	clock    Clock
 	edition  Edition
+	// variables are those the Edition reads (WithEditionVariables).
+	variables []string
 }
 
 // WithListener makes the App serve on a listener the caller already opened (a free

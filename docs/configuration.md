@@ -155,6 +155,9 @@ completes authorization in the console for each store. An API token cannot compl
 authorization started by a member. See [Shopify setup and coverage](https://getsphericon.com/docs/integrations/shopify)
 for import scope and recovery.
 
+The variables of the Enterprise Edition, its license key among them, are listed in
+[`ee/CONFIGURATION.md`](../ee/CONFIGURATION.md).
+
 <!-- The list between the envdoc markers is generated from the `env` tags and doc comments of
 config.Environment: change the code and run `mise run generate:configdoc`, never edit it by hand. -->
 
@@ -253,14 +256,6 @@ call is refused. Empty refuses every bootstrap.
 before the rotation. Empty outside a rotation.
  - `SPHERICON_SESSION_TTL` (default: `24h`) - The lifetime of a site session, a Go duration such as `12h`: both the token's expiry and the
 cookie's, with no refresh (ADR 0020).
- - `SPHERICON_LICENSE_KEY` - The Enterprise Edition license key (ADR 0014), a JWT signed with Ed25519. Empty runs the free
-core. An expired key also runs the free core and logs a warning (ADR 0035); a malformed key or
-one whose signature does not verify stops the start.
- - `SPHERICON_ANALYTICS_STORE_URL` - The address of the Analytics store (ADR 0347), such as `http://analytics-store:8090`. With the
-`analytics_store` license feature, Segment previews and counts read their Event tests from it;
-empty, or without the feature, Postgres answers them.
- - `SPHERICON_ANALYTICS_STORE_TOKEN` - The shared token the app sends the Analytics store, which must be the store's own
-`SPHERICON_ANALYTICS_STORE_TOKEN`.
  - `SPHERICON_ACCOUNT_LINK_URL` - The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
 Workspace Owner sees an Account link that opens it with a signed token. The app never calls
 this address.

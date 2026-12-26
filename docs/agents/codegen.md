@@ -54,6 +54,7 @@ fixtures/*.yml (`# fixture: Name` rows)  ──tools/fixturegen──▶ interna
 github.com/AfterShip/email-verifier (the version go.mod pins: its disposable domains and role accounts)  ──tools/addresslistgen──▶ internal/kernel/addresscheck/lists_gen.go (the lists as string constants, made sets on the first check; the binary does not link the library, whose init fills a sync.Map on every run)
 internal/kernel/i18n/locales/en.json  ──tools/i18ngen──▶ internal/kernel/i18n/ids_gen.go (one i18n.ID per message: a call can only name a message the catalog has)
 config (`config.Environment`: `env` and `envDefault` tags, field doc comments)  ──envdoc (go generate ./config)──▶ docs/configuration.md (the configuration reference the docs site copies)
+ee/wiring (`wiring.Environment`, the same)  ──envdoc (go generate ./ee/wiring)──▶ ee/CONFIGURATION.md (the variables of the Enterprise Edition)
 Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mocks_gen_test.go (test mocks; add an interface to the task list)
 ```
 

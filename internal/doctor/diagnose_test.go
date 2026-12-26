@@ -71,18 +71,20 @@ func TestDiagnoseNeverPrintsASecret(t *testing.T) {
 		"SPHERICON_JWT_SECRET":               "JwtSecretSentinel-change-me-0123456789",
 		"SPHERICON_ENCRYPTION_KEY":           "EncryptionKeySentinel!!",
 		"SPHERICON_SYSTEM_EMAIL_CREDENTIALS": `{"password":"SmtpPasswordSentinel7"}`,
-		"SPHERICON_LICENSE_KEY":              "LicenseKeySentinel.not.valid",
+		"SPHERICON_EDITION_TOKEN":            "EditionTokenSentinel",
 	}
 	for name, value := range secretValues {
 		t.Setenv(name, value)
 	}
 	t.Setenv("SPHERICON_SYSTEM_EMAIL_PROVIDER", "smtp")
 	// A relay error that echoes the credentials, the way a careless server or library might.
-	echo := errors.New("535 rejected user mailer password SmtpPasswordSentinel7 via " + secretValues["SPHERICON_DATABASE_URL"])
+	echo := errors.New("535 rejected user mailer password SmtpPasswordSentinel7 and token EditionTokenSentinel via " + secretValues["SPHERICON_DATABASE_URL"])
+	seams := stubbed(echo)
+	seams.EditionVariables = []string{"SPHERICON_EDITION_TOKEN"}
 
 	for _, asJSON := range []bool{false, true} {
 		var out bytes.Buffer
-		err := doctor.Diagnose(t.Context(), "test", stubbed(echo), &out, asJSON)
+		err := doctor.Diagnose(t.Context(), "test", seams, &out, asJSON)
 		require.ErrorIs(t, err, doctor.ErrChecksFailed)
 
 		assert.Contains(t, out.String(), "[redacted]", "the error text reached the report, so the redactor was exercised")

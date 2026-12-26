@@ -38,6 +38,9 @@ type Seams struct {
 	LookupTXT       domainname.TXTLookup
 	// License is the Edition's check of the License key (Input.License); nil for the core alone.
 	License func(cfg *config.Config, now time.Time) Check
+	// EditionVariables are the variables of the environment the Edition reads: known, and redacted where
+	// their name says they hold a secret.
+	EditionVariables []string
 }
 
 // DefaultSeams are the real ones: the clock, the System sender, the network and the host's
@@ -59,11 +62,11 @@ func Diagnose(ctx context.Context, env string, s Seams, w io.Writer, asJSON bool
 	defer cancel()
 
 	cfg, loadErr := config.Load(env)
-	w = Redactor(w, config.SecretValues())
+	w = Redactor(w, config.SecretValues(s.EditionVariables...))
 	in := Input{
 		Config:           cfg,
 		ConfigErr:        loadErr,
-		UnknownVariables: config.UnknownVariables(),
+		UnknownVariables: config.UnknownVariables(s.EditionVariables...),
 		Build:            buildinfo.Current(),
 		Now:              s.Now,
 		ProbeSystemMail:  s.ProbeSystemMail,
