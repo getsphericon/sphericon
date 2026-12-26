@@ -1,6 +1,10 @@
 import type { StatusType } from '../../components/StatusIndicator.tsx'
 import { SiteAdAudienceState, SiteAdAudienceWanted } from '../../generated/site-orval/models.ts'
-import type { SiteAdAudienceResource } from '../../generated/site-orval/models.ts'
+import type {
+  SiteAdAudienceHold,
+  SiteAdAudienceIssue,
+  SiteAdAudienceResource,
+} from '../../generated/site-orval/models.ts'
 import { minutesUntil } from '../../utils/datetime.ts'
 
 // What an Ad audience's row says and offers, read from what the API answers (ADR 0402).
@@ -9,10 +13,8 @@ import { minutesUntil } from '../../utils/datetime.ts'
 export type AdAudienceStatus =
   | 'deleting'
   | 'notDeleted'
-  | 'connectionPaused'
-  | 'connectionRefused'
-  | 'connectionSettings'
   | 'syncFailing'
+  | SiteAdAudienceHold
   | SiteAdAudienceState
 
 export const STATUS_TYPES: Record<AdAudienceStatus, StatusType> = {
@@ -31,10 +33,7 @@ export const STATUS_TYPES: Record<AdAudienceStatus, StatusType> = {
 }
 
 // The sentence under the status: what is so and what the Member can do.
-export type AdAudienceExplanation =
-  | AdAudienceStatus
-  | NonNullable<SiteAdAudienceResource['issue']>
-  | 'deletionSetupRequired'
+export type AdAudienceExplanation = AdAudienceStatus | SiteAdAudienceIssue | 'deletionSetupRequired'
 
 export function adAudienceStatus(audience: SiteAdAudienceResource): AdAudienceStatus {
   const { wanted, hold, issue, state } = audience

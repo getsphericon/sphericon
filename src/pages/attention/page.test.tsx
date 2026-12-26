@@ -1,5 +1,5 @@
 import { http } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import { BroadcastChannel, MailboxProvider } from '../../generated/site-orval/models.ts'
 import { getSiteAttentionGetMockHandler } from '../../generated/site-orval/site-attention/site-attention.msw.ts'
@@ -13,6 +13,7 @@ import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/at
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   FORWARDED_DATA_SOURCE,
+  SHOPIFY_SETUP_PROVIDER,
   genericEmailConfig,
   attentionItem,
   emailIntegration,
@@ -31,6 +32,14 @@ const mount = routeMount(attentionRoute, { workspaceId: '101' })
 
 // A sender is looked after on the page of the account it sends through (ADR 0319).
 const sendingAccount = connection(50, 'smtp', { name: 'Marketing relay' })
+
+beforeEach(() => {
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([
+      siteProvider({ providerId: 'smtp', capabilities: ['email.send'] }),
+    ]),
+  )
+})
 
 function serveSenders(...ids: string[]) {
   worker.use(
@@ -221,6 +230,35 @@ test('a refused connection links to the page that saves its credentials', async 
   const link = screen.getByRole('link', { name: 'Open the connection' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual(accountTarget)
+})
+
+test('a connection that sends nothing links to its page among the data sources or the ad platforms', async () => {
+  const store = connection(52, 'fixture-store', { name: 'Store' })
+  const ads = connection(53, 'fixture-ad-platform', { name: 'Ads' })
+  worker.use(
+    getSiteConnectionsListMockHandler([store, ads]),
+    getSiteConnectionsCatalogMockHandler([
+      { ...SHOPIFY_SETUP_PROVIDER, providerId: 'fixture-store' },
+      siteProvider({ providerId: 'fixture-ad-platform', adAudiences: { minimumMembers: 100 } }),
+    ]),
+    getSiteAttentionGetMockHandler({
+      items: [store, ads].map(({ id, name }) =>
+        attentionItem({ kind: 'connectionSettingsUnusable', severity: 'blocked' }, id, name),
+      ),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  const storeLink = screen.getByRole('link', { name: 'Store' })
+  await expect.element(storeLink).toBeVisible()
+  expect(linkTarget(storeLink.element())).toEqual({
+    path: '/workspaces/101/settings/data-sources/platforms/fixture-store',
+    search: { connectionId: store.id },
+  })
+  await expect
+    .element(screen.getByRole('link', { name: 'Ads' }))
+    .toHaveAttribute('href', `/workspaces/101/settings/ad-platforms/${ads.id}`)
 })
 
 // An item of the Connection 50 about one of the streams or topics its adapter no longer offers.

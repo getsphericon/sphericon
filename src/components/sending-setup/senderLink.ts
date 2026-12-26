@@ -3,9 +3,13 @@ import { linkOptions } from '@tanstack/react-router'
 import type {
   ConnectionResource,
   SiteIntegrationResource,
+  SiteProviderCatalogEntry,
 } from '../../generated/site-orval/models.ts'
+import { Route as adPlatformRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms_/$connectionId.tsx'
+import { Route as dataSourceRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
+import { dataSourceKind } from '../../utils/dataSourceLink.ts'
 import { connectionIdOf } from './providerGroups.ts'
 
 // Where a sender is looked after: the page of the account it sends through, or, for a Built-in
@@ -20,10 +24,23 @@ export function senderPageLink(workspaceId: string, sender: SiteIntegrationResou
 }
 
 // Where a Connection is looked after: its own page, where what its provider says of the account is
-// shown (ADR 0327).
-export function connectionPageLink(workspaceId: string, connection: ConnectionResource) {
-  return linkOptions({
-    to: accountRoute.to,
-    params: { workspaceId, providerId: connection.providerId, accountId: connection.id },
-  })
+// shown (ADR 0327). An account that sends nothing has it among the Data sources or the Ad platforms.
+export function connectionPageLink(
+  workspaceId: string,
+  { id, providerId }: ConnectionResource,
+  provider?: SiteProviderCatalogEntry,
+) {
+  if (provider?.sendingChannels.length === 0) {
+    if (dataSourceKind(provider) === 'adapter') {
+      return linkOptions({
+        to: dataSourceRoute.to,
+        params: { workspaceId, platform: providerId },
+        search: { connectionId: id },
+      })
+    }
+    if (provider.adAudiences) {
+      return linkOptions({ to: adPlatformRoute.to, params: { workspaceId, connectionId: id } })
+    }
+  }
+  return linkOptions({ to: accountRoute.to, params: { workspaceId, providerId, accountId: id } })
 }
