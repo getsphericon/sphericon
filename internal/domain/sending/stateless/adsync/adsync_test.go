@@ -21,6 +21,8 @@ func TestTheCallDue(t *testing.T) {
 		"one processed too long is sent again":           {adsync.Audience{Named: true, Processing: true, SentAt: &old}, adsync.Replace},
 		"a turned-off list is deleted":                   {adsync.Audience{Removed: true, Named: true, Unanswered: true}, adsync.Delete},
 		"an unnamed one is found first":                  {adsync.Audience{Removed: true, Unanswered: true}, adsync.Find},
+		"a list of a lost audience is looked for":        {adsync.Audience{Missing: true, Unanswered: true, SentAt: &fresh}, adsync.Find},
+		"and deleted once it is found":                   {adsync.Audience{Missing: true, Named: true}, adsync.Delete},
 		"nothing at the platform is left to be asked of": {adsync.Audience{Removed: true}, adsync.Forget},
 	}
 	for name, c := range cases {

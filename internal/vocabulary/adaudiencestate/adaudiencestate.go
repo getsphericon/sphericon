@@ -26,7 +26,8 @@ type Call string
 const (
 	// CallAnswered leaves no list at the platform that the app does not know the id of.
 	CallAnswered Call = "answered"
-	// CallUnanswered is a list handed over with no answer recorded, which may stand at the platform.
+	// CallUnanswered is a list that may stand at the platform and that the app does not know the id of: one
+	// handed over with no answer recorded, or one the platform kept when its audience went.
 	CallUnanswered Call = "unanswered"
 )
 

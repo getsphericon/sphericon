@@ -19,8 +19,8 @@ const (
 	// triggerTurnOn and triggerTurnOff are what a Member asks for.
 	triggerTurnOn  trigger = "turnOn"
 	triggerTurnOff trigger = "turnOff"
-	// triggerHandOver hands a list to the platform, and triggerAnswer records that none may stand there
-	// unnamed.
+	// triggerHandOver hands a list to the platform, or finds that one stays there unnamed, and triggerAnswer
+	// records that none may stand there unnamed.
 	triggerHandOver trigger = "handOver"
 	triggerAnswer   trigger = "answer"
 )

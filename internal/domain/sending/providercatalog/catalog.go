@@ -824,8 +824,8 @@ func adAudiencesOf(manifest *integrationv1.ProviderManifest) *AdAudiences {
 }
 
 // oauthSetup is how an account is set up whose operations take a token: a Member authorizes it on the
-// Provider's site, or enters its own keys as the settings of any account. An account with keys only
-// imports: nothing else of the app replaces a token the Provider ends early.
+// Provider's site, or enters its own keys as the settings of any account. An account with keys
+// imports and keeps Ad audiences: nothing else of the app replaces a token the Provider ends early (ADR 0401).
 func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 	switch {
 	case manifest.GetSettingsVersion() == 0:
@@ -834,8 +834,7 @@ func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupOAuth
 	case !keyedAccount(manifest):
 		return SetupUpgradeRequired
-	// A keyed account with Ad audiences stays unsupported for now (ADR 0401).
-	case sends(manifest) || !connectionDataSource(manifest) || manifest.GetAdAudiences() != nil ||
+	case sends(manifest) || !connectionDataSource(manifest) && manifest.GetAdAudiences() == nil ||
 		len(manifest.GetDataSource().GetSubscriptionTopics()) != 0 || manifest.GetDataSource().GetReceiveEvents() != nil:
 		return SetupUnsupportedProvider
 	default:

@@ -175,7 +175,11 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 		manifest *integrationv1.ProviderManifest
 		status   providercatalog.SetupStatus
 	}{
-		"VK Ads":        {vkads.New(nil).Manifest(), providercatalog.SetupAccountSchema},
+		"VK Ads": {vkads.New(nil).Manifest(), providercatalog.SetupAccountSchema},
+		"an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) {
+			m.DataSource, m.AdAudiences = nil, &integrationv1.AdAudienceDefinition{MinimumMembers: 1}
+		}), providercatalog.SetupAccountSchema},
+		"neither a Data source nor an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) { m.DataSource = nil }), providercatalog.SetupUnsupportedProvider},
 		"a Data source": {manifest(func(*integrationv1.ProviderManifest) {}), providercatalog.SetupAccountSchema},
 		"a Provider that sends": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}

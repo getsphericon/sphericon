@@ -7470,7 +7470,7 @@ export const SiteAdAudienceHold = zod.enum(['connectionPaused', 'connectionRefus
 export type SiteAdAudienceHold = zod.input<typeof SiteAdAudienceHold>;
 export type SiteAdAudienceHoldOutput = zod.output<typeof SiteAdAudienceHold>;
 
-export const SiteAdAudienceIssue = zod.enum(['connectionUnavailable', 'unsupported', 'invalidCredentials', 'permissionDenied', 'setupRequired', 'temporarilyUnavailable']).describe('Why the last call did not do what it was made for. It is tried again. `setupRequired` says that\nsomething is to be done at the platform first: a deletion refused because something there is built\non the list, or terms not accepted.');
+export const SiteAdAudienceIssue = zod.enum(['connectionUnavailable', 'unsupported', 'invalidCredentials', 'permissionDenied', 'setupRequired', 'temporarilyUnavailable']).describe('Why the last call did not do what it was made for. It is tried again. `setupRequired` says that\nsomething is to be done at the platform first: a deletion refused because something there is built\non the list, or terms not accepted. An issue may stand beside a state the platform answered: a list it\nshould no longer have, with people who left, is still there.');
 
 export type SiteAdAudienceIssue = zod.input<typeof SiteAdAudienceIssue>;
 export type SiteAdAudienceIssueOutput = zod.output<typeof SiteAdAudienceIssue>;

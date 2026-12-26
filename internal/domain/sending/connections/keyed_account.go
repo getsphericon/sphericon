@@ -179,19 +179,19 @@ func (m *Module) sealToken(response *v1.OAuthResponse, keys accountKeys, replace
 	return token, sealed, err
 }
 
-// replaceRefused gives binding another token in place of the one the Provider refused before it
-// expired, which its owner may have ended there. replaced is false when there is no other to try.
-func (m *Module) replaceRefused(ctx context.Context, s *ent.Scoped, binding AccountBinding) (_ AccountBinding, replaced bool, err error) {
+// ReplaceRefused is binding with another token in place of the one the Provider refused before it
+// expired, which its owner may have ended there. It is nil when there is no other to try.
+func (m *Module) ReplaceRefused(ctx context.Context, s *ent.Scoped, binding AccountBinding) (*AccountBinding, error) {
 	if binding.keyed == nil {
-		return binding, false, nil
+		return nil, nil
 	}
 	refused := binding.OAuth.GetAccessToken()
 	account, err := m.authorizeKeyed(ctx, s, *binding.keyed, refused)
-	if err != nil {
-		return AccountBinding{}, false, err
+	if err != nil || account.oauth.GetAccessToken() == refused {
+		return nil, err
 	}
 	binding.OAuth = account.oauth
-	return binding, binding.OAuth.GetAccessToken() != refused, nil
+	return &binding, nil
 }
 
 // inspectAccount asks the Provider about the account of binding, with another token when it refuses
@@ -201,11 +201,11 @@ func (m *Module) inspectAccount(ctx context.Context, s *ent.Scoped, binding Acco
 	if inspection.Report.GetIssue() != v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS {
 		return binding, inspection, nil
 	}
-	binding, replaced, err := m.replaceRefused(ctx, s, binding)
-	if err != nil || !replaced {
+	renewed, err := m.ReplaceRefused(ctx, s, binding)
+	if err != nil || renewed == nil {
 		return binding, inspection, err
 	}
-	return binding, m.inspectBinding(ctx, binding), nil
+	return *renewed, m.inspectBinding(ctx, *renewed), nil
 }
 
 // inspectKeyed gives a saved keyed account a token the Provider takes, if there is one, and what the

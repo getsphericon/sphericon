@@ -60,6 +60,7 @@ const (
 func (m *Module) stepOf(row *ent.AdAudience) adsync.Step {
 	return adsync.Audience{
 		Removed:    row.WantedState == adaudiencestate.WantedRemoved,
+		Missing:    row.PlatformState == adaudiencestate.StateMissing,
 		Named:      row.ExternalID != "",
 		Unanswered: row.CallState == adaudiencestate.CallUnanswered,
 		Processing: row.PlatformState == adaudiencestate.StateProcessing,
@@ -83,6 +84,9 @@ type answer struct {
 	unmade bool
 	// answered says the platform answered for the list, so it holds none the app does not know of.
 	answered bool
+	// leftover says the platform keeps a list of an audience it no longer has: the next calls look for it by
+	// the audience's name to delete it.
+	leftover bool
 	// sent is the list this call sent, processed the last list the platform has processed, and
 	// unlisted that it keeps none.
 	sent, processed *sentList
@@ -222,13 +226,37 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 		slog.WarnContext(ctx, "ad audience: open the account", "ad_audience", row.ID, "error", err)
 		return notMade(adaudiencestate.IssueConnectionUnavailable), nil
 	}
+	result, err := m.callAs(ctx, s, executor, c, binding)
+	if err != nil || result.issue != adaudiencestate.IssueInvalidCredentials {
+		return result, err
+	}
+	// The owner of an account with keys may have ended its token at the platform (ADR 0401). When no second
+	// call answers, what the first one left there stands.
+	renewed, err := m.connections.ReplaceRefused(ctx, s, binding)
+	if err != nil {
+		slog.WarnContext(ctx, "ad audience: replace the refused token", "ad_audience", row.ID, "error", err)
+		return result, nil
+	}
+	if renewed == nil {
+		return result, nil
+	}
+	second, err := m.callAs(ctx, s, executor, c, *renewed)
+	if err != nil {
+		slog.WarnContext(ctx, "ad audience: call again with another token", "ad_audience", row.ID, "error", err)
+		return result, nil
+	}
+	return second, nil
+}
+
+// callAs makes the claimed call with the credentials of binding.
+func (m *Module) callAs(ctx context.Context, s *ent.Scoped, executor providerexec.AdAudienceExecutor, c *claim, binding connections.AccountBinding) (answer, error) {
 	switch c.step {
 	case adsync.Replace, adsync.Find:
 		return m.replace(ctx, s, executor, c, binding)
 	case adsync.Read:
-		return m.read(ctx, executor, row, binding)
+		return m.read(ctx, executor, c.row, binding)
 	case adsync.Delete:
-		return m.delete(ctx, executor, row, binding)
+		return m.delete(ctx, executor, c.row, binding)
 	case adsync.Forget:
 	}
 	return answer{}, fmt.Errorf("adaudiences: no call for step %d", c.step)
@@ -253,7 +281,12 @@ func (m *Module) replace(ctx context.Context, s *ent.Scoped, executor providerex
 	if finding {
 		retry = removalRetryAfter
 	}
-	if result, done, err := notDone(ctx, row, response.GetIssue(), err, retry); done {
+	state := response.GetState()
+	if finding {
+		// A list that is looked for to be deleted is not deleted while an issue is answered.
+		state = v1.AdAudienceState_AD_AUDIENCE_STATE_UNSPECIFIED
+	}
+	if result, done, err := notDone(ctx, row, state, response.GetIssue(), err, retry); done {
 		if id := response.GetExternalId(); id != "" {
 			result.externalID = &id
 		}
@@ -283,15 +316,33 @@ func (m *Module) replace(ctx context.Context, s *ent.Scoped, executor providerex
 			result.processed = sent
 		}
 	}
-	return result, nil
+	return result.beside(response.GetIssue()), nil
+}
+
+// beside adds the issue the platform answered beside what became of the audience: a list it holds of people
+// who left could not be deleted.
+func (a answer) beside(issue v1.CheckIssue) answer {
+	if issue == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+		return a
+	}
+	a.issue = issueOf(issue)
+	a.leftover = a.externalID != nil && *a.externalID == ""
+	switch {
+	case !a.leftover:
+	case a.issue == adaudiencestate.IssueUnavailable:
+		a.after = new(retryAfter)
+	case a.after == nil:
+		a.after = new(removalRetryAfter)
+	}
+	return a
 }
 
 func (m *Module) read(ctx context.Context, executor providerexec.AdAudienceExecutor, row *ent.AdAudience, binding connections.AccountBinding) (answer, error) {
 	response, err := executor.ReadAdAudience(ctx, &v1.ReadAdAudienceRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
-		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID,
+		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID, Name: row.Name,
 	})
-	if result, done, err := notDone(ctx, row, response.GetIssue(), err, retryAfter); done {
+	if result, done, err := notDone(ctx, row, response.GetState(), response.GetIssue(), err, retryAfter); done {
 		return result, err
 	}
 	result := answer{state: stateOf(response.GetState())}
@@ -309,25 +360,26 @@ func (m *Module) read(ctx context.Context, executor providerexec.AdAudienceExecu
 		result.after = &rest
 		result.processed = &sentList{at: *row.SentAt, people: lo.FromPtr(row.SentPeople)}
 	}
-	return result, nil
+	return result.beside(response.GetIssue()), nil
 }
 
 func (m *Module) delete(ctx context.Context, executor providerexec.AdAudienceExecutor, row *ent.AdAudience, binding connections.AccountBinding) (answer, error) {
 	response, err := executor.DeleteAdAudience(ctx, &v1.DeleteAdAudienceRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
-		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID,
+		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID, Name: row.Name,
 	})
-	if result, done, err := notDone(ctx, row, response.GetIssue(), err, removalRetryAfter); done {
+	if result, done, err := notDone(ctx, row, v1.AdAudienceState_AD_AUDIENCE_STATE_UNSPECIFIED, response.GetIssue(), err, removalRetryAfter); done {
 		return result, err
 	}
 	return answer{deleted: true}, nil
 }
 
-// notDone is what a call that did not do what it was made for leaves: done is false for one that
-// did. A call that reached no executor is returned as its error. A throttle the platform answers is
-// a failure as any other: putting it off would read and send the whole list again within a minute.
-func notDone(ctx context.Context, row *ent.AdAudience, issue v1.CheckIssue, err error, retry time.Duration) (answer, bool, error) {
-	if err == nil && issue == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+// notDone is what a call that did not do what it was made for leaves. done is false for one that did, and
+// for one whose answer says in state what became of the audience. A call that reached no executor is
+// returned as its error. A throttle the platform answers is a failure as any other: putting it off would
+// read and send the whole list again within a minute.
+func notDone(ctx context.Context, row *ent.AdAudience, state v1.AdAudienceState, issue v1.CheckIssue, err error, retry time.Duration) (answer, bool, error) {
+	if err == nil && (issue == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED || state != v1.AdAudienceState_AD_AUDIENCE_STATE_UNSPECIFIED) {
 		return answer{}, false, nil
 	}
 	if providerexecutor.NotHandedOver(err) {
@@ -456,24 +508,13 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, result ans
 		if result.deleted && row.WantedState == adaudiencestate.WantedRemoved {
 			return ts.AdAudience().DeleteOneID(row.ID).Exec(ctx)
 		}
-		if result.answered || result.deleted {
-			if err := moveCall(ctx, ts, row, triggerAnswer); err != nil {
-				return err
-			}
+		if err := settleCall(ctx, ts, c, row, result); err != nil {
+			return err
 		}
-		if result.unmade {
-			if err := unhand(ctx, ts, c, row); err != nil {
-				return err
-			}
+		if result.deleted {
+			return settleDeleted(ctx, ts, row)
 		}
 		update := release(ts, row.ID)
-		if result.deleted {
-			// A Member turned it on again while the list was deleted: a new one is made.
-			if err := movePlatform(ctx, ts, row, adaudiencestate.StatePending); err != nil {
-				return err
-			}
-			return update.SetExternalID("").ClearLastListAt().SetPeopleSent(0).ClearSentAt().ClearSentPeople().Exec(ctx)
-		}
 		if result.externalID != nil {
 			update.SetExternalID(*result.externalID)
 		}
@@ -506,4 +547,31 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, result ans
 		}
 		return update.Exec(ctx)
 	})
+}
+
+// settleCall records whether a list may stand at the platform that the app cannot name.
+func settleCall(ctx context.Context, s *ent.Scoped, c *claim, row *ent.AdAudience, result answer) error {
+	switch {
+	case result.leftover:
+		return moveCall(ctx, s, row, triggerHandOver)
+	case result.answered || result.deleted:
+		return moveCall(ctx, s, row, triggerAnswer)
+	case result.unmade:
+		return unhand(ctx, s, c, row)
+	}
+	return nil
+}
+
+// settleDeleted records that nothing of an audience that is wanted stands at the platform.
+func settleDeleted(ctx context.Context, s *ent.Scoped, row *ent.AdAudience) error {
+	update := release(s, row.ID).SetExternalID("").ClearLastListAt().SetPeopleSent(0).ClearSentAt().ClearSentPeople()
+	if row.PlatformState == adaudiencestate.StateMissing {
+		// The list the platform kept is gone too. It waits for a Member to turn it on again.
+		return update.ClearIssue().ClearNextSyncAt().Exec(ctx)
+	}
+	// A Member turned it on again while the list was deleted: a new one is made.
+	if err := movePlatform(ctx, s, row, adaudiencestate.StatePending); err != nil {
+		return err
+	}
+	return update.Exec(ctx)
 }

@@ -369,3 +369,102 @@ func TestSiteAdAudienceConnectionGoneBetweenReads(t *testing.T) {
 	listing := d.list(int64(fixtures.SegmentActiveID))
 	assert.Empty(t, listing.Items)
 }
+
+// A platform that cannot delete the list before says so beside the state, which is taken all the same.
+func TestSiteAdAudienceWhoseListBeforeStays(t *testing.T) {
+	d, _ := listed(t)
+	segment := int64(fixtures.SegmentActiveID)
+	d.platform.processing = true
+	d.clock.Advance(23 * time.Hour)
+	require.NoError(t, d.job(t.Context()))
+
+	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED
+	d.clock.Advance(61 * time.Minute)
+	require.NoError(t, d.job(t.Context()))
+	row := d.only(segment)
+	assert.Equal(t, siteapi.SiteAdAudienceStateProcessing, row.State)
+	assert.Equal(t, siteapi.SiteAdAudienceIssueSetupRequired, row.Issue.Value)
+	d.dueIn(time.Hour)
+
+	for id := range d.platform.Audiences() {
+		d.platform.SetState(id, v1.AdAudienceState_AD_AUDIENCE_STATE_READY)
+	}
+	before := row.LastListAt
+	d.clock.Advance(61 * time.Minute)
+	require.NoError(t, d.job(t.Context()))
+	row = d.only(segment)
+	assert.Equal(t, siteapi.SiteAdAudienceStateReady, row.State)
+	assert.Equal(t, siteapi.SiteAdAudienceIssueSetupRequired, row.Issue.Value)
+	assert.NotEqual(t, before, row.LastListAt)
+	assert.Equal(t, 2, d.platform.lists, "a reading is no reason to send the list again")
+}
+
+// A list the platform kept when its audience went is looked for by its name until it is deleted.
+func TestSiteAdAudienceGoneWithoutItsList(t *testing.T) {
+	d, turned := listed(t)
+	segment := int64(fixtures.SegmentActiveID)
+	for id := range d.platform.Audiences() {
+		d.platform.Drop(id)
+	}
+	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED
+	d.clock.Advance(23 * time.Hour)
+	require.NoError(t, d.job(t.Context()))
+	row := d.only(segment)
+	assert.Equal(t, siteapi.SiteAdAudienceStateMissing, row.State)
+	assert.True(t, row.ListMayStand)
+	d.dueIn(24 * time.Hour)
+
+	// It is looked for while the audience is wanted too, and no list is sent.
+	d.clock.Advance(25 * time.Hour)
+	require.NoError(t, d.job(t.Context()))
+	row = d.only(segment)
+	assert.Equal(t, siteapi.SiteAdAudienceStateMissing, row.State)
+	assert.Equal(t, siteapi.SiteAdAudienceIssueSetupRequired, row.Issue.Value)
+	assert.Empty(t, d.standing())
+
+	d.turnOff(turned.ID)
+	require.NoError(t, d.job(t.Context()))
+	row = d.only(segment)
+	assert.Equal(t, siteapi.SiteAdAudienceWantedRemoved, row.Wanted)
+	assert.Equal(t, siteapi.SiteAdAudienceIssueSetupRequired, row.Issue.Value)
+	d.dueIn(24 * time.Hour)
+
+	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED
+	d.clock.Advance(25 * time.Hour)
+	require.NoError(t, d.job(t.Context()))
+	assert.Empty(t, d.list(segment).Items)
+}
+
+func TestSiteAdAudienceGoneWhoseListIsDeletedLater(t *testing.T) {
+	d, _ := listed(t)
+	segment := int64(fixtures.SegmentActiveID)
+	for id := range d.platform.Audiences() {
+		d.platform.Drop(id)
+	}
+	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE
+	d.clock.Advance(23 * time.Hour)
+	require.NoError(t, d.job(t.Context()))
+	d.dueIn(time.Hour)
+
+	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED
+	d.clock.Advance(61 * time.Minute)
+	require.NoError(t, d.job(t.Context()))
+	row := d.only(segment)
+	assert.Equal(t, siteapi.SiteAdAudienceStateMissing, row.State)
+	assert.True(t, row.Issue.Null)
+	assert.False(t, row.ListMayStand)
+	assert.True(t, row.NextSyncAt.Null, "a Member turns it on again")
+}
+
+func TestSiteAdAudienceTooSmallWhoseListStays(t *testing.T) {
+	d := newAdDriver(t)
+	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE
+	_, err := d.turnOn(103, d.connect())
+	require.NoError(t, err)
+	d.work()
+	row := d.only(103)
+	assert.Equal(t, siteapi.SiteAdAudienceStateTooSmall, row.State)
+	assert.True(t, row.ListMayStand)
+	require.False(t, row.NextSyncAt.Null)
+	assert.WithinDuration(t, d.clock.Now().Add(time.Hour), time.Time(row.NextSyncAt.Value), time.Minute)
+}

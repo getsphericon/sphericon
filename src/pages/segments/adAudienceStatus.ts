@@ -38,9 +38,10 @@ export type AdAudienceExplanation =
   | Exclude<AdAudienceStatus, 'notDeleted' | 'syncFailing'>
   | SiteAdAudienceIssue
   | 'deletionSetupRequired'
+  | 'missingListStays'
 
 export function adAudienceStatus(audience: SiteAdAudienceResource): AdAudienceStatus {
-  const { wanted, hold, issue, state } = audience
+  const { wanted, hold, issue, state, listMayStand } = audience
   if (wanted === SiteAdAudienceWanted.removed) {
     if (hold ?? issue) {
       return 'notDeleted'
@@ -51,13 +52,13 @@ export function adAudienceStatus(audience: SiteAdAudienceResource): AdAudienceSt
     return hold
   }
   if (state === SiteAdAudienceState.missing) {
-    return state
+    return listMayStand ? 'notDeleted' : state
   }
   return issue ? 'syncFailing' : state
 }
 
 export function adAudienceExplanation(audience: SiteAdAudienceResource): AdAudienceExplanation {
-  const { wanted, hold, issue, state } = audience
+  const { wanted, hold, issue, state, listMayStand } = audience
   if (hold) {
     return hold
   }
@@ -68,7 +69,7 @@ export function adAudienceExplanation(audience: SiteAdAudienceResource): AdAudie
     return issue ?? 'deleting'
   }
   if (state === SiteAdAudienceState.missing) {
-    return state
+    return listMayStand ? 'missingListStays' : state
   }
   return issue ?? state
 }
@@ -101,7 +102,7 @@ export function adAudienceActions(
     takeVersion: kept && !lost && !segment.archived && segment.version > audience.segmentVersion,
     turnOnAgain: kept && lost && !segment.archived,
     turnOff: kept,
-    turnOffAndKeep: kept && !lost,
+    turnOffAndKeep: kept && (!lost || audience.listMayStand),
     leave: !kept && failing,
   }
 }
