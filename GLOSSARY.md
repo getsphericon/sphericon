@@ -474,6 +474,13 @@ of that Contact is credited to it. The Workspace edits it; 5 days until set. The
 it wins whatever its Channel, and an open, a read or a delivery credits nothing.
 _Avoid_: Lookback, conversion window
 
+**Result**:
+An Event the Workspace counts as what its messages are for, such as a started trial: a name and an **Event matcher** in
+the Workspace's one **Results list**, which every report reads. Its **Result credit** goes to the message of the Contact's
+last human click on any Channel inside the **Attribution window**, as an Order's does. Not the **Goal event**, which ends an
+Enrollment, nor a **Form result**, the last step of a Quiz. An Outbound message has an outcome, not a Result.
+_Avoid_: Conversion, goal (an Automation's), KPI
+
 ### Send-eligibility
 
 Whether a message on channel C from sending source S may reach destination D is decided in
