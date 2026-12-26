@@ -1,0 +1,31 @@
+name: Pull request closed
+
+# The caches a pull request saved (.github/actions/go-cache-save, gigabytes of them) are read by its own runs
+# alone. Once it is closed nothing reads them, and they would take the room of the live ones for a week.
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+# The group of the pull request's runs of CI (ci.yml): one still running is cancelled, since it would save
+# its caches after the others are gone.
+concurrency:
+  group: CI-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  caches:
+    # The token of a fork's pull request cannot delete: its caches expire by themselves.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # delete the caches
+    steps:
+      - name: Delete the caches of the pull request
+        run: gh cache delete --all --succeed-on-no-caches --ref "refs/pull/$NUMBER/merge"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}

@@ -268,6 +268,15 @@ jobs:
         with:
           scope: lint-tools
 
+      # The Kubernetes schemas check:helm validates the chart against, a few files: without them a 503 of
+      # their host fails the job. A template of a new kind makes a new entry, which starts from the last one.
+      - name: Cache the Kubernetes schemas
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/kubeconform
+          key: kubeconform-${{ hashFiles('charts/sphericon/templates/**') }}
+          restore-keys: kubeconform-
+
       # The secret scan reads the commits of the pull request, or those of main since the head of the
       # last successful run: a cancelled or failed run has not scanned its own. With no such head it
       # reads the whole history.
