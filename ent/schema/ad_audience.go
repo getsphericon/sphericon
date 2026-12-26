@@ -112,8 +112,8 @@ func (AdAudience) Indexes() []ent.Index {
 	return []ent.Index{
 		// Also serves both foreign keys: the Workspace's and the Connection's composite one.
 		index.Fields("workspace_id", "connection_id", "segment_id").Unique(),
-		// The audiences of a Segment, and the key to it.
-		index.Fields("workspace_id", "segment_id"),
+		// The audiences of a Segment, the key to it and the owner key of its version.
+		index.Fields("workspace_id", "segment_id", "segment_version_id"),
 		index.Fields("workspace_id", "segment_version_id"),
 		// Backs the key to the User who stated the ground.
 		index.Fields("stated_by"),

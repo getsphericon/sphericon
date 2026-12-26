@@ -10,16 +10,16 @@ CREATE INDEX "adaudience_next_sync_at" ON "ad_audiences" ("next_sync_at") WHERE 
 CREATE INDEX "adaudience_stated_by" ON "ad_audiences" ("stated_by");
 -- create index "adaudience_workspace_id_connection_id_segment_id" to table: "ad_audiences"
 CREATE UNIQUE INDEX "adaudience_workspace_id_connection_id_segment_id" ON "ad_audiences" ("workspace_id", "connection_id", "segment_id");
--- create index "adaudience_workspace_id_segment_id" to table: "ad_audiences"
-CREATE INDEX "adaudience_workspace_id_segment_id" ON "ad_audiences" ("workspace_id", "segment_id");
+-- create index "adaudience_workspace_id_segment_id_segment_version_id" to table: "ad_audiences"
+CREATE INDEX "adaudience_workspace_id_segment_id_segment_version_id" ON "ad_audiences" ("workspace_id", "segment_id", "segment_version_id");
 -- create index "adaudience_workspace_id_segment_version_id" to table: "ad_audiences"
 CREATE INDEX "adaudience_workspace_id_segment_version_id" ON "ad_audiences" ("workspace_id", "segment_version_id");
 
 -- +goose Down
 -- reverse: create index "adaudience_workspace_id_segment_version_id" to table: "ad_audiences"
 DROP INDEX "adaudience_workspace_id_segment_version_id";
--- reverse: create index "adaudience_workspace_id_segment_id" to table: "ad_audiences"
-DROP INDEX "adaudience_workspace_id_segment_id";
+-- reverse: create index "adaudience_workspace_id_segment_id_segment_version_id" to table: "ad_audiences"
+DROP INDEX "adaudience_workspace_id_segment_id_segment_version_id";
 -- reverse: create index "adaudience_workspace_id_connection_id_segment_id" to table: "ad_audiences"
 DROP INDEX "adaudience_workspace_id_connection_id_segment_id";
 -- reverse: create index "adaudience_stated_by" to table: "ad_audiences"

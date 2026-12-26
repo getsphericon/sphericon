@@ -139,9 +139,9 @@ var (
 				Columns: []*schema.Column{AdAudiencesColumns[22], AdAudiencesColumns[21], AdAudiencesColumns[18]},
 			},
 			{
-				Name:    "adaudience_workspace_id_segment_id",
+				Name:    "adaudience_workspace_id_segment_id_segment_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdAudiencesColumns[22], AdAudiencesColumns[18]},
+				Columns: []*schema.Column{AdAudiencesColumns[22], AdAudiencesColumns[18], AdAudiencesColumns[19]},
 			},
 			{
 				Name:    "adaudience_workspace_id_segment_version_id",
