@@ -2,7 +2,6 @@ package external_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -17,11 +16,13 @@ import (
 )
 
 // recordFor publishes the Event of the action of Eli, the Contact of the fixture Enrolling Workspace,
-// occurred now, which stores its row, and hands the stored Event to the Automations as its trigger
-// job does. A test calls it for the Event it asserts the effect of.
+// occurred at FixturesNow, which stores its row, and hands the stored Event to the Automations as its
+// trigger job does. The fixture Wait for event takes it until an hour after that instant, which the
+// wall clock has passed in a test reached later in the run. A test calls it for the Event it asserts
+// the effect of.
 func recordFor(t *testing.T, env *testhelper.TestEnv, action string, properties map[string]any) {
 	t.Helper()
-	ev := &events.CollectedEvent{WorkspaceID: fixtures.EnrollingID, ContactID: fixtures.ContactEnrollingEliID, Action: action, Properties: properties, OccurredAt: time.Now()}
+	ev := &events.CollectedEvent{WorkspaceID: fixtures.EnrollingID, ContactID: fixtures.ContactEnrollingEliID, Action: action, Properties: properties, OccurredAt: env.FixturesNow()}
 	require.NoError(t, env.Publisher().Publish(t.Context(), ev))
 	stored := env.StoredEvents(t, action)
 	require.NotEmpty(t, stored)
