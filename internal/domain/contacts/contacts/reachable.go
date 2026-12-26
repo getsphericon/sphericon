@@ -3,6 +3,7 @@ package contacts
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/samber/lo"
 
@@ -52,20 +53,38 @@ func (m *Module) WithReachableEmail(ctx context.Context, s *ent.Scoped, in Upser
 // WithReachableEmails is WithReachableEmail for each of rows: their domains are read together,
 // within the time of one lookup.
 func (m *Module) WithReachableEmails(ctx context.Context, s *ent.Scoped, rows []UpsertInput) ([]UpsertInput, error) {
-	out := lo.Map(rows, func(in UpsertInput, _ int) UpsertInput { return in.normalized() })
-	mail := addresscheck.Domains(ctx, m.mail, lo.Uniq(lo.FilterMap(out, func(in UpsertInput, _ int) (string, bool) {
-		domain := addresscheck.Domain(lo.FromPtr(in.Email))
-		return domain, domain != ""
-	})))
-	for i := range out {
-		err := admitAddress(ctx, s, out[i].Email, mail)
-		if errors.Is(err, ErrEmailDomainNoMail) {
-			out[i].Email = nil
-			continue
-		}
-		if err != nil {
+	mail := m.MailDomains(ctx, lo.Map(rows, func(in UpsertInput, _ int) string { return lo.FromPtr(in.Email) }))
+	out := make([]UpsertInput, len(rows))
+	for i, in := range rows {
+		var err error
+		if out[i], err = mail.Reachable(ctx, s, in); err != nil {
 			return nil, err
 		}
 	}
 	return out, nil
+}
+
+// MailDomains is which domains of a batch of addresses accept mail, read before the transaction that
+// writes their Contacts.
+type MailDomains struct {
+	verdicts map[string]addresscheck.Verdict
+}
+
+// MailDomains reads the domains of emails together, within the time of one lookup.
+func (m *Module) MailDomains(ctx context.Context, emails []string) MailDomains {
+	return MailDomains{verdicts: addresscheck.Domains(ctx, m.mail, lo.Uniq(lo.FilterMap(emails, func(email string, _ int) (string, bool) {
+		domain := addresscheck.Domain(canonicalEmail(strings.TrimSpace(email)))
+		return domain, domain != ""
+	})))}
+}
+
+// Reachable is in as WithReachableEmail makes it, by the domains already read.
+func (d MailDomains) Reachable(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
+	in = in.normalized()
+	err := admitAddress(ctx, s, in.Email, d.verdicts)
+	if errors.Is(err, ErrEmailDomainNoMail) {
+		in.Email = nil
+		return in, nil
+	}
+	return in, err
 }

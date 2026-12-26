@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -21,15 +22,34 @@ type SyncedEvent struct {
 	Identify *v1.EventSourceResult
 	// Namespace is the space of the stream's message ids, one for its import and its reconciliations.
 	Namespace string
-	// LiveSince is from when an occurrence is news, nil in an import, where all of it is history.
+	// LiveSince is from when an occurrence is news, nil when all of it is history.
 	LiveSince *time.Time
 }
 
-// RecordSyncedEventIn records an occurrence a stream was read for, once. One from before LiveSince is
+// past says whether the occurrence is history of the people already known.
+func (e SyncedEvent) past() bool {
+	return e.LiveSince == nil || e.Track.GetOccurredAt().AsTime().Before(*e.LiveSince)
+}
+
+// RecordSynced records one of the occurrences it was prepared for, in the transaction ts is bound to.
+type RecordSynced func(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error)
+
+// PrepareSyncedEvents reads the mail domains of the people items may create, all together, so call it
+// before the transaction that records them.
+func (m *Module) PrepareSyncedEvents(ctx context.Context, items []SyncedEvent) RecordSynced {
+	mail := m.contacts.MailDomains(ctx, lo.FilterMap(items, func(item SyncedEvent, _ int) (string, bool) {
+		return item.Track.GetEmail(), !item.past()
+	}))
+	return func(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error) {
+		return m.recordSynced(ctx, ts, item, mail)
+	}
+}
+
+// recordSynced records an occurrence a stream was read for, once. One from before LiveSince is
 // a Backfill of a Contact the Workspace knows, and is ignored of anyone else (ADR 0339). A later one
 // also claims its person, as a Business event does; read after the live window it still does, and is
 // history to all else (ADR 0399). It reports false when nothing is recorded.
-func (m *Module) RecordSyncedEventIn(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error) {
+func (m *Module) recordSynced(ctx context.Context, ts *ent.Scoped, item SyncedEvent, mail contacts.MailDomains) (bool, error) {
 	event := item.Track
 	if event.GetIgnore() != nil {
 		return false, nil
@@ -49,11 +69,10 @@ func (m *Module) RecordSyncedEventIn(ctx context.Context, ts *ent.Scoped, item S
 	if err != nil {
 		return false, err
 	}
-	at := event.GetOccurredAt().AsTime()
-	past := item.LiveSince == nil || at.Before(*item.LiveSince)
+	past := item.past()
 	in := m.settled(Input{
 		SubjectID: event.GetUserId(), Email: lo.EmptyableToPtr(event.GetEmail()), Phone: lo.EmptyableToPtr(event.GetPhone()),
-		Action: track.GetAction(), Properties: properties, OccurredAt: at, Backfill: past,
+		Action: track.GetAction(), Properties: properties, OccurredAt: event.GetOccurredAt().AsTime(), Backfill: past,
 		ClientEventID: event.GetMessageId(), Door: &Door{Namespace: item.Namespace, LateAsBackfill: true},
 	})
 	if strings.TrimSpace(in.SubjectID) == "" && in.Email == nil && in.Phone == nil {
@@ -75,7 +94,11 @@ func (m *Module) RecordSyncedEventIn(ctx context.Context, ts *ent.Scoped, item S
 		if past || (person != 0 && len(traits) == 0) {
 			return nil
 		}
-		claimed, err := m.claimBusinessContact(causedBy(ctx, in), ts, keys, traits)
+		claim, err := mail.Reachable(ctx, ts, businessClaim(keys, traits))
+		if err != nil {
+			return err
+		}
+		claimed, err := m.claimContact(causedBy(ctx, in), ts, keys, claim)
 		if person == 0 {
 			collected.ContactID = claimed
 		}

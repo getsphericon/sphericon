@@ -7,7 +7,8 @@ terms: [Sync run]
 # Each subscription and Import stream keeps its own state and runs in the background
 
 > **Amended by [[0399-what-a-stream-reads-after-its-connection-is-live-and-a-phone-names-a-person]]:** a reconciliation
-> brings history only of what happened before the stream's import began.
+> brings history only of what happened before the stream's first import began, and an import started
+> again does not move that moment.
 
 > **Amended by [[0388-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]]:** a subscription
 > keeps the secret its service made and the parameters it was asked for, and is applied again periodically.

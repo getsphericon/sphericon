@@ -213,7 +213,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording,
 					return nil
 				}
 				var err error
-				collected.ContactID, err = m.claimContact(itemCtx, ts, in.Input, *in.claim)
+				collected.ContactID, err = m.claimContact(itemCtx, ts, in.keys(), *in.claim)
 				return err
 			})
 			if err != nil {
@@ -277,13 +277,13 @@ func (m *Module) recordings(ctx context.Context, s *ent.Scoped, inputs []Input) 
 
 // claimContact creates the Contact of claim and returns its id. A request that created the same
 // person first wins the key, and the Event is that Contact's.
-func (m *Module) claimContact(ctx context.Context, ts *ent.Scoped, in Input, claim contacts.UpsertInput) (int64, error) {
+func (m *Module) claimContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, claim contacts.UpsertInput) (int64, error) {
 	result, err := m.contacts.UpsertIn(ctx, ts, contactsource.DataSource, claim)
 	switch {
 	case err == nil:
 		return result.Contact.ID, nil
 	case errors.Is(err, contacts.ErrSubjectIDTaken), errors.Is(err, contacts.ErrEmailTaken), errors.Is(err, contacts.ErrPhoneTaken):
-		return m.contacts.ResolveID(ctx, ts, in.keys())
+		return m.contacts.ResolveID(ctx, ts, keys)
 	default:
 		return 0, err
 	}

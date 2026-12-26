@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // BusinessEvent is one normalized operation of a verified Business event.
@@ -142,19 +141,20 @@ func (m *Module) IdentifyBusinessEventIn(ctx context.Context, ts *ent.Scoped, in
 }
 
 func (m *Module) claimBusinessContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, traits map[string]any) (int64, error) {
-	in, err := m.contacts.WithReachableEmail(ctx, ts, contacts.UpsertInput{
+	claim, err := m.contacts.WithReachableEmail(ctx, ts, businessClaim(keys, traits))
+	if err != nil {
+		return 0, err
+	}
+	return m.claimContact(ctx, ts, keys, claim)
+}
+
+// businessClaim is what a service says of a person: a claim, never proven (ADR 0339).
+func businessClaim(keys contacts.AliasKeys, traits map[string]any) contacts.UpsertInput {
+	return contacts.UpsertInput{
 		SubjectID: keys.SubjectID, Email: keys.Email, Phone: keys.Phone, Traits: traits, Claimed: true,
 		// A person types a national number without a country code: it does not cost them the rest.
 		LeavesOutBadPhone: true,
-	})
-	if err != nil {
-		return 0, err
 	}
-	result, err := m.contacts.UpsertIn(ctx, ts, contactsource.DataSource, in)
-	if err != nil {
-		return 0, err
-	}
-	return result.Contact.ID, nil
 }
 
 func businessObject(raw []byte) (map[string]any, error) {

@@ -1,9 +1,11 @@
 package eventrecording_test
 
 import (
+	"net"
 	"testing"
 	"time"
 
+	"github.com/foxcpp/go-mockdns"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -11,11 +13,13 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
 // connectedAt is when the stream of these tests was connected: longer ago than the live window.
@@ -45,9 +49,10 @@ func named(item eventrecording.SyncedEvent, traits string) eventrecording.Synced
 
 func recordSynced(t *testing.T, env *testhelper.TestEnv, item eventrecording.SyncedEvent) (recorded bool, err error) {
 	t.Helper()
+	record := newModule(env).PrepareSyncedEvents(t.Context(), []eventrecording.SyncedEvent{item})
 	err = env.Bus.WithinCollectionTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: the Event whose recording every caller checks.
-		recorded, err = newModule(env).RecordSyncedEventIn(t.Context(), ts, item)
+		recorded, err = record(t.Context(), ts, item)
 		return err
 	})
 	return recorded, err
@@ -70,6 +75,7 @@ func TestASyncedEventOfSomeoneNewIsNewsFromTheConnectionOn(t *testing.T) {
 		"by phone alone":               {lead("", "+1 415 555 0199", recent), []person{{Phone: "+14155550199", Source: contactsource.DataSource}}, true, []string{leadAction}},
 		"by a phone nobody can read":   {lead("", "555", recent), []person{}, false, []string{}},
 		"read after the live window":   {lead("new@example.com", "", testNow.Add(-liveWindow-time.Hour)), []person{byEmail}, true, []string{}},
+		"at the connection itself":     {lead("new@example.com", "", connectedAt), []person{byEmail}, true, []string{}},
 		"from before the connection":   {lead("new@example.com", "", connectedAt.Add(-time.Hour)), []person{}, false, []string{}},
 		"in an import of what is past": {imported, []person{}, false, []string{}},
 	} {
@@ -139,4 +145,102 @@ func TestASyncedEventMergesNobody(t *testing.T) {
 	assert.Equal(t, texter, keysOf(fixtures.ContactTexterID))
 	created := createdSince(t, env, before)
 	assert.Empty(t, created)
+}
+
+// History is recorded of a Contact the Workspace knows, starts nothing and says nothing new of them.
+func TestASyncedEventFromThePastIsHistoryOfAKnownContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	alice, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactAliceID)
+	require.NoError(t, err)
+	past := named(lead(fixtures.ContactAliceEmail, "", testNow.Add(-time.Hour)), `{"firstName":"Changed","lastName":"Changed"}`)
+	past.LiveSince = nil
+
+	recorded, err := recordSynced(t, env, past)
+	require.NoError(t, err)
+
+	assert.True(t, recorded)
+	history := lo.Map(env.StoredEvents(t, leadAction), func(e *ent.Event, _ int) bool { return events.WasHistory(e) })
+	assert.Equal(t, []bool{true}, history)
+	live := queuedCollected(t, env)
+	assert.Empty(t, live)
+	after, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactAliceID)
+	require.NoError(t, err)
+	assert.Equal(t, []*string{alice.FirstName, alice.LastName}, []*string{after.FirstName, after.LastName})
+}
+
+// A request that creates the same person while a page is applied does not cost the page the Event.
+func TestASyncedEventOfAPersonCreatedMeanwhileIsTheirs(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	var winner int64
+	release := env.HoldOpen(t, acme, func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the other request's Contact in flight is the hold the Event meets
+		c, err := ts.Contact().Create().SetSubjectID("new-1").SetSource(contactsource.DataSource).Save(t.Context())
+		if err == nil {
+			winner = c.ID
+		}
+		return err
+	})
+	item := lead("", "", testNow.Add(-time.Hour))
+	item.Track.UserId = "new-1"
+
+	outcomes := env.QueueBehind(t, release, testhelper.Writer{Name: "page", Run: func() error {
+		_, err := recordSynced(t, env, item)
+		return err
+	}})
+
+	require.NoError(t, outcomes["page"])
+	stored := lo.Map(env.StoredEvents(t, leadAction), func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) })
+	assert.Equal(t, []int64{winner}, stored)
+}
+
+// The domains of a page are read together before its transaction, and none is for history.
+func TestThePeopleOfAPageHaveTheirDomainsReadOnce(t *testing.T) {
+	resolver := &countingResolver{Resolver: dnstest.Resolver(t, map[string]mockdns.Zone{"mx.test.": {MX: []net.MX{{Host: "mail.mx.test.", Pref: 10}}}})}
+	env := testhelper.Setup(t, testhelper.WithMailResolver(resolver))
+	recent := testNow.Add(-time.Hour)
+
+	newModule(env).PrepareSyncedEvents(t.Context(), []eventrecording.SyncedEvent{
+		lead("ann@mx.test", "", recent), lead("Bob@mx.test", "", recent), lead("old@past.test", "", connectedAt.Add(-time.Hour)),
+	})
+
+	assert.Equal(t, []string{"mx.test"}, resolver.asked)
+}
+
+// An order that names its buyer by a phone alone follows the rule of an Event (ADR 0399).
+func TestAnOrderNamesItsBuyerByAPhone(t *testing.T) {
+	buyer := []person{{Phone: "+14155550199", Source: contactsource.DataSource}}
+	for name, tc := range map[string]struct {
+		phone      string
+		historical bool
+		created    []person
+		taken      bool
+	}{
+		"a live order":                          {"+1 415 555 0199", false, buyer, true},
+		"a past order of someone unknown":       {"+1 415 555 0199", true, []person{}, false},
+		"an order with a phone nobody can read": {"555", false, []person{}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			before := newestContact(t, env)
+			at := testNow.Add(-time.Hour).Format(time.RFC3339)
+			order := &v1.Order{ExternalId: "order-1", OccurredAt: at, UpdatedAt: at, Currency: "USD", Total: "9.00"}
+			var taken bool
+
+			err := env.Bus.WithinCollectionTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) (err error) {
+				taken, err = newModule(env).RecordProviderOrderIn(t.Context(), ts, eventrecording.ProviderOrder{
+					Origin: orderorigin.Origin{System: "shop", Store: "store-1"}, Order: order, Historical: tc.historical,
+					Delivery: eventrecording.BusinessEvent{ReceivedAt: testNow, Operation: &v1.EventSourceResult{
+						Phone: tc.phone, Operation: &v1.EventSourceResult_Order{Order: order},
+					}},
+				})
+				return err
+			})
+			require.NoError(t, err)
+
+			assert.Equal(t, tc.taken, taken)
+			created := createdSince(t, env, before)
+			assert.Equal(t, tc.created, created)
+		})
+	}
 }

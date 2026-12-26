@@ -6,7 +6,7 @@ build: [3463]
 # A Business event is about one person and creates a Contact as a claim
 
 > **Amended by [[0399-what-a-stream-reads-after-its-connection-is-live-and-a-phone-names-a-person]]:** an international phone names
-> a person too, and a stream's Events are live from its import on.
+> a person too, and a stream's Events are live from its first import on.
 
 > **Amended by [[0384-a-refusal-a-store-says-no-time-for-is-new-only-when-the-store-said-otherwise-before]]:**
 > a refusal a store says no time for

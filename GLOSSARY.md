@@ -1538,8 +1538,8 @@ orders as separate streams.
 
 **Data sync**:
 An import of external records into a Workspace that can continue from saved progress and reconcile
-later changes. A historical import is a Backfill by default; an Event that happened after the import
-began is live, as a **Business event** is. What a store records of a customer's email
+later changes. A historical import is a Backfill by default; an Event that happened after the first
+import of a reconciled stream began is live, as a **Business event** is. What a store records of a customer's email
 marketing comes with the customer: a subscription is a **Confirmation**, and an unsubscribe is an
 **Unsubscribe** from everything, which the store never lifts.
 

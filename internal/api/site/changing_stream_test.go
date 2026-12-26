@@ -545,6 +545,30 @@ func TestAStreamOfEventsIsLiveFromItsImportOn(t *testing.T) {
 	})
 }
 
+// An import started again while the service had news keeps it news: the moment the stream was
+// connected does not move, and an import judges by it as a reconciliation does (ADR 0399).
+func TestAnImportStartedAgainLosesNoOneNew(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		f.importAll(t, integrationstest.ChangingFeedHistory)
+		f.clock.Advance(30 * time.Minute)
+		f.feed.RecordEvent("closed-1", feedCustomer, "Ticket Closed", f.clock.Now().Truncate(time.Second))
+		f.clock.Advance(20 * time.Minute)
+
+		again := runStreamImport(t, f.env, f.owner, f.stream(integrationstest.ChangingFeedHistory))
+		require.Equal(t, siteapi.StreamImportStateComplete, again.State)
+
+		imported := f.contact(t, feedCustomer)
+		assert.Equal(t, feedCustomer, imported.Email)
+		f.feed.RecordEvent("closed-2", "second@example.com", "Ticket Closed", f.clock.Now().Add(-10*time.Minute).Truncate(time.Second))
+		third := runStreamImport(t, f.env, f.owner, f.stream(integrationstest.ChangingFeedHistory))
+		require.Equal(t, siteapi.StreamImportStateComplete, third.State)
+		second := f.contact(t, "second@example.com")
+		assert.Equal(t, "second@example.com", second.Email, "a third import still goes by the first")
+	})
+}
+
 func TestTheCatalogSaysHowAStreamGetsLaterChanges(t *testing.T) {
 	f := setupFeed(t, "embedded", time.Second)
 	catalog, err := f.owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: f.workspace})
