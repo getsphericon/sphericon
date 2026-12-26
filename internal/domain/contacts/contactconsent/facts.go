@@ -1,10 +1,10 @@
 package contactconsent
 
 import (
-	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -17,16 +17,8 @@ import (
 // (events.UnsubscribedSource, events.ResubscribedSource); what each one means for a Destination's
 // consent is this module's.
 
-// isConsentFact selects the consent Events (systemevent.ConsentFactActions) by the text of
-// systemevent.ConsentFactPredicate, the one the partial indexes on their email and phone are
-// declared with, so a read of a Destination's consent Events can always use them.
-func isConsentFact() predicate.Event {
-	return predicate.Event(func(s *sql.Selector) {
-		// raw sql: the text of the partial indexes' WHERE, so the planner can use them; an ent
-		// predicate binds the actions as parameters, which a cached generic plan cannot match to it.
-		s.Where(sql.P(func(b *sql.Builder) { b.WriteString(systemevent.ConsentFactPredicate) }))
-	})
-}
+// isConsentFact selects the consent Events (systemevent.ConsentFactActions).
+func isConsentFact() predicate.Event { return event.ActionIn(systemevent.ConsentFactActions...) }
 
 // consentFact is a consent Event read back: its Channel, what it says, and the Destination it names
 // there, the Event's email on email, its phone on sms and its Telegram user id on Telegram

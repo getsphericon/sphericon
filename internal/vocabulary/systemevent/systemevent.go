@@ -114,8 +114,7 @@ var (
 
 // ConsentFactActions are the actions of the evidentiary consent Events a Destination's Consent
 // history is read from (ADR 0141): its Confirmations, opt-outs, returns, Engagement tracking
-// decisions, and the observations that changed nothing (ADR 0154). The partial indexes that find
-// them by Destination are declared over this list (ConsentFactPredicate).
+// decisions, and the observations that changed nothing (ADR 0154).
 var ConsentFactActions = []string{
 	EmailConfirmed, SmsConfirmed,
 	EmailUnsubscribed, SmsUnsubscribed, TelegramUnsubscribed,
@@ -125,9 +124,3 @@ var ConsentFactActions = []string{
 	TelegramEngagementTrackingGranted, TelegramEngagementTrackingDenied,
 	ContactConsentSuperseded,
 }
-
-// ConsentFactPredicate selects the consent Events (ConsentFactActions) a Destination's Consent
-// history is read from (ADR 0141). It is the single source of truth for the partial indexes on
-// their email and phone, which ent/schema declares over it, and for the history's read
-// (internal/domain/contacts/contactconsent's isConsentFact), so the read can always use them.
-var ConsentFactPredicate = "action IN ('" + strings.Join(ConsentFactActions, "', '") + "')"
