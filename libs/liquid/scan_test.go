@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
@@ -26,12 +27,11 @@ func TestSplitAgreesWithTheSharedTable(t *testing.T) {
 	require.NoError(t, json.Unmarshal(raw, &table))
 	for _, c := range table.Cases {
 		t.Run(c.Name, func(t *testing.T) {
-			parts := liquid.Split(c.Text)
-			found := make([]string, 0, len(parts)/2)
-			for i := 1; i < len(parts); i += 2 {
-				found = append(found, parts[i])
-			}
-			require.Equal(t, c.Tags, found)
+			pieces := liquid.Split(c.Text)
+			tags := lo.FilterMap(pieces, func(p liquid.Piece, _ int) (string, bool) { return p.Source, p.Kind != liquid.Text })
+			whole := lo.Reduce(pieces, func(text string, p liquid.Piece, _ int) string { return text + p.Source }, "")
+			require.Equal(t, c.Tags, tags)
+			require.Equal(t, c.Text, whole)
 		})
 	}
 }
