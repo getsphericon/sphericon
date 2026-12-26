@@ -176,7 +176,7 @@ forbid_symbol:
       - internal/domain/sending/trackingdomains/*.go
       - internal/domain/sending/trackinghostchanges/*.go
       - internal/domain/orchestration/automations/*.go
-      - internal/domain/orchestration/broadcasts/queue.go # the top-up fills the places of the sending Broadcasts of every Workspace (ADR 0397)
+      - internal/domain/orchestration/broadcasts/queue.go # the top-up fills the places of the sending Broadcasts of every Workspace (ADR 0398)
       - internal/domain/orchestration/rules/*.go
       - internal/domain/orchestration/webhookendpoints/*.go
       - internal/domain/instance/instancestates/*.go

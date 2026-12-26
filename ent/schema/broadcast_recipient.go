@@ -62,7 +62,7 @@ func (BroadcastRecipient) Fields() []ent.Field {
 			Annotations(Attribute("frozen with the row by the plan, read by the pace")).
 			Optional().
 			Nillable(),
-		// From when the recipient waits in the backlog for a job (ADR 0397): set while none is queued
+		// From when the recipient waits in the backlog for a job (ADR 0398): set while none is queued
 		// for it, to the moment it may be queued from (the plan's, its due moment, the end of a wait of
 		// its own), and cleared when its job is inserted.
 		field.Time("queue_at").
@@ -100,7 +100,7 @@ func (BroadcastRecipient) Indexes() []ent.Index {
 		// index (whole: a key's index cannot be partial).
 		index.Fields("workspace_id", "contact_id").
 			StorageKey("broadcast_recipients_workspace_id_contact_id"),
-		// The backlog of a Broadcast, the recipients waiting longest first (ADR 0397).
+		// The backlog of a Broadcast, the recipients waiting longest first (ADR 0398).
 		index.Fields("workspace_id", "broadcast_id", "queue_at", "id").
 			Annotations(entsql.IndexWhere("queue_at IS NOT NULL")).
 			StorageKey("broadcast_recipients_backlog"),

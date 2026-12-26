@@ -4,7 +4,7 @@ status: accepted
 
 # Send rate limit: a per-Integration ceiling, with Deferral as a third Outcome
 
-> **Amended by [[0397-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** a Recipient's job is queued, and paced, only shortly before it
+> **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** a Recipient's job is queued, and paced, only shortly before it
 > goes; the plan queues no job for every Recipient, and only queued sends count as ahead.
 
 > **Amended by [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]]:** a send that

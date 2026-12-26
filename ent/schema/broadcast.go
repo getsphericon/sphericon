@@ -228,12 +228,12 @@ func (Broadcast) Fields() []ent.Field {
 		// When the last send is expected to go (ADR 0023): the plan spreads the sends at one over
 		// the Integration's effective rate, and the ETA is derived from this and the recipients
 		// still pending. Nil when nothing limits the route. The jobs are paced as they are queued
-		// (ADR 0397).
+		// (ADR 0398).
 		field.Time("last_scheduled_at").
 			Annotations(Attribute("the planner's bookkeeping of the last occurrence it scheduled")).
 			Optional().
 			Nillable(),
-		// The last send queued for the Broadcast through a route with a Provider limit (ADR 0397): when
+		// The last send queued for the Broadcast through a route with a Provider limit (ADR 0398): when
 		// it goes and how many calls it makes, from which the next send of the account is timed, after
 		// the job has ended and after a restart.
 		field.Time("paced_at").

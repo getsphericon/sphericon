@@ -75,7 +75,7 @@ var (
 )
 
 // Queue is the river queue of the send jobs. A single blast queues a job for each recipient, a few at a
-// time (ADR 0397); keeping them off the default queue stops a large broadcast from starving automation steps and
+// time (ADR 0398); keeping them off the default queue stops a large broadcast from starving automation steps and
 // welcome emails (the same isolation jobkind.QueueWebhooks gives outbound webhooks).
 const Queue = "broadcasts"
 

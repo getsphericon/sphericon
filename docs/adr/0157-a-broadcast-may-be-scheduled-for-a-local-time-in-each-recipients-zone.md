@@ -5,7 +5,7 @@ build: [1801, 1802, 1803]
 
 # A Broadcast may be scheduled for a local time in each Recipient's zone
 
-> **Amended by [[0397-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** a Recipient waits in the backlog until its due moment, and its job
+> **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** a Recipient waits in the backlog until its due moment, and its job
 > is queued then.
 
 > **Amended by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** there is no Retry, so the rule on a Retry's schedule falls.

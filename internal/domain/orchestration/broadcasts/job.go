@@ -38,7 +38,7 @@ func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) 
 }
 
 // DeliverRecipient runs one attempt at a recipient's send job, and then queues what its account has
-// places for: the job that ends gives its place to the next (ADR 0397). A fill that fails changes
+// places for: the job that ends gives its place to the next (ADR 0398). A fill that fails changes
 // nothing of the attempt's outcome: the top-up fills the place.
 func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, args SendRecipientArgs, attempt jobrun.Attempt) jobrun.Outcome {
 	out := d.attempt(ctx, s, args.RecipientID, attempt)

@@ -28,7 +28,7 @@ import (
 )
 
 // The queue holds jobs for a few recipients of a sending account at a time, and the rest of a
-// Broadcast waits in its recipient rows (ADR 0397).
+// Broadcast waits in its recipient rows (ADR 0398).
 
 // places is how many recipient jobs an account holds at once.
 const places = 4

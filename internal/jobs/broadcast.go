@@ -96,7 +96,7 @@ func recipientScope(ctx context.Context, unscoped *ent.Unscoped, recipientID int
 }
 
 // TopUpBroadcastsArgs is the periodic tick that fills the places of every sending account with
-// recipient jobs (ADR 0397).
+// recipient jobs (ADR 0398).
 type TopUpBroadcastsArgs struct{}
 
 func (TopUpBroadcastsArgs) Kind() string { return "broadcast_top_up" }

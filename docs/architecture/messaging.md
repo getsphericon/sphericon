@@ -67,7 +67,7 @@ River workers load the row that names the Workspace, hand over the attempt and t
 into a snooze or an error; the synchronous adapter runs every send as its last attempt.
 
 The queue holds jobs for a few Recipients of each sending account (the Connection, else the
-Integration), not for the whole audience ([ADR 0397](../adr/0397-the-queue-holds-a-few-recipient-jobs-of-each-sending-account.md)).
+Integration), not for the whole audience ([ADR 0398](../adr/0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account.md)).
 The rest wait in the **backlog**, their Recipient rows: `queue_at` says a Recipient has no job and
 from when it may have one. An account has four **places**, plus, under a Provider limit, what 10
 seconds of sends hold, up to 1,000. A job that ends fills the free places, and a periodic job does

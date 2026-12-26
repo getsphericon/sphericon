@@ -38,7 +38,7 @@ type DeferredError struct {
 	// Cause is the limit the deferral waits for.
 	Cause deferralcause.Cause
 	// Released says the recipient was given back to the backlog, to be queued again when the Delay
-	// is over: its job is done (ADR 0397).
+	// is over: its job is done (ADR 0398).
 	Released bool
 }
 
@@ -286,7 +286,7 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 		wait.SetDeferredSince(now)
 	}
 	// A wait of the recipient's own may last for hours, so it goes back to the backlog and keeps no
-	// job (ADR 0397). One with a message keeps its job, so that a Cancel does not leave the claim
+	// job (ADR 0398). One with a message keeps its job, so that a Cancel does not leave the claim
 	// with nothing to settle it.
 	released := false
 	if !res.Until.IsZero() {

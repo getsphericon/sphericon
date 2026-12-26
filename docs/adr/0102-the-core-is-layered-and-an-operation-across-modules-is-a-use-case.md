@@ -5,7 +5,7 @@ build: [2768]
 
 # The core is layered, and an operation across modules is a use case
 
-> **Amended by [[0397-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** `broadcasts.Scheduler` is gone: the Delivery queues its
+> **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** `broadcasts.Scheduler` is gone: the Delivery queues its
 > recipient jobs through the bus, so `login.Store` is the example of a seam with two real sides.
 
 > Amends [[0016-mcp-surface-projection-of-external-api]]: its "Use-case modules" item called every domain

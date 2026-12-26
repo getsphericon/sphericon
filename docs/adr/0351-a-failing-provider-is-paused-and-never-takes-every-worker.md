@@ -5,7 +5,7 @@ build: [3577, 3589, 3590, 3591, 3928]
 
 # A failing Provider is paused and never takes every worker
 
-> **Amended by [[0397-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** the queue holds a few recipient jobs of each account, so one
+> **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** the queue holds a few recipient jobs of each account, so one
 > account's backlog no longer holds up the queue.
 
 Amends [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] (bounded concurrency and

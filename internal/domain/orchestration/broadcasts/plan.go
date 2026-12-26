@@ -50,7 +50,7 @@ func (d *Delivery) failPlan(ctx context.Context, s *ent.Scoped, id int64, cause 
 }
 
 // Run is the whole delivery sequence of a Broadcast: plan the audience, record when the last
-// send is expected and fill the places of its sending account (ADR 0397). It returns *HeldError when the Broadcast is held (it
+// send is expected and fill the places of its sending account (ADR 0398). It returns *HeldError when the Broadcast is held (it
 // keeps its status and records why, to be run again), lifecycle.ErrInvalidTransition when it
 // is past its plan (a stale job), and a plain error on a fault. A plan that failed the
 // Broadcast (see ErrPlanFailed) is recorded and returns nil. An empty audience
@@ -73,7 +73,7 @@ func (d *Delivery) run(ctx context.Context, s *ent.Scoped, id int64, c change) e
 }
 
 // schedule records when the last of the recipients is expected to go, holding a route that cannot
-// send, and queues what the account has places for (ADR 0397).
+// send, and queues what the account has places for (ADR 0398).
 func (d *Delivery) schedule(ctx context.Context, s *ent.Scoped, id int64, ids []int64) error {
 	if err := d.Pace(ctx, s, id, ids); err != nil {
 		return err
@@ -243,7 +243,7 @@ func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current 
 // writeRecipients creates one pending row per recipient, batched. OnConflict-ignore makes a
 // re-planned (retried) job converge instead of tripping the unique index: a row that exists keeps the
 // due moment it was frozen with, which is never computed again. Each new row waits in the backlog
-// for its job (ADR 0397), from its due moment, else from the start: now, or the Broadcast's
+// for its job (ADR 0398), from its due moment, else from the start: now, or the Broadcast's
 // scheduled time when that is later.
 func (d *Delivery) writeRecipients(ctx context.Context, s *ent.Scoped, current *ent.Broadcast, planned []plannedRecipient) error {
 	start := lo.Latest(d.now(), lo.FromPtr(current.ScheduledAt))
@@ -476,7 +476,7 @@ func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.
 
 // Pace records when the last send to the recipients is expected to go at the Provider limit of the
 // Broadcast's Send route (ADR 0023), which the estimate of its end reads; their jobs are paced as they
-// are queued (ADR 0397). Each send has an earliest moment: its due moment under a Local-time schedule (ADR
+// are queued (ADR 0398). Each send has an earliest moment: its due moment under a Local-time schedule (ADR
 // 0157), else the start, never before now; a send goes at its earliest or one step after the one
 // before it, whichever is later, so the Provider limit holds across the earliest moments. A
 // Local-time schedule is given its due moments even when nothing limits the route.
