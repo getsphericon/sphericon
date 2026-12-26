@@ -267,7 +267,7 @@ func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsLi
 		if err != nil {
 			return err
 		}
-		res, err = contacts.List(ctx, ts, in.Page, in.Filter, pred)
+		res, err = pagination.List(ctx, in.Page, in.Filter.Query(ts).Where(pred))
 		return err
 	})
 	return res, err

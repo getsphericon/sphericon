@@ -238,11 +238,12 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 	query := url.Values{}
 	headers := http.Header{}
 	for _, p := range op.params {
-		v, ok := args[p.argument]
-		if !ok || v == nil {
+		v := args[p.argument]
+		delete(args, p.argument)
+		// A null is an argument left out.
+		if v == nil {
 			continue
 		}
-		delete(args, p.argument)
 		values := scalars(v)
 		switch p.in {
 		case openapi3.ParameterInPath:
