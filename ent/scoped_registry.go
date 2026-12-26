@@ -317,6 +317,9 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.ExternalID).IsZero() {
 					b.SetExternalID(src.ExternalID)
 				}
+				if !reflect.ValueOf(src.Progress).IsZero() {
+					b.SetProgress(src.Progress)
+				}
 				b.SetWantedState(src.WantedState)
 				b.SetPlatformState(src.PlatformState)
 				if src.Issue != nil {

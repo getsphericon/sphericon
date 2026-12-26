@@ -21,6 +21,7 @@ type Mutation struct {
 	updated_at             *time.Time
 	name                   *string
 	external_id            *string
+	progress               *string
 	wanted_state           *adaudiencestate.Wanted
 	platform_state         *adaudiencestate.State
 	issue                  *adaudiencestate.Issue
@@ -228,6 +229,38 @@ func (m *Mutation) ExternalIDCleared() bool {
 func (m *Mutation) ResetExternalID() {
 	m.external_id = nil
 	delete(m.clearedFields, FieldExternalID)
+}
+
+// SetProgress sets the "progress" field.
+func (m *Mutation) SetProgress(s string) {
+	m.progress = &s
+}
+
+// Progress returns the value of the "progress" field in the mutation.
+func (m *Mutation) Progress() (r string, exists bool) {
+	v := m.progress
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearProgress clears the value of the "progress" field.
+func (m *Mutation) ClearProgress() {
+	m.progress = nil
+	m.clearedFields[FieldProgress] = struct{}{}
+}
+
+// ProgressCleared returns if the "progress" field was cleared in this mutation.
+func (m *Mutation) ProgressCleared() bool {
+	_, ok := m.clearedFields[FieldProgress]
+	return ok
+}
+
+// ResetProgress resets all changes to the "progress" field.
+func (m *Mutation) ResetProgress() {
+	m.progress = nil
+	delete(m.clearedFields, FieldProgress)
 }
 
 // SetWantedState sets the "wanted_state" field.
@@ -843,7 +876,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 23)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -867,6 +900,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.external_id != nil {
 		fields = append(fields, FieldExternalID)
+	}
+	if m.progress != nil {
+		fields = append(fields, FieldProgress)
 	}
 	if m.wanted_state != nil {
 		fields = append(fields, FieldWantedState)
@@ -934,6 +970,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case FieldExternalID:
 		return m.ExternalID()
+	case FieldProgress:
+		return m.Progress()
 	case FieldWantedState:
 		return m.WantedState()
 	case FieldPlatformState:
@@ -1033,6 +1071,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetExternalID(v)
+		return nil
+	case FieldProgress:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProgress(v)
 		return nil
 	case FieldWantedState:
 		v, ok := value.(adaudiencestate.Wanted)
@@ -1204,6 +1249,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldExternalID) {
 		fields = append(fields, FieldExternalID)
 	}
+	if m.FieldCleared(FieldProgress) {
+		fields = append(fields, FieldProgress)
+	}
 	if m.FieldCleared(FieldIssue) {
 		fields = append(fields, FieldIssue)
 	}
@@ -1244,6 +1292,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldExternalID:
 		m.ClearExternalID()
+		return nil
+	case FieldProgress:
+		m.ClearProgress()
 		return nil
 	case FieldIssue:
 		m.ClearIssue()
@@ -1300,6 +1351,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldExternalID:
 		m.ResetExternalID()
+		return nil
+	case FieldProgress:
+		m.ResetProgress()
 		return nil
 	case FieldWantedState:
 		m.ResetWantedState()

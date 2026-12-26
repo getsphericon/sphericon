@@ -32,6 +32,8 @@ const (
 	FieldName = "name"
 	// FieldExternalID holds the string denoting the external_id field in the database.
 	FieldExternalID = "external_id"
+	// FieldProgress holds the string denoting the progress field in the database.
+	FieldProgress = "progress"
 	// FieldWantedState holds the string denoting the wanted_state field in the database.
 	FieldWantedState = "wanted_state"
 	// FieldPlatformState holds the string denoting the platform_state field in the database.
@@ -120,6 +122,7 @@ var Columns = []string{
 	FieldSegmentVersionID,
 	FieldName,
 	FieldExternalID,
+	FieldProgress,
 	FieldWantedState,
 	FieldPlatformState,
 	FieldIssue,
@@ -249,6 +252,11 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 // ByExternalID orders the results by the external_id field.
 func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
+}
+
+// ByProgress orders the results by the progress field.
+func ByProgress(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProgress, opts...).ToFunc()
 }
 
 // ByWantedState orders the results by the wanted_state field.

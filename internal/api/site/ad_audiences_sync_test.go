@@ -154,6 +154,48 @@ func TestSiteAdAudienceListThePlatformCannotProcess(t *testing.T) {
 	assert.WithinDuration(t, sent, time.Time(row.LastListAt.Value), time.Minute)
 }
 
+// A platform that replaces a list in steps is given what it has under way until it is done, and gets no
+// other list before that.
+func TestSiteAdAudienceReplacedInSteps(t *testing.T) {
+	d := newAdDriver(t)
+	segment := int64(fixtures.SegmentActiveID)
+	_, err := d.turnOn(segment, d.connect())
+	require.NoError(t, err)
+	d.platform.processing, d.platform.progress = true, "taking in"
+	require.NoError(t, d.job(t.Context()))
+	d.dueIn(time.Hour)
+
+	// A step was made, so the next may be due soon.
+	d.platform.progress = "removing"
+	d.clock.Advance(61 * time.Minute)
+	require.NoError(t, d.job(t.Context()))
+	d.dueIn(10 * time.Minute)
+	d.clock.Advance(11 * time.Minute)
+	require.NoError(t, d.job(t.Context()))
+	d.dueIn(time.Hour)
+
+	// A reading the platform refuses says nothing of what is under way.
+	d.platform.Refuse(v1.CheckIssue_CHECK_ISSUE_THROTTLED)
+	d.clock.Advance(61 * time.Minute)
+	require.NoError(t, d.job(t.Context()))
+	d.platform.Refuse(v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED)
+	d.clock.Advance(23 * time.Hour)
+	require.NoError(t, d.job(t.Context()))
+	assert.Equal(t, []string{"taking in", "removing", "removing", "removing"}, d.platform.passed)
+	assert.Equal(t, 1, d.platform.lists)
+
+	for id := range d.platform.Audiences() {
+		d.platform.SetState(id, v1.AdAudienceState_AD_AUDIENCE_STATE_READY)
+	}
+	d.clock.Advance(61 * time.Minute)
+	require.NoError(t, d.job(t.Context()))
+	assert.Equal(t, siteapi.SiteAdAudienceStateReady, d.only(segment).State)
+	// The next list waited for this one, and is due at once.
+	d.dueIn(0)
+	require.NoError(t, d.job(t.Context()))
+	assert.Equal(t, 2, d.platform.lists)
+}
+
 func TestSiteAdAudienceOfADeletedWorkspace(t *testing.T) {
 	d := newAdDriver(t)
 	_, err := d.turnOn(int64(fixtures.SegmentActiveID), d.connect())

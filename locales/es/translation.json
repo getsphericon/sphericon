@@ -95,10 +95,11 @@
       "ready": "{{provider}} puede mostrar anuncios a esta lista. Elígela allí por su nombre.",
       "setupRequired": "Primero hay que hacer algo en {{provider}}, como aceptar sus condiciones o quitar la lista de donde se usa. La llamada se intentará de nuevo.",
       "temporarilyUnavailable": "La llamada a {{provider}} no se completó. Se intentará de nuevo.",
+      "tooFewPeople": "{{provider}} tiene muy pocas personas de esta lista para mostrarles anuncios. Amplía el segmento; la lista se enviará de nuevo en la próxima sincronización.",
       "tooSmall_one": "{{provider}} solo muestra anuncios a una lista de al menos {{count, number}} persona. Amplía el segmento; la lista se enviará de nuevo en la próxima sincronización.",
       "tooSmall_many": "{{provider}} solo muestra anuncios a una lista de al menos {{count, number}} de personas. Amplía el segmento; la lista se enviará de nuevo en la próxima sincronización.",
       "tooSmall_other": "{{provider}} solo muestra anuncios a una lista de al menos {{count, number}} personas. Amplía el segmento; la lista se enviará de nuevo en la próxima sincronización.",
-      "unsupported": "Esta instancia no puede hacer esto en {{provider}}. Pide al operador de la instancia que la actualice."
+      "unsupported": "Esta instancia no puede hacer esto en {{provider}}: puede que la lista sea demasiado larga o que haya que actualizar la instancia. Consulta al operador de la instancia."
     },
     "lastList": "Lista procesada enviada",
     "leave": "Dejar la lista en la plataforma",

@@ -39,6 +39,7 @@ export type AdAudienceExplanation =
   | SiteAdAudienceIssue
   | 'deletionSetupRequired'
   | 'missingListStays'
+  | 'tooFewPeople'
 
 export function adAudienceStatus(audience: SiteAdAudienceResource): AdAudienceStatus {
   const { wanted, hold, issue, state, listMayStand } = audience
@@ -70,6 +71,10 @@ export function adAudienceExplanation(audience: SiteAdAudienceResource): AdAudie
   }
   if (state === SiteAdAudienceState.missing) {
     return listMayStand ? 'missingListStays' : state
+  }
+  // A platform that publishes no smallest list has no number to name.
+  if (!issue && state === SiteAdAudienceState.tooSmall && audience.minimumMembers === 0) {
+    return 'tooFewPeople'
   }
   return issue ?? state
 }

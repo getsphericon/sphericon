@@ -53,6 +53,8 @@ const (
 	lease = SyncTimeout + 3*time.Minute
 	// recordTimeout bounds the recording of an answer the job's context no longer waits for.
 	recordTimeout = 15 * time.Second
+	// nextStepAfter is how soon a platform that made a step of a replacement is read again.
+	nextStepAfter = 10 * time.Minute
 	// membersPage is how many Contacts of the list are read at a time.
 	membersPage = 500
 )
@@ -64,6 +66,7 @@ func (m *Module) stepOf(row *ent.AdAudience) adsync.Step {
 		Named:      row.ExternalID != "",
 		Unanswered: row.CallState == adaudiencestate.CallUnanswered,
 		Processing: row.PlatformState == adaudiencestate.StateProcessing,
+		Underway:   row.Progress != "",
 		SentAt:     row.SentAt,
 	}.Next(m.now())
 }
@@ -80,6 +83,8 @@ type claim struct {
 type answer struct {
 	// externalID is the platform's id of the list, empty to clear it, nil to keep it.
 	externalID *string
+	// progress is what the platform has under way, empty when nothing is, nil to keep what is stored.
+	progress *string
 	// unmade says the call was not made.
 	unmade bool
 	// answered says the platform answered for the list, so it holds none the app does not know of.
@@ -298,7 +303,9 @@ func (m *Module) replace(ctx context.Context, s *ent.Scoped, executor providerex
 		return answer{externalID: &externalID, answered: true, after: &due, deleted: externalID == ""}, nil
 	}
 	sent := &sentList{at: m.now(), people: response.GetMembersSent()}
-	result := answer{externalID: &externalID, answered: true, sent: sent, state: stateOf(response.GetState())}
+	result := answer{
+		externalID: &externalID, progress: new(response.GetProgress()), answered: true, sent: sent, state: stateOf(response.GetState()),
+	}
 	switch result.state {
 	case adaudiencestate.StateMissing:
 		empty := ""
@@ -341,18 +348,24 @@ func (m *Module) read(ctx context.Context, executor providerexec.AdAudienceExecu
 	response, err := executor.ReadAdAudience(ctx, &v1.ReadAdAudienceRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID, Name: row.Name,
+		Progress: row.Progress,
 	})
 	if result, done, err := notDone(ctx, row, response.GetState(), response.GetIssue(), err, retryAfter); done {
 		return result, err
 	}
-	result := answer{state: stateOf(response.GetState())}
+	result := answer{state: stateOf(response.GetState()), progress: new(response.GetProgress())}
 	// The next list is due as it was: the reading sent none.
 	rest := max(0, row.SentAt.Add(adsync.Every).Sub(m.now()))
 	switch result.state {
 	case adaudiencestate.StateMissing:
 		empty := ""
 		result.externalID, result.unlisted = &empty, true
-	case adaudiencestate.StateProcessing, adaudiencestate.StateFailed:
+	case adaudiencestate.StateProcessing:
+		result.after = new(retryAfter)
+		if *result.progress != row.Progress && response.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+			result.after = new(nextStepAfter)
+		}
+	case adaudiencestate.StateFailed:
 		result.after = new(retryAfter)
 	case adaudiencestate.StatePending:
 		result.after = &rest
@@ -518,6 +531,9 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, result ans
 		if result.externalID != nil {
 			update.SetExternalID(*result.externalID)
 		}
+		if result.progress != nil {
+			update.SetProgress(*result.progress)
+		}
 		if result.sent != nil {
 			update.SetSentAt(result.sent.at).SetSentPeople(result.sent.people)
 		}
@@ -564,7 +580,7 @@ func settleCall(ctx context.Context, s *ent.Scoped, c *claim, row *ent.AdAudienc
 
 // settleDeleted records that nothing of an audience that is wanted stands at the platform.
 func settleDeleted(ctx context.Context, s *ent.Scoped, row *ent.AdAudience) error {
-	update := release(s, row.ID).SetExternalID("").ClearLastListAt().SetPeopleSent(0).ClearSentAt().ClearSentPeople()
+	update := release(s, row.ID).SetExternalID("").SetProgress("").ClearLastListAt().SetPeopleSent(0).ClearSentAt().ClearSentPeople()
 	if row.PlatformState == adaudiencestate.StateMissing {
 		// The list the platform kept is gone too. It waits for a Member to turn it on again.
 		return update.ClearIssue().ClearNextSyncAt().Exec(ctx)

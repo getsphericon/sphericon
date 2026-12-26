@@ -39,6 +39,9 @@ func (AdAudience) Fields() []ent.Field {
 		field.String("name").NotEmpty().Immutable(),
 		// The platform's id of the list, empty while the app knows of none.
 		field.String("external_id").Optional(),
+		// What a platform that replaces a list in steps has under way, as the adapter wrote it. It goes back
+		// with the next reading, and is empty when nothing is under way.
+		field.Text("progress").Optional(),
 		// What the Member last asked for.
 		field.Enum("wanted_state").
 			GoType(adaudiencestate.Wanted("")).

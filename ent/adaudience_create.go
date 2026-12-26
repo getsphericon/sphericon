@@ -98,6 +98,20 @@ func (_c *AdAudienceCreate) SetNillableExternalID(v *string) *AdAudienceCreate {
 	return _c
 }
 
+// SetProgress sets the "progress" field.
+func (_c *AdAudienceCreate) SetProgress(v string) *AdAudienceCreate {
+	_c.mutation.SetProgress(v)
+	return _c
+}
+
+// SetNillableProgress sets the "progress" field if the given value is not nil.
+func (_c *AdAudienceCreate) SetNillableProgress(v *string) *AdAudienceCreate {
+	if v != nil {
+		_c.SetProgress(*v)
+	}
+	return _c
+}
+
 // SetWantedState sets the "wanted_state" field.
 func (_c *AdAudienceCreate) SetWantedState(v adaudiencestate.Wanted) *AdAudienceCreate {
 	_c.mutation.SetWantedState(v)
@@ -476,6 +490,10 @@ func (_c *AdAudienceCreate) createSpec() (*AdAudience, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ExternalID(); ok {
 		_spec.SetField(adaudience.FieldExternalID, field.TypeString, value)
 		_node.ExternalID = value
+	}
+	if value, ok := _c.mutation.Progress(); ok {
+		_spec.SetField(adaudience.FieldProgress, field.TypeString, value)
+		_node.Progress = value
 	}
 	if value, ok := _c.mutation.WantedState(); ok {
 		_spec.SetField(adaudience.FieldWantedState, field.TypeEnum, value)

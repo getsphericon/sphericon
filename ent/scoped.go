@@ -2387,6 +2387,24 @@ func (x *AdAudienceScopedCreate) SetNillableExternalID(v *string) *AdAudienceSco
 
 const RoleOf_AdAudienceScopedCreate_SetNillableExternalID = RoleStep
 
+// SetProgress sets the "progress" field.
+func (x *AdAudienceScopedCreate) SetProgress(v string) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetProgress(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetProgress = RoleStep
+
+// SetNillableProgress sets the "progress" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableProgress(v *string) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetProgress(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableProgress = RoleStep
+
 // SetWantedState sets the "wanted_state" field.
 func (x *AdAudienceScopedCreate) SetWantedState(v adaudiencestate.Wanted) *AdAudienceScopedCreate {
 	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetWantedState(v) })
@@ -2794,6 +2812,32 @@ func (x *AdAudienceScopedUpdateOne) ClearExternalID() *AdAudienceScopedUpdateOne
 }
 
 const RoleOf_AdAudienceScopedUpdateOne_ClearExternalID = RoleStep
+
+// SetProgress sets the "progress" field.
+func (x *AdAudienceScopedUpdateOne) SetProgress(v string) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetProgress(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetProgress = RoleStep
+
+// SetNillableProgress sets the "progress" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableProgress(v *string) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetProgress(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableProgress = RoleStep
+
+// ClearProgress clears the value of the "progress" field.
+func (x *AdAudienceScopedUpdateOne) ClearProgress() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearProgress() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearProgress = RoleStep
 
 // SetWantedState sets the "wanted_state" field.
 func (x *AdAudienceScopedUpdateOne) SetWantedState(v adaudiencestate.Wanted) *AdAudienceScopedUpdateOne {
@@ -3330,6 +3374,32 @@ func (x *AdAudienceScopedUpdate) ClearExternalID() *AdAudienceScopedUpdate {
 }
 
 const RoleOf_AdAudienceScopedUpdate_ClearExternalID = RoleStep
+
+// SetProgress sets the "progress" field.
+func (x *AdAudienceScopedUpdate) SetProgress(v string) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetProgress(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetProgress = RoleStep
+
+// SetNillableProgress sets the "progress" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableProgress(v *string) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetProgress(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableProgress = RoleStep
+
+// ClearProgress clears the value of the "progress" field.
+func (x *AdAudienceScopedUpdate) ClearProgress() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearProgress() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearProgress = RoleStep
 
 // SetWantedState sets the "wanted_state" field.
 func (x *AdAudienceScopedUpdate) SetWantedState(v adaudiencestate.Wanted) *AdAudienceScopedUpdate {

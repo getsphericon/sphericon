@@ -208,15 +208,15 @@ func init() {
 	// adaudience.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	adaudience.NameValidator = adaudienceDescName.Validators[0].(func(string) error)
 	// adaudienceDescPeopleSent is the schema descriptor for people_sent field.
-	adaudienceDescPeopleSent := adaudienceFields[8].Descriptor()
+	adaudienceDescPeopleSent := adaudienceFields[9].Descriptor()
 	// adaudience.PeopleSentValidator is a validator for the "people_sent" field. It is called by the builders before save.
 	adaudience.PeopleSentValidator = adaudienceDescPeopleSent.Validators[0].(func(int64) error)
 	// adaudienceDescSentPeople is the schema descriptor for sent_people field.
-	adaudienceDescSentPeople := adaudienceFields[11].Descriptor()
+	adaudienceDescSentPeople := adaudienceFields[12].Descriptor()
 	// adaudience.SentPeopleValidator is a validator for the "sent_people" field. It is called by the builders before save.
 	adaudience.SentPeopleValidator = adaudienceDescSentPeople.Validators[0].(func(int64) error)
 	// adaudienceDescRevision is the schema descriptor for revision field.
-	adaudienceDescRevision := adaudienceFields[15].Descriptor()
+	adaudienceDescRevision := adaudienceFields[16].Descriptor()
 	// adaudience.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	adaudience.RevisionValidator = adaudienceDescRevision.Validators[0].(func(int64) error)
 	analyticsremovalMixin := schema.AnalyticsRemoval{}.Mixin()

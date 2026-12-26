@@ -38,6 +38,13 @@ function audience(extra: Partial<SiteAdAudienceResource> = {}): SiteAdAudienceRe
 describe('the one status and its sentence', () => {
   test.each([
     { name: 'a list at work', extra: {}, status: 'ready', says: 'ready' },
+    { name: 'a short list', extra: { state: 'tooSmall' }, status: 'tooSmall', says: 'tooSmall' },
+    {
+      name: 'a short list at a platform that names no smallest one',
+      extra: { state: 'tooSmall', minimumMembers: 0 },
+      status: 'tooSmall',
+      says: 'tooFewPeople',
+    },
     {
       name: 'a failed call',
       extra: { issue: 'temporarilyUnavailable' },

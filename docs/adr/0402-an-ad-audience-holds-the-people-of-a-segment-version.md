@@ -55,6 +55,10 @@ ground, which the app cannot know.
   next list or the next deletion tries again. When the audience itself is gone from the platform and a list of it
   is not, the app looks for that list by the audience's name each day, or in an hour when the platform did not
   answer.
+- **A platform that replaces a list in steps is not sent another before it is done.** It takes the new list in,
+  which may last a day, and only then lets those who left be removed. The app stores what the adapter says is
+  under way and gives it back with the next reading. For such a platform the next list waits up to two days: sent
+  after 22 hours it would put the removal off again and again, and nobody would ever leave.
 - **A Connection that Ad audiences use cannot be deleted.** While it is paused, or the platform refuses its
   credentials, nothing is synced and the console says that people who left stay in the list.
 - **A Provider that signs no OAuth callback is authorized by the exchange.** Its manifest says so
