@@ -115,7 +115,7 @@ function EraseContacts({
     <ContactErasureConfirmation
       count={count}
       warning={t(($) => $.contacts.selection.eraseWarning, { count })}
-      nothing={t(($) => $.contacts.selection.eraseNothing)}
+      nothing={t(($) => $.contacts.selection.noneLeft)}
       error={start.error}
       loading={start.isPending}
       onCancel={onClose}

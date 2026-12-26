@@ -596,6 +596,22 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unschedule
 	SiteBroadcastsUnschedule(ctx context.Context, params SiteBroadcastsUnscheduleParams) (*SiteBroadcastSummary, error)
+	// SiteBulkTagApplicationsCreate implements SiteBulkTagApplications_create operation.
+	//
+	// Apply one tag to every contact the query matches, in the background, creating the tag on first use.
+	// The contacts are fixed now: one who comes to match later is not reached. 409 while a bulk
+	// application or removal of the same tag is under way.
+	//
+	// POST /workspaces/{workspaceId}/bulk-tag-applications
+	SiteBulkTagApplicationsCreate(ctx context.Context, req *SiteBulkTagInput, params SiteBulkTagApplicationsCreateParams) (*SiteBulkTagStart, error)
+	// SiteBulkTagRemovalsCreate implements SiteBulkTagRemovals_create operation.
+	//
+	// Remove one tag from every contact the query matches, in the background; the tag stays in the
+	// catalogue. The contacts are fixed now, as for a bulk application. 409 while a bulk application or
+	// removal of the same tag is under way.
+	//
+	// POST /workspaces/{workspaceId}/bulk-tag-removals
+	SiteBulkTagRemovalsCreate(ctx context.Context, req *SiteBulkTagInput, params SiteBulkTagRemovalsCreateParams) (*SiteBulkTagStart, error)
 	// SiteCapturedMessagesDelete implements SiteCapturedMessages_delete operation.
 	//
 	// Delete one Captured message. Every member may delete.
@@ -927,6 +943,13 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 	SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) error
+	// SiteContactTagCountsList implements SiteContactTagCounts_list operation.
+	//
+	// List the tags of the contacts the query matches, each with how many of them have it, the most
+	// carried first.
+	//
+	// GET /workspaces/{workspaceId}/contact-tag-counts
+	SiteContactTagCountsList(ctx context.Context, params SiteContactTagCountsListParams) (*SiteContactTagCountsListOK, error)
 	// SiteContactTimelinesGet implements SiteContactTimelines_get operation.
 	//
 	// The last 30 report days of one Contact's events, by occurrence and action.

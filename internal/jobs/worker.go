@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
@@ -135,6 +136,8 @@ type Deps struct {
 	Bus *events.Bus
 	// InstanceActivity records the facts of the Instance activity (ADR 0231).
 	InstanceActivity *instanceactivity.UseCase
+	// Contacts writes the batches of a bulk application or removal of a Tag.
+	Contacts *contacts.Module
 	// ContactImports runs a CSV import of Contacts (ADR 0138).
 	ContactImports *contactimports.Module
 	SegmentErasure *contacterasure.UseCase
@@ -227,6 +230,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunSegmentErasureWorker(unscoped, deps.SegmentErasure))
 	river.AddWorker(workers, NewRecoverSegmentErasureWorker(unscoped, deps.SegmentErasure))
 	river.AddWorker(workers, NewRunContactImportWorker(unscoped, deps.ContactImports, now))
+	river.AddWorker(workers, NewTagBatchWorker(unscoped, deps.Contacts))
 	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, unscoped))
 	river.AddWorker(workers, NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains))
 	river.AddWorker(workers, NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains))
@@ -351,6 +355,7 @@ func Queues() map[string]river.QueueConfig {
 		jobkind.QueueWebhooks:    {MaxWorkers: 5},
 		jobkind.QueueHTTPCalls:   {MaxWorkers: 5},
 		jobkind.QueueStreamReads: {MaxWorkers: 5},
+		contacts.QueueTags:       {MaxWorkers: 2},
 		// The domain events' consumers (ADR 0101): short jobs, most of which only queue more.
 		events.QueueEvents: {MaxWorkers: 10},
 	}

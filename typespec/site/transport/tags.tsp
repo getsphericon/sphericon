@@ -20,3 +20,25 @@ model SiteContactsTagInput {
   /** The label, matched without regard to case */
   name: Name;
 }
+
+/** Request body for applying one tag to every contact the query matches, or removing it from them */
+@example(#{ name: "vip" })
+model SiteBulkTagInput {
+  /** The label, matched without regard to case */
+  name: Name;
+}
+
+/** The answer to a bulk application or removal of a tag */
+model SiteBulkTagStart {
+  /** The contacts it reaches: all the query matches, or for a removal those of them that have the tag. With none, nothing starts */
+  count: int32;
+}
+
+/** A tag and how many of the contacts a query matches have it */
+model SiteContactTagCount {
+  /** The label */
+  name: string;
+
+  /** The contacts that have it */
+  count: int32;
+}

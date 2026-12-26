@@ -13730,6 +13730,22 @@ export const SiteBroadcastsOrder = {
 } as const;
 
 /**
+ * Request body for applying one tag to every contact the query matches, or removing it from them
+ */
+export interface SiteBulkTagInput {
+  /** The label, matched without regard to case */
+  name: Name;
+}
+
+/**
+ * The answer to a bulk application or removal of a tag
+ */
+export interface SiteBulkTagStart {
+  /** The contacts it reaches: all the query matches, or for a removal those of them that have the tag. With none, nothing starts */
+  count: number;
+}
+
+/**
  * What a Captured message list shows of each message: everything but the content
  */
 export interface SiteCapturedMessageFields {
@@ -14435,6 +14451,16 @@ export interface SiteContactResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/**
+ * A tag and how many of the contacts a query matches have it
+ */
+export interface SiteContactTagCount {
+  /** The label */
+  name: string;
+  /** The contacts that have it */
+  count: number;
 }
 
 export interface SiteContactTimelinePoint {
@@ -21833,6 +21859,36 @@ export type SiteBroadcastsList200 = {
   totalPages: number;
 };
 
+export type SiteBulkTagApplicationsCreateParams = {
+  /** Keeps the contacts whose email address, first name or last name contains this text, ignoring case */
+  search?: SiteContactsListFilterSearchParameter;
+  /** Keeps the contacts that carry any of these Tags, by exact name */
+  tags?: SiteContactsListFilterTagsParameter;
+  /** Keeps the contacts in any of these countries */
+  country?: SiteContactsListFilterCountryParameter;
+  /** A Channel a Contact has a Channel state on */
+  channel?: SiteContactsListFilterChannelParameter;
+  /** Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel */
+  channelState?: SiteContactsListFilterChannelStateParameter;
+  /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
+  leftTopic?: SiteContactsListFilterLeftTopicParameter;
+};
+
+export type SiteBulkTagRemovalsCreateParams = {
+  /** Keeps the contacts whose email address, first name or last name contains this text, ignoring case */
+  search?: SiteContactsListFilterSearchParameter;
+  /** Keeps the contacts that carry any of these Tags, by exact name */
+  tags?: SiteContactsListFilterTagsParameter;
+  /** Keeps the contacts in any of these countries */
+  country?: SiteContactsListFilterCountryParameter;
+  /** A Channel a Contact has a Channel state on */
+  channel?: SiteContactsListFilterChannelParameter;
+  /** Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel */
+  channelState?: SiteContactsListFilterChannelStateParameter;
+  /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
+  leftTopic?: SiteContactsListFilterLeftTopicParameter;
+};
+
 export type SiteCapturedMessagesListParams = {
   /**
    * Page number (1-based)
@@ -21960,6 +22016,48 @@ export type SiteContactErasuresListParams = {
 export type SiteContactErasuresList200 = {
   /** List of items */
   items: SiteContactErasure[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteContactTagCountsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Keeps the contacts whose email address, first name or last name contains this text, ignoring case */
+  search?: SiteContactsListFilterSearchParameter;
+  /** Keeps the contacts that carry any of these Tags, by exact name */
+  tags?: SiteContactsListFilterTagsParameter;
+  /** Keeps the contacts in any of these countries */
+  country?: SiteContactsListFilterCountryParameter;
+  /** A Channel a Contact has a Channel state on */
+  channel?: SiteContactsListFilterChannelParameter;
+  /** Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel */
+  channelState?: SiteContactsListFilterChannelStateParameter;
+  /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
+  leftTopic?: SiteContactsListFilterLeftTopicParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteContactTagCountsList200 = {
+  /** List of items */
+  items: SiteContactTagCount[];
   /** Page number (1-based) */
   page: number;
   /** Page size */

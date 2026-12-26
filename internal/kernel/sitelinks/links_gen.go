@@ -262,6 +262,11 @@ func ContactImportsReport(workspaceId, importId, token string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contact-imports/{importId}/report/{token}").Link(workspaceId, importId, token)
 }
 
+// ContactTagCountsList is the link of GET /ui/workspaces/{workspaceId}/contact-tag-counts (SiteContactTagCounts_list).
+func ContactTagCountsList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/contact-tag-counts").Link(workspaceId)
+}
+
 // ContactTimelinesGet is the link of GET /ui/workspaces/{workspaceId}/contacts/{contactId}/timeline (SiteContactTimelines_get).
 func ContactTimelinesGet(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/timeline").Link(workspaceId, contactId)

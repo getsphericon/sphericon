@@ -20,6 +20,9 @@ import type {
 
 import type {
   ApplyTagInput,
+  SiteBulkTagInput,
+  SiteBulkTagStart,
+  SiteContactTagCountsList200,
   SiteContactsTagInput,
   SiteTagResource,
   SiteTagsList200,
@@ -27,12 +30,54 @@ import type {
 } from '../models.ts';
 
 
+export const getSiteBulkTagApplicationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteBulkTagStart, object>> = {}): SiteBulkTagStart => ({count: faker.number.int(), ...overrideResponse})
+
+export const getSiteBulkTagRemovalsCreateResponseMock = (overrideResponse: Partial<Extract<SiteBulkTagStart, object>> = {}): SiteBulkTagStart => ({count: faker.number.int(), ...overrideResponse})
+
+export const getSiteContactTagCountsListResponseMock = (overrideResponse: Partial<Extract<SiteContactTagCountsList200, object>> = {}): SiteContactTagCountsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+
 export const getSiteTagsListForContactResponseMock = (overrideResponse: Partial<Extract<SiteTagsListForContact200, object>> = {}): SiteTagsListForContact200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteTagsApplyResponseMock = (overrideResponse: Partial<Extract<SiteTagResource, object>> = {}): SiteTagResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 export const getSiteTagsListResponseMock = (overrideResponse: Partial<Extract<SiteTagsList200, object>> = {}): SiteTagsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
+
+export const getSiteBulkTagApplicationsCreateMockHandler = (overrideResponse?: SiteBulkTagStart | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteBulkTagInput>>[0]) => Promise<SiteBulkTagStart> | SiteBulkTagStart), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string }, SiteBulkTagInput>('*/ui/workspaces/:workspaceId/bulk-tag-applications', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteBulkTagInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteBulkTagApplicationsCreateResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteBulkTagRemovalsCreateMockHandler = (overrideResponse?: SiteBulkTagStart | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteBulkTagInput>>[0]) => Promise<SiteBulkTagStart> | SiteBulkTagStart), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string }, SiteBulkTagInput>('*/ui/workspaces/:workspaceId/bulk-tag-removals', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteBulkTagInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteBulkTagRemovalsCreateResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteContactTagCountsListMockHandler = (overrideResponse?: SiteContactTagCountsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteContactTagCountsList200> | SiteContactTagCountsList200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/contact-tag-counts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteContactTagCountsListResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 
 export const getSiteTagsListForContactMockHandler = (overrideResponse?: SiteTagsListForContact200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<SiteTagsListForContact200> | SiteTagsListForContact200), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId/tags', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
@@ -110,6 +155,9 @@ export const getSiteTagsDeleteMockHandler = (overrideResponse?: void | ((info: P
   }, options)
 }
 export const getSiteTagsMock = () => [
+  getSiteBulkTagApplicationsCreateMockHandler(),
+  getSiteBulkTagRemovalsCreateMockHandler(),
+  getSiteContactTagCountsListMockHandler(),
   getSiteTagsListForContactMockHandler(),
   getSiteTagsApplyMockHandler(),
   getSiteTagsRemoveMockHandler(),

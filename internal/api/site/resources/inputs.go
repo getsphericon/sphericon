@@ -545,7 +545,7 @@ type Inputs interface {
 	// goverter:ignore ID
 	PrivacyDataExport(source *siteapi.SitePrivacyRequestInput) dataexport.OpenInput
 	// The Contacts a CSV export takes and its columns (ADR 0138). The filter is the request's query,
-	// the Contacts list's own (ContactsExportFilter), and the session the request's, which the
+	// the Contacts list's own (ContactsSelectionFilter), and the session the request's, which the
 	// handler assigns.
 	// goverter:ignore Filter Session
 	ContactCsvExport(source *siteapi.SiteContactCsvExportInput) contactsexport.LinkInput
@@ -556,27 +556,21 @@ type Inputs interface {
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	// goverter:ignore CreatedAfter UpdatedAfter
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
-	// The Contacts list's filter a CSV export's query carries: the list's own parameters, read as
-	// ContactsListFilter reads them.
-	// goverter:map Country Countries
-	// goverter:map Channel | anyChannelIn
-	// goverter:map ChannelState States
-	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
-	// goverter:ignore CreatedAfter UpdatedAfter
-	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) contacts.Filter
 	// The Contacts selected in the list to erase and the count the Member confirmed (ADR 0283). The
-	// filter is the request's query (ContactsErasureFilter) and the actor its Member, which the handler
+	// filter is the request's query (ContactsSelectionFilter) and the actor its Member, which the handler
 	// assigns.
 	// goverter:map ConfirmedCount Count | confirmedCountIn
 	// goverter:ignore Filter Actor
 	ContactErasure(source *siteapi.SiteStartContactErasureInput) contacterasure.SelectionErasureConfirmation
-	// The Contacts list's filter an erasure's query carries, read as ContactsListFilter reads it.
+	// The Contacts list's filter the query of an action on everything it matches carries, read as
+	// ContactsListFilter reads it. The params of those actions are one shape, which their handlers
+	// convert to this one.
 	// goverter:map Country Countries
 	// goverter:map Channel | anyChannelIn
 	// goverter:map ChannelState States
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	// goverter:ignore CreatedAfter UpdatedAfter
-	ContactsErasureFilter(source siteapi.SiteContactErasuresCreateParams) contacts.Filter
+	ContactsSelectionFilter(source siteapi.SiteContactErasuresCreateParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value

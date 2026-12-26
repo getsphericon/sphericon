@@ -811,6 +811,28 @@ func (UnimplementedHandler) SiteBroadcastsUnschedule(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
+// SiteBulkTagApplicationsCreate implements SiteBulkTagApplications_create operation.
+//
+// Apply one tag to every contact the query matches, in the background, creating the tag on first use.
+// The contacts are fixed now: one who comes to match later is not reached. 409 while a bulk
+// application or removal of the same tag is under way.
+//
+// POST /workspaces/{workspaceId}/bulk-tag-applications
+func (UnimplementedHandler) SiteBulkTagApplicationsCreate(ctx context.Context, req *SiteBulkTagInput, params SiteBulkTagApplicationsCreateParams) (r *SiteBulkTagStart, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBulkTagRemovalsCreate implements SiteBulkTagRemovals_create operation.
+//
+// Remove one tag from every contact the query matches, in the background; the tag stays in the
+// catalogue. The contacts are fixed now, as for a bulk application. 409 while a bulk application or
+// removal of the same tag is under way.
+//
+// POST /workspaces/{workspaceId}/bulk-tag-removals
+func (UnimplementedHandler) SiteBulkTagRemovalsCreate(ctx context.Context, req *SiteBulkTagInput, params SiteBulkTagRemovalsCreateParams) (r *SiteBulkTagStart, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteCapturedMessagesDelete implements SiteCapturedMessages_delete operation.
 //
 // Delete one Captured message. Every member may delete.
@@ -1284,6 +1306,16 @@ func (UnimplementedHandler) SiteContactImportsSaveMapping(ctx context.Context, r
 // POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 func (UnimplementedHandler) SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) error {
 	return ht.ErrNotImplemented
+}
+
+// SiteContactTagCountsList implements SiteContactTagCounts_list operation.
+//
+// List the tags of the contacts the query matches, each with how many of them have it, the most
+// carried first.
+//
+// GET /workspaces/{workspaceId}/contact-tag-counts
+func (UnimplementedHandler) SiteContactTagCountsList(ctx context.Context, params SiteContactTagCountsListParams) (r *SiteContactTagCountsListOK, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // SiteContactTimelinesGet implements SiteContactTimelines_get operation.

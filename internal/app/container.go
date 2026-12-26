@@ -591,6 +591,7 @@ var infraPackage = do.Package(
 			MessageObservations:   do.MustInvoke[*messageobservation.UseCase](i),
 			Bus:                   do.MustInvoke[*events.Bus](i),
 			InstanceActivity:      do.MustInvoke[*instanceactivity.UseCase](i),
+			Contacts:              do.MustInvoke[*contacts.Module](i),
 			ContactImports:        do.MustInvoke[*contactimports.Module](i),
 			SegmentErasure:        do.MustInvoke[*contacterasure.UseCase](i),
 			Segments:              do.MustInvoke[*segments.Module](i),

@@ -74078,6 +74078,41 @@ func (s *SiteBroadcastsOrder) UnmarshalText(data []byte) error {
 	}
 }
 
+// Request body for applying one tag to every contact the query matches, or removing it from them.
+// Ref: #/components/schemas/SiteBulkTagInput
+type SiteBulkTagInput struct {
+	// The label, matched without regard to case.
+	Name Name `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteBulkTagInput) GetName() Name {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *SiteBulkTagInput) SetName(val Name) {
+	s.Name = val
+}
+
+// The answer to a bulk application or removal of a tag.
+// Ref: #/components/schemas/SiteBulkTagStart
+type SiteBulkTagStart struct {
+	// The contacts it reaches: all the query matches, or for a removal those of them that have the tag.
+	// With none, nothing starts.
+	Count int32 `json:"count"`
+}
+
+// GetCount returns the value of Count.
+func (s *SiteBulkTagStart) GetCount() int32 {
+	return s.Count
+}
+
+// SetCount sets the value of Count.
+func (s *SiteBulkTagStart) SetCount(val int32) {
+	s.Count = val
+}
+
 // One header line of a Captured message.
 // Ref: #/components/schemas/SiteCapturedMessageHeader
 type SiteCapturedMessageHeader struct {
@@ -76468,6 +76503,99 @@ func (s *SiteContactResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteContactResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// A tag and how many of the contacts a query matches have it.
+// Ref: #/components/schemas/SiteContactTagCount
+type SiteContactTagCount struct {
+	// The label.
+	Name string `json:"name"`
+	// The contacts that have it.
+	Count int32 `json:"count"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteContactTagCount) GetName() string {
+	return s.Name
+}
+
+// GetCount returns the value of Count.
+func (s *SiteContactTagCount) GetCount() int32 {
+	return s.Count
+}
+
+// SetName sets the value of Name.
+func (s *SiteContactTagCount) SetName(val string) {
+	s.Name = val
+}
+
+// SetCount sets the value of Count.
+func (s *SiteContactTagCount) SetCount(val int32) {
+	s.Count = val
+}
+
+// Paginated response.
+type SiteContactTagCountsListOK struct {
+	// List of items.
+	Items []SiteContactTagCount `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteContactTagCountsListOK) GetItems() []SiteContactTagCount {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteContactTagCountsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteContactTagCountsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteContactTagCountsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteContactTagCountsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteContactTagCountsListOK) SetItems(val []SiteContactTagCount) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteContactTagCountsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteContactTagCountsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteContactTagCountsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteContactTagCountsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Daily counts on the Contact's activity timeline, in Workspace report days.

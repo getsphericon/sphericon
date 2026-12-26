@@ -100,3 +100,53 @@ namespace SiteTagRemovals {
     @body body: SiteContactsTagInput,
   ): NoContentResponse | SiteErrorResponse;
 }
+
+@tag("Site Tags")
+namespace SiteContactTagCounts {
+  /** List the tags of the contacts the query matches, each with how many of them have it, the most carried first */
+  @get
+  @requiresPermissions(#[])
+  @action("contact-tag-counts")
+  @autoRoute
+  op list(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    ...PageQuery,
+    ...SiteContactsListFilter,
+  ): Page<SiteContactTagCount> | SiteErrorResponse;
+}
+
+@tag("Site Tags")
+namespace SiteBulkTagApplications {
+  /**
+   * Apply one tag to every contact the query matches, in the background, creating the tag on first
+   * use. The contacts are fixed now: one who comes to match later is not reached. 409 while a bulk
+   * application or removal of the same tag is under way.
+   */
+  @post
+  @requiresPermissions(#[])
+  @action("bulk-tag-applications")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    ...SiteContactsListFilter,
+    @body body: SiteBulkTagInput,
+  ): SiteBulkTagStart | SiteErrorResponse;
+}
+
+@tag("Site Tags")
+namespace SiteBulkTagRemovals {
+  /**
+   * Remove one tag from every contact the query matches, in the background; the tag stays in the
+   * catalogue. The contacts are fixed now, as for a bulk application. 409 while a bulk application
+   * or removal of the same tag is under way.
+   */
+  @post
+  @requiresPermissions(#[])
+  @action("bulk-tag-removals")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    ...SiteContactsListFilter,
+    @body body: SiteBulkTagInput,
+  ): SiteBulkTagStart | SiteErrorResponse;
+}

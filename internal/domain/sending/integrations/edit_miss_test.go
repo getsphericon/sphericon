@@ -38,6 +38,10 @@ func (q failingQueue) JobRetryTx(context.Context, *sql.Tx, int64) (*rivertype.Jo
 	return nil, q.err
 }
 
+func (q failingQueue) JobListTx(context.Context, *sql.Tx, *river.JobListParams) (*river.JobListResult, error) {
+	return nil, q.err
+}
+
 func (q failingQueue) JobDeleteManyTx(context.Context, *sql.Tx, *river.JobDeleteManyParams) (*river.JobDeleteManyResult, error) {
 	return nil, q.err
 }

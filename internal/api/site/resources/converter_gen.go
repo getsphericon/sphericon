@@ -2978,6 +2978,18 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 	siteapiSiteContactListItem.TelegramState = c.ChannelStateToResource(source.TelegramState)
 	return siteapiSiteContactListItem
 }
+func (c *ConverterImpl) ContactTagCountsListPage(source pagination.Page[contacts.TagCount]) *site.SiteContactTagCountsListOK {
+	var siteapiSiteContactTagCountsListOK site.SiteContactTagCountsListOK
+	siteapiSiteContactTagCountsListOK.Items = make([]site.SiteContactTagCount, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteContactTagCountsListOK.Items[i] = c.contactsTagCountToSiteapiSiteContactTagCount(source.Items[i])
+	}
+	siteapiSiteContactTagCountsListOK.Page = count(source.Page)
+	siteapiSiteContactTagCountsListOK.PageSize = count(source.PageSize)
+	siteapiSiteContactTagCountsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteContactTagCountsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteContactTagCountsListOK
+}
 func (c *ConverterImpl) ContactTimelineToResource(source *analyticsreport.ContactTimeline) *site.SiteContactTimeline {
 	var pSiteapiSiteContactTimeline *site.SiteContactTimeline
 	if source != nil {
@@ -9451,6 +9463,12 @@ func (c *ConverterImpl) connectionsPermissionCheckToSiteapiConnectionPermissionC
 	siteapiConnectionPermissionCheck.Permission = source.Permission
 	siteapiConnectionPermissionCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	return siteapiConnectionPermissionCheck
+}
+func (c *ConverterImpl) contactsTagCountToSiteapiSiteContactTagCount(source contacts.TagCount) site.SiteContactTagCount {
+	var siteapiSiteContactTagCount site.SiteContactTagCount
+	siteapiSiteContactTagCount.Name = source.Name
+	siteapiSiteContactTagCount.Count = count(source.Count)
+	return siteapiSiteContactTagCount
 }
 func (c *ConverterImpl) importstreamProgressToSiteapiStreamImportProgress(source importstream.Progress) site.StreamImportProgress {
 	var siteapiStreamImportProgress site.StreamImportProgress

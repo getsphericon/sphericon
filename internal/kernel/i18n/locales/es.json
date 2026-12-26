@@ -700,6 +700,7 @@
   "errors.sending_source_topic_unknown": "sendingSource no indica ningún tema de este remitente",
   "errors.sending_source_automation_sends_no_email": "sendingSource indica una automatización archivada o que no envía correo",
   "errors.contact_destination_missing": "el contacto no tiene dirección en este canal",
+  "errors.contact_tag_change_active": "todavía se está aplicando un cambio masivo de esta etiqueta: vuelve a intentarlo cuando termine",
   "errors.signup_survey_not_due": "la encuesta de registro no está pendiente",
   "errors.member_not_found": "miembro no encontrado",
   "errors.member_deactivated": "el miembro está desactivado",

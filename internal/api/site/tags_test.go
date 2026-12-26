@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -159,4 +160,126 @@ func TestSiteTagRemovalsChangeOnlyTheContactsWithTheTag(t *testing.T) {
 	require.NoError(t, c.SiteTagRemovalsCreate(ctx, &siteapi.SiteContactsTagInput{Name: "never-existed", ContactIds: everyone}, params))
 	afterUnknown := tagChanges(t, env, systemevent.ContactUntagged)
 	assert.Equal(t, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID}, afterUnknown)
+}
+
+// bulkApplyParams and bulkRemoveParams are Initech's list, whose Contacts Erin (in Germany) and Ben share
+// the Tag TagInitech and whose others have none.
+var (
+	bulkApplyParams  = siteapi.SiteBulkTagApplicationsCreateParams{WorkspaceID: idStr(fixtures.InitechID)}
+	bulkRemoveParams = siteapi.SiteBulkTagRemovalsCreateParams{WorkspaceID: idStr(fixtures.InitechID)}
+)
+
+func TestSiteBulkTagApplicationsTagWhatTheFilterMatchedAtTheConfirmation(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+	params := bulkApplyParams
+	params.Country = []siteapi.CountryCode{"DE"}
+
+	started, err := c.SiteBulkTagApplicationsCreate(ctx, &siteapi.SiteBulkTagInput{Name: "win-back"}, params)
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), started.Count)
+	before := tagChanges(t, env, systemevent.ContactTagged)
+	assert.Empty(t, before, "the Contacts are tagged by the job")
+
+	// Ben moves to Germany after the confirmation.
+	// test writes: a Contact that comes to match before the job runs is what the test is about
+	require.NoError(t, env.DB.Scoped(fixtures.InitechID).Contact().UpdateOneID(fixtures.ContactBystanderID).SetCountry("DE").Exec(ctx))
+	env.PerformEnqueuedJobs(t, contacts.TagBatchArgs{})
+
+	tagged := tagChanges(t, env, systemevent.ContactTagged)
+	assert.Equal(t, []int64{fixtures.ContactErasableID}, tagged)
+}
+
+func TestSiteBulkTagRemovalsReachTheMatchingContactsThatHaveTheTag(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+	german := bulkRemoveParams
+	german.Country = []siteapi.CountryCode{"DE"}
+	req := &siteapi.SiteBulkTagInput{Name: fixtures.TagInitechName}
+
+	started, err := c.SiteBulkTagRemovalsCreate(ctx, req, german)
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), started.Count)
+	env.PerformEnqueuedJobs(t, contacts.TagBatchArgs{})
+	untagged := tagChanges(t, env, systemevent.ContactUntagged)
+	assert.Equal(t, []int64{fixtures.ContactErasableID}, untagged)
+
+	// Of the whole list only Ben has it still.
+	started, err = c.SiteBulkTagRemovalsCreate(ctx, req, bulkRemoveParams)
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), started.Count)
+}
+
+func TestABulkTagChangeIsRefusedWhileOneOfTheSameTagIsUnderWay(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+	same := &siteapi.SiteBulkTagInput{Name: fixtures.TagInitechName}
+
+	_, err := c.SiteBulkTagApplicationsCreate(ctx, same, bulkApplyParams)
+	require.NoError(t, err)
+	_, err = c.SiteBulkTagRemovalsCreate(ctx, same, bulkRemoveParams)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	_, err = c.SiteBulkTagApplicationsCreate(ctx, &siteapi.SiteBulkTagInput{Name: "another"}, bulkApplyParams)
+	require.NoError(t, err, "another Tag is free")
+
+	env.PerformEnqueuedJobs(t, contacts.TagBatchArgs{})
+	_, err = c.SiteBulkTagRemovalsCreate(ctx, same, bulkRemoveParams)
+	require.NoError(t, err)
+}
+
+func TestSiteBulkTagApplicationsForNobodyCreateNoTag(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+	params := bulkApplyParams
+	params.Search = siteapi.NewOptString("nobody-has-this-name")
+
+	started, err := c.SiteBulkTagApplicationsCreate(ctx, &siteapi.SiteBulkTagInput{Name: "brand-new"}, params)
+	require.NoError(t, err)
+	assert.Equal(t, int32(0), started.Count)
+
+	all, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceID: params.WorkspaceID})
+	require.NoError(t, err)
+	assert.NotContains(t, siteTagNames(all.Items), "brand-new")
+}
+
+func TestSiteBulkTagApplicationsDoNotBringBackADeletedTag(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+
+	_, err := c.SiteBulkTagApplicationsCreate(ctx, &siteapi.SiteBulkTagInput{Name: "short-lived"}, bulkApplyParams)
+	require.NoError(t, err)
+	created, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceID: bulkApplyParams.WorkspaceID, Search: siteapi.NewOptString("short-lived")})
+	require.NoError(t, err)
+	require.Equal(t, []string{"short-lived"}, siteTagNames(created.Items))
+	require.NoError(t, c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceID: bulkApplyParams.WorkspaceID, TagID: created.Items[0].ID}))
+	env.PerformEnqueuedJobs(t, contacts.TagBatchArgs{})
+
+	tagged := tagChanges(t, env, systemevent.ContactTagged)
+	assert.Empty(t, tagged)
+	after, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceID: bulkApplyParams.WorkspaceID})
+	require.NoError(t, err)
+	assert.NotContains(t, siteTagNames(after.Items), "short-lived")
+}
+
+func TestSiteContactTagCountsAreOfTheContactsTheFilterMatches(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	params := siteapi.SiteContactTagCountsListParams{WorkspaceID: idStr(fixtures.AcmeID)}
+
+	// vip is Alice's, Carol's and the export subject's, newsletter Alice's and the export subject's.
+	all, err := c.SiteContactTagCountsList(ctx, params)
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.SiteContactTagCount{{Name: fixtures.TagVipName, Count: 3}, {Name: fixtures.TagNewsletterName, Count: 2}}, all.Items)
+
+	params.Search = siteapi.NewOptString("carol")
+	carols, err := c.SiteContactTagCountsList(ctx, params)
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.SiteContactTagCount{{Name: fixtures.TagVipName, Count: 1}}, carols.Items)
+	assert.Equal(t, int32(1), carols.TotalItems)
 }

@@ -49,13 +49,18 @@ const QueueStreamReads = "stream_reads"
 // finished does not block the next one, as river's default states (which keep a completed job) would
 // until the job is cleaned out.
 func QueuedOnce() river.UniqueOpts {
-	return river.UniqueOpts{ByArgs: true, ByState: []rivertype.JobState{
+	return river.UniqueOpts{ByArgs: true, ByState: Unfinished()}
+}
+
+// Unfinished are the states of a job still under way: it waits, runs or is to be tried again.
+func Unfinished() []rivertype.JobState {
+	return []rivertype.JobState{
 		rivertype.JobStateAvailable,
 		rivertype.JobStatePending,
 		rivertype.JobStateRetryable,
 		rivertype.JobStateRunning,
 		rivertype.JobStateScheduled,
-	}}
+	}
 }
 
 // WorkspaceArg is the args field that names a job's Workspace (Workspace, events.Envelope).
