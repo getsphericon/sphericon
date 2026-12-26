@@ -4,8 +4,8 @@ description: >
   cache entries the job did not use, then, on the default branch only, keep the rest. A job of the
   shared scope uploads the entries it built and the list of those it used for the go-cache job of
   ci.yml, which saves the one entry every Go job reads; a job of its own scope saves its entry
-  itself. It runs on a pull request too, which keeps nothing, so its log shows the size the job
-  uses.
+  itself. On a pull request a job that named its `pull-request-part` saves what it used beyond main's
+  entry, for its next run there; any other job keeps nothing, and its log shows the size it uses.
 
 runs:
   using: composite
@@ -37,6 +37,24 @@ runs:
       with:
         path: ${{ env.GO_BUILD_CACHE_DIR }}
         key: ${{ env.GO_BUILD_CACHE_KEY }}
+
+    - name: Pack what the pull request built
+      id: pull-request
+      if: steps.drop.outputs.present == 'true' && env.GO_BUILD_CACHE_PART_KEY != ''
+      shell: bash
+      run: |
+        part="$RUNNER_TEMP/go-build-pull-request.tar.zst"
+        (cd "$GO_BUILD_CACHE_DIR" && find . -mindepth 2 -maxdepth 2 -name '*-[ad]' -printf '%P\n' | sort) |
+          comm -13 "$RUNNER_TEMP/go-cache-restored.list" - > "$RUNNER_TEMP/go-build-new.list"
+        tar -C "$GO_BUILD_CACHE_DIR" -I 'zstd -T0 -3' -cf "$part" -T "$RUNNER_TEMP/go-build-new.list"
+        echo "Go build cache: $(wc -l < "$RUNNER_TEMP/go-build-new.list") entries beyond main's, $(du -m "$part" | cut -f1) MB packed"
+
+    - name: Save what the pull request built
+      if: steps.pull-request.outcome == 'success'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/go-build-pull-request.tar.zst
+        key: ${{ env.GO_BUILD_CACHE_PART_KEY }}
 
     # The part the go-cache job merges: the entries the job used, the ones among them it built
     # (the restored entry has the rest), and the keys and the path the go-cache job restores and
