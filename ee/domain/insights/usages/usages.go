@@ -10,7 +10,7 @@
 // measurement and write goes through the Workspace's scoped client.
 //
 // Adding a metric: declare a Metric constant, add a measurer to metrics (and the
-// UsageMetric enum of typespec/service/resources/usage.tsp). A measurer gets the
+// UsageMetric enum of ee/typespec/service/resources/usage.tsp). A measurer gets the
 // period, whether it is still open and the prior row, so a high-water mark can keep the
 // peak it already stored. Nothing else changes: the schema holds the metric as a string.
 //

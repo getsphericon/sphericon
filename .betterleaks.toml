@@ -18,7 +18,7 @@ finding.secret contains "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" ||
 // Checksums, generated files, development settings and the retired preset samples.
 (rule == "generic-api-key" && matchesAny(path, [
   `^migrations/atlas\.sum$`,
-  `^gen/`,
+  `^(ee/)?gen/`,
   `^internal/fixtures/catalog_gen\.go$`,
   `^\.env\.test$`,
   `^\.mise\.toml$`,

@@ -8,28 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/scopegen"
 )
 
-const serviceSpec = `{"paths":{
- "/usage":{"get":{"operationId":"ServiceUsage_list","x-required-scopes":["usage:read"]}},
- "/holds":{"put":{"operationId":"ServiceHolds_set","x-required-scopes":["holds:write","usage:read"]}},
- "/identity":{"get":{"operationId":"ServiceIdentity_get","x-required-scopes":[]}}}}`
-
-func TestGenerateEmitsOneRowPerOperationWithItsScopes(t *testing.T) {
-	src, err := scopegen.ServiceScopes.Generate([]byte(serviceSpec))
-	require.NoError(t, err)
-
-	out := string(src)
-	require.Contains(t, out, "Code generated")
-	require.Regexp(t, `ServiceUsageListOperation:\s+\{serviceapi.ServiceScopeUsageRead\},`, out)
-	require.Regexp(t, `ServiceHoldsSetOperation:\s+\{serviceapi.ServiceScopeHoldsWrite, serviceapi.ServiceScopeUsageRead\},`, out)
-	require.Regexp(t, `ServiceIdentityGetOperation:\s+nil,`, out)
-}
-
-func TestGenerateRefusesAnOperationThatDeclaresNoScopes(t *testing.T) {
-	_, err := scopegen.ServiceScopes.Generate([]byte(`{"paths":{"/x":{"get":{"operationId":"Service_list"}}}}`))
-
-	require.ErrorContains(t, err, "Service_list")
-}
-
 const siteSpec = `{"paths":{
  "/workspaces/{workspaceId}/audit-entries":{"get":{"operationId":"SiteAudit_list","x-required-permissions":["audit:read"]}},
  "/workspaces/{workspaceId}/tags":{"get":{"operationId":"SiteTags_list","x-required-permissions":[]}},

@@ -44,9 +44,9 @@ func message(what string) string {
 	return fmt.Sprintf("rule 6: %s; fix: %s", what, fix)
 }
 
-// Check loads the contract from specDir and scans root for copies.
-func Check(root, specDir string) ([]string, error) {
-	c, err := LoadContract(filepath.Join(root, specDir))
+// Check loads the contract from the directories specDirs of root and scans root for copies.
+func Check(root string, specDirs ...string) ([]string, error) {
+	c, err := LoadContract(root, specDirs...)
 	if err != nil {
 		return nil, err
 	}
@@ -89,14 +89,18 @@ func Check(root, specDir string) ([]string, error) {
 	return out, err
 }
 
-// LoadContract reads every *.openapi.json under dir.
-func LoadContract(dir string) (Contract, error) {
-	files, err := filepath.Glob(filepath.Join(dir, "*.openapi.json"))
-	if err != nil {
-		return Contract{}, err
-	}
-	if len(files) == 0 {
-		return Contract{}, fmt.Errorf("no OpenAPI documents in %s", dir)
+// LoadContract reads every *.openapi.json of the directories specDirs of root.
+func LoadContract(root string, specDirs ...string) (Contract, error) {
+	var files []string
+	for _, dir := range specDirs {
+		found, err := filepath.Glob(filepath.Join(root, dir, "*.openapi.json"))
+		if err != nil {
+			return Contract{}, err
+		}
+		if len(found) == 0 {
+			return Contract{}, fmt.Errorf("no OpenAPI documents in %s", dir)
+		}
+		files = append(files, found...)
 	}
 	c := Contract{Limits: map[int64]bool{}, Shapes: map[string]string{}}
 	seen := map[string]bool{}
@@ -212,7 +216,7 @@ func skipDir(rel, name string) bool {
 		return true
 	}
 	switch rel {
-	case "openapi", "typespec", "gen", "src/generated":
+	case "openapi", "typespec", "gen", "src/generated", "ee/openapi", "ee/typespec", "ee/gen", "ee/console/generated":
 		return true
 	}
 	if strings.HasPrefix(rel, "ent/") && rel != "ent/schema" {

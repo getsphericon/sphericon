@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 )
 

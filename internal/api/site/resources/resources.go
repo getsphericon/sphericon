@@ -198,6 +198,7 @@ import (
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilDateFromPtr
 // goverter:extend nilCurrencyCode
 // goverter:extend nilRegionalFormat
+// goverter:extend nilHoldActionURL
 // goverter:extend attributionWindowDays
 // goverter:extend nilCountryCode
 // goverter:extend nilFrequencyCapMaxMessages
@@ -2333,6 +2334,11 @@ func nilTimeZone(v *string) siteapi.NilTimeZoneName {
 // nilRegionalFormat is the User's Regional format, null while the app follows the Instance's language.
 func nilRegionalFormat(v *string) siteapi.NilRegionalFormat {
 	return siteapi.NewNilRegionalFormatFromPtr((*siteapi.RegionalFormat)(v))
+}
+
+// nilHoldActionURL is where a Hold can be resolved, or null when its setter gave none.
+func nilHoldActionURL(v *string) siteapi.NilSiteHoldActionURL {
+	return siteapi.NewNilSiteHoldActionURLFromPtr((*siteapi.SiteHoldActionURL)(v))
 }
 
 func controlGroupShare(v int) siteapi.ControlGroupShare {

@@ -22,14 +22,23 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
-// module is the import path of the repository's Go module.
+// module is the import path of the core's Go module, which the owners in entityaccess are named from.
 const module = "github.com/getsphericon/sphericon/"
+
+// Module is the Go module whose declarations a test checks: its import path, and its directory from the
+// test's own. An Edition may be a module of its own.
+type Module struct {
+	Path string
+	Dir  string
+}
 
 // Problems is what is wrong with the declarations of ADR 0106 (db.Declarations) against the migrated
 // schema, for the tables whose owner, a package's path in the repository, owned accepts: the core's
 // test asks for the core's, and the Edition's for its own. The caller imports every module it asks
-// about, so every declaration is made by the time the test runs, and names the repository's root from
-// its own directory. Each unique index of a table of ours (a primary key aside, and a unique key that
+// about, so every declaration is made by the time the test runs, and names the core's directory
+// (testhelper.ProjectRoot) and the module they live in.
+//
+// Each unique index of a table of ours (a primary key aside, and a unique key that
 // holds the primary key's columns, as the Workspace's (workspace_id, id) does: the id comes from a
 // sequence, so neither can be broken) is declared exactly once, by the package that owns the table in
 // entityaccess's ownership map; declared foreign keys also belong to their table owner, no
@@ -38,18 +47,18 @@ const module = "github.com/getsphericon/sphericon/"
 // that never leaves its owner, unexported, is caught there with errors.Is and turned into the outcome
 // its tests assert). The tables of river, the job queue, are no entity of ours and have no owner
 // here.
-func Problems(t *testing.T, root string, sqlDB *sql.DB, owned func(owner string) bool) []string {
+func Problems(t *testing.T, core string, in Module, sqlDB *sql.DB, owned func(owner string) bool) []string {
 	t.Helper()
 	declarations := lo.Filter(db.Declarations(), func(d db.Declaration, _ int) bool {
 		return owned(strings.TrimPrefix(d.Owner, module))
 	})
-	owners := tableOwners(t, root)
+	owners := tableOwners(t, core)
 	names := lo.Map(declarations, func(d db.Declaration, _ int) string { return d.Constraint })
 	constraints := lo.OmitBy(constraintTables(t, sqlDB, names), func(_, table string) bool {
 		owner, ok := owners[table]
 		return ok && !owned(owner)
 	})
-	return append(schemaProblems(constraints, owners, declarations), refusalProblems(t, root, declarations)...)
+	return append(schemaProblems(constraints, owners, declarations), refusalProblems(t, in, declarations)...)
 }
 
 // constraintTables maps each declared foreign key and each unique index of the public schema that is no
@@ -120,7 +129,7 @@ func schemaProblems(constraints, ownerOf map[string]string, declarations []db.De
 // a refusal with no named sentinel, an exported refusal no test of its owner asserts with ErrorIs,
 // and an unexported one its owner never catches with errors.Is (a refusal that never leaves its
 // owner, which turns it into the outcome its tests assert, such as a recorded reason).
-func refusalProblems(t *testing.T, root string, declarations []db.Declaration) []string {
+func refusalProblems(t *testing.T, in Module, declarations []db.Declaration) []string {
 	t.Helper()
 	var problems []string
 	for _, d := range declarations {
@@ -130,7 +139,7 @@ func refusalProblems(t *testing.T, root string, declarations []db.Declaration) [
 			}
 			continue
 		}
-		dir := filepath.Join(root, strings.TrimPrefix(d.Owner, module))
+		dir := filepath.Join(in.Dir, strings.TrimPrefix(d.Owner, in.Path))
 		sentinel := refusalSentinel(t, dir, d.Constraint)
 		switch {
 		case sentinel == "":
@@ -147,9 +156,9 @@ func refusalProblems(t *testing.T, root string, declarations []db.Declaration) [
 // tableOwners maps each table of an ent entity to the package that owns it: the ownership map of
 // the entityaccess analyzer (a module of its own, so it is read as source), joined with the Table
 // constant ent generates for each entity.
-func tableOwners(t *testing.T, root string) map[string]string {
+func tableOwners(t *testing.T, core string) map[string]string {
 	t.Helper()
-	f := parse(t, filepath.Join(root, "tools", "analyzers", "entityaccess", "entityaccess.go"))
+	f := parse(t, filepath.Join(core, "tools", "analyzers", "entityaccess", "entityaccess.go"))
 	consts := stringConsts(t, f)
 	var owners map[string]string
 	ast.Inspect(f, func(n ast.Node) bool {

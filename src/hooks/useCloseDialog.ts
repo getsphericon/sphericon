@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 
-import type { FileRouteTypes } from '../routeTree.gen.ts'
+import type { FileRouteTypes } from '#edition/routeTree.gen.ts'
 
 // Closes a dialog with an address of its own (ADR 0348): it goes to the path of the list under it,
 // its search and page kept, past the form's leave guard, as closing a dialog drops what was typed

@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 )
 

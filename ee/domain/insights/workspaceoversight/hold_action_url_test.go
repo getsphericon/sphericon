@@ -10,10 +10,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/eetest"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -83,7 +83,7 @@ func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t
 	require.Equal(t, []string{fixtures.HoldLinkedWithLinkKey, fixtures.HoldLinkedWithoutLinkKey}, ownerKeys)
 	ownerWithLink, _ := lo.Find(linkedWorkspace.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == fixtures.HoldLinkedWithLinkKey })
 	ownerWithoutLink, _ := lo.Find(linkedWorkspace.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == fixtures.HoldLinkedWithoutLinkKey })
-	assert.Equal(t, resolveURL, ownerWithLink.ActionURL.Value)
+	assert.Equal(t, siteapi.SiteHoldActionURL(resolveURL), ownerWithLink.ActionURL.Value)
 	assert.True(t, ownerWithoutLink.ActionURL.Null)
 
 	// test writes: renewing the hold without its URL is the operation under test: it must remove the stored one

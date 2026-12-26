@@ -11,6 +11,8 @@ import {
 import { useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { consoleSection } from '#edition/console.ts'
+
 import { Icon } from '../components/Icon.tsx'
 import { IdentityButton } from '../components/IdentityButton.tsx'
 import { MenuItemLink, NavLinkLink } from '../components/RouterLink.tsx'
@@ -19,7 +21,6 @@ import { StaffPermission } from '../generated/staff-orval/models.ts'
 import { useStaffSessionDelete } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { DashboardShell } from '../layouts/DashboardShell.tsx'
-import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { Route as consoleAccountRoute } from '../routes/console/_authed/account.tsx'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
@@ -55,17 +56,16 @@ function ConsoleJobsLink() {
   )
 }
 
-// The Workspaces section is available to licensed Staff with the viewing grant.
-// Their console opens there, so it needs no separate Home link.
+// A console that offers its Edition's section opens there, so it needs no separate Home link.
 function ConsoleNavbar() {
   const { t } = useTranslation()
-  const { enterprise } = useRouteContext({ from: consoleAuthedRoute.id })
+  const { features } = useRouteContext({ from: consoleAuthedRoute.id })
   const can = useStaffAccess()
-  const showWorkspaces = enterprise && can(StaffPermission.workspacesread)
+  const section = consoleSection?.offered({ features, can }) ? consoleSection : undefined
 
   return (
     <Stack gap={0}>
-      {showWorkspaces ? null : (
+      {section ? null : (
         <NavLinkLink
           to={consoleHomeRoute.to}
           label={t(($) => $.console.nav.home)}
@@ -105,13 +105,7 @@ function ConsoleNavbar() {
           leftSection={<Icon icon={IconUsers} />}
         />
       )}
-      {showWorkspaces && (
-        <NavLinkLink
-          to={consoleWorkspacesRoute.to}
-          label={t(($) => $.console.nav.workspaces)}
-          leftSection={<Icon icon={resourceIcons.workspace} />}
-        />
-      )}
+      {section && <section.NavLink />}
       <ConsoleJobsLink />
     </Stack>
   )

@@ -23,7 +23,6 @@ import type {
   SiteLiveEventsListParams,
   SiteOnsiteFormsListParams,
 } from '../generated/site-orval/models.ts'
-import type { StaffWorkspacesListParams } from '../generated/staffee-orval/models.ts'
 import { auditQuery } from './auditFilter.ts'
 import type { AuditFilter } from './auditFilter.ts'
 
@@ -287,13 +286,4 @@ export const auditListParams = (filter: AuditFilter, page: number, timeZone?: st
 export const staffAuditParams = (search: Paged & { action?: string | undefined }) => ({
   ...paging(search, AUDIT_PAGE_SIZE),
   ...(search.action && { action: search.action }),
-})
-
-// The Staff console's Workspaces, narrowed to one review state.
-export const staffWorkspacesListParams = (
-  search: TextSearch & Filters<Pick<StaffWorkspacesListParams, 'review'>>,
-): StaffWorkspacesListParams => ({
-  ...paging(search, 25),
-  ...searched(search),
-  ...(search.review && { review: search.review }),
 })

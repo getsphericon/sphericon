@@ -12,11 +12,11 @@ import (
 )
 
 func main() {
-	findings, err := contractcopy.Check(".", "openapi")
+	findings, err := contractcopy.Check(".", "openapi", "ee/openapi")
 	if err != nil {
 		log.Fatal(err)
 	}
-	images, err := contractcopy.CheckImages(".", "openapi")
+	images, err := contractcopy.CheckImages(".", contractcopy.ConsoleSpecs)
 	if err != nil {
 		log.Fatal(err)
 	}

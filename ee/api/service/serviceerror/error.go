@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/getsphericon/sphericon/ee/api/service/serviceerror/mapping"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 )
 

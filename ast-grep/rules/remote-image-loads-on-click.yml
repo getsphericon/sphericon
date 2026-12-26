@@ -42,7 +42,9 @@ rule:
         regex: ^srcDoc$
 files:
   - src/**/*.tsx
+  - ee/console/**/*.tsx
 ignores:
   - src/generated/**
+  - ee/console/generated/**
   - src/components/RemoteAvatar.tsx
   - src/components/MessageFrame.tsx

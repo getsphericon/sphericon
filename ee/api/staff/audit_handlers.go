@@ -5,7 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 )
 
 // StaffWorkspaceAuditList is a page of one Workspace's Audit log, newest first. An

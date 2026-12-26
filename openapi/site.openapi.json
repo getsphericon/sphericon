@@ -52132,6 +52132,11 @@
         },
         "description": "An Engagement tracking refusal that stands for a looked-up address or number (ADR 0120). It\ncarries no time: its row is rewritten when its Destination changes form (an Erasure keeps a\nnumber by its hash), so the time it holds is not the refusal's."
       },
+      "SiteHoldActionUrl": {
+        "type": "string",
+        "maxLength": 2048,
+        "pattern": "^https://"
+      },
       "SiteHoldingsAddressKind": {
         "type": "string",
         "enum": ["email_address", "phone_number"],
@@ -60211,10 +60216,15 @@
           },
           "reasonCode": {
             "type": "string",
-            "description": "Machine reason code the setter gave"
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Machine reason code the setter gave: lowercase letters, digits and underscores"
           },
           "message": {
             "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
             "description": "The setter's message for the Owner, to show as given"
           },
           "since": {
@@ -60224,7 +60234,7 @@
           "actionUrl": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/SiteHoldActionUrl"
               },
               {
                 "type": "null"

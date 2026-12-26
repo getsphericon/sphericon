@@ -8,6 +8,9 @@ rule:
   regex: ^\s*(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla)\()
 files:
   - src/**/*.ts
+  - ee/console/**/*.ts
   - src/**/*.tsx
+  - ee/console/**/*.tsx
 ignores:
   - src/generated/**
+  - ee/console/generated/**

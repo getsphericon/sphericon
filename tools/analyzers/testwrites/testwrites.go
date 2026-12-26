@@ -240,13 +240,13 @@ func foreignWrite(pass *analysis.Pass, call *ast.CallExpr, inTest, inTestFunc bo
 // handler is an external test package that reaches it through the harness's server, so the
 // handler is not one of its imports.
 var Servers = map[string]string{
-	"gen/site":     "internal/api/site",
-	"gen/external": "internal/api/external",
-	"gen/collect":  "internal/api/collect",
-	"gen/forms":    "internal/api/forms",
-	"gen/staff":    "internal/api/staff",
-	"gen/staffee":  "ee/api/staff",
-	"gen/service":  "ee/api/service",
+	"gen/site":       "internal/api/site",
+	"gen/external":   "internal/api/external",
+	"gen/collect":    "internal/api/collect",
+	"gen/forms":      "internal/api/forms",
+	"gen/staff":      "internal/api/staff",
+	"ee/gen/staffee": "ee/api/staff",
+	"ee/gen/service": "ee/api/service",
 }
 
 // Outside names the generated clients whose server is not in this repository: the Instance is the
@@ -268,7 +268,7 @@ func pathOf(path string) (Path, bool) {
 	switch {
 	case tier.IsCore(path):
 		return Module, true
-	case strings.HasPrefix(path, tier.Module+"gen/"):
+	case strings.HasPrefix(path, tier.Module+"gen/"), strings.HasPrefix(path, tier.Module+"ee/gen/"):
 		if _, outside := Outside[strings.TrimPrefix(path, tier.Module)]; outside {
 			return "", false
 		}

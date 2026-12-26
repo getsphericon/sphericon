@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 )
 
 // ServiceTrackingHostFeedList is the Tracking domain hosts that entered or left the

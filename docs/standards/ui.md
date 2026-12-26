@@ -322,7 +322,7 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   checks a value itself only when the server reads it after a step it cannot undo (a Passkey's
   name, read once the authenticator has made the key), with that reason next to the check.
 - **An email address's syntax is the server's.** The generated schema of an `EmailAddress` is zod's
-  loose `unicodeEmail` (`orval.config.ts`): it catches a typo such as a missing `@` and takes an
+  loose `unicodeEmail` (`orval-browser.ts`): it catches a typo such as a missing `@` and takes an
   internationalized domain. The server's rule (ADR 0244) refuses the rest under the field.
 - **Every write of a form is its submit.** A form with more than one (a Broadcast's Save, the review
   of its Send and the Send itself) names the action in the submit's meta, `submit(form, { action })`

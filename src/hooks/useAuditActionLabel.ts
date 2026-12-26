@@ -4,16 +4,15 @@ import { useTranslation } from 'react-i18next'
 
 import { AuditAction } from '../generated/site-orval/models.ts'
 import { InstanceAuditAction } from '../generated/staff-orval/models.ts'
-import { AuditAction as StaffAuditAction } from '../generated/staffee-orval/models.ts'
 import type { CodeKey } from '../utils/codeKey.ts'
 
 // An action of a Workspace's Audit log or of the Instance audit log, as the contract declares it.
-type AnyAuditAction = AuditAction | StaffAuditAction | InstanceAuditAction
+type AnyAuditAction = AuditAction | InstanceAuditAction
 
 type AuditActionKey = CodeKey<AnyAuditAction>
 
 const declaredKeys = new Set<string>(
-  [AuditAction, StaffAuditAction, InstanceAuditAction].flatMap((actions) =>
+  [AuditAction, InstanceAuditAction].flatMap((actions) =>
     Object.values(actions).map((action) => camelCase(action)),
   ),
 )

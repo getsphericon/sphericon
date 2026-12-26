@@ -42,7 +42,7 @@ func ownerOf(name string) string {
 }
 
 func importedOwner(name string) string {
-	if generated, ok := strings.CutPrefix(name, "gen/"); ok {
+	if generated, ok := strings.CutPrefix(strings.TrimPrefix(name, "ee/"), "gen/"); ok {
 		owner, _, _ := strings.Cut(generated, "/")
 		return owner
 	}
@@ -76,7 +76,7 @@ func dependencies(name string, source []byte) ([]string, error) {
 			continue
 		}
 		alias := path.Base(imported)
-		if strings.HasPrefix(imported, "gen/") {
+		if strings.HasPrefix(strings.TrimPrefix(imported, "ee/"), "gen/") {
 			alias += "api"
 		}
 		if spec.Name != nil {

@@ -6,8 +6,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 

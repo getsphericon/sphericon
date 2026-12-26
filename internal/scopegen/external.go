@@ -33,7 +33,7 @@ func externalRows(doc Document) ([]string, error) {
 		return nil, err
 	}
 	return PerOperation(func(op Operation) (string, error) {
-		scopes, err := requiredScopes(op)
+		scopes, err := RequiredScopes(op)
 		if err != nil {
 			return "", err
 		}
@@ -42,7 +42,7 @@ func externalRows(doc Document) ([]string, error) {
 				return "", fmt.Errorf("%s requires %q, which is no ApiTokenScope", op, s)
 			}
 		}
-		return fmt.Sprintf("externalapi.%sOperation: %s", op.Name(), names("apitokens.Scope", scopes)), nil
+		return fmt.Sprintf("externalapi.%sOperation: %s", op.Name(), Names("apitokens.Scope", scopes)), nil
 	})(doc)
 }
 
@@ -88,7 +88,7 @@ func externalPermissionRows(doc Document) ([]string, error) {
 			}
 		}
 		if len(perms) > 0 {
-			rows = append(rows, fmt.Sprintf("externalapi.%sOperation: %s", op.Name(), names("memberships.Perm", perms)))
+			rows = append(rows, fmt.Sprintf("externalapi.%sOperation: %s", op.Name(), Names("memberships.Perm", perms)))
 		}
 	}
 	return rows, nil

@@ -15,7 +15,7 @@ import (
 func TestEveryUniqueConstraintOfTheEditionIsDeclaredByItsOwner(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	problems := constraintcheck.Problems(t, "../..", env.SQLDB, func(owner string) bool { return strings.HasPrefix(owner, "ee/") })
+	problems := constraintcheck.Problems(t, testhelper.ProjectRoot(), constraintcheck.Module{Path: "github.com/getsphericon/sphericon/ee", Dir: ".."}, env.SQLDB, func(owner string) bool { return strings.HasPrefix(owner, "ee/") })
 
 	assert.Empty(t, problems)
 }

@@ -1,3 +1,4 @@
 {
-  "addExtensions": true
+  "addExtensions": true,
+  "generatedRouteTree": "./src/edition/routeTree.gen.ts"
 }

@@ -5,8 +5,8 @@ package mapping
 
 import (
 	"fmt"
+	staffee "github.com/getsphericon/sphericon/ee/gen/staffee"
 	ent "github.com/getsphericon/sphericon/ent"
-	staffee "github.com/getsphericon/sphericon/gen/staffee"
 	response "github.com/getsphericon/sphericon/internal/api/problem/response"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"

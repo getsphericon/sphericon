@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 )
 
 // ServiceUserFeedList is the Users created, changed or deleted since a cursor, each with their

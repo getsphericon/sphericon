@@ -12,7 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/eetest"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )

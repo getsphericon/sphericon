@@ -414,8 +414,8 @@ func isEntity(n *types.Named) bool {
 	return ok && entx.KindOf(n) == entx.Entity
 }
 
-// isResource is a type of a generated API package (gen/site, gen/external, ...).
+// isResource is a type of a generated API package (gen/site, ee/gen/service, ...).
 func isResource(n *types.Named) bool {
 	pkg := n.Obj().Pkg()
-	return pkg != nil && strings.HasPrefix(pkg.Path(), tier.Module+"gen/")
+	return pkg != nil && (strings.HasPrefix(pkg.Path(), tier.Module+"gen/") || strings.HasPrefix(pkg.Path(), tier.Module+"ee/gen/"))
 }

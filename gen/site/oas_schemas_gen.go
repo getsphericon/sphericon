@@ -43174,6 +43174,72 @@ func (o NilSiteEventReference) Ptr() *SiteEventReference {
 	return &v
 }
 
+// NewNilSiteHoldActionURL returns new NilSiteHoldActionURL with value set to v.
+func NewNilSiteHoldActionURL(v SiteHoldActionURL) NilSiteHoldActionURL {
+	return NilSiteHoldActionURL{
+		Value: v,
+	}
+}
+
+// NilSiteHoldActionURL is nullable SiteHoldActionURL.
+type NilSiteHoldActionURL struct {
+	Value SiteHoldActionURL
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteHoldActionURL) SetTo(v SiteHoldActionURL) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteHoldActionURL) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteHoldActionURL) SetToNull() {
+	o.Null = true
+	var v SiteHoldActionURL
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteHoldActionURL) Get() (v SiteHoldActionURL, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteHoldActionURL) Or(d SiteHoldActionURL) SiteHoldActionURL {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteHoldActionURLFromPtr returns new NilSiteHoldActionURL with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteHoldActionURLFromPtr(v *SiteHoldActionURL) NilSiteHoldActionURL {
+	if v == nil {
+		return NilSiteHoldActionURL{
+			Null: true,
+		}
+	}
+	return NewNilSiteHoldActionURL(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteHoldActionURL) Ptr() *SiteHoldActionURL {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteOnsiteFormLiveSegment returns new NilSiteOnsiteFormLiveSegment with value set to v.
 func NewNilSiteOnsiteFormLiveSegment(v SiteOnsiteFormLiveSegment) NilSiteOnsiteFormLiveSegment {
 	return NilSiteOnsiteFormLiveSegment{
@@ -81166,6 +81232,8 @@ func (s *SiteHeldTrackingRefusal) SetProvenance(val EngagementTrackingProvenance
 	s.Provenance = val
 }
 
+type SiteHoldActionURL string
+
 // How a Privacy request lookup read the address typed: as an email address, or as a phone number.
 // Ref: #/components/schemas/SiteHoldingsAddressKind
 type SiteHoldingsAddressKind string
@@ -100662,14 +100730,14 @@ type SiteWorkspaceHold struct {
 	ID EntityID `json:"id"`
 	// The setter's key, unique per Workspace.
 	Key string `json:"key"`
-	// Machine reason code the setter gave.
+	// Machine reason code the setter gave: lowercase letters, digits and underscores.
 	ReasonCode string `json:"reasonCode"`
 	// The setter's message for the Owner, to show as given.
 	Message string `json:"message"`
 	// When the hold was set.
 	Since Timestamp `json:"since"`
 	// Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given.
-	ActionURL NilString `json:"actionUrl"`
+	ActionURL NilSiteHoldActionURL `json:"actionUrl"`
 }
 
 // GetID returns the value of ID.
@@ -100698,7 +100766,7 @@ func (s *SiteWorkspaceHold) GetSince() Timestamp {
 }
 
 // GetActionURL returns the value of ActionURL.
-func (s *SiteWorkspaceHold) GetActionURL() NilString {
+func (s *SiteWorkspaceHold) GetActionURL() NilSiteHoldActionURL {
 	return s.ActionURL
 }
 
@@ -100728,7 +100796,7 @@ func (s *SiteWorkspaceHold) SetSince(val Timestamp) {
 }
 
 // SetActionURL sets the value of ActionURL.
-func (s *SiteWorkspaceHold) SetActionURL(val NilString) {
+func (s *SiteWorkspaceHold) SetActionURL(val NilSiteHoldActionURL) {
 	s.ActionURL = val
 }
 

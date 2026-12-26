@@ -12,7 +12,7 @@ func main() {
 	if err := scopegen.CheckSystemEventProjections(); err != nil {
 		log.Fatal(err)
 	}
-	if err := scopegen.WriteAll(); err != nil {
+	if err := scopegen.Write(scopegen.Tables); err != nil {
 		log.Fatal(err)
 	}
 	if err := scopegen.FieldNames.Write(); err != nil {

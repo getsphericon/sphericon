@@ -11,9 +11,12 @@ rule:
   pattern: resolveLocale($$$)
 files:
   - src/**/*.ts
+  - ee/console/**/*.ts
   - src/**/*.tsx
+  - ee/console/**/*.tsx
 ignores:
   - src/generated/**
+  - ee/console/generated/**
   - '**/*.test.ts'
   - '**/*.test.tsx'
   # The Instance's language itself: the i18n setup, the hook that falls back to it and the Staff
@@ -21,6 +24,7 @@ ignores:
   - src/i18n.ts
   - src/hooks/useFormat.ts
   - src/console/**
+  - ee/console/**
   # The profile names the Regional format options in the language of the UI.
   - src/pages/account/profile.tsx
   # Country names are words of the interface, in the Instance's language.

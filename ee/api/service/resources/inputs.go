@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )

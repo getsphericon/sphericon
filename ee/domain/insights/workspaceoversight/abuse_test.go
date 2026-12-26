@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ee/eetest"

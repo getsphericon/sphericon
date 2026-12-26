@@ -97,6 +97,7 @@ for (const { where, url } of matches(
 const reserved = /(^|\.)example\.(com|org|net)$|\.(example|test|invalid|localhost)$/
 const consoleSources = [
   'src',
+  'ee/console',
   'locales',
   ':(exclude,attr:linguist-generated=true)',
   ':(exclude,glob)**/*.test.ts',

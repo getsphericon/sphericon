@@ -10,7 +10,7 @@ import { createLink } from '@tanstack/react-router'
 import type { LinkComponent } from '@tanstack/react-router'
 import { forwardRef } from 'react'
 
-import type { FileRoutesByTo } from '../routeTree.gen.ts'
+import type { FileRoutesByTo } from '#edition/routeTree.gen.ts'
 
 // A page of a Workspace that takes no params but the Workspace's: what a link with only
 // `params={{ workspaceId }}` may lead to.

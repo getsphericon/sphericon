@@ -5,7 +5,7 @@ package resources
 
 import (
 	workspaceoversight "github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
-	service "github.com/getsphericon/sphericon/gen/service"
+	service "github.com/getsphericon/sphericon/ee/gen/service"
 	holds "github.com/getsphericon/sphericon/internal/domain/sending/holds"
 )
 

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -23,8 +23,8 @@ import (
 // goverter:extend optDebug
 // goverter:extend optNonEmpty
 // goverter:extend optNonZero
-// goverter:extend github.com/getsphericon/sphericon/gen/service:NewOptStringFromPtr
-// goverter:extend github.com/getsphericon/sphericon/gen/service:NewOptInt32FromPtr
+// goverter:extend github.com/getsphericon/sphericon/ee/gen/service:NewOptStringFromPtr
+// goverter:extend github.com/getsphericon/sphericon/ee/gen/service:NewOptInt32FromPtr
 // goverter:useZeroValueOnPointerInconsistency
 type Converter interface {
 	// No problem has a type or an instance URI: the code says what it is.

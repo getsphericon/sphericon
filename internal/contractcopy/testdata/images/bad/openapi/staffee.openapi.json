@@ -1,1 +1,0 @@
-{ "components": { "schemas": { "Member": { "properties": { "badge": { "$ref": "#/components/schemas/ImageUrl", "x-untrusted": true } } } } } }

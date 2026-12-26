@@ -22,9 +22,12 @@ rule:
     - pattern: $D.setHours($$$)
 files:
   - src/**/*.ts
+  - ee/console/**/*.ts
   - src/**/*.tsx
+  - ee/console/**/*.tsx
 ignores:
   - src/generated/**
+  - ee/console/generated/**
   - src/test/**
   - '**/*.test.ts'
   - '**/*.test.tsx'

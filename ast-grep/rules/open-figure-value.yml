@@ -74,7 +74,10 @@ rule:
         - has: { field: value, matches: value-pattern }
 files:
   - src/**/*.ts
+  - ee/console/**/*.ts
   - src/**/*.tsx
+  - ee/console/**/*.tsx
 ignores:
   - src/generated/**
+  - ee/console/generated/**
   - src/components/openFigure/**

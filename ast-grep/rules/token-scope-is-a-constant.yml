@@ -35,4 +35,5 @@ files:
   - '**/*.go'
 ignores:
   - gen/**
+  - ee/gen/**
   - ent/**

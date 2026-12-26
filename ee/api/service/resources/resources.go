@@ -6,8 +6,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
+	serviceapi "github.com/getsphericon/sphericon/ee/gen/service"
 	"github.com/getsphericon/sphericon/ent"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -33,9 +33,9 @@ const PeriodLayout = "2006-01"
 // goverter:extend ServiceEntityID
 // goverter:extend ServiceEntityKey
 // goverter:extend serviceTimestamp
-// goverter:extend github.com/getsphericon/sphericon/gen/service:NewNilStringFromPtr
+// goverter:extend github.com/getsphericon/sphericon/ee/gen/service:NewNilStringFromPtr
 // goverter:extend serviceNilTimestamp
-// goverter:extend github.com/getsphericon/sphericon/gen/service:NewOptString
+// goverter:extend github.com/getsphericon/sphericon/ee/gen/service:NewOptString
 // goverter:extend serviceOptEmail
 // goverter:extend serviceOptAddress
 // goverter:extend serviceOptTimestamp

@@ -8,8 +8,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 	"github.com/getsphericon/sphericon/ent"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -36,11 +36,11 @@ import (
 // goverter:extend StaffeeEntityID
 // goverter:extend StaffeeEntityKey
 // goverter:extend staffTimestamp
-// goverter:extend github.com/getsphericon/sphericon/gen/staffee:NewNilStringFromPtr
+// goverter:extend github.com/getsphericon/sphericon/ee/gen/staffee:NewNilStringFromPtr
 // goverter:extend nilTimestamp
 // goverter:extend staffAuditDiff
 // goverter:extend staffAuditCredential
-// goverter:extend github.com/getsphericon/sphericon/gen/staffee:NewNilFloat64FromPtr
+// goverter:extend github.com/getsphericon/sphericon/ee/gen/staffee:NewNilFloat64FromPtr
 // goverter:extend count
 // goverter:extend nilSource
 type StaffConverter interface {

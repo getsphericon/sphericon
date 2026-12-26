@@ -57,15 +57,17 @@ func TestCheckPassesUnrelatedValuesAndGoBounds(t *testing.T) {
 	require.Empty(t, findings)
 }
 
+var imageSpecs = []string{"openapi/site.openapi.json", "openapi/staff.openapi.json"}
+
 // An untrusted image field of a contract the console renders is held back by the click-to-load
 // rule (rule 20) under its name, in every one of the rule's lists, or named Member-written in it.
 // Here: coverImage is an image by its name and on no list, logo, an ImageUrl, is on one list of
 // two, and banner is an ImageUrl that may be null, as OpenAPI 3.2 writes it (an anyOf with null).
 func TestCheckImagesFlagsAnUntrustedImageTheRuleMisses(t *testing.T) {
-	findings, err := contractcopy.CheckImages("testdata/images/bad", "openapi")
+	findings, err := contractcopy.CheckImages("testdata/images/bad", imageSpecs)
 	require.NoError(t, err)
 	fields := lo.Map(findings, func(f string, _ int) string { return strings.SplitN(f, ": rule ", 2)[0] })
-	require.Equal(t, []string{"site.openapi.json: Contact.banner", "site.openapi.json: Contact.coverImage", "site.openapi.json: Contact.logo"}, fields)
+	require.Equal(t, []string{"openapi/site.openapi.json: Contact.banner", "openapi/site.openapi.json: Contact.coverImage", "openapi/site.openapi.json: Contact.logo"}, fields)
 
 	require.Contains(t, findings[0], "rule 20: ")
 }
@@ -73,14 +75,14 @@ func TestCheckImagesFlagsAnUntrustedImageTheRuleMisses(t *testing.T) {
 // An image field the rule holds, one it names Member-written and an untrusted field that is no
 // image pass; so does an image field nobody marks untrusted.
 func TestCheckImagesPassesTheFieldsTheRuleAccountsFor(t *testing.T) {
-	findings, err := contractcopy.CheckImages("testdata/images/clean", "openapi")
+	findings, err := contractcopy.CheckImages("testdata/images/clean", imageSpecs)
 	require.NoError(t, err)
 	require.Empty(t, findings)
 }
 
 // The repository's own contracts and rule agree.
 func TestTheClickToLoadRuleHoldsEveryUntrustedImageOfTheConsole(t *testing.T) {
-	findings, err := contractcopy.CheckImages("../..", "openapi")
+	findings, err := contractcopy.CheckImages("../..", contractcopy.ConsoleSpecs)
 	require.NoError(t, err)
 	require.Empty(t, findings)
 }

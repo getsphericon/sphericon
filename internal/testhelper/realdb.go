@@ -9,8 +9,7 @@ import (
 	"fmt"
 	"hash/fnv"
 	"net/url"
-	"os"
-	"path/filepath"
+	"os/exec"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -363,23 +362,14 @@ var sharedDatabaseURL = sync.OnceValues(func() (string, error) {
 	return cfg.DatabaseURL, nil
 })
 
-// projectRoot is the nearest directory above the test's working directory (its package's) that
-// holds this module's go.mod: the Analytics store's module (ee/analyticsstore, ADR 0347) has a
-// go.mod of its own below it, and its tests run on this harness. Source paths cannot say it: the build runs with -trimpath (GOFLAGS in .mise.toml),
+// ProjectRoot is the directory of this module, wherever the test that runs on this harness lives: a module
+// that imports this one (the Analytics store's, ADR 0347) has a go.mod of its own, and only Go knows where
+// it takes this one from. Source paths cannot say it: the build runs with -trimpath (GOFLAGS in .mise.toml),
 // so runtime.Caller reports the import path, not a file on disk.
-var projectRoot = sync.OnceValue(func() string {
-	dir, err := os.Getwd()
+var ProjectRoot = sync.OnceValue(func() string {
+	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/getsphericon/sphericon").Output()
 	if err != nil {
-		panic(fmt.Sprintf("testhelper: working directory: %v", err))
+		panic(fmt.Sprintf("testhelper: find the module's directory: %v", err))
 	}
-	for {
-		if mod, err := os.ReadFile(filepath.Join(dir, "go.mod")); err == nil && strings.HasPrefix(string(mod), "module github.com/getsphericon/sphericon\n") {
-			return dir
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			panic("testhelper: no go.mod above the working directory")
-		}
-		dir = parent
-	}
+	return strings.TrimSpace(string(out))
 })

@@ -14,7 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/api/staff/staffeeerror"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
-	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	staffeeapi "github.com/getsphericon/sphericon/ee/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"

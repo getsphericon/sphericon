@@ -989,7 +989,7 @@ func (fixturesTemplate) Hash() (string, error) {
 	}
 	parts := []string{at.Format(time.RFC3339Nano)}
 	for _, dir := range []string{"migrations", "fixtures"} {
-		sum, err := dirhash.HashDir(filepath.Join(projectRoot(), dir), dir, dirhash.Hash1)
+		sum, err := dirhash.HashDir(filepath.Join(ProjectRoot(), dir), dir, dirhash.Hash1)
 		if err != nil {
 			return "", err
 		}
@@ -1017,7 +1017,7 @@ func migrateFixtures(ctx context.Context, sqlDB *sql.DB, cfg *config.Config, dat
 	if err != nil {
 		return err
 	}
-	return fixtures.LoadAt(ctx, sqlDB, cipher, filepath.Join(projectRoot(), "fixtures"), at, datasets...)
+	return fixtures.LoadAt(ctx, sqlDB, cipher, filepath.Join(ProjectRoot(), "fixtures"), at, datasets...)
 }
 
 // runInstant is the instant the fixtures of this test run are dated from, which the test database
@@ -1122,7 +1122,7 @@ func fixtureStorage(i do.Injector) (app.Storage, error) {
 	if err != nil || bucket == nil {
 		return app.Storage{}, err
 	}
-	err = fixtures.StoreFiles(ctx, bucket, filepath.Join(projectRoot(), "fixtures", "images"))
+	err = fixtures.StoreFiles(ctx, bucket, filepath.Join(ProjectRoot(), "fixtures", "images"))
 	if err != nil {
 		cleanup.Close(bucket, "the test storage")
 		return app.Storage{}, fmt.Errorf("store the fixture files: %w", err)
@@ -1135,7 +1135,7 @@ func fixtureStorage(i do.Injector) (app.Storage, error) {
 // names, so an empty file empties it, written into the empty directory. Like fixtureStorage it opens with a background context:
 // Setup has none to pass, and a test that holds one is not asked to pass it (contextcheck): WithFirstRun only names it, as fixtureStorage is named.
 func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string, keep ...string) error {
-	root := filepath.Join(projectRoot(), "fixtures")
+	root := filepath.Join(ProjectRoot(), "fixtures")
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		return err

@@ -7,9 +7,7 @@ const (
 	forms     = "openapi/forms.openapi.json"
 	site      = "openapi/site.openapi.json"
 	external  = "openapi/external.openapi.json"
-	service   = "openapi/service.openapi.json"
 	staff     = "openapi/staff.openapi.json"
-	staffee   = "openapi/staffee.openapi.json"
 	telemetry = "openapi/telemetry.openapi.json"
 )
 
@@ -102,15 +100,15 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "HoldReasonCode", Doc: "is the machine code of a Hold's reason.",
-		Spec: service, Schema: "HoldInput", Property: "reasonCode", Owners: []string{"Hold"},
+		Spec: site, Schema: "SiteWorkspaceHold", Property: "reasonCode", Owners: []string{"Hold"},
 	},
 	{
 		Name: "HoldMessage", Doc: "is the message a Hold shows the Workspace's Owner.",
-		Spec: service, Schema: "HoldInput", Property: "message", Owners: []string{"Hold"},
+		Spec: site, Schema: "SiteWorkspaceHold", Property: "message", Owners: []string{"Hold"},
 	},
 	{
 		Name: "HoldActionURL", Doc: "is where an Owner or Admin can resolve a Hold.",
-		Spec: service, Schema: "HoldActionUrl", Owners: []string{"Hold"},
+		Spec: site, Schema: "SiteHoldActionUrl", Owners: []string{"Hold"},
 	},
 	{
 		Name: "MaxPerDay", Doc: "is a rolling 24-hour limit: a Provider limit's daily value or a Send cap.",
@@ -535,11 +533,6 @@ var Bounds = []Bound{
 		Name: "RegionalFormat", Doc: "is the BCP 47 tag of how the app shows a User dates, times and numbers.",
 		Spec: site, Schema: "RegionalFormat", Owners: []string{"User"},
 	},
-	{
-		Name: "SuspensionReason", Doc: "is why a Workspace is suspended, which its owners are told.",
-		Spec: staffee, Schema: "StaffSuspendInput", Property: "reason",
-		Owners: []string{"internal/domain/identity/suspension"},
-	},
 }
 
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.
@@ -576,10 +569,6 @@ var transportReads = []TransportBound{
 	{Spec: site, Schema: "SitePrivacyErasureInput", Property: "address", Doc: "is the address or number an erasure finds the person by; it writes no address."},
 	{Spec: external, Schema: "PrivacyErasureInput", Property: "address", Doc: "is the address or number an erasure finds the person by; it writes no address."},
 	{Spec: site, Schema: "SitePrivacyRequestInput", Property: email, Doc: "is the address an export finds its Contact by; it writes no address."},
-	{Spec: service, Parameter: "UsagePeriodQuery", Doc: "is the period a read of the usage covers."},
-	{Spec: service, Operation: "ServiceTrackingHostFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},
-	{Spec: service, Operation: "ServiceUserFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},
-	{Spec: service, Operation: "ServiceWorkspaceFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},
 	{Spec: staff, Operation: "StaffJobs_list", Parameter: limit, Doc: "is the size of the job queue page a read returns."},
 	{
 		Spec: collect, Schema: "IdentityToken",

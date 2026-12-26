@@ -29,18 +29,20 @@ func TestEachServerImportsTheClientItServes(t *testing.T) {
 }
 
 // TestEveryGeneratedClientHasAServerOrIsOutside keeps the analyzer from treating a generated client as
-// an API without saying who serves it: each package under gen/ is either in Servers, with the handler
+// an API without saying who serves it: each package under gen/ and ee/gen/ is either in Servers, with the handler
 // that serves it, or in Outside, with the service that does and is not this repository's, never both.
 func TestEveryGeneratedClientHasAServerOrIsOutside(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
-	dirs, err := filepath.Glob(filepath.Join(root, "gen", "*", "*.go"))
-	require.NoError(t, err)
-	require.NotEmpty(t, dirs)
-	for _, file := range dirs {
-		client := "gen/" + filepath.Base(filepath.Dir(file))
-		_, served := testwrites.Servers[client]
-		_, outside := testwrites.Outside[client]
-		assert.NotEqual(t, served, outside, "%s must be in exactly one of Servers (the handler that serves it) and Outside (a server outside this repository)", client)
+	for _, tree := range []string{"gen", "ee/gen"} {
+		files, err := filepath.Glob(filepath.Join(root, tree, "*", "*.go"))
+		require.NoError(t, err)
+		require.NotEmpty(t, files)
+		for _, file := range files {
+			client := tree + "/" + filepath.Base(filepath.Dir(file))
+			_, served := testwrites.Servers[client]
+			_, outside := testwrites.Outside[client]
+			assert.NotEqual(t, served, outside, "%s must be in exactly one of Servers (the handler that serves it) and Outside (a server outside this repository)", client)
+		}
 	}
 	for client := range testwrites.Outside {
 		assert.NotContains(t, testwrites.Servers, client)
