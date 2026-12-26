@@ -95,6 +95,16 @@ func PtrVia[S any, T any, O getter[S]](o O, f func(S) T) *T {
 	return nil
 }
 
+// Via is the option's value mapped through f, the zero value when it is unset/null: an optional enum
+// of a request whose module reads the empty one as "none given".
+func Via[S any, T any, O getter[S]](o O, f func(S) T) T {
+	if v, ok := o.Get(); ok {
+		return f(v)
+	}
+	var none T
+	return none
+}
+
 // option is implemented by every ogen Opt*/OptNil* value type: IsSet reports whether the key was
 // present, and Get whether it carried a value (an OptNil's explicit null is present, without one).
 type option[T any] interface {

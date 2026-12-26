@@ -17308,10 +17308,10 @@ func (s *Server) handleEventPropertiesListRequest(args [0]string, argsEscaped bo
 //
 // An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that holds
 // one of them and changes nothing on it. A live Event of a person the Workspace does not know creates
-// the Contact with the keys the Event carries; an Event whose only key is an email address at a domain
-// that cannot receive mail fails. Events with `backfill: true` create no Contact: those of an unknown
-// person are recorded without one and are not linked later, so load the Contacts first, through
-// `POST /contacts/batch`.
+// the Contact with the keys the Event carries; it fails when its only key is an email address at a
+// domain that cannot receive mail or a phone that is no international number. Events with
+// `backfill: true` create no Contact: those of an unknown person are recorded without one and are not
+// linked later, so load the Contacts first, through `POST /contacts/batch`.
 //
 // The Events are written as the HTTP API Data source. A Contact an Event creates is a claim without
 // consent: it is not a confirmation of a subscription, and it gets no marketing email until a consent
@@ -18409,12 +18409,13 @@ func (s *Server) handleHTTPStepPreviewsCreateRequest(args [0]string, argsEscaped
 
 // handleImagesCreateRequest handles Images_create operation.
 //
-// Upload a picture: the file's bytes as the body, stored as they are. Its type is read from the bytes,
-// whatever the request says: a PNG, a JPEG or a GIF (an animated one included); anything else, an SVG
-// or a WebP among them, is refused (400). A file larger than the Instance's image limit, 5 MiB unless
-// its operator set another, is refused (413). An Instance with no storage for uploads answers 409 with
-// the code `image_storage_not_configured`. The address in the answer is public and permanent: whoever
-// has it sees the picture.
+// Upload a picture: the file's bytes as the body, stored as they are. Send them as
+// `application/octet-stream`, whatever the picture's type: another content type is refused (415). The
+// type is read from the bytes: a PNG, a JPEG or a GIF (an animated one included); anything else, an
+// SVG or a WebP among them, is refused (400). A file larger than the Instance's image limit, 5 MiB
+// unless its operator set another, is refused (413). An Instance with no storage for uploads answers
+// 409 with the code `image_storage_not_configured`. The address in the answer is public and permanent:
+// whoever has it sees the picture.
 //
 // POST /images
 func (s *Server) handleImagesCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

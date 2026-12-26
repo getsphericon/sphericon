@@ -29,7 +29,7 @@ func contactsBy(t *testing.T, c *externalapi.Client, filter externalapi.Contacts
 // narrows it further. An unknown Segment, and one of another Workspace, are not found.
 func TestExternalContactsListKeepsTheContactsOfASegment(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead)
 	pro := externalapi.NewOptEntityID(entityIDString(fixtures.SegmentProPlanID))
 	console, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentProPlanID),
@@ -48,6 +48,16 @@ func TestExternalContactsListKeepsTheContactsOfASegment(t *testing.T) {
 	testhelper.ExternalRefusal(t, foreign, http.StatusNotFound)
 }
 
+// Who is in a Segment is read by a token that reads Segments.
+func TestExternalContactsListOfASegmentTakesTheScopeOfSegments(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).ContactsList(t.Context(),
+		externalapi.ContactsListParams{SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentProPlanID))})
+
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+}
+
 // SxCursor's Contact A is the only one that carries its Tag B; the name matches whatever its case.
 func TestExternalContactsListKeepsTheContactsOfATag(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -60,25 +70,18 @@ func TestExternalContactsListKeepsTheContactsOfATag(t *testing.T) {
 	assert.Empty(t, unknown)
 }
 
-// A Contact written since is in the list of the changed ones, one created since in the list of the new
-// ones too; a Contact nobody touched is in neither.
+// Fixtures: Liam was created two days ago and Emma four, both changed yesterday; Noah was created six
+// days ago and never changed.
 func TestExternalContactsListKeepsTheContactsCreatedOrChangedSince(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-	since := externalapi.NewOptTimestamp(externalapi.Timestamp(time.Now().Add(-time.Minute)))
-	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ContactID: entityIDString(fixtures.ContactAliceID)})
-	require.NoError(t, err)
-	// test writes: the changed Contact is what the filter under test must find
-	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{City: externalapi.NewOptNilContactCity("Lisbon")},
-		externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactAliceID), IfMatch: read.ETag})
-	require.NoError(t, err)
-	// test writes: the new Contact is what the filter under test must find
-	made, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("since@example.com")}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	since := func(ago time.Duration) externalapi.OptTimestamp {
+		return externalapi.NewOptTimestamp(externalapi.Timestamp(time.Now().Add(-ago)))
+	}
 
-	changed := contactsBy(t, c, externalapi.ContactsListParams{UpdatedAfter: since})
-	created := contactsBy(t, c, externalapi.ContactsListParams{CreatedAfter: since})
+	created := contactsBy(t, c, externalapi.ContactsListParams{CreatedAfter: since(3 * 24 * time.Hour)})
+	changed := contactsBy(t, c, externalapi.ContactsListParams{UpdatedAfter: since(36 * time.Hour)})
 
-	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.ContactAliceID), made.Response.ID}, changed)
-	assert.Equal(t, []externalapi.EntityID{made.Response.ID}, created)
+	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.ContactLiamID)}, created)
+	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.ContactLiamID), entityIDString(fixtures.ContactEmmaID)}, changed)
 }

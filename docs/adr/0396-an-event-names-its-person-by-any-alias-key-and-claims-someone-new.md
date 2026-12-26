@@ -34,8 +34,9 @@ create the Contact of someone new.
   `POST /contacts/batch` or through `POST /confirmations`.
 - **A key that cannot be used is left out when another names the person**: an email at a domain that
   cannot receive mail (ADR 0117) and a phone that is no international number. When it is the only
-  key, the Event fails and says why, since it would be recorded of nobody.
-- **A Backfill creates no Contact**, as in ADR 0339. History is loaded after the Contacts it is about.
+  key, a live Event fails and says why, since it would be recorded of nobody.
+- **A Backfill creates no Contact**, as in ADR 0339. History is loaded after the Contacts it is about, and
+  an Event of someone unknown is recorded without one, whatever its keys.
 
 ## Considered options
 

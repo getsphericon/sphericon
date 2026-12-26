@@ -259,8 +259,8 @@ interface Events {
    *
    * An Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that
    * holds one of them and changes nothing on it. A live Event of a person the Workspace does not
-   * know creates the Contact with the keys the Event carries; an Event whose only key is an email
-   * address at a domain that cannot receive mail fails. Events with `backfill: true` create no
+   * know creates the Contact with the keys the Event carries; it fails when its only key is an email
+   * address at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no
    * Contact: those of an unknown person are recorded without one and are not linked later, so load
    * the Contacts first, through `POST /contacts/batch`.
    *

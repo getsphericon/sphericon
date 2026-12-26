@@ -254,11 +254,7 @@ func (m *Module) recordings(ctx context.Context, s *ent.Scoped, inputs []Input) 
 			continue
 		}
 		unknown = append(unknown, i)
-		claims = append(claims, contacts.UpsertInput{
-			SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone, Claimed: true,
-			// A number that cannot be read does not cost the Event its other keys.
-			LeavesOutBadPhone: true,
-		})
+		claims = append(claims, claimOf(in.keys(), nil))
 	}
 	claims, err := m.contacts.WithReachableEmails(ctx, s, claims)
 	if err != nil {

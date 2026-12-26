@@ -75,8 +75,9 @@ func TestRecordClaimsAContactForSomeoneNew(t *testing.T) {
 
 			created := createdSince(t, env, before)
 			assert.Equal(t, []person{tc.want}, created, "the repeat creates none")
-			attached := lo.Map(queuedCollected(t, env), func(e *events.CollectedEvent, _ int) bool { return e.ContactID > before })
-			assert.Equal(t, []bool{true}, attached, "the Event is the new Contact's")
+			claimed := newestContact(t, env)
+			attached := lo.Map(queuedCollected(t, env), func(e *events.CollectedEvent, _ int) int64 { return e.ContactID })
+			assert.Equal(t, []int64{claimed}, attached, "the Event is the new Contact's")
 		})
 	}
 }

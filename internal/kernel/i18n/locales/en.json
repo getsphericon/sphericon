@@ -392,6 +392,7 @@
   "errors.template_purpose_unknown": "the purpose must be marketing or transactional",
   "errors.transactional_provider_unavailable": "the provider did not take the message: nothing was sent, send it again",
   "errors.transactional_template_marketing": "a transactional send uses only transactional templates; this template is for marketing",
+  "errors.transactional_needs_approval": "refused: sending this email needs a person's approval",
   "errors.transactional_tracked_copies": "an email with cc or bcc cannot be tracked",
   "errors.attachments_too_large": "the attachments are over 2 MiB together",
   "errors.attachment_name_too_long": "an attachment's name is over 255 bytes",

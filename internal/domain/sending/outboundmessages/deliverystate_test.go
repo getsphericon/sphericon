@@ -44,28 +44,30 @@ func TestTheSendsOwnDecisionIsTheDeliveryStateWhateverTheProviderReported(t *tes
 }
 
 // A list narrowed to a delivery state holds exactly the messages that show it, whatever mix of
-// reports a message has: over the fixtures of Workspaces that hold every state between them.
+// reports a message has. Each case names a fixture message in the state.
 func TestAListOfADeliveryStateHoldsTheMessagesThatShowIt(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := newModule(env)
-	states := []outboundmessages.DeliveryState{
-		outboundmessages.DeliveryPending, outboundmessages.DeliverySent, outboundmessages.DeliveryDelivered, outboundmessages.DeliveryBounced,
-		outboundmessages.DeliveryUndelivered, outboundmessages.DeliverySkipped, outboundmessages.DeliveryFailed, outboundmessages.DeliveryUnconfirmed,
-	}
-	shown := map[outboundmessages.DeliveryState]int{}
-	for _, workspace := range []int64{fixtures.AcmeID, fixtures.GothamID, fixtures.MeterID} {
-		s := env.DB.Scoped(workspace)
-		byState := lo.GroupBy(messagesBy(t, m, s, outboundmessages.ListFilter{}), outboundmessages.DeliveryStateOf)
-		for _, state := range states {
-			listed := messagesBy(t, m, s, outboundmessages.ListFilter{DeliveryState: state})
+	for state, c := range map[outboundmessages.DeliveryState]struct{ workspace, message int64 }{
+		outboundmessages.DeliveryPending:     {fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID},
+		outboundmessages.DeliverySent:        {fixtures.AcmeID, fixtures.OutboundMessageWelcomeID},
+		outboundmessages.DeliveryDelivered:   {fixtures.GothamID, fixtures.OutboundMessageGothamGoogleClickedID},
+		outboundmessages.DeliveryBounced:     {fixtures.AcmeID, fixtures.OutboundMessageAutomationTrackedID},
+		outboundmessages.DeliveryUndelivered: {fixtures.GothamID, fixtures.OutboundMessageGothamUndeliveredID},
+		outboundmessages.DeliverySkipped:     {fixtures.AcmeID, fixtures.OutboundMessageSkippedID},
+		outboundmessages.DeliveryFailed:      {fixtures.AcmeID, fixtures.OutboundMessageFailedID},
+		outboundmessages.DeliveryUnconfirmed: {fixtures.MeterID, fixtures.OutboundMessageMeterUnconfirmedID},
+	} {
+		t.Run(string(state), func(t *testing.T) {
+			env := testhelper.Setup(t)
+			m, s := newModule(env), env.DB.Scoped(c.workspace)
+			showing := lo.Filter(messagesBy(t, m, s, outboundmessages.ListFilter{}), func(msg *ent.OutboundMessage, _ int) bool {
+				return outboundmessages.DeliveryStateOf(msg) == state
+			})
 
-			want, got := messageIDs(byState[state]), messageIDs(listed)
-			assert.Equal(t, want, got, "%s in Workspace %d", state, workspace)
-			shown[state] += len(got)
-		}
-	}
-	for _, state := range states {
-		assert.Positive(t, shown[state], "the fixtures hold a %s message", state)
+			listed := messageIDs(messagesBy(t, m, s, outboundmessages.ListFilter{DeliveryState: state}))
+
+			assert.Contains(t, listed, c.message)
+			assert.Equal(t, messageIDs(showing), listed)
+		})
 	}
 }
 

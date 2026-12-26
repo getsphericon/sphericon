@@ -46,7 +46,8 @@ the user, and "approval" is the word agent tools share for it.
   through `/api` as the caller, so a token that may send but not read is refused. The server puts no
   Contact's name in it.
 - **What cannot be sent is refused before anyone is asked**: a Broadcast its review refuses or that has no
-  recipients, a draft that Publish would refuse, a revision that is not the current one.
+  recipients, a draft that Publish would refuse, a revision that is not the current one, a Transactional
+  email `/api` refuses (its Template, addresses, variables or files).
 - **An Approval holds for one call.** The state the client carries is sealed and names the token, the
   tool, the arguments and the revisions that were shown, a Broadcast's Segment version among them: the
   agent can edit the Segment while the question waits. It ends in an hour. The approved call takes an

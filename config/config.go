@@ -425,13 +425,13 @@ type Database struct {
 	DatabaseURL string `env:"SPHERICON_DATABASE_URL,required,notEmpty"`
 }
 
-// UploadLimits bound the files a Member uploads.
+// UploadLimits bound the files uploaded to the Instance.
 type UploadLimits struct {
 	// The largest CSV file of Contacts a Member uploads to import, in bytes (50 MiB by default); a
 	// larger one is answered `413` with the limit. Raise it for a large migration.
 	CSVImport int64 `env:"SPHERICON_CSV_IMPORT_MAX_BYTES" envDefault:"52428800"`
-	// The largest picture a Member uploads to a Workspace's image library, in bytes (5 MiB by
-	// default); a larger one is refused before it is stored, answered `413` with the limit.
+	// The largest picture uploaded to a Workspace's image library, by a Member or through the API, in
+	// bytes (5 MiB by default); a larger one is refused before it is stored, answered `413` with the limit.
 	Image int64 `env:"SPHERICON_IMAGE_MAX_BYTES" envDefault:"5242880"`
 }
 

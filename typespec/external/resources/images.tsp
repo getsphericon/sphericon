@@ -76,9 +76,10 @@ interface Images {
     | ApiProblem;
 
   /**
-   * Upload a picture: the file's bytes as the body, stored as they are. Its type is read from the
-   * bytes, whatever the request says: a PNG, a JPEG or a GIF (an animated one included); anything else,
-   * an SVG or a WebP among them, is refused (400). A file larger than the Instance's image limit, 5 MiB
+   * Upload a picture: the file's bytes as the body, stored as they are. Send them as
+   * `application/octet-stream`, whatever the picture's type: another content type is refused (415). The
+   * type is read from the bytes: a PNG, a JPEG or a GIF (an animated one included); anything else, an
+   * SVG or a WebP among them, is refused (400). A file larger than the Instance's image limit, 5 MiB
    * unless its operator set another, is refused (413). An Instance with no storage for uploads answers
    * 409 with the code `image_storage_not_configured`. The address in the answer is public and permanent:
    * whoever has it sees the picture.

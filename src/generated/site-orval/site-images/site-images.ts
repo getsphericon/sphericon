@@ -84,8 +84,8 @@ export const getSiteImagesCreateUrl = (workspaceId: string,) => {
 
 /**
  * Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they
- * are. Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG
- * or a GIF (an animated one included); anything else, an SVG or a WebP among them, is refused
+ * are, as `application/octet-stream`. Its type is read from the bytes, whatever the file name says: a
+ * PNG, a JPEG or a GIF (an animated one included); anything else, an SVG or a WebP among them, is refused
  * (400). A file larger than the Instance's image limit is refused before it is stored (413). The
  * answer is 409 with code `image_storage_not_configured` when the Instance has no storage for
  * uploads. Every Member who may edit a message may upload.
@@ -166,8 +166,8 @@ workspaceId: string;data: Blob}
 
     /**
  * Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they
- * are. Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG
- * or a GIF (an animated one included); anything else, an SVG or a WebP among them, is refused
+ * are, as `application/octet-stream`. Its type is read from the bytes, whatever the file name says: a
+ * PNG, a JPEG or a GIF (an animated one included); anything else, an SVG or a WebP among them, is refused
  * (400). A file larger than the Instance's image limit is refused before it is stored (413). The
  * answer is 409 with code `image_storage_not_configured` when the Instance has no storage for
  * uploads. Every Member who may edit a message may upload.

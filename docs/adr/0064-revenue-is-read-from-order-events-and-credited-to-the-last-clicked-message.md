@@ -2,6 +2,10 @@
 status: accepted
 ---
 
+> **Amended by [[0396-an-event-names-its-person-by-any-alias-key-and-claims-someone-new]]:** a live order Event of
+> someone the Workspace does not know creates their Contact, as a claim without consent; an Order of a
+> Backfill still creates none.
+
 > **Amended by [[0394-the-overview-shows-the-last-30-days-and-the-analytics-summary-any-dates]]:** the overview
 > shows the revenue of the last 30 days, and the analytics' Summary over any dates.
 

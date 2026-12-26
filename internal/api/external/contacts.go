@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
@@ -15,8 +16,14 @@ import (
 )
 
 // ContactsList lists the Workspace's Contacts, or the ones a Segment matches now, ascending by id: the
-// order of the console (ADR 0342).
+// order of the console (ADR 0342). Who is in a Segment tells what its Condition asks, so it takes the
+// scope that reads Segments too.
 func (h *Handlers) ContactsList(ctx context.Context, params externalapi.ContactsListParams) (*externalapi.ContactPage, error) {
+	if params.SegmentID.IsSet() {
+		if err := auth.RequireTokenScopes(ctx, apitokens.ScopeSegmentsRead); err != nil {
+			return nil, err
+		}
+	}
 	in := inputs.ContactsListInput(params)
 	in.Page = pagination.ParamsOf(params.Page, params.PageSize)
 	page, err := h.Segments.ContactsList(ctx, auth.TokenScoped(ctx), in)

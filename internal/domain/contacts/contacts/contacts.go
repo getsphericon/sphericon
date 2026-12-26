@@ -1189,10 +1189,10 @@ func (f Filter) inStates() predicate.Contact {
 	return contact.Or(kept...)
 }
 
-// List returns one page of the Workspace's Contacts, ascending by id, narrowed by f: the one list /ui
-// and /api both read (ADR 0342).
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[*ent.Contact], error) {
-	q := s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).Where(f.Where()...)
+// List returns one page of the Workspace's Contacts, ascending by id, narrowed by f and to the ones
+// among keeps (a Segment's members): the one list /ui and /api both read (ADR 0342).
+func List(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter, among ...predicate.Contact) (pagination.Page[*ent.Contact], error) {
+	q := s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).Where(f.Where()...).Where(among...)
 	return pagination.List(ctx, p, q.Order(ent.Asc(contact.FieldID)))
 }
 
@@ -1204,7 +1204,7 @@ type Listed struct {
 
 // ListWithStates is List with each Contact's Channel states, read for the whole page at once.
 func (m *Module) ListWithStates(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[Listed], error) {
-	page, err := m.List(ctx, s, p, f)
+	page, err := List(ctx, s, p, f)
 	if err != nil {
 		return pagination.Page[Listed]{}, err
 	}
