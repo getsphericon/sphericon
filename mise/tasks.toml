@@ -814,8 +814,8 @@ for language in CSharp Java PHP Python Ruby; do
   kiota generate -d tmp/sdks/contract.json -l "$language" -n Sphericon -c ApiClient -o "tmp/sdks/$language" --backing-store --log-level Error
 done
 pnpm exec orval --input openapi/external.openapi.json --output tmp/sdks/Node/client.ts --client fetch
-# The Go SDK's own options, as they are on its main.
-curl --fail --silent --show-error --location --retry 3 --output tmp/sdks/ogen.yml https://raw.githubusercontent.com/getsphericon/sphericon-sdk-go/main/ogen.yml
+# The Go SDK's own options, as they are on its main. Seven retries wait about two minutes: GitHub's 503s outlast three.
+curl --fail --silent --show-error --location --retry 7 --output tmp/sdks/ogen.yml https://raw.githubusercontent.com/getsphericon/sphericon-sdk-go/main/ogen.yml
 heavy -- go tool ogen --config tmp/sdks/ogen.yml --target tmp/sdks/go --package generated --clean openapi/external.openapi.json
 '''
 
@@ -1173,8 +1173,11 @@ fi
 if printf '%s\n' "$deployment" | grep -q 'SPHERICON_BLOB_URL'; then
   echo 'error: the chart sets a storage by default'; exit 1
 fi
-# ServiceMonitor is a CRD kind: kubeconform has no built-in schema for it.
-kc='kubeconform -strict -summary -ignore-missing-schemas'
+# kubeconform downloads the schema of each kind: the cache keeps them for the next run (CI saves it, the lint job).
+# ServiceMonitor and PrometheusRule are CRD kinds, with no schema to download: skipped by name, they are not asked for.
+schemas="${XDG_CACHE_HOME:-$HOME/.cache}/kubeconform"
+mkdir -p "$schemas"
+kc="kubeconform -strict -summary -skip ServiceMonitor,PrometheusRule -cache $schemas"
 helm template r "$chart" --set existingSecret=sphericon-secrets | $kc
 helm template r "$chart" --set existingSecret=sphericon-secrets \
   --set ingress.enabled=true --set ingress.tls.enabled=true --set ingress.tls.secretName=tls \
