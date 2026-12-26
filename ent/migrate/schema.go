@@ -4699,9 +4699,9 @@ var (
 				Columns: []*schema.Column{OutboundMessagesColumns[51], OutboundMessagesColumns[4]},
 			},
 			{
-				Name:    "outboundmessage_workspace_id_kind_created_at",
+				Name:    "outboundmessage_workspace_id_kind_claimed_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[51], OutboundMessagesColumns[3], OutboundMessagesColumns[1]},
+				Columns: []*schema.Column{OutboundMessagesColumns[51], OutboundMessagesColumns[3], OutboundMessagesColumns[17]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_integration_id_sent_at",
