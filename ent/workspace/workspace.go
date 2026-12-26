@@ -217,6 +217,8 @@ const (
 	EdgeBroadcasts = "broadcasts"
 	// EdgeBroadcastAuthors holds the string denoting the broadcast_authors edge name in mutations.
 	EdgeBroadcastAuthors = "broadcast_authors"
+	// EdgeBroadcastVariants holds the string denoting the broadcast_variants edge name in mutations.
+	EdgeBroadcastVariants = "broadcast_variants"
 	// EdgeAutomationAuthors holds the string denoting the automation_authors edge name in mutations.
 	EdgeAutomationAuthors = "automation_authors"
 	// EdgeRuleAuthors holds the string denoting the rule_authors edge name in mutations.
@@ -712,6 +714,13 @@ const (
 	BroadcastAuthorsInverseTable = "broadcast_authors"
 	// BroadcastAuthorsColumn is the table column denoting the broadcast_authors relation/edge.
 	BroadcastAuthorsColumn = "workspace_id"
+	// BroadcastVariantsTable is the table that holds the broadcast_variants relation/edge.
+	BroadcastVariantsTable = "broadcast_variants"
+	// BroadcastVariantsInverseTable is the table name for the BroadcastVariant entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastvariant" package.
+	BroadcastVariantsInverseTable = "broadcast_variants"
+	// BroadcastVariantsColumn is the table column denoting the broadcast_variants relation/edge.
+	BroadcastVariantsColumn = "workspace_id"
 	// AutomationAuthorsTable is the table that holds the automation_authors relation/edge.
 	AutomationAuthorsTable = "automation_authors"
 	// AutomationAuthorsInverseTable is the table name for the AutomationAuthor entity.
@@ -2225,6 +2234,20 @@ func ByBroadcastAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 	}
 }
 
+// ByBroadcastVariantsCount orders the results by broadcast_variants count.
+func ByBroadcastVariantsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastVariantsStep(), opts...)
+	}
+}
+
+// ByBroadcastVariants orders the results by broadcast_variants terms.
+func ByBroadcastVariants(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastVariantsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByAutomationAuthorsCount orders the results by automation_authors count.
 func ByAutomationAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3351,6 +3374,13 @@ func newBroadcastAuthorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastAuthorsTable, BroadcastAuthorsColumn),
 	)
 }
+func newBroadcastVariantsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastVariantsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastVariantsTable, BroadcastVariantsColumn),
+	)
+}
 func newAutomationAuthorsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3952,6 +3982,10 @@ const (
 	ReadsOf_HasBroadcastAuthorsWith               = "BroadcastAuthor"
 	ReadsOf_ByBroadcastAuthorsCount               = "BroadcastAuthor"
 	ReadsOf_ByBroadcastAuthors                    = "BroadcastAuthor"
+	ReadsOf_HasBroadcastVariants                  = "BroadcastVariant"
+	ReadsOf_HasBroadcastVariantsWith              = "BroadcastVariant"
+	ReadsOf_ByBroadcastVariantsCount              = "BroadcastVariant"
+	ReadsOf_ByBroadcastVariants                   = "BroadcastVariant"
 	ReadsOf_HasAutomationAuthors                  = "AutomationAuthor"
 	ReadsOf_HasAutomationAuthorsWith              = "AutomationAuthor"
 	ReadsOf_ByAutomationAuthorsCount              = "AutomationAuthor"

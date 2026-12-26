@@ -32,22 +32,22 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Spring",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello"), Doc: hiddenEmailDocument(t)}),
+		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Subject: siteapi.NewOptString("Hello"), Doc: hiddenEmailDocument(t)}),
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	saved, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Subject = "Hello again"
+		in.Variants[0].Subject = "Hello again"
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: acme(), BroadcastID: created.ID})
 	require.NoError(t, err)
 	read, err := emailRead(t, c, testhelper.Key(created.ID))
 	require.NoError(t, err)
 
-	assert.Equal(t, "Hello", created.Content.Subject)
-	assert.Equal(t, "Hello again", saved.Content.Subject)
-	assert.Equal(t, "Hello again", read.Content.Subject)
+	assert.Equal(t, "Hello", created.Variants[0].Subject)
+	assert.Equal(t, "Hello again", saved.Variants[0].Subject)
+	assert.Equal(t, "Hello again", read.Variants[0].Subject)
 	assert.Equal(t, siteapi.BroadcastSendStateDraft, read.SendState)
-	assert.Contains(t, read.Content.Body, hiddenText)
+	assert.Contains(t, read.Variants[0].Body, hiddenText)
 	hidden := findings(read.Warnings)[siteapi.LintCodeHiddenCharacters]
 	assert.Equal(t, hiddenWarning, hidden)
 	keys := testhelper.JSONKeys(t, read)
@@ -85,7 +85,7 @@ func TestSiteEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testing.T)
 
 	require.NoError(t, err)
 	kit := getBrandKit(t, c, acme())
-	assert.Equal(t, siteapi.SiteEmailBroadcastContent{Channel: siteapi.SiteEmailBroadcastContentChannelEmail, Style: testhelper.SiteKitStyle(kit)}, created.Content)
+	assert.Equal(t, siteapi.SiteEmailBroadcastVariant{ID: created.Variants[0].ID, Channel: siteapi.SiteEmailBroadcastVariantChannelEmail, Style: testhelper.SiteKitStyle(kit)}, created.Variants[0])
 	assert.True(t, created.SegmentID.Null, "the audience is chosen later (ADR 0202)")
 }
 
@@ -121,7 +121,7 @@ func TestSiteEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	}
 	sms, err := c.SiteSMSBroadcastsGet(ctx, siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: idStr(fixtures.BroadcastSmsDraftID)})
 	require.NoError(t, err)
-	assert.Equal(t, "Hello", sms.Content.Text, "the SMS draft is left as it was")
+	assert.Equal(t, "Hello", sms.Variants[0].Text, "the SMS draft is left as it was")
 	mails := env.CustomerMail.Messages()
 	assert.Empty(t, mails)
 	texts := env.SMS.Texts()

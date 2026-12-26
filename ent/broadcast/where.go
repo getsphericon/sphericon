@@ -89,6 +89,12 @@ func Name(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldName, v))
 }
 
+// FromEmail applies equality check predicate on the "from_email" field. It's identical to FromEmailEQ.
+func FromEmail(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldEQ(FieldFromEmail, vc))
+}
+
 // Subject applies equality check predicate on the "subject" field. It's identical to SubjectEQ.
 func Subject(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldSubject, v))
@@ -102,12 +108,6 @@ func PreviewText(v string) predicate.Broadcast {
 // FromName applies equality check predicate on the "from_name" field. It's identical to FromNameEQ.
 func FromName(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldFromName, v))
-}
-
-// FromEmail applies equality check predicate on the "from_email" field. It's identical to FromEmailEQ.
-func FromEmail(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldEQ(FieldFromEmail, vc))
 }
 
 // Text applies equality check predicate on the "text" field. It's identical to TextEQ.
@@ -530,6 +530,100 @@ func ChannelNotIn(vs ...channels.Channel) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotIn(FieldChannel, v...))
 }
 
+// FromEmailEQ applies the EQ predicate on the "from_email" field.
+func FromEmailEQ(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldEQ(FieldFromEmail, vc))
+}
+
+// FromEmailNEQ applies the NEQ predicate on the "from_email" field.
+func FromEmailNEQ(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldNEQ(FieldFromEmail, vc))
+}
+
+// FromEmailIn applies the In predicate on the "from_email" field.
+func FromEmailIn(vs ...emailaddress.Address) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Broadcast(sql.FieldIn(FieldFromEmail, v...))
+}
+
+// FromEmailNotIn applies the NotIn predicate on the "from_email" field.
+func FromEmailNotIn(vs ...emailaddress.Address) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Broadcast(sql.FieldNotIn(FieldFromEmail, v...))
+}
+
+// FromEmailGT applies the GT predicate on the "from_email" field.
+func FromEmailGT(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldGT(FieldFromEmail, vc))
+}
+
+// FromEmailGTE applies the GTE predicate on the "from_email" field.
+func FromEmailGTE(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldGTE(FieldFromEmail, vc))
+}
+
+// FromEmailLT applies the LT predicate on the "from_email" field.
+func FromEmailLT(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldLT(FieldFromEmail, vc))
+}
+
+// FromEmailLTE applies the LTE predicate on the "from_email" field.
+func FromEmailLTE(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldLTE(FieldFromEmail, vc))
+}
+
+// FromEmailContains applies the Contains predicate on the "from_email" field.
+func FromEmailContains(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldContains(FieldFromEmail, vc))
+}
+
+// FromEmailHasPrefix applies the HasPrefix predicate on the "from_email" field.
+func FromEmailHasPrefix(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldHasPrefix(FieldFromEmail, vc))
+}
+
+// FromEmailHasSuffix applies the HasSuffix predicate on the "from_email" field.
+func FromEmailHasSuffix(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldHasSuffix(FieldFromEmail, vc))
+}
+
+// FromEmailIsNil applies the IsNil predicate on the "from_email" field.
+func FromEmailIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldFromEmail))
+}
+
+// FromEmailNotNil applies the NotNil predicate on the "from_email" field.
+func FromEmailNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldFromEmail))
+}
+
+// FromEmailEqualFold applies the EqualFold predicate on the "from_email" field.
+func FromEmailEqualFold(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldEqualFold(FieldFromEmail, vc))
+}
+
+// FromEmailContainsFold applies the ContainsFold predicate on the "from_email" field.
+func FromEmailContainsFold(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldContainsFold(FieldFromEmail, vc))
+}
+
 // SubjectEQ applies the EQ predicate on the "subject" field.
 func SubjectEQ(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldSubject, v))
@@ -765,100 +859,6 @@ func FromNameContainsFold(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldContainsFold(FieldFromName, v))
 }
 
-// FromEmailEQ applies the EQ predicate on the "from_email" field.
-func FromEmailEQ(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldEQ(FieldFromEmail, vc))
-}
-
-// FromEmailNEQ applies the NEQ predicate on the "from_email" field.
-func FromEmailNEQ(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldNEQ(FieldFromEmail, vc))
-}
-
-// FromEmailIn applies the In predicate on the "from_email" field.
-func FromEmailIn(vs ...emailaddress.Address) predicate.Broadcast {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.Broadcast(sql.FieldIn(FieldFromEmail, v...))
-}
-
-// FromEmailNotIn applies the NotIn predicate on the "from_email" field.
-func FromEmailNotIn(vs ...emailaddress.Address) predicate.Broadcast {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.Broadcast(sql.FieldNotIn(FieldFromEmail, v...))
-}
-
-// FromEmailGT applies the GT predicate on the "from_email" field.
-func FromEmailGT(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldGT(FieldFromEmail, vc))
-}
-
-// FromEmailGTE applies the GTE predicate on the "from_email" field.
-func FromEmailGTE(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldGTE(FieldFromEmail, vc))
-}
-
-// FromEmailLT applies the LT predicate on the "from_email" field.
-func FromEmailLT(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldLT(FieldFromEmail, vc))
-}
-
-// FromEmailLTE applies the LTE predicate on the "from_email" field.
-func FromEmailLTE(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldLTE(FieldFromEmail, vc))
-}
-
-// FromEmailContains applies the Contains predicate on the "from_email" field.
-func FromEmailContains(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldContains(FieldFromEmail, vc))
-}
-
-// FromEmailHasPrefix applies the HasPrefix predicate on the "from_email" field.
-func FromEmailHasPrefix(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldHasPrefix(FieldFromEmail, vc))
-}
-
-// FromEmailHasSuffix applies the HasSuffix predicate on the "from_email" field.
-func FromEmailHasSuffix(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldHasSuffix(FieldFromEmail, vc))
-}
-
-// FromEmailIsNil applies the IsNil predicate on the "from_email" field.
-func FromEmailIsNil() predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldIsNull(FieldFromEmail))
-}
-
-// FromEmailNotNil applies the NotNil predicate on the "from_email" field.
-func FromEmailNotNil() predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNotNull(FieldFromEmail))
-}
-
-// FromEmailEqualFold applies the EqualFold predicate on the "from_email" field.
-func FromEmailEqualFold(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldEqualFold(FieldFromEmail, vc))
-}
-
-// FromEmailContainsFold applies the ContainsFold predicate on the "from_email" field.
-func FromEmailContainsFold(v emailaddress.Address) predicate.Broadcast {
-	vc := string(v)
-	return predicate.Broadcast(sql.FieldContainsFold(FieldFromEmail, vc))
-}
-
 // TextEQ applies the EQ predicate on the "text" field.
 func TextEQ(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldText, v))
@@ -1029,6 +1029,16 @@ func LinkPreviewNEQ(v bool) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNEQ(FieldLinkPreview, v))
 }
 
+// LinkPreviewIsNil applies the IsNil predicate on the "link_preview" field.
+func LinkPreviewIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldLinkPreview))
+}
+
+// LinkPreviewNotNil applies the NotNil predicate on the "link_preview" field.
+func LinkPreviewNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldLinkPreview))
+}
+
 // UnsubscribeButtonEQ applies the EQ predicate on the "unsubscribe_button" field.
 func UnsubscribeButtonEQ(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldUnsubscribeButton, v))
@@ -1112,6 +1122,16 @@ func LinkTrackingEQ(v bool) predicate.Broadcast {
 // LinkTrackingNEQ applies the NEQ predicate on the "link_tracking" field.
 func LinkTrackingNEQ(v bool) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNEQ(FieldLinkTracking, v))
+}
+
+// LinkTrackingIsNil applies the IsNil predicate on the "link_tracking" field.
+func LinkTrackingIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldLinkTracking))
+}
+
+// LinkTrackingNotNil applies the NotNil predicate on the "link_tracking" field.
+func LinkTrackingNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldLinkTracking))
 }
 
 // BodyEQ applies the EQ predicate on the "body" field.
@@ -2302,6 +2322,29 @@ func HasRecipients() predicate.Broadcast {
 func HasRecipientsWith(preds ...predicate.BroadcastRecipient) predicate.Broadcast {
 	return predicate.Broadcast(func(s *sql.Selector) {
 		step := newRecipientsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasVariants applies the HasEdge predicate on the "variants" edge.
+func HasVariants() predicate.Broadcast {
+	return predicate.Broadcast(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, VariantsTable, VariantsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasVariantsWith applies the HasEdge predicate on the "variants" edge with a given conditions (other predicates).
+func HasVariantsWith(preds ...predicate.BroadcastVariant) predicate.Broadcast {
+	return predicate.Broadcast(func(s *sql.Selector) {
+		step := newVariantsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -22,10 +22,10 @@ enum BroadcastChannel {
 }
 
 /**
- * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
+ * The content of an Email Broadcast's Variant (ADR 0078, ADR 0152). On create an omitted field takes its default; on
  * update an omitted field keeps its value and null clears it.
  */
-model EmailBroadcastContentInput {
+model EmailBroadcastVariantInput {
   /** The Channel the content is for: the Broadcast's own, which an update cannot change */
   channel: "email";
 
@@ -41,19 +41,16 @@ model EmailBroadcastContentInput {
   /** Sender display name; null or omitted on create means the integration's default, null on update goes back to it */
   fromName?: string | null;
 
-  /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it. */
-  fromEmail?: EmailAddress | null;
-
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one. */
   doc?: EmailBlock[];
 }
 
 /**
- * Telegram's content of a Broadcast (ADR 0078), the same Message content as a Telegram step. On
+ * The content of a Telegram Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as a Telegram step. On
  * create an omitted field takes its default (an empty text, no image, no buttons, the link preview
  * on, no unsubscribe button); on update an omitted field keeps its value.
  */
-model TelegramBroadcastContentInput {
+model TelegramBroadcastVariantInput {
   /** The Channel the content is for: the Broadcast's own, which an update cannot change */
   channel: "telegram";
 
@@ -76,11 +73,11 @@ model TelegramBroadcastContentInput {
 }
 
 /**
- * SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an
+ * The content of an SMS Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as an SMS step. On create an
  * omitted field takes its default (an empty text, link tracking on); on update an omitted field
  * keeps its value.
  */
-model SmsBroadcastContentInput {
+model SmsBroadcastVariantInput {
   /** The Channel the content is for: the Broadcast's own, which an update cannot change */
   channel: "sms";
 
@@ -91,8 +88,11 @@ model SmsBroadcastContentInput {
   linkTracking?: boolean;
 }
 
-/** Email's content of a Broadcast as stored */
-model EmailBroadcastContent {
+/** A Variant of an Email Broadcast as stored: Email's content (ADR 0152) */
+model EmailBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+
   /** The Channel the content is for */
   channel: "email";
 
@@ -111,9 +111,6 @@ model EmailBroadcastContent {
   @untrusted
   fromName: string | null;
 
-  /** Sender email address (defaults to the integration's) */
-  fromEmail: EmailAddress | null;
-
   /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
   @untrusted
   body: string;
@@ -123,8 +120,11 @@ model EmailBroadcastContent {
   doc: EmailBlock[] | null;
 }
 
-/** Telegram's content of a Broadcast as stored */
-model TelegramBroadcastContent {
+/** A Variant of a Telegram Broadcast as stored: Telegram's content (ADR 0152) */
+model TelegramBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+
   /** The Channel the content is for */
   channel: "telegram";
 
@@ -147,8 +147,11 @@ model TelegramBroadcastContent {
   unsubscribeButton: string | null;
 }
 
-/** SMS's content of a Broadcast as stored */
-model SmsBroadcastContent {
+/** A Variant of an SMS Broadcast as stored: SMS's content (ADR 0152) */
+model SmsBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+
   /** The Channel the content is for */
   channel: "sms";
 

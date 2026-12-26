@@ -13438,12 +13438,12 @@ func (s *Server) handleEmailBroadcastsReviewRequest(args [1]string, argsEscaped 
 // `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
 // `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
 // email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
-// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
-// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
-// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
-// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
-// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
+// when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
+// in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
+// come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take.
+// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /email-broadcasts/{broadcastId}/schedule
 func (s *Server) handleEmailBroadcastsScheduleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -26056,12 +26056,12 @@ func (s *Server) handleSMSBroadcastsReviewRequest(args [1]string, argsEscaped bo
 // `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
 // `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
 // email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
-// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
-// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
-// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
-// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
-// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
+// when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
+// in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
+// come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take.
+// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /sms-broadcasts/{broadcastId}/schedule
 func (s *Server) handleSMSBroadcastsScheduleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -36132,12 +36132,12 @@ func (s *Server) handleTelegramBroadcastsReviewRequest(args [1]string, argsEscap
 // `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
 // `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
 // email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
-// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
-// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
-// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
-// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
-// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
+// when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
+// in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
+// come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take.
+// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /telegram-broadcasts/{broadcastId}/schedule
 func (s *Server) handleTelegramBroadcastsScheduleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

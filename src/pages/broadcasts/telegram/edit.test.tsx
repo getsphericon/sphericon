@@ -60,7 +60,9 @@ const TELEGRAM_INTEGRATION = {
 const WORKSPACE = workspacePayload({ postalAddress: null })
 
 // A draft as the create modal leaves it, its audience chosen since: no message yet.
-const BLANK = telegramBroadcast({ content: { ...telegramBroadcast().content, text: '' } })
+const BLANK = telegramBroadcast({
+  variants: [{ ...telegramBroadcast().variants[0], text: '' }],
+})
 
 // Serves the Telegram draft through Telegram's endpoints, its Saves recorded, and what the editor
 // reads beside it: nobody counted and nothing held unless a test says so.
@@ -108,12 +110,14 @@ test('a Telegram broadcast is written as a text and saved through its own endpoi
       {
         segmentId: EVERYONE.id,
         integrationId: testId(2),
-        content: {
-          channel: 'telegram',
-          text: 'Hello <b>there</b>',
-          buttons: [],
-          linkPreview: true,
-        },
+        variants: [
+          {
+            channel: 'telegram',
+            text: 'Hello <b>there</b>',
+            buttons: [],
+            linkPreview: true,
+          },
+        ],
       },
     ])
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
@@ -149,14 +153,16 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
     .toMatchObject([
       {
         segmentId: EVERYONE.id,
-        content: {
-          channel: 'telegram',
-          text: 'Hello',
-          imageUrl: UPLOADED_PICTURE,
-          buttons: [{ label: 'Open', url: 'https://example.com/b' }],
-          linkPreview: false,
-          unsubscribeButton: 'Unsubscribe',
-        },
+        variants: [
+          {
+            channel: 'telegram',
+            text: 'Hello',
+            imageUrl: UPLOADED_PICTURE,
+            buttons: [{ label: 'Open', url: 'https://example.com/b' }],
+            linkPreview: false,
+            unsubscribeButton: 'Unsubscribe',
+          },
+        ],
       },
     ])
 })
@@ -175,19 +181,21 @@ test('Save is disabled while the message picture uploads', async () => {
   release()
   await expect.element(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
   await screen.getByRole('button', { name: 'Save' }).click()
-  await expect.poll(() => saved).toMatchObject([{ content: { imageUrl: UPLOADED_PICTURE } }])
+  await expect.poll(() => saved).toMatchObject([{ variants: [{ imageUrl: UPLOADED_PICTURE }] }])
 })
 
 test('editing a Telegram draft loads its message content and clears what is emptied', async () => {
   const read = telegramBroadcast({
-    content: {
-      channel: 'telegram',
-      text: 'Hi',
-      imageUrl: 'https://example.com/a.png',
-      buttons: [{ label: 'Open', url: 'https://example.com/b' }],
-      linkPreview: false,
-      unsubscribeButton: 'Stop',
-    },
+    variants: [
+      {
+        channel: 'telegram',
+        text: 'Hi',
+        imageUrl: 'https://example.com/a.png',
+        buttons: [{ label: 'Open', url: 'https://example.com/b' }],
+        linkPreview: false,
+        unsubscribeButton: 'Stop',
+      },
+    ],
   })
   const saved = serve(read)
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
@@ -207,7 +215,7 @@ test('editing a Telegram draft loads its message content and clears what is empt
 
   await expect
     .poll(() => saved)
-    .toEqual([{ ...read, content: { ...read.content, imageUrl: '', buttons: [] } }])
+    .toEqual([{ ...read, variants: [{ ...read.variants[0], imageUrl: '', buttons: [] }] }])
 })
 
 // Telegram has no Test send (ADR 0080): the action is not offered, and scheduling is.

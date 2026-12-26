@@ -25,8 +25,8 @@ func TestExternalBroadcastFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	create := func(from string) error {
 		// test writes: the create over /api is the operation under test: the sender fields are refused or kept
 		_, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
-			Name:      "from check",
-			Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(from))}),
+			Name:     "from check",
+			Variants: testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{}), FromEmail: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(from)),
 			SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 		})
 		return err
@@ -36,11 +36,11 @@ func TestExternalBroadcastFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	testhelper.ExternalRefusal(t, create("news@"+fixtures.SendingDomainGlobexDomain), http.StatusBadRequest)
 
 	// test writes: the update over /api is the operation under test: the sender fields are refused or kept
-	_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress("news@" + fixtures.SendingDomainUnverifiedDomain)})}, externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftID)))))), BroadcastID: entityIDString(fixtures.BroadcastDraftID)})
+	_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Variants: testhelper.ExternalEmailVariantEdit(externalapi.UpdateEmailBroadcastVariantInput{}), FromEmail: externalapi.NewOptNilEmailAddress("news@" + fixtures.SendingDomainUnverifiedDomain)}, externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftID)))))), BroadcastID: entityIDString(fixtures.BroadcastDraftID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	// test writes: the update over /api is the operation under test: the sender fields are refused or kept
-	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("New subject")})}, externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftFromLostDomainID)))))), BroadcastID: entityIDString(fixtures.BroadcastDraftFromLostDomainID)})
+	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Variants: testhelper.ExternalEmailVariantEdit(externalapi.UpdateEmailBroadcastVariantInput{Subject: externalapi.NewOptString("New subject")})}, externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftFromLostDomainID)))))), BroadcastID: entityIDString(fixtures.BroadcastDraftFromLostDomainID)})
 	require.NoError(t, err)
 }
 
@@ -58,8 +58,8 @@ func TestExternalBroadcastScheduleAndReviewRefuseAnUnverifiedFrom(t *testing.T) 
 	reviewed, err := c.EmailBroadcastsReview(ctx, externalapi.EmailBroadcastsReviewParams{BroadcastID: id})
 	require.NoError(t, err, "the review lists the refusal, it does not answer it")
 
-	assert.Contains(t, testhelper.FieldDetails(scheduled.Errors), "/content/fromEmail")
+	assert.Contains(t, testhelper.FieldDetails(scheduled.Errors), "/fromEmail")
 	assert.Equal(t, []externalapi.ReviewRefusal{{
-		Code: externalapi.ProblemCodeInvalidRequest, Message: reviewed.Refusals[0].Message, Field: externalapi.NewOptString("/content/fromEmail"),
+		Code: externalapi.ProblemCodeInvalidRequest, Message: reviewed.Refusals[0].Message, Field: externalapi.NewOptString("/fromEmail"),
 	}}, reviewed.Refusals, "the code Schedule refuses with, on the From")
 }

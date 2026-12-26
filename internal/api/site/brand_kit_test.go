@@ -206,7 +206,7 @@ func TestSiteBrandKitEditChangesNoMessageAlreadyWritten(t *testing.T) {
 		for _, tpl := range s.EmailTemplate().Query().AllX(ctx) {
 			snap.templates[tpl.ID] = tpl.Body + string(tpl.Doc)
 		}
-		for _, b := range s.Broadcast().Query().AllX(ctx) {
+		for _, b := range s.BroadcastVariant().Query().AllX(ctx) {
 			snap.broadcasts[b.ID] = *b.Body
 		}
 		for _, v := range s.AutomationVersion().Query().AllX(ctx) {

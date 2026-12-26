@@ -73,7 +73,7 @@ var Bounds = []Bound{
 		Name: emailAddress, Doc: "is a stored email address.",
 		Spec: site, Schema: emailAddress, Owners: []string{"internal/vocabulary/emailaddress"},
 	},
-	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
+	{Name: emailAddress, Spec: site, Schema: "SiteUpdateEmailBroadcastInput", Property: "fromEmail"},
 	{Name: emailAddress, Spec: site, Schema: createContactInput, Property: email},
 	{Name: emailAddress, Spec: site, Schema: updateContactInput, Property: email},
 	{Name: emailAddress, Spec: site, Schema: "SiteInvitationAddress"},
@@ -299,18 +299,20 @@ var Bounds = []Bound{
 	{Name: "PageSize", Spec: site, Parameter: "SiteTopicPageQuery.pageSize"},
 	{
 		Name: "TelegramButtons", Doc: "are the buttons of a Telegram message.",
-		Spec: site, Schema: "TelegramBroadcastContentInput", Property: "buttons",
+		Spec: site, Schema: "TelegramBroadcastVariantInput", Property: "buttons",
 		Owners: []string{"internal/kernel/telegramrender"},
 	},
 	{Name: "TelegramButtons", Spec: site, Schema: "TelegramStepInput", Property: "buttons"},
-	{Name: "TelegramButtons", Spec: site, Schema: "SiteTelegramBroadcastContentInput", Property: "buttons"},
+	{Name: "TelegramButtons", Spec: external, Schema: "UpdateTelegramBroadcastVariantInput", Property: "buttons"},
+	{Name: "TelegramButtons", Spec: site, Schema: "SiteTelegramBroadcastVariantInput", Property: "buttons"},
 	{
 		Name: "TelegramUnsubscribeButton", Doc: "is the label of a Telegram message's unsubscribe button.",
-		Spec: site, Schema: "TelegramBroadcastContentInput", Property: "unsubscribeButton",
+		Spec: site, Schema: "TelegramBroadcastVariantInput", Property: "unsubscribeButton",
 		Owners: []string{"internal/kernel/telegramrender"},
 	},
 	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "TelegramStepInput", Property: "unsubscribeButton"},
-	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "SiteTelegramBroadcastContentInput", Property: "unsubscribeButton"},
+	{Name: "TelegramUnsubscribeButton", Spec: external, Schema: "UpdateTelegramBroadcastVariantInput", Property: "unsubscribeButton"},
+	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "SiteTelegramBroadcastVariantInput", Property: "unsubscribeButton"},
 	{
 		Name: visitorIDBound, Doc: "is the tracker's id of a Visitor, the device an Event, an Identify or a start link names.",
 		Spec: collect, Schema: "CollectEventInput", Property: visitorIDProperty, Owners: []string{"Visitor"},
@@ -536,7 +538,25 @@ var Bounds = []Bound{
 }
 
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.
-var TransportOnly = slices.Concat(transportReads, pageNumberReads)
+var TransportOnly = slices.Concat(transportReads, pageNumberReads, broadcastVariants)
+
+// oneVariant is why a Broadcast's count of Variants is the transport's alone.
+const oneVariant = "is one Variant until the Split test (ADR 0152): the domain write takes one Variant's content, so no write meets a second."
+
+var broadcastVariants = []TransportBound{
+	{Spec: external, Schema: "CreateEmailBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: external, Schema: "CreateSmsBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: external, Schema: "CreateTelegramBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: external, Schema: "UpdateEmailBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: external, Schema: "UpdateSmsBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: external, Schema: "UpdateTelegramBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: site, Schema: "SiteCreateEmailBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: site, Schema: "SiteCreateSmsBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: site, Schema: "SiteCreateTelegramBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: site, Schema: "SiteUpdateEmailBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: site, Schema: "SiteUpdateSmsBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: site, Schema: "SiteUpdateTelegramBroadcastInput", Property: "variants", Doc: oneVariant},
+}
 
 var transportReads = []TransportBound{
 	{Spec: collect, Schema: "CollectLibrary", Property: "name", Doc: "limits the name of the code that sent a batch, which no write keeps."},

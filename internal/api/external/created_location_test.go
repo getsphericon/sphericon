@@ -77,7 +77,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			t.Helper()
 			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSMSBroadcastInput{
-				Name: "Located", Content: testhelper.ExternalSMSContent("Hi"),
+				Name: "Located", Variants: testhelper.ExternalSMSVariants("Hi"),
 				IntegrationID: externalapi.NewOptNilEntityID(entityIDString(testhelper.Key(twilio.ID))),
 			})
 			require.NoError(t, err)
@@ -87,7 +87,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			t.Helper()
 			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
-				Name: "Located", Content: testhelper.ExternalTelegramContent("Hi"),
+				Name: "Located", Variants: testhelper.ExternalTelegramVariants("Hi"),
 				IntegrationID: externalapi.NewOptNilEntityID(entityIDString(testhelper.Key(bot.Integration.ID))),
 			})
 			require.NoError(t, err)

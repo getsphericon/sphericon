@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
@@ -102,6 +103,26 @@ func (_u *BroadcastUpdate) SetNillableName(v *string) *BroadcastUpdate {
 	return _u
 }
 
+// SetFromEmail sets the "from_email" field.
+func (_u *BroadcastUpdate) SetFromEmail(v emailaddress.Address) *BroadcastUpdate {
+	_u.mutation.SetFromEmail(v)
+	return _u
+}
+
+// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastUpdate {
+	if v != nil {
+		_u.SetFromEmail(*v)
+	}
+	return _u
+}
+
+// ClearFromEmail clears the value of the "from_email" field.
+func (_u *BroadcastUpdate) ClearFromEmail() *BroadcastUpdate {
+	_u.mutation.ClearFromEmail()
+	return _u
+}
+
 // SetSubject sets the "subject" field.
 func (_u *BroadcastUpdate) SetSubject(v string) *BroadcastUpdate {
 	_u.mutation.SetSubject(v)
@@ -171,26 +192,6 @@ func (_u *BroadcastUpdate) SetNillableFromName(v *string) *BroadcastUpdate {
 // ClearFromName clears the value of the "from_name" field.
 func (_u *BroadcastUpdate) ClearFromName() *BroadcastUpdate {
 	_u.mutation.ClearFromName()
-	return _u
-}
-
-// SetFromEmail sets the "from_email" field.
-func (_u *BroadcastUpdate) SetFromEmail(v emailaddress.Address) *BroadcastUpdate {
-	_u.mutation.SetFromEmail(v)
-	return _u
-}
-
-// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastUpdate {
-	if v != nil {
-		_u.SetFromEmail(*v)
-	}
-	return _u
-}
-
-// ClearFromEmail clears the value of the "from_email" field.
-func (_u *BroadcastUpdate) ClearFromEmail() *BroadcastUpdate {
-	_u.mutation.ClearFromEmail()
 	return _u
 }
 
@@ -266,6 +267,12 @@ func (_u *BroadcastUpdate) SetNillableLinkPreview(v *bool) *BroadcastUpdate {
 	return _u
 }
 
+// ClearLinkPreview clears the value of the "link_preview" field.
+func (_u *BroadcastUpdate) ClearLinkPreview() *BroadcastUpdate {
+	_u.mutation.ClearLinkPreview()
+	return _u
+}
+
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (_u *BroadcastUpdate) SetUnsubscribeButton(v string) *BroadcastUpdate {
 	_u.mutation.SetUnsubscribeButton(v)
@@ -297,6 +304,12 @@ func (_u *BroadcastUpdate) SetNillableLinkTracking(v *bool) *BroadcastUpdate {
 	if v != nil {
 		_u.SetLinkTracking(*v)
 	}
+	return _u
+}
+
+// ClearLinkTracking clears the value of the "link_tracking" field.
+func (_u *BroadcastUpdate) ClearLinkTracking() *BroadcastUpdate {
+	_u.mutation.ClearLinkTracking()
 	return _u
 }
 
@@ -821,6 +834,21 @@ func (_u *BroadcastUpdate) AddRecipients(v ...*BroadcastRecipient) *BroadcastUpd
 	return _u.AddRecipientIDs(ids...)
 }
 
+// AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
+func (_u *BroadcastUpdate) AddVariantIDs(ids ...int64) *BroadcastUpdate {
+	_u.mutation.AddVariantIDs(ids...)
+	return _u
+}
+
+// AddVariants adds the "variants" edges to the BroadcastVariant entity.
+func (_u *BroadcastUpdate) AddVariants(v ...*BroadcastVariant) *BroadcastUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddVariantIDs(ids...)
+}
+
 // SetSegment sets the "segment" edge to the Segment entity.
 func (_u *BroadcastUpdate) SetSegment(v *Segment) *BroadcastUpdate {
 	return _u.SetSegmentID(v.ID)
@@ -879,6 +907,27 @@ func (_u *BroadcastUpdate) RemoveRecipients(v ...*BroadcastRecipient) *Broadcast
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRecipientIDs(ids...)
+}
+
+// ClearVariants clears all "variants" edges to the BroadcastVariant entity.
+func (_u *BroadcastUpdate) ClearVariants() *BroadcastUpdate {
+	_u.mutation.ClearVariants()
+	return _u
+}
+
+// RemoveVariantIDs removes the "variants" edge to BroadcastVariant entities by IDs.
+func (_u *BroadcastUpdate) RemoveVariantIDs(ids ...int64) *BroadcastUpdate {
+	_u.mutation.RemoveVariantIDs(ids...)
+	return _u
+}
+
+// RemoveVariants removes "variants" edges to BroadcastVariant entities.
+func (_u *BroadcastUpdate) RemoveVariants(v ...*BroadcastVariant) *BroadcastUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveVariantIDs(ids...)
 }
 
 // ClearSegment clears the "segment" edge to the Segment entity.
@@ -1010,6 +1059,12 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(broadcast.FieldName, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.FromEmail(); ok {
+		_spec.SetField(broadcast.FieldFromEmail, field.TypeString, value)
+	}
+	if _u.mutation.FromEmailCleared() {
+		_spec.ClearField(broadcast.FieldFromEmail, field.TypeString)
+	}
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(broadcast.FieldSubject, field.TypeString, value)
 	}
@@ -1033,12 +1088,6 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.FromNameCleared() {
 		_spec.ClearField(broadcast.FieldFromName, field.TypeString)
-	}
-	if value, ok := _u.mutation.FromEmail(); ok {
-		_spec.SetField(broadcast.FieldFromEmail, field.TypeString, value)
-	}
-	if _u.mutation.FromEmailCleared() {
-		_spec.ClearField(broadcast.FieldFromEmail, field.TypeString)
 	}
 	if value, ok := _u.mutation.Text(); ok {
 		_spec.SetField(broadcast.FieldText, field.TypeString, value)
@@ -1066,6 +1115,9 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.LinkPreview(); ok {
 		_spec.SetField(broadcast.FieldLinkPreview, field.TypeBool, value)
 	}
+	if _u.mutation.LinkPreviewCleared() {
+		_spec.ClearField(broadcast.FieldLinkPreview, field.TypeBool)
+	}
 	if value, ok := _u.mutation.UnsubscribeButton(); ok {
 		_spec.SetField(broadcast.FieldUnsubscribeButton, field.TypeString, value)
 	}
@@ -1074,6 +1126,9 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.LinkTracking(); ok {
 		_spec.SetField(broadcast.FieldLinkTracking, field.TypeBool, value)
+	}
+	if _u.mutation.LinkTrackingCleared() {
+		_spec.ClearField(broadcast.FieldLinkTracking, field.TypeBool)
 	}
 	if value, ok := _u.mutation.Body(); ok {
 		_spec.SetField(broadcast.FieldBody, field.TypeString, value)
@@ -1247,6 +1302,51 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.VariantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.VariantsTable,
+			Columns: []string{broadcast.VariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedVariantsIDs(); len(nodes) > 0 && !_u.mutation.VariantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.VariantsTable,
+			Columns: []string{broadcast.VariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VariantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.VariantsTable,
+			Columns: []string{broadcast.VariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1453,6 +1553,26 @@ func (_u *BroadcastUpdateOne) SetNillableName(v *string) *BroadcastUpdateOne {
 	return _u
 }
 
+// SetFromEmail sets the "from_email" field.
+func (_u *BroadcastUpdateOne) SetFromEmail(v emailaddress.Address) *BroadcastUpdateOne {
+	_u.mutation.SetFromEmail(v)
+	return _u
+}
+
+// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableFromEmail(v *emailaddress.Address) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetFromEmail(*v)
+	}
+	return _u
+}
+
+// ClearFromEmail clears the value of the "from_email" field.
+func (_u *BroadcastUpdateOne) ClearFromEmail() *BroadcastUpdateOne {
+	_u.mutation.ClearFromEmail()
+	return _u
+}
+
 // SetSubject sets the "subject" field.
 func (_u *BroadcastUpdateOne) SetSubject(v string) *BroadcastUpdateOne {
 	_u.mutation.SetSubject(v)
@@ -1522,26 +1642,6 @@ func (_u *BroadcastUpdateOne) SetNillableFromName(v *string) *BroadcastUpdateOne
 // ClearFromName clears the value of the "from_name" field.
 func (_u *BroadcastUpdateOne) ClearFromName() *BroadcastUpdateOne {
 	_u.mutation.ClearFromName()
-	return _u
-}
-
-// SetFromEmail sets the "from_email" field.
-func (_u *BroadcastUpdateOne) SetFromEmail(v emailaddress.Address) *BroadcastUpdateOne {
-	_u.mutation.SetFromEmail(v)
-	return _u
-}
-
-// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableFromEmail(v *emailaddress.Address) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetFromEmail(*v)
-	}
-	return _u
-}
-
-// ClearFromEmail clears the value of the "from_email" field.
-func (_u *BroadcastUpdateOne) ClearFromEmail() *BroadcastUpdateOne {
-	_u.mutation.ClearFromEmail()
 	return _u
 }
 
@@ -1617,6 +1717,12 @@ func (_u *BroadcastUpdateOne) SetNillableLinkPreview(v *bool) *BroadcastUpdateOn
 	return _u
 }
 
+// ClearLinkPreview clears the value of the "link_preview" field.
+func (_u *BroadcastUpdateOne) ClearLinkPreview() *BroadcastUpdateOne {
+	_u.mutation.ClearLinkPreview()
+	return _u
+}
+
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (_u *BroadcastUpdateOne) SetUnsubscribeButton(v string) *BroadcastUpdateOne {
 	_u.mutation.SetUnsubscribeButton(v)
@@ -1648,6 +1754,12 @@ func (_u *BroadcastUpdateOne) SetNillableLinkTracking(v *bool) *BroadcastUpdateO
 	if v != nil {
 		_u.SetLinkTracking(*v)
 	}
+	return _u
+}
+
+// ClearLinkTracking clears the value of the "link_tracking" field.
+func (_u *BroadcastUpdateOne) ClearLinkTracking() *BroadcastUpdateOne {
+	_u.mutation.ClearLinkTracking()
 	return _u
 }
 
@@ -2172,6 +2284,21 @@ func (_u *BroadcastUpdateOne) AddRecipients(v ...*BroadcastRecipient) *Broadcast
 	return _u.AddRecipientIDs(ids...)
 }
 
+// AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
+func (_u *BroadcastUpdateOne) AddVariantIDs(ids ...int64) *BroadcastUpdateOne {
+	_u.mutation.AddVariantIDs(ids...)
+	return _u
+}
+
+// AddVariants adds the "variants" edges to the BroadcastVariant entity.
+func (_u *BroadcastUpdateOne) AddVariants(v ...*BroadcastVariant) *BroadcastUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddVariantIDs(ids...)
+}
+
 // SetSegment sets the "segment" edge to the Segment entity.
 func (_u *BroadcastUpdateOne) SetSegment(v *Segment) *BroadcastUpdateOne {
 	return _u.SetSegmentID(v.ID)
@@ -2230,6 +2357,27 @@ func (_u *BroadcastUpdateOne) RemoveRecipients(v ...*BroadcastRecipient) *Broadc
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRecipientIDs(ids...)
+}
+
+// ClearVariants clears all "variants" edges to the BroadcastVariant entity.
+func (_u *BroadcastUpdateOne) ClearVariants() *BroadcastUpdateOne {
+	_u.mutation.ClearVariants()
+	return _u
+}
+
+// RemoveVariantIDs removes the "variants" edge to BroadcastVariant entities by IDs.
+func (_u *BroadcastUpdateOne) RemoveVariantIDs(ids ...int64) *BroadcastUpdateOne {
+	_u.mutation.RemoveVariantIDs(ids...)
+	return _u
+}
+
+// RemoveVariants removes "variants" edges to BroadcastVariant entities.
+func (_u *BroadcastUpdateOne) RemoveVariants(v ...*BroadcastVariant) *BroadcastUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveVariantIDs(ids...)
 }
 
 // ClearSegment clears the "segment" edge to the Segment entity.
@@ -2391,6 +2539,12 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(broadcast.FieldName, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.FromEmail(); ok {
+		_spec.SetField(broadcast.FieldFromEmail, field.TypeString, value)
+	}
+	if _u.mutation.FromEmailCleared() {
+		_spec.ClearField(broadcast.FieldFromEmail, field.TypeString)
+	}
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(broadcast.FieldSubject, field.TypeString, value)
 	}
@@ -2414,12 +2568,6 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	}
 	if _u.mutation.FromNameCleared() {
 		_spec.ClearField(broadcast.FieldFromName, field.TypeString)
-	}
-	if value, ok := _u.mutation.FromEmail(); ok {
-		_spec.SetField(broadcast.FieldFromEmail, field.TypeString, value)
-	}
-	if _u.mutation.FromEmailCleared() {
-		_spec.ClearField(broadcast.FieldFromEmail, field.TypeString)
 	}
 	if value, ok := _u.mutation.Text(); ok {
 		_spec.SetField(broadcast.FieldText, field.TypeString, value)
@@ -2447,6 +2595,9 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	if value, ok := _u.mutation.LinkPreview(); ok {
 		_spec.SetField(broadcast.FieldLinkPreview, field.TypeBool, value)
 	}
+	if _u.mutation.LinkPreviewCleared() {
+		_spec.ClearField(broadcast.FieldLinkPreview, field.TypeBool)
+	}
 	if value, ok := _u.mutation.UnsubscribeButton(); ok {
 		_spec.SetField(broadcast.FieldUnsubscribeButton, field.TypeString, value)
 	}
@@ -2455,6 +2606,9 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	}
 	if value, ok := _u.mutation.LinkTracking(); ok {
 		_spec.SetField(broadcast.FieldLinkTracking, field.TypeBool, value)
+	}
+	if _u.mutation.LinkTrackingCleared() {
+		_spec.ClearField(broadcast.FieldLinkTracking, field.TypeBool)
 	}
 	if value, ok := _u.mutation.Body(); ok {
 		_spec.SetField(broadcast.FieldBody, field.TypeString, value)
@@ -2628,6 +2782,51 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.VariantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.VariantsTable,
+			Columns: []string{broadcast.VariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedVariantsIDs(); len(nodes) > 0 && !_u.mutation.VariantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.VariantsTable,
+			Columns: []string{broadcast.VariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VariantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.VariantsTable,
+			Columns: []string{broadcast.VariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

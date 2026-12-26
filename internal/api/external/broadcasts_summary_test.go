@@ -42,11 +42,11 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 		require.NoError(t, json.Unmarshal(readKeys["channel"], &channel))
 		listedKeys := testhelper.JSONFields(t, &listedOne)
 		assert.EqualValues(t, listedOne.Channel, channel, "broadcast %d", id)
-		assert.Contains(t, readKeys, "content", "broadcast %d", id)
+		assert.Contains(t, readKeys, "variants", "broadcast %d", id)
 		for _, present := range []string{"channel", "holdReason", "stats"} {
 			assert.Contains(t, listedKeys, present, "broadcast %d listed", id)
 		}
-		assert.NotContains(t, listedKeys, "content", "broadcast %d listed", id)
+		assert.NotContains(t, listedKeys, "variants", "broadcast %d listed", id)
 		seen = append(seen, listedOne.Channel)
 	}
 	assert.ElementsMatch(t, externalapi.BroadcastChannel("").AllValues(), seen, "a draft of every Channel")

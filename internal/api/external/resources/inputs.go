@@ -199,40 +199,46 @@ type Inputs interface {
 	TemplatePurposes(source []externalapi.TemplatePurpose) []templatepurpose.Purpose
 	MessageStyleIn(source externalapi.MessageStyleInput) emailblocks.Style
 
-	// The content of each Channel's create and update. An email one is rendered from its document,
-	// style and preview text (ADR 0218); a create without a style takes the Brand kit's.
+	// The content of each Channel's Variant, on create and update. An email one is rendered from its
+	// document, style and preview text (ADR 0218); a create without a style takes the Brand kit's. The
+	// From address is the Broadcast's, beside its Variants, so the functions that call these set it.
+	// goverter:ignore FromEmail
 	// goverter:map Doc | blocksIn
 	// goverter:map PreviewText | previewTextIn
-	EmailBroadcastContentIn(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
+	EmailBroadcastVariantIn(source externalapi.EmailBroadcastVariantInput) broadcasts.EmailContentInput
+	// goverter:ignore FromEmail
 	// goverter:map Doc | blocksPatch
 	// goverter:map Style | stylePatch
 	// goverter:map PreviewText | previewTextPatch
-	EmailBroadcastContentPatch(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentPatch
-	TelegramBroadcastContentIn(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
-	TelegramBroadcastContentPatch(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch
-	SmsBroadcastContentIn(source externalapi.SMSBroadcastContentInput) broadcasts.SMSContentInput
-	SmsBroadcastContentPatch(source externalapi.SMSBroadcastContentInput) broadcasts.SMSContentPatch
+	EmailBroadcastVariantPatch(source externalapi.UpdateEmailBroadcastVariantInput) broadcasts.EmailContentPatch
+	TelegramBroadcastVariantIn(source externalapi.TelegramBroadcastVariantInput) broadcasts.TelegramContentInput
+	TelegramBroadcastVariantPatch(source externalapi.UpdateTelegramBroadcastVariantInput) broadcasts.TelegramContentPatch
+	SmsBroadcastVariantIn(source externalapi.SMSBroadcastVariantInput) broadcasts.SMSContentInput
+	SmsBroadcastVariantPatch(source externalapi.UpdateSMSBroadcastVariantInput) broadcasts.SMSContentPatch
 	// A Broadcast of each Channel: its content is that Channel's, an omitted one the Channel's
 	// defaults on create and the stored content on update (ADR 0119). The Revision of an update is
 	// the request's If-Match (ifMatch), as response.RevisionOf reads it.
-	// goverter:map Content | emailCreateContent
+	// goverter:map . Content | emailCreateContent
 	EmailBroadcastCreate(source externalapi.CreateEmailBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
-	// goverter:map Content | emailContentPatch
+	// goverter:map . Content | emailContentPatch
+	// goverter:map . VariantID | emailVariantID
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	EmailBroadcastUpdate(source externalapi.UpdateEmailBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
-	// goverter:map Content | smsCreateContent
+	// goverter:map . Content | smsCreateContent
 	SmsBroadcastCreate(source externalapi.CreateSMSBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
-	// goverter:map Content | smsContentPatch
+	// goverter:map . Content | smsContentPatch
+	// goverter:map . VariantID | smsVariantID
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	SmsBroadcastUpdate(source externalapi.UpdateSMSBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
-	// goverter:map Content | telegramCreateContent
+	// goverter:map . Content | telegramCreateContent
 	TelegramBroadcastCreate(source externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
-	// goverter:map Content | telegramContentPatch
+	// goverter:map . Content | telegramContentPatch
+	// goverter:map . VariantID | telegramVariantID
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	TelegramBroadcastUpdate(source externalapi.UpdateTelegramBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
@@ -1231,49 +1237,89 @@ func nilObjectPatch(o externalapi.OptNilJSONObject) patch.Field[map[string]any] 
 	return convert.MapPatch(o)
 }
 
-// emailCreateContent is the content of a new email Broadcast (ADR 0210): an omitted one takes
-// email's defaults.
-func emailCreateContent(c Inputs, o externalapi.OptEmailBroadcastContentInput) broadcasts.ContentInput {
-	return c.EmailBroadcastContentIn(o.Or(externalapi.EmailBroadcastContentInput{}))
+// emailCreateContent is the content of a new email Broadcast (ADR 0210): its one Variant, an
+// omitted one taking email's defaults, with the From address.
+func emailCreateContent(c Inputs, in externalapi.CreateEmailBroadcastInput) broadcasts.ContentInput {
+	var variant externalapi.EmailBroadcastVariantInput
+	if len(in.Variants) > 0 {
+		variant = in.Variants[0]
+	}
+	content := c.EmailBroadcastVariantIn(variant)
+	content.FromEmail = nilEmailPtrIn(in.FromEmail)
+	return content
 }
 
 // emailContentPatch is the content of an email Broadcast's update: absent keeps the content.
-func emailContentPatch(c Inputs, o externalapi.OptEmailBroadcastContentInput) broadcasts.ContentPatch {
-	in, ok := o.Get()
-	if !ok {
+func emailContentPatch(c Inputs, in externalapi.UpdateEmailBroadcastInput) broadcasts.ContentPatch {
+	if len(in.Variants) == 0 && !in.FromEmail.Set {
 		return nil
 	}
-	return c.EmailBroadcastContentPatch(in)
+	var content broadcasts.EmailContentPatch
+	if len(in.Variants) > 0 {
+		content = c.EmailBroadcastVariantPatch(in.Variants[0])
+	}
+	content.FromEmail = nilEmailPatch(in.FromEmail)
+	return content
 }
 
-// smsCreateContent is the content of a new SMS Broadcast (ADR 0210): an omitted one takes SMS's
-// defaults.
-func smsCreateContent(c Inputs, o externalapi.OptSMSBroadcastContentInput) broadcasts.ContentInput {
-	return c.SmsBroadcastContentIn(o.Or(externalapi.SMSBroadcastContentInput{}))
+// emailVariantID is the Variant an update names, nil for none.
+func emailVariantID(in externalapi.UpdateEmailBroadcastInput) *int64 {
+	if len(in.Variants) == 0 {
+		return nil
+	}
+	return entityIDPtrIn(in.Variants[0].ID)
+}
+
+// smsCreateContent is the content of a new SMS Broadcast (ADR 0210): its one Variant, an omitted
+// one taking SMS's defaults.
+func smsCreateContent(c Inputs, in externalapi.CreateSMSBroadcastInput) broadcasts.ContentInput {
+	var variant externalapi.SMSBroadcastVariantInput
+	if len(in.Variants) > 0 {
+		variant = in.Variants[0]
+	}
+	return c.SmsBroadcastVariantIn(variant)
 }
 
 // smsContentPatch is the content of an SMS Broadcast's update: absent keeps the content.
-func smsContentPatch(c Inputs, o externalapi.OptSMSBroadcastContentInput) broadcasts.ContentPatch {
-	in, ok := o.Get()
-	if !ok {
+func smsContentPatch(c Inputs, in externalapi.UpdateSMSBroadcastInput) broadcasts.ContentPatch {
+	if len(in.Variants) == 0 {
 		return nil
 	}
-	return c.SmsBroadcastContentPatch(in)
+	return c.SmsBroadcastVariantPatch(in.Variants[0])
 }
 
-// telegramCreateContent is the content of a new Telegram Broadcast (ADR 0210): an omitted one takes
-// Telegram's defaults.
-func telegramCreateContent(c Inputs, o externalapi.OptTelegramBroadcastContentInput) broadcasts.ContentInput {
-	return c.TelegramBroadcastContentIn(o.Or(externalapi.TelegramBroadcastContentInput{}))
+// smsVariantID is the Variant an update names, nil for none.
+func smsVariantID(in externalapi.UpdateSMSBroadcastInput) *int64 {
+	if len(in.Variants) == 0 {
+		return nil
+	}
+	return entityIDPtrIn(in.Variants[0].ID)
+}
+
+// telegramCreateContent is the content of a new Telegram Broadcast (ADR 0210): its one Variant, an omitted
+// one taking Telegram's defaults.
+func telegramCreateContent(c Inputs, in externalapi.CreateTelegramBroadcastInput) broadcasts.ContentInput {
+	var variant externalapi.TelegramBroadcastVariantInput
+	if len(in.Variants) > 0 {
+		variant = in.Variants[0]
+	}
+	return c.TelegramBroadcastVariantIn(variant)
 }
 
 // telegramContentPatch is the content of a Telegram Broadcast's update: absent keeps the content.
-func telegramContentPatch(c Inputs, o externalapi.OptTelegramBroadcastContentInput) broadcasts.ContentPatch {
-	in, ok := o.Get()
-	if !ok {
+func telegramContentPatch(c Inputs, in externalapi.UpdateTelegramBroadcastInput) broadcasts.ContentPatch {
+	if len(in.Variants) == 0 {
 		return nil
 	}
-	return c.TelegramBroadcastContentPatch(in)
+	return c.TelegramBroadcastVariantPatch(in.Variants[0])
+}
+
+// telegramVariantID is the Variant an update names, nil for none.
+func telegramVariantID(in externalapi.UpdateTelegramBroadcastInput) *int64 {
+	if len(in.Variants) == 0 {
+		return nil
+	}
+	return entityIDPtrIn(in.Variants[0].ID)
 }
 
 // consentChannelIn is the Channel of an opt-out: the contract's default, `email`, is set on the

@@ -3838,6 +3838,29 @@ func HasBroadcastAuthorsWith(preds ...predicate.BroadcastAuthor) predicate.Works
 	})
 }
 
+// HasBroadcastVariants applies the HasEdge predicate on the "broadcast_variants" edge.
+func HasBroadcastVariants() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastVariantsTable, BroadcastVariantsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBroadcastVariantsWith applies the HasEdge predicate on the "broadcast_variants" edge with a given conditions (other predicates).
+func HasBroadcastVariantsWith(preds ...predicate.BroadcastVariant) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newBroadcastVariantsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasAutomationAuthors applies the HasEdge predicate on the "automation_authors" edge.
 func HasAutomationAuthors() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

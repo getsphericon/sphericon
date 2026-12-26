@@ -32,6 +32,8 @@ const (
 	FieldName = "name"
 	// FieldChannel holds the string denoting the channel field in the database.
 	FieldChannel = "channel"
+	// FieldFromEmail holds the string denoting the from_email field in the database.
+	FieldFromEmail = "from_email"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
 	// FieldPreviewText holds the string denoting the preview_text field in the database.
@@ -40,8 +42,6 @@ const (
 	FieldStyle = "style"
 	// FieldFromName holds the string denoting the from_name field in the database.
 	FieldFromName = "from_name"
-	// FieldFromEmail holds the string denoting the from_email field in the database.
-	FieldFromEmail = "from_email"
 	// FieldText holds the string denoting the text field in the database.
 	FieldText = "text"
 	// FieldImageURL holds the string denoting the image_url field in the database.
@@ -108,6 +108,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeRecipients holds the string denoting the recipients edge name in mutations.
 	EdgeRecipients = "recipients"
+	// EdgeVariants holds the string denoting the variants edge name in mutations.
+	EdgeVariants = "variants"
 	// EdgeSegment holds the string denoting the segment edge name in mutations.
 	EdgeSegment = "segment"
 	// EdgeIntegration holds the string denoting the integration edge name in mutations.
@@ -132,6 +134,13 @@ const (
 	RecipientsInverseTable = "broadcast_recipients"
 	// RecipientsColumn is the table column denoting the recipients relation/edge.
 	RecipientsColumn = "broadcast_id"
+	// VariantsTable is the table that holds the variants relation/edge.
+	VariantsTable = "broadcast_variants"
+	// VariantsInverseTable is the table name for the BroadcastVariant entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastvariant" package.
+	VariantsInverseTable = "broadcast_variants"
+	// VariantsColumn is the table column denoting the variants relation/edge.
+	VariantsColumn = "broadcast_id"
 	// SegmentTable is the table that holds the segment relation/edge.
 	SegmentTable = "broadcasts"
 	// SegmentInverseTable is the table name for the Segment entity.
@@ -172,19 +181,7 @@ var Columns = []string{
 	FieldRevision,
 	FieldName,
 	FieldChannel,
-	FieldSubject,
-	FieldPreviewText,
-	FieldStyle,
-	FieldFromName,
 	FieldFromEmail,
-	FieldText,
-	FieldImageURL,
-	FieldButtons,
-	FieldLinkPreview,
-	FieldUnsubscribeButton,
-	FieldLinkTracking,
-	FieldBody,
-	FieldDoc,
 	FieldSegmentID,
 	FieldTopicID,
 	FieldSegmentVersion,
@@ -214,6 +211,11 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for _, f := range [...]string{FieldSubject, FieldPreviewText, FieldStyle, FieldFromName, FieldText, FieldImageURL, FieldButtons, FieldLinkPreview, FieldUnsubscribeButton, FieldLinkTracking, FieldBody, FieldDoc} {
+		if column == f {
 			return true
 		}
 	}
@@ -310,6 +312,11 @@ func ByChannel(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChannel, opts...).ToFunc()
 }
 
+// ByFromEmail orders the results by the from_email field.
+func ByFromEmail(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFromEmail, opts...).ToFunc()
+}
+
 // BySubject orders the results by the subject field.
 func BySubject(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubject, opts...).ToFunc()
@@ -323,11 +330,6 @@ func ByPreviewText(opts ...sql.OrderTermOption) OrderOption {
 // ByFromName orders the results by the from_name field.
 func ByFromName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFromName, opts...).ToFunc()
-}
-
-// ByFromEmail orders the results by the from_email field.
-func ByFromEmail(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldFromEmail, opts...).ToFunc()
 }
 
 // ByText orders the results by the text field.
@@ -496,6 +498,20 @@ func ByRecipients(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByVariantsCount orders the results by variants count.
+func ByVariantsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newVariantsStep(), opts...)
+	}
+}
+
+// ByVariants orders the results by variants terms.
+func ByVariants(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newVariantsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySegmentField orders the results by segment field.
 func BySegmentField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -537,6 +553,13 @@ func newRecipientsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RecipientsTable, RecipientsColumn),
 	)
 }
+func newVariantsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(VariantsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, VariantsTable, VariantsColumn),
+	)
+}
 func newSegmentStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -576,6 +599,10 @@ const (
 	ReadsOf_HasRecipientsWith      = "BroadcastRecipient"
 	ReadsOf_ByRecipientsCount      = "BroadcastRecipient"
 	ReadsOf_ByRecipients           = "BroadcastRecipient"
+	ReadsOf_HasVariants            = "BroadcastVariant"
+	ReadsOf_HasVariantsWith        = "BroadcastVariant"
+	ReadsOf_ByVariantsCount        = "BroadcastVariant"
+	ReadsOf_ByVariants             = "BroadcastVariant"
 	ReadsOf_HasSegment             = ""
 	ReadsOf_HasSegmentWith         = "Segment"
 	ReadsOf_BySegmentField         = "Segment"

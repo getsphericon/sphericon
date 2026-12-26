@@ -71,3 +71,9 @@ exclusions:
   - rule: fk-without-index
     object: public.tracking_attempts.foreign_key:tracking_attempts_event_sources_event_source
     reason: 'An Event source is deleted only by the erasure of its Workspace, after the Tracking attempts (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
+  - rule: nullable-boolean
+    object: public.broadcasts.column:link_preview
+    reason: 'A deprecated column that its release neither writes nor reads, nullable so that an insert may leave it out, until the next release drops it (ADR 0368).'
+  - rule: nullable-boolean
+    object: public.broadcasts.column:link_tracking
+    reason: 'A deprecated column that its release neither writes nor reads, nullable so that an insert may leave it out, until the next release drops it (ADR 0368).'

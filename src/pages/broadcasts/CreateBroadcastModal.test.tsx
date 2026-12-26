@@ -161,7 +161,7 @@ test('an email broadcast is created from the list through its own endpoint, and 
   // The draft starts with the Brand kit's footer (ADR 0255), the default while the kit has none.
   await expect
     .poll(() => bodies)
-    .toEqual([{ name: 'Spring', content: { channel: 'email', doc: DEFAULT_FOOTER } }])
+    .toEqual([{ name: 'Spring', variants: [{ channel: 'email', doc: DEFAULT_FOOTER }] }])
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(emailEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath)

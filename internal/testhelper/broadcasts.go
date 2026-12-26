@@ -5,21 +5,24 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
-// SiteSMSContent is the SMS content of a Broadcast create on the site API with the text given.
-func SiteSMSContent(text string) siteapi.OptSMSBroadcastContentInput {
-	return siteapi.NewOptSMSBroadcastContentInput(siteapi.SMSBroadcastContentInput{Channel: siteapi.SMSBroadcastContentInputChannelSMS, Text: siteapi.NewOptString(text)})
+// SiteSMSVariants is the one Variant of a Broadcast create on the site API's SMS endpoint with the
+// text given.
+func SiteSMSVariants(text string) []siteapi.SMSBroadcastVariantInput {
+	return []siteapi.SMSBroadcastVariantInput{{Channel: siteapi.SMSBroadcastVariantInputChannelSMS, Text: siteapi.NewOptString(text)}}
 }
 
-// SiteEmailContent is the email content of a Broadcast create on the site API's email endpoint
+// SiteEmailVariants is the one Variant of a Broadcast create on the site API's email endpoint
 // (ADR 0210), its Channel set, so a test writes only the fields it is about.
-func SiteEmailContent(c siteapi.EmailBroadcastContentInput) siteapi.OptEmailBroadcastContentInput {
-	c.Channel = siteapi.EmailBroadcastContentInputChannelEmail
-	return siteapi.NewOptEmailBroadcastContentInput(c)
+func SiteEmailVariants(v siteapi.EmailBroadcastVariantInput) []siteapi.EmailBroadcastVariantInput {
+	v.Channel = siteapi.EmailBroadcastVariantInputChannelEmail
+	return []siteapi.EmailBroadcastVariantInput{v}
 }
 
 // SiteEmailEdit is the update body of an email Broadcast on the site API's email endpoint
@@ -109,22 +112,33 @@ func ExternalLocalTime(date time.Time, timeOfDay string) externalapi.BroadcastSc
 		externalapi.LocalTimeScheduleInput{Kind: externalapi.LocalTimeScheduleInputKindLocalTime, Date: date, Time: externalapi.LocalTime(timeOfDay)})}
 }
 
-// ExternalEmailContent is the email content of a Broadcast write on the external API's email
-// endpoints (ADR 0210), create and update alike, its Channel set, so a test writes only the fields
-// it is about.
-func ExternalEmailContent(c externalapi.EmailBroadcastContentInput) externalapi.OptEmailBroadcastContentInput {
-	c.Channel = externalapi.EmailBroadcastContentInputChannelEmail
-	return externalapi.NewOptEmailBroadcastContentInput(c)
+// ExternalEmailVariants is the one Variant of a Broadcast create on the external API's email
+// endpoint (ADR 0210), its Channel set, so a test writes only the fields it is about.
+func ExternalEmailVariants(v externalapi.EmailBroadcastVariantInput) []externalapi.EmailBroadcastVariantInput {
+	v.Channel = externalapi.EmailBroadcastVariantInputChannelEmail
+	return []externalapi.EmailBroadcastVariantInput{v}
 }
 
-// ExternalSMSContent is the SMS content of a Broadcast write on the external API's SMS endpoints
+// ExternalEmailVariantEdit is ExternalEmailVariants for an update.
+func ExternalEmailVariantEdit(v externalapi.UpdateEmailBroadcastVariantInput) []externalapi.UpdateEmailBroadcastVariantInput {
+	v.Channel = externalapi.UpdateEmailBroadcastVariantInputChannelEmail
+	return []externalapi.UpdateEmailBroadcastVariantInput{v}
+}
+
+// ExternalSMSVariants is the one Variant of a Broadcast create on the external API's SMS endpoint
 // (ADR 0210) with the text given.
-func ExternalSMSContent(text string) externalapi.OptSMSBroadcastContentInput {
-	return externalapi.NewOptSMSBroadcastContentInput(externalapi.SMSBroadcastContentInput{Channel: externalapi.SMSBroadcastContentInputChannelSMS, Text: externalapi.NewOptString(text)})
+func ExternalSMSVariants(text string) []externalapi.SMSBroadcastVariantInput {
+	return []externalapi.SMSBroadcastVariantInput{{Channel: externalapi.SMSBroadcastVariantInputChannelSMS, Text: externalapi.NewOptString(text)}}
 }
 
-// ExternalTelegramContent is the Telegram content of a Broadcast write on the external API's
-// Telegram endpoints (ADR 0210) with the text given.
-func ExternalTelegramContent(text string) externalapi.OptTelegramBroadcastContentInput {
-	return externalapi.NewOptTelegramBroadcastContentInput(externalapi.TelegramBroadcastContentInput{Channel: externalapi.TelegramBroadcastContentInputChannelTelegram, Text: externalapi.NewOptString(text)})
+// ExternalTelegramVariants is the one Variant of a Broadcast create on the external API's Telegram
+// endpoint (ADR 0210) with the text given.
+func ExternalTelegramVariants(text string) []externalapi.TelegramBroadcastVariantInput {
+	return []externalapi.TelegramBroadcastVariantInput{{Channel: externalapi.TelegramBroadcastVariantInputChannelTelegram, Text: externalapi.NewOptString(text)}}
+}
+
+// VariantOf is the one Variant a Broadcast of the fixtures or of a test holds (ADR 0152), which
+// carries its Message content.
+func (env *TestEnv) VariantOf(ctx context.Context, broadcastID int64) *ent.BroadcastVariant {
+	return env.Unscoped.BroadcastVariant.Query().Where(broadcastvariant.BroadcastID(broadcastID)).OnlyX(ctx)
 }

@@ -38,7 +38,7 @@ model SiteSmsBroadcastFigures {
 @parentResource(SiteWorkspaceResource)
 model SiteSmsBroadcastResource {
   ...SiteBroadcastStateOf<SiteSmsBroadcastFigures>;
-  ...SiteBroadcastFieldsOf<SiteSmsBroadcastContent>;
+  ...SiteBroadcastFieldsOf<SiteSmsBroadcastVariant>;
 
   /** When the broadcast was held for content refusals, if it ever was (ADR 0290) */
   contentHeldAt?: Timestamp;
@@ -48,14 +48,16 @@ model SiteSmsBroadcastResource {
 model SiteCreateSmsBroadcastInput {
   ...SiteCreateBroadcastFields;
 
-  /** What the broadcast says; omitted is an empty text with link tracking on */
-  content?: SmsBroadcastContentInput;
+  /** What the broadcast says, one Variant for now; omitted is an empty text with link tracking on */
+  @minItems(1)
+  @maxItems(1)
+  variants?: SmsBroadcastVariantInput[];
 }
 
 /** Request body for updating a draft SMS broadcast: every field its editor writes, as the editor holds them (ADR 0203) */
 @takesTheRead(SiteSmsBroadcastResource)
 model SiteUpdateSmsBroadcastInput {
-  ...SiteBroadcastFieldsOf<SiteSmsBroadcastContentInput>;
+  ...SiteBroadcastFieldsOf<SiteSmsBroadcastVariantInput>;
 }
 
 /** Request body for the Test send of an SMS broadcast */

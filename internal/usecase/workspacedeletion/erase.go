@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -334,6 +335,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).OutboundMessage, outboundmessage.IDIn),
 		stepOf((*ent.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
 		stepOf((*ent.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
+		stepOf((*ent.Scoped).BroadcastVariant, broadcastvariant.IDIn),
 		stepOf((*ent.Scoped).SegmentAuthor, segmentauthor.IDIn),
 		// Before the Segment versions they pin. Their lists stay at the platforms (ADR 0402).
 		stepOf((*ent.Scoped).AdAudience, adaudience.IDIn),

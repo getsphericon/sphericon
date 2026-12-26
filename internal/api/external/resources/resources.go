@@ -461,7 +461,6 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend durationSeconds
 // goverter:extend eventAction
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilFloat64FromPtr
-// goverter:extend emailContentChannel
 // goverter:extend emailResourceChannel
 // goverter:extend smsResourceChannel
 // goverter:extend telegramResourceChannel
@@ -491,8 +490,6 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend pathStepViews
 // goverter:extend optAutomationPath
 // goverter:extend branchCondition
-// goverter:extend telegramContentChannel
-// goverter:extend smsContentChannel
 // goverter:extend attentionBroadcastType
 // goverter:extend attentionSendingDomainType
 // goverter:extend attentionSendingDomainEnvelopeType
@@ -705,21 +702,22 @@ type Converter interface {
 	EmailTestSendResultToResource(source outboundmessages.Result) externalapi.TestSendEmailBroadcastResult
 	// goverter:enum:transform value
 	TestSenderToResource(source outboundmessages.TestSender) externalapi.TestSendSender
-	// The email content of an email Broadcast, which its resource carries: its document of Email
-	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
-	EmailBroadcastContentToResource(source *ent.Broadcast) externalapi.EmailBroadcastContent
-	// The Telegram content of a Telegram Broadcast, which its resource carries.
-	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
-	// The SMS content of an SMS Broadcast, which its resource carries.
-	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SMSBroadcastContent
-	// A Broadcast as `/<channel>-broadcasts/{broadcastId}` answers it: its content is its Channel's.
-	// goverter:map . Content
+	// The Variants of a Broadcast, which its resource carries (ADR 0152): on email with its document of
+	// Email blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
+	// goverter:map . Channel | emailVariantChannel
+	EmailBroadcastVariantToResource(source *ent.BroadcastVariant) externalapi.EmailBroadcastVariant
+	// goverter:map . Channel | telegramVariantChannel
+	TelegramBroadcastVariantToResource(source *ent.BroadcastVariant) externalapi.TelegramBroadcastVariant
+	// goverter:map . Channel | smsVariantChannel
+	SmsBroadcastVariantToResource(source *ent.BroadcastVariant) externalapi.SMSBroadcastVariant
+	// A Broadcast as `/<channel>-broadcasts/{broadcastId}` answers it: its Variants are its Channel's.
+	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
 	EmailBroadcastToResource(source *ent.Broadcast) externalapi.EmailBroadcastResource
-	// goverter:map . Content
+	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
 	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SMSBroadcastResource
-	// goverter:map . Content
+	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
 	// An email Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
@@ -1888,14 +1886,14 @@ func jsonObject(m map[string]any) externalapi.NilJSONObject {
 	return convert.NilObject[externalapi.NilJSONObject](convert.RawObject[externalapi.JSONObject](m))
 }
 
-// smsContentChannel is the Channel SMS's content names.
-func smsContentChannel(channels.Channel) externalapi.SMSBroadcastContentChannel {
-	return externalapi.SMSBroadcastContentChannelSMS
+// smsVariantChannel is the Channel sms's Variant names.
+func smsVariantChannel(*ent.BroadcastVariant) externalapi.SMSBroadcastVariantChannel {
+	return externalapi.SMSBroadcastVariantChannelSMS
 }
 
-// telegramContentChannel is the Channel Telegram's content names.
-func telegramContentChannel(channels.Channel) externalapi.TelegramBroadcastContentChannel {
-	return externalapi.TelegramBroadcastContentChannelTelegram
+// telegramVariantChannel is the Channel telegram's Variant names.
+func telegramVariantChannel(*ent.BroadcastVariant) externalapi.TelegramBroadcastVariantChannel {
+	return externalapi.TelegramBroadcastVariantChannelTelegram
 }
 
 // emailResourceChannel is the Channel an email Broadcast's resource names.
@@ -1986,9 +1984,9 @@ func telegramBroadcastLocation(b *ent.Broadcast) string {
 	return apilinks.TelegramBroadcastsGet(convert.ID[string](b.ID)).String()
 }
 
-// emailContentChannel is the Channel email's content names.
-func emailContentChannel(channels.Channel) externalapi.EmailBroadcastContentChannel {
-	return externalapi.EmailBroadcastContentChannelEmail
+// emailVariantChannel is the Channel email's Variant names.
+func emailVariantChannel(*ent.BroadcastVariant) externalapi.EmailBroadcastVariantChannel {
+	return externalapi.EmailBroadcastVariantChannelEmail
 }
 
 // brandKitFooter is the footer a message starts with: the kit's, or the default while it has none.

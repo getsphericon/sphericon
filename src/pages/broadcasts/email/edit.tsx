@@ -98,7 +98,7 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
   return (
     <BroadcastEditor
       broadcast={broadcast}
-      channel={broadcast.content.channel}
+      channel="email"
       form={form}
       submits={submits}
       saving={update.isPending}

@@ -24,12 +24,12 @@ func TestExternalEmailBroadcastReadHoldsOnlyEmailFields(t *testing.T) {
 
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: draftBroadcast})
 	require.NoError(t, err)
-	resource, content := testhelper.JSONKeys(t, read), testhelper.JSONKeys(t, &read.Content)
+	resource, content := testhelper.JSONKeys(t, read), testhelper.JSONKeys(t, &read.Variants[0])
 
 	assert.Equal(t, fixtures.BroadcastDraftName, read.Name)
 	assert.Contains(t, resource, "channel")
 	assert.Empty(t, lo.Intersect(resource, []string{"recipients", "unsent"}))
-	assert.Equal(t, []string{"body", "channel", "doc", "fromEmail", "fromName", "previewText", "style", "subject"}, content)
+	assert.Equal(t, []string{"body", "channel", "doc", "fromName", "id", "previewText", "style", "subject"}, content)
 }
 
 // An email create that names no content takes email's defaults: an empty subject and body, the Brand
@@ -44,10 +44,13 @@ func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testin
 	require.NoError(t, err)
 	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.EmailBroadcastContent{
-		Channel:  externalapi.EmailBroadcastContentChannelEmail,
+	require.NotEmpty(t, created.Response.Variants)
+	assert.Equal(t, []externalapi.EmailBroadcastVariant{{
+		ID:       created.Response.Variants[0].ID,
+		Channel:  externalapi.EmailBroadcastVariantChannelEmail,
 		Style:    testhelper.ExternalKitStyle(&kit.Response),
-		FromName: externalapi.NilString{Null: true}, FromEmail: externalapi.NilEmailAddress{Null: true},
-	}, created.Response.Content)
+		FromName: externalapi.NilString{Null: true},
+	}}, created.Response.Variants)
+	assert.True(t, created.Response.FromEmail.Null)
 	assert.True(t, created.Response.SegmentID.Null, "the audience is chosen later (ADR 0202)")
 }

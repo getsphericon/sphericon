@@ -95,23 +95,27 @@ const REPORT = routeMount(emailReportRoute, {
   broadcastId: testId(7),
 }).initialPath
 
-// An email Broadcast as email's endpoint reads it (ADR 0210); content overrides fields of its email
-// content.
+// An email Broadcast as email's endpoint reads it (ADR 0210); content overrides fields of its one
+// Variant, and fromEmail its From address.
 function broadcast(sendState: string, content: Record<string, unknown> = {}) {
+  const { fromEmail = 'ada@example.com', ...variant } = content
   return {
     id: testId(7),
     name: 'Launch',
-    content: {
-      channel: 'email',
-      subject: 'Hello',
-      previewText: '',
-      style: DEFAULT_STYLE,
-      fromName: 'Ada',
-      fromEmail: 'ada@example.com',
-      body: '<p></p>',
-      doc: null,
-      ...content,
-    },
+    fromEmail,
+    variants: [
+      {
+        id: testId(9),
+        channel: 'email',
+        subject: 'Hello',
+        previewText: '',
+        style: DEFAULT_STYLE,
+        fromName: 'Ada',
+        body: '<p></p>',
+        doc: null,
+        ...variant,
+      },
+    ],
     sendState,
     revision: 1,
     segmentId: EVERYONE.id,
@@ -343,9 +347,7 @@ test('the From is a local part on a verified Sending domain', async () => {
   await screen.getByLabelText('From address').fill('news')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ content: { channel: 'email', fromEmail: 'news@news.example.com' } }])
+  await expect.poll(() => bodies).toMatchObject([{ fromEmail: 'news@news.example.com' }])
 })
 
 test('a verified domain at row 101 is offered without verifying a different From', async () => {
@@ -375,9 +377,7 @@ test('a verified domain at row 101 is offered without verifying a different From
     .element(screen.getByText(/Verify .* to send from this address/))
     .not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Save' }).click()
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ content: { fromEmail: 'ada@ready.example.com' } }])
+  await expect.poll(() => bodies).toMatchObject([{ fromEmail: 'ada@ready.example.com' }])
 })
 
 test('a mixed case From stays selected when its exact lookup fails', async () => {
@@ -439,7 +439,7 @@ test('a mixed case verified From keeps its address even when it is outside the c
   await userEvent.keyboard('{Escape}')
   expect(screen.getByText(/Verify Example.COM to send/i).query()).toBeNull()
   await screen.getByRole('button', { name: 'Save' }).click()
-  await expect.poll(() => bodies).toMatchObject([{ content: { fromEmail: 'ada@Example.COM' } }])
+  await expect.poll(() => bodies).toMatchObject([{ fromEmail: 'ada@Example.COM' }])
 })
 
 test('a workspace with no verified Sending domain sees a hint with a link to set one up', async () => {
@@ -513,7 +513,7 @@ test('a saved From whose domain lost verification stays visible, marked, and sav
     .toHaveValue('example.com (not verified)')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toMatchObject([{ content: { fromEmail: 'ada@example.com' } }])
+  await expect.poll(() => bodies).toMatchObject([{ fromEmail: 'ada@example.com' }])
 })
 
 test('the Integration a broadcast sends through is chosen among the email ones and saved', async () => {
@@ -1336,7 +1336,7 @@ test('a draft the server would refuse lists every refusal, placed on its fields 
           { message: 'Choose who it goes to', field: 'segmentId' },
           {
             message: 'From must be on a verified domain',
-            field: 'content.fromEmail',
+            field: 'fromEmail',
           },
           { code: 'postal_address_required', message: 'Set a postal address' },
         ],

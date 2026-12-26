@@ -5530,32 +5530,31 @@ export const EmailBouncedHistoryEvent = zod.object({
 export type EmailBouncedHistoryEvent = zod.input<typeof EmailBouncedHistoryEvent>;
 export type EmailBouncedHistoryEventOutput = zod.output<typeof EmailBouncedHistoryEvent>;
 
-export const EmailBroadcastContent = zod.object({
+export const EmailBroadcastVariant = zod.object({
+  "id": EntityId.describe('The Variant\'s id, which an update may send back'),
   "channel": zod.enum(['email']).describe('The Channel the content is for'),
   "subject": zod.string().describe('Email subject line'),
   "previewText": zod.string().describe('The line an inbox shows after the subject; empty for none'),
   "style": MessageStyle.describe('The message\'s style, copied from the Brand kit when the broadcast was made'),
   "fromName": zod.union([zod.string(),zod.null()]).describe('Sender display name (defaults to the integration\'s)'),
-  "fromEmail": zod.union([EmailAddress,zod.null()]).describe('Sender email address (defaults to the integration\'s)'),
   "body": zod.string().describe('HTML body with Liquid merge tags: the server\'s render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null'),
   "doc": zod.union([zod.array(EmailBlock),zod.null()]).describe('The message\'s document of Email blocks the body is rendered from (ADR 0218); null while nothing is written')
-}).describe('Email\'s content of a Broadcast as stored');
+}).describe('A Variant of an Email Broadcast as stored: Email\'s content (ADR 0152)');
 
-export type EmailBroadcastContent = zod.input<typeof EmailBroadcastContent>;
-export type EmailBroadcastContentOutput = zod.output<typeof EmailBroadcastContent>;
+export type EmailBroadcastVariant = zod.input<typeof EmailBroadcastVariant>;
+export type EmailBroadcastVariantOutput = zod.output<typeof EmailBroadcastVariant>;
 
-export const EmailBroadcastContentInput = zod.object({
+export const EmailBroadcastVariantInput = zod.object({
   "channel": zod.enum(['email']).describe('The Channel the content is for: the Broadcast\'s own, which an update cannot change'),
   "subject": zod.string().exactOptional().describe('Email subject line'),
   "previewText": PreviewText.exactOptional().describe('The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one.'),
   "style": MessageStyleInput.exactOptional().describe('The message\'s style; omitted on create takes the Workspace\'s Brand kit, on update keeps the stored one'),
   "fromName": zod.union([zod.string(),zod.null()]).exactOptional().describe('Sender display name; null or omitted on create means the integration\'s default, null on update goes back to it'),
-  "fromEmail": zod.union([EmailAddress,zod.null()]).exactOptional().describe('Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration\'s default, null on update goes back to it.'),
   "doc": zod.array(EmailBlock).exactOptional().describe('The message\'s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.')
-}).describe('Email\'s content of a Broadcast (ADR 0078). On create an omitted field takes its default; on\nupdate an omitted field keeps its value and null clears it.');
+}).describe('The content of an Email Broadcast\'s Variant (ADR 0078, ADR 0152). On create an omitted field takes its default; on\nupdate an omitted field keeps its value and null clears it.');
 
-export type EmailBroadcastContentInput = zod.input<typeof EmailBroadcastContentInput>;
-export type EmailBroadcastContentInputOutput = zod.output<typeof EmailBroadcastContentInput>;
+export type EmailBroadcastVariantInput = zod.input<typeof EmailBroadcastVariantInput>;
+export type EmailBroadcastVariantInputOutput = zod.output<typeof EmailBroadcastVariantInput>;
 
 export const EmailComplainedHistoryEvent = zod.object({
   "action": zod.enum(['email.complained']),
@@ -8955,12 +8954,18 @@ export const SiteCreateContactInput = zod.object({
 export type SiteCreateContactInput = zod.input<typeof SiteCreateContactInput>;
 export type SiteCreateContactInputOutput = zod.output<typeof SiteCreateContactInput>;
 
+export const siteCreateEmailBroadcastInputVariantsMin = 1;
+export const siteCreateEmailBroadcastInputVariantsMax = 1;
+
+
+
 export const SiteCreateEmailBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
   "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
-  "content": EmailBroadcastContentInput.exactOptional().describe('What the broadcast says; omitted is an empty subject and body from the integration\'s default sender')
+  "fromEmail": zod.union([EmailAddress,zod.null()]).exactOptional().describe('Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration\'s default.'),
+  "variants": zod.array(EmailBroadcastVariantInput).min(siteCreateEmailBroadcastInputVariantsMin).max(siteCreateEmailBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration\'s default sender')
 }).describe('Request body for creating an email broadcast: an omitted field takes its default');
 
 export type SiteCreateEmailBroadcastInput = zod.input<typeof SiteCreateEmailBroadcastInput>;
@@ -9192,21 +9197,26 @@ export const SiteCreateRuleInput = zod.object({
 export type SiteCreateRuleInput = zod.input<typeof SiteCreateRuleInput>;
 export type SiteCreateRuleInputOutput = zod.output<typeof SiteCreateRuleInput>;
 
-export const SmsBroadcastContentInput = zod.object({
+export const SmsBroadcastVariantInput = zod.object({
   "channel": zod.enum(['sms']).describe('The Channel the content is for: the Broadcast\'s own, which an update cannot change'),
   "text": zod.string().exactOptional().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
   "linkTracking": zod.boolean().exactOptional().describe('Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted.')
-}).describe('SMS\'s content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an\nomitted field takes its default (an empty text, link tracking on); on update an omitted field\nkeeps its value.');
+}).describe('The content of an SMS Broadcast\'s Variant (ADR 0078, ADR 0152), the same Message content as an SMS step. On create an\nomitted field takes its default (an empty text, link tracking on); on update an omitted field\nkeeps its value.');
 
-export type SmsBroadcastContentInput = zod.input<typeof SmsBroadcastContentInput>;
-export type SmsBroadcastContentInputOutput = zod.output<typeof SmsBroadcastContentInput>;
+export type SmsBroadcastVariantInput = zod.input<typeof SmsBroadcastVariantInput>;
+export type SmsBroadcastVariantInputOutput = zod.output<typeof SmsBroadcastVariantInput>;
+
+export const siteCreateSmsBroadcastInputVariantsMin = 1;
+export const siteCreateSmsBroadcastInputVariantsMax = 1;
+
+
 
 export const SiteCreateSmsBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
   "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
-  "content": SmsBroadcastContentInput.exactOptional().describe('What the broadcast says; omitted is an empty text with link tracking on')
+  "variants": zod.array(SmsBroadcastVariantInput).min(siteCreateSmsBroadcastInputVariantsMin).max(siteCreateSmsBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant for now; omitted is an empty text with link tracking on')
 }).describe('Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.');
 
 export type SiteCreateSmsBroadcastInput = zod.input<typeof SiteCreateSmsBroadcastInput>;
@@ -9222,30 +9232,35 @@ export const SiteCreateSuppressionInput = zod.object({
 export type SiteCreateSuppressionInput = zod.input<typeof SiteCreateSuppressionInput>;
 export type SiteCreateSuppressionInputOutput = zod.output<typeof SiteCreateSuppressionInput>;
 
-export const telegramBroadcastContentInputButtonsMax = 8;
+export const telegramBroadcastVariantInputButtonsMax = 8;
 
-export const telegramBroadcastContentInputUnsubscribeButtonMax = 64;
+export const telegramBroadcastVariantInputUnsubscribeButtonMax = 64;
 
 
 
-export const TelegramBroadcastContentInput = zod.object({
+export const TelegramBroadcastVariantInput = zod.object({
   "channel": zod.enum(['telegram']).describe('The Channel the content is for: the Broadcast\'s own, which an update cannot change'),
   "text": zod.string().exactOptional().describe('The message text in Telegram\'s HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is appended to it.'),
   "imageUrl": zod.string().exactOptional().describe('An https image sent with the message; the text becomes its caption, of at most 1024 characters as written. An empty string removes the image.'),
-  "buttons": zod.array(TelegramButtonInput).max(telegramBroadcastContentInputButtonsMax).exactOptional().describe('Up to 8 link buttons under the message, one per row, in order. An empty list removes them.'),
+  "buttons": zod.array(TelegramButtonInput).max(telegramBroadcastVariantInputButtonsMax).exactOptional().describe('Up to 8 link buttons under the message, one per row, in order. An empty list removes them.'),
   "linkPreview": zod.boolean().exactOptional().describe('Whether a link in the text unfolds a preview. On when omitted; no effect with an image.'),
-  "unsubscribeButton": zod.string().max(telegramBroadcastContentInputUnsubscribeButtonMax).exactOptional().describe('The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the person\'s Channel-wide Telegram opt-out. An empty string removes the button.')
-}).describe('Telegram\'s content of a Broadcast (ADR 0078), the same Message content as a Telegram step. On\ncreate an omitted field takes its default (an empty text, no image, no buttons, the link preview\non, no unsubscribe button); on update an omitted field keeps its value.');
+  "unsubscribeButton": zod.string().max(telegramBroadcastVariantInputUnsubscribeButtonMax).exactOptional().describe('The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the person\'s Channel-wide Telegram opt-out. An empty string removes the button.')
+}).describe('The content of a Telegram Broadcast\'s Variant (ADR 0078, ADR 0152), the same Message content as a Telegram step. On\ncreate an omitted field takes its default (an empty text, no image, no buttons, the link preview\non, no unsubscribe button); on update an omitted field keeps its value.');
 
-export type TelegramBroadcastContentInput = zod.input<typeof TelegramBroadcastContentInput>;
-export type TelegramBroadcastContentInputOutput = zod.output<typeof TelegramBroadcastContentInput>;
+export type TelegramBroadcastVariantInput = zod.input<typeof TelegramBroadcastVariantInput>;
+export type TelegramBroadcastVariantInputOutput = zod.output<typeof TelegramBroadcastVariantInput>;
+
+export const siteCreateTelegramBroadcastInputVariantsMin = 1;
+export const siteCreateTelegramBroadcastInputVariantsMax = 1;
+
+
 
 export const SiteCreateTelegramBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
   "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
-  "content": TelegramBroadcastContentInput.exactOptional().describe('What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button')
+  "variants": zod.array(TelegramBroadcastVariantInput).min(siteCreateTelegramBroadcastInputVariantsMin).max(siteCreateTelegramBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button')
 }).describe('Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400.');
 
 export type SiteCreateTelegramBroadcastInput = zod.input<typeof SiteCreateTelegramBroadcastInput>;
@@ -9410,42 +9425,6 @@ export const SiteDomainJoinResource = zod.object({
 export type SiteDomainJoinResource = zod.input<typeof SiteDomainJoinResource>;
 export type SiteDomainJoinResourceOutput = zod.output<typeof SiteDomainJoinResource>;
 
-export const siteEmailBroadcastContentFromEmailMax = 320;
-
-
-
-export const SiteEmailBroadcastContent = zod.object({
-  "channel": zod.enum(['email']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
-  "subject": zod.string().describe('Email subject line'),
-  "previewText": zod.string().describe('The line an inbox shows after the subject; empty for none'),
-  "style": MessageStyle.describe('The message\'s style, copied from the Brand kit when the broadcast was made'),
-  "fromName": zod.string().describe('Sender display name; empty for the integration\'s default'),
-  "fromEmail": zod.string().max(siteEmailBroadcastContentFromEmailMax).describe('Sender email address; empty for the integration\'s default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.'),
-  "body": zod.string().describe('HTML body with Liquid merge tags: the server\'s render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null'),
-  "doc": zod.union([zod.array(EmailBlock),zod.null()]).describe('The message\'s document of Email blocks the body is rendered from (ADR 0218); null while nothing is written')
-}).describe('Email\'s content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and\nwritten whole by an update. A text with no value is an empty string.');
-
-export type SiteEmailBroadcastContent = zod.input<typeof SiteEmailBroadcastContent>;
-export type SiteEmailBroadcastContentOutput = zod.output<typeof SiteEmailBroadcastContent>;
-
-export const siteEmailBroadcastContentInputFromEmailMax = 320;
-
-
-
-export const SiteEmailBroadcastContentInput = zod.object({
-  "channel": zod.enum(['email']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
-  "subject": zod.string().describe('Email subject line'),
-  "previewText": PreviewText.describe('The line an inbox shows after the subject; empty for none'),
-  "style": MessageStyleInput.describe('The message\'s style'),
-  "fromName": zod.string().describe('Sender display name; empty for the integration\'s default'),
-  "fromEmail": zod.string().max(siteEmailBroadcastContentInputFromEmailMax).describe('Sender email address; empty for the integration\'s default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.'),
-  "doc": zod.union([zod.array(EmailBlock),zod.null()]).exactOptional().describe('The message\'s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays.'),
-  "body": zod.unknown().exactOptional().describe('The resource\'s `body` as read: taken and ignored')
-}).describe('Email\'s content of a broadcast as its editor writes it whole (ADR 0203): the server renders the\nbody from it, and the read\'s `body` is taken and ignored (ADR 0206).');
-
-export type SiteEmailBroadcastContentInput = zod.input<typeof SiteEmailBroadcastContentInput>;
-export type SiteEmailBroadcastContentInputOutput = zod.output<typeof SiteEmailBroadcastContentInput>;
-
 export const SiteEmailBroadcastFigures = zod.object({
   "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
   "sentCount": zod.int().describe('Messages successfully handed to the provider'),
@@ -9483,6 +9462,27 @@ export const SiteEmailBroadcastFigures = zod.object({
 export type SiteEmailBroadcastFigures = zod.input<typeof SiteEmailBroadcastFigures>;
 export type SiteEmailBroadcastFiguresOutput = zod.output<typeof SiteEmailBroadcastFigures>;
 
+export const SiteEmailBroadcastVariant = zod.object({
+  "id": EntityId.describe('The Variant\'s id, which an update may send back'),
+  "channel": zod.enum(['email']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "subject": zod.string().describe('Email subject line'),
+  "previewText": zod.string().describe('The line an inbox shows after the subject; empty for none'),
+  "style": MessageStyle.describe('The message\'s style, copied from the Brand kit when the broadcast was made'),
+  "fromName": zod.string().describe('Sender display name; empty for the integration\'s default'),
+  "body": zod.string().describe('HTML body with Liquid merge tags: the server\'s render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null'),
+  "doc": zod.union([zod.array(EmailBlock),zod.null()]).describe('The message\'s document of Email blocks the body is rendered from (ADR 0218); null while nothing is written')
+}).describe('Email\'s content, a Variant of a broadcast, as its editor holds it (ADR 0203): read with the broadcast and\nwritten whole by an update. A text with no value is an empty string.');
+
+export type SiteEmailBroadcastVariant = zod.input<typeof SiteEmailBroadcastVariant>;
+export type SiteEmailBroadcastVariantOutput = zod.output<typeof SiteEmailBroadcastVariant>;
+
+export const siteEmailBroadcastResourceVariantsMin = 1;
+export const siteEmailBroadcastResourceVariantsMax = 1;
+
+export const siteEmailBroadcastResourceFromEmailMax = 320;
+
+
+
 export const SiteEmailBroadcastResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
@@ -9501,12 +9501,27 @@ export const SiteEmailBroadcastResource = zod.object({
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "content": SiteEmailBroadcastContent.describe('What the broadcast says, in the shape of its Channel'),
+  "variants": zod.array(SiteEmailBroadcastVariant).min(siteEmailBroadcastResourceVariantsMin).max(siteEmailBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "fromEmail": zod.string().max(siteEmailBroadcastResourceFromEmailMax).describe('Sender email address; empty for the integration\'s default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.'),
   "warnings": zod.array(LintFinding).exactOptional().describe('Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule')
 }).describe('An email broadcast as its editor and its report read it (ADR 0210)');
 
 export type SiteEmailBroadcastResource = zod.input<typeof SiteEmailBroadcastResource>;
 export type SiteEmailBroadcastResourceOutput = zod.output<typeof SiteEmailBroadcastResource>;
+
+export const SiteEmailBroadcastVariantInput = zod.object({
+  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Broadcast\'s one Variant. An id the Broadcast has no Variant of is refused with 400.'),
+  "channel": zod.enum(['email']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "subject": zod.string().describe('Email subject line'),
+  "previewText": PreviewText.describe('The line an inbox shows after the subject; empty for none'),
+  "style": MessageStyleInput.describe('The message\'s style'),
+  "fromName": zod.string().describe('Sender display name; empty for the integration\'s default'),
+  "doc": zod.union([zod.array(EmailBlock),zod.null()]).exactOptional().describe('The message\'s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays.'),
+  "body": zod.unknown().exactOptional().describe('The resource\'s `body` as read: taken and ignored')
+}).describe('Email\'s content, a Variant of a broadcast, as its editor writes it whole (ADR 0203): the server renders the\nbody from it, and the read\'s `body` is taken and ignored (ADR 0206).');
+
+export type SiteEmailBroadcastVariantInput = zod.input<typeof SiteEmailBroadcastVariantInput>;
+export type SiteEmailBroadcastVariantInputOutput = zod.output<typeof SiteEmailBroadcastVariantInput>;
 
 export const SiteEmailChangeInput = zod.object({
   "newEmail": EmailAddress.describe('The requested new email address'),
@@ -11792,24 +11807,6 @@ export const SiteSignupSurveyInput = zod.object({
 export type SiteSignupSurveyInput = zod.input<typeof SiteSignupSurveyInput>;
 export type SiteSignupSurveyInputOutput = zod.output<typeof SiteSignupSurveyInput>;
 
-export const SiteSmsBroadcastContent = zod.object({
-  "channel": zod.enum(['sms']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
-  "text": zod.string().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
-  "linkTracking": zod.boolean().describe('Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)')
-}).describe('SMS\'s content of a broadcast as its editor holds it (ADR 0203)');
-
-export type SiteSmsBroadcastContent = zod.input<typeof SiteSmsBroadcastContent>;
-export type SiteSmsBroadcastContentOutput = zod.output<typeof SiteSmsBroadcastContent>;
-
-export const SiteSmsBroadcastContentInput = zod.object({
-  "channel": zod.enum(['sms']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
-  "text": zod.string().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
-  "linkTracking": zod.boolean().describe('Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)')
-}).describe('SMS\'s content of a broadcast as its editor holds it (ADR 0203)');
-
-export type SiteSmsBroadcastContentInput = zod.input<typeof SiteSmsBroadcastContentInput>;
-export type SiteSmsBroadcastContentInputOutput = zod.output<typeof SiteSmsBroadcastContentInput>;
-
 export const SiteSmsBroadcastFigures = zod.object({
   "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
   "sentCount": zod.int().describe('Messages successfully handed to the provider'),
@@ -11841,6 +11838,21 @@ export const SiteSmsBroadcastFigures = zod.object({
 export type SiteSmsBroadcastFigures = zod.input<typeof SiteSmsBroadcastFigures>;
 export type SiteSmsBroadcastFiguresOutput = zod.output<typeof SiteSmsBroadcastFigures>;
 
+export const SiteSmsBroadcastVariant = zod.object({
+  "id": EntityId.describe('The Variant\'s id, which an update may send back'),
+  "channel": zod.enum(['sms']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "text": zod.string().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
+  "linkTracking": zod.boolean().describe('Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)')
+});
+
+export type SiteSmsBroadcastVariant = zod.input<typeof SiteSmsBroadcastVariant>;
+export type SiteSmsBroadcastVariantOutput = zod.output<typeof SiteSmsBroadcastVariant>;
+
+export const siteSmsBroadcastResourceVariantsMin = 1;
+export const siteSmsBroadcastResourceVariantsMax = 1;
+
+
+
 export const SiteSmsBroadcastResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
@@ -11859,12 +11871,31 @@ export const SiteSmsBroadcastResource = zod.object({
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "content": SiteSmsBroadcastContent.describe('What the broadcast says, in the shape of its Channel'),
+  "variants": zod.array(SiteSmsBroadcastVariant).min(siteSmsBroadcastResourceVariantsMin).max(siteSmsBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
   "contentHeldAt": Timestamp.exactOptional().describe('When the broadcast was held for content refusals, if it ever was (ADR 0290)')
 }).describe('An SMS broadcast as its editor and its report read it (ADR 0210)');
 
 export type SiteSmsBroadcastResource = zod.input<typeof SiteSmsBroadcastResource>;
 export type SiteSmsBroadcastResourceOutput = zod.output<typeof SiteSmsBroadcastResource>;
+
+export const SiteSmsBroadcastVariantFields = zod.object({
+  "channel": zod.enum(['sms']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "text": zod.string().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
+  "linkTracking": zod.boolean().describe('Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)')
+}).describe('SMS\'s content, a Variant of a broadcast, as its editor holds it (ADR 0203)');
+
+export type SiteSmsBroadcastVariantFields = zod.input<typeof SiteSmsBroadcastVariantFields>;
+export type SiteSmsBroadcastVariantFieldsOutput = zod.output<typeof SiteSmsBroadcastVariantFields>;
+
+export const SiteSmsBroadcastVariantInput = zod.object({
+  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Broadcast\'s one Variant. An id the Broadcast has no Variant of is refused with 400.'),
+  "channel": zod.enum(['sms']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "text": zod.string().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
+  "linkTracking": zod.boolean().describe('Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)')
+});
+
+export type SiteSmsBroadcastVariantInput = zod.input<typeof SiteSmsBroadcastVariantInput>;
+export type SiteSmsBroadcastVariantInputOutput = zod.output<typeof SiteSmsBroadcastVariantInput>;
 
 export const SiteSmsLengthLimit = zod.object({
   "gsm7": zod.int().describe('The most characters of a text in GSM-7, an extension character counting two'),
@@ -11928,42 +11959,6 @@ export const SiteTagResource = zod.object({
 export type SiteTagResource = zod.input<typeof SiteTagResource>;
 export type SiteTagResourceOutput = zod.output<typeof SiteTagResource>;
 
-export const siteTelegramBroadcastContentButtonsMax = 8;
-
-export const siteTelegramBroadcastContentUnsubscribeButtonMax = 64;
-
-
-
-export const SiteTelegramBroadcastContent = zod.object({
-  "channel": zod.enum(['telegram']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
-  "text": zod.string().describe('The message text in Telegram\'s HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)'),
-  "imageUrl": zod.string().describe('An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message'),
-  "buttons": zod.array(TelegramButton).max(siteTelegramBroadcastContentButtonsMax).describe('Up to 8 link buttons under the message, one per row, in order'),
-  "linkPreview": zod.boolean().describe('Whether a link in the text unfolds a preview; no effect with an image'),
-  "unsubscribeButton": zod.string().max(siteTelegramBroadcastContentUnsubscribeButtonMax).describe('The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person\'s Channel-wide Telegram opt-out.')
-}).describe('Telegram\'s content of a broadcast as its editor holds it (ADR 0203)');
-
-export type SiteTelegramBroadcastContent = zod.input<typeof SiteTelegramBroadcastContent>;
-export type SiteTelegramBroadcastContentOutput = zod.output<typeof SiteTelegramBroadcastContent>;
-
-export const siteTelegramBroadcastContentInputButtonsMax = 8;
-
-export const siteTelegramBroadcastContentInputUnsubscribeButtonMax = 64;
-
-
-
-export const SiteTelegramBroadcastContentInput = zod.object({
-  "channel": zod.enum(['telegram']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
-  "text": zod.string().describe('The message text in Telegram\'s HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)'),
-  "imageUrl": zod.string().describe('An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message'),
-  "buttons": zod.array(TelegramButtonInput).max(siteTelegramBroadcastContentInputButtonsMax).describe('Up to 8 link buttons under the message, one per row, in order'),
-  "linkPreview": zod.boolean().describe('Whether a link in the text unfolds a preview; no effect with an image'),
-  "unsubscribeButton": zod.string().max(siteTelegramBroadcastContentInputUnsubscribeButtonMax).describe('The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person\'s Channel-wide Telegram opt-out.')
-}).describe('Telegram\'s content of a broadcast as its editor holds it (ADR 0203)');
-
-export type SiteTelegramBroadcastContentInput = zod.input<typeof SiteTelegramBroadcastContentInput>;
-export type SiteTelegramBroadcastContentInputOutput = zod.output<typeof SiteTelegramBroadcastContentInput>;
-
 export const SiteTelegramBroadcastFigures = zod.object({
   "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
   "sentCount": zod.int().describe('Messages successfully handed to the provider'),
@@ -11990,6 +11985,30 @@ export const SiteTelegramBroadcastFigures = zod.object({
 export type SiteTelegramBroadcastFigures = zod.input<typeof SiteTelegramBroadcastFigures>;
 export type SiteTelegramBroadcastFiguresOutput = zod.output<typeof SiteTelegramBroadcastFigures>;
 
+export const siteTelegramBroadcastVariantButtonsMax = 8;
+
+export const siteTelegramBroadcastVariantUnsubscribeButtonMax = 64;
+
+
+
+export const SiteTelegramBroadcastVariant = zod.object({
+  "id": EntityId.describe('The Variant\'s id, which an update may send back'),
+  "channel": zod.enum(['telegram']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "text": zod.string().describe('The message text in Telegram\'s HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)'),
+  "imageUrl": zod.string().describe('An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message'),
+  "buttons": zod.array(TelegramButton).max(siteTelegramBroadcastVariantButtonsMax).describe('Up to 8 link buttons under the message, one per row, in order'),
+  "linkPreview": zod.boolean().describe('Whether a link in the text unfolds a preview; no effect with an image'),
+  "unsubscribeButton": zod.string().max(siteTelegramBroadcastVariantUnsubscribeButtonMax).describe('The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person\'s Channel-wide Telegram opt-out.')
+});
+
+export type SiteTelegramBroadcastVariant = zod.input<typeof SiteTelegramBroadcastVariant>;
+export type SiteTelegramBroadcastVariantOutput = zod.output<typeof SiteTelegramBroadcastVariant>;
+
+export const siteTelegramBroadcastResourceVariantsMin = 1;
+export const siteTelegramBroadcastResourceVariantsMax = 1;
+
+
+
 export const SiteTelegramBroadcastResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
@@ -12008,11 +12027,30 @@ export const SiteTelegramBroadcastResource = zod.object({
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "content": SiteTelegramBroadcastContent.describe('What the broadcast says, in the shape of its Channel')
+  "variants": zod.array(SiteTelegramBroadcastVariant).min(siteTelegramBroadcastResourceVariantsMin).max(siteTelegramBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.')
 }).describe('A Telegram broadcast as its editor and its report read it (ADR 0210)');
 
 export type SiteTelegramBroadcastResource = zod.input<typeof SiteTelegramBroadcastResource>;
 export type SiteTelegramBroadcastResourceOutput = zod.output<typeof SiteTelegramBroadcastResource>;
+
+export const siteTelegramBroadcastVariantInputButtonsMax = 8;
+
+export const siteTelegramBroadcastVariantInputUnsubscribeButtonMax = 64;
+
+
+
+export const SiteTelegramBroadcastVariantInput = zod.object({
+  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Broadcast\'s one Variant. An id the Broadcast has no Variant of is refused with 400.'),
+  "channel": zod.enum(['telegram']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "text": zod.string().describe('The message text in Telegram\'s HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)'),
+  "imageUrl": zod.string().describe('An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message'),
+  "buttons": zod.array(TelegramButtonInput).max(siteTelegramBroadcastVariantInputButtonsMax).describe('Up to 8 link buttons under the message, one per row, in order'),
+  "linkPreview": zod.boolean().describe('Whether a link in the text unfolds a preview; no effect with an image'),
+  "unsubscribeButton": zod.string().max(siteTelegramBroadcastVariantInputUnsubscribeButtonMax).describe('The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person\'s Channel-wide Telegram opt-out.')
+});
+
+export type SiteTelegramBroadcastVariantInput = zod.input<typeof SiteTelegramBroadcastVariantInput>;
+export type SiteTelegramBroadcastVariantInputOutput = zod.output<typeof SiteTelegramBroadcastVariantInput>;
 
 export const SiteTestSendEmailBroadcastInput = zod.object({
   "email": EmailAddress.describe('Address to send the rendered preview to')
@@ -12263,12 +12301,20 @@ export const SiteUpdateCustomFieldInput = zod.object({
 export type SiteUpdateCustomFieldInput = zod.input<typeof SiteUpdateCustomFieldInput>;
 export type SiteUpdateCustomFieldInputOutput = zod.output<typeof SiteUpdateCustomFieldInput>;
 
+export const siteUpdateEmailBroadcastInputVariantsMin = 1;
+export const siteUpdateEmailBroadcastInputVariantsMax = 1;
+
+export const siteUpdateEmailBroadcastInputFromEmailMax = 320;
+
+
+
 export const SiteUpdateEmailBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "content": SiteEmailBroadcastContentInput.describe('What the broadcast says, in the shape of its Channel'),
+  "variants": zod.array(SiteEmailBroadcastVariantInput).min(siteUpdateEmailBroadcastInputVariantsMin).max(siteUpdateEmailBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "fromEmail": zod.string().max(siteUpdateEmailBroadcastInputFromEmailMax).describe('Sender email address; empty for the integration\'s default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
@@ -12405,12 +12451,17 @@ export const SiteUpdateSegmentInput = zod.object({
 export type SiteUpdateSegmentInput = zod.input<typeof SiteUpdateSegmentInput>;
 export type SiteUpdateSegmentInputOutput = zod.output<typeof SiteUpdateSegmentInput>;
 
+export const siteUpdateSmsBroadcastInputVariantsMin = 1;
+export const siteUpdateSmsBroadcastInputVariantsMax = 1;
+
+
+
 export const SiteUpdateSmsBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "content": SiteSmsBroadcastContentInput.describe('What the broadcast says, in the shape of its Channel'),
+  "variants": zod.array(SiteSmsBroadcastVariantInput).min(siteUpdateSmsBroadcastInputVariantsMin).max(siteUpdateSmsBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
@@ -12430,12 +12481,17 @@ export const SiteUpdateSmsBroadcastInput = zod.object({
 export type SiteUpdateSmsBroadcastInput = zod.input<typeof SiteUpdateSmsBroadcastInput>;
 export type SiteUpdateSmsBroadcastInputOutput = zod.output<typeof SiteUpdateSmsBroadcastInput>;
 
+export const siteUpdateTelegramBroadcastInputVariantsMin = 1;
+export const siteUpdateTelegramBroadcastInputVariantsMax = 1;
+
+
+
 export const SiteUpdateTelegramBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "content": SiteTelegramBroadcastContentInput.describe('What the broadcast says, in the shape of its Channel'),
+  "variants": zod.array(SiteTelegramBroadcastVariantInput).min(siteUpdateTelegramBroadcastInputVariantsMin).max(siteUpdateTelegramBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
@@ -12783,14 +12839,15 @@ export const SkippedEntryResource = zod.object({
 export type SkippedEntryResource = zod.input<typeof SkippedEntryResource>;
 export type SkippedEntryResourceOutput = zod.output<typeof SkippedEntryResource>;
 
-export const SmsBroadcastContent = zod.object({
+export const SmsBroadcastVariant = zod.object({
+  "id": EntityId.describe('The Variant\'s id, which an update may send back'),
   "channel": zod.enum(['sms']).describe('The Channel the content is for'),
   "text": zod.string().describe('The text, plain, with Liquid merge tags'),
   "linkTracking": zod.boolean().describe('Whether each link of the text goes out as a short tracked link')
-}).describe('SMS\'s content of a Broadcast as stored');
+}).describe('A Variant of an SMS Broadcast as stored: SMS\'s content (ADR 0152)');
 
-export type SmsBroadcastContent = zod.input<typeof SmsBroadcastContent>;
-export type SmsBroadcastContentOutput = zod.output<typeof SmsBroadcastContent>;
+export type SmsBroadcastVariant = zod.input<typeof SmsBroadcastVariant>;
+export type SmsBroadcastVariantOutput = zod.output<typeof SmsBroadcastVariant>;
 
 export const SmsConfirmation = zod.object({
   "provenance": ConfirmationProvenance.describe('How the consent was obtained'),
@@ -12912,17 +12969,18 @@ export const SyncRun = zod.object({
 export type SyncRun = zod.input<typeof SyncRun>;
 export type SyncRunOutput = zod.output<typeof SyncRun>;
 
-export const TelegramBroadcastContent = zod.object({
+export const TelegramBroadcastVariant = zod.object({
+  "id": EntityId.describe('The Variant\'s id, which an update may send back'),
   "channel": zod.enum(['telegram']).describe('The Channel the content is for'),
   "text": zod.string().describe('The message text in Telegram\'s HTML subset, with Liquid merge tags'),
   "imageUrl": zod.union([zod.string(),zod.null()]).describe('The https image sent with the message, its caption being the text; null for a text message'),
   "buttons": zod.array(TelegramButton).describe('The link buttons under the message, one per row, in order'),
   "linkPreview": zod.boolean().describe('Whether a link in the text unfolds a preview'),
   "unsubscribeButton": zod.union([zod.string(),zod.null()]).describe('The label of the unsubscribe button under the message; null for none')
-}).describe('Telegram\'s content of a Broadcast as stored');
+}).describe('A Variant of a Telegram Broadcast as stored: Telegram\'s content (ADR 0152)');
 
-export type TelegramBroadcastContent = zod.input<typeof TelegramBroadcastContent>;
-export type TelegramBroadcastContentOutput = zod.output<typeof TelegramBroadcastContent>;
+export type TelegramBroadcastVariant = zod.input<typeof TelegramBroadcastVariant>;
+export type TelegramBroadcastVariantOutput = zod.output<typeof TelegramBroadcastVariant>;
 
 export const TelegramStartLinkResource = zod.object({
   "url": zod.string().describe('`https://t.me/<bot>?start=<token>`. The token is shown only here: treat the link as a secret until it is used.'),
@@ -14820,7 +14878,7 @@ export const SiteBroadcastLinksListResponse = SiteBroadcastLinkClicksList
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  */
 export const SiteBroadcastsReviewParams = zod.object({
@@ -14832,7 +14890,7 @@ export const SiteBroadcastsReviewResponse = SiteBroadcastReview
 
 
 /**
- * Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).
+ * Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).
  */
 export const SiteBroadcastsScheduleParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -14845,7 +14903,7 @@ export const SiteBroadcastsScheduleResponse = SiteBroadcastSummary
 
 
 /**
- * Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
+ * Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
  */
 export const SiteBroadcastsSendParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

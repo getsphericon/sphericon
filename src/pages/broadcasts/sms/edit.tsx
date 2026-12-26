@@ -97,7 +97,7 @@ function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResour
   return (
     <BroadcastEditor
       broadcast={broadcast}
-      channel={broadcast.content.channel}
+      channel="sms"
       form={form}
       submits={submits}
       saving={update.isPending}

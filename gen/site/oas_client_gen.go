@@ -661,8 +661,8 @@ type Invoker interface {
 	// change to it since it was last scheduled or sent, and the revision that was read on, the
 	// `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would
 	// refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
-	// (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
-	// cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+	// (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that cannot be
+	// sent is still answered with 200; only an unknown broadcast is a 404.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, options ...RequestOption) (*SiteBroadcastReview, error)
@@ -678,8 +678,8 @@ type Invoker interface {
 	// scheduled, and an email broadcast while the Workspace has no postal address
 	// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not
 	// require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its
-	// own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail`
-	// (ADR 0233).
+	// own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR
+	// 0233).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 	SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams, options ...RequestOption) (*SiteBroadcastSummary, error)
@@ -693,9 +693,8 @@ type Invoker interface {
 	// postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance
 	// that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the
 	// integration it sends through cannot send (disabled or archived, or no default), a 400 naming
-	// `content.fromEmail` while its From (its own, else the integration's) is on no verified sending
-	// domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its
-	// limit).
+	// `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a
+	// 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 	SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams, options ...RequestOption) (*SiteBroadcastSummary, error)
@@ -15851,8 +15850,8 @@ func (c *Client) sendSiteBroadcastsList(ctx context.Context, params SiteBroadcas
 // change to it since it was last scheduled or sent, and the revision that was read on, the
 // `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would
 // refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
-// (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
-// cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+// (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that cannot be
+// sent is still answered with 200; only an unknown broadcast is a 404.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 func (c *Client) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, options ...RequestOption) (*SiteBroadcastReview, error) {
@@ -16045,8 +16044,8 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 // scheduled, and an email broadcast while the Workspace has no postal address
 // (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not
 // require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its
-// own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail`
-// (ADR 0233).
+// own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR
+// 0233).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 func (c *Client) SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams, options ...RequestOption) (*SiteBroadcastSummary, error) {
@@ -16240,9 +16239,8 @@ func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *SiteSc
 // postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance
 // that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the
 // integration it sends through cannot send (disabled or archived, or no default), a 400 naming
-// `content.fromEmail` while its From (its own, else the integration's) is on no verified sending
-// domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its
-// limit).
+// `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a
+// 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 func (c *Client) SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams, options ...RequestOption) (*SiteBroadcastSummary, error) {

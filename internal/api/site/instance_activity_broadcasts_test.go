@@ -32,7 +32,7 @@ func TestInstanceActivityRecordsBroadcastDraftCreation(t *testing.T) {
 
 	b, err := author.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name: "Draft newsletter",
-		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{
+		Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{
 			Subject: siteapi.NewOptString("Newsletter subject"),
 			Doc:     testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Newsletter text")),
 		}),

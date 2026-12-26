@@ -31,10 +31,10 @@ func TestSiteABroadcastFromAnInternationalizedSendingDomainSendsFromItsASCIIForm
 	id := idStr(fixtures.BroadcastSqIdnDraftID)
 
 	saved, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.SqIdnID, fixtures.BroadcastSqIdnDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.FromEmail = "Info@" + idnDomain
+		in.FromEmail = "Info@" + idnDomain
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: id})
 	require.NoError(t, err)
-	assert.Equal(t, "info@"+idnDomainASCII, saved.Content.FromEmail, "shown back in its ASCII form")
+	assert.Equal(t, "info@"+idnDomainASCII, saved.FromEmail, "shown back in its ASCII form")
 	_, err = c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceID: workspaceID, BroadcastID: id})
 	require.NoError(t, err)
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSqIdnDraftID))},
@@ -72,11 +72,11 @@ func TestSiteAFromWhoseDomainDoesNotConvertIsRefusedOnItsField(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.FromEmail = "info@xn--.example"
+		in.FromEmail = "info@xn--.example"
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "content.fromEmail")
+	assert.Contains(t, map[string]string(refused.Fields), "fromEmail")
 }
 
 // An SMTP Integration's default From, typed in Unicode, is stored and shown back in its ASCII form,
@@ -111,7 +111,7 @@ func TestSiteRemovingAnInternationalizedSendingDomainCountsASendFromItsUnicodeFo
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.SqIdnID)
 	id := idStr(fixtures.BroadcastSqIdnDraftID)
 	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.SqIdnID, fixtures.BroadcastSqIdnDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.FromEmail = "info@" + idnDomain
+		in.FromEmail = "info@" + idnDomain
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: id})
 	require.NoError(t, err)
 	_, err = c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceID: workspaceID, BroadcastID: id})
