@@ -64,6 +64,8 @@ type Webhook struct {
 type Change struct {
 	BusinessAccountID string
 	Field             string
+	// Err says which parts of the change could not be read. The rest of it is set.
+	Err error
 	// Number is the business phone number the change is about.
 	Number      Metadata
 	Contacts    []Contact
@@ -227,15 +229,52 @@ type UserPreference struct {
 }
 
 type value struct {
-	Metadata    Metadata         `json:"metadata"`
-	Contacts    []Contact        `json:"contacts"`
-	Statuses    []Status         `json:"statuses"`
-	Messages    []Message        `json:"messages"`
-	Preferences []UserPreference `json:"user_preferences"`
+	Metadata    json.RawMessage   `json:"metadata"`
+	Contacts    []json.RawMessage `json:"contacts"`
+	Statuses    []json.RawMessage `json:"statuses"`
+	Messages    []json.RawMessage `json:"messages"`
+	Preferences []json.RawMessage `json:"user_preferences"`
+}
+
+// readItems reads each item on its own, so one that cannot be read does not cost the others.
+func readItems[T any](member string, raw []json.RawMessage) ([]T, error) {
+	var items []T
+	var errs []error
+	for i, data := range raw {
+		var item T
+		if err := json.Unmarshal(data, &item); err != nil {
+			errs = append(errs, fmt.Errorf("whatsapp: webhook: %s[%d]: %w", member, i, err))
+			continue
+		}
+		items = append(items, item)
+	}
+	return items, errors.Join(errs...)
+}
+
+// read sets the members of the change from its value and records in Err what could not be read.
+func (c *Change) read(data json.RawMessage) {
+	var v value
+	if err := json.Unmarshal(data, &v); err != nil {
+		c.Err = fmt.Errorf("whatsapp: webhook: field %s: %w", c.Field, err)
+		return
+	}
+	var number, contacts, statuses, messages, preferences error
+	if len(v.Metadata) > 0 {
+		if err := json.Unmarshal(v.Metadata, &c.Number); err != nil {
+			number = fmt.Errorf("whatsapp: webhook: metadata: %w", err)
+		}
+	}
+	c.Contacts, contacts = readItems[Contact]("contacts", v.Contacts)
+	c.Statuses, statuses = readItems[Status]("statuses", v.Statuses)
+	c.Messages, messages = readItems[Message]("messages", v.Messages)
+	c.Preferences, preferences = readItems[UserPreference]("user_preferences", v.Preferences)
+	c.Err = errors.Join(number, contacts, statuses, messages, preferences)
 }
 
 // ParseWebhook reads the body of a webhook. Check its signature first (VerifySignature). Members,
-// fields, objects and message types it does not know are not errors.
+// fields, objects and message types it does not know are not errors. It fails only when the body is
+// not Meta's envelope: Meta delivers a refused webhook again for days, with everything in it, so a
+// part that cannot be read is reported by its Change.Err beside what could.
 func ParseWebhook(body []byte) (Webhook, error) {
 	var envelope struct {
 		Object string          `json:"object"`
@@ -245,7 +284,7 @@ func ParseWebhook(body []byte) (Webhook, error) {
 		return Webhook{}, fmt.Errorf("whatsapp: webhook: %w", err)
 	}
 	webhook := Webhook{Object: envelope.Object}
-	if envelope.Object != ObjectBusinessAccount {
+	if envelope.Object != ObjectBusinessAccount || len(envelope.Entry) == 0 {
 		return webhook, nil
 	}
 	var entries []struct {
@@ -262,12 +301,7 @@ func ParseWebhook(body []byte) (Webhook, error) {
 		for _, raw := range entry.Changes {
 			change := Change{BusinessAccountID: entry.ID, Field: raw.Field}
 			if raw.Field == FieldMessages || raw.Field == FieldUserPreferences {
-				var v value
-				if err := json.Unmarshal(raw.Value, &v); err != nil {
-					return Webhook{}, fmt.Errorf("whatsapp: webhook: field %s: %w", raw.Field, err)
-				}
-				change.Number, change.Contacts, change.Statuses = v.Metadata, v.Contacts, v.Statuses
-				change.Messages, change.Preferences = v.Messages, v.Preferences
+				change.read(raw.Value)
 			}
 			webhook.Changes = append(webhook.Changes, change)
 		}
