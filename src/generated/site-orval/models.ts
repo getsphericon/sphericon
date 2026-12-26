@@ -6093,7 +6093,7 @@ export interface BusinessEventDelivery {
   outcome: BusinessEventDeliveryOutcome;
   operations?: BusinessOperation[];
   receivedAt: Timestamp;
-  /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
+  /** When a Member acknowledged this Conflict or the deletion of its Connection settled it; only a conflicting delivery has it. */
   acknowledgedAt?: Timestamp;
   /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
   acknowledgedBy?: EntityId;
@@ -14136,6 +14136,8 @@ export interface SiteConnectionDependencies {
   topicSubscriptions: boolean;
   /** Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402). */
   adAudiences: boolean;
+  /** Business event deliveries waiting or failed, which deleting the Connection discards. */
+  discardedDeliveries: number;
   /** Null when there is no business blocker. */
   deleteBlockedBy: ConnectionDeleteBlocker | null;
 }

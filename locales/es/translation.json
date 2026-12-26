@@ -4100,6 +4100,9 @@
       "deleteBlockedOrders": "Quita las suscripciones a eventos antes de eliminar esta conexión.",
       "deleteBlockedSenders": "Mueve o quita los remitentes que dependen de ella antes de eliminar esta conexión.",
       "deleteDescription": "La conexión y sus credenciales guardadas se quitarán.",
+      "deleteDiscards_one": "Se descartará {{count, number}} entrega sin procesar.",
+      "deleteDiscards_many": "Se descartarán {{count, number}} de entregas sin procesar.",
+      "deleteDiscards_other": "Se descartarán {{count, number}} entregas sin procesar.",
       "deleteError": "No se pudo eliminar la conexión",
       "edit": "Editar conexión",
       "limit": {

@@ -28,7 +28,8 @@ const (
 	Ignored State = "ignored"
 	// Failed is an event whose processing failed.
 	Failed State = "failed"
-	// Discarded is a failed event a Member dropped without applying it.
+	// Discarded is an event dropped without applying it: a failed one by a Member, a waiting or failed one by
+	// the deletion of its Connection.
 	Discarded State = "discarded"
 )
 

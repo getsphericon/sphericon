@@ -42708,7 +42708,7 @@
           },
           "acknowledgedAt": {
             "$ref": "#/components/schemas/Timestamp",
-            "description": "When a Member acknowledged this Conflict; only a conflicting delivery has it."
+            "description": "When a Member acknowledged this Conflict or the deletion of its Connection settled it; only a conflicting delivery has it."
           },
           "acknowledgedBy": {
             "$ref": "#/components/schemas/EntityId",

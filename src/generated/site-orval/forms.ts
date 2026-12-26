@@ -3560,7 +3560,7 @@ export const BusinessEventDelivery = zod.object({
   "outcome": BusinessEventDeliveryOutcome,
   "operations": zod.array(BusinessOperation).exactOptional(),
   "receivedAt": Timestamp,
-  "acknowledgedAt": Timestamp.exactOptional().describe('When a Member acknowledged this Conflict; only a conflicting delivery has it.'),
+  "acknowledgedAt": Timestamp.exactOptional().describe('When a Member acknowledged this Conflict or the deletion of its Connection settled it; only a conflicting delivery has it.'),
   "acknowledgedBy": EntityId.exactOptional().describe('The User id of the Member who acknowledged this Conflict; absent once that User is erased.')
 }).describe('Safe processing details for a verified Business event delivery.');
 
@@ -8501,6 +8501,7 @@ export const SiteConnectionDependencies = zod.object({
   "senders": zod.array(ConnectionSender),
   "topicSubscriptions": zod.boolean().describe('Topic subscriptions must be released before the Connection can be removed.'),
   "adAudiences": zod.boolean().describe('Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402).'),
+  "discardedDeliveries": zod.int().describe('Business event deliveries waiting or failed, which deleting the Connection discards.'),
   "deleteBlockedBy": zod.union([ConnectionDeleteBlocker,zod.null()]).describe('Null when there is no business blocker.')
 });
 

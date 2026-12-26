@@ -135,7 +135,17 @@ function ConnectionUses({
             confirm({
               title: t(($) => $.settings.connections.remove),
               name: connection.name,
-              description: t(($) => $.settings.connections.deleteDescription),
+              description:
+                data.discardedDeliveries > 0 ? (
+                  <>
+                    {t(($) => $.settings.connections.deleteDescription)}{' '}
+                    {t(($) => $.settings.connections.deleteDiscards, {
+                      count: data.discardedDeliveries,
+                    })}
+                  </>
+                ) : (
+                  t(($) => $.settings.connections.deleteDescription)
+                ),
               onConfirm: () => remove.mutate(path),
             })
           }

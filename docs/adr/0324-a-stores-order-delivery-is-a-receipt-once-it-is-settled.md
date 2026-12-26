@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3368, 3369, 3370]
+build: [3368, 3369, 3370, 4001]
 ---
 
 # A store's order delivery is a receipt once it is settled
@@ -40,3 +40,15 @@ hours and then deletes the subscription.
 - **A paused Connection keeps what arrives.** Pausing stops what the Connection does, not what it hears: a
   delivery is acknowledged, kept and left waiting, and processed when the Connection resumes. A
   reconciliation after the resume finds the same orders and adds nothing.
+
+## Amendment: the deletion of its Connection
+
+The one exception to keeping a waiting or failed delivery until it settles is the deletion of its
+Connection. Nothing would process it after that, and no Member could retry or discard it, so it would keep
+the customer's order for good.
+
+- **Deleting a Connection settles every unsettled delivery of it**, in the same transaction. A waiting or
+  failed one is discarded, as a Member's discard does it, and a Conflict nobody acknowledged is settled
+  with nobody named as having acknowledged it. Nothing is recorded and no Automation starts.
+- **They end 30 days later**, as any settled delivery does.
+- **The deletion says first how many deliveries it discards.**

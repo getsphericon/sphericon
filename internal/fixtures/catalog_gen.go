@@ -5107,6 +5107,16 @@ const (
 	BusinessEventDeliveryErasableIdentifyID = 985014
 	// BusinessEventDeliveryErasableWaitingID is from fixtures/business_event_deliveries.
 	BusinessEventDeliveryErasableWaitingID = 985010
+	// BusinessEventDeliveryFormerAppliedID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryFormerAppliedID = 985043
+	// BusinessEventDeliveryFormerConflictID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryFormerConflictID = 985042
+	// BusinessEventDeliveryFormerFailedID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryFormerFailedID = 985041
+	// BusinessEventDeliveryFormerReferenceID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryFormerReferenceID = 985044
+	// BusinessEventDeliveryFormerWaitingID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryFormerWaitingID = 985040
 	// BusinessEventDeliveryReferenceFailedID is from fixtures/business_event_deliveries.
 	BusinessEventDeliveryReferenceFailedID = 985030
 	// BusinessEventDeliveryUnheldIdentifyID is from fixtures/business_event_deliveries.
@@ -5609,6 +5619,10 @@ const (
 	ConnectionInRazedAllID = 985000
 	// ConnectionInRazedAllName is from fixtures/connections.
 	ConnectionInRazedAllName = "Erased Vonage account"
+	// ConnectionInitechFormerStoreID is from fixtures/connections.
+	ConnectionInitechFormerStoreID = 985950
+	// ConnectionInitechFormerStoreName is from fixtures/connections.
+	ConnectionInitechFormerStoreName = "Initech former store"
 	// ConnectionInitechStoreID is from fixtures/connections.
 	ConnectionInitechStoreID = 985009
 	// ConnectionInitechStoreName is from fixtures/connections.

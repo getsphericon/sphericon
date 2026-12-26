@@ -38,7 +38,8 @@ func (m *Module) move(ctx context.Context, s *ent.Scoped, delivery *ent.Business
 
 // processingMachine is the table of legal moves of the processing_state of a delivery that stands in
 // before, over the write of storage (its Read is not called). A move is fired by the state it
-// goes to. A failed delivery ends applied, ignored, invalid or in Conflict only by an Erasure. Only a failed delivery goes back to pending, a retry: every other state refuses it with
+// goes to. A failed delivery ends applied, ignored, invalid or in Conflict only by an Erasure, and a
+// waiting one is discarded only by the deletion of its Connection (ADR 0324). Only a failed delivery goes back to pending, a retry: every other state refuses it with
 // ErrDeliveryNotFailed (ADR 0208). Fire it once.
 func processingMachine(before businesseventprocessing.State, storage lifecycle.Storage[businesseventprocessing.State]) *stateless.StateMachine {
 	machine, _ := lifecycle.Loaded(before, storage.Write)
@@ -49,6 +50,7 @@ func processingMachine(before businesseventprocessing.State, storage lifecycle.S
 		Permit(businesseventprocessing.Invalid, businesseventprocessing.Invalid).
 		Permit(businesseventprocessing.Ignored, businesseventprocessing.Ignored).
 		Permit(businesseventprocessing.Failed, businesseventprocessing.Failed).
+		Permit(businesseventprocessing.Discarded, businesseventprocessing.Discarded).
 		Ignore(businesseventprocessing.Pending, refuse.Refuse(ErrDeliveryNotFailed))
 	machine.Configure(businesseventprocessing.Failed).
 		Permit(businesseventprocessing.Pending, businesseventprocessing.Pending).
