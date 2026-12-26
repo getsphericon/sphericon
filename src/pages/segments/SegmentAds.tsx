@@ -185,7 +185,6 @@ function AdAudienceCard({
   const status = adAudienceStatus(audience)
   const explanation = adAudienceExplanation(audience)
   const actions = adAudienceActions(audience, segment)
-  // Read once a render: the list is at least a day old or not, whichever second it is read in.
   const values = {
     provider,
     count: audience.minimumMembers,

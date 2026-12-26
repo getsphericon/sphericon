@@ -101,7 +101,7 @@
       "tooSmall_other": "{{provider}} solo muestra anuncios a una lista de al menos {{count, number}} personas. Amplía el segmento; la lista se enviará de nuevo en la próxima sincronización.",
       "unsupported": "Esta instancia no puede hacer esto en {{provider}}. Pide al operador de la instancia que la actualice"
     },
-    "lastList": "Última lista procesada",
+    "lastList": "Lista procesada enviada",
     "leave": "Dejar la lista en la plataforma",
     "leaveConfirm": "Dejar la lista",
     "leaveDescription": "La lista se queda en {{provider}} y no se le envía nada más. Quienes se den de baja más adelante seguirán en esa lista hasta que alguien la elimine allí.",

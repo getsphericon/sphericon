@@ -99,7 +99,7 @@
       "tooSmall_other": "{{provider}} shows ads only to a list of at least {{count, number}} people. Widen the segment; the list is sent again at the next sync.",
       "unsupported": "This instance cannot do this at {{provider}}. Ask your instance operator to upgrade it"
     },
-    "lastList": "Last list processed",
+    "lastList": "Processed list sent",
     "leave": "Leave list at platform",
     "leaveConfirm": "Leave list",
     "leaveDescription": "The list stays at {{provider}}, and nothing more is sent to it. People who unsubscribe later stay in that list until someone deletes it there.",
