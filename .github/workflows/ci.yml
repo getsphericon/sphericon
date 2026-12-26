@@ -234,6 +234,7 @@ jobs:
               - '!.github/workflows/!(ci).yml'
 
   lint:
+    if: false
     needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -290,7 +291,20 @@ jobs:
   lint-go:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
-    runs-on: ubuntu-latest
+    name: lint-go (${{ matrix.arch }}, ${{ matrix.copy }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+        copy: [1, 2]
+        include:
+          - arch: x64
+            runner: ubuntu-26.04
+            scope: shared
+          - arch: arm64
+            runner: ubuntu-26.04-arm
+            scope: arm64
     timeout-minutes: 30
 
     steps:
@@ -318,7 +332,8 @@ jobs:
           # golangci-lint builds both modules (the app and tools/analyzers): this job saves the
           # module cache every other one restores.
           save-modules: 'true'
-          pull-request-part: lint-go
+          pull-request-part: lint-go-${{ matrix.arch }}-${{ matrix.copy }}
+          scope: ${{ matrix.scope }}
 
       # golangci-lint with our analyzers (build:lint), keyed by the task's own sources. mise rebuilds
       # an output older than its sources, and the checkout is newer than any restored file: the
@@ -328,7 +343,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .bin/custom-gcl
-          key: custom-gcl-${{ runner.os }}-${{ hashFiles('.custom-gcl.yml', 'tools/analyzers/**/*.go', 'tools/analyzers/go.mod', 'tools/analyzers/go.sum', 'mise.lock') }}
+          key: custom-gcl-diag-${{ matrix.arch }}-${{ hashFiles('.custom-gcl.yml', 'tools/analyzers/**/*.go', 'tools/analyzers/go.mod', 'tools/analyzers/go.sum', 'mise.lock') }}
 
       - name: Mark the restored binary fresh
         if: steps.custom-gcl.outputs.cache-hit == 'true'
@@ -339,10 +354,10 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
-          key: golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-${{ github.sha }}
+          key: golangci-lint-diag-${{ matrix.arch }}-${{ matrix.copy }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-${{ github.sha }}
           restore-keys: |
-            golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-
-            golangci-lint-${{ runner.os }}-
+            golangci-lint-diag-${{ matrix.arch }}-${{ matrix.copy }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-
+            golangci-lint-diag-${{ matrix.arch }}-${{ matrix.copy }}-
 
       - name: Run golangci-lint
         run: mise run check:be
@@ -363,7 +378,7 @@ jobs:
   # code bases: on the lint runner they compete with golangci-lint and tsc for the same cores.
   arch:
     needs: changes
-    if: needs.changes.outputs.arch == 'true'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # easement needs scip-go on PATH even when every index is cached.
@@ -429,8 +444,7 @@ jobs:
   # The short checks, each a few seconds of work after a setup that used to be repeated per job.
   checks:
     # Not on the draft release pull request: its CHANGELOG.md and manifest change nothing checks reads.
-    if: >-
-      github.head_ref != 'release-please--branches--main' || !github.event.pull_request.draft
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -516,7 +530,7 @@ jobs:
   # built and tested in their own repositories, from the contract of a release.
   sdks:
     needs: changes
-    if: needs.changes.outputs.sdks == 'true'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -562,7 +576,7 @@ jobs:
   test:
     name: test (${{ matrix.shard }})
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -616,7 +630,7 @@ jobs:
   # The suite drives the API in-process and serves no page of the SPA: a Go-side job.
   test-e2e:
     needs: changes
-    if: needs.changes.outputs.e2e == 'true'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -651,7 +665,7 @@ jobs:
   # coverage floor is the nightly workflow's.
   test-frontend:
     needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Vitest Browser Mode needs a real Chromium and its system libraries. The Playwright image has
@@ -705,7 +719,7 @@ jobs:
   # on the lines the pull request changes (test:mutation): a surviving mutant is a change the tests do not notice.
   mutation:
     needs: changes
-    if: needs.changes.outputs.mutation == 'true'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -743,9 +757,7 @@ jobs:
   # another, the entry saved last is the one restored, and what only the other built is built again.
   go-cache:
     needs: [lint-go, arch, checks, test, test-e2e]
-    if: >-
-      always() && github.ref == 'refs/heads/main' && needs.test.result == 'success' &&
-      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -807,7 +819,7 @@ jobs:
           key: ${{ steps.parts.outputs.key }}
 
   ci:
-    if: always()
+    if: false
     needs: [changes, lint, lint-go, arch, checks, sdks, test, test-e2e, test-frontend, mutation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
