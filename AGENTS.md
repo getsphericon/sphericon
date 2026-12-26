@@ -26,7 +26,7 @@ maintainer rules further down (worktrees, `mise run land`, merging, closing tick
 
 ## What this is
 
-sphericon is an **source-available marketing automation platform** (with a planned SaaS offering).
+sphericon is a **source-available marketing automation platform**.
 Go backend + React/Vite frontend in a single repo. The data model is workspace-scoped
 (multi-tenant): contacts, events, api tokens, and tracking entities all belong to a
 `workspace`.
