@@ -83,6 +83,8 @@ func (s *HTTPSource) Fetch(ctx context.Context) (io.ReadCloser, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The next fetch is a day away: the connection is closed after this one, not kept idle.
+	req.Close = true
 	resp, err := s.client.Do(req)
 	if err != nil {
 		return nil, err
