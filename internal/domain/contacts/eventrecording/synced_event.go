@@ -94,7 +94,7 @@ func (m *Module) recordSynced(ctx context.Context, ts *ent.Scoped, item SyncedEv
 		if past || (person != 0 && len(traits) == 0) {
 			return nil
 		}
-		claim, err := reachable(ctx, ts, businessClaim(keys, traits))
+		claim, err := reachable(ctx, ts, claimOf(keys, traits))
 		if err != nil {
 			return err
 		}
