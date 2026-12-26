@@ -454,18 +454,26 @@ func (m *Module) warnPhoneConsent(ctx context.Context, s *ent.Scoped, res *Resul
 	if res.replacedPhone == "" {
 		return nil
 	}
-	standing := func(number string) (bool, error) {
-		return s.Confirmation().Query().Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(number)).Exist(ctx)
+	standing := func(channel channels.Channel, number string) (bool, error) {
+		return s.Confirmation().Query().Where(confirmation.ChannelEQ(channel), confirmation.DestinationEQ(number)).Exist(ctx)
 	}
-	had, err := standing(res.replacedPhone)
-	if err != nil || !had {
-		return err
+	for _, channel := range []channels.Channel{channels.SMS, channels.WhatsApp} {
+		had, err := standing(channel, res.replacedPhone)
+		if err != nil {
+			return err
+		}
+		if !had {
+			continue
+		}
+		has, err := standing(channel, *res.Contact.Phone)
+		if err != nil {
+			return err
+		}
+		if !has {
+			res.Warnings = append(res.Warnings, WarningPhoneConsentNotCarried)
+			return nil
+		}
 	}
-	has, err := standing(*res.Contact.Phone)
-	if err != nil || has {
-		return err
-	}
-	res.Warnings = append(res.Warnings, WarningPhoneConsentNotCarried)
 	return nil
 }
 
@@ -647,6 +655,7 @@ func (m *Module) followDestinations(ctx context.Context, s *ent.Scoped, before, 
 	}{
 		{channels.Email, email(before.Email), email(after.Email)},
 		{channels.SMS, before.Phone, after.Phone},
+		{channels.WhatsApp, before.Phone, after.Phone},
 	} {
 		if key.from == nil || key.to == nil || *key.from == *key.to {
 			continue
@@ -1205,8 +1214,8 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 
 // Listed is a Contact as the console's list shows it: with its State on each Channel (ADR 0213).
 type Listed struct {
-	Contact                             *ent.Contact
-	EmailState, SMSState, TelegramState eligibility.State
+	Contact                                            *ent.Contact
+	EmailState, SMSState, TelegramState, WhatsappState eligibility.State
 }
 
 // ListWithStates is List with each Contact's Channel states, read for the whole page at once.
@@ -1221,7 +1230,7 @@ func (m *Module) ListWithStates(ctx context.Context, s *ent.Scoped, p pagination
 	}
 	return page.Map(func(c *ent.Contact) Listed {
 		st := states[c.ID]
-		return Listed{Contact: c, EmailState: st[channels.Email], SMSState: st[channels.SMS], TelegramState: st[channels.Telegram]}
+		return Listed{Contact: c, EmailState: st[channels.Email], SMSState: st[channels.SMS], TelegramState: st[channels.Telegram], WhatsappState: st[channels.WhatsApp]}
 	}), nil
 }
 

@@ -2265,7 +2265,8 @@
       "tags": "Теги",
       "telegramChannel": "Telegram",
       "timeZone": "Часовой пояс",
-      "updatedAt": "Изменён"
+      "updatedAt": "Изменён",
+      "whatsappChannel": "WhatsApp"
     },
     "errorTitle": "Не удалось экспортировать контакты",
     "filteredDescription": "Контакты, которые сейчас показаны в списке, по строке на каждый, с выбранными столбцами. Ссылка на файл работает один раз в течение минуты.",
@@ -2632,7 +2633,10 @@
     "trackingState": "Отслеживание",
     "trackingTitle": "Отслеживание открытий и переходов",
     "updatedAt": "Изменён",
-    "updatedSinceFilter": "Изменены с"
+    "updatedSinceFilter": "Изменены с",
+    "whatsappNoConsent": "Согласие на WhatsApp не записано. На этот номер сообщения WhatsApp не отправляются.",
+    "whatsappOptedOut": "Отписка от WhatsApp {{at}}. На этот номер сообщения WhatsApp не отправляются.",
+    "whatsappTitle": "WhatsApp"
   },
   "createWorkspace": {
     "errorTitle": "Не удалось создать рабочее пространство",
@@ -2809,7 +2813,12 @@
     "telegramReceived": "Получено сообщение в Telegram от контакта",
     "telegramResubscribed": "Возвращение в Telegram",
     "telegramUnbound": "Чат Telegram отвязан",
-    "telegramUnsubscribed": "Отписка в Telegram"
+    "telegramUnsubscribed": "Отписка в Telegram",
+    "whatsappConfirmed": "Подтверждение подписки в WhatsApp",
+    "whatsappEngagementTrackingDenied": "Отказ от отслеживания кликов в WhatsApp",
+    "whatsappEngagementTrackingGranted": "Согласие на отслеживание кликов в WhatsApp",
+    "whatsappResubscribed": "Возвращение в WhatsApp",
+    "whatsappUnsubscribed": "Отписка в WhatsApp"
   },
   "eventRows": {
     "allBroadcasts": "все рассылки",

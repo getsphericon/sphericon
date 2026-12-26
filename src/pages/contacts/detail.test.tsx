@@ -749,3 +749,63 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
     .toBeInTheDocument()
   await expect.element(screen.getByText(/only the person can lift a refusal/)).toBeInTheDocument()
 })
+
+// The consent read of the texter's number on WhatsApp, with the fields given.
+function whatsappConsent(fields: Partial<ChannelConsent>) {
+  return getSiteContactConsentsGetMockHandler(
+    contactConsent([
+      channelConsent({ channel: 'whatsapp', destination: '+14155550810', ...fields }),
+    ]),
+  )
+}
+
+test('shows the WhatsApp state of the contact phone and records a WhatsApp opt-out', async () => {
+  const optOuts: unknown[] = []
+  worker.use(
+    getSiteContactsGetMockHandler(TEXTER),
+    NO_EVENTS,
+    whatsappConsent({
+      state: 'may_receive',
+      confirmation: {
+        provenance: 'imported',
+        wording: 'Send me offers on WhatsApp',
+        source: 'checkout form',
+        brand: 'Acme',
+        confirmedAt: NOW,
+        captured: false,
+      },
+    }),
+    http.post<{ workspaceId: string; contactId: string }, ContactOptOutInput>(
+      getSiteContactOptOutsCreateUrl(':workspaceId', ':contactId'),
+      recording(optOuts),
+    ),
+  )
+
+  const screen = await openChannels()
+
+  await expect.element(screen.getByRole('heading', { name: 'WhatsApp' })).toBeInTheDocument()
+  await expect.element(screen.getByText('Send me offers on WhatsApp')).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Record opt-out' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Record opt-out' }).click()
+  await expect.element(screen.getByText('Opt-out recorded')).toBeInTheDocument()
+  expect(optOuts).toEqual([{ channel: 'whatsapp', sendingSource: { kind: 'everything' } }])
+})
+
+test('a number opted out of WhatsApp says so and offers no second opt-out', async () => {
+  worker.use(
+    getSiteContactsGetMockHandler(TEXTER),
+    NO_EVENTS,
+    whatsappConsent({
+      state: 'opted_out',
+      optOuts: [optOut({ kind: 'everything' }, { via: 'manual' })],
+    }),
+  )
+
+  const screen = await openChannels()
+
+  await expect.element(screen.getByText(/^Opted out of WhatsApp on/)).toBeInTheDocument()
+  await expect.element(screen.getByText(/^No WhatsApp consent recorded/)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Record opt-out' }).query()).toBeNull()
+})

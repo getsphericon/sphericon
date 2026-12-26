@@ -71,8 +71,9 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 			Observation: events.ObservationStart, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
 		})
 	case *sendingevents.SmsStopObserved:
-		return m.recordSMSStop(ctx, s, smsStop{
-			Phone: e.Phone, Via: e.Via, OutboundMessageID: e.OutboundMessageID, ContactID: e.ContactID,
+		return m.recordPhoneStop(ctx, s, phoneStop{
+			Channel: channels.SMS,
+			Phone:   e.Phone, Via: e.Via, OutboundMessageID: e.OutboundMessageID, ContactID: e.ContactID,
 			BroadcastID: e.BroadcastID, AutomationID: e.AutomationID, DedupID: e.DedupID, At: env.OccurredAt,
 		})
 	}

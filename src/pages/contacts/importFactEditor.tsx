@@ -151,7 +151,7 @@ export const FactColumnFields = withForm({
       }
       return (
         <Stack gap="xs">
-          {channelSelect(zContactImportRefusalChannel.exclude(['whatsapp']).options)}
+          {channelSelect(zContactImportRefusalChannel.options)}
           {/* The values are added and removed through the form, with no field of the list:
                 a consent column's values field of the same name would mount in its place when
                 the column turns into one, and the library resets the meta of a field that

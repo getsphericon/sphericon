@@ -64,8 +64,7 @@ func stateOf(s *sql.Selector, channel channels.Channel) func(*sql.Builder) {
 			b.WriteString(", ").Arg(string(StateNone)).WriteString(")")
 		}
 	case channels.WhatsApp:
-		// No WhatsApp state is read for a Contact yet (contactRow.byChannel).
-		return func(b *sql.Builder) { b.Arg(string(StateNone)) }
+		return destinationState(s, contact.FieldPhone, channels.WhatsApp)
 	}
 	return func(b *sql.Builder) { b.Arg(string(StateNone)) }
 }

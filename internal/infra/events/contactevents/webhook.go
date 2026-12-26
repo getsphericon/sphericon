@@ -78,7 +78,7 @@ func (e *TelegramUnsubscribed) WebhookShape() any {
 	automation, _ := source.AutomationID()
 	topic, _ := source.TopicID()
 	return telegramUnsubscribedWebhookData{
-		Scope:     telegramOptOutWebhookScope{Kind: source.Kind(), AutomationID: events.PublicIDOrNull(automation), TopicID: events.PublicIDOrNull(topic)},
+		Scope:     optOutWebhookScope{Kind: source.Kind(), AutomationID: events.PublicIDOrNull(automation), TopicID: events.PublicIDOrNull(topic)},
 		ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), IntegrationID: events.PublicIDOrNull(e.IntegrationID),
 		Via: e.Via, BroadcastID: events.PublicIDOrNull(e.BroadcastID), AutomationID: events.PublicIDOrNull(e.AutomationID),
 	}

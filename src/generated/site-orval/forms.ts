@@ -565,7 +565,7 @@ export const AutomationEnrollmentCounts = zod.object({
 export type AutomationEnrollmentCounts = zod.input<typeof AutomationEnrollmentCounts>;
 export type AutomationEnrollmentCountsOutput = zod.output<typeof AutomationEnrollmentCounts>;
 
-export const AutomationExitAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation exit on at least one Channel.');
+export const AutomationExitAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation exit on at least one Channel.');
 
 export type AutomationExitAction = zod.input<typeof AutomationExitAction>;
 export type AutomationExitActionOutput = zod.output<typeof AutomationExitAction>;
@@ -991,7 +991,7 @@ export const AutomationFailedHistoryEvent = zod.object({
 export type AutomationFailedHistoryEvent = zod.input<typeof AutomationFailedHistoryEvent>;
 export type AutomationFailedHistoryEventOutput = zod.output<typeof AutomationFailedHistoryEvent>;
 
-export const AutomationGoalAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation goal on at least one Channel.');
+export const AutomationGoalAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation goal on at least one Channel.');
 
 export type AutomationGoalAction = zod.input<typeof AutomationGoalAction>;
 export type AutomationGoalActionOutput = zod.output<typeof AutomationGoalAction>;
@@ -1462,7 +1462,7 @@ export const CustomFieldLeaf = zod.object({
 export type CustomFieldLeaf = zod.input<typeof CustomFieldLeaf>;
 export type CustomFieldLeafOutput = zod.output<typeof CustomFieldLeaf>;
 
-export const CountSystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed']).describe('A System action whose occurrences can be counted by a Condition.');
+export const CountSystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.resubscribed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed']).describe('A System action whose occurrences can be counted by a Condition.');
 
 export type CountSystemEventAction = zod.input<typeof CountSystemEventAction>;
 export type CountSystemEventActionOutput = zod.output<typeof CountSystemEventAction>;
@@ -1704,7 +1704,7 @@ export const BranchCondition: zod.ZodType<BranchCondition> = zod.object({
 
 export type BranchConditionOutput = zod.output<typeof BranchCondition>;
 
-export const AutomationWaitAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation wait on at least one Channel.');
+export const AutomationWaitAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation wait on at least one Channel.');
 
 export type AutomationWaitAction = zod.input<typeof AutomationWaitAction>;
 export type AutomationWaitActionOutput = zod.output<typeof AutomationWaitAction>;
@@ -3236,7 +3236,7 @@ export const AutomationResultCounts = zod.object({
 export type AutomationResultCounts = zod.input<typeof AutomationResultCounts>;
 export type AutomationResultCountsOutput = zod.output<typeof AutomationResultCounts>;
 
-export const AutomationStartAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible to start an Automation on at least one Channel.');
+export const AutomationStartAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible to start an Automation on at least one Channel.');
 
 export type AutomationStartAction = zod.input<typeof AutomationStartAction>;
 export type AutomationStartActionOutput = zod.output<typeof AutomationStartAction>;
@@ -4179,7 +4179,7 @@ export const ContactCreatedHistoryEvent = zod.object({
 export type ContactCreatedHistoryEvent = zod.input<typeof ContactCreatedHistoryEvent>;
 export type ContactCreatedHistoryEventOutput = zod.output<typeof ContactCreatedHistoryEvent>;
 
-export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'source', 'createdAt', 'updatedAt', 'customFields', 'tags', 'emailChannel', 'smsChannel', 'telegramChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
+export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'source', 'createdAt', 'updatedAt', 'customFields', 'tags', 'emailChannel', 'smsChannel', 'telegramChannel', 'whatsappChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
 
 export type ContactCsvColumn = zod.input<typeof ContactCsvColumn>;
 export type ContactCsvColumnOutput = zod.output<typeof ContactCsvColumn>;
@@ -4856,7 +4856,7 @@ export type ContactOptOutInputOutput = zod.output<typeof ContactOptOutInput>;
 
 export const ContactOptOutsCarriedHistoryEvent = zod.object({
   "action": zod.enum(['contact.opt_outs_carried']),
-  "channel": zod.enum(['email', 'sms']),
+  "channel": zod.enum(['email', 'sms', 'whatsapp']),
   "properties": zod.union([CarriedOptOutsEventProperties,zod.null()]),
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
@@ -5056,7 +5056,7 @@ export const CreateIntegrationInput = zod.object({
 export type CreateIntegrationInput = zod.input<typeof CreateIntegrationInput>;
 export type CreateIntegrationInputOutput = zod.output<typeof CreateIntegrationInput>;
 
-export const RuleTriggerAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed']).describe('An available System action that can fire a Rule on at least one Channel.');
+export const RuleTriggerAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.resubscribed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed']).describe('An available System action that can fire a Rule on at least one Channel.');
 
 export type RuleTriggerAction = zod.input<typeof RuleTriggerAction>;
 export type RuleTriggerActionOutput = zod.output<typeof RuleTriggerAction>;
@@ -5304,7 +5304,7 @@ export const CreateTemplateInput = zod.object({
 export type CreateTemplateInput = zod.input<typeof CreateTemplateInput>;
 export type CreateTemplateInputOutput = zod.output<typeof CreateTemplateInput>;
 
-export const SystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed', 'contact.erased', 'contact.consent_superseded', 'contact.opt_outs_carried']).describe('The action of an Event that Sphericon records.');
+export const SystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.resubscribed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed', 'contact.erased', 'contact.consent_superseded', 'contact.opt_outs_carried']).describe('The action of an Event that Sphericon records.');
 
 export type SystemEventAction = zod.input<typeof SystemEventAction>;
 export type SystemEventActionOutput = zod.output<typeof SystemEventAction>;
@@ -6875,7 +6875,7 @@ export const RemoveTagAction = zod.object({
 export type RemoveTagAction = zod.input<typeof RemoveTagAction>;
 export type RemoveTagActionOutput = zod.output<typeof RemoveTagAction>;
 
-export const ReservedActionPrefix = zod.enum(['email.', 'marketing.', 'contact.', 'automation.', 'telegram.', 'sms.', 'message.', 'onsite_form.', 'audit.', 'needs_attention.', 'suppression.', 'instance_activity.']).describe('The namespaces of an Event\'s action that belong to Sphericon, each with its dot: /collect and\n/api refuse a customer\'s action that starts with one, however it is cased or padded. It reserves\nthe whole namespace, not only the actions declared today, so a customer cannot impersonate a\nSystem event added later; it is therefore declared here, not derived from `SystemEventAction`.');
+export const ReservedActionPrefix = zod.enum(['email.', 'marketing.', 'contact.', 'automation.', 'telegram.', 'sms.', 'whatsapp.', 'message.', 'onsite_form.', 'audit.', 'needs_attention.', 'suppression.', 'instance_activity.']).describe('The namespaces of an Event\'s action that belong to Sphericon, each with its dot: /collect and\n/api refuse a customer\'s action that starts with one, however it is cased or padded. It reserves\nthe whole namespace, not only the actions declared today, so a customer cannot impersonate a\nSystem event added later; it is therefore declared here, not derived from `SystemEventAction`.');
 
 export type ReservedActionPrefix = zod.input<typeof ReservedActionPrefix>;
 export type ReservedActionPrefixOutput = zod.output<typeof ReservedActionPrefix>;
@@ -8820,7 +8820,8 @@ export const SiteContactListItem = zod.object({
   "updatedAt": Timestamp.describe('Last update timestamp'),
   "emailState": ChannelState.describe('The contact\'s `ChannelState` on email'),
   "smsState": ChannelState.describe('The contact\'s `ChannelState` on sms'),
-  "telegramState": ChannelState.describe('The contact\'s `ChannelState` on Telegram')
+  "telegramState": ChannelState.describe('The contact\'s `ChannelState` on Telegram'),
+  "whatsappState": ChannelState.describe('The contact\'s `ChannelState` on WhatsApp')
 }).describe('A contact as the site\'s list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by');
 
 export type SiteContactListItem = zod.input<typeof SiteContactListItem>;
@@ -9822,7 +9823,84 @@ export const TelegramEngagementTrackingDeniedHistoryEvent = zod.object({
 export type TelegramEngagementTrackingDeniedHistoryEvent = zod.input<typeof TelegramEngagementTrackingDeniedHistoryEvent>;
 export type TelegramEngagementTrackingDeniedHistoryEventOutput = zod.output<typeof TelegramEngagementTrackingDeniedHistoryEvent>;
 
-export const SystemHistoryEvent = zod.discriminatedUnion('action', [OnsiteFormShownHistoryEvent,OnsiteFormClosedHistoryEvent,OnsiteFormClickedHistoryEvent,OnsiteFormSubmittedHistoryEvent,ContactCreatedHistoryEvent,ContactErasedHistoryEvent,MessageClickedHistoryEvent,MessageSentHistoryEvent,MessageSkippedHistoryEvent,MessageFailedHistoryEvent,MessageUnconfirmedHistoryEvent,MessageDeliveredHistoryEvent,EmailDelayedHistoryEvent,EmailDroppedHistoryEvent,EmailOpenedHistoryEvent,EmailUnsubscribedHistoryEvent,EmailBouncedHistoryEvent,EmailComplainedHistoryEvent,EmailConfirmedHistoryEvent,ContactTaggedHistoryEvent,ContactUntaggedHistoryEvent,ContactFieldChangedHistoryEvent,AutomationEnrolledHistoryEvent,AutomationCompletedHistoryEvent,AutomationGoalReachedHistoryEvent,AutomationExitedHistoryEvent,AutomationFailedHistoryEvent,TelegramBoundHistoryEvent,TelegramUnboundHistoryEvent,TelegramReceivedHistoryEvent,TelegramUnsubscribedHistoryEvent,TelegramResubscribedHistoryEvent,SmsReceivedHistoryEvent,MessageUndeliveredHistoryEvent,SmsConfirmedHistoryEvent,SmsUnsubscribedHistoryEvent,EmailEngagementTrackingGrantedHistoryEvent,EmailEngagementTrackingDeniedHistoryEvent,SmsEngagementTrackingGrantedHistoryEvent,SmsEngagementTrackingDeniedHistoryEvent,TelegramEngagementTrackingGrantedHistoryEvent,TelegramEngagementTrackingDeniedHistoryEvent,EmailResubscribedHistoryEvent,ContactConsentSupersededHistoryEvent,ContactOptOutsCarriedHistoryEvent]).describe('System events projected by an available producer.');
+export const WhatsappConfirmationEventProperties = zod.object({
+  "provenance": ConfirmationProvenance.exactOptional(),
+  "wording": zod.string().exactOptional(),
+  "source": zod.string().exactOptional(),
+  "brand": zod.string().exactOptional(),
+  "liftedRefusal": zod.boolean().exactOptional().describe('Whether the START that established consent also lifted a WhatsApp opt-out')
+});
+
+export type WhatsappConfirmationEventProperties = zod.input<typeof WhatsappConfirmationEventProperties>;
+export type WhatsappConfirmationEventPropertiesOutput = zod.output<typeof WhatsappConfirmationEventProperties>;
+
+export const WhatsappConfirmedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.confirmed']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([WhatsappConfirmationEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappConfirmedHistoryEvent = zod.input<typeof WhatsappConfirmedHistoryEvent>;
+export type WhatsappConfirmedHistoryEventOutput = zod.output<typeof WhatsappConfirmedHistoryEvent>;
+
+export const WhatsappOptOutEventProperties = zod.object({
+  "via": zod.string(),
+  "scope": zod.string()
+});
+
+export type WhatsappOptOutEventProperties = zod.input<typeof WhatsappOptOutEventProperties>;
+export type WhatsappOptOutEventPropertiesOutput = zod.output<typeof WhatsappOptOutEventProperties>;
+
+export const WhatsappUnsubscribedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.unsubscribed']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([WhatsappOptOutEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappUnsubscribedHistoryEvent = zod.input<typeof WhatsappUnsubscribedHistoryEvent>;
+export type WhatsappUnsubscribedHistoryEventOutput = zod.output<typeof WhatsappUnsubscribedHistoryEvent>;
+
+export const WhatsappReturnEventProperties = zod.object({
+  "source": zod.string(),
+  "via": zod.string()
+});
+
+export type WhatsappReturnEventProperties = zod.input<typeof WhatsappReturnEventProperties>;
+export type WhatsappReturnEventPropertiesOutput = zod.output<typeof WhatsappReturnEventProperties>;
+
+export const WhatsappResubscribedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.resubscribed']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([WhatsappReturnEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappResubscribedHistoryEvent = zod.input<typeof WhatsappResubscribedHistoryEvent>;
+export type WhatsappResubscribedHistoryEventOutput = zod.output<typeof WhatsappResubscribedHistoryEvent>;
+
+export const WhatsappEngagementTrackingGrantedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.engagement_tracking_granted']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([TrackingDecisionEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappEngagementTrackingGrantedHistoryEvent = zod.input<typeof WhatsappEngagementTrackingGrantedHistoryEvent>;
+export type WhatsappEngagementTrackingGrantedHistoryEventOutput = zod.output<typeof WhatsappEngagementTrackingGrantedHistoryEvent>;
+
+export const WhatsappEngagementTrackingDeniedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.engagement_tracking_denied']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([TrackingDecisionEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappEngagementTrackingDeniedHistoryEvent = zod.input<typeof WhatsappEngagementTrackingDeniedHistoryEvent>;
+export type WhatsappEngagementTrackingDeniedHistoryEventOutput = zod.output<typeof WhatsappEngagementTrackingDeniedHistoryEvent>;
+
+export const SystemHistoryEvent = zod.discriminatedUnion('action', [OnsiteFormShownHistoryEvent,OnsiteFormClosedHistoryEvent,OnsiteFormClickedHistoryEvent,OnsiteFormSubmittedHistoryEvent,ContactCreatedHistoryEvent,ContactErasedHistoryEvent,MessageClickedHistoryEvent,MessageSentHistoryEvent,MessageSkippedHistoryEvent,MessageFailedHistoryEvent,MessageUnconfirmedHistoryEvent,MessageDeliveredHistoryEvent,EmailDelayedHistoryEvent,EmailDroppedHistoryEvent,EmailOpenedHistoryEvent,EmailUnsubscribedHistoryEvent,EmailBouncedHistoryEvent,EmailComplainedHistoryEvent,EmailConfirmedHistoryEvent,ContactTaggedHistoryEvent,ContactUntaggedHistoryEvent,ContactFieldChangedHistoryEvent,AutomationEnrolledHistoryEvent,AutomationCompletedHistoryEvent,AutomationGoalReachedHistoryEvent,AutomationExitedHistoryEvent,AutomationFailedHistoryEvent,TelegramBoundHistoryEvent,TelegramUnboundHistoryEvent,TelegramReceivedHistoryEvent,TelegramUnsubscribedHistoryEvent,TelegramResubscribedHistoryEvent,SmsReceivedHistoryEvent,MessageUndeliveredHistoryEvent,SmsConfirmedHistoryEvent,SmsUnsubscribedHistoryEvent,EmailEngagementTrackingGrantedHistoryEvent,EmailEngagementTrackingDeniedHistoryEvent,SmsEngagementTrackingGrantedHistoryEvent,SmsEngagementTrackingDeniedHistoryEvent,TelegramEngagementTrackingGrantedHistoryEvent,TelegramEngagementTrackingDeniedHistoryEvent,WhatsappConfirmedHistoryEvent,WhatsappUnsubscribedHistoryEvent,WhatsappResubscribedHistoryEvent,WhatsappEngagementTrackingGrantedHistoryEvent,WhatsappEngagementTrackingDeniedHistoryEvent,EmailResubscribedHistoryEvent,ContactConsentSupersededHistoryEvent,ContactOptOutsCarriedHistoryEvent]).describe('System events projected by an available producer.');
 
 export type SystemHistoryEvent = zod.input<typeof SystemHistoryEvent>;
 export type SystemHistoryEventOutput = zod.output<typeof SystemHistoryEvent>;

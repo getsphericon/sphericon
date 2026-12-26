@@ -26,8 +26,9 @@ var contactWebhookData = webhookDataTable("contactevents", []string{
 	"EmailConfirmedWebhookData", "EmailResubscribedWebhookData", "EmailUnsubscribedWebhookData",
 	"EngagementTrackingWebhookData", "OptOutsCarriedWebhookData", "SmsConfirmedWebhookData",
 	"SmsUnsubscribedWebhookData", "SuppressionWebhookData", "TelegramBindingWebhookData",
-	"TelegramOptOutWebhookScope", "TelegramReceivedWebhookData", "TelegramResubscribedWebhookData",
+	"OptOutWebhookScope", "TelegramReceivedWebhookData", "TelegramResubscribedWebhookData",
 	"TelegramUnboundWebhookData", "TelegramUnsubscribedWebhookData", "WebhookAutomationStep",
+	"WhatsappConfirmedWebhookData", "WhatsappResubscribedWebhookData", "WhatsappUnsubscribedWebhookData",
 }, []string{
 	`"time"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`,

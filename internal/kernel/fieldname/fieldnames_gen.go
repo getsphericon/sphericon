@@ -497,6 +497,8 @@ const (
 	Wednesday                                     = "wednesday"
 	Weekdays                                      = "weekdays"
 	Weight                                        = "weight"
+	Whatsapp                                      = "whatsapp"
+	WhatsappConsent                               = "whatsappConsent"
 	When                                          = "when"
 	WindowDays                                    = "windowDays"
 	WithFailure                                   = "withFailure"

@@ -115,13 +115,9 @@ import type {
   ValueEditorContext,
 } from './valueEditorContext.ts'
 
-// The Channels whose state and consent a condition reads: WhatsApp's are not recorded yet.
-const STATE_CHANNELS = Object.values(ChannelStateChannel).filter(
-  (value) => value !== ChannelStateChannel.whatsapp,
-)
-const TRACKING_CHANNELS = Object.values(EngagementTrackingChannel).filter(
-  (value) => value !== EngagementTrackingChannel.whatsapp,
-)
+// The Channels whose state and consent a condition reads.
+const STATE_CHANNELS = Object.values(ChannelStateChannel)
+const TRACKING_CHANNELS = Object.values(EngagementTrackingChannel)
 
 // Event conditions count the action (per-field overrides the global operator set): the presets
 // "performed" and "not performed", or at least / at most a number of times. EventCountEditor

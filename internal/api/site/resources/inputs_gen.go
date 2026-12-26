@@ -590,6 +590,8 @@ func (c *InputsImpl) ContactCsvColumn(source site.ContactCsvColumn) contactsexpo
 		contactsexportColumn = contactsexport.ColumnTimeZone
 	case site.ContactCsvColumnUpdatedAt:
 		contactsexportColumn = contactsexport.ColumnUpdatedAt
+	case site.ContactCsvColumnWhatsappChannel:
+		contactsexportColumn = contactsexport.ColumnWhatsAppChannel
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

@@ -28817,6 +28817,10 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -29058,6 +29062,10 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -30027,6 +30035,10 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -30598,6 +30610,10 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -33378,7 +33394,8 @@
           "tags",
           "emailChannel",
           "smsChannel",
-          "telegramChannel"
+          "telegramChannel",
+          "whatsappChannel"
         ],
         "description": "A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an\nexport maps onto an import by itself."
       },
@@ -35642,7 +35659,7 @@
           },
           "channel": {
             "type": "string",
-            "enum": ["email", "sms"]
+            "enum": ["email", "sms", "whatsapp"]
           },
           "properties": {
             "anyOf": [
@@ -35682,6 +35699,19 @@
             },
             {
               "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
               "uses": {
                 "history": true,
                 "count": false,
@@ -36019,6 +36049,11 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.resubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -44107,6 +44142,7 @@
           "automation.",
           "telegram.",
           "sms.",
+          "whatsapp.",
           "message.",
           "onsite_form.",
           "audit.",
@@ -44907,6 +44943,11 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.resubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -50416,7 +50457,8 @@
           "updatedAt",
           "emailState",
           "smsState",
-          "telegramState"
+          "telegramState",
+          "whatsappState"
         ],
         "properties": {
           "id": {
@@ -50550,6 +50592,10 @@
           "telegramState": {
             "$ref": "#/components/schemas/ChannelState",
             "description": "The contact's `ChannelState` on Telegram"
+          },
+          "whatsappState": {
+            "$ref": "#/components/schemas/ChannelState",
+            "description": "The contact's `ChannelState` on WhatsApp"
           }
         },
         "description": "A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by"
@@ -62929,6 +62975,11 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.resubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -63092,6 +63143,21 @@
             "$ref": "#/components/schemas/TelegramEngagementTrackingDeniedHistoryEvent"
           },
           {
+            "$ref": "#/components/schemas/WhatsappConfirmedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappUnsubscribedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappResubscribedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappEngagementTrackingGrantedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappEngagementTrackingDeniedHistoryEvent"
+          },
+          {
             "$ref": "#/components/schemas/EmailResubscribedHistoryEvent"
           },
           {
@@ -63146,6 +63212,11 @@
             "sms.engagement_tracking_denied": "#/components/schemas/SmsEngagementTrackingDeniedHistoryEvent",
             "telegram.engagement_tracking_granted": "#/components/schemas/TelegramEngagementTrackingGrantedHistoryEvent",
             "telegram.engagement_tracking_denied": "#/components/schemas/TelegramEngagementTrackingDeniedHistoryEvent",
+            "whatsapp.confirmed": "#/components/schemas/WhatsappConfirmedHistoryEvent",
+            "whatsapp.unsubscribed": "#/components/schemas/WhatsappUnsubscribedHistoryEvent",
+            "whatsapp.resubscribed": "#/components/schemas/WhatsappResubscribedHistoryEvent",
+            "whatsapp.engagement_tracking_granted": "#/components/schemas/WhatsappEngagementTrackingGrantedHistoryEvent",
+            "whatsapp.engagement_tracking_denied": "#/components/schemas/WhatsappEngagementTrackingDeniedHistoryEvent",
             "email.resubscribed": "#/components/schemas/EmailResubscribedHistoryEvent",
             "contact.consent_superseded": "#/components/schemas/ContactConsentSupersededHistoryEvent",
             "contact.opt_outs_carried": "#/components/schemas/ContactOptOutsCarriedHistoryEvent"
@@ -65423,6 +65494,306 @@
         "type": "string",
         "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
         "description": "A day of the week, by its ISO name in lower case"
+      },
+      "WhatsappConfirmationEventProperties": {
+        "type": "object",
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/ConfirmationProvenance"
+          },
+          "wording": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "liftedRefusal": {
+            "type": "boolean",
+            "description": "Whether the START that established consent also lifted a WhatsApp opt-out"
+          }
+        }
+      },
+      "WhatsappConfirmedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.confirmed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsappConfirmationEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance", "liftedRefusal"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappEngagementTrackingDeniedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.engagement_tracking_denied"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappEngagementTrackingGrantedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.engagement_tracking_granted"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappOptOutEventProperties": {
+        "type": "object",
+        "required": ["via", "scope"],
+        "properties": {
+          "via": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      },
+      "WhatsappResubscribedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.resubscribed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsappReturnEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["source", "via"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappReturnEventProperties": {
+        "type": "object",
+        "required": ["source", "via"],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string"
+          }
+        }
+      },
+      "WhatsappUnsubscribedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.unsubscribed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsappOptOutEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["via", "scope"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
       },
       "WithinLastTest": {
         "type": "object",

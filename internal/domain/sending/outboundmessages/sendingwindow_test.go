@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
@@ -145,7 +146,7 @@ func TestATextThatWaitedForTheWindowIsSkippedForASTOPReceivedOvernight(t *testin
 	require.Equal(t, outboundmessages.Deferral, waits.Outcome)
 	// The transition under test: Ada texts STOP between the deferral and the window opening.
 	// test writes: the STOP received overnight is the operation under test: the waiting text must be skipped
-	_, err := testhelper.Module[*unsubscribes.Module](wt.env).AddSMS(t.Context(), wt.scope(), unsubscribes.AddSMSInput{
+	_, err := testhelper.Module[*unsubscribes.Module](wt.env).AddPhone(t.Context(), wt.scope(), unsubscribes.AddPhoneInput{Channel: channels.SMS,
 		Number: fixtures.ContactDomWindow820AdaBostonPhone, Via: unsubscribevia.Keyword, At: consentorder.At(wt.clock.Now()),
 	})
 	require.NoError(t, err)

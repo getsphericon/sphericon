@@ -2084,7 +2084,8 @@ export default interface Resources {
         "tags": "Tags",
         "telegramChannel": "Telegram",
         "timeZone": "Time zone",
-        "updatedAt": "Updated"
+        "updatedAt": "Updated",
+        "whatsappChannel": "WhatsApp"
       },
       "errorTitle": "Could not export the contacts",
       "filteredDescription": "The contacts the list shows now, one row each, with the columns you choose. The link to the file works once, for a minute.",
@@ -2430,7 +2431,10 @@ export default interface Resources {
       "trackingState": "Tracking",
       "trackingTitle": "Engagement tracking",
       "updatedAt": "Updated at",
-      "updatedSinceFilter": "Updated since"
+      "updatedSinceFilter": "Updated since",
+      "whatsappNoConsent": "No WhatsApp consent recorded. WhatsApp messages do not go to this number.",
+      "whatsappOptedOut": "Opted out of WhatsApp on {{at}}. WhatsApp messages do not go to this number.",
+      "whatsappTitle": "WhatsApp"
     },
     "createWorkspace": {
       "errorTitle": "Could not create the workspace",
@@ -2604,7 +2608,12 @@ export default interface Resources {
       "telegramReceived": "Sent a Telegram message",
       "telegramResubscribed": "Came back to Telegram",
       "telegramUnbound": "Telegram chat unbound",
-      "telegramUnsubscribed": "Unsubscribed from Telegram"
+      "telegramUnsubscribed": "Unsubscribed from Telegram",
+      "whatsappConfirmed": "Confirmed WhatsApp opt-in",
+      "whatsappEngagementTrackingDenied": "Refused WhatsApp click tracking",
+      "whatsappEngagementTrackingGranted": "Agreed to WhatsApp click tracking",
+      "whatsappResubscribed": "Came back to WhatsApp",
+      "whatsappUnsubscribed": "Unsubscribed from WhatsApp"
     },
     "eventRows": {
       "allBroadcasts": "all broadcasts",
