@@ -202,6 +202,7 @@ jobs:
               - '!internal/**'
               - '!migrations/**'
               - '!tools/**'
+              - '!libs/whatsapp/**'
               - '!ogen.yml'
               - '!ogen.external.yml'
               - '!ogen.telemetry.yml'
@@ -315,8 +316,8 @@ jobs:
       - name: Cache Go
         uses: $/.github/actions/go-cache
         with:
-          # golangci-lint builds both modules (the app and tools/analyzers): this job saves the
-          # module cache every other one restores.
+          # golangci-lint builds every module (the app, tools/analyzers and libs/whatsapp): this job
+          # saves the module cache every other one restores.
           save-modules: 'true'
           pull-request-part: lint-go
 

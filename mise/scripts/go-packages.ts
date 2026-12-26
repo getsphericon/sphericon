@@ -68,8 +68,8 @@ export function changedPackages(): string[] {
   if (dirs.length === 0) {
     return []
   }
-  // Packages of this module that build here: e2e/ needs -tags e2e, tools/analyzers is a module of
-  // its own.
+  // Packages of this module that build here: e2e/ needs -tags e2e, tools/analyzers and
+  // libs/whatsapp are modules of their own.
   return goList(
     '{{if and (not .Error) (or .GoFiles .TestGoFiles .XTestGoFiles)}}{{.ImportPath}}{{end}}',
     dirs,
