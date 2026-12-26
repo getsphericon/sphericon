@@ -30,6 +30,8 @@ type AccountBinding struct {
 	definition  *v1.DataSourceDefinition
 	accountFree bool
 	sealed      string
+	// keyed is the account OAuth is the token of, nil for one that has no keys of its own.
+	keyed *SMSAccount
 }
 
 // heldBy says whether the Connection's row still holds the account the binding was opened from.
@@ -93,6 +95,12 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 	if origin == "" {
 		return AccountBinding{}, ErrVerificationUnavailable
 	}
+	if account.Setup.Keyed {
+		if account, err = m.authorizeKeyed(ctx, s, account, ""); err != nil {
+			return AccountBinding{}, err
+		}
+		return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, OAuth: account.oauth, definition: account.Setup.DataSource, sealed: account.sealed, keyed: &account}, nil
+	}
 	return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, Credentials: account.SendCredentials(), definition: account.Setup.DataSource, accountFree: account.Setup.AccountFree, sealed: account.sealed}, nil
 }
 
@@ -100,15 +108,24 @@ type authorizationCheck struct {
 	CheckReport
 
 	accountID string
+	// token is the sealed token of a keyed account, to be saved with it.
+	token string
 }
 
-// checkNewAuthorization checks an authorization to be saved: bound is the account of the Connection
-// that takes it, empty for a new Connection.
-func (m *Module) checkNewAuthorization(ctx context.Context, setup providercatalog.Setup, values map[string]string, bound string) (authorizationCheck, error) {
+// checkNewAuthorization checks the authorization of an account to be saved. Its AccountID is that of the
+// Connection that takes it, empty for a new Connection. A keyed account without a token gets one.
+func (m *Module) checkNewAuthorization(ctx context.Context, account SMSAccount) (authorizationCheck, error) {
+	setup := account.Setup
 	if setup.AccountFree {
 		return authorizationCheck{}, nil
 	}
-	account := SMSAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: values, AccountID: bound}
+	var token string
+	if setup.Keyed && account.oauth == nil {
+		var err error
+		if account, token, err = m.issueToken(ctx, account); err != nil {
+			return authorizationCheck{}, err
+		}
+	}
 	raw, report := m.checkAccount(ctx, account, "")
 	if report.Issue == IssueInvalidCredentials {
 		return authorizationCheck{}, errAuthorizationRejected
@@ -122,11 +139,11 @@ func (m *Module) checkNewAuthorization(ctx context.Context, setup providercatalo
 		if report.Access != CheckAvailable || id == "" || len(id) > 256 || !utf8.ValidString(id) || strings.TrimSpace(id) != id {
 			return authorizationCheck{}, ErrVerificationUnavailable
 		}
-		if err := m.validateSelections(ctx, account, ValidateSelectionsInput{Schema: setup.Account, Values: values}, fieldname.Authorization); err != nil {
+		if err := m.validateSelections(ctx, account, ValidateSelectionsInput{Schema: setup.Account, Values: account.Authorization}, fieldname.Authorization); err != nil {
 			return authorizationCheck{}, err
 		}
 	}
-	return authorizationCheck{CheckReport: report, accountID: id}, nil
+	return authorizationCheck{CheckReport: report, accountID: id, token: token}, nil
 }
 
 type importAccess struct {
@@ -147,7 +164,10 @@ func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int6
 	if err != nil {
 		return importAccess{}, err
 	}
-	inspection := m.inspectBinding(ctx, binding)
+	binding, inspection, err := m.inspectAccount(ctx, s, binding)
+	if err != nil {
+		return importAccess{}, err
+	}
 	report := inspection.Report
 	if err := requireResourceAccess(report, report.GetImportStreams(), streamID, fieldname.SyncMode); err != nil {
 		// A stream's job waits out a check that was held back instead of counting a failed read.
@@ -179,13 +199,14 @@ func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) pro
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version,
 		Credentials: binding.Credentials, Oauth: binding.OAuth,
 	}
-	// An OAuth grant names its account itself; no check of it ever returned one.
-	if binding.OAuth == nil {
+	// A grant a Member gave names its account itself; no check of it ever returned one.
+	checked := binding.OAuth == nil || binding.keyed != nil
+	if checked {
 		request.AccountId = binding.AccountID
 	}
 	inspection := m.catalog.InspectConnection(ctx, request)
 	report := inspection.Report
-	if binding.OAuth == nil && report.GetAccess() == v1.CheckState_CHECK_STATE_AVAILABLE && report.GetAccountId() != binding.AccountID {
+	if checked && report.GetAccess() == v1.CheckState_CHECK_STATE_AVAILABLE && report.GetAccountId() != binding.AccountID {
 		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}}
 	}
 	return inspection

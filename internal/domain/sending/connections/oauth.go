@@ -68,9 +68,12 @@ type oauthAuthorization struct {
 	ExpiresAt        time.Time         `json:"ExpiresAt"`
 	RefreshExpiresAt time.Time         `json:"RefreshExpiresAt"`
 	GrantedScopes    []string          `json:"GrantedScopes"`
-	// RefreshOf is the grantDigest of the authorization a refreshed grant came from, blank on one a
-	// member authorized.
+	// RefreshOf is what the grant came from: the grantDigest of the authorization a refresh was of, or
+	// the digest of the keys of a keyed account. It is blank on one a member authorized.
 	RefreshOf string `json:"RefreshOf,omitempty"`
+	// ReplacedAt is when the grant took the place of one of the same keys the Provider refused, zero on
+	// any other.
+	ReplacedAt time.Time `json:"ReplacedAt,omitzero"`
 }
 
 func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStartInput) (string, error) {
@@ -276,6 +279,9 @@ func mayAuthorize(ctx context.Context, s *ent.Scoped, row *ent.Connection, attem
 	if !row.CanChangeAuthorization {
 		return errManagedAction
 	}
+	if row.ExternalAccount == nil {
+		return ErrNotFound
+	}
 	if row.ProviderID != attempt.ProviderID || *row.ExternalAccount != attempt.Account {
 		return errDifferentAccount
 	}
@@ -323,22 +329,37 @@ func readOAuthAccount(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connec
 }
 
 func (m *Module) sealOAuthTokens(response *v1.OAuthResponse, settings map[string]string, refreshOf string) (string, error) {
-	tokens := response.GetTokens()
-	// Guard duration conversion and reject incomplete adapter responses.
-	const maxSeconds = int64((10 * 365 * 24 * time.Hour) / time.Second)
-	if tokens.GetAccessToken() == "" || tokens.GetRefreshToken() == "" ||
-		tokens.GetExpiresInSeconds() <= 0 || tokens.GetExpiresInSeconds() > maxSeconds ||
-		tokens.GetRefreshExpiresInSeconds() <= 0 || tokens.GetRefreshExpiresInSeconds() > maxSeconds {
+	authorization, err := m.authorizationOf(response.GetTokens())
+	if err != nil {
+		return "", err
+	}
+	// Only a Member can authorize again, so the grant must be one that can be refreshed.
+	if authorization.RefreshToken == "" || authorization.RefreshExpiresAt.IsZero() {
 		return "", ErrVerificationUnavailable
 	}
+	authorization.Settings, authorization.RefreshOf = settings, refreshOf
+	return secrets.SealJSON(m.cipher, authorization)
+}
+
+// authorizationOf reads the tokens of an adapter's answer, refusing an incomplete one. A refresh token
+// may be left out, and so may its expiry.
+func (m *Module) authorizationOf(tokens *v1.OAuthTokens) (oauthAuthorization, error) {
+	// Guard duration conversion.
+	const maxSeconds = int64((10 * 365 * 24 * time.Hour) / time.Second)
+	expires, refreshExpires := tokens.GetExpiresInSeconds(), tokens.GetRefreshExpiresInSeconds()
+	if tokens.GetAccessToken() == "" || expires <= 0 || expires > maxSeconds || refreshExpires < 0 || refreshExpires > maxSeconds {
+		return oauthAuthorization{}, ErrVerificationUnavailable
+	}
 	now := m.now()
-	return secrets.SealJSON(m.cipher, oauthAuthorization{
-		AccessToken: tokens.GetAccessToken(), RefreshToken: tokens.GetRefreshToken(), Settings: settings,
-		ExpiresAt:        now.Add(time.Duration(tokens.GetExpiresInSeconds()) * time.Second),
-		RefreshExpiresAt: now.Add(time.Duration(tokens.GetRefreshExpiresInSeconds()) * time.Second),
-		GrantedScopes:    slices.Clone(tokens.GetGrantedScopes()),
-		RefreshOf:        refreshOf,
-	})
+	authorization := oauthAuthorization{
+		AccessToken: tokens.GetAccessToken(), RefreshToken: tokens.GetRefreshToken(),
+		ExpiresAt:     now.Add(time.Duration(expires) * time.Second),
+		GrantedScopes: slices.Clone(tokens.GetGrantedScopes()),
+	}
+	if refreshExpires > 0 {
+		authorization.RefreshExpiresAt = now.Add(time.Duration(refreshExpires) * time.Second)
+	}
+	return authorization, nil
 }
 
 func oauthIssue(issue v1.CheckIssue) error {

@@ -108,6 +108,9 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 	if err := auth.Setup.RequireAccountCheck(); err != nil {
 		return CheckReport{}, err
 	}
+	if auth.Setup.Keyed {
+		return m.checkKeyed(ctx, s, auth)
+	}
 	if auth.Setup.DataSource != nil {
 		report := m.checkBinding(ctx, AccountBinding{
 			ProviderID: auth.Provider, Version: auth.Version, AccountID: row.ProviderAccountID,
@@ -129,7 +132,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 // one URL): its answer and the report of it.
 func (m *Module) checkAccount(ctx context.Context, account SMSAccount, hook string) (*integrationv1.CheckConnectionResponse, CheckReport) {
 	raw := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
-		Version: account.Version, Credentials: account.SendCredentials(), AccountID: account.AccountID, ExpectedHookURL: hook,
+		Version: account.Version, Credentials: account.SendCredentials(), OAuth: account.oauth, AccountID: account.AccountID, ExpectedHookURL: hook,
 	})
 	return raw, checkReport(raw, account.Setup.AccountCapabilities, len(account.CallbackCredentials()) != 0)
 }

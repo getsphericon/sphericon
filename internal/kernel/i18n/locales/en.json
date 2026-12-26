@@ -223,6 +223,7 @@
   "errors.connection_different_account": "Create a new Connection to use a different account.",
   "errors.connection_authorization_rejected": "The provider refused access with these credentials. Check them and try again.",
   "errors.connection_identity_taken": "Another account of this provider already uses this {{.Field}}.",
+  "errors.connection_token_limit": "The provider issues no more access tokens for this account: it already has as many as it allows. Revoke the ones you do not use in the provider account and try again.",
   "errors.connection_replacement_rejected": "The provider refused access with these credentials. Check the replacement credentials for the same account and try again.",
   "errors.connection_verification_unavailable": "The provider could not verify the replacement credentials. Try again later.",
   "errors.connection_revision_changed": "the connection changed since it was opened",

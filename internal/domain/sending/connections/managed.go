@@ -101,5 +101,8 @@ func (m *Module) insertAccount(ctx context.Context, scope *ent.Scoped, p *Prepar
 	if err != nil {
 		return nil, err
 	}
-	return row, createState(ctx, scope, row.ID)
+	if err := createState(ctx, scope, row.ID); err != nil || p.token == "" {
+		return row, err
+	}
+	return row, writeRefreshedGrant(ctx, scope, row.ID, p.token)
 }

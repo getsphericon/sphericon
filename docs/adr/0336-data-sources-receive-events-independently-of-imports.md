@@ -13,6 +13,9 @@ terms: [Import stream]
 > **Amended by [[0388-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]]:** a subscription
 > is applied again periodically, and a check names the account the Connection is bound to.
 
+> **Amended by [[0401-an-account-with-keys-of-its-own-keeps-one-token]]:** an account may authorize by a
+> client ID and a secret of its own, entered as its settings.
+
 Amends [[0294-direct-business-events-and-imports-share-a-connection]] and
 [[0295-event-sources-use-platform-adapters]]. Extends
 [[0335-one-catalog-for-all-external-providers]].

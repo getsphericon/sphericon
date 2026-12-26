@@ -3921,6 +3921,7 @@
     },
     "connectionCheck": {
       "access": "Acceso a la cuenta",
+      "accountSetupRequired": "Revisa la cuenta en el proveedor. Puede faltar activar un ajuste o puede tener todos los tokens de acceso que permite: revoca los que no uses.",
       "available": "Disponible",
       "balance": "Saldo de la cuenta",
       "balancePermission": "Permiso para consultar el saldo",

@@ -283,6 +283,29 @@ test('lets a read-only Member review a clear account without offering removal', 
     .not.toBeInTheDocument()
 })
 
+test('says what an account that needs setup at the provider may lack', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([reviewedAccount]),
+    getSiteConnectionsCheckMockHandler({
+      access: 'unavailable',
+      issue: 'setupRequired',
+      warnings: [],
+      permissions: [],
+      features: [],
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <SendingProviderPage />,
+    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
+  )
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Test connection' })
+  await expect.element(dialog.getByText(/revoke the ones you do not use/)).toBeVisible()
+})
+
 test('shows account access separately from a feature that needs setup', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   worker.use(

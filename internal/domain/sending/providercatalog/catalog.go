@@ -672,6 +672,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		Account:             account,
 		DataSource:          manifest.GetDataSource(),
 		AccountFree:         connectionDataSource(manifest) && !sends(manifest) && manifest.GetOauth() == nil && manifest.GetAccountSchemaJson() == "",
+		Keyed:               keyedAccount(manifest),
 		SMS:                 sms,
 		Version:             manifest.GetSettingsVersion(),
 		VersionsRead:        manifest.GetSettingsVersionsRead(),
@@ -683,6 +684,11 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		HookSetup:           slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_HOOK_SETUP),
 	}
 	status := setupStatus(manifest)
+	// The options of a field are read by the credentials of the account, and the keys of a keyed one are
+	// none.
+	if settings.Keyed && status == SetupAccountSchema && account != nil && lo.SomeBy(lo.Values(account.Properties), func(f Field) bool { return f.Options != nil }) {
+		status = SetupUnsupportedProvider
+	}
 	// A schema the app cannot compile or take is no setup flow: the Provider is shown as one that
 	// cannot be set up, and nothing of the schema is dropped silently.
 	if (accountErr != nil || smsErr != nil) && (status == SetupOAuth || status == SetupAccountSchema) {
@@ -757,10 +763,7 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	}
 	capabilities := manifest.GetCapabilities()
 	if manifest.GetOauth() != nil {
-		if manifest.GetSettingsVersion() != 0 {
-			return SetupOAuth
-		}
-		return SetupUnsupportedProvider
+		return oauthSetup(manifest)
 	}
 	if connectionDataSource(manifest) && !sends(manifest) && manifest.GetSettingsVersion() != 0 {
 		return SetupAccountSchema
@@ -782,6 +785,35 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupGuideOnly
 	}
 	return SetupUnsupportedProvider
+}
+
+// The settings of a keyed account that hold its keys, as the contract names them.
+const (
+	ClientIDSetting     = "clientId"
+	ClientSecretSetting = "clientSecret"
+)
+
+func keyedAccount(manifest *integrationv1.ProviderManifest) bool {
+	return manifest.GetOauth().GetGrant() == integrationv1.OAuthGrant_O_AUTH_GRANT_CLIENT_CREDENTIALS
+}
+
+// oauthSetup is how an account is set up whose operations take a token: a Member authorizes it on the
+// Provider's site, or enters its own keys as the settings of any account. An account with keys only
+// imports: nothing else of the app replaces a token the Provider ends early.
+func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
+	switch {
+	case manifest.GetSettingsVersion() == 0:
+		return SetupUnsupportedProvider
+	case manifest.GetOauth().GetGrant() == integrationv1.OAuthGrant_O_AUTH_GRANT_UNSPECIFIED:
+		return SetupOAuth
+	case !keyedAccount(manifest):
+		return SetupUpgradeRequired
+	case sends(manifest) || !connectionDataSource(manifest) ||
+		len(manifest.GetDataSource().GetSubscriptionTopics()) != 0 || manifest.GetDataSource().GetReceiveEvents() != nil:
+		return SetupUnsupportedProvider
+	default:
+		return SetupAccountSchema
+	}
 }
 
 func connectionDataSource(manifest *integrationv1.ProviderManifest) bool {
@@ -812,6 +844,8 @@ type CheckAccountInput struct {
 	// Version is the settings version the Credentials are in.
 	Version     uint32
 	Credentials map[string]string
+	// OAuth is the token of a keyed account, whose keys are no Credentials.
+	OAuth *integrationv1.OAuthConnection
 	// AccountID is the account the Connection is bound to, empty before its first check.
 	AccountID string
 	// ExpectedHookURL is where the account's callbacks should reach the app, blank when none is meant.
@@ -826,7 +860,7 @@ func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccou
 		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}
 	}
 	return m.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
-		ProviderId: string(setup.ProviderID), SettingsVersion: input.Version, Credentials: input.Credentials,
+		ProviderId: string(setup.ProviderID), SettingsVersion: input.Version, Credentials: input.Credentials, Oauth: input.OAuth,
 		AccountId: input.AccountID, ExpectedHookUrl: input.ExpectedHookURL, UseSettings: input.UseSettings,
 	}).Report
 }

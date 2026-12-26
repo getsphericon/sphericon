@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -25,6 +27,8 @@ type SMSAccount struct {
 	// before the first and for a Provider that names none.
 	AccountID string
 	sealed    string
+	// oauth is the token of a keyed account, nil until authorizeKeyed or issueToken brings it.
+	oauth *v1.OAuthConnection
 }
 
 func (m *Module) AuthorizeSMS(ctx context.Context, s *ent.Scoped, id int64, forSend bool) (SMSAccount, error) {
@@ -73,8 +77,15 @@ func (m *Module) openAccount(ctx context.Context, row *ent.Connection, setupOf f
 	return account, nil
 }
 
+// newAccount is an account of setup with the authorization values, before it is saved.
+func newAccount(setup providercatalog.Setup, values map[string]string) SMSAccount {
+	return SMSAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: values}
+}
+
+// SendCredentials are the settings an operation of the adapter takes. The keys of a keyed account are
+// none: they bring the token that stands in for them.
 func (account SMSAccount) SendCredentials() map[string]string {
-	if account.Setup.Account == nil {
+	if account.Setup.Account == nil || account.Setup.Keyed {
 		return nil
 	}
 	values := make(map[string]string)
