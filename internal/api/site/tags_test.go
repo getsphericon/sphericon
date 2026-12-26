@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -159,4 +160,99 @@ func TestSiteTagRemovalsChangeOnlyTheContactsWithTheTag(t *testing.T) {
 	require.NoError(t, c.SiteTagRemovalsCreate(ctx, &siteapi.SiteContactsTagInput{Name: "never-existed", ContactIds: everyone}, params))
 	afterUnknown := tagChanges(t, env, systemevent.ContactUntagged)
 	assert.Equal(t, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID}, afterUnknown)
+}
+
+// tagChangeParams is Initech's list, whose Contacts Erin and Ben share the Tag TagInitech and whose others have none.
+var tagChangeParams = siteapi.SiteContactTagChangesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)}
+
+func TestSiteContactTagChangesTagWhatTheFilterMatchedAtTheConfirmation(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+	params := tagChangeParams
+	params.Country = []siteapi.CountryCode{"DE"}
+
+	started, err := c.SiteContactTagChangesCreate(ctx, &siteapi.SiteContactTagChangeInput{Change: siteapi.SiteContactTagChangeKindAdd, Name: "win-back"}, params)
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), started.Count)
+	before := tagChanges(t, env, systemevent.ContactTagged)
+	assert.Empty(t, before, "the Contacts are tagged by the job")
+
+	// Ben moves to Germany after the confirmation.
+	// test writes: a Contact that comes to match before the job runs is what the test is about
+	require.NoError(t, env.DB.Scoped(fixtures.InitechID).Contact().UpdateOneID(fixtures.ContactBystanderID).SetCountry("DE").Exec(ctx))
+	env.PerformEnqueuedJobs(t, contacts.ChangeContactsTagArgs{})
+
+	tagged := tagChanges(t, env, systemevent.ContactTagged)
+	assert.Equal(t, []int64{fixtures.ContactErasableID}, tagged)
+}
+
+func TestSiteContactTagChangesRemoveTheTagFromTheContactsThatHaveIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+
+	started, err := c.SiteContactTagChangesCreate(ctx, &siteapi.SiteContactTagChangeInput{Change: siteapi.SiteContactTagChangeKindRemove, Name: fixtures.TagInitechName}, tagChangeParams)
+	require.NoError(t, err)
+	assert.Equal(t, int32(2), started.Count)
+	env.PerformEnqueuedJobs(t, contacts.ChangeContactsTagArgs{})
+
+	untagged := tagChanges(t, env, systemevent.ContactUntagged)
+	assert.Equal(t, []int64{fixtures.ContactErasableID, fixtures.ContactBystanderID}, untagged)
+	left, err := c.SiteContactTagCountsList(ctx, siteapi.SiteContactTagCountsListParams{WorkspaceID: tagChangeParams.WorkspaceID})
+	require.NoError(t, err)
+	assert.Empty(t, left.Items)
+}
+
+func TestSiteContactTagChangesForNobodyCreateNoTag(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+	params := tagChangeParams
+	params.Search = siteapi.NewOptString("nobody-has-this-name")
+
+	started, err := c.SiteContactTagChangesCreate(ctx, &siteapi.SiteContactTagChangeInput{Change: siteapi.SiteContactTagChangeKindAdd, Name: "brand-new"}, params)
+	require.NoError(t, err)
+	assert.Equal(t, int32(0), started.Count)
+
+	all, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceID: params.WorkspaceID})
+	require.NoError(t, err)
+	assert.NotContains(t, siteTagNames(all.Items), "brand-new")
+}
+
+func TestSiteContactTagChangesDoNotBringBackADeletedTag(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+
+	_, err := c.SiteContactTagChangesCreate(ctx, &siteapi.SiteContactTagChangeInput{Change: siteapi.SiteContactTagChangeKindAdd, Name: "short-lived"}, tagChangeParams)
+	require.NoError(t, err)
+	created, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceID: tagChangeParams.WorkspaceID, Search: siteapi.NewOptString("short-lived")})
+	require.NoError(t, err)
+	require.Equal(t, []string{"short-lived"}, siteTagNames(created.Items))
+	require.NoError(t, c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceID: tagChangeParams.WorkspaceID, TagID: created.Items[0].ID}))
+	env.PerformEnqueuedJobs(t, contacts.ChangeContactsTagArgs{})
+
+	tagged := tagChanges(t, env, systemevent.ContactTagged)
+	assert.Empty(t, tagged)
+	after, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceID: tagChangeParams.WorkspaceID})
+	require.NoError(t, err)
+	assert.NotContains(t, siteTagNames(after.Items), "short-lived")
+}
+
+func TestSiteContactTagCountsAreOfTheContactsTheFilterMatches(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+	params := siteapi.SiteContactTagCountsListParams{WorkspaceID: tagChangeParams.WorkspaceID}
+
+	all, err := c.SiteContactTagCountsList(ctx, params)
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.SiteContactTagCount{{Name: fixtures.TagInitechName, Count: 2}}, all.Items)
+
+	params.Country = []siteapi.CountryCode{"DE"}
+	german, err := c.SiteContactTagCountsList(ctx, params)
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.SiteContactTagCount{{Name: fixtures.TagInitechName, Count: 1}}, german.Items)
+	assert.Equal(t, int32(1), german.TotalItems)
 }

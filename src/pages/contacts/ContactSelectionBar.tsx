@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   Group,
+  Loader,
   Menu,
   Popover,
   ScrollArea,
@@ -21,17 +22,25 @@ import type * as z from 'zod'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import type { Selected } from '../../components/PagedTable.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { ApplyTagInput as zApplyTagInput } from '../../generated/site-orval/forms.ts'
+import {
+  ApplyTagInput as zApplyTagInput,
+  siteContactTagCountsListQueryPageSizeMax,
+} from '../../generated/site-orval/forms.ts'
 import type {
   SiteContactCsvExportsCreateParams,
   SiteContactListItem,
+  SiteContactTagChangesCreateParams,
+  SiteContactTagCount,
 } from '../../generated/site-orval/models.ts'
 import {
   getSiteTagsListQueryOptions,
+  useSiteContactTagChangesCreate,
+  useSiteContactTagCountsListSuspense,
   useSiteTagApplicationsCreate,
   useSiteTagRemovalsCreate,
 } from '../../generated/site-orval/site-tags/site-tags.ts'
@@ -42,10 +51,12 @@ import { workspaceOptions } from '../../utils/workspace.ts'
 import { EraseContactsModal } from './ContactErasures.tsx'
 import type { ErasureOf } from './ContactErasures.tsx'
 
-// The Contacts ticked on the page, which the Tag actions are sent for.
+// What a Tag action is sent for: the Contacts ticked on the page, or `all` the list's filter matches,
+// which change in the background.
 interface SelectionProps {
   workspaceId: string
   contacts: SiteContactListItem[]
+  all: { filter: SiteContactTagChangesCreateParams; count: number } | undefined
   untick: (ids: string[]) => void
 }
 
@@ -79,6 +90,12 @@ export function ContactSelectionBar({
   const ids = contacts.map(({ id }) => id)
   const picked = allCount === undefined ? { contactIds: ids } : { filter }
   const n = allCount ?? contacts.length
+  const tagged = {
+    workspaceId,
+    contacts,
+    all: allCount === undefined ? undefined : { filter, count: allCount },
+    untick,
+  }
   const count = t(($) => $.contacts.selection.count, { n })
   return (
     <>
@@ -90,32 +107,14 @@ export function ContactSelectionBar({
         announcement={count}
       >
         <Text size="sm">{count}</Text>
-        {/* The Tag actions take the page's rows only. */}
-        {selectAll && (canExport || canErase) ? (
+        {selectAll ? (
           <Button variant="subtle" size="compact-sm" onClick={selectAll.select}>
             {t(($) => $.contacts.selection.selectAll, { n: selectAll.total })}
           </Button>
         ) : null}
         <ActionBar.Divider />
-        {allCount === undefined ? (
-          <>
-            <AddTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
-            <RemoveTag workspaceId={workspaceId} contacts={contacts} untick={untick} />
-          </>
-        ) : (
-          <>
-            <UnavailableAction
-              icon={IconTag}
-              label={t(($) => $.contacts.selection.addTag)}
-              reason={t(($) => $.contacts.selection.pageOnly)}
-            />
-            <UnavailableAction
-              icon={IconTagOff}
-              label={t(($) => $.contacts.selection.removeTag)}
-              reason={t(($) => $.contacts.selection.pageOnly)}
-            />
-          </>
-        )}
+        <AddTag {...tagged} />
+        <RemoveTag {...tagged} />
         {canExport ? (
           <Button
             variant="default"
@@ -215,7 +214,7 @@ function AddTag(props: SelectionProps) {
 }
 
 // The name of the Tag to add: one of the Workspace's, or a new one, created on first use.
-function AddTagForm({ workspaceId, contacts, untick }: SelectionProps) {
+function AddTagForm({ workspaceId, contacts, all, untick }: SelectionProps) {
   const { t } = useTranslation()
   const actionFeedback = useMutationFeedback()
   const tags = useQuery(getSiteTagsListQueryOptions(workspaceId, tagSuggestionsParams()))
@@ -242,14 +241,37 @@ function AddTagForm({ workspaceId, contacts, untick }: SelectionProps) {
         ),
     },
   })
+  const changeAll = useChangeTagOfAll({
+    contacts,
+    untick,
+    started: (count) => t(($) => $.contacts.selection.tagAdding, { count }),
+    onError: (error) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.contacts.selection.addTagError),
+        form,
+      ),
+  })
+  const pending = addMutation.isPending || changeAll.isPending
   async function addTag(value: z.input<typeof zApplyTagInput>) {
+    if (all) {
+      await changeAll.mutateAsync({
+        workspaceId,
+        params: all.filter,
+        data: { ...value, change: 'add' },
+      })
+      return
+    }
     await addMutation.mutateAsync({
       workspaceId,
       data: { ...value, contactIds: contacts.map(({ id }) => id) },
     })
   }
   return (
-    <SaveForm form={form} pending={addMutation.isPending}>
+    <SaveForm form={form} pending={pending}>
+      {all ? (
+        <Text size="sm">{t(($) => $.contacts.selection.addTagToAll, { count: all.count })}</Text>
+      ) : null}
       <form.AppField name="name">
         {(field) => (
           <field.AutocompleteField
@@ -260,7 +282,7 @@ function AddTagForm({ workspaceId, contacts, untick }: SelectionProps) {
             inputContainer={(input) => (
               <Group gap="xs" wrap="nowrap">
                 <Box flex={1}>{input}</Box>
-                <Button type="submit" loading={addMutation.isPending}>
+                <Button type="submit" loading={pending}>
                   {t(($) => $.contacts.selection.add)}
                 </Button>
               </Group>
@@ -272,29 +294,62 @@ function AddTagForm({ workspaceId, contacts, untick }: SelectionProps) {
   )
 }
 
-// The Tags the selected Contacts carry, each with how many of them have it.
-function RemoveTag({ workspaceId, contacts, untick }: SelectionProps) {
+// useChangeTagOfAll starts the change of a Tag of everything the list's filter matches. The answer
+// says how many Contacts it reaches, none when they went meanwhile.
+function useChangeTagOfAll({
+  contacts,
+  untick,
+  started,
+  onError,
+}: Pick<SelectionProps, 'contacts' | 'untick'> & {
+  started: (count: number) => string
+  onError: (error: Error) => void
+}) {
   const { t } = useTranslation()
   const actionFeedback = useMutationFeedback()
+  return useSiteContactTagChangesCreate({
+    mutation: {
+      onSuccess: ({ count }) => {
+        actionFeedback.success(count > 0 ? started(count) : t(($) => $.contacts.selection.noneLeft))
+        untick(contacts.map(({ id }) => id))
+      },
+      onError,
+    },
+  })
+}
+
+// The Tags the selected Contacts carry, each with how many of them have it.
+function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
+  const { t } = useTranslation()
+  const actionFeedback = useMutationFeedback()
+  const onError = (error: Error) =>
+    actionFeedback.error(
+      error,
+      t(($) => $.contacts.selection.removeTagError),
+    )
   const removeMutation = useSiteTagRemovalsCreate({
     mutation: {
       onSuccess: (_, { data }) => {
         actionFeedback.success(t(($) => $.contacts.selection.tagRemoved))
         untick(data.contactIds)
       },
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.contacts.selection.removeTagError),
-        ),
+      onError,
     },
+  })
+  const changeAll = useChangeTagOfAll({
+    contacts,
+    untick,
+    started: (count) => t(($) => $.contacts.selection.tagRemoving, { count }),
+    onError,
   })
   const having = countBy(
     contacts.flatMap((contact) => contact.tags),
     (tag) => tag,
   )
-  const carried = Object.entries(having).toSorted(([a], [b]) => a.localeCompare(b))
-  if (carried.length === 0) {
+  const carried = Object.entries(having)
+    .map(([name, count]) => ({ name, count }))
+    .toSorted((a, b) => a.name.localeCompare(b.name))
+  if (!all && carried.length === 0) {
     return (
       <UnavailableAction
         icon={IconTagOff}
@@ -310,36 +365,92 @@ function RemoveTag({ workspaceId, contacts, untick }: SelectionProps) {
           variant="default"
           size="compact-sm"
           leftSection={<Icon icon={IconTagOff} />}
-          loading={removeMutation.isPending}
+          loading={removeMutation.isPending || changeAll.isPending}
         >
           {t(($) => $.contacts.selection.removeTag)}
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
         <ScrollArea.Autosize mah={320}>
-          {carried.map(([name, count]) => (
-            <Menu.Item
-              key={name}
-              rightSection={
-                <Text size="xs" c="dimmed">
-                  {t(($) => $.contacts.selection.having, {
-                    having: count,
-                    total: contacts.length,
-                  })}
-                </Text>
-              }
-              onClick={() =>
+          {all ? (
+            <QueryBoundary
+              fallback={<Loader size="sm" />}
+              errorTitle={t(($) => $.contacts.selection.tagsError)}
+            >
+              <TagsOfAll
+                workspaceId={workspaceId}
+                all={all}
+                onPick={(name) =>
+                  changeAll.mutate({
+                    workspaceId,
+                    params: all.filter,
+                    data: { name, change: 'remove' },
+                  })
+                }
+              />
+            </QueryBoundary>
+          ) : (
+            <TagItems
+              tags={carried}
+              total={contacts.length}
+              onPick={(name) =>
                 removeMutation.mutate({
                   workspaceId,
                   data: { name, contactIds: contacts.map(({ id }) => id) },
                 })
               }
-            >
-              {name}
-            </Menu.Item>
-          ))}
+            />
+          )}
         </ScrollArea.Autosize>
       </Menu.Dropdown>
     </Menu>
   )
+}
+
+// The Tags of everything the filter matches, the hundred most carried: a filter by a Tag brings a
+// rarer one up.
+function TagsOfAll({
+  workspaceId,
+  all,
+  onPick,
+}: {
+  workspaceId: string
+  all: NonNullable<SelectionProps['all']>
+  onPick: (name: string) => void
+}) {
+  const { t } = useTranslation()
+  const { data } = useSiteContactTagCountsListSuspense(workspaceId, {
+    ...all.filter,
+    pageSize: siteContactTagCountsListQueryPageSizeMax,
+  })
+  return data.items.length > 0 ? (
+    <TagItems tags={data.items} total={all.count} onPick={onPick} />
+  ) : (
+    <Menu.Label>{t(($) => $.contacts.selection.noTags)}</Menu.Label>
+  )
+}
+
+function TagItems({
+  tags,
+  total,
+  onPick,
+}: {
+  tags: SiteContactTagCount[]
+  total: number
+  onPick: (name: string) => void
+}) {
+  const { t } = useTranslation()
+  return tags.map(({ name, count }) => (
+    <Menu.Item
+      key={name}
+      rightSection={
+        <Text size="xs" c="dimmed">
+          {t(($) => $.contacts.selection.having, { having: count, total })}
+        </Text>
+      }
+      onClick={() => onPick(name)}
+    >
+      {name}
+    </Menu.Item>
+  ))
 }

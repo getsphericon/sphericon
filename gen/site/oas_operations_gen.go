@@ -124,6 +124,8 @@ const (
 	SiteContactImportsRunOperation                                OperationName = "SiteContactImportsRun"
 	SiteContactImportsSaveMappingOperation                        OperationName = "SiteContactImportsSaveMapping"
 	SiteContactOptOutsCreateOperation                             OperationName = "SiteContactOptOutsCreate"
+	SiteContactTagChangesCreateOperation                          OperationName = "SiteContactTagChangesCreate"
+	SiteContactTagCountsListOperation                             OperationName = "SiteContactTagCountsList"
 	SiteContactTimelinesGetOperation                              OperationName = "SiteContactTimelinesGet"
 	SiteContactsCreateOperation                                   OperationName = "SiteContactsCreate"
 	SiteContactsDeleteOperation                                   OperationName = "SiteContactsDelete"

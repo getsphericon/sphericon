@@ -6,6 +6,7 @@ import type {
   SiteContactCsvExportInput,
   SiteContactErasure,
   SiteContactsTagInput,
+  SiteContactTagChangeInput,
   SiteStartContactErasureInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteContactImportsGetUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
@@ -23,6 +24,8 @@ import {
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import {
+  getSiteContactTagChangesCreateUrl,
+  getSiteContactTagCountsListUrl,
   getSiteTagApplicationsCreateUrl,
   getSiteTagRemovalsCreateUrl,
 } from '../../generated/site-orval/site-tags/site-tags.ts'
@@ -408,9 +411,6 @@ test('Select all exports everything the filters match: the query of the list, an
   await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
   await bar.getByRole('button', { name: 'Select all 12' }).click()
   await expect.element(bar.getByText('12 selected')).toBeVisible()
-  await expect
-    .element(bar.getByRole('button', { name: 'Add tag' }))
-    .toHaveAttribute('data-disabled')
   await bar.getByRole('button', { name: 'Export CSV' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Export contacts as CSV' })
   await expect.element(dialog.getByRole('checkbox', { name: 'Custom fields' })).toBeChecked()
@@ -534,6 +534,86 @@ test('Remove tag lists the Tags of the selected Contacts with how many have each
 
   await expect.element(screen.getByText('Tag removed')).toBeVisible()
   expect(sent).toEqual([{ name: 'webinar', contactIds: [testId(1), testId(2)] }])
+})
+
+// The list's twelve Contacts carrying a Tag of the filter, two of them on the page, all selected.
+async function selectAllTwelve() {
+  worker.use(getSiteContactsListMockHandler(page([ALICE, BOB], 12)))
+  const { screen } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { tags: JSON.stringify(['vip']) }),
+  )
+  await screen.getByRole('checkbox', { name: 'Select all rows on the page' }).click()
+  const bar = screen.getByRole('group', { name: 'Actions on the selected contacts' })
+  await bar.getByRole('button', { name: 'Select all 12' }).click()
+  return { screen, bar }
+}
+
+// The changes of a Tag of Select all as they were sent, each with its query, answered with the count.
+function serveTagChanges(count: number) {
+  const sent: { query: Record<string, string>; body: SiteContactTagChangeInput }[] = []
+  worker.use(
+    http.post<{ workspaceId: string }, SiteContactTagChangeInput>(
+      getSiteContactTagChangesCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        const query = Object.fromEntries(new URL(request.url).searchParams)
+        sent.push({ query, body: await request.json() })
+        return HttpResponse.json({ count })
+      },
+    ),
+  )
+  return sent
+}
+
+test('Add tag of Select all says how many it reaches and sends the filter of the list', async () => {
+  const sent = serveTagChanges(12)
+  worker.use(getSiteTagsListMockHandler(page([])))
+  const { screen, bar } = await selectAllTwelve()
+
+  await bar.getByRole('button', { name: 'Add tag' }).click()
+  await expect
+    .element(screen.getByText('The tag is added to 12 contacts in the background.'))
+    .toBeVisible()
+  await expectAccessible()
+  await screen.getByRole('combobox', { name: 'Tag' }).fill('win-back')
+  await screen.getByRole('button', { name: 'Add', exact: true }).click()
+
+  await expect
+    .element(screen.getByText('Adding the tag to 12 contacts in the background'))
+    .toBeVisible()
+  await expect.element(bar).not.toBeInTheDocument()
+  expect(sent).toEqual([{ query: { tags: 'vip' }, body: { change: 'add', name: 'win-back' } }])
+})
+
+test('Remove tag of Select all lists the Tags of everything the filter matches', async () => {
+  const sent = serveTagChanges(5)
+  const counted: Record<string, string>[] = []
+  worker.use(
+    http.get<{ workspaceId: string }>(
+      getSiteContactTagCountsListUrl(':workspaceId'),
+      ({ request }) => {
+        counted.push(Object.fromEntries(new URL(request.url).searchParams))
+        return HttpResponse.json(
+          page([
+            { name: 'vip', count: 12 },
+            { name: 'webinar', count: 5 },
+          ]),
+        )
+      },
+    ),
+  )
+  const { screen, bar } = await selectAllTwelve()
+
+  await bar.getByRole('button', { name: 'Remove tag' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'vip 12 of 12' })).toBeVisible()
+  await screen.getByRole('menuitem', { name: 'webinar 5 of 12' }).click()
+
+  await expect
+    .element(screen.getByText('Removing the tag from 5 contacts in the background'))
+    .toBeVisible()
+  await expect.element(bar).not.toBeInTheDocument()
+  expect(counted[0]).toEqual({ tags: 'vip', pageSize: '100' })
+  expect(sent).toEqual([{ query: { tags: 'vip' }, body: { change: 'remove', name: 'webinar' } }])
 })
 
 test('a refused Tag keeps the selection and shows under the field', async () => {

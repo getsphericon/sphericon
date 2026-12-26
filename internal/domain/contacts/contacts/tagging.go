@@ -74,17 +74,7 @@ func (m *Module) ApplyTagToAll(ctx context.Context, s *ent.Scoped, contactIDs []
 		if err != nil {
 			return err
 		}
-		_, lacking, err := splitByTag(ctx, ts, cs, t.ID)
-		if err != nil || len(lacking) == 0 {
-			return err
-		}
-		rows := lo.Map(lacking, func(c *ent.Contact, _ int) *ent.ContactTagScopedCreate {
-			return ts.ContactTag().Create().SetContactID(c.ID).SetTagID(t.ID)
-		})
-		if err := ts.ContactTag().CreateBulk(rows...).Exec(ctx); err != nil {
-			return err
-		}
-		return m.recordTagChanges(ctx, ts, systemevent.ContactTagged, lacking, t)
+		return m.tagLocked(ctx, ts, cs, t)
 	})
 }
 
@@ -99,15 +89,35 @@ func (m *Module) RemoveTagFromAll(ctx context.Context, s *ent.Scoped, contactIDs
 		if err != nil {
 			return err
 		}
-		having, _, err := splitByTag(ctx, ts, cs, t.ID)
-		if err != nil || len(having) == 0 {
-			return err
-		}
-		if _, err := ts.ContactTag().Delete().Where(contacttag.ContactIDIn(contactIDsOf(having)...), contacttag.TagID(t.ID)).Exec(ctx); err != nil {
-			return err
-		}
-		return m.recordTagChanges(ctx, ts, systemevent.ContactUntagged, having, t)
+		return m.untagLocked(ctx, ts, cs, t)
 	})
+}
+
+// tagLocked gives the Tag to those of the locked Contacts that lack it and publishes contact.tagged for each.
+func (m *Module) tagLocked(ctx context.Context, s *ent.Scoped, cs []*ent.Contact, t *ent.Tag) error {
+	_, lacking, err := splitByTag(ctx, s, cs, t.ID)
+	if err != nil || len(lacking) == 0 {
+		return err
+	}
+	rows := lo.Map(lacking, func(c *ent.Contact, _ int) *ent.ContactTagScopedCreate {
+		return s.ContactTag().Create().SetContactID(c.ID).SetTagID(t.ID)
+	})
+	if err := s.ContactTag().CreateBulk(rows...).Exec(ctx); err != nil {
+		return err
+	}
+	return m.recordTagChanges(ctx, s, systemevent.ContactTagged, lacking, t)
+}
+
+// untagLocked takes the Tag off those of the locked Contacts that have it and publishes contact.untagged for each.
+func (m *Module) untagLocked(ctx context.Context, s *ent.Scoped, cs []*ent.Contact, t *ent.Tag) error {
+	having, _, err := splitByTag(ctx, s, cs, t.ID)
+	if err != nil || len(having) == 0 {
+		return err
+	}
+	if _, err := s.ContactTag().Delete().Where(contacttag.ContactIDIn(contactIDsOf(having)...), contacttag.TagID(t.ID)).Exec(ctx); err != nil {
+		return err
+	}
+	return m.recordTagChanges(ctx, s, systemevent.ContactUntagged, having, t)
 }
 
 // withSelected runs write over the Contacts of contactIDs in one transaction, their rows locked. A

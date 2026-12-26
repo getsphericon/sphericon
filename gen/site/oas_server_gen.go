@@ -927,6 +927,21 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 	SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) error
+	// SiteContactTagChangesCreate implements SiteContactTagChanges_create operation.
+	//
+	// Give one tag to every contact the query matches, or take it off them, in the background. The
+	// contacts are fixed now: one who comes to match later is not reached. A contact that has the tag
+	// already, or lacks it, changes nothing.
+	//
+	// POST /workspaces/{workspaceId}/contact-tag-changes
+	SiteContactTagChangesCreate(ctx context.Context, req *SiteContactTagChangeInput, params SiteContactTagChangesCreateParams) (*SiteContactTagChangeStart, error)
+	// SiteContactTagCountsList implements SiteContactTagCounts_list operation.
+	//
+	// List the tags of the contacts the query matches, each with how many of them have it, the most
+	// carried first.
+	//
+	// GET /workspaces/{workspaceId}/contact-tag-counts
+	SiteContactTagCountsList(ctx context.Context, params SiteContactTagCountsListParams) (*SiteContactTagCountsListOK, error)
 	// SiteContactTimelinesGet implements SiteContactTimelines_get operation.
 	//
 	// The last 30 report days of one Contact's events, by occurrence and action.

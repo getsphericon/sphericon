@@ -132,6 +132,8 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteContactImportsRunOperation:                           []string{},
 	SiteContactImportsSaveMappingOperation:                   []string{},
 	SiteContactOptOutsCreateOperation:                        []string{},
+	SiteContactTagChangesCreateOperation:                     []string{},
+	SiteContactTagCountsListOperation:                        []string{},
 	SiteContactTimelinesGetOperation:                         []string{},
 	SiteContactsCreateOperation:                              []string{},
 	SiteContactsDeleteOperation:                              []string{},

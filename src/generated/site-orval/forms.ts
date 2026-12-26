@@ -8742,6 +8742,34 @@ export const SiteContactResource = zod.object({
 export type SiteContactResource = zod.input<typeof SiteContactResource>;
 export type SiteContactResourceOutput = zod.output<typeof SiteContactResource>;
 
+export const SiteContactTagChangeKind = zod.enum(['add', 'remove']).describe('Whether a tag is given to contacts or taken off them');
+
+export type SiteContactTagChangeKind = zod.input<typeof SiteContactTagChangeKind>;
+export type SiteContactTagChangeKindOutput = zod.output<typeof SiteContactTagChangeKind>;
+
+export const SiteContactTagChangeInput = zod.object({
+  "change": SiteContactTagChangeKind,
+  "name": Name.describe('The label, matched without regard to case; `add` creates it on first use')
+}).describe('Request body for changing one tag of every contact the query matches');
+
+export type SiteContactTagChangeInput = zod.input<typeof SiteContactTagChangeInput>;
+export type SiteContactTagChangeInputOutput = zod.output<typeof SiteContactTagChangeInput>;
+
+export const SiteContactTagChangeStart = zod.object({
+  "count": zod.int().describe('The contacts it reaches: all the query matches, or for `remove` those of them that have the tag. With none, nothing starts')
+}).describe('The answer to a change of one tag of many contacts');
+
+export type SiteContactTagChangeStart = zod.input<typeof SiteContactTagChangeStart>;
+export type SiteContactTagChangeStartOutput = zod.output<typeof SiteContactTagChangeStart>;
+
+export const SiteContactTagCount = zod.object({
+  "name": zod.string().describe('The label'),
+  "count": zod.int().describe('The contacts that have it')
+}).describe('A tag and how many of the contacts a query matches have it');
+
+export type SiteContactTagCount = zod.input<typeof SiteContactTagCount>;
+export type SiteContactTagCountOutput = zod.output<typeof SiteContactTagCount>;
+
 export const SiteContactTimelinePoint = zod.object({
   "day": zod.string(),
   "action": zod.string(),
@@ -15409,6 +15437,65 @@ export const SiteContactImportsRunParams = zod.object({
 })
 
 export const SiteContactImportsRunResponse = SiteContactImport
+
+
+/**
+ * Give one tag to every contact the query matches, or take it off them, in the background. The
+ * contacts are fixed now: one who comes to match later is not reached. A contact that has the tag
+ * already, or lacks it, changes nothing.
+ */
+export const SiteContactTagChangesCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteContactTagChangesCreateQueryParams = zod.object({
+  "search": zod.string().exactOptional().describe('Keeps the contacts whose email address, first name or last name contains this text, ignoring case'),
+  "tags": zod.array(zod.string()).exactOptional().describe('Keeps the contacts that carry any of these Tags, by exact name'),
+  "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
+  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+})
+
+export const SiteContactTagChangesCreateBody = SiteContactTagChangeInput
+
+export const SiteContactTagChangesCreateResponse = SiteContactTagChangeStart
+
+
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ */
+export const SiteContactTagCountsListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const siteContactTagCountsListQueryPageDefault = 1;
+export const siteContactTagCountsListQueryPageMin = 1;
+
+export const siteContactTagCountsListQueryPageSizeDefault = 25;
+export const siteContactTagCountsListQueryPageSizeMin = 1;
+export const siteContactTagCountsListQueryPageSizeMax = 100;
+
+
+
+export const SiteContactTagCountsListQueryParams = zod.object({
+  "search": zod.string().exactOptional().describe('Keeps the contacts whose email address, first name or last name contains this text, ignoring case'),
+  "tags": zod.array(zod.string()).exactOptional().describe('Keeps the contacts that carry any of these Tags, by exact name'),
+  "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
+  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent'),
+  "page": zod.int().min(siteContactTagCountsListQueryPageMin).default(siteContactTagCountsListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteContactTagCountsListQueryPageSizeMin).max(siteContactTagCountsListQueryPageSizeMax).default(siteContactTagCountsListQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteContactTagCountsListResponse = zod.object({
+  "items": zod.array(SiteContactTagCount).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**

@@ -12007,6 +12007,201 @@
         "x-required-permissions": ["contacts:import"]
       }
     },
+    "/workspaces/{workspaceId}/contact-tag-changes": {
+      "post": {
+        "operationId": "SiteContactTagChanges_create",
+        "description": "Give one tag to every contact the query matches, or take it off them, in the background. The\ncontacts are fixed now: one who comes to match later is not reached. A contact that has the tag\nalready, or lacks it, changes nothing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.tags"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.country"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channel"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channelState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContactTagChangeStart"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Tags"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteContactTagChangeInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/contact-tag-counts": {
+      "get": {
+        "operationId": "SiteContactTagCounts_list",
+        "description": "List the tags of the contacts the query matches, each with how many of them have it, the most carried first",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.tags"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.country"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channel"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.channelState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteContactTagCount"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Tags"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/contacts": {
       "get": {
         "operationId": "SiteContacts_list",
@@ -49520,6 +49715,60 @@
           }
         },
         "description": "Contact resource used by the site UI"
+      },
+      "SiteContactTagChangeInput": {
+        "type": "object",
+        "required": ["change", "name"],
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/SiteContactTagChangeKind"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The label, matched without regard to case; `add` creates it on first use"
+          }
+        },
+        "description": "Request body for changing one tag of every contact the query matches",
+        "examples": [
+          {
+            "change": "add",
+            "name": "vip"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "SiteContactTagChangeKind": {
+        "type": "string",
+        "enum": ["add", "remove"],
+        "description": "Whether a tag is given to contacts or taken off them"
+      },
+      "SiteContactTagChangeStart": {
+        "type": "object",
+        "required": ["count"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The contacts it reaches: all the query matches, or for `remove` those of them that have the tag. With none, nothing starts"
+          }
+        },
+        "description": "The answer to a change of one tag of many contacts"
+      },
+      "SiteContactTagCount": {
+        "type": "object",
+        "required": ["name", "count"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The label"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The contacts that have it"
+          }
+        },
+        "description": "A tag and how many of the contacts a query matches have it"
       },
       "SiteContactTimeline": {
         "type": "object",

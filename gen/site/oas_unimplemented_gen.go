@@ -1286,6 +1286,27 @@ func (UnimplementedHandler) SiteContactOptOutsCreate(ctx context.Context, req *C
 	return ht.ErrNotImplemented
 }
 
+// SiteContactTagChangesCreate implements SiteContactTagChanges_create operation.
+//
+// Give one tag to every contact the query matches, or take it off them, in the background. The
+// contacts are fixed now: one who comes to match later is not reached. A contact that has the tag
+// already, or lacks it, changes nothing.
+//
+// POST /workspaces/{workspaceId}/contact-tag-changes
+func (UnimplementedHandler) SiteContactTagChangesCreate(ctx context.Context, req *SiteContactTagChangeInput, params SiteContactTagChangesCreateParams) (r *SiteContactTagChangeStart, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteContactTagCountsList implements SiteContactTagCounts_list operation.
+//
+// List the tags of the contacts the query matches, each with how many of them have it, the most
+// carried first.
+//
+// GET /workspaces/{workspaceId}/contact-tag-counts
+func (UnimplementedHandler) SiteContactTagCountsList(ctx context.Context, params SiteContactTagCountsListParams) (r *SiteContactTagCountsListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteContactTimelinesGet implements SiteContactTimelines_get operation.
 //
 // The last 30 report days of one Contact's events, by occurrence and action.

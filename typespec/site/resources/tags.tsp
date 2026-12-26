@@ -100,3 +100,35 @@ namespace SiteTagRemovals {
     @body body: SiteContactsTagInput,
   ): NoContentResponse | SiteErrorResponse;
 }
+
+@tag("Site Tags")
+namespace SiteContactTagCounts {
+  /** List the tags of the contacts the query matches, each with how many of them have it, the most carried first */
+  @get
+  @requiresPermissions(#[])
+  @action("contact-tag-counts")
+  @autoRoute
+  op list(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    ...SiteContactsListFilter,
+    ...PageQuery,
+  ): Page<SiteContactTagCount> | SiteErrorResponse;
+}
+
+@tag("Site Tags")
+namespace SiteContactTagChanges {
+  /**
+   * Give one tag to every contact the query matches, or take it off them, in the background. The
+   * contacts are fixed now: one who comes to match later is not reached. A contact that has the tag
+   * already, or lacks it, changes nothing.
+   */
+  @post
+  @requiresPermissions(#[])
+  @action("contact-tag-changes")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    ...SiteContactsListFilter,
+    @body body: SiteContactTagChangeInput,
+  ): SiteContactTagChangeStart | SiteErrorResponse;
+}

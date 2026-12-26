@@ -62,6 +62,7 @@ const (
 	CanSetPause                                   = "canSetPause"
 	CapturedMessageID                             = "capturedMessageId"
 	Challenge                                     = "challenge"
+	Change                                        = "change"
 	Channel                                       = "channel"
 	ChannelState                                  = "channelState"
 	Channels                                      = "channels"

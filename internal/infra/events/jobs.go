@@ -7,6 +7,7 @@ import (
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 )
@@ -37,6 +38,8 @@ type Enqueuer interface {
 	// EnqueueNow is Enqueue for a job unique by its options that must not wait: a job they match
 	// that was put off runs at once. A running one is left as it is.
 	EnqueueNow(ctx context.Context, args river.JobArgs, opts *river.InsertOpts) error
+	// EnqueueMany is Enqueue of several jobs in one statement, each with the options of its kind.
+	EnqueueMany(ctx context.Context, args []river.JobArgs) error
 }
 
 // UseJobs gives the Bus the queue its transactional enqueues insert into and its purges
@@ -84,6 +87,11 @@ func (p *txPublisher) EnqueueNow(ctx context.Context, args river.JobArgs, opts *
 	}
 	_, err = p.bus.jobs.JobRetryTx(ctx, p.tx.SQL(), res.Job.ID)
 	return err
+}
+
+// EnqueueMany inserts the jobs on the publisher's transaction (Enqueuer).
+func (p *txPublisher) EnqueueMany(ctx context.Context, args []river.JobArgs) error {
+	return p.insertMany(ctx, lo.Map(args, func(a river.JobArgs, _ int) river.InsertManyParams { return river.InsertManyParams{Args: a} }))
 }
 
 // insertMany inserts the jobs of params on the publisher's transaction, none when params is empty.

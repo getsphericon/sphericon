@@ -31,6 +31,11 @@ import type {
 import type {
   ApplyTagInput,
   EntityId,
+  SiteContactTagChangeInput,
+  SiteContactTagChangeStart,
+  SiteContactTagChangesCreateParams,
+  SiteContactTagCountsList200,
+  SiteContactTagCountsListParams,
   SiteContactsTagInput,
   SiteError,
   SiteTagResource,
@@ -78,6 +83,360 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getSiteContactTagChangesCreateUrl = (workspaceId: string,
+    params?: SiteContactTagChangesCreateParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["tags","country","channelState","leftTopic"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/contact-tag-changes?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/contact-tag-changes`
+}
+
+/**
+ * Give one tag to every contact the query matches, or take it off them, in the background. The
+ * contacts are fixed now: one who comes to match later is not reached. A contact that has the tag
+ * already, or lacks it, changes nothing.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteContactTagChangesCreate = async (workspaceId: string,
+    siteContactTagChangeInput: SiteContactTagChangeInput,
+    params?: SiteContactTagChangesCreateParams, options?: RequestInit): Promise<SiteContactTagChangeStart> => {
+
+  const res = await fetch(getSiteContactTagChangesCreateUrl(workspaceId,params),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteContactTagChangeInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteContactTagChangeStart, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteContactTagChangeStart = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteContactTagChangesCreateMutationKey = () => ['siteContactTagChangesCreate'] as const;
+
+export const getSiteContactTagChangesCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactTagChangesCreate>>, TError,SiteContactTagChangesCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteContactTagChangesCreate>>, TError,SiteContactTagChangesCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteContactTagChangesCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactTagChangesCreate>>, SiteContactTagChangesCreateMutationVariables> = (props) => {
+          const {workspaceId,data,params} = props ?? {};
+
+          return  siteContactTagChangesCreate(workspaceId,data,params,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteContactTagChangesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactTagChangesCreate>>>
+    export type SiteContactTagChangesCreateMutationBody = SiteContactTagChangeInput
+    export type SiteContactTagChangesCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteContactTagChangesCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteContactTagChangeInput;params?: SiteContactTagChangesCreateParams}
+
+    /**
+ * Give one tag to every contact the query matches, or take it off them, in the background. The
+ * contacts are fixed now: one who comes to match later is not reached. A contact that has the tag
+ * already, or lacks it, changes nothing.
+ */
+export const useSiteContactTagChangesCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactTagChangesCreate>>, TError,SiteContactTagChangesCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteContactTagChangesCreate>>,
+        TError,
+        SiteContactTagChangesCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteContactTagChangesCreateMutationOptions(options), queryClient);
+    }
+    export const getSiteContactTagCountsListUrl = (workspaceId: string,
+    params?: SiteContactTagCountsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["tags","country","channelState","leftTopic"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/contact-tag-counts?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/contact-tag-counts`
+}
+
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteContactTagCountsList = async (workspaceId: string,
+    params?: SiteContactTagCountsListParams, options?: RequestInit): Promise<SiteContactTagCountsList200> => {
+
+  const res = await fetch(getSiteContactTagCountsListUrl(workspaceId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteContactTagCountsList200, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteContactTagCountsList200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteContactTagCountsListQueryKey = (workspaceId: string,
+    params?: SiteContactTagCountsListParams,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/contact-tag-counts`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteContactTagCountsListQueryOptions = <TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteContactTagCountsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactTagCountsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactTagCountsList>>> = ({ signal }) => siteContactTagCountsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> }
+}
+
+export type SiteContactTagCountsListQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactTagCountsList>>>
+export type SiteContactTagCountsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactTagCountsList<TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteContactTagCountsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactTagCountsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactTagCountsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> }
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactTagCountsList<TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactTagCountsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactTagCountsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactTagCountsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> }
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactTagCountsList<TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactTagCountsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> }
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactTagCountsList<TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactTagCountsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> } {
+
+  const queryOptions = getSiteContactTagCountsListQueryOptions(workspaceId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactTagCountsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteContactTagCountsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactTagCountsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactTagCountsList>>> = ({ signal }) => siteContactTagCountsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactTagCountsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactTagCountsList>>>
+export type SiteContactTagCountsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactTagCountsListSuspense<TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteContactTagCountsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> }
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactTagCountsListSuspense<TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactTagCountsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> }
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactTagCountsListSuspense<TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactTagCountsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> }
+/**
+ * List the tags of the contacts the query matches, each with how many of them have it, the most carried first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteContactTagCountsListSuspense<TData = Awaited<ReturnType<typeof siteContactTagCountsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteContactTagCountsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTagCountsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> } {
+
+  const queryOptions = getSiteContactTagCountsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTagCountsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export const getSiteTagsListForContactUrl = (workspaceId: string,
     contactId: string,

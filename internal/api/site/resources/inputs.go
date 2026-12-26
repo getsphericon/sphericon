@@ -577,6 +577,26 @@ type Inputs interface {
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	// goverter:ignore CreatedAfter UpdatedAfter
 	ContactsErasureFilter(source siteapi.SiteContactErasuresCreateParams) contacts.Filter
+	// The change of a Tag of the Contacts the request's query keeps (ContactTagChangeFilter), which the
+	// handler assigns.
+	// goverter:ignore Filter
+	ContactTagChange(source *siteapi.SiteContactTagChangeInput) contacts.MatchingTagChange
+	// goverter:enum:transform value
+	ContactTagChangeKindIn(source siteapi.SiteContactTagChangeKind) contacts.TagChange
+	// The Contacts list's filter a change of a Tag carries, read as ContactsListFilter reads it.
+	// goverter:map Country Countries
+	// goverter:map Channel | anyChannelIn
+	// goverter:map ChannelState States
+	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
+	// goverter:ignore CreatedAfter UpdatedAfter
+	ContactTagChangeFilter(source siteapi.SiteContactTagChangesCreateParams) contacts.Filter
+	// The Contacts list's filter the counts of its Tags are of, read as ContactsListFilter reads it.
+	// goverter:map Country Countries
+	// goverter:map Channel | anyChannelIn
+	// goverter:map ChannelState States
+	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
+	// goverter:ignore CreatedAfter UpdatedAfter
+	ContactTagCountsFilter(source siteapi.SiteContactTagCountsListParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value

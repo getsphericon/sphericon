@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
@@ -135,6 +136,8 @@ type Deps struct {
 	Bus *events.Bus
 	// InstanceActivity records the facts of the Instance activity (ADR 0231).
 	InstanceActivity *instanceactivity.UseCase
+	// Contacts changes a Tag of many Contacts.
+	Contacts *contacts.Module
 	// ContactImports runs a CSV import of Contacts (ADR 0138).
 	ContactImports *contactimports.Module
 	SegmentErasure *contacterasure.UseCase
@@ -227,6 +230,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunSegmentErasureWorker(unscoped, deps.SegmentErasure))
 	river.AddWorker(workers, NewRecoverSegmentErasureWorker(unscoped, deps.SegmentErasure))
 	river.AddWorker(workers, NewRunContactImportWorker(unscoped, deps.ContactImports, now))
+	river.AddWorker(workers, NewChangeContactsTagWorker(unscoped, deps.Contacts))
 	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, unscoped))
 	river.AddWorker(workers, NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains))
 	river.AddWorker(workers, NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains))

@@ -1603,6 +1603,7 @@ type Converter interface {
 	TopicChoicesListPage(source pagination.Page[*ent.Topic]) *siteapi.SiteTopicChoicesListOK
 	CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *siteapi.SiteCustomFieldsListOK
 	TagsListPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListOK
+	ContactTagCountsListPage(source pagination.Page[contacts.TagCount]) *siteapi.SiteContactTagCountsListOK
 	TagsListForContactPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListForContactOK
 	TransactionalEmailsListPage(source pagination.Page[*ent.OutboundMessage]) *siteapi.SiteTransactionalEmailsListOK
 	CapturedMessagesListPage(source pagination.Page[*ent.CapturedMessage]) *siteapi.SiteCapturedMessagesListOK
