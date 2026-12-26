@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.24.1](https://github.com/getsphericon/sphericon/compare/v0.24.0...v0.24.1) (2026-12-26)
+
+
+### Features
+
+* **ad-audiences:** add Meta Ads, Google Ads and Telegram Ads, and wait for a list replaced in steps ([#3995](https://github.com/getsphericon/sphericon/issues/3995)) ([c96ace4](https://github.com/getsphericon/sphericon/commit/c96ace4f7a2b9eb85955ff4ebe9ac82662e40c90))
+* **ad-audiences:** keep Ad audiences of an account with keys of its own ([#3992](https://github.com/getsphericon/sphericon/issues/3992)) ([03bef36](https://github.com/getsphericon/sphericon/commit/03bef36cdb31babf504a4273a40539bf355402fe))
+* **whatsapp:** add a client library of Meta's WhatsApp Cloud API ([#4003](https://github.com/getsphericon/sphericon/issues/4003)) ([440dca6](https://github.com/getsphericon/sphericon/commit/440dca60956dd8beaf4ce2dbe0aff0595f12a0fa))
+
+
+### Performance Improvements
+
+* drop the indexes no query reads and order the others as their queries do ([#3996](https://github.com/getsphericon/sphericon/issues/3996)) ([1558f02](https://github.com/getsphericon/sphericon/commit/1558f02dfc603b35a73d9b19adce3e494cbd80ba))
+* **messages:** index the period the lists of messages filter by ([#3991](https://github.com/getsphericon/sphericon/issues/3991)) ([ba9ee23](https://github.com/getsphericon/sphericon/commit/ba9ee238bb0580c0cc63770701bd265a6f84c0f5))
+* read an address's events by one index and leave room for a message's stamps ([#3997](https://github.com/getsphericon/sphericon/issues/3997)) ([61d5632](https://github.com/getsphericon/sphericon/commit/61d5632bba09ba013ee9bf33baaca21f63f3ed91))
+
 ## [0.24.0](https://github.com/getsphericon/sphericon/compare/v0.23.1...v0.24.0) (2026-12-26)
 
 
