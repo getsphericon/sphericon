@@ -41,6 +41,7 @@ export function deliveryFeedback(
     }
     case 'sms':
     case 'telegram':
+    case 'whatsapp':
       break
   }
   return undefined
@@ -65,7 +66,12 @@ export function isConnectedSms(sender: SiteIntegrationResource) {
 
 // What a Channel's sender offers once it exists: only an email sender has a test send, and only an
 // email sender has setup left to continue when it is ready (its domain and business details).
-const emailOnly: Record<IntegrationChannel, boolean> = { email: true, sms: false, telegram: false }
+const emailOnly: Record<IntegrationChannel, boolean> = {
+  email: true,
+  sms: false,
+  telegram: false,
+  whatsapp: false,
+}
 
 // Whether the sender has delivery notifications to set up: an email sender whose Provider lets a
 // caller choose an Inbound adapter, and a Connection's SMS sender, whose Callback setup is shown.

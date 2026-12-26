@@ -81,6 +81,7 @@ export const FactColumnFields = withForm({
       email: t(($) => $.contactImports.facts.channels.email),
       sms: t(($) => $.contactImports.facts.channels.sms),
       telegram: t(($) => $.contactImports.facts.channels.telegram),
+      whatsapp: t(($) => $.contactImports.facts.channels.whatsapp),
     }
     const channelSelect = (channels: readonly ContactImportRefusalChannel[]) => (
       <form.AppField
@@ -150,7 +151,7 @@ export const FactColumnFields = withForm({
       }
       return (
         <Stack gap="xs">
-          {channelSelect(zContactImportRefusalChannel.options)}
+          {channelSelect(zContactImportRefusalChannel.exclude(['whatsapp']).options)}
           {/* The values are added and removed through the form, with no field of the list:
                 a consent column's values field of the same name would mount in its place when
                 the column turns into one, and the library resets the meta of a field that

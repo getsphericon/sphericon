@@ -144,7 +144,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -570,7 +570,7 @@ export const AutomationExitAction = zod.enum(['onsite_form.clicked', 'onsite_for
 export type AutomationExitAction = zod.input<typeof AutomationExitAction>;
 export type AutomationExitActionOutput = zod.output<typeof AutomationExitAction>;
 
-export const ChannelStateChannel = zod.enum(['email', 'sms', 'telegram']).describe('A Channel a Contact has a Channel state on');
+export const ChannelStateChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel a Contact has a Channel state on');
 
 export type ChannelStateChannel = zod.input<typeof ChannelStateChannel>;
 export type ChannelStateChannelOutput = zod.output<typeof ChannelStateChannel>;
@@ -1410,7 +1410,7 @@ export const ChannelStateLeaf = zod.object({
 export type ChannelStateLeaf = zod.input<typeof ChannelStateLeaf>;
 export type ChannelStateLeafOutput = zod.output<typeof ChannelStateLeaf>;
 
-export const EngagementTrackingChannel = zod.enum(['email', 'sms', 'telegram']).describe('A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)');
+export const EngagementTrackingChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)');
 
 export type EngagementTrackingChannel = zod.input<typeof EngagementTrackingChannel>;
 export type EngagementTrackingChannelOutput = zod.output<typeof EngagementTrackingChannel>;
@@ -3443,7 +3443,7 @@ export const BrandKitResource = zod.object({
 export type BrandKitResource = zod.input<typeof BrandKitResource>;
 export type BrandKitResourceOutput = zod.output<typeof BrandKitResource>;
 
-export const BroadcastChannel = zod.enum(['email', 'telegram', 'sms']).describe('The Channel a Broadcast sends on, fixed when it is created (ADR 0080)');
+export const BroadcastChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('The Channel a Broadcast sends on, fixed when it is created (ADR 0080)');
 
 export type BroadcastChannel = zod.input<typeof BroadcastChannel>;
 export type BroadcastChannelOutput = zod.output<typeof BroadcastChannel>;
@@ -3807,7 +3807,7 @@ export const ConnectionPermissionCheck = zod.object({
 export type ConnectionPermissionCheck = zod.input<typeof ConnectionPermissionCheck>;
 export type ConnectionPermissionCheckOutput = zod.output<typeof ConnectionPermissionCheck>;
 
-export const ProviderCapability = zod.enum(['smsSend', 'deliveryCallbacks', 'hookSetup', 'telegramBot', 'emailSend']).describe('A capability an installed adapter offers.');
+export const ProviderCapability = zod.enum(['smsSend', 'deliveryCallbacks', 'hookSetup', 'telegramBot', 'emailSend', 'whatsappSend']).describe('A capability an installed adapter offers.');
 
 export type ProviderCapability = zod.input<typeof ProviderCapability>;
 export type ProviderCapabilityOutput = zod.output<typeof ProviderCapability>;
@@ -3849,6 +3849,18 @@ export const SenderWarning = zod.object({
 export type SenderWarning = zod.input<typeof SenderWarning>;
 export type SenderWarningOutput = zod.output<typeof SenderWarning>;
 
+export const ConnectionSenderCheck = zod.object({
+  "integrationId": EntityId,
+  "name": zod.string().describe('The Integration\'s name'),
+  "availability": ConnectionCheckState.describe('Whether the sender can send: `unavailable` for a number that is not connected, or one the Provider refuses'),
+  "issue": ConnectionCheckIssue.exactOptional().describe('Why it cannot, when the Provider says'),
+  "perSecond": zod.union([zod.int(),zod.null()]).describe('The messages a second the Provider takes through this sender; null when it reports none'),
+  "perDay": zod.union([zod.int(),zod.null()]).describe('The recipients a day the Provider allows the account this sender belongs to; null when it reports none')
+}).describe('What a check found of one sender of the account');
+
+export type ConnectionSenderCheck = zod.input<typeof ConnectionSenderCheck>;
+export type ConnectionSenderCheckOutput = zod.output<typeof ConnectionSenderCheck>;
+
 export const ConnectionCheck = zod.object({
   "access": ConnectionCheckState,
   "issue": ConnectionCheckIssue.exactOptional().describe('Absent when the check found nothing in the account\'s way.'),
@@ -3857,7 +3869,8 @@ export const ConnectionCheck = zod.object({
   "importStreams": zod.array(ConnectionResourceAccess).exactOptional(),
   "subscriptionTopics": zod.array(ConnectionResourceAccess).exactOptional(),
   "warnings": zod.array(SenderWarning).describe('What the check found wrong with a setting, by code and property.'),
-  "accountBalance": ConnectionAccountBalance.exactOptional()
+  "accountBalance": ConnectionAccountBalance.exactOptional(),
+  "senders": zod.array(ConnectionSenderCheck).exactOptional().describe('What the Provider says of each sender of the account that it is asked about on its own, such as a WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it reads, as the hourly read does.')
 }).describe('Account checks are independent of stored activation state.');
 
 export type ConnectionCheck = zod.input<typeof ConnectionCheck>;
@@ -3998,7 +4011,7 @@ export const ConnectionOption = zod.object({
 export type ConnectionOption = zod.input<typeof ConnectionOption>;
 export type ConnectionOptionOutput = zod.output<typeof ConnectionOption>;
 
-export const IntegrationChannel = zod.enum(['email', 'sms', 'telegram']).describe('Delivery channel an integration belongs to');
+export const IntegrationChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('Delivery channel an integration belongs to');
 
 export type IntegrationChannel = zod.input<typeof IntegrationChannel>;
 export type IntegrationChannelOutput = zod.output<typeof IntegrationChannel>;
@@ -4480,7 +4493,7 @@ export const ContactImportUndecidedColumn = zod.object({
 export type ContactImportUndecidedColumn = zod.input<typeof ContactImportUndecidedColumn>;
 export type ContactImportUndecidedColumnOutput = zod.output<typeof ContactImportUndecidedColumn>;
 
-export const ContactImportRefusalChannel = zod.enum(['email', 'sms', 'telegram']).describe('The Channel of a refusal column: its Destination is the row\'s email address or phone, or on Telegram the users of the Contact\'s Bindings');
+export const ContactImportRefusalChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('The Channel of a refusal column: its Destination is the row\'s email address or phone, or on Telegram the users of the Contact\'s Bindings');
 
 export type ContactImportRefusalChannel = zod.input<typeof ContactImportRefusalChannel>;
 export type ContactImportRefusalChannelOutput = zod.output<typeof ContactImportRefusalChannel>;
@@ -4518,7 +4531,7 @@ export const ContactImportRefusalColumn = zod.object({
 export type ContactImportRefusalColumn = zod.input<typeof ContactImportRefusalColumn>;
 export type ContactImportRefusalColumnOutput = zod.output<typeof ContactImportRefusalColumn>;
 
-export const ContactImportConsentChannel = zod.enum(['email', 'sms']).describe('The Channel of a consent or Engagement tracking column: its Destination is the row\'s email address or phone');
+export const ContactImportConsentChannel = zod.enum(['email', 'sms', 'whatsapp']).describe('The Channel of a consent or Engagement tracking column: its Destination is the row\'s email address or phone');
 
 export type ContactImportConsentChannel = zod.input<typeof ContactImportConsentChannel>;
 export type ContactImportConsentChannelOutput = zod.output<typeof ContactImportConsentChannel>;
@@ -6022,7 +6035,7 @@ export const FormVisitKind = zod.enum(['new', 'returning']).describe('Whether th
 export type FormVisitKind = zod.input<typeof FormVisitKind>;
 export type FormVisitKindOutput = zod.output<typeof FormVisitKind>;
 
-export const FrequencyCapChannel = zod.enum(['email', 'sms', 'telegram']).describe('A Channel a Frequency cap counts marketing messages on (ADR 0137)');
+export const FrequencyCapChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel a Frequency cap counts marketing messages on (ADR 0137)');
 
 export type FrequencyCapChannel = zod.input<typeof FrequencyCapChannel>;
 export type FrequencyCapChannelOutput = zod.output<typeof FrequencyCapChannel>;
@@ -7245,7 +7258,7 @@ export const SendingDomainResource = zod.object({
 export type SendingDomainResource = zod.input<typeof SendingDomainResource>;
 export type SendingDomainResourceOutput = zod.output<typeof SendingDomainResource>;
 
-export const SendingWindowChannel = zod.enum(['sms']).describe('A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any\nhour');
+export const SendingWindowChannel = zod.enum(['sms', 'whatsapp']).describe('A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any\nhour');
 
 export type SendingWindowChannel = zod.input<typeof SendingWindowChannel>;
 export type SendingWindowChannelOutput = zod.output<typeof SendingWindowChannel>;
@@ -7576,7 +7589,7 @@ export const SiteAnalyticsBroadcastLinkOwner = zod.object({
 export type SiteAnalyticsBroadcastLinkOwner = zod.input<typeof SiteAnalyticsBroadcastLinkOwner>;
 export type SiteAnalyticsBroadcastLinkOwnerOutput = zod.output<typeof SiteAnalyticsBroadcastLinkOwner>;
 
-export const SiteAnalyticsChannel = zod.enum(['email', 'telegram', 'sms']).describe('A Channel the Workspace\'s analytics report on (ADR 0211)');
+export const SiteAnalyticsChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel the Workspace\'s analytics report on (ADR 0211)');
 
 export type SiteAnalyticsChannel = zod.input<typeof SiteAnalyticsChannel>;
 export type SiteAnalyticsChannelOutput = zod.output<typeof SiteAnalyticsChannel>;
@@ -8692,7 +8705,7 @@ export const SiteHeldOptOut = zod.object({
 export type SiteHeldOptOut = zod.input<typeof SiteHeldOptOut>;
 export type SiteHeldOptOutOutput = zod.output<typeof SiteHeldOptOut>;
 
-export const SuppressionChannel = zod.enum(['email', 'telegram', 'sms']).describe('A Channel a destination can be suppressed on');
+export const SuppressionChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel a destination can be suppressed on');
 
 export type SuppressionChannel = zod.input<typeof SuppressionChannel>;
 export type SuppressionChannelOutput = zod.output<typeof SuppressionChannel>;
@@ -10017,6 +10030,8 @@ export const SiteIntegrationResource = zod.object({
   "enabled": zod.boolean().describe('Whether this integration may be used for sending'),
   "isDefault": zod.boolean().describe('Whether this is the default provider for its channel'),
   "connectionHold": zod.union([HoldReason,zod.null()]).describe('Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection\'s standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. The Connection\'s page says more.'),
+  "senderHold": zod.union([HoldReason,zod.null()]).describe('Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or account of it, its payment, or a number not connected, until the Integration is saved again; null when nothing does. A refusal of the whole account is `connectionHold`.'),
+  "throughputPerSecond": zod.union([zod.int(),zod.null()]).describe('The messages a second the Provider takes through this sender, its own Provider limit under its Connection\'s (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by hand.'),
   "builtIn": zod.boolean().describe('True when this sender\'s Provider is a Built-in provider (a sender of one has no Connection): the Provider\'s own flag, as its manifest sets it.'),
   "needsAttention": zod.boolean().describe('Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup.'),
   "config": SiteIntegrationConfig.describe('Provider config, its secrets blank'),
@@ -10787,7 +10802,7 @@ export const SitePostalAddress = zod.object({
 export type SitePostalAddress = zod.input<typeof SitePostalAddress>;
 export type SitePostalAddressOutput = zod.output<typeof SitePostalAddress>;
 
-export const SitePreferenceChannel = zod.enum(['email', 'sms', 'telegram']);
+export const SitePreferenceChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']);
 
 export type SitePreferenceChannel = zod.input<typeof SitePreferenceChannel>;
 export type SitePreferenceChannelOutput = zod.output<typeof SitePreferenceChannel>;
@@ -12304,6 +12319,8 @@ export const SiteUpdateIntegrationInput = zod.object({
   "channel": zod.unknown().exactOptional().describe('The resource\'s `channel` as read: taken and ignored'),
   "provider": zod.unknown().exactOptional().describe('The resource\'s `provider` as read: taken and ignored'),
   "connectionHold": zod.unknown().exactOptional().describe('The resource\'s `connectionHold` as read: taken and ignored'),
+  "senderHold": zod.unknown().exactOptional().describe('The resource\'s `senderHold` as read: taken and ignored'),
+  "throughputPerSecond": zod.unknown().exactOptional().describe('The resource\'s `throughputPerSecond` as read: taken and ignored'),
   "builtIn": zod.unknown().exactOptional().describe('The resource\'s `builtIn` as read: taken and ignored'),
   "needsAttention": zod.unknown().exactOptional().describe('The resource\'s `needsAttention` as read: taken and ignored'),
   "config": zod.unknown().exactOptional().describe('The resource\'s `config` as read: taken and ignored'),

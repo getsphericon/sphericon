@@ -210,7 +210,8 @@
     "channels": {
       "email": "Email",
       "sms": "SMS",
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
     },
     "clicksByLink": {
       "automationClicks": "Автоматизация: {{clicks, number}}",
@@ -371,6 +372,7 @@
       "eventSources": "Открыть источники событий",
       "inbound": "Настроить входящий адаптер",
       "postalAddress": "Указать почтовый адрес",
+      "sender": "Открыть интеграцию",
       "suppressions": "Проверить исключения",
       "webhooks": "Открыть эндпоинты вебхуков"
     },
@@ -497,6 +499,16 @@
         "title_few": "Нет входящего адаптера у {{count, number}} интеграций",
         "title_many": "Нет входящего адаптера у {{count, number}} интеграций",
         "title_other": "Нет входящего адаптера у {{count, number}} интеграции"
+      },
+      "integrationProviderRefused": {
+        "detail_one": "Через эту интеграцию ничего не отправляется, пока её не сохранят заново",
+        "detail_few": "Через эти интеграции ничего не отправляется, пока каждую не сохранят заново",
+        "detail_many": "Через эти интеграции ничего не отправляется, пока каждую не сохранят заново",
+        "detail_other": "Через эти интеграции ничего не отправляется, пока каждую не сохранят заново",
+        "title_one": "Провайдер отклонил {{name}}",
+        "title_few": "Провайдеры отклонили интеграции: {{count, number}}",
+        "title_many": "Провайдеры отклонили интеграции: {{count, number}}",
+        "title_other": "Провайдеры отклонили интеграции: {{count, number}}"
       },
       "integrationSilentIngestHook": {
         "detail_one": "Возможно, не доходят обратные вызовы или у провайдера отключены события доставки",
@@ -1430,13 +1442,15 @@
     "channelDescriptions": {
       "email": "Оформленное письмо с темой с вашего домена отправки",
       "sms": "Короткое текстовое сообщение на номер телефона",
-      "telegram": "Сообщение от вашего бота с изображением и кнопками-ссылками"
+      "telegram": "Сообщение от вашего бота с изображением и кнопками-ссылками",
+      "whatsapp": "WhatsApp"
     },
     "channelLabel": "Канал",
     "channels": {
       "email": "Email",
       "sms": "SMS",
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
     },
     "channelsLoadError": "Не удалось загрузить каналы",
     "checklist": {
@@ -1699,7 +1713,8 @@
     "channelStateFields": {
       "email": "Состояние email",
       "sms": "Состояние SMS",
-      "telegram": "Состояние Telegram"
+      "telegram": "Состояние Telegram",
+      "whatsapp": "Состояние WhatsApp"
     },
     "channelStateOperators": {
       "is": "одно из",
@@ -1777,7 +1792,8 @@
     "trackingFields": {
       "email": "Согласие на отслеживание email",
       "sms": "Согласие на отслеживание SMS",
-      "telegram": "Согласие на отслеживание Telegram"
+      "telegram": "Согласие на отслеживание Telegram",
+      "whatsapp": "Согласие на отслеживание WhatsApp"
     },
     "trackingStates": {
       "denied": "отклонено",
@@ -2322,7 +2338,8 @@
       "channels": {
         "email": "Email",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "chooseColumn": "Выберите столбец",
       "chooseRefusal": "Выберите вид отказа",
@@ -2517,6 +2534,7 @@
     "optOutConfirmTelegram": "Чаты контакта в Telegram больше не будут получать сообщения ни от одного бота этого рабочего пространства. Отменить отписку может только сам человек.",
     "optOutConfirmTitle": "Записать отписку",
     "optOutConfirmTopic": "Этот адрес больше не будет получать письма по теме «{{name}}». Отменить отписку может только сам человек.",
+    "optOutConfirmWhatsapp": "На этот номер WhatsApp больше ничего не будет отправляться.",
     "optOutError": "Не удалось записать отписку",
     "optOutPickTopic": "Выберите тему подписки",
     "optOutRecorded": "Отписка записана",
@@ -2593,6 +2611,7 @@
     "trackingChannelEmail": "Email",
     "trackingChannelSms": "SMS",
     "trackingChannelTelegram": "Telegram",
+    "trackingChannelWhatsapp": "WhatsApp",
     "trackingDefaultDetails": "Согласие не записано: решает настройка отслеживания в рабочем пространстве",
     "trackingDefaultDontTrack": "По умолчанию: не отслеживается",
     "trackingDefaultTrack": "По умолчанию: отслеживается",
@@ -2728,6 +2747,7 @@
     "telegram": "Telegram",
     "website": "Сайт",
     "websiteType": "Браузерный трекер",
+    "whatsapp": "WhatsApp",
     "workspace": "Рабочее пространство"
   },
   "eventActions": {
@@ -4166,6 +4186,10 @@
       "hookVerified": "Обратный вызов проверен.",
       "invalidCredentials": "Создайте новый секрет в аккаунте провайдера и введите его здесь, чтобы восстановить доступ.",
       "permissionDenied": "Попросите администратора провайдера выдать нужное право.",
+      "recipientsPerDay_one": "{{count, number}} получатель в сутки",
+      "recipientsPerDay_few": "{{count, number}} получателя в сутки",
+      "recipientsPerDay_many": "{{count, number}} получателей в сутки",
+      "recipientsPerDay_other": "{{count, number}} получателя в сутки",
       "setupRequired": "Завершите настройку подписанных обратных вызовов о доставке.",
       "unavailable": "Недоступно",
       "unknown": "Не проверено",
@@ -4556,7 +4580,8 @@
       "channels": {
         "email": "Email",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "connectionHeld": {
         "noConnectionTitle": "Нет подключения",
@@ -4638,6 +4663,10 @@
         "telegram": "Бот Telegram"
       },
       "saved": "Провайдер сохранён",
+      "senderHeld": {
+        "body": "{{provider}} отклонил этого отправителя. Исправьте это у провайдера и сохраните интеграцию заново.",
+        "title": "Отправка приостановлена"
+      },
       "senderStatus": {
         "disable": "Отключить отправителя",
         "disabled": "Отключён",
@@ -4650,6 +4679,13 @@
         "none": "У этого отправителя нет обратных вызовов в {{provider}}: он не получает ни ответов, ни отчётов о доставке.",
         "registered": "Обратные вызовы о доставке зарегистрированы в {{provider}}",
         "title": "Обратные вызовы не настроены"
+      },
+      "throughput": {
+        "perSecond_one": "{{count, number}} сообщение в секунду",
+        "perSecond_few": "{{count, number}} сообщения в секунду",
+        "perSecond_many": "{{count, number}} сообщений в секунду",
+        "perSecond_other": "{{count, number}} сообщения в секунду",
+        "title": "Пропускная способность"
       },
       "warnings": {
         "settingNotFound": {
@@ -4860,7 +4896,8 @@
       "unsupported": "Этого провайдера нельзя настроить из консоли: эта версия Sphericon не может отобразить его форму настройки. Выберите другого провайдера или попросите администратора обновить Sphericon или адаптер провайдера.",
       "unsupportedBecause": "Этого провайдера нельзя настроить из консоли: {{reason}}. Выберите другого провайдера или попросите администратора исправить адаптер провайдера или обновить Sphericon.",
       "unsupportedShort": "Здесь настроить нельзя: {{reason}}.",
-      "upgradeRequired": "Этому провайдеру нужна более новая версия Sphericon."
+      "upgradeRequired": "Этому провайдеру нужна более новая версия Sphericon.",
+      "whatsappSend": "Отправка в WhatsApp"
     },
     "reception": {
       "address": "Адрес приёма",

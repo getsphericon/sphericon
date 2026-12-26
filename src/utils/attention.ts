@@ -74,6 +74,7 @@ export const ACTION_LABELS = {
   connection: (t: TFunction) => t(($) => $.attention.actions.connection),
   inbound: (t: TFunction) => t(($) => $.attention.actions.inbound),
   checkInbound: (t: TFunction) => t(($) => $.attention.actions.checkInbound),
+  sender: (t: TFunction) => t(($) => $.attention.actions.sender),
   broadcast: (t: TFunction) => t(($) => $.attention.actions.broadcast),
   automation: (t: TFunction) => t(($) => $.attention.actions.automation),
   postalAddress: (t: TFunction) => t(($) => $.attention.actions.postalAddress),
@@ -122,6 +123,11 @@ export const KINDS = {
     grouped: true,
     action: 'connection',
     say: byObjects('connectionProviderRefused'),
+  },
+  integrationProviderRefused: {
+    grouped: true,
+    action: 'sender',
+    say: byObjects('integrationProviderRefused'),
   },
   connectionSettingsUnusable: {
     grouped: true,

@@ -203,7 +203,8 @@ export default interface Resources {
       "channels": {
         "email": "Email",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "clicksByLink": {
         "automationClicks": "Automation: {{clicks, number}}",
@@ -361,6 +362,7 @@ export default interface Resources {
         "eventSources": "Open event sources",
         "inbound": "Set its inbound adapter",
         "postalAddress": "Set the postal address",
+        "sender": "Open the integration",
         "suppressions": "Review suppressions",
         "webhooks": "Open webhook endpoints"
       },
@@ -433,6 +435,10 @@ export default interface Resources {
         "integrationNoInboundAdapter": {
           "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.",
           "title": "{{name}} has no inbound adapter" | "{{count, number}} integrations have no inbound adapter"
+        },
+        "integrationProviderRefused": {
+          "detail": "Nothing sends through this integration until it is saved again" | "Nothing sends through these integrations until each is saved again",
+          "title": "The provider refused {{name}}" | "The provider refused {{count, number}} integrations"
         },
         "integrationSilentIngestHook": {
           "detail": "Callbacks may be missing, or delivery events may be disabled at the provider" | "Callbacks may be missing, or delivery events may be disabled at the providers",
@@ -1285,13 +1291,15 @@ export default interface Resources {
       "channelDescriptions": {
         "email": "A designed message with a subject, from your sending domain",
         "sms": "A short text message to a phone number",
-        "telegram": "A message from your bot, with an image and link buttons"
+        "telegram": "A message from your bot, with an image and link buttons",
+        "whatsapp": "WhatsApp"
       },
       "channelLabel": "Channel",
       "channels": {
         "email": "Email",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "channelsLoadError": "Could not load the channels",
       "checklist": {
@@ -1530,7 +1538,8 @@ export default interface Resources {
       "channelStateFields": {
         "email": "Email state",
         "sms": "SMS state",
-        "telegram": "Telegram state"
+        "telegram": "Telegram state",
+        "whatsapp": "WhatsApp state"
       },
       "channelStateOperators": {
         "is": "is one of",
@@ -1605,7 +1614,8 @@ export default interface Resources {
       "trackingFields": {
         "email": "Email tracking consent",
         "sms": "SMS tracking consent",
-        "telegram": "Telegram tracking consent"
+        "telegram": "Telegram tracking consent",
+        "whatsapp": "WhatsApp tracking consent"
       },
       "trackingStates": {
         "denied": "denied",
@@ -2147,7 +2157,8 @@ export default interface Resources {
         "channels": {
           "email": "Email",
           "sms": "SMS",
-          "telegram": "Telegram"
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp"
         },
         "chooseColumn": "Choose a column",
         "chooseRefusal": "Choose a refusal",
@@ -2336,6 +2347,7 @@ export default interface Resources {
       "optOutConfirmTelegram": "The contact's Telegram chats get no more messages from any bot of this workspace. Only the person can undo an opt-out.",
       "optOutConfirmTitle": "Record opt-out",
       "optOutConfirmTopic": "This address gets no more email about {{name}}. Only the person can undo an opt-out.",
+      "optOutConfirmWhatsapp": "Nothing will be sent to this WhatsApp number any more.",
       "optOutError": "Could not record the opt-out",
       "optOutPickTopic": "Choose a topic",
       "optOutRecorded": "Opt-out recorded",
@@ -2397,6 +2409,7 @@ export default interface Resources {
       "trackingChannelEmail": "Email",
       "trackingChannelSms": "SMS",
       "trackingChannelTelegram": "Telegram",
+      "trackingChannelWhatsapp": "WhatsApp",
       "trackingDefaultDetails": "No consent recorded: the workspace's engagement tracking default decides",
       "trackingDefaultDontTrack": "Default: not tracked",
       "trackingDefaultTrack": "Default: tracked",
@@ -2529,6 +2542,7 @@ export default interface Resources {
       "telegram": "Telegram",
       "website": "Website",
       "websiteType": "Browser tracker",
+      "whatsapp": "WhatsApp",
       "workspace": "Workspace"
     },
     "eventActions": {
@@ -3880,6 +3894,7 @@ export default interface Resources {
         "hookVerified": "The callback is verified.",
         "invalidCredentials": "Generate a new secret in the provider account and enter it here to restore access.",
         "permissionDenied": "Ask the provider administrator to grant the required permission.",
+        "recipientsPerDay": "{{count, number}} recipient a day" | "{{count, number}} recipients a day",
         "setupRequired": "Finish setting up signed delivery callbacks.",
         "unavailable": "Unavailable",
         "unknown": "Unverified",
@@ -4267,7 +4282,8 @@ export default interface Resources {
         "channels": {
           "email": "Email",
           "sms": "SMS",
-          "telegram": "Telegram"
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp"
         },
         "connectionHeld": {
           "noConnectionTitle": "No connection",
@@ -4349,6 +4365,10 @@ export default interface Resources {
           "telegram": "Telegram bot"
         },
         "saved": "Provider saved",
+        "senderHeld": {
+          "body": "{{provider}} refused this sender. Fix it at the provider, then save the integration again.",
+          "title": "Sending held"
+        },
         "senderStatus": {
           "disable": "Disable sender",
           "disabled": "Disabled",
@@ -4361,6 +4381,10 @@ export default interface Resources {
           "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
           "registered": "Delivery callbacks registered with {{provider}}",
           "title": "Callbacks not configured"
+        },
+        "throughput": {
+          "perSecond": "{{count, number}} message a second" | "{{count, number}} messages a second",
+          "title": "Throughput"
         },
         "warnings": {
           "settingNotFound": {
@@ -4562,7 +4586,8 @@ export default interface Resources {
         "unsupported": "This provider cannot be set up from the console: its setup form is not one this version of Sphericon can draw. Pick another provider, or ask your administrator to update Sphericon or the provider's adapter.",
         "unsupportedBecause": "This provider cannot be set up from the console: {{reason}}. Pick another provider, or ask your administrator to fix the provider's adapter or update Sphericon.",
         "unsupportedShort": "Cannot be set up here: {{reason}}.",
-        "upgradeRequired": "This provider requires a newer version of Sphericon."
+        "upgradeRequired": "This provider requires a newer version of Sphericon.",
+        "whatsappSend": "WhatsApp sending"
       },
       "reception": {
         "address": "Receiving address",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type {
   ConnectionCheck,
+  ConnectionSenderCheck,
   ConnectionCheckState,
   ConnectionHookState,
   ProviderCapability,
@@ -28,6 +29,7 @@ function useCheckWords(report: ConnectionCheck) {
     smsSend: t(($) => $.settings.providerCatalog.smsSend),
     telegramBot: t(($) => $.settings.integrations.providers.telegram),
     emailSend: t(($) => $.settings.providerCatalog.emailSend),
+    whatsappSend: t(($) => $.settings.providerCatalog.whatsappSend),
     deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
     hookSetup: null,
   }
@@ -45,7 +47,19 @@ function useCheckWords(report: ConnectionCheck) {
     name === ACCOUNT_BALANCE_READ_PERMISSION
       ? t(($) => $.settings.connectionCheck.balancePermission)
       : name
-  return { t, states, issues, capabilities, hooks, balance, permission }
+  // The limits the check read for one sender, as one line.
+  const senderLimits = ({ perSecond, perDay }: ConnectionSenderCheck) =>
+    [
+      perSecond === null
+        ? undefined
+        : t(($) => $.settings.integrations.throughput.perSecond, { count: perSecond }),
+      perDay === null
+        ? undefined
+        : t(($) => $.settings.connectionCheck.recipientsPerDay, { count: perDay }),
+    ]
+      .filter((part) => part !== undefined)
+      .join(', ')
+  return { t, states, issues, capabilities, hooks, balance, permission, senderLimits }
 }
 
 export function ConnectionCheckReport({
@@ -55,7 +69,8 @@ export function ConnectionCheckReport({
   report: ConnectionCheck
   source?: SiteDataSourceDefinition | undefined
 }) {
-  const { t, states, issues, capabilities, hooks, balance, permission } = useCheckWords(report)
+  const { t, states, issues, capabilities, hooks, balance, permission, senderLimits } =
+    useCheckWords(report)
   // A finding for each of the Data source's streams or topics the check reports on.
   const sourceFindings = (
     definitions: { id: string; displayName: string }[] | undefined,
@@ -99,6 +114,16 @@ export function ConnectionCheckReport({
           <Text variant="strong">{balance}</Text>
         </Group>
       )}
+      {report.senders?.map((sender) => (
+        <Stack key={sender.integrationId} gap={4}>
+          <Group justify="space-between">
+            <Text>{sender.name}</Text>
+            <Text variant="strong">{states[sender.availability]}</Text>
+          </Group>
+          {sender.issue && <Text size="sm">{issues[sender.issue]}</Text>}
+          <Text size="sm">{senderLimits(sender)}</Text>
+        </Stack>
+      ))}
       {sourceFindings(source?.importStreams, report.importStreams)}
       {sourceFindings(source?.subscriptionTopics, report.subscriptionTopics)}
       {report.features.map(
@@ -121,7 +146,8 @@ export function ConnectionCheckReport({
 // What the check found, as the rows of a section's DataList (docs/standards/ui.md, "Settings"): each
 // finding is a term with its state, and a problem is a line under that state.
 export function ConnectionCheckFindings({ report }: { report: ConnectionCheck }) {
-  const { t, states, issues, capabilities, hooks, balance, permission } = useCheckWords(report)
+  const { t, states, issues, capabilities, hooks, balance, permission, senderLimits } =
+    useCheckWords(report)
   return (
     <>
       <Finding
@@ -137,6 +163,14 @@ export function ConnectionCheckFindings({ report }: { report: ConnectionCheck })
         />
       ))}
       {balance && <Finding label={t(($) => $.settings.connectionCheck.balance)} value={balance} />}
+      {report.senders?.map((sender) => (
+        <Finding
+          key={sender.integrationId}
+          label={sender.name}
+          value={states[sender.availability]}
+          problem={sender.issue ? issues[sender.issue] : senderLimits(sender)}
+        />
+      ))}
       {report.features.map((feature) => {
         const label = capabilities[feature.capability]
         return label ? (

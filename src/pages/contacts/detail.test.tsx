@@ -433,6 +433,8 @@ const BOT: SiteIntegrationResource = {
   enabled: true,
   isDefault: false,
   connectionHold: null,
+  senderHold: null,
+  throughputPerSecond: null,
   config: {
     kind: 'generic',
     providerId: 'telegram',

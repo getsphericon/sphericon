@@ -53,6 +53,14 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
       type: 'error',
     })
   }
+  // The provider refused this sender alone (ADR 0403): saving it lifts the hold.
+  if (record.senderHold !== null) {
+    issues.push({
+      title: t(($) => $.settings.integrations.senderHeld.title),
+      body: t(($) => $.settings.integrations.senderHeld.body, { provider }),
+      type: 'error',
+    })
+  }
   // The words of each code of the closed set; a new code is a new case here.
   for (const warning of record.warnings) {
     const field = propertyTitle(

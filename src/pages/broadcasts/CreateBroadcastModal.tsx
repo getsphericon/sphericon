@@ -30,14 +30,14 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { BROADCAST_CHANNELS, broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 
 // The create's form: the name every Channel's create takes, and the Channel whose create it calls,
 // none picked until the person picks one.
 const createSchema = zSiteCreateBroadcastFields
   .pick({ name: true })
-  .extend({ channel: chosen(zBroadcastChannel) })
+  .extend({ channel: chosen(zBroadcastChannel.exclude(['whatsapp'])) })
 type CreateBroadcastValues = z.input<typeof createSchema>
 
 // A new Broadcast is made from what it cannot be without (docs/standards/ui.md, "Page header"):
@@ -140,7 +140,7 @@ function CreateBroadcastBody() {
       createSms.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('sms')),
     telegram: async (name: string) =>
       createTelegram.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('telegram')),
-  } satisfies Record<BroadcastChannel, unknown>
+  } satisfies Record<(typeof BROADCAST_CHANNELS)[number], unknown>
   async function create(value: CreateBroadcastValues) {
     if (value.channel !== null) {
       await creates[value.channel](value.name)
@@ -149,9 +149,7 @@ function CreateBroadcastBody() {
   // Every Channel can be picked: a draft is written before its Channel can send, and its editor
   // opens the sender's setup (ADR 0299). The Channels that can send come first, and each that
   // cannot yet shows grey: one flat list, no group headings.
-  const channels = zBroadcastChannel.options.toSorted(
-    (a, b) => Number(sendable(b)) - Number(sendable(a)),
-  )
+  const channels = BROADCAST_CHANNELS.toSorted((a, b) => Number(sendable(b)) - Number(sendable(a)))
 
   return (
     <SaveForm form={form} pending={pending}>

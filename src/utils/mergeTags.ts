@@ -172,6 +172,7 @@ const CHANNEL_OWN_TAGS: Record<
   email: { before: [TELEGRAM_START_TAG], after: EMAIL_FOOTER_TAGS },
   sms: { before: [], after: [UNSUBSCRIBE_URL_TAG] },
   telegram: { before: [TELEGRAM_START_TAG], after: [UNSUBSCRIBE_URL_TAG] },
+  whatsapp: { before: [], after: [] },
 }
 
 // The merge tags a message on the Channel offers: the Contact's core fields (Bindings), the

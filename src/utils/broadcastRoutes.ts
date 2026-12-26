@@ -1,4 +1,6 @@
+import { BroadcastChannel as zBroadcastChannel } from '../generated/site-orval/forms.ts'
 import type { BroadcastChannel } from '../generated/site-orval/models.ts'
+import { Route as broadcastsRoute } from '../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as emailEditRoute } from '../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as emailReportRoute } from '../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { Route as smsEditRoute } from '../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
@@ -12,4 +14,9 @@ export const broadcastRoutes = {
   email: { edit: emailEditRoute.to, report: emailReportRoute.to },
   telegram: { edit: telegramEditRoute.to, report: telegramReportRoute.to },
   sms: { edit: smsEditRoute.to, report: smsReportRoute.to },
+  // No WhatsApp Broadcast can be made yet (ADR 0403), so it has no pages of its own: the list.
+  whatsapp: { edit: broadcastsRoute.to, report: broadcastsRoute.to },
 } as const satisfies Record<BroadcastChannel, { edit: string; report: string }>
+
+// The Channels a Broadcast can be made on: WhatsApp's content is not built yet.
+export const BROADCAST_CHANNELS = zBroadcastChannel.exclude(['whatsapp']).options

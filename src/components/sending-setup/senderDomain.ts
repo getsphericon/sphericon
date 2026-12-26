@@ -11,6 +11,7 @@ const requiresSendingDomain: Record<IntegrationChannel, boolean> = {
   email: true,
   sms: false,
   telegram: false,
+  whatsapp: false,
 }
 
 export function senderDomain(sender: SiteIntegrationResource) {

@@ -45,6 +45,7 @@ const channelNames: Record<BroadcastChannel, string> = {
   email: 'Email',
   telegram: 'Telegram',
   sms: 'SMS',
+  whatsapp: 'WhatsApp',
 }
 
 // An Automation spans Channels, so none is named for it.

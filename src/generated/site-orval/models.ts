@@ -269,6 +269,7 @@ export const AttentionKind = {
   sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
   connectionProviderStopped: 'connectionProviderStopped',
   connectionProviderRefused: 'connectionProviderRefused',
+  integrationProviderRefused: 'integrationProviderRefused',
   connectionSettingsUnusable: 'connectionSettingsUnusable',
   connectionImportStreamNotOffered: 'connectionImportStreamNotOffered',
   connectionTopicNotOffered: 'connectionTopicNotOffered',
@@ -1179,8 +1180,9 @@ export type ChannelStateChannel = typeof ChannelStateChannel[keyof typeof Channe
 
 export const ChannelStateChannel = {
   email: 'email',
-  sms: 'sms',
   telegram: 'telegram',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 export interface AutomationExitSystemSelection {
@@ -2540,8 +2542,9 @@ export type EngagementTrackingChannel = typeof EngagementTrackingChannel[keyof t
 
 export const EngagementTrackingChannel = {
   email: 'email',
-  sms: 'sms',
   telegram: 'telegram',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 export type EngagementTrackingStateTestKind = typeof EngagementTrackingStateTestKind[keyof typeof EngagementTrackingStateTestKind];
@@ -5882,6 +5885,7 @@ export const BroadcastChannel = {
   email: 'email',
   telegram: 'telegram',
   sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -6516,6 +6520,7 @@ export const ProviderCapability = {
   hookSetup: 'hookSetup',
   telegramBot: 'telegramBot',
   emailSend: 'emailSend',
+  whatsappSend: 'whatsappSend',
 } as const;
 
 /**
@@ -6566,6 +6571,23 @@ export interface SenderWarning {
 }
 
 /**
+ * What a check found of one sender of the account
+ */
+export interface ConnectionSenderCheck {
+  integrationId: EntityId;
+  /** The Integration's name */
+  name: string;
+  /** Whether the sender can send: `unavailable` for a number that is not connected, or one the Provider refuses */
+  availability: ConnectionCheckState;
+  /** Why it cannot, when the Provider says */
+  issue?: ConnectionCheckIssue;
+  /** The messages a second the Provider takes through this sender; null when it reports none */
+  perSecond: number | null;
+  /** The recipients a day the Provider allows the account this sender belongs to; null when it reports none */
+  perDay: number | null;
+}
+
+/**
  * Account checks are independent of stored activation state.
  */
 export interface ConnectionCheck {
@@ -6579,6 +6601,8 @@ export interface ConnectionCheck {
   /** What the check found wrong with a setting, by code and property. */
   warnings: SenderWarning[];
   accountBalance?: ConnectionAccountBalance;
+  /** What the Provider says of each sender of the account that it is asked about on its own, such as a WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it reads, as the hourly read does. */
+  senders?: ConnectionSenderCheck[];
 }
 
 /**
@@ -6802,8 +6826,9 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
 
 export const IntegrationChannel = {
   email: 'email',
-  sms: 'sms',
   telegram: 'telegram',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -7642,8 +7667,9 @@ export type ContactImportRefusalChannel = typeof ContactImportRefusalChannel[key
 
 export const ContactImportRefusalChannel = {
   email: 'email',
-  sms: 'sms',
   telegram: 'telegram',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -7709,6 +7735,7 @@ export type ContactImportConsentChannel = typeof ContactImportConsentChannel[key
 export const ContactImportConsentChannel = {
   email: 'email',
   sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -10116,8 +10143,9 @@ export type FrequencyCapChannel = typeof FrequencyCapChannel[keyof typeof Freque
 
 export const FrequencyCapChannel = {
   email: 'email',
-  sms: 'sms',
   telegram: 'telegram',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -12056,6 +12084,7 @@ export type SendingWindowChannel = typeof SendingWindowChannel[keyof typeof Send
 
 export const SendingWindowChannel = {
   sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -12598,6 +12627,7 @@ export const SiteAnalyticsChannel = {
   email: 'email',
   telegram: 'telegram',
   sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -14385,6 +14415,7 @@ export const SuppressionChannel = {
   email: 'email',
   telegram: 'telegram',
   sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -16400,6 +16431,10 @@ export interface SiteIntegrationResource {
   isDefault: boolean;
   /** Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. The Connection's page says more. */
   connectionHold: HoldReason | null;
+  /** Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or account of it, its payment, or a number not connected, until the Integration is saved again; null when nothing does. A refusal of the whole account is `connectionHold`. */
+  senderHold: HoldReason | null;
+  /** The messages a second the Provider takes through this sender, its own Provider limit under its Connection's (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by hand. */
+  throughputPerSecond: number | null;
   /** True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the Provider's own flag, as its manifest sets it. */
   builtIn: boolean;
   /** Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup. */
@@ -17590,8 +17625,9 @@ export type SitePreferenceChannel = typeof SitePreferenceChannel[keyof typeof Si
 
 export const SitePreferenceChannel = {
   email: 'email',
-  sms: 'sms',
   telegram: 'telegram',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 export type SitePreferenceChannelStop = typeof SitePreferenceChannelStop[keyof typeof SitePreferenceChannelStop];
@@ -19912,6 +19948,10 @@ export interface SiteUpdateIntegrationInput {
   provider?: unknown;
   /** The resource's `connectionHold` as read: taken and ignored */
   connectionHold?: unknown;
+  /** The resource's `senderHold` as read: taken and ignored */
+  senderHold?: unknown;
+  /** The resource's `throughputPerSecond` as read: taken and ignored */
+  throughputPerSecond?: unknown;
   /** The resource's `builtIn` as read: taken and ignored */
   builtIn?: unknown;
   /** The resource's `needsAttention` as read: taken and ignored */

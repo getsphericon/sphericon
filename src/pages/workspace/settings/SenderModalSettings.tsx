@@ -69,6 +69,15 @@ export function SenderModalSettings({
       </Group>
       {connectionId === undefined ? null : (
         <DataList>
+          {sender.throughputPerSecond === null ? null : (
+            <SettingItem label={t(($) => $.settings.integrations.throughput.title)}>
+              <Text size="sm">
+                {t(($) => $.settings.integrations.throughput.perSecond, {
+                  count: sender.throughputPerSecond,
+                })}
+              </Text>
+            </SettingItem>
+          )}
           <QueryBoundary
             fallback={<BlockSkeleton />}
             errorTitle={t(($) => $.settings.integrations.loadError)}

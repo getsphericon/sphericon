@@ -10,7 +10,9 @@ const UNSUBSCRIBED = {
   email: SystemEventAction.emailunsubscribed,
   sms: SystemEventAction.smsunsubscribed,
   telegram: SystemEventAction.telegramunsubscribed,
-} as const satisfies Record<BroadcastChannel, SystemEventAction>
+  // No unsubscribe is recorded on WhatsApp yet.
+  whatsapp: undefined,
+} as const satisfies Record<BroadcastChannel, SystemEventAction | undefined>
 
 // UnsubscribesLink leads from a send's unsubscribe count to the people who unsubscribed: the Activity
 // page filtered by the Channel's unsubscribe Event and the Broadcast or the Automation (ADR 0213).
@@ -26,13 +28,13 @@ export function UnsubscribesLink({
   channel: BroadcastChannel
   send: { broadcastId: EntityId } | { automationId: EntityId }
   children: ReactNode
-}) {
+}): ReactNode {
+  const action = UNSUBSCRIBED[channel]
+  if (action === undefined) {
+    return children
+  }
   return (
-    <AnchorLink
-      to={activityRoute.to}
-      params={{ workspaceId }}
-      search={{ action: UNSUBSCRIBED[channel], ...send }}
-    >
+    <AnchorLink to={activityRoute.to} params={{ workspaceId }} search={{ action, ...send }}>
       {children}
     </AnchorLink>
   )

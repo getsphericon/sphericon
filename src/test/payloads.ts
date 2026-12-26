@@ -445,6 +445,7 @@ function sendingChannelsOf(capabilities: SiteProviderCatalogEntry['capabilities'
     emailSend: 'email',
     smsSend: 'sms',
     telegramBot: 'telegram',
+    whatsappSend: 'whatsapp',
   }
   return capabilities.flatMap((capability) => channels[capability] ?? [])
 }
@@ -494,6 +495,8 @@ export function emailIntegration(
     enabled: true,
     isDefault: false,
     connectionHold: null,
+    senderHold: null,
+    throughputPerSecond: null,
     config: genericEmailConfig('900', 'a@acme.com'),
     inbound: null,
     lastDeliveryNoticeAt: null,
@@ -814,6 +817,7 @@ const ATTENTION_SUBJECT_TYPE = {
   sendingDomainEnvelopeBroken: 'sendingDomainEnvelope',
   connectionProviderStopped: 'connection',
   connectionProviderRefused: 'connection',
+  integrationProviderRefused: 'integration',
   connectionSettingsUnusable: 'connection',
   connectionImportStreamNotOffered: 'connection',
   connectionTopicNotOffered: 'connection',

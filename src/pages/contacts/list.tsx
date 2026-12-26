@@ -135,7 +135,7 @@ function ChannelFilter({
           comboboxProps={{ withinPortal: false }}
           data={[
             { value: 'any', label: anyChannel },
-            ...zChannelStateChannel.options.map((value) => ({
+            ...zChannelStateChannel.exclude(['whatsapp']).options.map((value) => ({
               value,
               label: t(($) => $.broadcasts.channels[value]),
             })),
@@ -228,9 +228,9 @@ function LeftTopicFilter({ workspaceId, picked }: { workspaceId: string; picked:
 // says no state.
 function ChannelStates({ record }: { record: SiteContactListItem }) {
   const { t } = useTranslation()
-  const channels = zChannelStateChannel.options.filter(
-    (channel) => record[`${channel}State`] !== 'none',
-  )
+  const channels = zChannelStateChannel
+    .exclude(['whatsapp'])
+    .options.filter((channel) => record[`${channel}State`] !== 'none')
   if (channels.length === 0) {
     return '-'
   }

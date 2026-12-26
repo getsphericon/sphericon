@@ -47,6 +47,7 @@ const READS_UPDATES: Record<IntegrationChannel, boolean> = {
   email: false,
   sms: false,
   telegram: true,
+  whatsapp: false,
 }
 
 // What the adapter's form holds: the update's input, of which only `inbound` is written (ADR 0206).

@@ -12,7 +12,7 @@ import type { SendingWindowWeek, Weekday } from '../../../generated/site-orval/m
 // The days of the week, Monday first, and the Channels a Frequency cap counts on, both in the
 // contract's order.
 export const WEEKDAYS = zWeekday.options
-export const CAP_CHANNELS = zFrequencyCapChannel.options
+export const CAP_CHANNELS = zFrequencyCapChannel.exclude(['whatsapp']).options
 
 const MINUTES_PER_DAY = 24 * 60
 const MINUTES_PER_HOUR = 60

@@ -106,6 +106,7 @@ function EmailOrLabel({ prefix, ...row }: Row & { prefix: string }) {
       return <EmailEvent {...row} prefix={prefix} />
     case 'sms':
     case 'telegram':
+    case 'whatsapp':
     case undefined:
       break
   }

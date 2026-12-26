@@ -207,7 +207,8 @@
     "channels": {
       "email": "Correo",
       "sms": "SMS",
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
     },
     "clicksByLink": {
       "automationClicks": "Automatización: {{clicks, number}}",
@@ -367,6 +368,7 @@
       "eventSources": "Abrir las fuentes de eventos",
       "inbound": "Configurar su adaptador de entrada",
       "postalAddress": "Indicar la dirección postal",
+      "sender": "Abrir la integración",
       "suppressions": "Revisar las supresiones",
       "webhooks": "Abrir los endpoints de webhook"
     },
@@ -475,6 +477,14 @@
         "title_one": "{{name}} no tiene adaptador de entrada",
         "title_many": "{{count, number}} de integraciones no tienen adaptador de entrada",
         "title_other": "{{count, number}} integraciones no tienen adaptador de entrada"
+      },
+      "integrationProviderRefused": {
+        "detail_one": "No se envía nada por esta integración hasta que se vuelva a guardar",
+        "detail_many": "No se envía nada por estas integraciones hasta que se vuelva a guardar cada una",
+        "detail_other": "No se envía nada por estas integraciones hasta que se vuelva a guardar cada una",
+        "title_one": "El proveedor rechazó {{name}}",
+        "title_many": "Los proveedores rechazaron {{count, number}} integraciones",
+        "title_other": "Los proveedores rechazaron {{count, number}} integraciones"
       },
       "integrationSilentIngestHook": {
         "detail_one": "Puede que falten callbacks o que los eventos de entrega estén desactivados en el proveedor",
@@ -1381,13 +1391,15 @@
     "channelDescriptions": {
       "email": "Un mensaje con diseño y asunto, desde tu dominio de envío",
       "sms": "Un mensaje de texto corto a un número de teléfono",
-      "telegram": "Un mensaje de tu bot, con una imagen y botones de enlace"
+      "telegram": "Un mensaje de tu bot, con una imagen y botones de enlace",
+      "whatsapp": "WhatsApp"
     },
     "channelLabel": "Canal",
     "channels": {
       "email": "Correo",
       "sms": "SMS",
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
     },
     "channelsLoadError": "No se pudieron cargar los canales",
     "checklist": {
@@ -1642,7 +1654,8 @@
     "channelStateFields": {
       "email": "Estado del correo",
       "sms": "Estado de SMS",
-      "telegram": "Estado de Telegram"
+      "telegram": "Estado de Telegram",
+      "whatsapp": "Estado de WhatsApp"
     },
     "channelStateOperators": {
       "is": "es uno de",
@@ -1719,7 +1732,8 @@
     "trackingFields": {
       "email": "Consentimiento de seguimiento del correo",
       "sms": "Consentimiento de seguimiento de SMS",
-      "telegram": "Consentimiento de seguimiento de Telegram"
+      "telegram": "Consentimiento de seguimiento de Telegram",
+      "whatsapp": "Consentimiento de seguimiento de WhatsApp"
     },
     "trackingStates": {
       "denied": "denegado",
@@ -2263,7 +2277,8 @@
       "channels": {
         "email": "Correo",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "chooseColumn": "Elige una columna",
       "chooseRefusal": "Elige un rechazo",
@@ -2456,6 +2471,7 @@
     "optOutConfirmTelegram": "Los chats de Telegram del contacto no recibirán más mensajes de ningún bot de este espacio de trabajo. Solo la persona puede deshacer una baja.",
     "optOutConfirmTitle": "Registrar baja",
     "optOutConfirmTopic": "Esta dirección no recibirá más correos sobre {{name}}. Solo la persona puede deshacer una baja.",
+    "optOutConfirmWhatsapp": "Ya no se enviará nada a este número de WhatsApp.",
     "optOutError": "No se pudo registrar la baja",
     "optOutPickTopic": "Elige un tema",
     "optOutRecorded": "Baja registrada",
@@ -2527,6 +2543,7 @@
     "trackingChannelEmail": "Correo",
     "trackingChannelSms": "SMS",
     "trackingChannelTelegram": "Telegram",
+    "trackingChannelWhatsapp": "WhatsApp",
     "trackingDefaultDetails": "No hay consentimiento registrado: decide el valor predeterminado de seguimiento de actividad del espacio de trabajo",
     "trackingDefaultDontTrack": "Predeterminado: sin seguimiento",
     "trackingDefaultTrack": "Predeterminado: con seguimiento",
@@ -2661,6 +2678,7 @@
     "telegram": "Telegram",
     "website": "Sitio web",
     "websiteType": "Rastreador del navegador",
+    "whatsapp": "WhatsApp",
     "workspace": "Espacio de trabajo"
   },
   "eventActions": {
@@ -4070,6 +4088,9 @@
       "hookVerified": "El callback está verificado.",
       "invalidCredentials": "Genera un secreto nuevo en la cuenta del proveedor e introdúcelo aquí para recuperar el acceso.",
       "permissionDenied": "Pide al administrador del proveedor que conceda el permiso necesario.",
+      "recipientsPerDay_one": "{{count, number}} destinatario al día",
+      "recipientsPerDay_many": "{{count, number}} destinatarios al día",
+      "recipientsPerDay_other": "{{count, number}} destinatarios al día",
       "setupRequired": "Termina de configurar los callbacks de entrega firmados.",
       "unavailable": "No disponible",
       "unknown": "Sin verificar",
@@ -4459,7 +4480,8 @@
       "channels": {
         "email": "Correo",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "connectionHeld": {
         "noConnectionTitle": "Sin conexión",
@@ -4541,6 +4563,10 @@
         "telegram": "Bot de Telegram"
       },
       "saved": "Proveedor guardado",
+      "senderHeld": {
+        "body": "{{provider}} rechazó este remitente. Corrígelo en el proveedor y vuelve a guardar la integración.",
+        "title": "Envío retenido"
+      },
       "senderStatus": {
         "disable": "Desactivar remitente",
         "disabled": "Desactivado",
@@ -4553,6 +4579,12 @@
         "none": "Este remitente no tiene callbacks en {{provider}}: no recibe respuestas ni informes de entrega.",
         "registered": "Callbacks de entrega registrados en {{provider}}",
         "title": "Callbacks sin configurar"
+      },
+      "throughput": {
+        "perSecond_one": "{{count, number}} mensaje por segundo",
+        "perSecond_many": "{{count, number}} mensajes por segundo",
+        "perSecond_other": "{{count, number}} mensajes por segundo",
+        "title": "Capacidad de envío"
       },
       "warnings": {
         "settingNotFound": {
@@ -4760,7 +4792,8 @@
       "unsupported": "Este proveedor no se puede configurar desde la consola: esta versión de Sphericon no puede mostrar su formulario de configuración. Elige otro proveedor o pide al administrador que actualice Sphericon o el adaptador del proveedor.",
       "unsupportedBecause": "Este proveedor no se puede configurar desde la consola: {{reason}}. Elige otro proveedor o pide al administrador que arregle el adaptador del proveedor o actualice Sphericon.",
       "unsupportedShort": "No se puede configurar aquí: {{reason}}.",
-      "upgradeRequired": "Este proveedor requiere una versión más reciente de Sphericon."
+      "upgradeRequired": "Este proveedor requiere una versión más reciente de Sphericon.",
+      "whatsappSend": "Envío por WhatsApp"
     },
     "reception": {
       "address": "Dirección de recepción",
