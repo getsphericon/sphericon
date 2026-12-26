@@ -34,20 +34,22 @@ func TestAnOperationUsesTheIdentifyBeforeItUnlessItNamesAnother(t *testing.T) {
 	}
 }
 
-func TestAnOperationNamesAPersonByASubjectOrAnEmail(t *testing.T) {
+func TestAnOperationNamesAPersonByAnyAliasKey(t *testing.T) {
 	tests := []struct {
-		name, subject, email string
-		want                 bool
+		name, subject, email, phone string
+		want                        bool
 	}{
-		{"neither", "", "", false},
-		{"both blank", " ", "\t", false},
-		{"a subject", "user-1", "", true},
-		{"an email", "", "ann@example.com", true},
-		{"both", "user-1", "ann@example.com", true},
+		{"none", "", "", "", false},
+		{"all blank", " ", "\t", " ", false},
+		{"a subject", "user-1", "", "", true},
+		{"an email", "", "ann@example.com", "", true},
+		{"an international phone", "", "", "+1 415 555 0199", true},
+		{"a phone without a country code", "", "", "(415) 555-0199", false},
+		{"an email beside a phone that cannot be read", "", "ann@example.com", "call me", true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.want, businessfacts.NamesPerson(tt.subject, tt.email))
+			assert.Equal(t, tt.want, businessfacts.NamesPerson(tt.subject, tt.email, tt.phone))
 		})
 	}
 }

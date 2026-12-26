@@ -19,7 +19,6 @@ import (
 
 	entcontact "github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -517,12 +516,16 @@ func TestAReconciliationTakesTheFieldsTheImportSelects(t *testing.T) {
 	assert.Empty(t, read.LastName)
 }
 
-func TestAStreamOfEventsIsReconciledAsHistory(t *testing.T) {
+// What a service reports after its stream was connected is live: it creates the person it names. What
+// happened before is history, and creates nobody (ADR 0399).
+func TestAStreamOfEventsIsLiveFromItsImportOn(t *testing.T) {
 	inBothFeedModes(t, func(t *testing.T, mode string) {
 		t.Helper()
 		f := setupFeed(t, mode, time.Hour)
+		f.feed.RecordEvent("closed-0", "past-lead@example.com", "Ticket Closed", f.clock.Now().Add(-time.Hour).Truncate(time.Second))
 		f.importAll(t, integrationstest.ChangingFeedHistory)
-		f.feed.RecordEvent("closed-1", fixtures.ContactAliceEmail, "Ticket Closed", f.clock.Now().Truncate(time.Second))
+		f.clock.Advance(time.Minute)
+		f.feed.RecordEvent("closed-1", feedCustomer, "Ticket Closed", f.clock.Now().Truncate(time.Second))
 		recorded := func() int {
 			t.Helper()
 			events, err := f.owner.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceID: f.workspace, Action: siteapi.NewOptString("Ticket Closed")})
@@ -531,10 +534,14 @@ func TestAStreamOfEventsIsReconciledAsHistory(t *testing.T) {
 		}
 		f.later(t, time.Hour)
 		require.Equal(t, 1, recorded())
+		customer := f.contact(t, feedCustomer)
+		state := f.email(t, customer)
+		assert.NotEqual(t, siteapi.ChannelStateMayReceive, state, "an occurrence is no consent")
+		past := f.contacts(t, "past-lead@example.com")
+		assert.Empty(t, past)
 		// The next window overlaps this one: the event is read again and recorded once.
 		f.later(t, time.Hour)
 		assert.Equal(t, 1, recorded())
-		f.env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
 	})
 }
 

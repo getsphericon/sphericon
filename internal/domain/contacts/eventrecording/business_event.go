@@ -89,7 +89,7 @@ func (m *Module) businessContactReference(ctx context.Context, ts *ent.Scoped, k
 }
 
 func namesBusinessPerson(keys contacts.AliasKeys) bool {
-	return businessfacts.NamesPerson(lo.FromPtr(keys.SubjectID), lo.FromPtr(keys.Email))
+	return businessfacts.NamesPerson(lo.FromPtr(keys.SubjectID), lo.FromPtr(keys.Email), lo.FromPtr(keys.Phone))
 }
 
 // acceptBusinessClaim creates a Contact only after the action passes its replay and financial

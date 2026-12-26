@@ -26,8 +26,8 @@ type recordsSource struct {
 	reader   v1.ImportReader
 	account  AccountBinding
 	settings importstream.Settings
-	// liveSince is from when an order is live, in a reconciliation; nil in an import, where every
-	// order is history (ADR 0044).
+	// liveSince is from when an order or an Event is live, in a reconciliation; nil in an import, where
+	// all of them are history (ADR 0044).
 	liveSince *time.Time
 }
 
@@ -101,6 +101,8 @@ func (m *Module) applyOrders(source recordsSource, page *v1.ReadImportPageRespon
 func (m *Module) applyEvents(source recordsSource, page *v1.ReadImportPageResponse) applyRecords {
 	namespace := fmt.Sprintf("history:%s:%s:%s", url.QueryEscape(string(source.account.ProviderID)), url.QueryEscape(source.account.AccountID), source.target.StreamID)
 	return func(ctx context.Context, ts *ent.Scoped, applied *appliedPage) error {
+		// An Identify describes the person of the Track after it that has its message id.
+		var identify *v1.EventSourceResult
 		for _, operation := range page.GetOperations() {
 			if record := operation.GetSkipped(); record != nil {
 				applied.skip(record)
@@ -110,9 +112,17 @@ func (m *Module) applyEvents(source recordsSource, page *v1.ReadImportPageRespon
 			if event == nil {
 				return errRecordsRejected
 			}
+			if event.GetIdentify() != nil {
+				identify = event
+				continue
+			}
+			synced := eventrecording.SyncedEvent{Track: event, Namespace: namespace, LiveSince: source.liveSince}
+			if identify.GetMessageId() == event.GetMessageId() {
+				synced.Identify = identify
+			}
 			recorded := false
 			err := ts.Savepoint(ctx, func() (err error) {
-				recorded, err = m.recording.RecordHistoricalBusinessEventIn(ctx, ts, event, namespace)
+				recorded, err = m.recording.RecordSyncedEventIn(ctx, ts, synced)
 				return err
 			})
 			switch {
