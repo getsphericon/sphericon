@@ -12,7 +12,7 @@
 name: sphericon
 
 x-sphericon: &sphericon
-  image: ghcr.io/getsphericon/sphericon:${SPHERICON_VERSION:-0.24.0} # x-release-please-version
+  image: ghcr.io/getsphericon/sphericon:${SPHERICON_VERSION:-0.24.1} # x-release-please-version
   # The app's settings (docs/configuration.md). `environment` below wins over it.
   env_file:
     - path: .env
