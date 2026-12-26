@@ -637,7 +637,7 @@ depends = ["update:npm", "update:go"]
 run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,playwright' && pnpm update -r"
 
 ["update:go"]
-# Both modules: the root and tools/analyzers, which has a go.mod of its own. Only the modules go.mod
+# Every module: the root, and tools/analyzers and libs/whatsapp, which have a go.mod of their own. Only the modules go.mod
 # requires directly (@upgrade) and the `tool` directives' modules (`go get tool`; go.mod marks those
 # indirect) move to their latest release; @upgrade keeps one a dependency already needs past it, such as a pseudo-version of
 # golang.org/x/tools. Any other indirect module takes the version its dependents ask for:
@@ -651,7 +651,7 @@ run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,playwright' &
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-for dir in . tools/analyzers; do
+for dir in . tools/analyzers libs/whatsapp; do
   (
     cd "$dir"
     mods=($(go list -m -json all | jq -r 'select((.Main or .Indirect) | not) | .Path + "@upgrade"'))
@@ -1024,7 +1024,7 @@ description = "go vet, the quick compile check, outside the heavy queue: of the 
 run = "node mise/scripts/check-vet.ts"
 
 ["check:be"]
-description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its handwritten packages: not gen/, not ent/ but ent/schema), also the analyzers' own lint and tests and go.mod tidiness; pass packages after `--` to lint only them"
+description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its handwritten packages: not gen/, not ent/ but ent/schema), also the lint and tests of the other modules (tools/analyzers, libs/whatsapp) and every go.mod's tidiness; pass packages after `--` to lint only them"
 depends = ["build:lint", "check:lint-pins"]
 usage = 'arg "[packages]" var=#true default="./..." help="packages to lint"'
 run = '''
@@ -1051,9 +1051,11 @@ fi
 # instead of 11. They are still loaded, as the dependencies of the rest.
 heavy -- .bin/custom-gcl run --allow-serial-runners \
   $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
-(cd tools/analyzers && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./...)
+# The other modules, which ./... does not reach.
+for dir in tools/analyzers libs/whatsapp; do
+  (cd "$dir" && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./... && go mod tidy -diff)
+done
 go mod tidy -diff
-(cd tools/analyzers && go mod tidy -diff)
 '''
 
 ["build:lint"]
@@ -1240,7 +1242,7 @@ vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severit
 # go.mod, a package-lock.json) is scanned without a change here. Back to `--recursive .` once
 # that issue is fixed.
 ["check:osv"]
-description = "osv-scanner over the lockfiles among the files git lists, today go.mod, tools/analyzers/go.mod and pnpm-lock.yaml (nightly, like govulncheck: its answer changes with the advisory database, not with the diff); the advisories that stand are in osv-scanner.toml"
+description = "osv-scanner over the lockfiles among the files git lists, today go.mod, tools/analyzers/go.mod, libs/whatsapp/go.mod and pnpm-lock.yaml (nightly, like govulncheck: its answer changes with the advisory database, not with the diff); the advisories that stand are in osv-scanner.toml"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail

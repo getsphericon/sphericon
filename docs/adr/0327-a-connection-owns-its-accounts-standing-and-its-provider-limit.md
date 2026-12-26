@@ -5,6 +5,10 @@ build: [3371, 3372, 3373]
 
 # A Connection owns its account's standing and its Provider limit
 
+> **Amended by [[0403-a-whatsapp-number-has-a-limit-and-a-standing-of-its-own-under-its-connections]]:** an
+> Integration may have the per-second limit its Provider reports for that route, under its
+> Connection's, and a refusal that is about one route holds that Integration alone.
+
 Amends [[0023-send-rate-limit-per-integration]], [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]],
 [[0168-state-written-by-jobs-lives-beside-the-edited-row]] and
 [[0292-a-connection-can-serve-several-sending-integrations]] (where the limits and the provider's

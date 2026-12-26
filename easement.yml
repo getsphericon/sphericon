@@ -233,6 +233,8 @@ components:
   lib-sms: { in: libs/sms }
   lib-calendar: { in: libs/calendar }
   lib-email-editor: { in: libs/email-editor }
+  # A Go module of its own, since the integrations module uses it (ADR 0310).
+  lib-whatsapp: { in: libs/whatsapp }
   # The public API surfaces. Each has its own TypeSpec contract, handler package and auth scheme.
   api-site: { in: internal/api/site }
   api-external: { in: internal/api/external }
@@ -764,7 +766,7 @@ layers:
   - kernel
   - vocabulary
   - kernel-bounds
-  - [lib-calendar, lib-liquid, lib-email-editor, lib-message-links, lib-sms]
+  - [lib-calendar, lib-liquid, lib-email-editor, lib-message-links, lib-sms, lib-whatsapp]
 
 # Every component may use the infrastructure (publish through the bus, among others), the kernel and
 # the vocabulary below it, and import the generated ent client.
@@ -804,6 +806,9 @@ rules:
     must_not_depend_on: *no-app
     may_depend_on: [lib-liquid]
     because: the editor knows the document format and Liquid, and takes application data from its caller (ADR 0304)
+  lib-whatsapp:
+    must_not_depend_on: *no-app
+    because: the Cloud API client speaks Meta's terms and is used outside the application (ADR 0310)
   ent-schema:
     may_depend_on: [lib-calendar, lib-email-editor]
     because: the schema uses the calendar weekdays and the stored email style
@@ -1007,6 +1012,10 @@ rules:
 # means, not how it is written: restate a rule and they keep passing. Before adding a new path,
 # ask `easement propose <from> <to>` for its decision.
 examples:
+  - from: libs/whatsapp/send.go
+    to: internal/kernel/validation/fields.go
+    expect: rejected
+    because: the WhatsApp client imports nothing of the application (ADR 0310)
   - from: libs/sms/parts.go
     to: libs/message-links/links.go
     expect: allowed

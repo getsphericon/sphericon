@@ -1006,8 +1006,9 @@ maximum messages per second and a maximum messages per rolling 24 hours, shared 
 integration through the Connection (ADR 0327). The provider reports its own where it can (SES,
 WhatsApp), a known fixed limit is filled in when the Connection is authorized (30 a second for a
 Telegram bot), and a user may set one on the Connection; the lower of the two applies (the user's
-on a tie), and with neither the Connection is unlimited. An Integration of a Built-in provider has
-none. It protects the customer's provider account, not the platform. Applies to Broadcast and Automation sends; Transactional sends are never
+on a tie), and with neither the Connection is unlimited. An Integration whose provider limits the
+route itself (the throughput of a WhatsApp number) has that per-second limit under its Connection's (ADR
+0403). An Integration of a Built-in provider has none. It protects the customer's provider account, not the platform. Applies to Broadcast and Automation sends; Transactional sends are never
 delayed or deferred by it but still count against the 24-hour total.
 _Avoid_: Send rate limit, send limit, throttle (as a noun for the limit), quota
 
