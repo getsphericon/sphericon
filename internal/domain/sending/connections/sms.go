@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -46,14 +47,27 @@ func (m *Module) Authorize(ctx context.Context, s *ent.Scoped, id int64, forSend
 }
 
 // AuthorizePrepared is Authorize for an account that is not saved yet, so that its Provider can be
-// asked about its first sender before the transaction that inserts both.
-func (m *Module) AuthorizePrepared(ctx context.Context, p *PreparedAccount) (SMSAccount, error) {
-	return m.openAccount(ctx, p.row(), m.catalog.AccountSetup)
+// asked about its first sender before the transaction that inserts both. An account whose identity
+// another one holds is refused here, before the Provider is asked; the insert checks it again.
+func (m *Module) AuthorizePrepared(ctx context.Context, s *ent.Scoped, p *PreparedAccount) (SMSAccount, error) {
+	return m.authorizePrepared(ctx, s, p, m.catalog.AccountSetup)
 }
 
 // AuthorizePreparedSMS is AuthorizeSMS for an account that is not saved yet.
-func (m *Module) AuthorizePreparedSMS(ctx context.Context, p *PreparedAccount) (SMSAccount, error) {
-	return m.openAccount(ctx, p.row(), m.catalog.SMSSetup)
+func (m *Module) AuthorizePreparedSMS(ctx context.Context, s *ent.Scoped, p *PreparedAccount) (SMSAccount, error) {
+	return m.authorizePrepared(ctx, s, p, m.catalog.SMSSetup)
+}
+
+func (m *Module) authorizePrepared(ctx context.Context, s *ent.Scoped, p *PreparedAccount, setupOf func(context.Context, providers.ID) (providercatalog.Setup, error)) (SMSAccount, error) {
+	if p.identity != "" {
+		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+			return m.refuseClaimed(ctx, ts, p.setup, p.authorization, 0)
+		})
+		if err != nil {
+			return SMSAccount{}, err
+		}
+	}
+	return m.openAccount(ctx, p.row(), setupOf)
 }
 
 // authorize opens the account's authorization against the setup its Provider's manifest gives.

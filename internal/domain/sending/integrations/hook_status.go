@@ -100,7 +100,7 @@ func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, act
 	return HookStatus{Ownership: status}, err
 }
 
-// registrationOf takes back the registration req made for the sender row.
+// registrationOf is what takes back the registration req made for the sender row.
 func (m *Module) registrationOf(row *ent.Integration, req *v1.ConfigureHookRequest) (*hookRegistration, error) {
 	cfg, err := storedGeneric(m.cipher, row)
 	if err != nil {

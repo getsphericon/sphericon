@@ -273,7 +273,9 @@ type hookRegistration struct {
 
 // stands reports whether the stored sender holds the registered hook anyway: an SMS sender whose
 // callbacks are registered for the same number of the same account, any other sender that is
-// enabled on that account.
+// enabled on that account. A registration that moved a hook the sender held (a rotation) stands for
+// its number however the sender is labelled now: an edit that landed meanwhile found the hook moved,
+// and stored it as not registered.
 func (r *hookRegistration) stands(row *ent.Integration) (bool, error) {
 	if row.DiscardedAt != nil || lo.FromPtr(row.ConnectionID) != r.connectionID {
 		return false, nil
@@ -282,41 +284,62 @@ func (r *hookRegistration) stands(row *ent.Integration) (bool, error) {
 		return row.Enabled, nil
 	}
 	cfg, err := storedGeneric(r.call.module.cipher, row)
-	return cfg.CallbackSetup == messaging.CallbacksRegistered && cfg.Address == r.number, err
+	wanted := cfg.CallbackSetup == messaging.CallbacksRegistered || (r.call.previousKey != "" && cfg.Claimed)
+	return wanted && cfg.Address == r.number, err
 }
 
 // undoHook takes back a registration whose save did not commit, of the sender id (0 for a new one).
 // A sender stored as holding the hook keeps it, and a Provider pointed at another key than the
-// stored one is pointed back; any other lets it go. A Provider changes only a hook that is at the URL
-// it was asked about, so one another route holds stays. It is best effort: a failure is logged, and
-// the Member's Register or Release repairs what is left.
+// stored one is pointed back; any other lets it go. A sender that cannot be read is left as it is,
+// but for a moved hook, which goes back to the key it came from. A Provider changes only a hook that
+// is at the URL it was asked about, so one another route holds stays. It is best effort: a failure
+// is logged.
 func (m *Module) undoHook(ctx context.Context, s *ent.Scoped, id int64, r *hookRegistration) {
 	if r == nil {
 		return
 	}
 	ctx = context.WithoutCancel(ctx)
-	call := r.call
-	call.action, call.previousKey, call.secret, call.discardPending = integrationv1.HookAction_HOOK_ACTION_RELEASE, "", "", false
-	if id != 0 {
-		row, err := m.Get(ctx, s, id)
-		stands := false
-		if err == nil {
-			stands, err = r.stands(row)
-		}
-		if err != nil && !errors.Is(err, ErrNotFound) {
-			slog.WarnContext(ctx, "read the sender of a refused hook failed", "integration_id", id, "err", err)
-		}
-		if stands {
-			if row.IngestKey == r.call.key {
-				return
-			}
-			call = r.call
-			call.action, call.key, call.previousKey, call.discardPending = integrationv1.HookAction_HOOK_ACTION_REGISTER, row.IngestKey, r.call.key, false
-		}
+	call, keep := m.takeBack(ctx, s, id, r)
+	if keep {
+		return
 	}
 	if err := call.run(ctx); err != nil {
 		slog.WarnContext(ctx, "take back the sender's hook failed", "provider", call.sender.provider, "err", err)
 	}
+}
+
+// takeBack is the call that takes the registration r back, or keep when the Provider is left as it is.
+func (m *Module) takeBack(ctx context.Context, s *ent.Scoped, id int64, r *hookRegistration) (call hookCall, keep bool) {
+	release := r.call
+	release.action, release.previousKey, release.secret, release.discardPending = integrationv1.HookAction_HOOK_ACTION_RELEASE, "", "", false
+	if id == 0 {
+		return release, false
+	}
+	row, err := m.Get(ctx, s, id)
+	stands := false
+	if err == nil {
+		stands, err = r.stands(row)
+	}
+	switch {
+	case err != nil && !errors.Is(err, ErrNotFound):
+		slog.WarnContext(ctx, "read the sender of a refused hook failed", "integration_id", id, "err", err)
+		if r.call.previousKey == "" {
+			return release, true
+		}
+		return r.pointAt(r.call.previousKey), false
+	case !stands:
+		return release, false
+	case row.IngestKey == r.call.key:
+		return release, true
+	}
+	return r.pointAt(row.IngestKey), false
+}
+
+// pointAt moves the hook the registration set to the URL of key.
+func (r *hookRegistration) pointAt(key string) hookCall {
+	call := r.call
+	call.action, call.key, call.previousKey, call.discardPending = integrationv1.HookAction_HOOK_ACTION_REGISTER, key, r.call.key, false
+	return call
 }
 
 // register asks the Provider to point the sender's hook as call says and answers what takes it back.
@@ -382,10 +405,14 @@ func (h hooked) releaseKey(ctx context.Context, m *Module, account connections.S
 // connects reports whether the edit leaves a sender that must register its hook again: it holds the
 // hook after the edit, and was just enabled or moved to another account.
 func (h hooked) connects(row *ent.Integration, in UpdateInput) (connectionID *int64, moved, connects bool) {
-	will := holdsWebhook(in.Enabled.Or(row.Enabled), row.DiscardedAt) && row.ConnectionID != nil
 	connectionID = cmp.Or(senderConnection(in.Config.Ptr()), row.ConnectionID)
 	moved = connectionID != nil && (row.ConnectionID == nil || *connectionID != *row.ConnectionID)
-	return connectionID, moved, will && (!holdsHook(row) || moved)
+	return connectionID, moved, holdsAfter(row, in) && (!holdsHook(row) || moved)
+}
+
+// holdsAfter reports whether the sender holds its hook once the edit is saved.
+func holdsAfter(row *ent.Integration, in UpdateInput) bool {
+	return holdsWebhook(in.Enabled.Or(row.Enabled), row.DiscardedAt) && row.ConnectionID != nil
 }
 
 // edit is what an Update of the sender does to its hook beside the save: connected says that the
@@ -397,8 +424,7 @@ func (h hooked) edit(m *Module, row *ent.Integration, in UpdateInput, sealed *st
 		return configEdit{}, ErrRevisionChanged
 	}
 	out := configEdit{sealed: sealed, connected: connected}
-	will := holdsWebhook(in.Enabled.Or(row.Enabled), row.DiscardedAt) && row.ConnectionID != nil
-	if holdsHook(row) && (!will || moved) {
+	if holdsHook(row) && (!holdsAfter(row, in) || moved) {
 		out.afterCommit = func(ctx context.Context, s *ent.Scoped, _ *ent.Integration) {
 			if err := h.release(ctx, m, s, row); err != nil {
 				slog.WarnContext(ctx, "release the sender's hook failed", "integration_id", row.ID, "err", err)

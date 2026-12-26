@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -89,20 +90,21 @@ func (h hookEnv) saved(t *testing.T, apiKey, value string, enabled bool) *ent.In
 // soon bounds a write made while a call waits: one that would have to wait for the save under test
 // fails instead of holding the test for ever.
 func soon(t *testing.T) context.Context {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	t.Cleanup(cancel)
 	return ctx
 }
 
-// writes fails the test unless another write of the Workspace commits now.
-func (h hookEnv) writes(t *testing.T, err *error) func() {
-	return func() {
-		*err = h.env.Bus.WithinWorkspaceLockTx(soon(t), h.acme, func(*ent.WorkspaceLocked, events.Publisher) error { return nil })
-	}
+// write commits another write of the Workspace, or says why it could not.
+func (h hookEnv) write(t *testing.T) error {
+	t.Helper()
+	return h.env.Bus.WithinWorkspaceLockTx(soon(t), h.acme, func(*ent.WorkspaceLocked, events.Publisher) error { return nil })
 }
 
 func (h hookEnv) enable(t *testing.T, id int64) error {
 	t.Helper()
+	// test writes: every caller asserts what enabling the sender did
 	_, err := h.module.Update(t.Context(), h.acme, id, integrations.UpdateInput{Enabled: patch.Set(true)})
 	return err
 }
@@ -111,6 +113,7 @@ func (h hookEnv) edit(t *testing.T, id int64, value string) error {
 	t.Helper()
 	row, err := h.module.Get(t.Context(), h.acme, id)
 	require.NoError(t, err)
+	// test writes: the edit is the operation under test or the one that lands beside it
 	_, err = h.module.Update(soon(t), h.acme, id, integrations.UpdateInput{Config: patch.Set(h.sender(row.ConnectionID, value))})
 	return err
 }
@@ -136,7 +139,7 @@ func TestAnotherWriteTakesTheWorkspaceLockWhileTheHookOfANewSenderIsRegistered(t
 		t.Run(name, func(t *testing.T) {
 			h := build(t)
 			locked := context.Canceled
-			h.hooks.OnNextConfigure(h.writes(t, &locked))
+			h.hooks.OnNextConfigure(func() { locked = h.write(t) })
 
 			_, err := h.create(t, "key", h.first, true)
 
@@ -150,10 +153,23 @@ func TestAnotherWriteTakesTheWorkspaceLockWhileAnEditRegistersTheHook(t *testing
 	h := newAccountHookEnv(t)
 	row := h.saved(t, "key", "news@example.com", false)
 	locked := context.Canceled
-	h.hooks.OnNextConfigure(h.writes(t, &locked))
+	h.hooks.OnNextConfigure(func() { locked = h.write(t) })
 
 	// test writes: the edit that enables the sender is the operation under test
 	err := h.enable(t, row.ID)
+
+	require.NoError(t, err)
+	require.NoError(t, locked)
+}
+
+func TestAnotherWriteTakesTheWorkspaceLockWhileAnSMSEditSetsTheCallback(t *testing.T) {
+	h := newSMSHookEnv(t)
+	row := h.saved(t, "key", h.first, true)
+	locked := context.Canceled
+	h.hooks.OnNextConfigure(func() { locked = h.write(t) })
+
+	// test writes: the edit that moves the sender to another number is the operation under test
+	err := h.edit(t, row.ID, "NUMBER2")
 
 	require.NoError(t, err)
 	require.NoError(t, locked)
@@ -165,7 +181,7 @@ func TestAnotherWriteTakesTheWorkspaceLockWhileARotationMovesTheHook(t *testing.
 			h := build(t)
 			row := h.saved(t, "key", h.first, true)
 			locked := context.Canceled
-			h.hooks.OnNextConfigure(h.writes(t, &locked))
+			h.hooks.OnNextConfigure(func() { locked = h.write(t) })
 
 			// test writes: the rotation is the operation under test
 			_, err := h.module.RotateKey(t.Context(), h.acme, row.ID)
@@ -180,8 +196,8 @@ func TestAnotherWriteTakesTheWorkspaceLockWhileAMemberChangesTheHook(t *testing.
 	h := newSMSHookEnv(t)
 	row := h.saved(t, "key", "NUMBER1", true)
 	inspecting, changing := context.Canceled, context.Canceled
-	h.hooks.OnNextInspect(h.writes(t, &inspecting))
-	h.hooks.OnNextConfigure(h.writes(t, &changing))
+	h.hooks.OnNextInspect(func() { inspecting = h.write(t) })
+	h.hooks.OnNextConfigure(func() { changing = h.write(t) })
 
 	// test writes: releasing the hook is the operation under test
 	status, err := h.module.ConfigureHook(t.Context(), h.acme, row.ID, hookownership.HookRelease)
@@ -204,8 +220,9 @@ func TestASaveIsRefusedWhenTheSenderChangedWhileItsHookWasAsked(t *testing.T) {
 
 		require.NoError(t, meanwhile)
 		require.ErrorIs(t, err, integrations.ErrRevisionChanged)
-		assert.False(t, h.env.Unscoped.Integration.GetX(t.Context(), row.ID).Enabled)
-		assert.Empty(t, h.hooks.URL("key", ""), "the hook of a sender that stays disabled is let go")
+		stored, pointed := h.env.Unscoped.Integration.GetX(t.Context(), row.ID), h.held("key", "")
+		assert.False(t, stored.Enabled)
+		assert.Empty(t, pointed, "the hook of a sender that stays disabled is let go")
 	})
 
 	t.Run("rotation", func(t *testing.T) {
@@ -219,8 +236,9 @@ func TestASaveIsRefusedWhenTheSenderChangedWhileItsHookWasAsked(t *testing.T) {
 
 		require.NoError(t, meanwhile)
 		require.ErrorIs(t, err, integrations.ErrRevisionChanged)
-		assert.Equal(t, row.IngestKey, h.env.Unscoped.Integration.GetX(t.Context(), row.ID).IngestKey)
-		assert.NotEqual(t, h.module.HookURL(row), h.hooks.URL("key", "NUMBER1"), "the number the sender left is not pointed at the refused key")
+		stored, pointed := h.env.Unscoped.Integration.GetX(t.Context(), row.ID), h.held("key", "NUMBER1")
+		assert.Equal(t, row.IngestKey, stored.IngestKey)
+		assert.NotEqual(t, h.module.HookURL(row), pointed, "the number the sender left is not pointed at the refused key")
 	})
 
 	t.Run("rotation of a sender that keeps its hook", func(t *testing.T) {
@@ -236,6 +254,39 @@ func TestASaveIsRefusedWhenTheSenderChangedWhileItsHookWasAsked(t *testing.T) {
 		require.ErrorIs(t, err, integrations.ErrRevisionChanged)
 		stored, pointed := h.url(t, row.ID), h.held("key", "")
 		assert.Equal(t, stored, pointed, "the hook is moved back to the stored key")
+	})
+
+	t.Run("rotation beside an edit that keeps the number", func(t *testing.T) {
+		h := newSMSHookEnv(t)
+		row := h.saved(t, "key", "NUMBER1", true)
+		var meanwhile error
+		h.hooks.OnNextConfigure(func() { meanwhile = h.edit(t, row.ID, "NUMBER1") })
+
+		// test writes: a rotation while an edit lands is the operation under test
+		_, err := h.module.RotateKey(t.Context(), h.acme, row.ID)
+
+		require.NoError(t, meanwhile)
+		require.ErrorIs(t, err, integrations.ErrRevisionChanged)
+		stored, pointed := h.url(t, row.ID), h.held("key", "NUMBER1")
+		assert.Equal(t, stored, pointed, "the sender keeps its callback at the stored key")
+	})
+
+	t.Run("rotation beside a new secret", func(t *testing.T) {
+		h := newAccountHookEnv(t)
+		row := h.saved(t, "key", h.first, true)
+		var meanwhile error
+		h.hooks.OnNextConfigure(func() {
+			// test writes: the secret the Provider was told is replaced while it is asked
+			_, meanwhile = h.module.Update(soon(t), h.acme, row.ID, integrations.UpdateInput{
+				Inbound: patch.Set(inbound.Input{Adapter: "fixture-hook", Values: map[string]string{"secret": "replaced"}}),
+			})
+		})
+
+		// test writes: a rotation while the secret is replaced is the operation under test
+		_, err := h.module.RotateKey(t.Context(), h.acme, row.ID)
+
+		require.NoError(t, meanwhile)
+		require.ErrorIs(t, err, integrations.ErrRevisionChanged)
 	})
 
 	t.Run("member's change", func(t *testing.T) {
@@ -270,7 +321,8 @@ func TestASaveIsRefusedWhenTheAccountChangedWhileTheHookWasAsked(t *testing.T) {
 
 		require.NoError(t, meanwhile)
 		require.ErrorIs(t, err, integrations.ErrRevisionChanged)
-		assert.Empty(t, h.hooks.URL("key", "NUMBER2"))
+		pointed := h.held("key", "NUMBER2")
+		assert.Empty(t, pointed)
 	})
 
 	t.Run("rotation", func(t *testing.T) {
@@ -284,7 +336,8 @@ func TestASaveIsRefusedWhenTheAccountChangedWhileTheHookWasAsked(t *testing.T) {
 
 		require.NoError(t, meanwhile)
 		require.ErrorIs(t, err, integrations.ErrRevisionChanged)
-		assert.Equal(t, h.module.HookURL(row), h.hooks.URL("key", "NUMBER1"))
+		pointed := h.held("key", "NUMBER1")
+		assert.Equal(t, h.module.HookURL(row), pointed)
 	})
 
 	t.Run("member's change", func(t *testing.T) {
@@ -311,8 +364,23 @@ func TestASaveThatFailsAfterTheHookWasRegisteredLetsItGo(t *testing.T) {
 	_, err := h.create(t, "key", "NUMBER2", true)
 
 	require.NoError(t, meanwhile)
-	require.Error(t, err)
-	assert.Empty(t, h.hooks.URL("key", "NUMBER2"))
+	require.ErrorContains(t, err, "sender resource is already connected")
+	pointed := h.held("key", "NUMBER2")
+	assert.Empty(t, pointed)
+}
+
+func TestAnAccountAnotherWorkspaceHoldsAsksTheProviderNothing(t *testing.T) {
+	h := newAccountHookEnv(t)
+	globex := h
+	globex.acme = h.env.DB.Scoped(fixtures.GlobexID)
+	_, err := globex.create(t, "key", h.first, false)
+	require.NoError(t, err)
+
+	_, err = h.create(t, "key", h.first, true)
+
+	require.ErrorContains(t, err, "the account's identity is taken")
+	received := h.hooks.Received()
+	assert.Empty(t, received)
 }
 
 func TestTwoRotationsOfOneKeyStoreTheKeyTheProviderWasPointedAt(t *testing.T) {
@@ -328,8 +396,11 @@ func TestTwoRotationsOfOneKeyStoreTheKeyTheProviderWasPointedAt(t *testing.T) {
 			// test writes: the two rotations are the operation under test
 			_, first := h.module.RotateKey(t.Context(), h.acme, row.ID)
 
-			assert.NotEqual(t, first == nil, second == nil, "one rotation succeeds: %v, %v", first, second)
-			assert.NotEqual(t, row.IngestKey, h.env.Unscoped.Integration.GetX(t.Context(), row.ID).IngestKey)
+			// The one that runs while the other waits finds the hook moved, and the Provider refuses it.
+			require.NoError(t, first)
+			require.ErrorContains(t, second, "integrations: errors.integration_")
+			rotated := h.env.Unscoped.Integration.GetX(t.Context(), row.ID)
+			assert.NotEqual(t, row.IngestKey, rotated.IngestKey)
 			stored, pointed := h.url(t, row.ID), h.held("key", "NUMBER1")
 			assert.Equal(t, stored, pointed)
 		})

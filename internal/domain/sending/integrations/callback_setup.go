@@ -121,7 +121,7 @@ func smsCallbackRefusal(err error, account connections.SMSAccount, values map[st
 	return refuse(fieldname.Config, i18n.ErrorsIntegrationSmsUnreachable, provider)
 }
 
-// smsRegistration takes back the callbacks set for the sender stored on the account.
+// smsRegistration is what takes back the callbacks set for the sender stored on the account.
 func (m *Module) smsRegistration(account connections.SMSAccount, stored messaging.GenericSenderConfig, key, previousKey string) *hookRegistration {
 	sender := hooked{
 		provider: account.Provider, channel: channels.SMS, capability: v1.Capability_CAPABILITY_SMS_SEND,

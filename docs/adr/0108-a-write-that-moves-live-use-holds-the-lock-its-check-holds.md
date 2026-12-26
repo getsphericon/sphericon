@@ -56,7 +56,10 @@ nothing that the following write needs.
   sender and a Member's Register or Release ask first and save under the lock, where an SMS number
   is claimed. A save that does not commit takes the registration back: it releases the hook, or
   points the Provider back at the stored key of a sender that keeps it. A Provider changes only a
-  hook that is at the URL it is asked about, so a hook another route holds stays.
+  hook that is at the URL it is asked about, so a hook another route holds stays. A process that
+  dies between the call and the save leaves the Provider at the URL it was given: the Member's
+  Register or Release repairs one at the stored key, but not one at the key of a rotation or a new
+  sender that was never saved.
 - **The Workspace lock is a type.**
   - The bus hands a scope type of its own only inside `WithinWorkspaceLockTx`. `scopegen` generates it
     beside `*ent.Scoped`.

@@ -520,10 +520,10 @@ func (m *Module) requireNewSender(ctx context.Context, s *ent.Scoped, channel ch
 	return account.RequireCapability(capability, field)
 }
 
-// askedEdit is what an edit asked the Provider before the Workspace lock was taken, and what it asked
-// about.
+// askedEdit is what a write of a sender (an edit, a Key rotation, a Member's change of the hook)
+// asked the Provider before the Workspace lock was taken, and what it asked about.
 type askedEdit struct {
-	// read is the sender as it was asked about, nil for an edit that asks nothing.
+	// read is the sender as it was asked about, nil for a write that asks nothing.
 	read  *ent.Integration
 	basis *connections.SMSAccount
 	// sealed is the edit's config, validated and sealed, with what the Provider said of an SMS
@@ -616,7 +616,8 @@ func (m *Module) prepareConfigEdit(kind providerKind, row *ent.Integration, in U
 // sameSender reports whether now holds what the Provider was asked about when read was read.
 func sameSender(read, now *ent.Integration) bool {
 	return read.ConfigEncrypted == now.ConfigEncrypted && read.Enabled == now.Enabled &&
-		lo.FromPtr(read.ConnectionID) == lo.FromPtr(now.ConnectionID) && read.IngestKey == now.IngestKey
+		lo.FromPtr(read.ConnectionID) == lo.FromPtr(now.ConnectionID) && read.IngestKey == now.IngestKey &&
+		read.InboundSettingsEncrypted == now.InboundSettingsEncrypted
 }
 
 // accountBasis is the authorization of the account id as it stands when the Provider is about to be
@@ -891,11 +892,11 @@ func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked,
 	var opened connections.SMSAccount
 	switch {
 	case h != nil && account != nil:
-		opened, err = m.connections.AuthorizePrepared(ctx, account)
+		opened, err = m.connections.AuthorizePrepared(ctx, s, account)
 	case h != nil:
 		opened, err = m.connections.Authorize(ctx, s, *c.connectionID, false)
 	case account != nil:
-		opened, err = m.connections.AuthorizePreparedSMS(ctx, account)
+		opened, err = m.connections.AuthorizePreparedSMS(ctx, s, account)
 	default:
 		opened, err = m.connections.AuthorizeSMS(ctx, s, *c.connectionID, false)
 	}
