@@ -4,10 +4,10 @@ import {
   IconHash,
   IconLayoutDashboard,
   IconMail,
-  IconMailbox,
-  IconMailFast,
   IconMailOff,
+  IconMailbox,
   IconPalette,
+  IconSend,
   IconTag,
   IconUsers,
 } from '@tabler/icons-react'
@@ -32,6 +32,7 @@ import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contac
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as liveEventsRoute } from '../routes/workspaces/$workspaceId/live-events.tsx'
+import { Route as messagesRoute } from '../routes/workspaces/$workspaceId/messages/index.tsx'
 import { Route as onsiteFormsRoute } from '../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as segmentsRoute } from '../routes/workspaces/$workspaceId/segments/index.tsx'
@@ -39,7 +40,6 @@ import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/su
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as topicsRoute } from '../routes/workspaces/$workspaceId/topics.tsx'
-import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { analyticsChannels, analyticsReportRoutes } from '../utils/analyticsReports.ts'
 import { reportPeriodOf } from '../utils/reportPeriod.ts'
 import { resourceIcons } from '../utils/resourceIcons.ts'
@@ -100,11 +100,6 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
       route: templatesRoute,
       label: t(($) => $.nav.templates),
       icon: <Icon icon={resourceIcons.template} />,
-    },
-    {
-      route: transactionalEmailsRoute,
-      label: t(($) => $.nav.transactionalEmails),
-      icon: <Icon icon={IconMailFast} />,
     },
     { route: brandKitRoute, label: t(($) => $.nav.brandKit), icon: <Icon icon={IconPalette} /> },
     {
@@ -178,6 +173,14 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         icon: <Icon icon={IconChartBar} />,
         pages: reports,
         ...(period ? { search: period } : {}),
+      },
+    },
+    // Every message the Workspace sent, of any kind and Channel, so it sits under no one Channel's group.
+    {
+      page: {
+        route: messagesRoute,
+        label: t(($) => $.nav.messages),
+        icon: <Icon icon={IconSend} />,
       },
     },
     {

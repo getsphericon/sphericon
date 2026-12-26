@@ -118,7 +118,7 @@ import "./resources/analytics-telegram.tsp";
 import "./resources/setup-checklist.tsp";
 import "./resources/attention.tsp";
 import "./resources/suppressions.tsp";
-import "./resources/transactional-emails.tsp";
+import "./resources/messages.tsp";
 import "./resources/captured-messages.tsp";
 import "./resources/oauth.tsp";
 import "./resources/audit.tsp";

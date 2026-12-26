@@ -126,6 +126,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -244,9 +245,6 @@ import (
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
 // goverter:extend timeSet
-// goverter:extend transactionalChannel
-// goverter:extend transactionalDeliveryState
-// goverter:extend transactionalError
 // goverter:extend openCount
 // goverter:extend automationChannelFigure
 // goverter:extend automationEmailFiguresChannel
@@ -1211,15 +1209,21 @@ type Converter interface {
 	TagToResource(source *ent.Tag) siteapi.SiteTagResource
 	TagsToResources(source []*ent.Tag) []siteapi.SiteTagResource
 
-	// The transactional send history is the Outbound messages of kind transactional
-	// (ADR 0015). A message skipped by Send-eligibility is shown as "suppressed" (the
-	// only reason a transactional send is skipped); the reason column is the error
-	// text only for a failed send.
-	// goverter:map . DeliveryState | transactionalDeliveryState
-	// goverter:map . Error | transactionalError
+	// A Message is the delivery record of one send: its delivery state folds in what the provider reported.
+	// goverter:map ClaimedAt CreatedAt
 	// goverter:map TemplateID TemplateID | nilEntityID
-	TransactionalMessageToResource(source *ent.OutboundMessage) siteapi.SiteTransactionalEmailResource
-	TransactionalMessagesToResources(source []*ent.OutboundMessage) []siteapi.SiteTransactionalEmailResource
+	// goverter:map . DeliveryState | messageDeliveryState
+	// goverter:map ContactID ContactID | nilEntityID
+	// goverter:map BroadcastID BroadcastID | nilEntityID
+	// goverter:map AutomationID AutomationID | nilEntityID
+	// goverter:map Subject Subject | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// goverter:map Failure Error | messageFailure
+	// goverter:map Destination Destination | omitEmpty
+	MessageToResource(source *ent.OutboundMessage) siteapi.SiteMessageResource
+	// goverter:enum:transform value
+	DeliveryStateToResource(source outboundmessages.DeliveryState) siteapi.MessageDeliveryState
+	// goverter:enum:transform value
+	MessageKindToResource(source messagekind.Kind) siteapi.MessageKind
 
 	// A Captured message names its From as the contract does, and the nullable parts as null.
 	// goverter:map FromEmail From
@@ -1606,7 +1610,7 @@ type Converter interface {
 	TagsListPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListOK
 	ContactTagCountsListPage(source pagination.Page[contacts.TagCount]) *siteapi.SiteContactTagCountsListOK
 	TagsListForContactPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListForContactOK
-	TransactionalEmailsListPage(source pagination.Page[*ent.OutboundMessage]) *siteapi.SiteTransactionalEmailsListOK
+	MessagesListPage(source pagination.Page[*ent.OutboundMessage]) *siteapi.SiteMessagesListOK
 	CapturedMessagesListPage(source pagination.Page[*ent.CapturedMessage]) *siteapi.SiteCapturedMessagesListOK
 	SkippedEntriesListPage(source pagination.Page[*ent.AutomationSkippedEntry]) *siteapi.SiteSkippedEntriesListOK
 	EnrollmentsListPage(source pagination.Page[*ent.AutomationRun]) *siteapi.SiteEnrollmentsListOK
@@ -2264,36 +2268,9 @@ func timestamp(t time.Time) siteapi.Timestamp {
 	return siteapi.Timestamp(t)
 }
 
-// transactionalChannel maps the Outbound message channel onto the transactional
-// send channel enum (email is the only channel built).
-func transactionalChannel(channels.Channel) siteapi.SiteTransactionalEmailChannel {
-	return siteapi.SiteTransactionalEmailChannelEmail
-}
-
-// transactionalDeliveryState maps an Outbound message's delivery state onto the transactional
-// send status enum.
-func transactionalDeliveryState(m *ent.OutboundMessage) siteapi.SiteTransactionalEmailDeliveryState {
-	switch m.DeliveryState {
-	case deliverystate.Sent:
-		return siteapi.SiteTransactionalEmailDeliveryStateSent
-	case deliverystate.Skipped:
-		return siteapi.SiteTransactionalEmailDeliveryStateSuppressed
-	case deliverystate.Failed:
-		return siteapi.SiteTransactionalEmailDeliveryStateFailed
-	case deliverystate.Unconfirmed:
-		return siteapi.SiteTransactionalEmailDeliveryStateUnconfirmed
-	case deliverystate.Pending:
-		return siteapi.SiteTransactionalEmailDeliveryStatePending
-	}
-	return siteapi.SiteTransactionalEmailDeliveryStatePending
-}
-
-// transactionalError exposes the failure text only for a failed send.
-func transactionalError(m *ent.OutboundMessage) siteapi.NilString {
-	if m.DeliveryState != deliverystate.Failed || m.Failure == nil {
-		return siteapi.NilString{Null: true}
-	}
-	return siteapi.NewNilString(messagefailure.Words(*m.Failure).In(i18n.Instance()))
+// messageDeliveryState is where the message is in its delivery, which the Outbound messages module decides.
+func messageDeliveryState(c Converter, m *ent.OutboundMessage) siteapi.MessageDeliveryState {
+	return c.DeliveryStateToResource(outboundmessages.DeliveryStateOf(m))
 }
 
 // optStepID is a Step id absent when there is none.

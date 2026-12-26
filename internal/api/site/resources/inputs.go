@@ -70,10 +70,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -501,7 +501,8 @@ type Inputs interface {
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
 	AuditExportFilter(source siteapi.SiteAuditExportParams) events.AuditFilter
-	// goverter:ignore CreatedAfter CreatedBefore
+	// goverter:map CreatedAfter | optTimestampIn
+	// goverter:map CreatedBefore | optTimestampIn
 	EventsLogFilter(source siteapi.SiteEventsListParams) eventlogpage.LogFilter
 	// goverter:map Source | trackingSourceIn
 	// goverter:map Call | trackingCallIn
@@ -518,15 +519,17 @@ type Inputs interface {
 	// goverter:map Schedule | optLocalScheduleIn
 	// goverter:ignore WorkspaceZone
 	BroadcastOutsideWindow(source *siteapi.SiteSendingWindowForecastInput) (broadcasts.WindowInput, error)
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateSent Sent
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed Failed
-	// goverter:enum:map SiteTransactionalEmailDeliveryStatePending Pending
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateSuppressed Skipped
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateUnconfirmed Unconfirmed
-	// goverter:enum:transform value
-	TransactionalStatus(source siteapi.SiteTransactionalEmailDeliveryState) deliverystate.State
+	// goverter:map Kind Kinds
+	// goverter:map Channel Channels
 	// goverter:map DeliveryState DeliveryStates
-	TransactionalListFilter(source siteapi.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter
+	// goverter:map CreatedAfter | optTimestampIn
+	// goverter:map CreatedBefore | optTimestampIn
+	// goverter:ignore BroadcastID AutomationID
+	MessagesListFilter(source siteapi.SiteMessagesListParams) outboundmessages.ListFilter
+	// goverter:enum:transform value
+	MessageKind(source siteapi.MessageKind) messagekind.Kind
+	// goverter:enum:transform value
+	MessageDeliveryState(source siteapi.MessageDeliveryState) outboundmessages.DeliveryState
 	// goverter:map State States
 	AutomationsListFilter(source siteapi.SiteAutomationsListParams) automations.ListFilter
 	EnrollmentTargetFilter(source siteapi.SiteAutomationEnrollmentTargetsListParams) automations.EnrollmentTargetFilter
@@ -554,7 +557,8 @@ type Inputs interface {
 	// goverter:map Channel | anyChannelIn
 	// goverter:map ChannelState States
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
-	// goverter:ignore CreatedAfter UpdatedAfter
+	// goverter:map CreatedAfter | optTimestampIn
+	// goverter:map UpdatedAfter | optTimestampIn
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
 	// The Contacts selected in the list to erase and the count the Member confirmed (ADR 0283). The
 	// filter is the request's query (ContactsSelectionFilter) and the actor its Member, which the handler
@@ -569,7 +573,8 @@ type Inputs interface {
 	// goverter:map Channel | anyChannelIn
 	// goverter:map ChannelState States
 	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
-	// goverter:ignore CreatedAfter UpdatedAfter
+	// goverter:map CreatedAfter | optTimestampIn
+	// goverter:map UpdatedAfter | optTimestampIn
 	ContactsSelectionFilter(source siteapi.SiteContactErasuresCreateParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind

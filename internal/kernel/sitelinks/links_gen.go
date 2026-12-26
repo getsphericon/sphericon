@@ -417,6 +417,11 @@ func MembershipsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/memberships").Link(workspaceId)
 }
 
+// MessagesList is the link of GET /ui/workspaces/{workspaceId}/messages (SiteMessages_list).
+func MessagesList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/messages").Link(workspaceId)
+}
+
 // OAuthDescribe is the link of GET /ui/oauth/authorization (SiteOAuth_describe).
 func OAuthDescribe() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/oauth/authorization").Link()
@@ -645,11 +650,6 @@ func TopicsList(workspaceId string) applink.Link {
 // TrackingDomainsList is the link of GET /ui/workspaces/{workspaceId}/tracking-domains (SiteTrackingDomains_list).
 func TrackingDomainsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/tracking-domains").Link(workspaceId)
-}
-
-// TransactionalEmailsList is the link of GET /ui/workspaces/{workspaceId}/transactional-emails (SiteTransactionalEmails_list).
-func TransactionalEmailsList(workspaceId string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/transactional-emails").Link(workspaceId)
 }
 
 // UserGetMe is the link of GET /ui/me (SiteUser_getMe).

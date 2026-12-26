@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ContactCell } from '../../components/ContactCell.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
+import { GridSinceFilter } from '../../components/DateFilters.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddSplitButton, EmptyAddLink } from '../../components/PageHeader.tsx'
@@ -301,6 +302,14 @@ export function ContactsListPage() {
               <DataGrid.SelectFilter column="country" searchable data={countryOptions} />
               <ChannelFilter channel={search.channel} states={search.channelState ?? []} />
               <LeftTopicFilter workspaceId={workspaceId} picked={search.leftTopic ?? []} />
+              <GridSinceFilter
+                column="createdAfter"
+                label={t(($) => $.contacts.createdSinceFilter)}
+              />
+              <GridSinceFilter
+                column="updatedAfter"
+                label={t(($) => $.contacts.updatedSinceFilter)}
+              />
             </>
           ),
         }}
@@ -326,7 +335,14 @@ export function ContactsListPage() {
         }}
         // The Tags, the Channel and the state are filtered by, not shown as columns: a row stays one
         // line, and the Channels column shows the states.
-        columnVisibility={{ tags: false, channel: false, channelState: false, leftTopic: false }}
+        columnVisibility={{
+          tags: false,
+          channel: false,
+          channelState: false,
+          leftTopic: false,
+          createdAfter: false,
+          updatedAfter: false,
+        }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         selection={{
           rowId: (record) => record.id,
@@ -377,6 +393,18 @@ export function ContactsListPage() {
             id: 'channelState',
             accessorFn: () => undefined,
             header: t(($) => $.contacts.channelFilter.state),
+            filterFn: selectFilterFn,
+          },
+          {
+            id: 'createdAfter',
+            accessorFn: () => undefined,
+            header: t(($) => $.contacts.createdSinceFilter),
+            filterFn: selectFilterFn,
+          },
+          {
+            id: 'updatedAfter',
+            accessorFn: () => undefined,
+            header: t(($) => $.contacts.updatedSinceFilter),
             filterFn: selectFilterFn,
           },
           {

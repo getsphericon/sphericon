@@ -14,6 +14,7 @@ export const conceptGuides = {
   domains: 'guide-deliverability',
   enrollments: 'guide-sending',
   liveEvents: 'guide-tracking',
+  messages: 'guide-sending',
   onsiteForms: 'guide-tracking',
   rules: 'guide-sending',
   segments: 'guide-segments',
@@ -23,7 +24,6 @@ export const conceptGuides = {
   tags: 'guide-app',
   templates: 'guide-sending',
   topics: 'guide-deliverability',
-  transactionalEmails: 'guide-sending',
   webhooks: 'guide-webhooks',
 } as const satisfies Record<string, DocsLinkId>
 

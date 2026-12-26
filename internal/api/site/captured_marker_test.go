@@ -28,14 +28,14 @@ func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t 
 	_, err = sendInboxFirstTransactional(t, env, "held@example.com")
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	page, err := jane.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID)})
+	page, err := jane.SiteMessagesList(t.Context(), siteapi.SiteMessagesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID)})
 	require.NoError(t, err)
 
-	captured := lo.SliceToMap(page.Items, func(item siteapi.SiteTransactionalEmailResource) (int64, bool) {
+	captured := lo.SliceToMap(page.Items, func(item siteapi.SiteMessageResource) (int64, bool) {
 		return testhelper.Key(item.ID), item.Captured
 	})
 	assert.True(t, captured[testhelper.Key(kept.ID)])
-	capturedIDs := lo.FilterMap(page.Items, func(item siteapi.SiteTransactionalEmailResource, _ int) (int64, bool) {
+	capturedIDs := lo.FilterMap(page.Items, func(item siteapi.SiteMessageResource, _ int) (int64, bool) {
 		return testhelper.Key(item.ID), item.Captured
 	})
 	assert.Equal(t, []int64{testhelper.Key(kept.ID)}, capturedIDs, "a message sent any other way is not captured")

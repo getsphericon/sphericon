@@ -360,3 +360,28 @@ func TestSiteEventsRedactedMeansAnonymizedByAnErasure(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotContains(t, string(body), "redacted")
 }
+
+// The window is of the time an Event was recorded: of Acme's courses started, one was recorded two
+// days before the fixtures' instant and one six.
+func TestSiteEventsListKeepsTheEventsRecordedInAWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	between := siteapi.NewOptTimestamp(siteapi.Timestamp(env.FixturesNow().Add(-96 * time.Hour)))
+
+	ids := func(params siteapi.SiteEventsListParams) []siteapi.EntityID {
+		params.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+		params.Action = siteapi.NewOptString("course_started")
+		res, err := c.SiteEventsList(t.Context(), params)
+		require.NoError(t, err)
+		return lo.Map(res.Items, func(item siteapi.SiteEventResource, _ int) siteapi.EntityID { return item.ID })
+	}
+	recent := testhelper.EID[siteapi.EntityID](101)
+	older := testhelper.EID[siteapi.EntityID](106)
+
+	after := ids(siteapi.SiteEventsListParams{CreatedAfter: between})
+	assert.Contains(t, after, recent)
+	assert.NotContains(t, after, older)
+	before := ids(siteapi.SiteEventsListParams{CreatedBefore: between})
+	assert.Contains(t, before, older)
+	assert.NotContains(t, before, recent)
+}

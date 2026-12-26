@@ -2070,6 +2070,15 @@ func (UnimplementedHandler) SiteMembershipsUpdate(ctx context.Context, req *Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteMessagesList implements SiteMessages_list operation.
+//
+// List the Workspace's messages of every kind and Channel, newest first.
+//
+// GET /workspaces/{workspaceId}/messages
+func (UnimplementedHandler) SiteMessagesList(ctx context.Context, params SiteMessagesListParams) (r *SiteMessagesListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteOAuthConsent implements SiteOAuth_consent operation.
 //
 // Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
@@ -3432,15 +3441,6 @@ func (UnimplementedHandler) SiteTrackingDomainsRemove(ctx context.Context, param
 //
 // POST /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify
 func (UnimplementedHandler) SiteTrackingDomainsVerify(ctx context.Context, params SiteTrackingDomainsVerifyParams) (r *TrackingDomainResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteTransactionalEmailsList implements SiteTransactionalEmails_list operation.
-//
-// List transactional sends, most recent first.
-//
-// GET /workspaces/{workspaceId}/transactional-emails
-func (UnimplementedHandler) SiteTransactionalEmailsList(ctx context.Context, params SiteTransactionalEmailsListParams) (r *SiteTransactionalEmailsListOK, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

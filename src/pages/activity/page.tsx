@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { GridPeriodFilter } from '../../components/DateFilters.tsx'
 import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { Icon } from '../../components/Icon.tsx'
@@ -111,6 +112,7 @@ export function ActivityPage() {
               searchable
               data={actionOptions}
             />
+            <GridPeriodFilter label={t(($) => $.activity.period)} />
             <ActiveTableFilters filters={filters} />
           </>
         ),
@@ -124,7 +126,12 @@ export function ActivityPage() {
       }
       empty={{ title: t(($) => $.activity.noRecords) }}
       // A send's filter is the URL's, named by its pill in the toolbar: its column is hidden.
-      columnVisibility={{ broadcastId: false, automationId: false }}
+      columnVisibility={{
+        broadcastId: false,
+        automationId: false,
+        createdAfter: false,
+        createdBefore: false,
+      }}
       rowClick={{
         expand: { content: (record) => <EventRowDetails record={record} detailed /> },
       }}
@@ -151,6 +158,8 @@ export function ActivityPage() {
         },
         { id: 'broadcastId', accessorFn: () => undefined, filterFn: selectFilterFn },
         { id: 'automationId', accessorFn: () => undefined, filterFn: selectFilterFn },
+        { id: 'createdAfter', accessorFn: () => undefined, filterFn: selectFilterFn },
+        { id: 'createdBefore', accessorFn: () => undefined, filterFn: selectFilterFn },
         {
           id: 'subject',
           header: t(($) => $.activity.subject),

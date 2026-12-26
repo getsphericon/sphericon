@@ -29,6 +29,10 @@ export const listTextSearch = z.object({ search: z.coerce.string().optional().ca
 // holds a filter its chip does not show.
 export const toggleFilterParam = z.literal(true).optional().catch(undefined)
 
+// An instant a list's date filter holds (`createdAfter`), as the list's query takes it; anything
+// else is dropped.
+export const instantParam = z.iso.datetime().optional().catch(undefined)
+
 // The search of a list of archivable resources: `archived` is the filter of its hidden column
 // `archived`, whose chip lists the archived rows instead of the kept ones.
 export const archivableSearch = pagedSearch.extend({ archived: toggleFilterParam })

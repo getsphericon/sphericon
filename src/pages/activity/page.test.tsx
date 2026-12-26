@@ -1,15 +1,18 @@
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
   getSiteEventsActionsMockHandler,
   getSiteEventsListMockHandler,
 } from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteEventsListUrl } from '../../generated/site-orval/site-events/site-events.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, page, siteEvent, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { startOfDay } from '../../utils/datetime.ts'
 import { ActivityPage } from './page.tsx'
 
 const mount = routeMount(activityRoute, { workspaceId: '101' })
@@ -84,4 +87,31 @@ test('says an email event of a send through a Test inbox was captured, not deliv
     .element(screen.getByRole('link', { name: 'Open contact profile' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByText('Captured, not delivered')).toBeInTheDocument()
+})
+
+test('the period in the URL search filters the feed and shows on its control', async () => {
+  const createdAfter = startOfDay('2026-03-01')
+  const createdBefore = startOfDay('2026-03-08')
+  const requested: { createdAfter: string | null; createdBefore: string | null }[] = []
+  worker.use(
+    noActions(),
+    http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
+      const params = new URL(request.url).searchParams
+      requested.push({
+        createdAfter: params.get('createdAfter'),
+        createdBefore: params.get('createdBefore'),
+      })
+      return HttpResponse.json(page([]))
+    }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <ActivityPage />,
+    withSearch(mount, { createdAfter, createdBefore }),
+  )
+
+  await expect
+    .element(screen.getByRole('button', { name: 'Period' }))
+    .toHaveTextContent('03/01/2026 – 03/07/2026')
+  expect(requested).toContainEqual({ createdAfter, createdBefore })
 })

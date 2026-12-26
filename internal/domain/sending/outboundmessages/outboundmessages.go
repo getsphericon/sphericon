@@ -67,7 +67,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
-	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -1358,26 +1357,6 @@ func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.Outbou
 		return Result{}, err
 	}
 	return Result{Outcome: Sent, MessageID: msg.ID}, nil
-}
-
-// TransactionalListFilter narrows the Transactional list: to the recipients that contain Search,
-// ignoring case, and to some delivery states (every one when empty).
-type TransactionalListFilter struct {
-	Search         string
-	DeliveryStates []deliverystate.State
-}
-
-// ListTransactional returns one page of the Workspace's Transactional Outbound messages,
-// most recent first.
-func (m *Module) ListTransactional(ctx context.Context, s *ent.Scoped, p pagination.Params, filter TransactionalListFilter) (pagination.Page[*ent.OutboundMessage], error) {
-	q := s.OutboundMessage().Query().Where(outboundmessage.KindEQ(messagekind.Transactional))
-	if filter.Search != "" {
-		q.Where(outboundmessage.DestinationContainsFold(filter.Search))
-	}
-	if len(filter.DeliveryStates) > 0 {
-		q.Where(outboundmessage.DeliveryStateIn(filter.DeliveryStates...))
-	}
-	return pagination.List(ctx, p, q.Order(ent.Desc(outboundmessage.FieldID)))
 }
 
 // recordOptedOut records that the person at target stopped at the provider, which refused the send

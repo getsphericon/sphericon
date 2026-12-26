@@ -81,6 +81,7 @@ import { Route as WorkspacesWorkspaceIdCapturedMessagesIndexRouteImport } from '
 import { Route as WorkspacesWorkspaceIdContactsNewRouteImport } from './../../src/routes/workspaces/$workspaceId/contacts/new.tsx'
 import { Route as WorkspacesWorkspaceIdContactsContactIdRouteRouteImport } from './../../src/routes/workspaces/$workspaceId/contacts_/$contactId/route.tsx'
 import { Route as WorkspacesWorkspaceIdCustomFieldsIndexRouteImport } from './../../src/routes/workspaces/$workspaceId/custom-fields/index.tsx'
+import { Route as WorkspacesWorkspaceIdMessagesIndexRouteImport } from './../../src/routes/workspaces/$workspaceId/messages/index.tsx'
 import { Route as WorkspacesWorkspaceIdOnsiteFormsNewRouteImport } from './../../src/routes/workspaces/$workspaceId/onsite-forms/new.tsx'
 import { Route as WorkspacesWorkspaceIdRulesIndexRouteImport } from './../../src/routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as WorkspacesWorkspaceIdRulesNewRouteImport } from './../../src/routes/workspaces/$workspaceId/rules/new.tsx'
@@ -102,7 +103,6 @@ import { Route as WorkspacesWorkspaceIdTagsIndexRouteImport } from './../../src/
 import { Route as WorkspacesWorkspaceIdTemplatesIndexRouteImport } from './../../src/routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesNewRouteImport } from './../../src/routes/workspaces/$workspaceId/templates/new.tsx'
 import { Route as WorkspacesWorkspaceIdTopicsNewRouteImport } from './../../src/routes/workspaces/$workspaceId/topics/new.tsx'
-import { Route as WorkspacesWorkspaceIdTransactionalEmailsIndexRouteImport } from './../../src/routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { Route as ConsoleAuthedEnterpriseWorkspacesDotindexRouteImport } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { Route as ConsoleAuthedEnterpriseWorkspacesDotworkspaceIdRouteImport } from './routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEmailIndexRouteImport } from './../../src/routes/workspaces/$workspaceId/analytics/email/index.tsx'
@@ -770,6 +770,16 @@ const WorkspacesWorkspaceIdCustomFieldsIndexRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdMessagesIndexRoute =
+  WorkspacesWorkspaceIdMessagesIndexRouteImport.update({
+    id: '/messages/',
+    path: '/messages/',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../../src/routes/workspaces/$workspaceId/messages/index.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdOnsiteFormsNewRoute =
   WorkspacesWorkspaceIdOnsiteFormsNewRouteImport.update({
     id: '/new',
@@ -977,16 +987,6 @@ const WorkspacesWorkspaceIdTopicsNewRoute =
     getParentRoute: () => WorkspacesWorkspaceIdTopicsRoute,
   } as any).lazy(() =>
     import('./../../src/routes/workspaces/$workspaceId/topics/new.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
-const WorkspacesWorkspaceIdTransactionalEmailsIndexRoute =
-  WorkspacesWorkspaceIdTransactionalEmailsIndexRouteImport.update({
-    id: '/transactional-emails/',
-    path: '/transactional-emails/',
-    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
-  } as any).lazy(() =>
-    import('./../../src/routes/workspaces/$workspaceId/transactional-emails/index.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1660,12 +1660,12 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/analytics/': typeof WorkspacesWorkspaceIdAnalyticsIndexRoute
   '/workspaces/$workspaceId/captured-messages/': typeof WorkspacesWorkspaceIdCapturedMessagesIndexRoute
   '/workspaces/$workspaceId/custom-fields/': typeof WorkspacesWorkspaceIdCustomFieldsIndexRoute
+  '/workspaces/$workspaceId/messages/': typeof WorkspacesWorkspaceIdMessagesIndexRoute
   '/workspaces/$workspaceId/rules/': typeof WorkspacesWorkspaceIdRulesIndexRoute
   '/workspaces/$workspaceId/segments/': typeof WorkspacesWorkspaceIdSegmentsIndexRoute
   '/workspaces/$workspaceId/settings/': typeof WorkspacesWorkspaceIdSettingsIndexRoute
   '/workspaces/$workspaceId/tags/': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
-  '/workspaces/$workspaceId/transactional-emails/': typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
   '/console/workspaces/$workspaceId': typeof ConsoleAuthedEnterpriseWorkspacesDotworkspaceIdRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
@@ -1802,12 +1802,12 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/analytics': typeof WorkspacesWorkspaceIdAnalyticsIndexRoute
   '/workspaces/$workspaceId/captured-messages': typeof WorkspacesWorkspaceIdCapturedMessagesIndexRoute
   '/workspaces/$workspaceId/custom-fields': typeof WorkspacesWorkspaceIdCustomFieldsIndexRoute
+  '/workspaces/$workspaceId/messages': typeof WorkspacesWorkspaceIdMessagesIndexRoute
   '/workspaces/$workspaceId/rules': typeof WorkspacesWorkspaceIdRulesIndexRoute
   '/workspaces/$workspaceId/segments': typeof WorkspacesWorkspaceIdSegmentsIndexRoute
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsIndexRoute
   '/workspaces/$workspaceId/tags': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
-  '/workspaces/$workspaceId/transactional-emails': typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
   '/console/workspaces/$workspaceId': typeof ConsoleAuthedEnterpriseWorkspacesDotworkspaceIdRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
@@ -1955,12 +1955,12 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/analytics/': typeof WorkspacesWorkspaceIdAnalyticsIndexRoute
   '/workspaces/$workspaceId/captured-messages/': typeof WorkspacesWorkspaceIdCapturedMessagesIndexRoute
   '/workspaces/$workspaceId/custom-fields/': typeof WorkspacesWorkspaceIdCustomFieldsIndexRoute
+  '/workspaces/$workspaceId/messages/': typeof WorkspacesWorkspaceIdMessagesIndexRoute
   '/workspaces/$workspaceId/rules/': typeof WorkspacesWorkspaceIdRulesIndexRoute
   '/workspaces/$workspaceId/segments/': typeof WorkspacesWorkspaceIdSegmentsIndexRoute
   '/workspaces/$workspaceId/settings/': typeof WorkspacesWorkspaceIdSettingsIndexRoute
   '/workspaces/$workspaceId/tags/': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
-  '/workspaces/$workspaceId/transactional-emails/': typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
   '/console/_authed/_enterprise/workspaces/$workspaceId': typeof ConsoleAuthedEnterpriseWorkspacesDotworkspaceIdRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
@@ -2107,12 +2107,12 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/'
     | '/workspaces/$workspaceId/captured-messages/'
     | '/workspaces/$workspaceId/custom-fields/'
+    | '/workspaces/$workspaceId/messages/'
     | '/workspaces/$workspaceId/rules/'
     | '/workspaces/$workspaceId/segments/'
     | '/workspaces/$workspaceId/settings/'
     | '/workspaces/$workspaceId/tags/'
     | '/workspaces/$workspaceId/templates/'
-    | '/workspaces/$workspaceId/transactional-emails/'
     | '/console/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
@@ -2249,12 +2249,12 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics'
     | '/workspaces/$workspaceId/captured-messages'
     | '/workspaces/$workspaceId/custom-fields'
+    | '/workspaces/$workspaceId/messages'
     | '/workspaces/$workspaceId/rules'
     | '/workspaces/$workspaceId/segments'
     | '/workspaces/$workspaceId/settings'
     | '/workspaces/$workspaceId/tags'
     | '/workspaces/$workspaceId/templates'
-    | '/workspaces/$workspaceId/transactional-emails'
     | '/console/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
@@ -2401,12 +2401,12 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/'
     | '/workspaces/$workspaceId/captured-messages/'
     | '/workspaces/$workspaceId/custom-fields/'
+    | '/workspaces/$workspaceId/messages/'
     | '/workspaces/$workspaceId/rules/'
     | '/workspaces/$workspaceId/segments/'
     | '/workspaces/$workspaceId/settings/'
     | '/workspaces/$workspaceId/tags/'
     | '/workspaces/$workspaceId/templates/'
-    | '/workspaces/$workspaceId/transactional-emails/'
     | '/console/_authed/_enterprise/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
@@ -2999,6 +2999,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdCustomFieldsIndexRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/messages/': {
+      id: '/workspaces/$workspaceId/messages/'
+      path: '/messages'
+      fullPath: '/workspaces/$workspaceId/messages/'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdMessagesIndexRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
     '/workspaces/$workspaceId/onsite-forms/new': {
       id: '/workspaces/$workspaceId/onsite-forms/new'
       path: '/new'
@@ -3145,13 +3152,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspaces/$workspaceId/topics/new'
       preLoaderRoute: typeof WorkspacesWorkspaceIdTopicsNewRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdTopicsRoute
-    }
-    '/workspaces/$workspaceId/transactional-emails/': {
-      id: '/workspaces/$workspaceId/transactional-emails/'
-      path: '/transactional-emails'
-      fullPath: '/workspaces/$workspaceId/transactional-emails/'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
     '/console/_authed/_enterprise/workspaces/': {
       id: '/console/_authed/_enterprise/workspaces/'
@@ -4095,11 +4095,11 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdTemplatesNewRoute: typeof WorkspacesWorkspaceIdTemplatesNewRoute
   WorkspacesWorkspaceIdCapturedMessagesIndexRoute: typeof WorkspacesWorkspaceIdCapturedMessagesIndexRoute
   WorkspacesWorkspaceIdCustomFieldsIndexRoute: typeof WorkspacesWorkspaceIdCustomFieldsIndexRoute
+  WorkspacesWorkspaceIdMessagesIndexRoute: typeof WorkspacesWorkspaceIdMessagesIndexRoute
   WorkspacesWorkspaceIdRulesIndexRoute: typeof WorkspacesWorkspaceIdRulesIndexRoute
   WorkspacesWorkspaceIdSegmentsIndexRoute: typeof WorkspacesWorkspaceIdSegmentsIndexRoute
   WorkspacesWorkspaceIdTagsIndexRoute: typeof WorkspacesWorkspaceIdTagsIndexRoute
   WorkspacesWorkspaceIdTemplatesIndexRoute: typeof WorkspacesWorkspaceIdTemplatesIndexRoute
-  WorkspacesWorkspaceIdTransactionalEmailsIndexRoute: typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
   WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute
   WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute
   WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute
@@ -4156,14 +4156,14 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdCapturedMessagesIndexRoute,
     WorkspacesWorkspaceIdCustomFieldsIndexRoute:
       WorkspacesWorkspaceIdCustomFieldsIndexRoute,
+    WorkspacesWorkspaceIdMessagesIndexRoute:
+      WorkspacesWorkspaceIdMessagesIndexRoute,
     WorkspacesWorkspaceIdRulesIndexRoute: WorkspacesWorkspaceIdRulesIndexRoute,
     WorkspacesWorkspaceIdSegmentsIndexRoute:
       WorkspacesWorkspaceIdSegmentsIndexRoute,
     WorkspacesWorkspaceIdTagsIndexRoute: WorkspacesWorkspaceIdTagsIndexRoute,
     WorkspacesWorkspaceIdTemplatesIndexRoute:
       WorkspacesWorkspaceIdTemplatesIndexRoute,
-    WorkspacesWorkspaceIdTransactionalEmailsIndexRoute:
-      WorkspacesWorkspaceIdTransactionalEmailsIndexRoute,
     WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute:
       WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute,
     WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute:

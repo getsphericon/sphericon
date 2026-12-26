@@ -65,6 +65,7 @@
     "noRecords": "Aún no hay eventos",
     "occurredAt": "Ocurrió el",
     "openContact": "Abrir el perfil del contacto",
+    "period": "Periodo",
     "properties": "Propiedades",
     "subject": "Asunto",
     "subjectId": "ID del sujeto",
@@ -94,6 +95,7 @@
     "exportErrorTitle": "No se pudieron exportar los datos del contacto",
     "firingsLoadErrorTitle": "No se pudieron cargar las ejecuciones",
     "loadErrorTitle": "No se pudieron cargar los contactos",
+    "messagesLoadErrorTitle": "No se pudieron cargar los mensajes",
     "ruleDeleteErrorTitle": "No se pudo eliminar la regla",
     "ruleDryRunErrorTitle": "No se pudo probar la regla",
     "ruleLoadErrorTitle": "No se pudieron cargar las reglas",
@@ -113,8 +115,7 @@
     "topicArchiveErrorTitle": "No se pudo archivar el tema",
     "topicLoadErrorTitle": "No se pudieron cargar los temas",
     "topicRestoreErrorTitle": "No se pudo restaurar el tema",
-    "topicSaveErrorTitle": "No se pudo guardar el tema",
-    "transactionalEmailsLoadErrorTitle": "No se pudieron cargar los correos transaccionales"
+    "topicSaveErrorTitle": "No se pudo guardar el tema"
   },
   "analytics": {
     "channels": {
@@ -2300,6 +2301,7 @@
     "confirmationRequestConfirmTitle": "Enviar correo de confirmación",
     "confirmationRequestError": "No se pudo enviar la solicitud de confirmación",
     "confirmationRequestSent": "El correo de confirmación va en camino",
+    "createdSinceFilter": "Creados desde",
     "detailsTitle": "Detalles",
     "emailBrand": "Marca",
     "emailConfirmedAt": "Confirmado",
@@ -2454,7 +2456,8 @@
     "trackingSince": "Desde el {{at}}",
     "trackingState": "Seguimiento",
     "trackingTitle": "Seguimiento de actividad",
-    "updatedAt": "Actualizado el"
+    "updatedAt": "Actualizado el",
+    "updatedSinceFilter": "Actualizados desde"
   },
   "createWorkspace": {
     "errorTitle": "No se pudo crear el espacio de trabajo",
@@ -2493,6 +2496,13 @@
     "rowsOne": "Filas: {count}",
     "selectAll": "Seleccionar todas las filas de la página",
     "selectRow": "Seleccionar fila"
+  },
+  "dateFilter": {
+    "anyTime": "Cualquier momento",
+    "last30Days": "Últimos 30 días",
+    "last7Days": "Últimos 7 días",
+    "since": "{{filter}}: {{day}}",
+    "today": "Hoy"
   },
   "deletedWorkspaces": {
     "erasedOn": "se borra el {{date}}",
@@ -2914,6 +2924,37 @@
     "revenue": "Ingresos",
     "stillAccruing": "Se siguen acumulando hasta el {{date}}"
   },
+  "messages": {
+    "captured": "Capturado, no entregado",
+    "channelLabel": "Canal",
+    "destinationLabel": "Destinatario",
+    "errorLabel": "Error",
+    "kind": {
+      "automation": "Automatización",
+      "broadcast": "Campaña",
+      "confirmation": "Confirmación",
+      "preference": "Enlace de preferencias",
+      "transactional": "Transaccional"
+    },
+    "kindLabel": "Tipo",
+    "noRecords": "Todavía no hay mensajes",
+    "period": "Envío",
+    "searchPlaceholder": "Buscar por destinatario",
+    "sentAtLabel": "Enviado el",
+    "status": {
+      "bounced": "Rebotado",
+      "delivered": "Entregado",
+      "failed": "Fallido",
+      "pending": "Pendiente",
+      "sent": "Enviado",
+      "skipped": "Omitido",
+      "unconfirmed": "Sin confirmar",
+      "undelivered": "No entregado"
+    },
+    "statusLabel": "Estado",
+    "subjectLabel": "Asunto",
+    "title": "Mensajes"
+  },
   "missingPermission": "No tienes permiso para añadir esto. Un propietario o administrador de este espacio de trabajo puede dártelo.",
   "nav": {
     "activity": "Actividad",
@@ -2928,6 +2969,7 @@
     "customFields": "Campos personalizados",
     "docs": "Documentación",
     "emails": "Correos",
+    "messages": "Mensajes",
     "onsiteForms": "Formularios del sitio",
     "overview": "Resumen",
     "people": "Personas",
@@ -2937,8 +2979,7 @@
     "suppressions": "Lista de supresión",
     "tags": "Etiquetas",
     "templates": "Plantillas",
-    "topics": "Temas",
-    "transactionalEmails": "Correos transaccionales"
+    "topics": "Temas"
   },
   "notFound": {
     "description": "La página que buscas no existe o se ha movido",
@@ -3297,6 +3338,7 @@
     "domains": "Un dominio de envío es el dominio desde el que llega tu correo, como example.com",
     "enrollments": "Una inscripción es el recorrido de un contacto por una automatización, paso a paso",
     "liveEvents": "Lo que envían tus fuentes de datos, a medida que llega, como una visita a una página o un pedido",
+    "messages": "Un mensaje es un correo, un SMS o un mensaje de Telegram, enviado u omitido",
     "onsiteForms": "Un formulario del sitio se muestra en tu web, como una ventana emergente que recoge correos",
     "rules": "Una regla actúa en cuanto se registra un evento, por ejemplo etiquetando a quien vio los precios",
     "segments": "Los segmentos son condiciones guardadas que seleccionan contactos, como «Compró este mes»",
@@ -3306,7 +3348,6 @@
     "tags": "Una etiqueta es una marca en un contacto, como «VIP»",
     "templates": "Una plantilla es un correo del que parten los mensajes nuevos, como el diseño de un boletín",
     "topics": "Un tema es un asunto del que una persona puede darse de baja en bloque, como «Promociones»",
-    "transactionalEmails": "Un correo transaccional es el que tu aplicación envía a una persona, como un recibo",
     "webhooks": "Un webhook envía eventos a tu servidor a medida que ocurren, como un mensaje entregado"
   },
   "pageTitles": {
@@ -3847,7 +3888,6 @@
       "anyAction": "Cualquier acción",
       "anyActor": "Cualquiera",
       "anyTarget": "Cualquier objeto",
-      "anyTime": "Cualquier momento",
       "changedMarker": "cambiado",
       "chipActor": "Autor n.º {{value}}",
       "chipIp": "IP {{value}}",
@@ -3862,8 +3902,6 @@
       "kindStaff": "Personal de Sphericon",
       "kindSystem": "Sistema",
       "kindUser": "Usuario",
-      "last30Days": "Últimos 30 días",
-      "last7Days": "Últimos 7 días",
       "loadError": "Error al cargar el registro de auditoría",
       "noMatches": "Ninguna entrada coincide con los filtros",
       "period": "Periodo",
@@ -3882,7 +3920,6 @@
       "target": "Objeto",
       "targetType": "Tipo de objeto",
       "time": "Hora",
-      "today": "Hoy",
       "viaAgentConnection": "mediante {{client}} ({{host}})",
       "viaAgentConnectionNoHost": "mediante {{client}} (sin host)",
       "viaPersonalToken": "mediante el token personal {{name}}",
@@ -5525,22 +5562,6 @@
     "noRecords": "Aún no hay temas",
     "rename": "Cambiar nombre",
     "renameTitle": "Cambiar el nombre del tema"
-  },
-  "transactionalEmails": {
-    "captured": "Capturado, no entregado",
-    "destinationLabel": "Correo electrónico",
-    "errorLabel": "Error",
-    "noRecords": "Aún no hay correos transaccionales",
-    "sentAtLabel": "Enviado el",
-    "status": {
-      "failed": "Fallido",
-      "pending": "Pendiente",
-      "sent": "Enviado",
-      "suppressed": "Suprimido",
-      "unconfirmed": "Sin confirmar"
-    },
-    "statusLabel": "Estado",
-    "title": "Correos transaccionales"
   },
   "undoEmailChange": {
     "actionLabel": "Restablece tu contraseña",

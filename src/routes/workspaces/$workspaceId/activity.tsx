@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 import { getSiteEventsListQueryOptions } from '../../../generated/site-orval/site-events/site-events.ts'
 import { i18n } from '../../../i18n.ts'
-import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
+import { instantParam, pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
 import { eventsListParams } from '../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../utils/pageHead.ts'
 import { preload } from '../../../utils/preload.ts'
@@ -16,6 +16,8 @@ export const Route = createFileRoute('/workspaces/$workspaceId/activity')({
     action: z.string().optional().catch(undefined),
     broadcastId: z.coerce.string().optional().catch(undefined),
     automationId: z.coerce.string().optional().catch(undefined),
+    createdAfter: instantParam,
+    createdBefore: instantParam,
     page: pageParam,
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },

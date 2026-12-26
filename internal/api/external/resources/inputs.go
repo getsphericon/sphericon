@@ -262,8 +262,9 @@ type Inputs interface {
 	// goverter:map UpdatedAfter | optTimestampIn
 	// goverter:ignore Search Countries Channel States LeftTopicIDs
 	ContactsListFilter(source externalapi.ContactsListParams) contacts.Filter
-	// goverter:map Kind | messageKindIn
-	// goverter:map DeliveryState | messageDeliveryStateIn
+	// goverter:map Kind Kinds | messageKindsIn
+	// goverter:map DeliveryState DeliveryStates | messageDeliveryStatesIn
+	// goverter:ignore Search Channels
 	// goverter:map CreatedAfter | optTimestampIn
 	// goverter:map CreatedBefore | optTimestampIn
 	MessagesListFilter(source externalapi.MessagesListParams) outboundmessages.ListFilter
@@ -680,14 +681,19 @@ func contactTagsIn(o externalapi.OptString) []string {
 	return []string{name}
 }
 
-// messageKindIn is the kind a list of messages is narrowed to: empty for every one.
-func messageKindIn(c Inputs, o externalapi.OptMessageKind) messagekind.Kind {
-	return convert.Via(o, c.MessageKind)
+// messageKindsIn is the kinds a list of messages is narrowed to: none keeps every one.
+func messageKindsIn(c Inputs, o externalapi.OptMessageKind) []messagekind.Kind {
+	return convert.Via(o, func(kind externalapi.MessageKind) []messagekind.Kind {
+		return []messagekind.Kind{c.MessageKind(kind)}
+	})
 }
 
-// messageDeliveryStateIn is the delivery state a list of messages is narrowed to: empty for every one.
-func messageDeliveryStateIn(c Inputs, o externalapi.OptMessageDeliveryState) outboundmessages.DeliveryState {
-	return convert.Via(o, c.MessageDeliveryState)
+// messageDeliveryStatesIn is the delivery states a list of messages is narrowed to: none keeps every
+// one.
+func messageDeliveryStatesIn(c Inputs, o externalapi.OptMessageDeliveryState) []outboundmessages.DeliveryState {
+	return convert.Via(o, func(state externalapi.MessageDeliveryState) []outboundmessages.DeliveryState {
+		return []outboundmessages.DeliveryState{c.MessageDeliveryState(state)}
+	})
 }
 
 // timeIn is a required time as the module takes it.

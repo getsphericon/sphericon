@@ -7,10 +7,8 @@ import {
   Group,
   Stack,
   Text,
-  VisuallyHidden,
   useModalCloseGuard,
 } from '@mantine/core'
-import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
 import { IconHistory } from '@tabler/icons-react'
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
@@ -23,6 +21,7 @@ import type * as z from 'zod'
 import { ActionOption } from '../../components/ActionName.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
 import { CredentialNote } from '../../components/CredentialNote.tsx'
+import { PeriodInput } from '../../components/DateFilters.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -75,7 +74,6 @@ import {
 } from '../../utils/auditFilter.ts'
 import type { AuditChipField, AuditFilter } from '../../utils/auditFilter.ts'
 import { boundsOf } from '../../utils/bounds.ts'
-import { dayOf, daysBefore } from '../../utils/datetime.ts'
 import { displayValue } from '../../utils/displayValue.ts'
 import { auditListParams } from '../../utils/listParams.ts'
 
@@ -503,46 +501,6 @@ function RetentionControl({ workspaceId }: { workspaceId: string }) {
   )
 }
 
-function PeriodInput({
-  range,
-  onChange,
-}: {
-  range: DatesRangeValue<string>
-  onChange: (next: DatesRangeValue<string>) => void
-}) {
-  const { t } = useTranslation()
-  const timeZone = useTimeZone()
-  // The User's today (ADR 0068), whose days the period is read in.
-  const [today] = useState(() => dayOf(Date.now(), timeZone))
-
-  return (
-    <DatePickerInput
-      // Not the grid toolbar's size: the picker hands its size to its calendar too, which has none
-      // by that name. xs is the nearest Mantine size.
-      size="xs"
-      w={200}
-      miw={0}
-      type="range"
-      clearable
-      valueFormat="L"
-      // A label, not an aria-label: the button shows the period chosen (or "Any time"), and a name
-      // set with aria-label that leaves that text out would differ from what a voice user reads.
-      label={<VisuallyHidden>{t(($) => $.settings.auditLog.period)}</VisuallyHidden>}
-      // The label is inline-block, so even with its text hidden it holds a line above the input; as a
-      // block with nothing in flow it takes none, and the input sits level with the toolbar's others.
-      labelProps={{ display: 'block' }}
-      placeholder={t(($) => $.settings.auditLog.anyTime)}
-      presets={[
-        { value: [today, today], label: t(($) => $.settings.auditLog.today) },
-        { value: [daysBefore(today, 6), today], label: t(($) => $.settings.auditLog.last7Days) },
-        { value: [daysBefore(today, 29), today], label: t(($) => $.settings.auditLog.last30Days) },
-      ]}
-      value={range}
-      onChange={onChange}
-    />
-  )
-}
-
 // withCurrent offers the values of the log, and the filter's own value even when the log no
 // longer holds it, so a select never hides a filter that is applied.
 function withCurrent<T extends string>(values: T[], current: T | undefined) {
@@ -605,6 +563,7 @@ function FilterBar({ facets, filter, onFilterChange }: FilterProps & { facets: S
   return (
     <Group gap="xs">
       <PeriodInput
+        label={t(($) => $.settings.auditLog.period)}
         range={range}
         onChange={(next) => {
           setRange(next)
