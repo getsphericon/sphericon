@@ -18,7 +18,7 @@ COPY patches/ patches/
 
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build:tracker && pnpm build:enterprise
+RUN pnpm build:tracker && pnpm build
 
 # --- Stage 2: Go binary with embedded assets ---
 FROM golang:1.27.5-alpine3.25@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS gobuild
@@ -53,7 +53,6 @@ RUN apk add --no-cache ca-certificates tzdata \
 # for outbound TLS, the zoneinfo a TZ setting reads, an empty /tmp and the directories of uploads and keys.
 FROM scratch
 COPY LICENSE LICENSING.md /usr/share/licenses/sphericon/
-COPY ee/LICENSE /usr/share/licenses/sphericon/ee/
 COPY packages/analytics/LICENSE /usr/share/licenses/sphericon/packages/analytics/
 COPY --from=rootfs /rootfs/ /
 # The directories the volumes of uploaded pictures (compose.yaml) and of the Instance's own keys

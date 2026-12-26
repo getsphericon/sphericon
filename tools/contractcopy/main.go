@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	findings, err := contractcopy.Check(".", "openapi", "ee/openapi")
+	findings, err := contractcopy.Check(".", "openapi")
 	if err != nil {
 		log.Fatal(err)
 	}

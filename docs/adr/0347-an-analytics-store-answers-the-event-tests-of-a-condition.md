@@ -5,6 +5,10 @@ build: [3547]
 
 # An Analytics store answers the Event and Order tests of a Condition
 
+> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the store and its client are an
+> Edition's, in a module outside this repository. The core holds the port they fill, the log of removals
+> and the tables they read.
+
 Amends [[0029-segment-rules-compile-to-generated-predicates]] and
 [[0021-gdpr-erasure-and-export]].
 

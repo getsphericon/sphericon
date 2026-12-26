@@ -19,10 +19,6 @@ const found = [
     catalogs: read((language) => `internal/kernel/i18n/locales/${language}.json`),
   },
   { name: 'locales', catalogs: read((language) => `locales/${language}/translation.json`) },
-  {
-    name: 'ee/console/locales',
-    catalogs: read((language) => `ee/console/locales/${language}/edition.json`),
-  },
   { name: 'packages/analytics/src/formPhrases.ts', catalogs: formPhrases },
 ].flatMap(({ name, catalogs }) => problems(catalogs).map((problem) => `${name}: ${problem}`))
 

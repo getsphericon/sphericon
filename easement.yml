@@ -16,10 +16,10 @@ version: 1
 forbid_symbol:
   # The job runners schedule work (ADR 0102, ADR 0111): a domain module or a use case does the work
   # as a function and may queue a job (its args, river's insert), but it declares no worker and no
-  # periodic job; those live in the drivers internal/jobs and ee/jobs, which call the function.
+  # periodic job; those live in the driver internal/jobs, which calls the function.
   - name: github.com/riverqueue/river.WorkerDefaults
-    allow: &job-schedulers [runner, ee-runner, wiring]
-    because: &river-scheduling-because a domain module or a use case does the work as a function and may queue a job, but its worker and its periodic job belong to a driver (ADR 0102, ADR 0111), the job runner internal/jobs or the Enterprise one ee/jobs, which call the function
+    allow: &job-schedulers [runner, wiring]
+    because: &river-scheduling-because a domain module or a use case does the work as a function and may queue a job, but its worker and its periodic job belong to a driver (ADR 0102, ADR 0111), the job runner internal/jobs, which calls the function
   - name: github.com/riverqueue/river.AddWorker
     allow: *job-schedulers
     because: *river-scheduling-because
@@ -32,8 +32,7 @@ forbid_symbol:
   # package, test code included; what reaches across Workspaces is the *ent.Unscoped below. The
   # holders are the list of docs/architecture/workspace-scoping.md (Holders of `*ent.Unscoped` and the rule), kept in step
   # with it. `allow` names the components that hold it whole: the composition roots, the security
-  # handlers, the job runner internal/jobs (the Enterprise one, ee/jobs, takes its modules from the
-  # wiring and holds none), the Workspaces and Memberships at the bottom of identity, the unchecked
+  # handlers, the job runner internal/jobs, the Workspaces and Memberships at the bottom of identity, the unchecked
   # operations of identity that join their use case's raw transaction, ent and test support.
   # `allow_in` names the other holders package by package (each pattern is the package's own files, so
   # its unchecked and reader subpackages stay without the client): the packages that use an entity of
@@ -42,17 +41,7 @@ forbid_symbol:
   # returns no *ent.Client, so holding one is no use of this item.
   - name: github.com/getsphericon/sphericon/ent.Client
     allow:
-      [
-        api-auth,
-        domain-identity-base,
-        domain-identity-unchecked,
-        ee-edition,
-        ee-wiring,
-        ent,
-        runner,
-        testsupport,
-        wiring,
-      ]
+      [api-auth, domain-identity-base, domain-identity-unchecked, ent, runner, testsupport, wiring]
     allow_in:
       # Consent records, which belong to the User
       - internal/domain/identity/consentrecords/*.go
@@ -95,16 +84,6 @@ forbid_symbol:
       - internal/infra/events/*.go
       # the Login throttle's attempts, which belong to an address
       - internal/infra/throttle/*.go
-      # Service credentials, which belong to no Workspace
-      - ee/domain/identity/servicecredentials/*.go
-      # the Workspace row, read to judge it
-      - ee/domain/insights/abusedetector/*.go
-      # the Workspace row and the Usage hook
-      - ee/domain/insights/usages/*.go
-      # the Workspace rows, Users and tombstones of the Staff console
-      - ee/domain/insights/workspaceoversight/*.go
-      # the Workspace rows its tick fans out over
-      - ee/usecase/auditlogretention/*.go
       # A bus transaction's *ent.Client, named as the parameter of the callback of events.Bus.WithinTx
       # and its siblings: the callback's type is the client, and these packages read or write in it
       # the entities of no Workspace (Users, identities, tombstones, the Workspace row). They reach a
@@ -128,17 +107,7 @@ forbid_symbol:
   # function that knows its Workspace takes the *ent.Scoped.
   - name: github.com/getsphericon/sphericon/ent.Unscoped
     allow:
-      [
-        api-auth,
-        domain-identity-base,
-        domain-identity-unchecked,
-        ee-edition,
-        ee-wiring,
-        ent,
-        runner,
-        testsupport,
-        wiring,
-      ]
+      [api-auth, domain-identity-base, domain-identity-unchecked, ent, runner, testsupport, wiring]
     allow_in:
       - internal/domain/contacts/bindings/*.go
       - internal/domain/contacts/contacts/activity.go
@@ -190,10 +159,6 @@ forbid_symbol:
       - internal/infra/db/*.go
       - internal/infra/events/*.go
       - internal/infra/throttle/throttle.go # the global attempt counter participates in the Form transaction
-      - ee/domain/insights/auditentries/*.go
-      - ee/domain/insights/usages/*.go
-      - ee/domain/insights/workspaceoversight/*.go
-      - ee/usecase/auditlogretention/*.go
     because: &unscoped-because access across Workspaces is a type held by the wiring, the job runner, the bus, the test harness and the few domain packages that reach a Workspace-owned entity with no Workspace up front (ADR 0242, docs/architecture/workspace-scoping.md); a function that knows its Workspace takes the *ent.Scoped
   - name: github.com/getsphericon/sphericon/ent.NewUnscoped
     allow: [ent, runner, testsupport, wiring]
@@ -205,7 +170,6 @@ forbid_symbol:
       - internal/domain/identity/workspacefeed/*.go
       - internal/domain/sending/trackinghostchanges/*.go
       - internal/domain/insights/analyticsstore/*.go
-      - ee/domain/insights/usages/*.go
     because: "only the wiring, the job runner, the bus and the test harness build the access across Workspaces, and the ent hooks that read across Workspaces on the client of the mutation they run on (ADR 0242, docs/architecture/workspace-scoping.md): a module receives an *ent.Unscoped from its constructor or its operation's scope argument, or asks the bus for its transaction's (Bus.UnscopedIn)"
   # The ent client's hooks and the upgrade types: only the wiring installs and reads them.
   - name: github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed.Hook
@@ -220,10 +184,6 @@ forbid_symbol:
   - name: github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore.Hook
     allow: *client-builders
     because: *ent-hooks-because
-  # The Enterprise Edition's hook, which ee.Hooks hands the wiring for internal/app/entclient.
-  - name: github.com/getsphericon/sphericon/ee/domain/insights/usages.Hook
-    allow: &edition-hooks [ee-edition]
-    because: &edition-hooks-because the Edition hands its ent hooks to the wiring (ee.Hooks), which builds every ent client with them (internal/app/entclient, ADR 0107); no other package installs one
   # Every ent client is built by internal/app/entclient, with every hook (ADR 0107).
   - name: github.com/getsphericon/sphericon/ent.NewClient
     allow: [ent, wiring]
@@ -231,10 +191,10 @@ forbid_symbol:
     because: every ent client is built by internal/app/entclient with every hook (ADR 0107), so no client writes without them; the one other is the schema guard's read-only client of internal/infra/db, built before the application's exists
   - name: github.com/getsphericon/sphericon/internal/app/entclient.Core
     allow: *client-builders
-    because: the clients without the Enterprise Edition's hooks are for tests of the core and the wiring's read-only tools (the doctor); the application's clients come from its one entclient.Clients, which carries the Edition's hooks (ADR 0107)
+    because: the clients without an Edition's hooks are for tests of the core and the wiring's read-only tools (the doctor); the application's clients come from its one entclient.Clients, which carries the Edition's hooks (ADR 0107)
   - name: github.com/getsphericon/sphericon/internal/app.EditionService
-    allow: [wiring, ee-wiring]
-    because: it reads any service of the container, so only the Edition's wiring calls it and hands a command the one module it needs (ADR 0393)
+    allow: [wiring]
+    because: it reads any service of the container, so only an Edition's wiring calls it and hands a command the one module it needs (ADR 0393)
   - name: github.com/getsphericon/sphericon/internal/domain/instance/upgrade.Boundaries
     allow: *client-builders
     because: &upgrade-because the JSON schema status that `upgrade` reads is built in the wiring (app.WriteSchemaBoundaries, ADR 0102); no other package knows an upgrade type
@@ -250,9 +210,9 @@ forbid_symbol:
 # list adding to it.
 forbid_external:
   - name: github.com/samber/do
-    allow: [wiring, ee-wiring]
+    allow: [wiring]
     allow_in: [e2e/env.go]
-    because: no domain module or handler sees the DI container; a new dependency is a provider in internal/app/container.go, or in ee/wiring for the Edition's (docs/architecture/backend.md, DI). The end-to-end suite builds the program, so it writes the Edition it passes
+    because: no domain module or handler sees the DI container; a new dependency is a provider in internal/app/container.go (docs/architecture/backend.md, DI). The end-to-end suite builds the program, so it writes the Edition it passes
   - name: dayjs
     allow: [web-dates]
     because: dates go through src/utils/datetime.ts (src/AGENTS.md), which holds the plugins, the time zone and the formats; dayjs is imported only there and by the locale loading of the date inputs (`web-dates`)
@@ -293,7 +253,7 @@ components:
   api-tlsask: { in: internal/api/tlsask }
   api-media: { in: internal/api/media }
   # The security handlers every surface shares. `layers` puts them below every driver, so the ones
-  # that take no request (the job runners, the command line, the Edition) are closed out by name.
+  # that take no request (the job runners, the command line) are closed out by name.
   api-auth:
     in: internal/api/auth
     allow_importers:
@@ -310,10 +270,9 @@ components:
         api-tlsask,
         api-media,
         mcp,
-        ee-api,
         wiring,
       ]
-    because: the security handlers authenticate an HTTP request for a surface; a job, a command or the Edition has no request to authenticate
+    because: the security handlers authenticate an HTTP request for a surface; a job or a command has no request to authenticate
   # Shared refusal classification and Problem Details rendering sit among the HTTP drivers.
   api-problem:
     in: internal/api/problem
@@ -327,7 +286,6 @@ components:
         api-hooks,
         api-sources,
         mcp,
-        ee-api,
         wiring,
       ]
     because: HTTP surfaces classify refusals here and render them through their own contracts
@@ -344,90 +302,6 @@ components:
   wiring:
     in: [internal/app, internal/server, internal/testhelper, internal/doctor, internal/healthcheck]
 
-  # The Enterprise Edition (ADR 0014, ADR 0102) has the core's shape: its domain modules in
-  # ee/domain/<context>/<module>, its use cases in ee/usecase/<name>, its surfaces in ee/api and
-  # the Edition ee/ee.go, with the License key's gate (ee/licensekey) beside them. Its boundary with
-  # the core is unchanged: the core never imports it (each ee component names its importers, which
-  # `layers` cannot open), and only its own wiring (ee/wiring) assembles it.
-  #
-  # The Enterprise Edition's wiring (ee/wiring): it registers the License, the Edition and its jobs in
-  # the core's container (app.Edition). Its command line (ee/commandline) hands it to the core's, and
-  # its test harness (ee/eetest) to the core's harness.
-  ee-wiring:
-    in: [ee/wiring, ee/eetest]
-    allow_importers: [ee-cli]
-    because: only a program and the Edition's tests add the Edition to the core; the core's wiring takes it as an argument (app.WithEdition) and never imports it
-  # The handlers of the Enterprise surfaces (the Staff console's Enterprise sections and the service
-  # endpoints), over the modules ee/domain/insights/workspaceoversight and ee/domain/identity/servicecredentials.
-  # The Edition (ee/ee.go) builds them.
-  ee-api:
-    in: 'ee/api/**'
-    allow_importers: [ee-edition]
-    because: an Enterprise surface is built by the Edition (ee/ee.go), which the wiring mounts; no Enterprise module reaches a handler
-  # The Edition itself (ee/ee.go): the one package that assembles the Enterprise modules and surfaces.
-  ee-edition:
-    in: 'ee/*.go'
-    allow_importers: [ee-wiring]
-    because: only the wiring assembles the Enterprise Edition
-  # The Enterprise job runner (ee/jobs, ADR 0111): the workers, periodic schedules and event
-  # consumers of the Enterprise modules and use cases, a driver with the core runner's rules. Only
-  # the wiring builds it and hands its jobextension.Extension to the core's job client.
-  ee-runner:
-    in: ee/jobs
-    allow_importers: [ee-wiring]
-    because: the Enterprise job runner is a driver (ADR 0111) that only the wiring builds; no Enterprise module, use case or the Edition imports it
-  # The runtime License key's gate (ee/licensekey): it imports nothing of ours, and every Enterprise
-  # package asks it what the License switches on.
-  ee-licensekey:
-    in: ee/licensekey
-    allow_importers: ['ee-*']
-    because: the core never imports the Enterprise Edition; the wiring reads the License key, and every Enterprise package asks it what the License switches on
-  # The Enterprise use cases (ADR 0102, ADR 0112): an operation no single module can own, such as
-  # the advanced-retention prune over the License, the Workspaces' windows and the Audit entries.
-  # Each directory under ee/usecase is one use case; none imports another, and only an Enterprise
-  # surface, the Edition or the wiring imports one.
-  ee-usecase:
-    in: ee/usecase/*
-    isolated: true
-    allow_importers: [ee-api, ee-runner, ee-edition, ee-wiring]
-    because: an Enterprise use case is called by an Enterprise driver (a surface, a job of ee/jobs) and built by the Edition or the wiring; no domain module imports one, and no use case imports another (ADR 0102)
-  # The Enterprise domain modules (ADR 0102), in the core's contexts: an Enterprise module of a
-  # context imports the core's modules of its context and of the contexts below, and the Enterprise
-  # modules of those contexts, never one above (`layers`). `'ee-domain-*'` lets in the Enterprise
-  # modules of every context and their unchecked subpackages, and `layers` keeps each to its own
-  # context and those below. Identity: the Service credentials (the machine identity of the service
-  # endpoints), which the command line issues, rotates and revokes (ADR 0026).
-  ee-domain-identity:
-    in: 'ee/domain/identity/**'
-    allow_importers: ['ee-domain-*', ee-usecase, ee-api, ee-edition, ee-cli, ee-wiring]
-    because: an Enterprise domain module is reached by the Enterprise use cases, surfaces and modules of its context and above, the Edition and the wiring, and the Service credentials by the command line, the only way one is issued, rotated or revoked (ADR 0026); no core package imports the Enterprise Edition
-  # Insights: the Audit entries (auditentries) and
-  # the Usage figures (usages), which own their tables, the Abuse detector (abusedetector), its
-  # limits, its reading of a Workspace's standing and its hourly pass over every Workspace
-  # (ADR 0112), and the Workspace oversight (workspaceoversight), the Staff's and the services' look
-  # across Workspaces, which sits at the top of the context: it calls the identity and sending
-  # modules and the other insights modules, of the core and of the Edition.
-  ee-domain-insights:
-    in: 'ee/domain/insights/**'
-    allow_importers: ['ee-domain-*', ee-usecase, ee-api, ee-runner, ee-edition, ee-wiring]
-    because: an Enterprise domain module is reached by the Enterprise use cases, surfaces and modules of its context, the Edition and the wiring; the core never imports the Enterprise Edition
-  # What stays unchecked in the Enterprise Edition (ADR 0110), as in the core
-  # (`domain-<context>-unchecked`): a subpackage `<module>unchecked` of an Enterprise module, imported
-  # only by an Enterprise use case, one component per context so that it reaches no more than its
-  # owner's context may. None exists today.
-  ee-domain-identity-unchecked:
-    in: ['ee/domain/identity/**/*unchecked']
-    priority: 1
-    optional: true
-    allow_importers: &ee-unchecked-importers [ee-usecase]
-    because: &ee-unchecked-because an unchecked operation leaves its check to the use case that calls it (ADR 0110), so only an Enterprise use case imports it, after the check; call the use case
-  ee-domain-insights-unchecked:
-    in: ['ee/domain/insights/**/*unchecked']
-    priority: 1
-    optional: true
-    allow_importers: *ee-unchecked-importers
-    because: *ee-unchecked-because
-
   # Frontend (docs/architecture/frontend.md). Generated clients are leaves; a route file binds a page lazily and
   # never imports it, so a page may import its route's `Route` without a cycle.
   web-generated: { in: src/generated }
@@ -440,9 +314,8 @@ components:
     isolated: true
     because: a page feature never imports another feature's page; what two features share lives in src/components, src/forms, src/hooks or src/utils
   web-console: { in: src/console }
-  # What an Edition's build replaces (`#edition/`), and the Enterprise screens that replace it.
+  # What an Edition's build replaces (`#edition/`).
   web-edition: { in: src/edition }
-  ee-console: { in: ee/console }
   web-shared:
     in: [src/components, src/forms, src/hooks, src/layouts, src/utils]
   # The one place dayjs is imported, carved out of web-shared (each file is a longer pattern than
@@ -465,11 +338,11 @@ components:
     in: internal/jobs
     allow_importers: [wiring]
     because: the job runner is a driver (ADR 0102) that only the wiring builds; no domain module imports it, and a package with jobs of its own hands them in as a jobextension.Extension
-  # The program (cmd/sphericon): a main that runs the core's command line with an Edition.
+  # The program (cmd/sphericon): a main that runs the core's command line.
   program:
     in: cmd/sphericon
     allow_importers: []
-    because: a main joins the command line and the Edition it is built with (ADR 0393); nothing imports it
+    because: a main runs the command line with the Edition it is built with, in this module with none (ADR 0393); nothing imports it
   # The command line (ADR 0111): the commands of the `sphericon` binary (internal/commandline/commands),
   # a driver like the surfaces, and its driver package, which holds what they print. A command
   # reads its arguments, calls one operation of a domain module or a use case and prints the result;
@@ -477,15 +350,8 @@ components:
   # the one driver that imports the wiring.
   cli:
     in: internal/commandline
-    allow_importers: [program, ee-cli]
-    because: the command line is a driver (ADR 0111); a program runs it, and the Edition's commands are built with it
-  # The Enterprise Edition's part of the command line: what a program adds to it (commands.Edition),
-  # with the `service-credential` commands, the only way a Service credential is issued (ADR 0026).
-  ee-cli:
-    in: ee/commandline
     allow_importers: [program]
-    because: the Edition's command line is a driver (ADR 0111) that only a program runs
-
+    because: the command line is a driver (ADR 0111) that a program runs
   # The use cases (ADR 0102, ADR 0112): an operation whose subject's owner would have to call a
   # module above it, or that no single module can own, such as deleting a Tag after the Removal
   # check of the modules that name it. Each directory under internal/usecase is one use case; it
@@ -764,14 +630,13 @@ components:
     priority: 1
     allow_importers: [ent, tools]
     because: only ent imports ent/schema, the schema's description of the tables (ADR 0102); a module or an API resource reaches a table through the generated client and its own types, and a constant it shares with the schema (an index's name, a predicate, a stored type) lives in the vocabulary, which ent/schema reads from there
-  # The generated ogen packages of the API surfaces, which only the drivers, the wiring and the
-  # Enterprise Edition import, and the Telemetry contract's client, which the Telemetry report of
+  # The generated ogen packages of the API surfaces, which only the drivers and the
+  # wiring import, and the Telemetry contract's client, which the Telemetry report of
   # the Instance state (instancestates) uses. `layers` puts the surfaces' packages above the use
-  # cases, so no use case, domain module, infrastructure or kernel package of the core or of the
-  # Enterprise Edition imports one (ADR 0102): a vocabulary shared with a contract is generated into
-  # the kernel, as the user scope vocabulary is into internal/kernel/tokenscope, or into the module
-  # that owns it, as the Service credential scopes are into ee/domain/identity/servicecredentials.
-  gen-surfaces: { in: [gen, ee/gen] }
+  # cases, so no use case, domain module, infrastructure or kernel package
+  # imports one (ADR 0102): a vocabulary shared with a contract is generated into the kernel, as the
+  # user scope vocabulary is into internal/kernel/tokenscope.
+  gen-surfaces: { in: gen }
   gen-telemetry: { in: gen/telemetry }
 
   # The repository's own commands under tools/, which are not the application: the generators, the CI
@@ -780,14 +645,6 @@ components:
   commands:
     in: 'tools/*'
     isolated: true
-  # The generator of the Enterprise contracts (ee/codegen), over the core's, and its command.
-  ee-commands:
-    in: 'ee/tools/*'
-    isolated: true
-  ee-codegen:
-    in: ee/codegen
-    allow_importers: [ee-commands]
-    because: a tool package serves a command of the repository, never the application
   # The packages behind the repository's own commands under tools/: the generators (scopegen,
   # boundgen, pagegen, entgen, the fixture catalog, goverter's enum transformer) and the CI checks (contractcopy, providerguard, ticketcheck, upgradecheck). No tier, no driver and no wiring imports one.
   tools:
@@ -805,8 +662,8 @@ components:
         internal/ticketcheck,
         internal/upgradecheck,
       ]
-    allow_importers: [commands, ee-commands, ee-codegen]
-    because: a tool package serves a command of the repository under tools/ or the Edition's generator (a generator or a CI check), never the application
+    allow_importers: [commands]
+    because: a tool package serves a command of the repository under tools/ (a generator or a CI check), never the application
   # What tests share below the harness: the committed fixtures' loader and catalog (fixtures, which
   # tools/seed also loads into the development database), an in-process DNS server (dnstest) and the
   # check of a Telemetry report against its contract (telemetryschema), the search for enums
@@ -829,27 +686,22 @@ components:
 # line below its own, never one above, and the components of one line (siblings) never each other.
 # It stands in place of a `may_depend_on` list in each component: such a list holds only an edge
 # the order does not give, with its reason. The wiring builds the program from everything below it.
-# The drivers (each API surface, MCP, the job runners, the command line, the Enterprise surfaces,
-# and the Edition, which builds them) never import each other, except that the Edition's command line
-# imports the core's; below them the code they share, the
-# security handlers and the Problem mapping, and the surfaces' generated packages, which no use case
-# and no domain module sees. The use cases, core and Enterprise, are an open layer (ADR 0111): a
-# driver calls a domain module directly when one module holds the operation, and a use case when it
-# spans several; `ee-api` reaches the Enterprise use cases. Below them the contexts from instance
-# down to identity: the unchecked operations of a context on top of it, which only a use case
-# imports (ADR 0110), the Enterprise modules of a context above the core's, and the readers of the
-# Removal check above their owners. Then the unchecked operations of the infrastructure, the
-# infrastructure, the kernel with the License key's gate, and below them the vocabulary and the
-# bounds (ADR 0253), which import nothing of ours. `common`
+# The drivers (each API surface, MCP, the job runner and the command line) never import each other;
+# below them the code they share, the security handlers and the Problem mapping, and the surfaces'
+# generated packages, which no use case and no domain module sees. The use cases are an open layer
+# (ADR 0111): a driver calls a domain module directly when one module holds the operation, and a use
+# case when it spans several. Below them the contexts from instance down to identity: the unchecked
+# operations of a context on top of it, which only a use case imports (ADR 0110), and the readers of
+# the Removal check above their owners. Then the unchecked operations of the infrastructure, the
+# infrastructure, the kernel, and below them the vocabulary and the bounds (ADR 0253), which import nothing of ours. `common`
 # opens the infrastructure and the kernel to every component whatever the order, and the kernel's
 # own `must_not_depend_on` keeps it below them. `allow_importers` closes a component the order would
-# open (the Enterprise Edition, the fences, the security handlers, MCP and the runners). Outside the
+# open (the fences, the security handlers, MCP and the runner). Outside the
 # order: ent (common), the Telemetry contract's client, the repository's commands and tools, test
 # support and the frontend, which keep their lists. tools/analyzers/tier reads the rows, so each is
 # written out by name.
 layers:
   - program
-  - ee-wiring
   - wiring
   - [
       api-site,
@@ -866,21 +718,15 @@ layers:
       mcp,
       runner,
       cli,
-      ee-cli,
-      ee-api,
-      ee-runner,
-      ee-edition,
     ]
   - [api-auth, api-problem, api-surface]
   - gen-surfaces
   - usecase-userremoval
-  - [usecase, usecase-contacterasure, ee-usecase]
+  - [usecase, usecase-contacterasure]
   # Instance, the top context.
   - domain-instance-unchecked
   - domain-instance
   # Insights.
-  - ee-domain-insights-unchecked
-  - ee-domain-insights
   - domain-insights-unchecked
   - domain-insights
   # Orchestration.
@@ -899,8 +745,6 @@ layers:
   - domain-contacts-unchecked
   - domain-contacts
   # Identity, the bottom context.
-  - ee-domain-identity-unchecked
-  - ee-domain-identity
   - domain-identity-unchecked
   - domain-identity
   - domain-identity-base
@@ -911,7 +755,7 @@ layers:
   # The infrastructure and the kernel.
   - infra-unchecked
   - infra
-  - [kernel, ee-licensekey]
+  - kernel
   - vocabulary
   - kernel-bounds
   - [lib-calendar, lib-liquid, lib-email-editor, lib-message-links, lib-sms]
@@ -920,20 +764,17 @@ layers:
 # the vocabulary below it, and import the generated ent client.
 common: [infra, kernel, catalogues, bus, vocabulary, kernel-bounds, ent]
 
-# Tests drive whole programs. The Analytics store is a Go module of its own (ADR 0347) that links
-# DuckDB: it imports the core, which never imports it, so it is a program beside the graph, not a
-# part of it.
+# Tests drive whole programs.
 exclude:
   - '**/*_test.go'
   - '**/*.test.ts'
   - '**/*.test.tsx'
   - 'src/test/**'
   - '**/testdata/**'
-  - 'ee/analyticsstore/**'
 
 # Generated code stays in the graph as a target (a page may import a client, a handler its ogen
 # package, nothing may import the other way) but its own imports are not checked.
-target_only: ['src/generated/**', 'ee/console/generated/**', '**/*.gen.ts', '**/*_gen.go']
+target_only: ['src/generated/**', '**/*.gen.ts', '**/*_gen.go']
 
 # A rule here holds the `because` its component's violations print, and the edges `layers` does not
 # give. samber/do, dayjs and the global i18next instance are banned for every file above.
@@ -985,19 +826,12 @@ rules:
   api-surface:
     because: the modules /ui and /api are both built from sit below those two surfaces and hold the core's modules and use cases, never a handler
   runner:
-    because: the job runner calls the core and the use cases, never a surface or the Enterprise Edition; the Enterprise runner (ee/jobs) hands its jobs in through the wiring
+    because: the job runner calls the core and the use cases, never a surface
   cli:
     may_depend_on:
       - name: wiring
         because: a command calls the program the wiring builds (the command app of internal/app, ADR 0111), so the command line is the one driver that imports the wiring above it
     because: a command receives its arguments, calls one operation of a domain module or a use case and prints the result (review rule 5, ADR 0111); it takes them from the command app the wiring builds, never the raw client or the container
-  ee-cli:
-    may_depend_on:
-      - name: cli
-        because: the Edition's commands are built with the core's helpers and listed beside its commands (commands.Edition)
-      - name: ee-wiring
-        because: it hands the core's command line the Edition's wiring (app.WithEdition), through which its commands reach their module
-    because: an Enterprise command receives its arguments, calls one operation of an Enterprise module and prints the result (review rule 5, ADR 0111)
   usecase:
     because: a use case composes the domain modules (ADR 0102); a piece two use cases share moves down into the domain module that owns it, or, when it composes unchecked operations, into an unchecked package of the highest context it touches (ADR 0110), and the kernel, the infrastructure and ent are open to it (common)
   usecase-userremoval:
@@ -1106,40 +940,12 @@ rules:
       - name: gen-telemetry
         because: the check of a Telemetry report (telemetryschema) reads the contract ogen embeds in the Telemetry client's package (telemetryapi.SpecJSON), which stays outside `layers`
     because: test support loads the committed fixtures with the kernel's own functions (a secret's hash) and knows no driver
-  ee-codegen:
-    may_depend_on: [tools]
-    because: the Edition's generator runs the core's generators over its own contracts, never the application
-  ee-commands:
-    may_depend_on: [tools, ee-codegen]
-    because: a command of the repository runs a generator, never the application
   commands:
     may_depend_on: [tools, testsupport]
     because: a command of the repository runs a generator, a CI check or the development database, never the application
-  ee-api:
-    because: an Enterprise surface receives input, calls an Enterprise use case or domain module and returns the result (review rule 5); it never holds the raw client
-  ee-edition:
-    may_depend_on:
-      - name: ee-api
-        because: the Edition builds the Enterprise surfaces it hands to the wiring; it sits beside the drivers in `layers` so that it reaches no other surface
-    forbid_external:
-      - name: github.com/riverqueue/river
-        because: the Edition schedules nothing; the Enterprise workers, schedules and event consumers are the Enterprise job runner's (ee/jobs, ADR 0111)
-    because: the Edition builds the Enterprise modules and their surfaces on the core, never on the open surfaces' handlers
-  ee-wiring:
-    because: the Enterprise Edition's wiring builds the Edition over the modules of the core's container and fills the seams internal/app names
-  ee-runner:
-    because: the Enterprise job runner receives a job and calls an Enterprise module or use case (review rule 5, ADR 0111), never a surface, the Edition or the core's runner
   event-types:
     may_depend_on: [bus, vocabulary]
     because: a context's event types are plain structs over the bus's interfaces and the vocabulary (ADR 0263); they import no other context's events, no domain module and no catalogue, so a message or another context's event never rebuilds them
-  ee-licensekey:
-    because: the License key's gate imports nothing of ours, so every Enterprise package can ask it what the License switches on
-  ee-usecase:
-    because: an Enterprise use case composes the domain modules of the core and of the Enterprise Edition (ADR 0102); it imports no unchecked operation of the core, which only the core's own use cases import (`domain-<context>-unchecked`, ADR 0110), and installs no ent hook of the core
-  ee-domain-identity:
-    because: an Enterprise identity module sits in the bottom context (ADR 0102), so it imports the kernel, the infrastructure, ent, the License key and the identity modules of the core and of the Edition, never a module of a context above nor a use case; it reads a contract's vocabulary from what is generated into it, never from a surface's generated package
-  ee-domain-insights:
-    because: an Enterprise insights module sits above orchestration (ADR 0102), so it imports the kernel, the infrastructure, ent, the License key and the modules of the core and of the Edition of its context and the contexts below, never an instance module nor a use case; an operation that needs one is a use case
   wiring:
     may_depend_on:
       - name: gen-telemetry
@@ -1157,9 +963,6 @@ rules:
   web-edition:
     may_depend_on: [web-console]
     because: the core's half of the seam holds the generated route tree and the empty section of the Staff console
-  ee-console:
-    may_depend_on: ['@web-base', web-console]
-    because: the Enterprise screens stand on the core's frontend, which never imports them and is told of them through `#edition/`
   web-shared:
     may_depend_on:
       [
@@ -1326,15 +1129,6 @@ examples:
     external: github.com/samber/do/v2
     expect: allowed
     because: the wiring builds the container
-  # The Enterprise Edition.
-  - from: internal/domain/contacts/contacts/bounds.go
-    to: ee/domain/insights/abusedetector/deliverability.go
-    expect: rejected
-    because: the core never imports the Enterprise Edition
-  - from: internal/usecase/contacterasure/contacterasure.go
-    to: ee/usecase/auditlogretention/auditlogretention.go
-    expect: rejected
-    because: the core never imports the Enterprise Edition
   # The frontend.
   - from: src/routes/acceptance.tsx
     to: src/pages/activity/page.tsx
@@ -1438,7 +1232,6 @@ unowned:
   - e2e/**
   # The TypeSpec contract's decorators (ADR 0069), loaded by the TypeSpec compiler.
   - typespec/**
-  - ee/typespec/**
   # The frontend's ambient type declarations (the i18next resources), read by tsc, imported by none.
   - types/**
   # Tool configs and the embed file at the repository root. A glob without a directory

@@ -10,7 +10,7 @@ import (
 // it had and the feed position its deletion took, so the deletion is an entry of the feed and
 // not silence. Nothing else of the User is kept (ADR 0050). created_at is when the User was
 // deleted. An ent hook on User (internal/userfeed) writes it in the transaction of the
-// deletion; only that hook writes the table, and ee/staff reads it.
+// deletion; only that hook writes the table, and an Edition reads it.
 type UserTombstone struct {
 	ent.Schema
 }

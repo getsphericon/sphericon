@@ -4,7 +4,7 @@
 // (ent/schema.WrittenXIDMixin), and a hard delete of one records its removal in the delete's
 // transaction (Hook).
 //
-// Core code: the store itself is Enterprise and reads these tables over its own connection.
+// Core code: the store itself is an Edition's and reads these tables over its own connection.
 package analyticsstore
 
 import (

@@ -7,6 +7,7 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -224,8 +225,12 @@ func limitMatches(src string, re *regexp.Regexp, c Contract, lineOf func(int) in
 var fixtureScope = regexp.MustCompile(`[a-z_]+:[a-z_]+`)
 
 // scanFixture checks that every scope a fixture row names is one the contract declares: fixtures
-// are data and cannot import the generated enum, so the check runs the other way.
+// are data and cannot import the generated enum, so the check runs the other way. The scopes of the
+// Service credentials are declared by an Edition's contract (ADR 0400), which is not here to read.
 func scanFixture(path string, c Contract) ([]string, error) {
+	if filepath.Base(path) == "service_credentials.yml" {
+		return nil, nil
+	}
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err

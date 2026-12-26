@@ -1,5 +1,5 @@
 # Who reviews a change to what holds the flow itself: the checks, the rules they enforce, the
-# instructions agents read, the migrations and the Enterprise Edition. A pull request that edits
+# instructions agents read and the migrations. A pull request that edits
 # one of these paths needs the owner's review (a ruleset requires it), so a change cannot loosen
 # the check that would have refused it. Patterns are read from the base branch, not from the
 # pull request.
@@ -40,6 +40,5 @@ AGENTS.md           @mokevnin
 /.claude/           @mokevnin
 /e2e/               @mokevnin
 
-# The schema history and the closed-source edition
+# The schema history
 /migrations/        @mokevnin
-/ee/                @mokevnin

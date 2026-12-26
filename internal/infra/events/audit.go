@@ -18,8 +18,7 @@ import (
 
 // NameAuditEntry is the bus type of an Audit entry (ADR 0022). Core only carries the
 // type and the publish seam; the table, the subscriber and the read surfaces live in
-// ee/domain/insights/auditentries, gated by the license key. Without a license the event is published and
-// nobody consumes it.
+// an Edition (ADR 0393). In the core alone the event is published and nobody consumes it.
 const NameAuditEntry = "audit.entry"
 
 // Actor kinds of an Audit entry. Scopes built from a secret rather than a login carry

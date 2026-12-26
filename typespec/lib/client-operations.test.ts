@@ -9,7 +9,7 @@ interface Operation {
 
 function contractOperations(surface: string) {
   const { paths }: { paths: Record<string, Record<string, Operation>> } = JSON.parse(
-    readFileSync(`${surface === 'staffee' ? 'ee/' : ''}openapi/${surface}.openapi.json`, 'utf8'),
+    readFileSync(`openapi/${surface}.openapi.json`, 'utf8'),
   )
   return Object.values(paths)
     .flatMap((path) => Object.values(path))
@@ -39,25 +39,24 @@ function expectOperations(actual: string[], operations: Operation[]) {
 const sdkOperation = /^[ \t]*(?:export )?const (\w+) = async /gm
 
 await Promise.all(
-  Object.entries({ site: 'src', staff: 'src', staffee: 'ee/console' }).map(
-    async ([surface, root]) =>
-      test(`the generated ${surface} client and handlers each cover every operation once`, () => {
-        const operations = contractOperations(surface)
+  ['site', 'staff'].map(async (surface) =>
+    test(`the generated ${surface} client and handlers each cover every operation once`, () => {
+      const operations = contractOperations(surface)
 
-        const orvalRoot = `${root}/generated/${surface}-orval`
-        const orvalFiles = readdirSync(orvalRoot, { recursive: true, encoding: 'utf8' })
-          .filter((path) => path.endsWith('.ts'))
-          .map((path) => join(orvalRoot, path))
+      const orvalRoot = `src/generated/${surface}-orval`
+      const orvalFiles = readdirSync(orvalRoot, { recursive: true, encoding: 'utf8' })
+        .filter((path) => path.endsWith('.ts'))
+        .map((path) => join(orvalRoot, path))
 
-        expectOperations(
-          exportedNames(orvalFiles, /^[ \t]*export const (\w+) = async /gm),
-          operations,
-        )
-        expectOperations(
-          exportedNames(orvalFiles, /^[ \t]*export const get(\w+)MockHandler =/gm),
-          operations,
-        )
-      }),
+      expectOperations(
+        exportedNames(orvalFiles, /^[ \t]*export const (\w+) = async /gm),
+        operations,
+      )
+      expectOperations(
+        exportedNames(orvalFiles, /^[ \t]*export const get(\w+)MockHandler =/gm),
+        operations,
+      )
+    }),
   ),
 )
 

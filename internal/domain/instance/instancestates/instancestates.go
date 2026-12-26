@@ -102,8 +102,8 @@ func Effective(env Environment, stored bool) Setting {
 	return Setting{Enabled: stored}
 }
 
-// LicenseFeature names one feature a License key switches on, as the key names it (the Enterprise
-// edition's ee/licensekey Feature, which the core does not import); the Staff API's resource maps
+// LicenseFeature names one feature a License key switches on, as the key names it (an Edition
+// reads the key and grants the features, app.EditionGrant); the Staff API's resource maps
 // it to the contract's enum.
 type LicenseFeature string
 

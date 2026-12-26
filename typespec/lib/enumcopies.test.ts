@@ -30,10 +30,7 @@ await test('a spread, a partial overlap, other explicit values and a short enum 
 
 await test("the repository's own contracts repeat no enum", async () => {
   assert.deepEqual(
-    await findContractEnumCopies(join(import.meta.dirname, '..', '..'), [
-      'typespec',
-      'ee/typespec',
-    ]),
+    await findContractEnumCopies(join(import.meta.dirname, '..', '..'), ['typespec']),
     [],
   )
 })

@@ -249,7 +249,7 @@ type Clock func() time.Time
 type SecretReencryption func(ctx context.Context) ([]secrets.Count, error)
 
 // SecretSweeps are the columns of stored secrets the core's owners hold, on the raw client and the Unscoped, in the
-// order SecretReencryption sweeps them before the Enterprise Edition's.
+// order SecretReencryption sweeps them before the Edition's.
 func SecretSweeps(client *ent.Client, u *ent.Unscoped) []secrets.Sweep {
 	return slices.Concat(
 		connections.SecretSweeps(u), integrations.SecretSweeps(u), webhookendpoints.SecretSweeps(u), sendingdomains.SecretSweeps(u),
@@ -1405,7 +1405,7 @@ var insightsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*setupchecklist.Module, error) {
 		return setupchecklist.New(do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
-	// The Audit log the surfaces read (ADR 0022), over the Enterprise Edition's reader: refused as
+	// The Audit log the surfaces read (ADR 0022), over the Edition's reader: refused as
 	// unlicensed when the License lacks it.
 	do.Lazy(func(i do.Injector) (*auditlog.Log, error) {
 		return auditlog.New(do.MustInvoke[EditionParts](i).Audit, do.MustInvoke[*workspaces.Module](i)), nil
@@ -1483,7 +1483,7 @@ var usecasePackage = do.Package(
 			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of the Workspace deletion cycle's erase (ADR 0043, ADR 0102), over the raw
-	// client; it removes every Workspace-owned table's rows itself, the Enterprise Edition's too
+	// client; it removes every Workspace-owned table's rows itself, the Edition's too
 	// (ADR 0110), and the image library's stored files.
 	do.Lazy(func(i do.Injector) (*workspacedeletion.UseCase, error) {
 		return workspacedeletion.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i),

@@ -93,7 +93,7 @@ dev accounts and the pull request rules are in [`CONTRIBUTING.md`](CONTRIBUTING.
 ## License
 
 You can self-host the core for free under the [Elastic License 2.0](LICENSE).
-The SDKs use MIT. Enterprise features have a [commercial license](ee/LICENSE).
+The SDKs use MIT. Enterprise features ship separately under a commercial license.
 See [Licensing](LICENSING.md) for hosting restrictions and exceptions.
 Contributions need a signed CLA.
 

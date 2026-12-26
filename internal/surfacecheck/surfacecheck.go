@@ -20,15 +20,12 @@ var driverOwners = map[string]string{
 	"internal/api/external":         "external",
 	"internal/api/site":             "site",
 	"internal/api/staff":            "staff",
-	"ee/api/service":                "service",
-	"ee/api/staff":                  "staffee",
 	"internal/api/forms":            "forms",
 	"internal/mcpserver":            "external", // MCP projects the external contract (ADR 0016).
 }
 
 var sourceRoots = []string{
 	"internal/api",
-	"ee/api",
 	"internal/mcpserver",
 }
 
@@ -42,7 +39,7 @@ func ownerOf(name string) string {
 }
 
 func importedOwner(name string) string {
-	if generated, ok := strings.CutPrefix(strings.TrimPrefix(name, "ee/"), "gen/"); ok {
+	if generated, ok := strings.CutPrefix(name, "gen/"); ok {
 		owner, _, _ := strings.Cut(generated, "/")
 		return owner
 	}
@@ -76,7 +73,7 @@ func dependencies(name string, source []byte) ([]string, error) {
 			continue
 		}
 		alias := path.Base(imported)
-		if strings.HasPrefix(strings.TrimPrefix(imported, "ee/"), "gen/") {
+		if strings.HasPrefix(imported, "gen/") {
 			alias += "api"
 		}
 		if spec.Name != nil {

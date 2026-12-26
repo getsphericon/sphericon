@@ -29,7 +29,7 @@ make an operation a use case.
 Domain contexts are ordered: **identity → contacts → content → sending → orchestration → insights
 → instance**. A module may depend on its own context and those earlier in the list. Infrastructure
 imports no domain modules; the kernel imports no application packages. Wiring assembles dependencies
-and their lifetime. The core imports no `ee/` code; wiring integrates the Edition.
+and their lifetime. The core imports no Edition; a program hands it one.
 
 ## How work runs
 
@@ -66,7 +66,7 @@ database. Replace outside systems with controlled stubs; control time, jobs and 
 | Package placement, context dependencies or table ownership        | [Modules](architecture/modules.md)                                                        |
 | An operation spanning owners or contexts                          | [Use cases](architecture/use-cases.md)                                                    |
 | Database access, scoped-client construction or a raw ent client   | [Workspace scoping](architecture/workspace-scoping.md)                                    |
-| License gates, Edition wiring or audit capture                    | [Enterprise Edition](architecture/enterprise.md)                                          |
+| What an Edition adds, or audit capture                            | [Edition](architecture/edition.md)                                                        |
 | Removal checks, stored Steps or Workspace locking                 | [Lifecycles](architecture/lifecycles.md)                                                  |
 | Publication, Notices, consumers, replay or job cleanup            | [Events and jobs](architecture/events-and-jobs.md), [event flow](design/domain-events.md) |
 | Outbound retries, HTTP Actions, email rendering or tracker builds | [Messaging](architecture/messaging.md)                                                    |

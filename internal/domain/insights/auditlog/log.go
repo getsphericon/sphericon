@@ -21,7 +21,7 @@ var (
 	ErrRetentionUnlicensed = validation.Unlicensed("auditlog: audit retention needs an Enterprise license", i18n.ErrorsAuditRetentionUnlicensed)
 )
 
-// Reader is the Enterprise Audit log's read side (ee/domain/insights/auditentries), the one seam of
+// Reader is the read side of an Edition's Audit log, the one seam of
 // it the core knows: what the License includes and the reads of a Workspace's entries. Unlicensed,
 // Licensed and RetentionLicensed are false.
 type Reader interface {
@@ -58,7 +58,7 @@ type Log struct {
 	workspaces *workspaces.Module
 }
 
-// New builds the Log over the Enterprise Edition's reader (nil for none) and the Workspaces, which
+// New builds the Log over the Edition's reader (nil for none) and the Workspaces, which
 // hold the retention window.
 func New(reader Reader, ws *workspaces.Module) *Log { return &Log{reader: reader, workspaces: ws} }
 

@@ -4,8 +4,6 @@
   "flagged": [
     "cmd/sphericon/main.go",
     "internal/commandline/commands/staff.go",
-    "ee/commandline/commands/commands.go",
-    "ee/commandline/report.go",
     "tools/scopegen/main.go"
   ],
   "passes": ["tools/analyzers/tier/tier.go", "internal/app/app.go"]

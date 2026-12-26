@@ -24,7 +24,6 @@ rule:
         - regex: '^Items\s*:\s*(mapper|[a-z]+Mapper)\.'
 files:
   - internal/api/**/*.go
-  - ee/api/**/*.go
 ignores:
   - '**/*_test.go'
   - '**/*_gen.go'

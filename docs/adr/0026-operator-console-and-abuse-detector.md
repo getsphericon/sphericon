@@ -4,6 +4,10 @@ status: accepted
 
 # Staff console and abuse detector: one EE feature on the suspension mechanism
 
+> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the Staff console's sections across
+> Workspaces, the service endpoints and the Abuse detector are an Edition's, in a module outside this
+> repository. `ee/` below is that module.
+
 > **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** the abuse detector's limits, the longest
 > Staff hold (now 32 days), the Staff session's lifetime and the service endpoints' rate limit have no variable.
 

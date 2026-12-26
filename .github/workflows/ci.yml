@@ -38,8 +38,7 @@ jobs:
   # change: they guard both sides, the contract between them and the docs. A filter that keeps a file
   # is a file outside the paths listed after it: each changed file is tested against every pattern
   # (predicate-quantifier: every). The sdks job runs only for a change to the external contract or to
-  # what its generators run with, and test-analytics-store only for a change to the store or to what
-  # it answers from: the nightly workflow runs it on every other change.
+  # what its generators run with.
   #
   # test-e2e, arch (either side changed) and the proof of an installed Provider in test (1) run after
   # the merge, on main, and on the release pull request: of 238 red pull request runs of four days in
@@ -76,7 +75,6 @@ jobs:
       e2e: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.e2e == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       provider: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.provider == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       sdks: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.sdks == 'true') }}
-      store: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.store == 'true') }}
       # Pull requests only: the mutation job mutates the lines a pull request changes, and a push
       # to main has none against origin/main.
       mutation: ${{ steps.mutation.outputs.mutation == 'true' }}
@@ -140,25 +138,6 @@ jobs:
               - 'mise.lock'
               - 'mise/tasks.toml'
               - '.github/**'
-            store:
-              - 'ee/analyticsstore/**'
-              - 'ee/domain/insights/analyticsclient/**'
-              - 'ee/licensekey/**'
-              - 'internal/domain/insights/analyticsstore/**'
-              - 'internal/domain/contacts/condition/**'
-              - 'internal/domain/contacts/orders/**'
-              - 'internal/fixtures/conditioncorpus/**'
-              - 'internal/vocabulary/analyticsremovalkind/**'
-              - 'internal/vocabulary/conditiontree/**'
-              - 'internal/vocabulary/orderfactkind/**'
-              - 'ent/schema/analytics_removal.go'
-              - 'ent/schema/event.go'
-              - 'ent/schema/order*.go'
-              - 'go.mod'
-              - 'go.sum'
-              - 'mise.lock'
-              - '.github/workflows/ci.yml'
-              - '.github/actions/go-cache/**'
             # On a pull request these three run for a change to what they themselves are.
             arch:
               - 'easement.yml'
@@ -189,7 +168,6 @@ jobs:
               - '!**/*.md'
               - '!docs/**'
               - '!src/**'
-              - '!ee/console/**'
               - '!locales/**'
               - '!public/**'
               - '!packages/**'
@@ -218,9 +196,6 @@ jobs:
               - '!cmd/**'
               - '!config/**'
               - '!e2e/**'
-              # Every part of ee/ but its console.
-              - '!ee/!(console)/**'
-              - '!ee/*'
               - '!ent/**'
               - '!gen/**'
               - '!internal/**'
@@ -667,41 +642,6 @@ jobs:
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
 
-  # The Analytics store (ADR 0347) is the one module that links DuckDB, so it builds with cgo, in its
-  # own module (ee/analyticsstore); the main module's jobs stay cgo-free and never build it. With its
-  # tests it takes 10 to 19 minutes, longer than any other job, so it runs here only for a change to
-  # the store or to what it answers from (the changes job); the nightly workflow runs it on every
-  # other change, and the release pull request's full run before a release.
-  test-analytics-store:
-    needs: changes
-    if: needs.changes.outputs.store == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
-          cache_save: ${{ github.ref == 'refs/heads/main' }}
-
-      # Read, never saved (no go-cache-save step): what cgo builds is 900 MB packed that no other job
-      # uses, and in the shared entry every Go job would download it.
-      - name: Cache Go
-        uses: $/.github/actions/go-cache
-
-      # The task starts the `db` mise daemon (Postgres preset) itself and sets CGO_ENABLED=1.
-      - name: Vet and test the store's module
-        run: |
-          (cd ee/analyticsstore && CGO_ENABLED=1 go vet ./...)
-          mise run test:analyticsstore
-
   # The whole frontend suite, the logic tests (*.test.ts) with the UI ones (*.test.tsx), so a page a
   # change breaks fails its pull request rather than the next night. It is CPU-bound (a real
   # Chromium per test file), so it is split over three runners. It runs without coverage: the
@@ -865,20 +805,7 @@ jobs:
 
   ci:
     if: always()
-    needs:
-      [
-        changes,
-        lint,
-        lint-go,
-        arch,
-        checks,
-        sdks,
-        test,
-        test-e2e,
-        test-analytics-store,
-        test-frontend,
-        mutation,
-      ]
+    needs: [changes, lint, lint-go, arch, checks, sdks, test, test-e2e, test-frontend, mutation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 

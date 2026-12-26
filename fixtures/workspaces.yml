@@ -1958,7 +1958,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # Smuggler: a Workspace the abuse detector does not exempt, with 15% complaints at Yahoo-hosted addresses a hundred days ago (like Vandelay's day 3):
-# TestTheAbuseTickJudgesEachWorkspaceInAJobOfItsOwn (ee/jobs) makes its freeze fail. Vandelay has the same traffic at the same day, and is frozen all the same.
+# TestTheAbuseTickJudgesEachWorkspaceInAJobOfItsOwn (an Edition's) makes its freeze fail. Vandelay has the same traffic at the same day, and is frozen all the same.
 - id: 910600 # fixture: Smuggler
   revision: 1
   name: Smuggler
@@ -1973,7 +1973,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# Stuck: a Workspace with an old Audit entry for the retention tick tests (ee/jobs) (seven days of retention).
+# Stuck: a Workspace with an old Audit entry for the retention tick tests of an Edition (seven days of retention).
 - id: 910610 # fixture: Stuck
   revision: 1
   name: Stuck
@@ -1989,7 +1989,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# Sweeper: a Workspace with an old Audit entry for the retention tick tests (ee/jobs) (seven days of retention).
+# Sweeper: a Workspace with an old Audit entry for the retention tick tests of an Edition (seven days of retention).
 - id: 910611 # fixture: Sweeper
   revision: 1
   name: Sweeper
@@ -2005,7 +2005,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# Forgetter: a Workspace with an old Audit entry for the retention tick tests (ee/jobs) (the default retention, its entry carries the client).
+# Forgetter: a Workspace with an old Audit entry for the retention tick tests of an Edition (the default retention, its entry carries the client).
 - id: 910612 # fixture: Forgetter
   revision: 1
   name: Forgetter
@@ -3075,7 +3075,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # InPeak: three identified Contacts, an anonymous one and no Usage rows, so the Contacts peak a test reaches is
-# the three plus what it adds (ee usages contacts_test).
+# the three plus what it adds.
 - id: 986002 # fixture: InPeak
   revision: 1
   name: InPeak

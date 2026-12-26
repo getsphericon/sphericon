@@ -20,7 +20,6 @@ files:
 ignores:
   - ent/**
   - gen/**
-  - ee/gen/**
   - '**/*_gen.go'
   - internal/domain/contacts/orders/perrecipient.go
   - internal/domain/contacts/orders/attribution.go

@@ -25,7 +25,6 @@ rule:
         regex: ^response\.Error$
 files:
   - internal/api/**/*.go
-  - ee/api/**/*.go
 ignores:
   - '**/*_test.go'
   - '**/*_gen.go'

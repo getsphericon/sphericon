@@ -14,13 +14,13 @@ one `surface.Shared` (`internal/api/surface`), which both surfaces' `Deps` embed
 so a module both call is added there once. The server (`app.New`), the commands
 (`app.NewCommandApp`) and the test harness (`testhelper.Setup`) all build from it, the harness
 replacing only the seams `Container` names (`do.Override`) and setting the rest through the
-config. The Edition's own singletons are providers of `ee/wiring`, which a program adds with
+config. An Edition's own singletons are providers a program adds with
 `app.WithEdition` (ADR 0393). A new dependency of the core is a provider in `container.go`, never a constructor call in a handler, the
 server package, the job client (`jobs.NewClient` takes its modules in `jobs.Deps`) or the
 harness. No domain module or handler sees the container: `samber/do` is
-imported by `internal/app`, the Edition's wiring (`ee/wiring`, ADR 0393), the test harnesses and the end-to-end environment
+imported by `internal/app`, the test harness and the end-to-end environment
 (`e2e/env.go`, which writes the Edition it passes) only. The app also reports container shutdown
-failures. Easement refuses container imports in the core, a surface or the rest of `ee/`.
+failures. Easement refuses container imports in the core or a surface.
 
 ## HTTP routing
 
@@ -56,23 +56,17 @@ and auth scheme:
 - `/ui-staff/*` — platform staff (the **Staff member**, ADR 0026, ADR 0063), on every Instance in both Modes and
   without a License key. Auth: its own **JWT cookie** (`STAFF_JWT`, `SPHERICON_STAFF_JWT_SECRET`) after password
   plus mandatory TOTP; without the secret the Staff sign-in is off and the whole prefix answers 404 (the `staff`
-  license and the `saas` Mode refuse to start without it). Two contracts share the prefix and the cookie: the
-  core one (`typespec/staff`: sign-in, me, the Sign-up items and their Legal documents), handlers and security
+  license and the `saas` Mode refuse to start without it). The contract is `typespec/staff` (sign-in, me, the Sign-up items and their Legal documents), with handlers and security
   handler in `internal/api/staff` over the Staff member module `internal/domain/identity/staffmembers` (store, login adapter,
   sessions, `Current`) and the Sign-up items module `internal/domain/identity/signupitems` (ADR 0062), whose two anonymous reads
-  `/ui` serves for the sign-up form and the public Legal document pages; and the Enterprise
-  sections (`ee/typespec/staffee`: Workspaces, holds, audit, Sign-up survey readout), handlers in `ee/api/staff`
-  over the Enterprise module `ee/domain/insights/workspaceoversight`, served
-  only with the license feature `staff` and otherwise 404. `server.NewStaffAPI` mounts the core ogen server
-  with the Enterprise one as its not-found handler, so each contract routes its own paths.
-- `/service/*` — the service endpoints of the Staff surface, called by a platform service with a
-  **Service credential** (ADR 0026): **Bearer** `smsc_…`, limited to scopes (`usage:read`,
-  `workspaces:read`, `domains:read`, `holds:write`), created only by `sphericon service-credential`. Served **only by
-  the internal listener** (`SPHERICON_INTERNAL_ADDR`, opt-in, ADR 0018 style; `NewInternal` mounts `/service` only with
-  the `staff` license and always serves the core `GET /tls/ask`): the public mux answers 404 for it.
-  Handlers and security handler in `ee/api/service` over the module `ee/domain/insights/workspaceoversight` and, for the credential, the module `ee/domain/identity/servicecredentials`; every operation names its scopes in
-  `ServiceOperationScopes`, generated from the `@requiresServiceScopes(#[ServiceScope.…])` on each TypeSpec operation (an empty list = any valid credential; a missing declaration fails `tsp compile`; no entry = refused to all). Tests: `env.Internal`, `eetest.ServiceClient`
-  with a fixture credential (`credentials.ServiceCredential.Value` of its prefix and secret).
+  `/ui` serves for the sign-up form and the public Legal document pages. An Edition's
+  sections share the prefix and the cookie under a contract of their own: `server.NewStaffAPI` mounts the core
+  ogen server with the Edition's handler as its not-found handler, so each contract routes its own paths, and
+  without an Edition those paths answer 404.
+- `/service/*` — an Edition's service endpoints, called by a platform service with a **Service credential**
+  (ADR 0026). Served **only by the internal listener** (`SPHERICON_INTERNAL_ADDR`, opt-in, ADR 0018 style;
+  `NewInternal` mounts `/service` only when an Edition brings it and always serves the core `GET /tls/ask`): the
+  public mux answers 404 for it.
 
 ## Sign-in
 
@@ -118,7 +112,7 @@ whether the session is issued again) are `users.Module.ChangeProfile`, which tak
 ## Resource mapping
 
 **Resource DTOs come from goverter, not from struct literals (review rule 1, analyzer `handmapper`).** Add a method to the surface's
-`Converter` (`internal/api/{site,external,staff}/resources`, `ee/api/staff/resources`, `ee/api/service/resources`) with
+`Converter` (`internal/api/{site,external,staff}/resources`) with
 `goverter:map` / `extend` helpers, and attach in the handler only what the mapper cannot see
 (marked `goverter:ignore` with the reason). A resource `/ui` and `/api` both answer is built once
 below them (ADR 0111): the Integration's `integrations.View`, the Segment preview of `segments`,
@@ -139,5 +133,5 @@ Auth security handlers live in `internal/api/auth/auth.go`. External requests ca
 
 The answer of every refusal and failure on every surface (ADR 0103) is decided once in
 `internal/api/problem`, beside the security handlers: it is the surfaces' shared code, imported by
-the surfaces, the Ingest hook (`internal/api/hooks`), the Event sources' intake (`internal/api/sources`), `internal/server` and `ee/api` only. A core package returns its refusal and never
+the surfaces, the Ingest hook (`internal/api/hooks`), the Event sources' intake (`internal/api/sources`) and `internal/server` only. A core package returns its refusal and never
 imports it (easement component `api-problem`).

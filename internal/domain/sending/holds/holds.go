@@ -3,8 +3,7 @@
 // so the send path, the site API and the console agree: a hold is active while its
 // expiry is after the clock, and a lapsed one is ignored at once, with no cleanup job.
 //
-// It also sets (idempotently) and clears a hold for the service endpoints (ee/api/staff, through
-// the module ee/domain/insights/workspaceoversight), which only authorize and validate. It works through the scoped client, and holds the raw client only for StandingsWith, the one read across Workspaces.
+// It also sets (idempotently) and clears a hold for an Edition's endpoints, which only authorize and validate. It works through the scoped client, and holds the raw client only for StandingsWith, the one read across Workspaces.
 package holds
 
 import (

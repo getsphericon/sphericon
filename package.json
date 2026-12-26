@@ -10,12 +10,10 @@
   },
   "type": "module",
   "imports": {
-    "#core/*": "./src/*",
     "#edition/*": "./src/edition/*"
   },
   "scripts": {
     "build": "vite build",
-    "build:enterprise": "vite build --config ee/console/vite.config.ts",
     "build:tracker": "pnpm --filter @sphericon/analytics build",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",

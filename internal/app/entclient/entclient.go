@@ -1,6 +1,6 @@
 // Package entclient builds the ent client of the application, with every hook it carries (ADR
 // 0107): the ones a write needs to move another module's log in its own transaction (the Workspace
-// and User feeds, the Tracking host log, and the Enterprise Edition's Usage peak). Each such hook
+// and User feeds, the Tracking host log, and the Edition's Usage peak). Each such hook
 // records the change in the transaction the write runs in, and refuses it outside a transaction.
 // The client runs over the application's driver (db.Driver), so each of its transactions is the
 // application's. It is the wiring's, so the database package knows none of those modules, and the
@@ -24,7 +24,7 @@ import (
 )
 
 // Clients builds the ent client of one Instance: with the core's recorded logs, then the
-// Enterprise Edition's it was made WithEdition. The application builds one (internal/app) and the
+// Edition's it was made WithEdition. The application builds one (internal/app) and the
 // test harness builds its own clients through that one.
 type Clients struct {
 	// logs are the hooks of the logs a write moves in its own transaction.
@@ -35,12 +35,12 @@ type Clients struct {
 // host log and the removals the Analytics store applies.
 var coreLogs = []ent.Hook{workspacefeed.Hook, usertombstones.Hook, trackinghostchanges.Hook, analyticsstore.Hook}
 
-// Core is the clients of the core alone, without the Enterprise Edition's hooks: for a test of a
+// Core is the clients of the core alone, without the Edition's hooks: for a test of a
 // core module, and a tool that changes nothing the Edition watches.
 var Core = Clients{logs: coreLogs}
 
-// WithEdition is the clients that carry the Enterprise Edition's recorded logs with the core's,
-// as ee.Hooks returns them.
+// WithEdition is the clients that carry the Edition's recorded logs with the core's
+// (app.EditionGrant).
 func WithEdition(hooks ...ent.Hook) Clients {
 	return Clients{logs: append(slices.Clone(coreLogs), hooks...)}
 }

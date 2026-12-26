@@ -22,5 +22,4 @@ files:
 ignores:
   - ent/**
   - gen/**
-  - ee/gen/**
   - '**/*_gen_test.go'

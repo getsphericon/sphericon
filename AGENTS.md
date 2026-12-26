@@ -175,8 +175,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
   merges it makes between its implementer branches and its integration branch are allowed. The
   squash of its pull request keeps `main` linear.
 - The configuration reference is generated: `mise run generate` writes the variables' section of
-  `docs/configuration.md` with envdoc from `config.Environment`, and the Enterprise Edition's
-  `ee/CONFIGURATION.md` from `wiring.Environment` (each variable's `env` and
+  `docs/configuration.md` with envdoc from `config.Environment` (each variable's `env` and
   `envDefault` tags and its field's doc comment, which a new variable must have). The app reads the
   process environment only: no `.env` file, no `_FILE` sibling, no defaults that depend on
   `SPHERICON_ENV`; a value the dev stack, the tests or the end-to-end suite need is set in

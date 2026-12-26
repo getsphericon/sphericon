@@ -19,8 +19,8 @@ import (
 const ImageRule = "ast-grep/rules/remote-image-loads-on-click.yml"
 
 // ConsoleSpecs are the contracts whose resources the frontend renders: the app's and the Staff
-// console's, with the Edition's sections of it.
-var ConsoleSpecs = []string{"openapi/site.openapi.json", "openapi/staff.openapi.json", "ee/openapi/staffee.openapi.json"}
+// console's.
+var ConsoleSpecs = []string{"openapi/site.openapi.json", "openapi/staff.openapi.json"}
 
 // imageName is a field name that says it holds an image's URL.
 var imageName = regexp.MustCompile(`(?i)image|avatar|logo|photo|icon`)

@@ -6,7 +6,6 @@ files:
   - '**/*_test.go'
   - 'e2e/**/*.go'
   - 'internal/testhelper/**/*.go'
-  - 'ee/eetest/**/*.go'
 rule:
   kind: call_expression
   has:

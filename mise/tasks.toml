@@ -496,16 +496,6 @@ arg "<shards>" help="how many shards"
 '''
 run = 'heavy -- node mise/scripts/go-test-shard.ts "$usage_shard" "$usage_shards"'
 
-["test:analyticsstore"]
-description = "The Analytics store's tests (ADR 0347): the one module that links DuckDB, so it builds with cgo, in its own directory and its own go.mod, over the test harness's Postgres; pass go test flags after `--`"
-extends = "test-db"
-dir = "{{config_root}}/ee/analyticsstore"
-env = { CGO_ENABLED = "1" }
-usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
-# -timeout: the module's tests, each on a database and a store of its own, take close to go test's
-# default 10m on a CI runner and ran out of it. A -timeout after `--` wins.
-run = 'eval "set -- $usage_go_test_args"; heavy -- go test -timeout 20m "$@"'
-
 ["test:mutation"]
 description = "Mutation testing (gremlins) of the code changed against origin/main in the packages whose logic decides what is sent and in the stateless packages; pass other package directories after `--`. A mutant that lives is a change the tests do not notice: CI runs it on a pull request that touches those packages. --mutant runs one mutant by its id, with no gate: exit 0 only when a test kills it"
 extends = "test-db"
@@ -554,7 +544,7 @@ heavy -- gremlins unleash --diff origin/main --threshold-efficacy 75 --threshold
 '''
 
 ["test:fuzz"]
-description = "Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/, internal/, libs/ and ee/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func> (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a regression"
+description = "Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/, internal/ and libs/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func> (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a regression"
 # A target may build the test Instance (internal/api/hooks), so it runs on the test database.
 extends = "test-db"
 # Go fuzzes one target per run, so each target is run on its own. SPHERICON_FUZZTIME is read from the
@@ -571,13 +561,13 @@ done
 '''
 
 ["test:fuzz:targets"]
-description = "Every Fuzz target of cmd/, tools/, internal/, libs/ and ee/ as <dir>:<Fuzz func>, one per line: what test:fuzz runs and the nightly fans out, one job each"
+description = "Every Fuzz target of cmd/, tools/, internal/ and libs/ as <dir>:<Fuzz func>, one per line: what test:fuzz runs and the nightly fans out, one job each"
 # The targets are found by name, not listed: a new `func Fuzz...` is fuzzed without a change here
 # or in the nightly.
-run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools internal libs ee | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
+run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools internal libs | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
 
 ["test:race:cover"]
-description = "Go tests once under the race detector and with coverage over cmd/, tools/, internal/, libs/ and ee/, two packages at a time, failing under the total in .testcoverage.yml (slow, so this runs nightly, not per pull request)"
+description = "Go tests once under the race detector and with coverage over cmd/, tools/, internal/ and libs/, two packages at a time, failing under the total in .testcoverage.yml (slow, so this runs nightly, not per pull request)"
 extends = "test-db"
 # Under -race Go counts coverage atomically, so -covermode=atomic is the mode in effect either way.
 # -timeout: go test's default 10m per package is the time of internal/api/site alone under -race and
@@ -585,7 +575,7 @@ extends = "test-db"
 # goroutine dump inside the job's 90 minutes.
 env = { CGO_ENABLED = "1" }
 run = [
-  "heavy -- go test -race -shuffle=on -p 2 -timeout 30m ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./libs/...,./ee/... -coverprofile=cover.out -covermode=atomic",
+  "heavy -- go test -race -shuffle=on -p 2 -timeout 30m ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./libs/... -coverprofile=cover.out -covermode=atomic",
   "go tool go-test-coverage --config=.testcoverage.yml",
 ]
 
@@ -706,8 +696,6 @@ depends = [
   "generate:typespec:project typespec/collect",
   "generate:typespec:project typespec/forms",
   "generate:typespec:project typespec/staff",
-  "generate:typespec:project ee/typespec/staffee",
-  "generate:typespec:project ee/typespec/service",
   "generate:typespec:project typespec/telemetry",
 ]
 
@@ -716,8 +704,8 @@ description = "OpenAPI -> TS clients and Channel capabilities for System events"
 run = ["pnpm exec orval --config orval.config.ts", "node mise/scripts/generate-system-events.ts"]
 
 ["generate:routes"]
-description = "src/routes -> src/edition/routeTree.gen.ts, and with ee/console/routes -> ee/console/routeTree.gen.ts (TanStack Router file-based route trees)"
-run = ["pnpm exec tsr generate", "cd ee/console && pnpm exec tsr generate"]
+description = "src/routes -> src/edition/routeTree.gen.ts (TanStack Router file-based route tree)"
+run = "pnpm exec tsr generate"
 
 ["generate:pages"]
 description = "Share SPA page links with Go and server page links with the SPA"
@@ -760,7 +748,7 @@ find . -mindepth 1 -type d -empty -not -path './schema*' -not -path './template*
 '''
 
 ["generate:ogen"]
-description = "openapi/*.openapi.json -> Go (gen/<api>, ogen), and ee/openapi -> ee/gen"
+description = "openapi/*.openapi.json -> Go (gen/<api>, ogen)"
 env = { GOEXPERIMENT = "nojsonv2" }
 run = [
   # The external server is built from the contract without the headers only the server writes (openapi/ogen-server.jq).
@@ -768,7 +756,6 @@ run = [
   # A Data export streams on both surfaces (openapi/ogen-data-export.jq).
   "jq -f openapi/ogen-data-export.jq openapi/site.openapi.json > tmp/ogen/site.openapi.json",
   "for api in site collect forms staff; do spec=openapi/$api.openapi.json; [ $api = site ] && spec=tmp/ogen/site.openapi.json; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
-  "for api in staffee service; do heavy -- go tool ogen --config ogen.yml --target ee/gen/$api --package ${api}api --clean ee/openapi/$api.openapi.json || exit 1; done",
   "heavy -- go tool ogen --config ogen.external.yml --target gen/external --package externalapi --clean tmp/ogen/external.openapi.json",
   "heavy -- go tool ogen --config ogen.telemetry.yml --target gen/telemetry --package telemetryapi --clean openapi/telemetry.openapi.json",
 ]
@@ -779,7 +766,7 @@ env = { GOEXPERIMENT = "nojsonv2" }
 usage = 'arg "[packages]" var=#true help="the packages whose converters to generate (every Converter package by default)"'
 run = '''
 eval "set -- ${usage_packages:-}"
-[ $# -gt 0 ] || set -- ./internal/api/collect/resources ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./ee/api/staff/resources ./ee/api/service/resources ./internal/api/forms/formerror/mapping ./internal/api/staff/stafferror/mapping ./ee/api/staff/staffeeerror/mapping ./ee/api/service/serviceerror/mapping ./internal/api/problem/external/mapping ./internal/api/forms/resources
+[ $# -gt 0 ] || set -- ./internal/api/collect/resources ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./internal/api/forms/formerror/mapping ./internal/api/staff/stafferror/mapping ./internal/api/problem/external/mapping ./internal/api/forms/resources
 heavy -- go run ./tools/goverter gen "$@"
 '''
 
@@ -804,8 +791,8 @@ description = "internal/kernel/i18n/locales/en.json -> Go (one i18n.ID per messa
 run = "go run ./tools/i18ngen"
 
 ["generate:configdoc"]
-description = "config and ee/wiring (the env tags and doc comments of each Environment, through envdoc) -> docs/configuration.md (the configuration reference) and ee/CONFIGURATION.md (the Edition's)"
-run = "go generate ./config ./ee/wiring"
+description = "config (the env tags and doc comments of each Environment, through envdoc) -> docs/configuration.md (the configuration reference)"
+run = "go generate ./config"
 
 ["generate:scopes"]
 description = "Core vocabulary and openapi/{external,site,staff} (x-required-scopes, x-required-permissions, x-grant-permissions, the Permission, ApiTokenScope, user scope, SystemEventAction and ProblemCode enums, x-rate-limit; the request field names of every document) -> Go (scopegen.Tables, scopegen.FieldNames)"
@@ -814,10 +801,6 @@ run = [{ task = "generate:typespec:project typespec/core" }, "go run ./tools/sco
 ["generate:bounds"]
 description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner under internal/kernel/bounds or libs, ADR 0264) and the tracker's bounds.gen.ts"
 run = "go run ./tools/boundgen"
-
-["generate:edition"]
-description = "ee/openapi/{service,staffee} (x-required-scopes, x-required-permissions, the ServiceScope enum) -> Go in ee/; fails when they disagree with the core on a bound or a field (ee/codegen)"
-run = "go run ./ee/tools/codegen"
 
 ["check:sdks"]
 description = "The generators of the server SDKs read the external contract (ADR 0385); their output is thrown away, since each SDK is generated in its own repository"
@@ -853,7 +836,7 @@ run = [
   { task = "generate:typespec" },
   # TypeSpec writes the documents unformatted, and fix:fe's oxfmt, in the other branch below, would
   # rewrite them while ogen reads them: formatted here, oxfmt finds nothing to write.
-  "pnpm exec oxfmt openapi ee/openapi",
+  "pnpm exec oxfmt openapi",
   # TypeSpec emits no `webhooks` object: this writes it into the external document, which the steps
   # below read.
   "node mise/scripts/generate-webhooks.ts",
@@ -864,7 +847,6 @@ run = [
   # packages of scopegen), and entc and goverter load it.
   { task = "generate:scopes" },
   { task = "generate:bounds" },
-  { task = "generate:edition" },
   # Side by side, about half a minute of each: the Go branch writes only Go files and
   # the configuration references, which oxfmt ignores, and the other reads none of them. The heavy steps
   # take turns (heavy has one slot on a four-core runner), so the server SDKs build ogen's last.
@@ -942,11 +924,9 @@ depends = ["check:css"]
 # also flags the `{' '}` and `{' · '}` separators and template literals that i18next-cli accepts.
 run = [
   "heavy -- pnpm exec tsc --noEmit",
-  "heavy -- pnpm exec tsc --noEmit -p ee/console",
   "pnpm exec oxlint",
   "pnpm exec oxfmt --check",
   "pnpm exec i18next-cli lint",
-  "pnpm exec i18next-cli --config ee/console/i18next.config.ts lint",
 ]
 
 ["check:css"]
@@ -990,7 +970,7 @@ description = "ADR 0331: reject new cross-surface contract and driver dependenci
 run = "node typespec/lib/check-surface-boundaries.ts"
 
 ["check:arch"]
-description = "Package boundaries in easement.yml, Go and frontend: a surface never imports another surface, core imports neither a surface nor ee, no domain module imports a use case and no use case another, only a use case imports an unchecked operation (the `<module>unchecked` subpackages), directly or through another that only a use case imports, only the packages of the raw-client list (docs/architecture/workspace-scoping.md) use *ent.Client, the bus imports no domain module, only the wiring imports samber/do, a route file never imports a page, shared UI never imports a page, the frontend never uses the global i18next instance nor dayjs outside src/utils/datetime.ts, every package a file imports is declared in its package.json, and no allowance goes unused (`--suggest`); its `examples` pin these boundaries for dependencies no code writes yet (easement; `easement propose <from> <to>` judges an import before it is written, `easement check --format json` for a machine-readable report)"
+description = "Package boundaries in easement.yml, Go and frontend: a surface never imports another surface, core imports no surface, no domain module imports a use case and no use case another, only a use case imports an unchecked operation (the `<module>unchecked` subpackages), directly or through another that only a use case imports, only the packages of the raw-client list (docs/architecture/workspace-scoping.md) use *ent.Client, the bus imports no domain module, only the wiring imports samber/do, a route file never imports a page, shared UI never imports a page, the frontend never uses the global i18next instance nor dayjs outside src/utils/datetime.ts, every package a file imports is declared in its package.json, and no allowance goes unused (`--suggest`); its `examples` pin these boundaries for dependencies no code writes yet (easement; `easement propose <from> <to>` judges an import before it is written, `easement check --format json` for a machine-readable report)"
 depends = ["check:surface-boundaries"]
 run = "heavy -- easement check --suggest"
 
@@ -1030,10 +1010,8 @@ run = "heavy -- pnpm exec knip"
 description = "i18n key drift (read-only: --dry-run never writes, --ci exits non-zero on drift), and every text complete in en, ru and es (check-translations.ts)"
 run = [
   "pnpm exec i18next-cli extract --ci --dry-run",
-  "pnpm exec i18next-cli --config ee/console/i18next.config.ts extract --ci --dry-run",
   "pnpm exec i18next-cli types --ci",
   "pnpm exec i18next-cli lint",
-  "pnpm exec i18next-cli --config ee/console/i18next.config.ts lint",
   "node mise/scripts/check-translations.ts",
 ]
 
@@ -1046,7 +1024,7 @@ description = "go vet, the quick compile check, outside the heavy queue: of the 
 run = "node mise/scripts/check-vet.ts"
 
 ["check:be"]
-description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its handwritten packages: not gen/ and ee/gen/, not ent/ but ent/schema), also the analyzers' own lint and tests and go.mod tidiness; pass packages after `--` to lint only them"
+description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its handwritten packages: not gen/, not ent/ but ent/schema), also the analyzers' own lint and tests and go.mod tidiness; pass packages after `--` to lint only them"
 depends = ["build:lint", "check:lint-pins"]
 usage = 'arg "[packages]" var=#true default="./..." help="packages to lint"'
 run = '''
@@ -1067,12 +1045,12 @@ if [ "$*" != "./..." ]; then
   exit 0
 fi
 # The whole module is linted as its handwritten packages: everything but the generated trees, ogen's
-# gen/ and ee/gen/, and ent/ beside its input ent/schema. They are four fifths of the module's lines, and
+# gen/, and ent/ beside its input ent/schema. They are four fifths of the module's lines, and
 # golangci-lint drops every finding in a generated file yet still runs each linter over it
 # (whitespace alone is quadratic in a file's comments): a cold run on four cores takes 3 minutes
 # instead of 11. They are still loaded, as the dependencies of the rest.
 heavy -- .bin/custom-gcl run --allow-serial-runners \
-  $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ee/gen|ent)(/|$)') ./ent/schema/...
+  $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
 (cd tools/analyzers && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./...)
 go mod tidy -diff
 (cd tools/analyzers && go mod tidy -diff)
@@ -1161,7 +1139,7 @@ run = [
 ]
 
 ["check:copies"]
-description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads the *.openapi.json of openapi and ee/openapi; a Go bound is generated instead, tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field"
+description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads the *.openapi.json of openapi; a Go bound is generated instead, tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field"
 run = ["go run ./tools/contractcopy", "node typespec/lib/check-enum-copies.ts"]
 
 ["check:generated"]
@@ -1177,7 +1155,7 @@ description = "Tracker (t.js) gzip size budget (package.json size-limit); builds
 run = ["pnpm build:tracker", "pnpm exec size-limit"]
 
 ["check:helm"]
-description = "Helm chart: lint, schema-validated render (default, all-features and with the Analytics store), refusal without existingSecret, and the replica count passed to the app"
+description = "Helm chart: lint, schema-validated render (default and all-features), refusal without existingSecret, and the replica count passed to the app"
 run = '''
 set -eu
 chart=charts/sphericon
@@ -1200,18 +1178,6 @@ helm template r "$chart" --set existingSecret=sphericon-secrets \
   --set ingress.enabled=true --set ingress.tls.enabled=true --set ingress.tls.secretName=tls \
   --set metrics.enabled=true --set metrics.serviceMonitor.enabled=true \
   --set metrics.prometheusRule.enabled=true | $kc
-# The Analytics store (ADR 0347) is off by default and then renders nothing; on, it renders one
-# replica that the app is pointed at and that no Service of the app selects.
-if helm template r "$chart" --set existingSecret=sphericon-secrets | grep -q 'analytics-store'; then
-  echo 'error: the chart renders the Analytics store by default'; exit 1
-fi
-store="--set existingSecret=sphericon-secrets --set analyticsStore.enabled=true"
-helm template r "$chart" $store --set metrics.enabled=true --set metrics.serviceMonitor.enabled=true \
-  --set metrics.prometheusRule.enabled=true | $kc
-helm template r "$chart" $store --show-only templates/analytics-store.yaml | grep -q 'kind: StatefulSet' \
-  || { echo 'error: the Analytics store renders no StatefulSet'; exit 1; }
-helm template r "$chart" $store --show-only templates/deployment.yaml | grep -A1 'name: SPHERICON_ANALYTICS_STORE_URL' | grep -q 'http://r-sphericon-analytics-store:8090' \
-  || { echo 'error: the app is not pointed at the Analytics store'; exit 1; }
 # The release packages the chart with chart version = app version.
 mise run release:chart -- 9.9.9
 '''
@@ -1223,7 +1189,7 @@ description = "compose.yaml resolves with no variable set, without a warning, an
 # shell sets would hide one that needs a default. A `.env` beside the file is left out the same way.
 run = '''
 set -eu
-for profile in '' https analytics-store; do
+for profile in '' https; do
   if ! out=$(env -i PATH="$PATH" HOME="$HOME" COMPOSE_PROFILES="$profile" \
     docker-compose --env-file /dev/null -f compose.yaml config -q 2>&1) || [ -n "$out" ]; then
     printf '%s\n' "$out"
@@ -1241,7 +1207,7 @@ arg "[registry]" help="oci://host/path to push to"
 run = '''
 set -eu
 version=$usage_version
-out=$(mktemp -d)
+out=$(mktemp -d "${TMPDIR:-/tmp}/chart.XXXXXX")
 helm package charts/sphericon --version "$version" --app-version "$version" --destination "$out"
 pkg="$out/sphericon-$version.tgz"
 test "$(helm show chart "$pkg" | sed -n 's/^appVersion: *//p' | tr -d '"')" = "$version" \
@@ -1256,11 +1222,11 @@ run = '''
 set -euo pipefail
 # --lookup-timeout: vacuum's default of 500 ms per JSONPath query can run out on a loaded machine, which skips a rule instead of failing it.
 # @sharedRoute lets two operations share one URL (ADR 0330): a URL names one operation per method.
-if grep -rn --include='*.tsp' '@sharedRoute' typespec ee/typespec; then
+if grep -rn --include='*.tsp' '@sharedRoute' typespec; then
   echo "check:openapi: @sharedRoute is refused in the TypeSpec contracts (ADR 0330)" >&2
   exit 1
 fi
-docs=$(ls openapi/*.openapi.json ee/openapi/*.openapi.json | grep -v external)
+docs=$(ls openapi/*.openapi.json | grep -v external)
 vacuum lint --no-banner --silent --no-style --fail-severity error $docs
 vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severity error -f vacuum-functions -r vacuum.urls.yaml $docs openapi/external.openapi.json
 vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severity error -f vacuum-functions -r vacuum.external.yaml openapi/external.openapi.json
@@ -1359,10 +1325,7 @@ run = [{ tasks = ["fix:i18n", "fix:be"] }, { task = "fix:fe" }]
 
 ["fix:i18n"]
 description = "Extract i18n keys (runs first so oxfmt formats the fresh JSON)"
-run = [
-  "pnpm exec i18next-cli extract --with-types",
-  "pnpm exec i18next-cli --config ee/console/i18next.config.ts extract",
-]
+run = "pnpm exec i18next-cli extract --with-types"
 
 ["fix:fe"]
 description = "oxlint --fix, tsp format, oxfmt"
@@ -1390,9 +1353,9 @@ run = [
 ]
 
 ["build:spa"]
-description = "Build the SPA with the Enterprise screens (Vite) into the Go embed tree (gitignored; release builds only)"
+description = "Build the SPA (Vite) into the Go embed tree (gitignored; release builds only)"
 run = [
-  "pnpm build:enterprise",
+  "pnpm build",
   "rm -rf internal/server/assets/spa",
   "mkdir -p internal/server/assets/spa",
   "cp -R dist/. internal/server/assets/spa/",

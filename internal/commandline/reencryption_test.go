@@ -38,7 +38,7 @@ var ruleDraftSecret = testhelper.SigningSecret("rule-draft")
 // reencrypt runs `sphericon encryption-key reencrypt` the way the command does: cipher sweeps the
 // core owners' columns of stored secrets the wiring lists (app.SecretSweeps) over the test's raw
 // client, and the report of the run is written to out. It returns what the run counted and what
-// the report returned. The Enterprise Edition's columns are swept in its own tests.
+// the report returned. An Edition's columns are swept in its own tests.
 func reencrypt(ctx context.Context, env *testhelper.TestEnv, cipher *secrets.Cipher, out *bytes.Buffer) ([]secrets.Count, error) {
 	sweeps := app.SecretSweeps(env.DB, env.Unscoped)
 	counts, err := cipher.Reencrypt(ctx, sweeps...)

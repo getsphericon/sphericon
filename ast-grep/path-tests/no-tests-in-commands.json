@@ -4,13 +4,7 @@
   "flagged": [
     "cmd/sphericon/main_test.go",
     "internal/commandline/commands/worker_test.go",
-    "ee/commandline/commands/commands_test.go",
     "tools/scopegen/main_test.go"
   ],
-  "passes": [
-    "internal/commandline/staff_test.go",
-    "ee/commandline/report_test.go",
-    "tools/analyzers/tier/tier_test.go",
-    "ee/commandline/commands/commands.go"
-  ]
+  "passes": ["internal/commandline/staff_test.go", "tools/analyzers/tier/tier_test.go"]
 }

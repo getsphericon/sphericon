@@ -22,11 +22,8 @@ for the Go interfaces. The browser imports private workspace packages.
 
 **Package boundaries are checked by easement (`easement.yml`, `mise run check:arch`).** A surface
 package (`internal/api/{site,external,collect,forms,staff}`) never imports another surface, the core (`internal/{kernel,infra,domain,usecase}`)
-imports neither a surface nor `ee/`, and only the wiring packages (`internal/app`,
-`internal/server`, `internal/testhelper`, `internal/doctor`, `internal/healthcheck`) assemble them. The core's wiring names no Edition: `ee/wiring` (component `ee-wiring`) adds the Enterprise Edition to its container, and only the Edition's command line (`ee/commandline`) and its test harness (`ee/eetest`) import it (ADR 0393). Inside `ee/`, the Enterprise surfaces (`ee/api/**`,
-component `ee-api`) call an Enterprise use case or domain module and hold neither the raw client
-nor the container, and only the Edition (`ee/ee.go`, component `ee-edition`) builds them: no
-Enterprise module imports a handler (see [Enterprise Edition layout](enterprise.md#enterprise-edition-layout)). The drivers (ADR 0102) are the API surfaces, their shared security
+imports no surface, and only the wiring packages (`internal/app`,
+`internal/server`, `internal/testhelper`, `internal/doctor`, `internal/healthcheck`) assemble them. The wiring names no Edition: a program hands it one ([Edition](edition.md), ADR 0393). The drivers (ADR 0102) are the API surfaces, their shared security
 handlers and Problem mapping (`internal/api/auth`, `internal/api/problem`) and the modules `/ui`
 and `/api` are both built from (`internal/api/surface`, component `api-surface`), the public endpoints
 with no contract (ADR 0111: the tracked links `internal/api/tracking`, the Ingest hook
@@ -34,10 +31,9 @@ with no contract (ADR 0111: the tracked links `internal/api/tracking`, the Inges
 `internal/api/media`, components `api-tracking`, `api-hooks`, `api-tlsask` and `api-media`, with the
 surfaces' rules; `internal/server` keeps the router and the
 middleware), MCP (`internal/mcpserver`,
-component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, component `runner`), the Enterprise job runner (`ee/jobs`, component
-`ee-runner`, with the runner's rules, ADR 0111) and the command line (the `sphericon` binary's
+component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, component `runner`) and the command line (the `sphericon` binary's
 commands in `internal/commandline/commands` and their driver package `internal/commandline`, which holds what they
-print, component `cli`, ADR 0111, and the Edition's in `ee/commandline`, component `ee-cli`): each receives input, calls one operation of a domain module or
+print, component `cli`, ADR 0111): each receives input, calls one operation of a domain module or
 a use case and returns or records the result (review rule 5, analyzer `driverops`), and no core
 tier imports one. A driver reads no table either: the one read it keeps is the scope lookup of a job, a
 row's Workspace id by its id (`Query().Where(<entity>.ID(...)).Select(<entity>.FieldWorkspaceID)`), and the
@@ -51,9 +47,8 @@ types, one per role), it takes the context, the scope and at most two arguments,
 and an `error`. A command takes the
 modules and use cases it calls from the command app (`app.NewCommandApp`), whose accessors build
 each from the container only when a command asks for it; the command line is the one driver that
-imports the wiring, and it holds neither the raw client nor the container. Only the wiring imports MCP and the runners, and it hands the
-Enterprise runner's jobs to the core's job client as a `jobextension.Extension`; the Edition
-(`ee/ee.go`) schedules nothing and imports no river. A domain module or a use case does the work as a function
+imports the wiring, and it holds neither the raw client nor the container. Only the wiring imports MCP and the runner, and it hands an
+Edition's jobs to the core's job client as a `jobextension.Extension`. A domain module or a use case does the work as a function
 and may queue a job (its args, river's insert), but declares no worker and no periodic job: a
 runner calls the function, and easement forbids river's `WorkerDefaults`,
 `AddWorker` and `NewPeriodicJob` below them. A new wiring package of the core is added to the `wiring` component, never to a
@@ -88,21 +83,16 @@ tier (kernel, infrastructure, domain) imports an API surface's generated package
 `gen-surfaces`): what the core shares with a contract is generated into the kernel, as the scope
 vocabulary is into `internal/kernel/tokenscope`. The one exception is the Telemetry contract's
 client (`gen/telemetry`, component `gen-telemetry`), which the Telemetry report of the Instance
-state (`internal/domain/instance/instancestates`) sends with. The drivers, the
-wiring, the Enterprise surfaces and the Edition may import the surfaces' packages. The ban binds the
-Enterprise domain modules and use cases too: the Service credential scopes are generated from the
-service contract into the module that owns them (`ee/domain/identity/servicecredentials`, `Scope`), as
+state (`internal/domain/instance/instancestates`) sends with. The drivers and the
+wiring may import the surfaces' packages. A vocabulary one module owns is generated into that module, as
 the API token scopes are into `apitokens`.
 The check is strict: a new Go package under `internal/kernel/` is covered by the `kernel`
 component, one under `internal/infra/` by `infra`, one under `internal/usecase/` by `usecase`,
-one under `internal/domain/<context>/` by `domain-<context>` (see [Domain contexts](#domain-contexts)),
-one under `ee/api/` by `ee-api`, one under `ee/usecase/` by `ee-usecase`, one under
-`ee/domain/identity/` or `ee/domain/insights/` by `ee-domain-identity` or `ee-domain-insights`,
-and one anywhere else under `ee/` by none: it fails the check until it is placed. There
+one under `internal/domain/<context>/` by `domain-<context>` (see [Domain contexts](#domain-contexts)). There
 is no catch-all for the rest of `internal/`: a new package elsewhere there fails the check until
 it is put in a tier, a context or a component of its own (the drivers, the wiring, `tools` for
 the packages of the repository's commands under `tools/`, `testsupport` for what the tests share
-below the harness). `cmd/sphericon` is `program`, the one command of the application: a main that runs the command line with the Edition (ADR 0393); the
+below the harness). `cmd/sphericon` is `program`, the one command of the application: a main that runs the command line with no Edition (ADR 0393); the
 repository's own commands live under `tools/<name>` (`commands`: the generators, the CI checks, the
 development database and the seeding), beside `tools/analyzers`, a Go module of its own. A new
 top-level tree must be assigned a component or listed as `unowned` in `easement.yml`. Generated Go (`*_gen.go`) is `target_only`: a handler may import
@@ -111,7 +101,7 @@ its ogen package, whose own imports are not checked. The same file also holds th
 see [Workspace scoping](workspace-scoping.md)) and the bans every file shares (the top-level
 `forbid_external` of `samber/do` and `dayjs`, and the global i18next instance). Its `examples` pin the
 boundaries above as decisions on dependencies no code writes yet (a surface importing another, a
-driver or a domain module importing an unchecked operation, the core importing `ee/`, a route file
+driver or a domain module importing an unchecked operation, a route file
 importing a page): a change to the rules that lets one through fails `check:arch` as `example`,
 though no import breaks. Before writing an import across components, `easement propose <from>
 <to>` gives the decision `check:arch` will make of it.
@@ -219,21 +209,8 @@ are `stateless/releasecheck` and `stateless/reportschedule` (when the Telemetry 
 Telemetry report are `instancestates`' own operations (ADR 0112). An
 orchestration module imports no insights or instance package, and an insights package no
 instance module.
-The Analytics store (ADR 0347) is two parts. Its client, `ee/domain/insights/analyticsclient`, fills the
-Condition compiler's Event set port over the store's HTTP API and builds with the main module, cgo-free;
-the Edition hands it to Segments. The store itself, `ee/analyticsstore`, is a Go module of its own
-(its own `go.mod`, built with cgo by `mise run test:analyticsstore` and its own CI job, imaged by
-`Dockerfile.analytics-store`): the only code that links DuckDB. It imports the client package for the wire
-format and the core's vocabulary for the tests, and the main module never imports it.
-The Enterprise Edition's domain modules (`ee/domain/<context>/<module>`, ADR 0102) sit in the core's contexts
-and import the core's modules of their context and of those below, never one above. Identity
-(`ee-domain-identity`): `servicecredentials`, the Service credentials, the machine identity of the
-service endpoints, which the command line issues, rotates and revokes (ADR 0026). Insights
-(`ee-domain-insights`): `auditentries` (the Audit entries and their consumer, ADR 0022) and `usages` (the Usage
-rows, ADR 0009), which own their tables, `abusedetector` (the Abuse detector's limits and its
-reading of a Workspace's standing, ADR 0026) and `workspaceoversight`, the Staff console's look across
-Workspaces, at the top of the context: it owns no rows, since each change goes through the module that does.
-An Enterprise `<module>unchecked` subpackage is imported only by an Enterprise use case; none exists today.
+The Analytics store (ADR 0347) is an Edition's: it fills the Condition compiler's Event set port. The core
+keeps the log of removals it reads (`internal/domain/insights/analyticsstore`).
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the
 image's HEALTHCHECK command), the packages of the repository's own commands (component `tools`:
 `contractcopy`, `upgradecheck`, `scopegen`, `goverterenum`, `entgen` (the rules of
@@ -252,10 +229,10 @@ the ast-grep rules, scopegen's outputs, the docs), put it in the context's compo
 0195, analyzer `coreport`).** A module that needs another module of the core imports it, so its
 dependencies show in its imports, where easement checks their direction; it never declares an
 interface for another module of the core to fill (ADR 0112), and never one that turns a dependency
-around (ADR 0102). A type of the domain or the use case tier, of either edition, is converted to an
+around (ADR 0102). A type of the domain or the use case tier, of the core or an Edition, is converted to an
 interface of those tiers only when both are declared in one package (variants of one module, or an
 outside party's adapter beside the port it fills), when the interface is in the core and the type
-in the Enterprise Edition (the edition boundary, ADR 0014), or when the interface is one several
+in an Edition (the edition boundary, ADR 0014), or when the interface is one several
 modules implement, named with its reason in the analyzer's list (`shared` in
 `tools/analyzers/coreport`). A sealed interface (one with an unexported
 method) is a sum type, not a port. A port filled from the infrastructure, a driver, the wiring or
@@ -285,17 +262,15 @@ and its join rows with Tags, so a Contact's Tags are applied there, `contacts.Mo
 `internal/infra/events`, which stores, prunes, stitches (`StitchVisitor`) and erases them and lists
 the Event log (`ListLog`, `DistinctActions`); the Login
 throttle the attempts; `internal/infra/db` the schema state the migrations keep); a hook package owns
-the log it keeps (`usertombstones` the User tombstones, `trackinghostchanges` the Tracking host changes); the
-Enterprise Edition owns its own tables in its domain modules (`ee/domain/insights/auditentries` the Audit
-entries, `ee/domain/insights/usages` the Usage rows,
-`ee/domain/identity/servicecredentials` the Service credentials). The one other writer of a
+the log it keeps (`usertombstones` the User tombstones, `trackinghostchanges` the Tracking host changes); an
+Edition owns the Audit entries, the Usage rows and the Service credentials. The one other writer of a
 Workspace-owned table is the Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110): it
 deletes the rows of a Workspace past its deletion window itself, through the scoped client, since no
 rule of an owner governs them any more; it only deletes, and only through the scoped wrappers. The
 files of its Images, in the storage, are the image library's to delete (`images.Module.DeleteFiles`),
 which the erase asks for before it deletes their rows. A caller changes a table through the owner's functions. Examples include the Workspace's
 standing (`workspaces.Module.SuspendIn`, `SetSendCapIn`, the abuse notice markers, the feed position of `workspaces.Feed`)
-for `suspension`, `ee/domain/insights/abusedetector` and `workspacefeed`; the User's survey marker and feed position
+for `suspension`, an Edition's abuse detector and `workspacefeed`; the User's survey marker and feed position
 (`users.Module.ClearSurveyDueIn`, `users.Feed.SetPosition`) for `signupsurveyresponses` and `usertombstones`; a Membership an
 Invitation or a Join domain admits (`memberships.Module.AddInvitedIn`, `AddByDomainIn`, `SetRoleIn`) for
 `users`; a provider's refusal of an Integration (`integrations.Standing.RecordRefused`) for

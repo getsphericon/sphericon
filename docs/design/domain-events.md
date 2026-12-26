@@ -85,8 +85,8 @@ password reset, a verification link sent again) publishes in a transaction of it
   which the bus computes once for the Event row and every consumer), never the database, and the
   args of its job kind. The bus inserts the jobs of every entry that wants the event with one `InsertManyTx` on
   the producer's transaction. The entries are registered on the bus when the application is wired
-  (`internal/app`): core's (`jobs.EventConsumers`) and the Enterprise Edition's
-  (`ee/jobs.EventConsumers`), so the events module imports no consumer module.
+  (`internal/app`): core's (`jobs.EventConsumers`) and the Edition's
+  (`app.EditionGrant`), so the events module imports no consumer module.
 - **The journal** records every accepted publication, even without a consumer or an Event row.
   It stores no original envelope, personal source key or request metadata. A consumer's explicit
   `Replay` policy retains only its versioned anonymous job args. The message observation and
@@ -122,7 +122,7 @@ record the Suppression synchronously.
 | broadcasts  | `event_broadcast_unsubscribe` | internal `message.unsubscribed` naming a received message                                   | attributes a link or button opt-out through the delivery row, including after Erasure (ADR 0115) |
 | messages    | `event_message_observation`   | human engagement or an email delivery measurement                                           | updates the anonymous message report stamps with the earliest observation (ADR 0113)             |
 | activity    | `event_instance_activity`     | a fact of a Workspace's or a User's adoption of the app (ADR 0231)                          | records it as an Event of the User's Internal Contact in the Activity Workspace, once            |
-| audit (EE)  | `event_audit`                 | an Audit entry                                                                              | stores the entry, once, under the audit license (ADR 0022)                                       |
+| audit       | `event_audit`                 | an Audit entry                                                                              | an Edition's: stores the entry, once, under the audit license (ADR 0022)                         |
 
 The Event row is written before any consumer runs, so an Automation's exit and goal checks and a
 Rule's Condition that counts the Contact's Events see the Event that triggered them (#751).

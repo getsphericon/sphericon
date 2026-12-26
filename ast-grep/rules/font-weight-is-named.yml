@@ -15,4 +15,3 @@ rule:
           - { kind: string, regex: '\d{3}' }
 files:
   - src/**/*.tsx
-  - ee/console/**/*.tsx

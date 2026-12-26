@@ -5,7 +5,6 @@ never edited by hand, is [`.gitattributes`](../../.gitattributes) (`linguist-gen
 
 ```
 typespec/{site,external,collect,forms,staff,telemetry}   ──tsp compile──▶  openapi/*.openapi.json
-ee/typespec/{staffee,service}   ──tsp compile──▶  ee/openapi/*.openapi.json
   openapi/site      ──ogen──▶ gen/site       (Go server)
   openapi/site      ──Orval──▶ src/generated/site-orval (Fetch, React Query, Zod and MSW)
   openapi/site      ──Orval──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
@@ -14,29 +13,23 @@ ee/typespec/{staffee,service}   ──tsp compile──▶  ee/openapi/*.openapi
   openapi/collect   ──ogen──▶ gen/collect     (Go server)  ──Orval──▶ packages/analytics/src/generated/collect (Fetch client and models)
   openapi/forms     ──ogen──▶ gen/forms      (Go server)   ──Orval──▶ packages/analytics/src/generated/forms (Fetch client and models)
   openapi/staff  ──ogen──▶ gen/staff    (Go server, core)  ──Orval──▶ src/generated/staff-orval (TS client + react-query + zod)
-  ee/openapi/staffee ──ogen──▶ ee/gen/staffee (Go server, the console's Enterprise sections)  ──Orval──▶ ee/console/generated/staffee-orval (TS client + react-query + zod)
-  ee/openapi/service   ──ogen──▶ ee/gen/service     (Go server, internal listener only, with the `staff` license)
   openapi/telemetry ──ogen──▶ gen/telemetry   (Go client only, `ogen.telemetry.yml`; its document embedded as `telemetryapi.SpecJSON`, checked by `internal/telemetryschema`)
 src/routes/**       ──tsr generate──▶ src/edition/routeTree.gen.ts   (TanStack Router file-based route tree)
-src/routes/** + ee/console/routes/**  ──tsr generate (ee/console)──▶ ee/console/routeTree.gen.ts   (the same with the Enterprise screens)
 src/edition/routeTree.gen.ts (`FileRoutesByTo`)  ──tools/pagegen──▶ internal/kernel/pagelinks/pages_gen.go (a link function per page of the app, named after its path, which the Instance's mails and redirects call)
 internal/kernel/paths (server-rendered pages linked from the SPA) ──tools/pagegen──▶ src/generated/serverPages.ts
 ent/schema/*.go     ──entc──▶ ent/*           (Go ORM)
 ent/schema/*.go + ent/template/*.tmpl  ──entc + internal/entgen──▶ ent/scoped*.go (scoped client: `client.Scoped(ws)`), ent/kinds.go (the manifest of kinds), ent/roles.go (the manifest of roles), ent/stateform.go, ent/revision.go, ent/unchanged.go (ent.IfChanged, the condition the Revision hook puts on an update)
-ent + gen/{site,external,staff} + ee/gen/{staffee,service}  ──goverter (tools/goverter)──▶ internal/api/{site,external,staff}/resources/converter_gen.go, ee/api/{staff,service}/resources/{staff,service}_converter_gen.go
+ent + gen/{site,external,staff}  ──goverter (tools/goverter)──▶ internal/api/{site,external,staff}/resources/converter_gen.go
 refusal members + each surface’s gen/* ──goverter──▶ the surface’s error mapping package (Problem Details)
 gen/{site,external,staff,collect} request bodies  ──goverter──▶ internal/api/{site,external,staff,collect}/resources/inputs_gen.go  (`Inputs`: bodies to module inputs, updates as internal/kernel/patch fields)
-ee/gen/service request bodies  ──goverter──▶ ee/api/service/resources/service_inputs_gen.go  (`ServiceInputs`; no ee/gen/staffee body is a module input)
-ee/openapi/service (`x-required-scopes` per operation, from `@requiresServiceScopes`) ──ee/codegen──▶ ee/api/service/service_scopes_gen.go (`ServiceOperationScopes`)
 openapi/external (`x-required-scopes` per operation, from `@requiresScopes`) ──tools/scopegen──▶ internal/api/external/external_scopes_gen.go (`ExternalOperationScopes`)
 openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what an Agent connection's User must hold) ──tools/scopegen──▶ internal/api/external/external_permissions_gen.go (`ExternalOperationPermissions`)
 openapi/site (`x-required-permissions`, `x-allowed-while-withheld` per operation, from `@requiresPermissions`, `@allowedWhileWithheld`) ──tools/scopegen──▶ internal/api/site/access_gen.go (`operationAccess`)
-openapi/staff, ee/openapi/staffee (`x-required-permissions` per operation that takes the Staff cookie, from `@requiresStaffPermissions`, `#[]` for any signed-in Staff member; ADR 0230) ──tools/scopegen, ee/codegen──▶ internal/api/staff/permissions_gen.go, ee/api/staff/permissions_gen.go (`permissions`, read by each surface's security handler through `staffmembers.RequireOperation`)
+openapi/staff (`x-required-permissions` per operation that takes the Staff cookie, from `@requiresStaffPermissions`, `#[]` for any signed-in Staff member; ADR 0230) ──tools/scopegen──▶ internal/api/staff/permissions_gen.go (`permissions`, read by the surface's security handler through `staffmembers.RequireOperation`)
 openapi/site (`x-grant-permissions` on each grantable scope enum, from `@grantable` and `@grantedWith`) ──tools/scopegen──▶ internal/domain/identity/memberships/grant_permissions_gen.go (`GrantPermissions`)
 openapi/site (`Permission` enum) ──tools/scopegen──▶ internal/domain/identity/memberships/permissions_gen.go (`Permission` and its `Perm…` constants)
 openapi/external (`Effect` enum) ──tools/scopegen──▶ internal/mcpserver/effect_gen.go (the effect of each MCP tool)
 openapi/external (`ApiTokenScope` enum) ──tools/scopegen──▶ internal/domain/identity/apitokens/scopes_gen.go (`Scope`, its constants and the `Scopes` vocabulary)
-ee/openapi/service (`ServiceScope` enum) ──ee/codegen──▶ ee/domain/identity/servicecredentials/scopes_gen.go (`Scope`, its constants and the `Scopes` vocabulary, so the Service credentials module never imports ee/gen/service)
 openapi/site (`GrantableScope`, `SendScope`, `SetupScope`, `PersonalScope` enums) ──tools/scopegen──▶ internal/kernel/tokenscope/user_scopes_gen.go (each type, its constants and its list, so a core package never imports gen/site for them)
 openapi/* (the request fields: every request body's properties and every operation's parameters) ──tools/scopegen──▶ internal/kernel/fieldname/fieldnames_gen.go (a constant per json name, which a refusal of a field is reported under; ast-grep `refused-field-is-a-constant`)
 openapi/external (`deprecated` and `x-sunset` per operation, from `#deprecated` and `@sunset`) ──tools/scopegen──▶ internal/server/external_deprecations_gen.go (`externalDeprecations`: the days each deprecated operation answers as its `Deprecation` and `Sunset` headers, ADR 0222)
@@ -52,12 +45,10 @@ openapi/collect (`x-statuses`) ──tools/scopegen──▶ internal/api/collec
 typespec/core (`x-statuses` on the `ProblemCode` enum, from `@problemStatuses`, `@status` and `@generic`) ──tools/scopegen──▶ internal/api/problem/response/status_gen.go (`statusCodes`: the generic code of each HTTP status; the one place a code's status is stated is the contract)
 openapi/site (the Condition's vocabulary: `ConditionCombinator`, `ContactAttribute` and the operator enums; the discriminators of each place's entry union, each leaf's test union and the property source union) ──tools/scopegen──▶ internal/vocabulary/conditiontree/{combinator,attribute,operators,kinds}_gen.go (a type, its constants and its list per enum, and what each place and leaf admits, which `internal/domain/contacts/condition` decodes a stored Condition by)
 openapi/*.openapi.json (every bound of what a client sends: the ones `boundgen.Bounds` lists, with their lengths, ranges, item counts, patterns and defaults, and the ones `boundgen.TransportOnly` names as never reaching a write; generation fails on any other) ──tools/boundgen──▶ internal/kernel/bounds/<owner>bounds/bounds_gen.go (a constant per bound and the owner that checks it, in the package of the group's first owner, ADR 0107, ADR 0264) and packages/analytics/src/bounds.gen.ts (the bounds the tracker owns, which cannot import zod)
-ee/openapi/*.openapi.json (every bound of what a client sends) ──ee/codegen──▶ no file: it fails on a bound that is neither one of `boundgen.Bounds` with the same values nor in its `transportOnly`
 fixtures/*.yml (`# fixture: Name` rows)  ──tools/fixturegen──▶ internal/fixtures/catalog_gen.go (named test constants)
 github.com/AfterShip/email-verifier (the version go.mod pins: its disposable domains and role accounts)  ──tools/addresslistgen──▶ internal/kernel/addresscheck/lists_gen.go (the lists as string constants, made sets on the first check; the binary does not link the library, whose init fills a sync.Map on every run)
 internal/kernel/i18n/locales/en.json  ──tools/i18ngen──▶ internal/kernel/i18n/ids_gen.go (one i18n.ID per message: a call can only name a message the catalog has)
 config (`config.Environment`: `env` and `envDefault` tags, field doc comments)  ──envdoc (go generate ./config)──▶ docs/configuration.md (the configuration reference the docs site copies)
-ee/wiring (`wiring.Environment`, the same)  ──envdoc (go generate ./ee/wiring)──▶ ee/CONFIGURATION.md (the variables of the Enterprise Edition)
 Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mocks_gen_test.go (test mocks; add an interface to the task list)
 ```
 
@@ -169,12 +160,10 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   decorators and holds System event policy values. `check:surface-boundaries` resolves references and rejects cross-surface dependencies
   even when the declarations have identical shapes (ADR 0331).
 
-- **The Edition generates its own contracts.** Their TypeSpec, documents and servers are in
-  `ee/typespec`, `ee/openapi` and `ee/gen`, and `generate:edition` (`ee/codegen`) writes their access
-  tables with the core's generators. The core's generators read `openapi/` alone. A bound the core checks
-  on a write is declared by a contract of the core (a Hold's by the `/ui` resource that shows it), and the
-  Edition's contract must repeat its values; a field only the Edition's contracts take is named by hand in
-  `internal/kernel/fieldname`.
+- **An Edition generates its own contracts** (ADR 0400) with the core's generators. The core's generators
+  read `openapi/` alone. A bound the core checks on a write is declared by a contract of the core (a Hold's by
+  the `/ui` resource that shows it), and an Edition's contract must repeat its values; a field only an
+  Edition's contracts take is named by hand in `internal/kernel/fieldname`.
 
 - **Core vocabulary has a separate TypeSpec entrypoint.** `generate:scopes` compiles
   `typespec/core` into a temporary OpenAPI document for scopegen. Only the properties used by
@@ -221,21 +210,20 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 - **Contract decorators** (ADR 0069): every `x-*` extension a Go reader depends on is written by
   a typed decorator, never by a raw `@extension`, which `tsp compile` refuses for these keys.
 
-  | Decorator                                                                                              | Extension                  | Declared in                                  |
-  | ------------------------------------------------------------------------------------------------------ | -------------------------- | -------------------------------------------- |
-  | `@requiresPermissions(#[Permission.…])`                                                                | `x-required-permissions`   | `common/permissions.tsp`                     |
-  | `@requiresScopes(#[ApiTokenScope.…])`                                                                  | `x-required-scopes`        | `common/scopes.tsp`                          |
-  | `@requiresServiceScopes(#[ServiceScope.…])`                                                            | `x-required-scopes`        | `ee/typespec/service/resources/identity.tsp` |
-  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                      | `x-grant-permissions`      | `common/scopes.tsp`                          |
-  | `@problemStatuses` on ProblemCode, `@status(<HTTP status>)` and `@generic` on a member                 | `x-statuses`               | `lib/main.tsp`                               |
-  | `@allowedWhileWithheld`                                                                                | `x-allowed-while-withheld` | `lib/main.tsp`                               |
-  | `@ofDeletedWorkspace`                                                                                  | `x-of-deleted-workspace`   | `lib/main.tsp`                               |
-  | `@rateLimited("login" \| "forgot_password" \| "signup" \| "human")` on an operation                    | `x-rate-limit`             | `lib/main.tsp`                               |
-  | `@sunset(#{ deprecated, sunset })` on a `#deprecated` operation                                        | `x-sunset`                 | `lib/main.tsp`                               |
-  | `@untrusted`                                                                                           | `x-untrusted`              | `lib/main.tsp`                               |
-  | `@effect(Effect.…)`                                                                                    | `x-effect`                 | `lib/effect.tsp`                             |
-  | `@mcp(#{ hidden?, name? })`                                                                            | `x-mcp`                    | `lib/main.tsp`                               |
-  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect", …)` on a surface | (a check)                  | `lib/main.tsp`                               |
+  | Decorator                                                                                              | Extension                  | Declared in              |
+  | ------------------------------------------------------------------------------------------------------ | -------------------------- | ------------------------ |
+  | `@requiresPermissions(#[Permission.…])`                                                                | `x-required-permissions`   | `common/permissions.tsp` |
+  | `@requiresScopes(#[ApiTokenScope.…])`                                                                  | `x-required-scopes`        | `common/scopes.tsp`      |
+  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                      | `x-grant-permissions`      | `common/scopes.tsp`      |
+  | `@problemStatuses` on ProblemCode, `@status(<HTTP status>)` and `@generic` on a member                 | `x-statuses`               | `lib/main.tsp`           |
+  | `@allowedWhileWithheld`                                                                                | `x-allowed-while-withheld` | `lib/main.tsp`           |
+  | `@ofDeletedWorkspace`                                                                                  | `x-of-deleted-workspace`   | `lib/main.tsp`           |
+  | `@rateLimited("login" \| "forgot_password" \| "signup" \| "human")` on an operation                    | `x-rate-limit`             | `lib/main.tsp`           |
+  | `@sunset(#{ deprecated, sunset })` on a `#deprecated` operation                                        | `x-sunset`                 | `lib/main.tsp`           |
+  | `@untrusted`                                                                                           | `x-untrusted`              | `lib/main.tsp`           |
+  | `@effect(Effect.…)`                                                                                    | `x-effect`                 | `lib/effect.tsp`         |
+  | `@mcp(#{ hidden?, name? })`                                                                            | `x-mcp`                    | `lib/main.tsp`           |
+  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect", …)` on a surface | (a check)                  | `lib/main.tsp`           |
 
   A decorator typed by a contract enum is declared beside it; `lib/decorators.ts` implements them
   all and checks, in `$onValidate`, what each surface's operations must declare. `tools/scopegen`
@@ -248,7 +236,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   case in `decorators.test.ts`; `mise run test:typespec` runs them.
 
 - **A request body is a closed object** (ADR 0148). `@closedRequestBodies` on a surface's
-  namespace (/ui, /api, /ui-staff and its Enterprise sections) makes `$onValidate` close every model
+  namespace (/ui, /api, /ui-staff) makes `$onValidate` close every model
   reachable from its request bodies, through properties, arrays, unions and a spread body:
   `additionalProperties: false`, from which ogen generates a decoder that refuses an unexpected
   field. The closing is appended to each model's decorators, so
@@ -302,5 +290,5 @@ All but the OpenAPI documents carry a header (`// Code generated … DO NOT EDIT
 `// @ts-nocheck` on the frontend).
 `check:generated` (`mise/scripts/check-generated.ts`, part of `mise run check`) fails on a file with
 the header that no pattern marks and on a pattern that matches no file. Generated code lives in
-dedicated dirs (`gen/`, `ent/`, `openapi/`, `ee/gen/`, `ee/openapi/`, the `generated/` dirs); `internal/` and the rest of `ee/` are
+dedicated dirs (`gen/`, `ent/`, `openapi/`, the `generated/` dirs); `internal/` is
 hand-written but for the `*_gen.go` and `*_gen_test.go` files and the tracker bundle `internal/server/assets/t.js` (`mise run build:tracker`).

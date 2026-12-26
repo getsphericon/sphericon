@@ -39,12 +39,9 @@ rule:
                   has: { field: key, matches: field-key }
 files:
   - src/**/*.ts
-  - ee/console/**/*.ts
   - src/**/*.tsx
-  - ee/console/**/*.tsx
 ignores:
   - src/generated/**
-  - ee/console/generated/**
   - src/components/PathComparisonFigure.tsx
   # What PathComparisonFigure says is decided here, as pure logic with its own test.
   - src/components/pathComparison.ts

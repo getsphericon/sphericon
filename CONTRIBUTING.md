@@ -18,12 +18,6 @@ When you open your first pull request, the CLA assistant comments on it. Reply w
 sentence it asks for, and the `license/cla` check turns green. The signature is tied to
 your GitHub account and covers all your later pull requests.
 
-## Enterprise Edition
-
-The `ee/` directory is not open source ([`ee/LICENSE`](ee/LICENSE)). Pull requests that
-change `ee/` are accepted only from people with a separate written agreement with the
-Project Owner.
-
 ## Pull requests
 
 - Commit messages and the pull request title follow
@@ -159,8 +153,8 @@ Then `/mcp` in Claude Code shows `sphericon` connected, and "list the Brightpath
 db:seed` removes what you wrote.
 
 The Staff console is at `https://sphericon.localhost/console`. It runs on every Instance without a
-license key (ADR 0063) once `SPHERICON_STAFF_JWT_SECRET` is set, as the dev stack sets it; only its
-Enterprise sections need the license feature `staff`. Sign-in needs a password and a TOTP code:
+license key (ADR 0063) once `SPHERICON_STAFF_JWT_SECRET` is set, as the dev stack sets it; an
+Edition adds sections of its own. Sign-in needs a password and a TOTP code:
 
 | Staff member                 | Password   | TOTP                            |
 | ---------------------------- | ---------- | ------------------------------- |

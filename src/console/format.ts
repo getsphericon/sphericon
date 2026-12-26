@@ -18,10 +18,12 @@ export function formatLongDate(value: Parameters<typeof formatLongDateIn>[0]): s
   return formatLongDateIn(value, resolveLocale())
 }
 
+/** @public An Edition's sections show figures; the core's have none. */
 export function formatNumber(value: number): string {
   return formatNumberIn(value, resolveLocale())
 }
 
+/** @public */
 export function formatPercent(rate: number): string {
   return formatPercentIn(rate, resolveLocale())
 }
