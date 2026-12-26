@@ -36,7 +36,7 @@ const sendingAccount = connection(50, 'smtp', { name: 'Marketing relay' })
 beforeEach(() => {
   worker.use(
     getSiteConnectionsCatalogMockHandler([
-      siteProvider({ providerId: 'smtp', capabilities: ['email.send'] }),
+      siteProvider({ providerId: 'smtp', capabilities: ['emailSend'] }),
     ]),
   )
 })
