@@ -248,7 +248,7 @@ enum ContactBatchStatus {
  * A trait of an item worth the importer's attention; the contact is stored all the same.
  * `disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a
  * function rather than a person, such as `info@` or `sales@`. `email_typo`: an address whose domain
- * looks like a typo of a big mailbox domain; it is stored as sent, and `suggestedEmail` holds the
+ * looks like a typo of a big mailbox domain; it is never corrected, and `suggestedEmail` holds the
  * likely address. `consent_time_in_future`: a consent's
  * `occurredAt` was in the future, so it was dropped and the consent recorded as given now.
  * `keys_name_two_contacts`: the item's new `email` or `phone` is held by another contact, so it was
@@ -287,7 +287,7 @@ model ContactBatchItemResult {
   warnings?: ContactBatchWarning[];
 
   /** The address the item likely meant, set with the `email_typo` warning; null otherwise and when
-   * the item failed. Nothing is corrected: the contact keeps the address that was sent */
+   * the item failed. The suggestion is never written to the contact */
   suggestedEmail: EmailAddress | null;
 }
 

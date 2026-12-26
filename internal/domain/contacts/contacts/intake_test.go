@@ -170,11 +170,12 @@ func TestUpsertBatchWarnsOfALikelyTypoAndStoresTheAddressAsSent(t *testing.T) {
 	require.NoError(t, out.Items[0].Err)
 	require.NoError(t, out.Items[1].Err)
 	require.NoError(t, out.Items[2].Err)
+	written := itemEmails(out)
 
 	// gmial.com is on the disposable list as well: the typo warning stands beside that one.
 	assert.Equal(t, []contacts.Warning{contacts.WarningDisposableEmail, contacts.WarningEmailTypo}, out.Items[0].Value.Warnings)
 	assert.Equal(t, "jane.doe@gmail.com", out.Items[0].Value.SuggestedEmail)
-	assert.Equal(t, []string{"jane.doe@gmial.com", "bob@hotmail.con", "fay@mx.test", ""}, itemEmails(out))
+	assert.Equal(t, []string{"jane.doe@gmial.com", "bob@hotmail.con", "fay@mx.test", ""}, written)
 	assert.Equal(t, []contacts.Warning{contacts.WarningEmailTypo}, out.Items[1].Value.Warnings)
 	assert.Equal(t, "bob@hotmail.com", out.Items[1].Value.SuggestedEmail)
 	assert.Empty(t, out.Items[2].Value.Warnings)
