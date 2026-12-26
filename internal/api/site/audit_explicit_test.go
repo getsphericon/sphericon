@@ -229,10 +229,11 @@ func eraseSegmentAndSelection(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	ctx := t.Context()
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	// test writes: the two erasures are explicit audit paths the test walks
+	// test writes: the erasure of a Segment is one of the explicit audit paths the test walks
 	_, err := olga.SiteSegmentErasuresCreate(ctx, &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	// test writes: the erasure of a selection is one of the explicit audit paths the test walks
 	_, err = olga.SiteContactErasuresCreate(ctx,
 		&siteapi.SiteStartContactErasureInput{ContactIds: contactIDs(fixtures.ContactRefuserID), ConfirmedCount: 1}, selectionParams)
 	require.NoError(t, err)
