@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -16,14 +17,14 @@ import (
 )
 
 // plantedSets answers every test with the one set it holds, which Postgres would not: a read that
-// returns it read the port. It counts the questions it is asked.
+// returns it read the port. It keeps the event actions each question tests.
 type plantedSets struct {
 	ids   []int64
-	asked int
+	asked [][]string
 }
 
 func (p *plantedSets) Sets(_ context.Context, _ int64, tests []condition.SetTest) (condition.SetAnswer, error) {
-	p.asked++
+	p.asked = append(p.asked, lo.Map(tests, func(test condition.SetTest, _ int) string { return test.Event.Action }))
 	sets := make([][]int64, len(tests))
 	for i := range sets {
 		sets[i] = p.ids
@@ -56,7 +57,7 @@ func TestAnAudienceIsReadFromTheSetsOfThePort(t *testing.T) {
 	size, err := module.AudienceSize(ctx, d.s, draft)
 	require.NoError(t, err)
 	assert.Equal(t, 1, size, "the planted set holds one Contact, with an address")
-	assert.Equal(t, 1, src.asked)
+	assert.Equal(t, [][]string{{"message.sent"}}, src.asked)
 
 	_, err = del.Plan(ctx, d.s, fixtures.BroadcastDraftID)
 	require.NoError(t, err)
@@ -64,5 +65,5 @@ func TestAnAudienceIsReadFromTheSetsOfThePort(t *testing.T) {
 		Select(broadcastrecipient.FieldContactID).Ints(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []int{fixtures.ContactAliceID}, planted)
-	assert.Equal(t, 2, src.asked, "the plan asks once")
+	assert.Equal(t, [][]string{{"message.sent"}, {"message.sent"}}, src.asked, "the plan asks once")
 }

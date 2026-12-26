@@ -3,8 +3,8 @@ package app_test
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -87,17 +87,27 @@ func TestSystemSenderUsesOnlyItsExplicitRemoteExecutor(t *testing.T) {
 	require.ErrorContains(t, err, `cannot discover Provider "example-courier" at executor "notices"`)
 }
 
-// hangingMail never answers a send. The time of the test is its own (testing/synctest).
+// hangingMail never answers a send, and keeps the address of each. The time of the test is its own
+// (testing/synctest).
 type hangingMail struct {
 	testhelper.SystemMailFixture
 
-	asked atomic.Int64
+	mu    sync.Mutex
+	asked []string
 }
 
-func (h *hangingMail) SendEmail(ctx context.Context, _ *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
-	h.asked.Add(1)
+func (h *hangingMail) SendEmail(ctx context.Context, req *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
+	h.mu.Lock()
+	h.asked = append(h.asked, req.GetEnvelopeTo()...)
+	h.mu.Unlock()
 	<-ctx.Done()
 	return nil, ctx.Err()
+}
+
+func (h *hangingMail) addresses() []string {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return slices.Clone(h.asked)
 }
 
 func TestSystemMailPausesWhileItsProviderHangs(t *testing.T) {
@@ -110,28 +120,32 @@ func TestSystemMailPausesWhileItsProviderHangs(t *testing.T) {
 		sender, err := do.Invoke[app.SystemSender](injector)
 		require.NoError(t, err)
 
-		msg := messaging.EmailMessage{To: "user@example.test", Text: "Notice"}
+		notice := func(to string) messaging.EmailMessage { return messaging.EmailMessage{To: to, Text: "Notice"} }
+		people := []string{"ann@example.test", "bob@example.test", "cid@example.test", "dan@example.test", "eve@example.test"}
 		// A burst of Notices goes out at once: the operator's one account has no smaller limit.
 		started := time.Now()
 		var burst sync.WaitGroup
-		for range 5 {
+		for _, to := range people {
 			burst.Go(func() {
-				_, err := sender.Send(t.Context(), msg)
+				_, err := sender.Send(t.Context(), notice(to))
 				assert.ErrorIs(t, err, messaging.ErrAmbiguous)
 			})
 		}
 		burst.Wait()
 		assert.Equal(t, 15*time.Second, time.Since(started))
-		assert.EqualValues(t, 5, fixture.asked.Load())
+		asked := fixture.addresses()
+		assert.ElementsMatch(t, people, asked)
 
-		_, err = sender.Send(t.Context(), msg)
+		_, err = sender.Send(t.Context(), notice("refused@example.test"))
 		require.ErrorIs(t, err, messaging.ErrBusy)
-		assert.EqualValues(t, 5, fixture.asked.Load())
+		asked = fixture.addresses()
+		assert.ElementsMatch(t, people, asked, "a paused Provider is not asked")
 
 		synctest.Sleep(30 * time.Second)
-		_, err = sender.Send(t.Context(), msg)
+		_, err = sender.Send(t.Context(), notice("later@example.test"))
 		require.ErrorIs(t, err, messaging.ErrAmbiguous)
-		assert.EqualValues(t, 6, fixture.asked.Load())
+		asked = fixture.addresses()
+		assert.ElementsMatch(t, append(people, "later@example.test"), asked)
 	})
 }
 

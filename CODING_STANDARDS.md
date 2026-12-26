@@ -14,9 +14,9 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
 - **Tests select the entities they expect.** Across Go, frontend, SDK and end-to-end tests, select
   a record by its identity and check its fields. For a list, compare the returned records or IDs
   with the expected collection, preserving order when significant. For deletion, look up the
-  deleted identity and check the missing result. For calls to an external dependency, compare
-  the calls and their arguments. A row count, collection length, call count or before/after delta
-  cannot establish which entity changed. The same rule applies to a quantity saved in a variable
+  deleted identity and check the missing result. For requests to an outside party, compare the
+  requests its stub received (review rule 11). A row count, collection length, call count or
+  before/after delta cannot establish which entity changed. The same rule applies to a quantity saved in a variable
   or returned by a helper. A count returned as the operation's public result, such as a Segment's
   audience size, may itself be asserted, against the figure the fixtures give, over the test's own
   fixture scope (review rule 11). A fuzz target has no
