@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -820,6 +821,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.BroadcastAuthor.Query().Where(broadcastauthor.IDIn(ids...), broadcastauthor.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("broadcast_authors: BroadcastAuthor: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.BroadcastVariantsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.BroadcastVariant.Query().Where(broadcastvariant.IDIn(ids...), broadcastvariant.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("broadcast_variants: BroadcastVariant: %w", ErrNotInWorkspace)
 			}
 		}
 	}

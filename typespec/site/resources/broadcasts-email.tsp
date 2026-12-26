@@ -57,7 +57,11 @@ model SiteEmailBroadcastFigures {
 @parentResource(SiteWorkspaceResource)
 model SiteEmailBroadcastResource {
   ...SiteBroadcastStateOf<SiteEmailBroadcastFigures>;
-  ...SiteBroadcastFieldsOf<SiteEmailBroadcastContent>;
+  ...SiteBroadcastFieldsOf<SiteEmailBroadcastVariant>;
+
+  /** Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable. */
+  @maxLength(320)
+  fromEmail: string;
 
   /** Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule */
   warnings?: LintFinding[];
@@ -67,14 +71,23 @@ model SiteEmailBroadcastResource {
 model SiteCreateEmailBroadcastInput {
   ...SiteCreateBroadcastFields;
 
-  /** What the broadcast says; omitted is an empty subject and body from the integration's default sender */
-  content?: EmailBroadcastContentInput;
+  /** Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration's default. */
+  fromEmail?: EmailAddress | null;
+
+  /** What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender */
+  @minItems(1)
+  @maxItems(1)
+  variants?: EmailBroadcastVariantInput[];
 }
 
 /** Request body for updating a draft email broadcast: every field its editor writes, as the editor holds them (ADR 0203) */
 @takesTheRead(SiteEmailBroadcastResource)
 model SiteUpdateEmailBroadcastInput {
-  ...SiteBroadcastFieldsOf<SiteEmailBroadcastContentInput>;
+  ...SiteBroadcastFieldsOf<SiteEmailBroadcastVariantInput>;
+
+  /** Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable. */
+  @maxLength(320)
+  fromEmail: string;
 }
 
 /** Request body for the Test send of an email broadcast */

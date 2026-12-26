@@ -1002,17 +1002,17 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "from_email", Type: field.TypeString, Nullable: true},
 		{Name: "subject", Type: field.TypeString, Nullable: true},
 		{Name: "preview_text", Type: field.TypeString, Nullable: true},
 		{Name: "style", Type: field.TypeJSON, Nullable: true},
 		{Name: "from_name", Type: field.TypeString, Nullable: true},
-		{Name: "from_email", Type: field.TypeString, Nullable: true},
 		{Name: "text", Type: field.TypeString, Nullable: true},
 		{Name: "image_url", Type: field.TypeString, Nullable: true},
 		{Name: "buttons", Type: field.TypeJSON, Nullable: true},
-		{Name: "link_preview", Type: field.TypeBool},
+		{Name: "link_preview", Type: field.TypeBool, Nullable: true},
 		{Name: "unsubscribe_button", Type: field.TypeString, Nullable: true},
-		{Name: "link_tracking", Type: field.TypeBool},
+		{Name: "link_tracking", Type: field.TypeBool, Nullable: true},
 		{Name: "body", Type: field.TypeString, Nullable: true},
 		{Name: "doc", Type: field.TypeJSON, Nullable: true},
 		{Name: "segment_version", Type: field.TypeInt64, Nullable: true},
@@ -1232,6 +1232,54 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "queue_at IS NOT NULL",
 				},
+			},
+		},
+	}
+	// BroadcastVariantsColumns holds the columns for the "broadcast_variants" table.
+	BroadcastVariantsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "position", Type: field.TypeInt},
+		{Name: "subject", Type: field.TypeString, Nullable: true},
+		{Name: "preview_text", Type: field.TypeString, Nullable: true},
+		{Name: "style", Type: field.TypeJSON, Nullable: true},
+		{Name: "from_name", Type: field.TypeString, Nullable: true},
+		{Name: "body", Type: field.TypeString, Nullable: true},
+		{Name: "doc", Type: field.TypeJSON, Nullable: true},
+		{Name: "text", Type: field.TypeString, Nullable: true},
+		{Name: "image_url", Type: field.TypeString, Nullable: true},
+		{Name: "buttons", Type: field.TypeJSON, Nullable: true},
+		{Name: "link_preview", Type: field.TypeBool},
+		{Name: "unsubscribe_button", Type: field.TypeString, Nullable: true},
+		{Name: "link_tracking", Type: field.TypeBool},
+		{Name: "broadcast_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastVariantsTable holds the schema information for the "broadcast_variants" table.
+	BroadcastVariantsTable = &schema.Table{
+		Name:       "broadcast_variants",
+		Columns:    BroadcastVariantsColumns,
+		PrimaryKey: []*schema.Column{BroadcastVariantsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_variants_broadcasts_variants",
+				Columns:    []*schema.Column{BroadcastVariantsColumns[16]},
+				RefColumns: []*schema.Column{BroadcastsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "broadcast_variants_workspaces_broadcast_variants",
+				Columns:    []*schema.Column{BroadcastVariantsColumns[17]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "broadcast_variants_workspace_id_broadcast_id_position",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastVariantsColumns[17], BroadcastVariantsColumns[16], BroadcastVariantsColumns[3]},
 			},
 		},
 	}
@@ -6700,6 +6748,7 @@ var (
 		BroadcastsTable,
 		BroadcastAuthorsTable,
 		BroadcastRecipientsTable,
+		BroadcastVariantsTable,
 		BusinessEventDeliveriesTable,
 		CapturedMessagesTable,
 		ConfirmationsTable,
@@ -6926,6 +6975,11 @@ func init() {
 	BroadcastRecipientsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	BroadcastRecipientsTable.Annotation = &entsql.Annotation{
 		Table: "broadcast_recipients",
+	}
+	BroadcastVariantsTable.ForeignKeys[0].RefTable = BroadcastsTable
+	BroadcastVariantsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	BroadcastVariantsTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_variants",
 	}
 	BusinessEventDeliveriesTable.ForeignKeys[0].RefTable = ContactsTable
 	BusinessEventDeliveriesTable.ForeignKeys[1].RefTable = UsersTable

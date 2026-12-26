@@ -17,9 +17,10 @@ metadata:
   memberWritten:
     - BrandKitResource.logoUrl
     - PathPreviewSend.imageUrl
-    - SiteTelegramBroadcastContent.imageUrl
-    - SiteTelegramBroadcastContentInput.imageUrl
-    - TelegramBroadcastContent.imageUrl
+    - SiteTelegramBroadcastVariant.imageUrl
+    - SiteTelegramBroadcastVariantInput.imageUrl
+    - TelegramBroadcastVariant.imageUrl
+    - TelegramBroadcastVariantInput.imageUrl
     - TelegramStep.imageUrl
 rule:
   kind: jsx_attribute

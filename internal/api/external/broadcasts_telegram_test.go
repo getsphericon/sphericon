@@ -27,25 +27,25 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	// test writes: the Telegram Broadcast is created and keeps its text
 	made, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
 		Name:          "News",
-		Content:       testhelper.ExternalTelegramContent("Hello <b>{{ first_name }}</b>"),
+		Variants:      testhelper.ExternalTelegramVariants("Hello <b>{{ first_name }}</b>"),
 		IntegrationID: externalapi.NewOptNilEntityID(entityIDString(testhelper.Key(bot.Integration.ID))),
 		SegmentID:     externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	// test writes: the edited text is read back
-	updated, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{Content: testhelper.ExternalTelegramContent("Edited")},
+	updated, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{Variants: []externalapi.UpdateTelegramBroadcastVariantInput{{Channel: externalapi.UpdateTelegramBroadcastVariantInputChannelTelegram, Text: externalapi.NewOptString("Edited")}}},
 		externalapi.TelegramBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(made.Response.Revision)), BroadcastID: made.Response.ID})
 	require.NoError(t, err)
 	read, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.TelegramBroadcastsGetParams{BroadcastID: made.Response.ID})
 	require.NoError(t, err)
-	content := testhelper.JSONKeys(t, &read.Content)
+	content := testhelper.JSONKeys(t, &read.Variants[0])
 	report, err := c.TelegramBroadcastsReport(ctx, externalapi.TelegramBroadcastsReportParams{BroadcastID: made.Response.ID})
 	require.NoError(t, err)
 
-	assert.Equal(t, "Hello <b>{{ first_name }}</b>", made.Response.Content.Text)
-	assert.Equal(t, "Edited", updated.Content.Text)
-	assert.Equal(t, "Edited", read.Content.Text)
-	assert.Equal(t, []string{"buttons", "channel", "imageUrl", "linkPreview", "text", "unsubscribeButton"}, content)
+	assert.Equal(t, "Hello <b>{{ first_name }}</b>", made.Response.Variants[0].Text)
+	assert.Equal(t, "Edited", updated.Variants[0].Text)
+	assert.Equal(t, "Edited", read.Variants[0].Text)
+	assert.Equal(t, []string{"buttons", "channel", "id", "imageUrl", "linkPreview", "text", "unsubscribeButton"}, content)
 	figures := report
 	assert.True(t, figures.OpenedCount.Null)
 	assert.True(t, figures.MachineOpenedCount.Null)

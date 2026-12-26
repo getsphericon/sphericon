@@ -9284,19 +9284,21 @@ export interface EmailBouncedHistoryEvent {
 /**
  * The Channel the content is for
  */
-export type EmailBroadcastContentChannel = typeof EmailBroadcastContentChannel[keyof typeof EmailBroadcastContentChannel];
+export type EmailBroadcastVariantChannel = typeof EmailBroadcastVariantChannel[keyof typeof EmailBroadcastVariantChannel];
 
 
-export const EmailBroadcastContentChannel = {
+export const EmailBroadcastVariantChannel = {
   email: 'email',
 } as const;
 
 /**
- * Email's content of a Broadcast as stored
+ * A Variant of an Email Broadcast as stored: Email's content (ADR 0152)
  */
-export interface EmailBroadcastContent {
+export interface EmailBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
   /** The Channel the content is for */
-  channel: EmailBroadcastContentChannel;
+  channel: EmailBroadcastVariantChannel;
   /** Email subject line */
   subject: string;
   /** The line an inbox shows after the subject; empty for none */
@@ -9305,8 +9307,6 @@ export interface EmailBroadcastContent {
   style: MessageStyle;
   /** Sender display name (defaults to the integration's) */
   fromName: string | null;
-  /** Sender email address (defaults to the integration's) */
-  fromEmail: EmailAddress | null;
   /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
   body: string;
   /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
@@ -9316,20 +9316,20 @@ export interface EmailBroadcastContent {
 /**
  * The Channel the content is for: the Broadcast's own, which an update cannot change
  */
-export type EmailBroadcastContentInputChannel = typeof EmailBroadcastContentInputChannel[keyof typeof EmailBroadcastContentInputChannel];
+export type EmailBroadcastVariantInputChannel = typeof EmailBroadcastVariantInputChannel[keyof typeof EmailBroadcastVariantInputChannel];
 
 
-export const EmailBroadcastContentInputChannel = {
+export const EmailBroadcastVariantInputChannel = {
   email: 'email',
 } as const;
 
 /**
- * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
+ * The content of an Email Broadcast's Variant (ADR 0078, ADR 0152). On create an omitted field takes its default; on
  * update an omitted field keeps its value and null clears it.
  */
-export interface EmailBroadcastContentInput {
+export interface EmailBroadcastVariantInput {
   /** The Channel the content is for: the Broadcast's own, which an update cannot change */
-  channel: EmailBroadcastContentInputChannel;
+  channel: EmailBroadcastVariantInputChannel;
   /** Email subject line */
   subject?: string;
   /** The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one. */
@@ -9338,8 +9338,6 @@ export interface EmailBroadcastContentInput {
   style?: MessageStyleInput;
   /** Sender display name; null or omitted on create means the integration's default, null on update goes back to it */
   fromName?: string | null;
-  /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it. */
-  fromEmail?: EmailAddress | null;
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one. */
   doc?: EmailBlock[];
 }
@@ -14771,8 +14769,14 @@ export interface SiteCreateEmailBroadcastInput {
   topicId?: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
-  /** What the broadcast says; omitted is an empty subject and body from the integration's default sender */
-  content?: EmailBroadcastContentInput;
+  /** Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration's default. */
+  fromEmail?: EmailAddress | null;
+  /**
+     * What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants?: EmailBroadcastVariantInput[];
 }
 
 export interface SiteCreateEventSourceInput {
@@ -15072,21 +15076,21 @@ export interface SiteCreateRuleInput {
 /**
  * The Channel the content is for: the Broadcast's own, which an update cannot change
  */
-export type SmsBroadcastContentInputChannel = typeof SmsBroadcastContentInputChannel[keyof typeof SmsBroadcastContentInputChannel];
+export type SmsBroadcastVariantInputChannel = typeof SmsBroadcastVariantInputChannel[keyof typeof SmsBroadcastVariantInputChannel];
 
 
-export const SmsBroadcastContentInputChannel = {
+export const SmsBroadcastVariantInputChannel = {
   sms: 'sms',
 } as const;
 
 /**
- * SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an
+ * The content of an SMS Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as an SMS step. On create an
  * omitted field takes its default (an empty text, link tracking on); on update an omitted field
  * keeps its value.
  */
-export interface SmsBroadcastContentInput {
+export interface SmsBroadcastVariantInput {
   /** The Channel the content is for: the Broadcast's own, which an update cannot change */
-  channel: SmsBroadcastContentInputChannel;
+  channel: SmsBroadcastVariantInputChannel;
   /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
   text?: string;
   /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted. */
@@ -15105,8 +15109,12 @@ export interface SiteCreateSmsBroadcastInput {
   topicId?: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
-  /** What the broadcast says; omitted is an empty text with link tracking on */
-  content?: SmsBroadcastContentInput;
+  /**
+     * What the broadcast says, one Variant for now; omitted is an empty text with link tracking on
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants?: SmsBroadcastVariantInput[];
 }
 
 /**
@@ -15122,21 +15130,21 @@ export interface SiteCreateSuppressionInput {
 /**
  * The Channel the content is for: the Broadcast's own, which an update cannot change
  */
-export type TelegramBroadcastContentInputChannel = typeof TelegramBroadcastContentInputChannel[keyof typeof TelegramBroadcastContentInputChannel];
+export type TelegramBroadcastVariantInputChannel = typeof TelegramBroadcastVariantInputChannel[keyof typeof TelegramBroadcastVariantInputChannel];
 
 
-export const TelegramBroadcastContentInputChannel = {
+export const TelegramBroadcastVariantInputChannel = {
   telegram: 'telegram',
 } as const;
 
 /**
- * Telegram's content of a Broadcast (ADR 0078), the same Message content as a Telegram step. On
+ * The content of a Telegram Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as a Telegram step. On
  * create an omitted field takes its default (an empty text, no image, no buttons, the link preview
  * on, no unsubscribe button); on update an omitted field keeps its value.
  */
-export interface TelegramBroadcastContentInput {
+export interface TelegramBroadcastVariantInput {
   /** The Channel the content is for: the Broadcast's own, which an update cannot change */
-  channel: TelegramBroadcastContentInputChannel;
+  channel: TelegramBroadcastVariantInputChannel;
   /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is appended to it. */
   text?: string;
   /** An https image sent with the message; the text becomes its caption, of at most 1024 characters as written. An empty string removes the image. */
@@ -15167,8 +15175,12 @@ export interface SiteCreateTelegramBroadcastInput {
   topicId?: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
-  /** What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
-  content?: TelegramBroadcastContentInput;
+  /**
+     * What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants?: TelegramBroadcastVariantInput[];
 }
 
 /**
@@ -15378,78 +15390,6 @@ export interface SiteDomainJoinResource {
 }
 
 /**
- * The Channel the content is for: the broadcast's own, which an update cannot change
- */
-export type SiteEmailBroadcastContentChannel = typeof SiteEmailBroadcastContentChannel[keyof typeof SiteEmailBroadcastContentChannel];
-
-
-export const SiteEmailBroadcastContentChannel = {
-  email: 'email',
-} as const;
-
-/**
- * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
- * written whole by an update. A text with no value is an empty string.
- */
-export interface SiteEmailBroadcastContent {
-  /** The Channel the content is for: the broadcast's own, which an update cannot change */
-  channel: SiteEmailBroadcastContentChannel;
-  /** Email subject line */
-  subject: string;
-  /** The line an inbox shows after the subject; empty for none */
-  previewText: string;
-  /** The message's style, copied from the Brand kit when the broadcast was made */
-  style: MessageStyle;
-  /** Sender display name; empty for the integration's default */
-  fromName: string;
-  /**
-     * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
-     * @maxLength 320
-     */
-  fromEmail: string;
-  /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
-  body: string;
-  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
-  doc: EmailBlock[] | null;
-}
-
-/**
- * The Channel the content is for: the broadcast's own, which an update cannot change
- */
-export type SiteEmailBroadcastContentInputChannel = typeof SiteEmailBroadcastContentInputChannel[keyof typeof SiteEmailBroadcastContentInputChannel];
-
-
-export const SiteEmailBroadcastContentInputChannel = {
-  email: 'email',
-} as const;
-
-/**
- * Email's content of a broadcast as its editor writes it whole (ADR 0203): the server renders the
- * body from it, and the read's `body` is taken and ignored (ADR 0206).
- */
-export interface SiteEmailBroadcastContentInput {
-  /** The Channel the content is for: the broadcast's own, which an update cannot change */
-  channel: SiteEmailBroadcastContentInputChannel;
-  /** Email subject line */
-  subject: string;
-  /** The line an inbox shows after the subject; empty for none */
-  previewText: PreviewText;
-  /** The message's style */
-  style: MessageStyleInput;
-  /** Sender display name; empty for the integration's default */
-  fromName: string;
-  /**
-     * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
-     * @maxLength 320
-     */
-  fromEmail: string;
-  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
-  doc?: EmailBlock[] | null;
-  /** The resource's `body` as read: taken and ignored */
-  body?: unknown;
-}
-
-/**
  * The delivery figures of an email broadcast: those every Channel reports, and the opens,
  * deliveries, bounces, complaints and captured mail email reports, with the rates built on them and
  * the split by Mailbox provider. Email has no Sending window and no undelivered message.
@@ -15520,6 +15460,39 @@ export interface SiteEmailBroadcastFigures {
 }
 
 /**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteEmailBroadcastVariantChannel = typeof SiteEmailBroadcastVariantChannel[keyof typeof SiteEmailBroadcastVariantChannel];
+
+
+export const SiteEmailBroadcastVariantChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * Email's content, a Variant of a broadcast, as its editor holds it (ADR 0203): read with the broadcast and
+ * written whole by an update. A text with no value is an empty string.
+ */
+export interface SiteEmailBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteEmailBroadcastVariantChannel;
+  /** Email subject line */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: string;
+  /** The message's style, copied from the Brand kit when the broadcast was made */
+  style: MessageStyle;
+  /** Sender display name; empty for the integration's default */
+  fromName: string;
+  /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
+  body: string;
+  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
+  doc: EmailBlock[] | null;
+}
+
+/**
  * An email broadcast as its editor and its report read it (ADR 0210)
  */
 export interface SiteEmailBroadcastResource {
@@ -15562,10 +15535,52 @@ export interface SiteEmailBroadcastResource {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
-  /** What the broadcast says, in the shape of its Channel */
-  content: SiteEmailBroadcastContent;
+  /**
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants: SiteEmailBroadcastVariant[];
+  /**
+     * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
+     * @maxLength 320
+     */
+  fromEmail: string;
   /** Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule */
   warnings?: LintFinding[];
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteEmailBroadcastVariantInputChannel = typeof SiteEmailBroadcastVariantInputChannel[keyof typeof SiteEmailBroadcastVariantInputChannel];
+
+
+export const SiteEmailBroadcastVariantInputChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * Email's content, a Variant of a broadcast, as its editor writes it whole (ADR 0203): the server renders the
+ * body from it, and the read's `body` is taken and ignored (ADR 0206).
+ */
+export interface SiteEmailBroadcastVariantInput {
+  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  id?: EntityId;
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteEmailBroadcastVariantInputChannel;
+  /** Email subject line */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: PreviewText;
+  /** The message's style */
+  style: MessageStyleInput;
+  /** Sender display name; empty for the integration's default */
+  fromName: string;
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
+  doc?: EmailBlock[] | null;
+  /** The resource's `body` as read: taken and ignored */
+  body?: unknown;
 }
 
 /**
@@ -19075,50 +19090,6 @@ export interface SiteSignupSurveyInput {
 }
 
 /**
- * The Channel the content is for: the broadcast's own, which an update cannot change
- */
-export type SiteSmsBroadcastContentChannel = typeof SiteSmsBroadcastContentChannel[keyof typeof SiteSmsBroadcastContentChannel];
-
-
-export const SiteSmsBroadcastContentChannel = {
-  sms: 'sms',
-} as const;
-
-/**
- * SMS's content of a broadcast as its editor holds it (ADR 0203)
- */
-export interface SiteSmsBroadcastContent {
-  /** The Channel the content is for: the broadcast's own, which an update cannot change */
-  channel: SiteSmsBroadcastContentChannel;
-  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
-  text: string;
-  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
-  linkTracking: boolean;
-}
-
-/**
- * The Channel the content is for: the broadcast's own, which an update cannot change
- */
-export type SiteSmsBroadcastContentInputChannel = typeof SiteSmsBroadcastContentInputChannel[keyof typeof SiteSmsBroadcastContentInputChannel];
-
-
-export const SiteSmsBroadcastContentInputChannel = {
-  sms: 'sms',
-} as const;
-
-/**
- * SMS's content of a broadcast as its editor holds it (ADR 0203)
- */
-export interface SiteSmsBroadcastContentInput {
-  /** The Channel the content is for: the broadcast's own, which an update cannot change */
-  channel: SiteSmsBroadcastContentInputChannel;
-  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
-  text: string;
-  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
-  linkTracking: boolean;
-}
-
-/**
  * The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its
  * provider reports (ADR 0079) with the delivery rate built on them. SMS reports no opens, bounces or
  * complaints.
@@ -19177,6 +19148,27 @@ export interface SiteSmsBroadcastFigures {
 }
 
 /**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteSmsBroadcastVariantChannel = typeof SiteSmsBroadcastVariantChannel[keyof typeof SiteSmsBroadcastVariantChannel];
+
+
+export const SiteSmsBroadcastVariantChannel = {
+  sms: 'sms',
+} as const;
+
+export interface SiteSmsBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteSmsBroadcastVariantChannel;
+  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
+  text: string;
+  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
+  linkTracking: boolean;
+}
+
+/**
  * An SMS broadcast as its editor and its report read it (ADR 0210)
  */
 export interface SiteSmsBroadcastResource {
@@ -19219,10 +19211,57 @@ export interface SiteSmsBroadcastResource {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
-  /** What the broadcast says, in the shape of its Channel */
-  content: SiteSmsBroadcastContent;
+  /**
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants: SiteSmsBroadcastVariant[];
   /** When the broadcast was held for content refusals, if it ever was (ADR 0290) */
   contentHeldAt?: Timestamp;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteSmsBroadcastVariantFieldsChannel = typeof SiteSmsBroadcastVariantFieldsChannel[keyof typeof SiteSmsBroadcastVariantFieldsChannel];
+
+
+export const SiteSmsBroadcastVariantFieldsChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * SMS's content, a Variant of a broadcast, as its editor holds it (ADR 0203)
+ */
+export interface SiteSmsBroadcastVariantFields {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteSmsBroadcastVariantFieldsChannel;
+  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
+  text: string;
+  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
+  linkTracking: boolean;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteSmsBroadcastVariantInputChannel = typeof SiteSmsBroadcastVariantInputChannel[keyof typeof SiteSmsBroadcastVariantInputChannel];
+
+
+export const SiteSmsBroadcastVariantInputChannel = {
+  sms: 'sms',
+} as const;
+
+export interface SiteSmsBroadcastVariantInput {
+  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  id?: EntityId;
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteSmsBroadcastVariantInputChannel;
+  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
+  text: string;
+  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
+  linkTracking: boolean;
 }
 
 /**
@@ -19301,74 +19340,6 @@ export interface SiteTagResource {
 }
 
 /**
- * The Channel the content is for: the broadcast's own, which an update cannot change
- */
-export type SiteTelegramBroadcastContentChannel = typeof SiteTelegramBroadcastContentChannel[keyof typeof SiteTelegramBroadcastContentChannel];
-
-
-export const SiteTelegramBroadcastContentChannel = {
-  telegram: 'telegram',
-} as const;
-
-/**
- * Telegram's content of a broadcast as its editor holds it (ADR 0203)
- */
-export interface SiteTelegramBroadcastContent {
-  /** The Channel the content is for: the broadcast's own, which an update cannot change */
-  channel: SiteTelegramBroadcastContentChannel;
-  /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one) */
-  text: string;
-  /** An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message */
-  imageUrl: string;
-  /**
-     * Up to 8 link buttons under the message, one per row, in order
-     * @maxItems 8
-     */
-  buttons: TelegramButton[];
-  /** Whether a link in the text unfolds a preview; no effect with an image */
-  linkPreview: boolean;
-  /**
-     * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
-     * @maxLength 64
-     */
-  unsubscribeButton: string;
-}
-
-/**
- * The Channel the content is for: the broadcast's own, which an update cannot change
- */
-export type SiteTelegramBroadcastContentInputChannel = typeof SiteTelegramBroadcastContentInputChannel[keyof typeof SiteTelegramBroadcastContentInputChannel];
-
-
-export const SiteTelegramBroadcastContentInputChannel = {
-  telegram: 'telegram',
-} as const;
-
-/**
- * Telegram's content of a broadcast as its editor holds it (ADR 0203)
- */
-export interface SiteTelegramBroadcastContentInput {
-  /** The Channel the content is for: the broadcast's own, which an update cannot change */
-  channel: SiteTelegramBroadcastContentInputChannel;
-  /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one) */
-  text: string;
-  /** An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message */
-  imageUrl: string;
-  /**
-     * Up to 8 link buttons under the message, one per row, in order
-     * @maxItems 8
-     */
-  buttons: TelegramButtonInput[];
-  /** Whether a link in the text unfolds a preview; no effect with an image */
-  linkPreview: boolean;
-  /**
-     * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
-     * @maxLength 64
-     */
-  unsubscribeButton: string;
-}
-
-/**
  * The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.
  * Telegram gives only the acceptance of a message, and cannot tell an open or a delivery.
  */
@@ -19416,6 +19387,39 @@ export interface SiteTelegramBroadcastFigures {
 }
 
 /**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteTelegramBroadcastVariantChannel = typeof SiteTelegramBroadcastVariantChannel[keyof typeof SiteTelegramBroadcastVariantChannel];
+
+
+export const SiteTelegramBroadcastVariantChannel = {
+  telegram: 'telegram',
+} as const;
+
+export interface SiteTelegramBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteTelegramBroadcastVariantChannel;
+  /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one) */
+  text: string;
+  /** An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message */
+  imageUrl: string;
+  /**
+     * Up to 8 link buttons under the message, one per row, in order
+     * @maxItems 8
+     */
+  buttons: TelegramButton[];
+  /** Whether a link in the text unfolds a preview; no effect with an image */
+  linkPreview: boolean;
+  /**
+     * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
+     * @maxLength 64
+     */
+  unsubscribeButton: string;
+}
+
+/**
  * A Telegram broadcast as its editor and its report read it (ADR 0210)
  */
 export interface SiteTelegramBroadcastResource {
@@ -19458,8 +19462,45 @@ export interface SiteTelegramBroadcastResource {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
-  /** What the broadcast says, in the shape of its Channel */
-  content: SiteTelegramBroadcastContent;
+  /**
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants: SiteTelegramBroadcastVariant[];
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteTelegramBroadcastVariantInputChannel = typeof SiteTelegramBroadcastVariantInputChannel[keyof typeof SiteTelegramBroadcastVariantInputChannel];
+
+
+export const SiteTelegramBroadcastVariantInputChannel = {
+  telegram: 'telegram',
+} as const;
+
+export interface SiteTelegramBroadcastVariantInput {
+  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  id?: EntityId;
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteTelegramBroadcastVariantInputChannel;
+  /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one) */
+  text: string;
+  /** An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message */
+  imageUrl: string;
+  /**
+     * Up to 8 link buttons under the message, one per row, in order
+     * @maxItems 8
+     */
+  buttons: TelegramButtonInput[];
+  /** Whether a link in the text unfolds a preview; no effect with an image */
+  linkPreview: boolean;
+  /**
+     * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
+     * @maxLength 64
+     */
+  unsubscribeButton: string;
 }
 
 /**
@@ -19856,8 +19897,17 @@ export interface SiteUpdateEmailBroadcastInput {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
-  /** What the broadcast says, in the shape of its Channel */
-  content: SiteEmailBroadcastContentInput;
+  /**
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants: SiteEmailBroadcastVariantInput[];
+  /**
+     * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
+     * @maxLength 320
+     */
+  fromEmail: string;
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
   /** The resource's `sendState` as read: taken and ignored */
@@ -20100,8 +20150,12 @@ export interface SiteUpdateSmsBroadcastInput {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
-  /** What the broadcast says, in the shape of its Channel */
-  content: SiteSmsBroadcastContentInput;
+  /**
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants: SiteSmsBroadcastVariantInput[];
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
   /** The resource's `sendState` as read: taken and ignored */
@@ -20149,8 +20203,12 @@ export interface SiteUpdateTelegramBroadcastInput {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
-  /** What the broadcast says, in the shape of its Channel */
-  content: SiteTelegramBroadcastContentInput;
+  /**
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants: SiteTelegramBroadcastVariantInput[];
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
   /** The resource's `sendState` as read: taken and ignored */
@@ -20871,19 +20929,21 @@ export interface SkippedEntryResource {
 /**
  * The Channel the content is for
  */
-export type SmsBroadcastContentChannel = typeof SmsBroadcastContentChannel[keyof typeof SmsBroadcastContentChannel];
+export type SmsBroadcastVariantChannel = typeof SmsBroadcastVariantChannel[keyof typeof SmsBroadcastVariantChannel];
 
 
-export const SmsBroadcastContentChannel = {
+export const SmsBroadcastVariantChannel = {
   sms: 'sms',
 } as const;
 
 /**
- * SMS's content of a Broadcast as stored
+ * A Variant of an SMS Broadcast as stored: SMS's content (ADR 0152)
  */
-export interface SmsBroadcastContent {
+export interface SmsBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
   /** The Channel the content is for */
-  channel: SmsBroadcastContentChannel;
+  channel: SmsBroadcastVariantChannel;
   /** The text, plain, with Liquid merge tags */
   text: string;
   /** Whether each link of the text goes out as a short tracked link */
@@ -21097,19 +21157,21 @@ export interface SyncRun {
 /**
  * The Channel the content is for
  */
-export type TelegramBroadcastContentChannel = typeof TelegramBroadcastContentChannel[keyof typeof TelegramBroadcastContentChannel];
+export type TelegramBroadcastVariantChannel = typeof TelegramBroadcastVariantChannel[keyof typeof TelegramBroadcastVariantChannel];
 
 
-export const TelegramBroadcastContentChannel = {
+export const TelegramBroadcastVariantChannel = {
   telegram: 'telegram',
 } as const;
 
 /**
- * Telegram's content of a Broadcast as stored
+ * A Variant of a Telegram Broadcast as stored: Telegram's content (ADR 0152)
  */
-export interface TelegramBroadcastContent {
+export interface TelegramBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
   /** The Channel the content is for */
-  channel: TelegramBroadcastContentChannel;
+  channel: TelegramBroadcastVariantChannel;
   /** The message text in Telegram's HTML subset, with Liquid merge tags */
   text: string;
   /** The https image sent with the message, its caption being the text; null for a text message */

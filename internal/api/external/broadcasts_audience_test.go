@@ -235,7 +235,7 @@ func TestExternalTagOfAPinnedVersionIsReleasedOnceTheBroadcastIsSent(t *testing.
 	// test writes: the Broadcast create over /api is the setup of the scenario, as the Segment's above.
 	created, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Unused tag news",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("News")}),
+		Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Subject: externalapi.NewOptString("News")}),
 		SegmentID: externalapi.NewOptEntityID(seg.Response.ID),
 	})
 	require.NoError(t, err)
@@ -258,7 +258,7 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 	draft := func(segment externalapi.OptEntityID) *externalapi.CreateEmailBroadcastInput {
 		return &externalapi.CreateEmailBroadcastInput{
 			Name:      "Spring news",
-			Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Spring")}),
+			Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Subject: externalapi.NewOptString("Spring")}),
 			SegmentID: segment,
 		}
 	}
@@ -304,7 +304,7 @@ func TestExternalBroadcastSegmentCanBeReadSetAndCleared(t *testing.T) {
 	// test writes: the create over /api is the operation under test: the audience the Broadcast is created with
 	created, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Spring news",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Spring")}),
+		Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Subject: externalapi.NewOptString("Spring")}),
 		SegmentID: externalapi.NewOptEntityID(proSegment),
 	})
 	require.NoError(t, err)

@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -231,6 +232,7 @@ func checkColumn(t, c string) error {
 			broadcast.Table:                     broadcast.ValidColumn,
 			broadcastauthor.Table:               broadcastauthor.ValidColumn,
 			broadcastrecipient.Table:            broadcastrecipient.ValidColumn,
+			broadcastvariant.Table:              broadcastvariant.ValidColumn,
 			businesseventdelivery.Table:         businesseventdelivery.ValidColumn,
 			capturedmessage.Table:               capturedmessage.ValidColumn,
 			confirmation.Table:                  confirmation.ValidColumn,

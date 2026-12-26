@@ -66,6 +66,9 @@ type BroadcastAuthor func(*sql.Selector)
 // BroadcastRecipient is the predicate function for broadcastrecipient builders.
 type BroadcastRecipient func(*sql.Selector)
 
+// BroadcastVariant is the predicate function for broadcastvariant builders.
+type BroadcastVariant func(*sql.Selector)
+
 // BusinessEventDelivery is the predicate function for businesseventdelivery builders.
 type BusinessEventDelivery func(*sql.Selector)
 

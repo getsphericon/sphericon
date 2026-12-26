@@ -925,22 +925,12 @@ func (c *InputsImpl) DomainJoinSet(source *site.SiteSetDomainJoinInput) workspac
 	}
 	return workspacesSetDomainJoinInput
 }
-func (c *InputsImpl) EmailBroadcastContentIn(source site.EmailBroadcastContentInput) broadcasts.EmailContentInput {
-	var broadcastsEmailContentInput broadcasts.EmailContentInput
-	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
-	broadcastsEmailContentInput.PreviewText = previewTextIn(source.PreviewText)
-	broadcastsEmailContentInput.Style = styleIn(c, source.Style)
-	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
-	broadcastsEmailContentInput.FromEmail = nilEmailPtrIn(source.FromEmail)
-	broadcastsEmailContentInput.Doc = emailBlocksIn(source.Doc)
-	return broadcastsEmailContentInput
-}
 func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
 	if source != nil {
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
-		broadcastsCreateInput.Content = emailCreateContent(c, (*source).Content)
+		broadcastsCreateInput.Content = emailCreateContent(c, (*source))
 		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentID)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
@@ -950,14 +940,25 @@ func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastI
 func (c *InputsImpl) EmailBroadcastUpdate(source *site.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
+		broadcastsUpdateInput.VariantID = emailVariantID((*source))
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
-		broadcastsUpdateInput.Content = emailContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.Content = emailContentPatch(c, (*source))
 		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicID)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentID)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationID)
 	}
 	return broadcastsUpdateInput
+}
+func (c *InputsImpl) EmailBroadcastVariantIn(source site.EmailBroadcastVariantInput) broadcasts.EmailContentInput {
+	var broadcastsEmailContentInput broadcasts.EmailContentInput
+	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
+	broadcastsEmailContentInput.PreviewText = previewTextIn(source.PreviewText)
+	broadcastsEmailContentInput.Style = styleIn(c, source.Style)
+	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
+	// broadcastsEmailContentInput.FromEmail: ignore
+	broadcastsEmailContentInput.Doc = emailBlocksIn(source.Doc)
+	return broadcastsEmailContentInput
 }
 func (c *InputsImpl) EmailChange(source *site.SiteEmailChangeInput) users.EmailChangeInput {
 	var usersEmailChangeInput users.EmailChangeInput
@@ -2331,23 +2332,23 @@ func (c *InputsImpl) SignupSurvey(source *site.SiteSignupSurveyInput) signupsurv
 	}
 	return signupsurveyresponsesAnswers
 }
-func (c *InputsImpl) SiteEmailBroadcastContentPatch(source site.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch {
+func (c *InputsImpl) SiteEmailBroadcastVariantPatch(source site.SiteEmailBroadcastVariantInput) broadcasts.EmailContentPatch {
 	var broadcastsEmailContentPatch broadcasts.EmailContentPatch
 	broadcastsEmailContentPatch.Subject = stringSet(source.Subject)
 	broadcastsEmailContentPatch.PreviewText = previewTextSet(source.PreviewText)
 	broadcastsEmailContentPatch.Style = styleSet(c, source.Style)
 	broadcastsEmailContentPatch.FromName = emptyClears(source.FromName)
-	broadcastsEmailContentPatch.FromEmail = emptyClears(source.FromEmail)
+	// broadcastsEmailContentPatch.FromEmail: ignore
 	broadcastsEmailContentPatch.Doc = blocksPatch(source.Doc)
 	return broadcastsEmailContentPatch
 }
-func (c *InputsImpl) SiteSmsBroadcastContentPatch(source site.SiteSMSBroadcastContentInput) broadcasts.SMSContentPatch {
+func (c *InputsImpl) SiteSmsBroadcastVariantPatch(source site.SiteSMSBroadcastVariantInput) broadcasts.SMSContentPatch {
 	var broadcastsSMSContentPatch broadcasts.SMSContentPatch
 	broadcastsSMSContentPatch.Text = stringSet(source.Text)
 	broadcastsSMSContentPatch.LinkTracking = boolSet(source.LinkTracking)
 	return broadcastsSMSContentPatch
 }
-func (c *InputsImpl) SiteTelegramBroadcastContentPatch(source site.SiteTelegramBroadcastContentInput) broadcasts.TelegramContentPatch {
+func (c *InputsImpl) SiteTelegramBroadcastVariantPatch(source site.SiteTelegramBroadcastVariantInput) broadcasts.TelegramContentPatch {
 	var broadcastsTelegramContentPatch broadcasts.TelegramContentPatch
 	broadcastsTelegramContentPatch.Text = stringSet(source.Text)
 	broadcastsTelegramContentPatch.ImageURL = stringSet(source.ImageURL)
@@ -2362,18 +2363,12 @@ func (c *InputsImpl) SkippedEntriesFilter(source site.SiteSkippedEntriesListPara
 	automationsSkippedEntriesFilter.ContactID = entityIDIn(source.ContactID)
 	return automationsSkippedEntriesFilter
 }
-func (c *InputsImpl) SmsBroadcastContentIn(source site.SMSBroadcastContentInput) broadcasts.SMSContentInput {
-	var broadcastsSMSContentInput broadcasts.SMSContentInput
-	broadcastsSMSContentInput.Text = stringPtrIn(source.Text)
-	broadcastsSMSContentInput.LinkTracking = boolPtrIn(source.LinkTracking)
-	return broadcastsSMSContentInput
-}
 func (c *InputsImpl) SmsBroadcastCreate(source *site.SiteCreateSMSBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
 	if source != nil {
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
-		broadcastsCreateInput.Content = smsCreateContent(c, (*source).Content)
+		broadcastsCreateInput.Content = smsCreateContent(c, (*source))
 		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentID)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
@@ -2383,14 +2378,21 @@ func (c *InputsImpl) SmsBroadcastCreate(source *site.SiteCreateSMSBroadcastInput
 func (c *InputsImpl) SmsBroadcastUpdate(source *site.SiteUpdateSMSBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
+		broadcastsUpdateInput.VariantID = smsVariantID((*source))
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
-		broadcastsUpdateInput.Content = smsContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.Content = smsContentPatch(c, (*source))
 		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicID)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentID)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationID)
 	}
 	return broadcastsUpdateInput
+}
+func (c *InputsImpl) SmsBroadcastVariantIn(source site.SMSBroadcastVariantInput) broadcasts.SMSContentInput {
+	var broadcastsSMSContentInput broadcasts.SMSContentInput
+	broadcastsSMSContentInput.Text = stringPtrIn(source.Text)
+	broadcastsSMSContentInput.LinkTracking = boolPtrIn(source.LinkTracking)
+	return broadcastsSMSContentInput
 }
 func (c *InputsImpl) SmsStepIn(source site.SMSStepInput) automationstep.SMS {
 	var automationstepSMS automationstep.SMS
@@ -2492,21 +2494,12 @@ func (c *InputsImpl) SuppressionsListFilter(source site.SiteSuppressionsListPara
 	suppressionsListFilter.Search = stringIn(source.Search)
 	return suppressionsListFilter
 }
-func (c *InputsImpl) TelegramBroadcastContentIn(source site.TelegramBroadcastContentInput) broadcasts.TelegramContentInput {
-	var broadcastsTelegramContentInput broadcasts.TelegramContentInput
-	broadcastsTelegramContentInput.Text = stringPtrIn(source.Text)
-	broadcastsTelegramContentInput.ImageURL = stringPtrIn(source.ImageURL)
-	broadcastsTelegramContentInput.Buttons = buttonsPtrIn(c, source.Buttons)
-	broadcastsTelegramContentInput.LinkPreview = boolPtrIn(source.LinkPreview)
-	broadcastsTelegramContentInput.UnsubscribeButton = stringPtrIn(source.UnsubscribeButton)
-	return broadcastsTelegramContentInput
-}
 func (c *InputsImpl) TelegramBroadcastCreate(source *site.SiteCreateTelegramBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
 	if source != nil {
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
-		broadcastsCreateInput.Content = telegramCreateContent(c, (*source).Content)
+		broadcastsCreateInput.Content = telegramCreateContent(c, (*source))
 		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentID)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
@@ -2516,14 +2509,24 @@ func (c *InputsImpl) TelegramBroadcastCreate(source *site.SiteCreateTelegramBroa
 func (c *InputsImpl) TelegramBroadcastUpdate(source *site.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
+		broadcastsUpdateInput.VariantID = telegramVariantID((*source))
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
-		broadcastsUpdateInput.Content = telegramContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.Content = telegramContentPatch(c, (*source))
 		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicID)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentID)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationID)
 	}
 	return broadcastsUpdateInput
+}
+func (c *InputsImpl) TelegramBroadcastVariantIn(source site.TelegramBroadcastVariantInput) broadcasts.TelegramContentInput {
+	var broadcastsTelegramContentInput broadcasts.TelegramContentInput
+	broadcastsTelegramContentInput.Text = stringPtrIn(source.Text)
+	broadcastsTelegramContentInput.ImageURL = stringPtrIn(source.ImageURL)
+	broadcastsTelegramContentInput.Buttons = buttonsPtrIn(c, source.Buttons)
+	broadcastsTelegramContentInput.LinkPreview = boolPtrIn(source.LinkPreview)
+	broadcastsTelegramContentInput.UnsubscribeButton = stringPtrIn(source.UnsubscribeButton)
+	return broadcastsTelegramContentInput
 }
 func (c *InputsImpl) TelegramButton(source site.TelegramButtonInput) telegram.Button {
 	var telegramButton telegram.Button

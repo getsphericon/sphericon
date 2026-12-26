@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -187,6 +188,7 @@ type WorkspaceQuery struct {
 	withSendingWindows                 *SendingWindowQuery
 	withBroadcasts                     *BroadcastQuery
 	withBroadcastAuthors               *BroadcastAuthorQuery
+	withBroadcastVariants              *BroadcastVariantQuery
 	withAutomationAuthors              *AutomationAuthorQuery
 	withRuleAuthors                    *RuleAuthorQuery
 	withOnsiteFormAuthors              *OnsiteFormAuthorQuery
@@ -1481,6 +1483,28 @@ func (_q *WorkspaceQuery) QueryBroadcastAuthors() *BroadcastAuthorQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(broadcastauthor.Table, broadcastauthor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastAuthorsTable, workspace.BroadcastAuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryBroadcastVariants chains the current query on the "broadcast_variants" edge.
+func (_q *WorkspaceQuery) QueryBroadcastVariants() *BroadcastVariantQuery {
+	query := (&BroadcastVariantClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(broadcastvariant.Table, broadcastvariant.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastVariantsTable, workspace.BroadcastVariantsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2923,6 +2947,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withSendingWindows:                 _q.withSendingWindows.Clone(),
 		withBroadcasts:                     _q.withBroadcasts.Clone(),
 		withBroadcastAuthors:               _q.withBroadcastAuthors.Clone(),
+		withBroadcastVariants:              _q.withBroadcastVariants.Clone(),
 		withAutomationAuthors:              _q.withAutomationAuthors.Clone(),
 		withRuleAuthors:                    _q.withRuleAuthors.Clone(),
 		withOnsiteFormAuthors:              _q.withOnsiteFormAuthors.Clone(),
@@ -3586,6 +3611,17 @@ func (_q *WorkspaceQuery) WithBroadcastAuthors(opts ...func(*BroadcastAuthorQuer
 		opt(query)
 	}
 	_q.withBroadcastAuthors = query
+	return _q
+}
+
+// WithBroadcastVariants tells the query-builder to eager-load the nodes that are connected to
+// the "broadcast_variants" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithBroadcastVariants(opts ...func(*BroadcastVariantQuery)) *WorkspaceQuery {
+	query := (&BroadcastVariantClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBroadcastVariants = query
 	return _q
 }
 
@@ -4261,7 +4297,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [109]bool{
+		loadedTypes = [110]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4317,6 +4353,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withSendingWindows != nil,
 			_q.withBroadcasts != nil,
 			_q.withBroadcastAuthors != nil,
+			_q.withBroadcastVariants != nil,
 			_q.withAutomationAuthors != nil,
 			_q.withRuleAuthors != nil,
 			_q.withOnsiteFormAuthors != nil,
@@ -4799,6 +4836,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadBroadcastAuthors(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.BroadcastAuthors = []*BroadcastAuthor{} },
 			func(n *Workspace, e *BroadcastAuthor) { n.Edges.BroadcastAuthors = append(n.Edges.BroadcastAuthors, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBroadcastVariants; query != nil {
+		if err := _q.loadBroadcastVariants(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.BroadcastVariants = []*BroadcastVariant{} },
+			func(n *Workspace, e *BroadcastVariant) {
+				n.Edges.BroadcastVariants = append(n.Edges.BroadcastVariants, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -6869,6 +6915,36 @@ func (_q *WorkspaceQuery) loadBroadcastAuthors(ctx context.Context, query *Broad
 	}
 	query.Where(predicate.BroadcastAuthor(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.BroadcastAuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadBroadcastVariants(ctx context.Context, query *BroadcastVariantQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastVariant)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(broadcastvariant.FieldWorkspaceID)
+	}
+	query.Where(predicate.BroadcastVariant(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.BroadcastVariantsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

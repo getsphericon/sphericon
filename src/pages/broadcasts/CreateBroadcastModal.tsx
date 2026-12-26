@@ -132,7 +132,7 @@ function CreateBroadcastBody() {
       createEmail.mutateAsync(
         {
           workspaceId,
-          data: { name, ...audience, content: { channel: 'email', doc: kit.footer } },
+          data: { name, ...audience, variants: [{ channel: 'email', doc: kit.footer }] },
         },
         opening('email'),
       ),

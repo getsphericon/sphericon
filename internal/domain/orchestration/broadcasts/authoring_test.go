@@ -78,9 +78,11 @@ func TestCreateMakesADraftWithTheGivenFields(t *testing.T) {
 	assert.Equal(t, sendstate.Draft, b.SendState)
 	assert.Equal(t, "N", b.Name)
 	assert.Equal(t, channels.Email, b.Channel)
-	assert.Equal(t, "S", *b.Subject)
-	assert.Contains(t, *b.Body, "Hello", "the render of the document")
-	assert.JSONEq(t, string(doc), string(b.Doc))
+	subjects := lo.Map(b.Edges.Variants, func(v *ent.BroadcastVariant, _ int) string { return *v.Subject })
+	require.Equal(t, []string{"S"}, subjects, "one Variant")
+	v := b.Edges.Variants[0]
+	assert.Contains(t, *v.Body, "Hello", "the render of the document")
+	assert.JSONEq(t, string(doc), string(v.Doc))
 	require.NotNil(t, b.FromEmail)
 	assert.Equal(t, from, b.FromEmail.String())
 }
@@ -128,7 +130,7 @@ func TestUpdateOnlyEditsDraftsAndKeepsUnsetFields(t *testing.T) {
 	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	b, err := m.UpdateOn(ctx, env.DB.Scoped(fixtures.AcmeID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
 	require.NoError(t, err)
-	assert.Equal(t, "New subject", *b.Subject)
+	assert.Equal(t, "New subject", *b.Edges.Variants[0].Subject)
 	assert.Equal(t, before.Name, b.Name, "unset fields keep the stored value")
 
 	_, err = m.UpdateOn(ctx, env.DB.Scoped(fixtures.AcmeID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastScheduledID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID)), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
@@ -281,7 +283,7 @@ func TestUpdatePatchClearsANullAndKeepsAnAbsentField(t *testing.T) {
 		Content: broadcasts.EmailContentPatch{FromName: patch.Clear[string](), Subject: patch.Set("Only the subject")},
 	})
 	require.NoError(t, err)
-	assert.Nil(t, b.FromName, "a clear drops the stored value")
+	assert.Nil(t, b.Edges.Variants[0].FromName, "a clear drops the stored value")
 	require.NotNil(t, b.SegmentID, "an absent field keeps the stored value")
 	assert.Equal(t, seg, *b.SegmentID)
 
@@ -329,7 +331,7 @@ func TestCreateRefusesTelegramContentByField(t *testing.T) {
 	}})
 	form, ok := errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "%v", err)
-	assert.Equal(t, []string{"content.text", "content.imageUrl", "content.unsubscribeButton"},
+	assert.Equal(t, []string{"variants[0].text", "variants[0].imageUrl", "variants[0].unsubscribeButton"},
 		lo.Map(form.Fields, func(f validation.FieldRefusal, _ int) string { return f.Name }))
 	assert.Contains(t, form.Detail(), "text, image and unsubscribe button")
 
@@ -339,5 +341,5 @@ func TestCreateRefusesTelegramContentByField(t *testing.T) {
 	}})
 	form, ok = errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "%v", err)
-	assert.Equal(t, map[string][]string{"content.buttons": {validation.Message(validation.ErrTooMany.Args(map[string]any{"Field": "buttons", "Max": telegramrenderbounds.TelegramButtonsMaxItems}))}}, form.Messages())
+	assert.Equal(t, map[string][]string{"variants[0].buttons": {validation.Message(validation.ErrTooMany.Args(map[string]any{"Field": "buttons", "Max": telegramrenderbounds.TelegramButtonsMaxItems}))}}, form.Messages())
 }

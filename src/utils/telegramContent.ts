@@ -1,6 +1,6 @@
-import { TelegramBroadcastContentInput as zTelegramBroadcastContentInput } from '../generated/site-orval/forms.ts'
+import { TelegramBroadcastVariantInput as zTelegramBroadcastVariantInput } from '../generated/site-orval/forms.ts'
 import type {
-  TelegramBroadcastContentInput,
+  TelegramBroadcastVariantInput,
   TelegramButton,
 } from '../generated/site-orval/models.ts'
 import { maxItemsOf, maxLengthOf } from './bounds.ts'
@@ -13,16 +13,16 @@ const TELEGRAM_CAPTION_LIMIT = 1024
 // The longest label an unsubscribe button takes, and the most link buttons a message carries: the
 // contract's bounds, so the editor stops before the API refuses.
 export const TELEGRAM_UNSUBSCRIBE_LIMIT = maxLengthOf(
-  zTelegramBroadcastContentInput.shape.unsubscribeButton.unwrap(),
+  zTelegramBroadcastVariantInput.shape.unsubscribeButton.unwrap(),
 )
 export const TELEGRAM_MAX_BUTTONS = maxItemsOf(
-  zTelegramBroadcastContentInput.shape.buttons.unwrap(),
+  zTelegramBroadcastVariantInput.shape.buttons.unwrap(),
 )
 
 // Telegram's message content (ADR 0078) as the editor holds it, every field of the contract's: an
 // imageUrl of '' is a text message, an unsubscribeButton of '' carries no button. The Automation step
 // and the Broadcast both edit this value.
-export type TelegramContentValue = Required<Omit<TelegramBroadcastContentInput, 'channel'>>
+export type TelegramContentValue = Required<Omit<TelegramBroadcastVariantInput, 'channel'>>
 
 // The limit that applies: a caption with an image, a text without one.
 export function telegramLimit(imageUrl: string): number {

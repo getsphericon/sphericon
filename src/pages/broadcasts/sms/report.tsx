@@ -6,6 +6,7 @@ import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { SmsMessage } from '../../../components/sms/SmsMessage.tsx'
 import { getSiteSmsBroadcastsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.tsx'
+import { variantOf } from '../../../utils/broadcastVariant.ts'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
 import { useSmsFigures } from './SmsFigures.tsx'
@@ -33,7 +34,7 @@ function SmsBroadcastReport() {
   return (
     <BroadcastReportView
       broadcast={broadcast}
-      channel={broadcast.content.channel}
+      channel="sms"
       stats={broadcast.stats}
       figures={useSmsFigures(broadcast.stats)}
       contentRefusals={broadcast.stats.contentRefusedCount}
@@ -42,7 +43,7 @@ function SmsBroadcastReport() {
       details={null}
       preview={
         <BroadcastPreviewButton>
-          <SmsMessage text={broadcast.content.text} />
+          <SmsMessage text={variantOf(broadcast).text} />
         </BroadcastPreviewButton>
       }
     />

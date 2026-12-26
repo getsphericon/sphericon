@@ -20,20 +20,20 @@ func TestExternalRefusedInputIs400WithPointersAndCodes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	edited := env.ExternalVia(t, env.ScopedBearer(t, authorScopes...), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		body["content"].(map[string]any)["subjct"] = "Hello"
+		body["variants"].([]any)[0].(map[string]any)["subjct"] = "Hello"
 	})))
 
 	// test writes: the create over /api is the operation under test: the problem code of the refusal
 	_, err := testhelper.CreateEmailBroadcast(ctx, edited, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Typo",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
+		Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Subject: externalapi.NewOptString("Hello")}),
 		SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, externalapi.ProblemCodeInvalidRequest, refused.Code)
 	assert.Equal(t, []externalapi.FieldProblem{{
-		Pointer: "/content/subjct",
+		Pointer: "/variants/0/subjct",
 		Code:    externalapi.ProblemCodeUnknownProperty,
 		Detail:  "unknown property: the contract does not declare it",
 	}}, refused.Errors)

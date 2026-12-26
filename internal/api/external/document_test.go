@@ -119,7 +119,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	// test writes: the create over /api is the operation under test: the Broadcast document it returns
 	res, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name: "Authored",
-		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
+		Variants: testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{
 			Subject:     externalapi.NewOptString("Hi"),
 			PreviewText: externalapi.NewOptPreviewText("A line for the inbox"),
 			Doc:         testhelper.Blocks[[]externalapi.EmailBlock](t, doc),
@@ -127,36 +127,36 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 		SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
-	assert.Contains(t, res.Response.Content.Body, "Hello {{ first_name }}")
-	assert.Contains(t, res.Response.Content.Body, "A line for the inbox")
-	assert.Equal(t, "A line for the inbox", res.Response.Content.PreviewText)
-	written, err := json.Marshal(res.Response.Content.Doc)
+	assert.Contains(t, res.Response.Variants[0].Body, "Hello {{ first_name }}")
+	assert.Contains(t, res.Response.Variants[0].Body, "A line for the inbox")
+	assert.Equal(t, "A line for the inbox", res.Response.Variants[0].PreviewText)
+	written, err := json.Marshal(res.Response.Variants[0].Doc)
 	require.NoError(t, err)
 	assert.JSONEq(t, doc, string(written))
 	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.HexColor(kit.Response.AccentColor), res.Response.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
+	assert.Equal(t, externalapi.HexColor(kit.Response.AccentColor), res.Response.Variants[0].Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// An update of the subject alone renders the body again from the stored content.
 	params := externalapi.EmailBroadcastsUpdateParams{BroadcastID: res.Response.ID, IfMatch: res.ETag}
 	// test writes: the update over /api is the operation under test: the Broadcast document it returns
-	renamed, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")})}, params)
+	renamed, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Variants: testhelper.ExternalEmailVariantEdit(externalapi.UpdateEmailBroadcastVariantInput{Subject: externalapi.NewOptString("Hello")})}, params)
 	require.NoError(t, err)
-	assert.Equal(t, res.Response.Content.Body, renamed.Content.Body)
-	assert.Equal(t, res.Response.Content.Style, renamed.Content.Style)
+	assert.Equal(t, res.Response.Variants[0].Body, renamed.Variants[0].Body)
+	assert.Equal(t, res.Response.Variants[0].Style, renamed.Variants[0].Style)
 
 	// An invalid document of a draft written in the editor is refused with every reason.
 	authored := externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastAuthoredID)), BroadcastID: entityIDString(fixtures.BroadcastAuthoredID)}
-	stored := *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
+	stored := *env.VariantOf(ctx, fixtures.BroadcastAuthoredID).Body
 	// test writes: 400 lists every reason and nothing is stored
-	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
+	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Variants: testhelper.ExternalEmailVariantEdit(externalapi.UpdateEmailBroadcastVariantInput{
 		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 	}),
 	}, authored)
 	r := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(r.Errors), "/content/doc/0/props/level")
-	assert.Contains(t, testhelper.FieldDetails(r.Errors), "/content/doc/1/props/url")
-	assert.Equal(t, stored, *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body, "nothing is stored")
+	assert.Contains(t, testhelper.FieldDetails(r.Errors), "/variants/0/doc/0/props/level")
+	assert.Contains(t, testhelper.FieldDetails(r.Errors), "/variants/0/doc/1/props/url")
+	assert.Equal(t, stored, *env.VariantOf(ctx, fixtures.BroadcastAuthoredID).Body, "nothing is stored")
 }
 
 // An external read-then-write keeps an email step's content (ADR 0218): the step carries its

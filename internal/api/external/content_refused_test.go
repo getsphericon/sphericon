@@ -29,7 +29,7 @@ func TestExternalRefusesContentThatCannotRender(t *testing.T) {
 	// test writes: the create over /api is the operation under test: the refusal of the Broadcast content
 	_, err = testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Broken",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.LinkBlocks("https://example.com/{% if %}"))}),
+		Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.LinkBlocks("https://example.com/{% if %}"))}),
 		SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	refusedBroadcast := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -54,7 +54,7 @@ func TestExternalRefusesLiquidTypedIntoAText(t *testing.T) {
 	// test writes: the create over /api is the operation under test: the refusal of the Broadcast content
 	_, err = testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Typed",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, typed)}),
+		Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, typed)}),
 		SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	refusedBroadcast := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

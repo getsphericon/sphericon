@@ -79,14 +79,14 @@ func TestTheReviewListsTheAgentConnectionThatDraftedAndTheUserWhoEdited(t *testi
 	created, err := testhelper.CreateEmailBroadcast(t.Context(), env.ExternalOverMCP(t, agent), &externalapi.CreateEmailBroadcastInput{
 		Name:      "Agent's draft",
 		SegmentID: externalapi.NewOptEntityID(testhelper.EID[externalapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Hi"))}),
+		Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Subject: externalapi.NewOptString("Big news"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Hi"))}),
 	})
 	require.NoError(t, err)
 	id := testhelper.Key(created.Response.ID)
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err = john.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, john, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Subject = "Bigger news"
+		in.Variants[0].Subject = "Bigger news"
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 
@@ -244,8 +244,8 @@ func TestTheReviewListsRefusalsInEachSurfacesFieldNotation(t *testing.T) {
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 
 	type listed struct{ Code, Field string }
-	want := []listed{{string(validation.CodeInvalidRequest), "/segmentId"}, {string(validation.CodeInvalidRequest), "/content/fromEmail"}}
-	assert.Equal(t, []string{"segmentId", "content.fromEmail"}, lo.Map(site.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }))
+	want := []listed{{string(validation.CodeInvalidRequest), "/segmentId"}, {string(validation.CodeInvalidRequest), "/fromEmail"}}
+	assert.Equal(t, []string{"segmentId", "fromEmail"}, lo.Map(site.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }))
 	assert.Equal(t, want, lo.Map(api.Refusals, func(r externalapi.ReviewRefusal, _ int) listed { return listed{string(r.Code), r.Field.Value} }))
 	assert.False(t, site.Recipients.Set)
 	assert.False(t, api.Recipients.Set)

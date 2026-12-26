@@ -102,8 +102,8 @@ func TestSiteBroadcastListNamesTheAudience(t *testing.T) {
 	assert.False(t, archived.Value.ArchivedAt.Null, "an archived Segment is marked")
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:    "No audience yet",
-		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+		Name:     "No audience yet",
+		Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	assert.True(t, segmentOf(testhelper.Key(created.ID)).Segment.Null, "a draft without an audience names none")

@@ -26,8 +26,8 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 
 	create := func(from string) error {
 		_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-			Name:      "from check",
-			Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{FromEmail: siteapi.NewOptNilEmailAddress(siteapi.EmailAddress(from))}),
+			Name:     "from check",
+			Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}), FromEmail: siteapi.NewOptNilEmailAddress(siteapi.EmailAddress(from)),
 			SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 		}, createParams)
 		return err
@@ -45,20 +45,20 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	problem := testhelper.SiteRefusal(t, refused, http.StatusBadRequest)
 	assert.Contains(t, testhelper.SiteMessage(problem), fixtures.SendingDomainUnverifiedDomain, "the refusal names the domain")
 
-	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "no from", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))}, createParams)
+	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "no from", Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))}, createParams)
 	require.NoError(t, err)
 
 	fromEdit := func(from string) *siteapi.SiteUpdateEmailBroadcastInput {
 		return testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(updateParams.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-			in.Content.FromEmail = from
+			in.FromEmail = from
 		})
 	}
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, fromEdit("news@"+fixtures.SendingDomainUnverifiedDomain), updateParams)
 	unverified := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(unverified.Fields), "content.fromEmail", "the refusal is placed on the From")
+	assert.Contains(t, map[string]string(unverified.Fields), "fromEmail", "the refusal is placed on the From")
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, fromEdit("a b@"+fixtures.SendingDomainVerifiedDomain), updateParams)
 	notAnAddress := testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a From is one bare address")
-	assert.Contains(t, map[string]string(notAnAddress.Fields), "content.fromEmail")
+	assert.Contains(t, map[string]string(notAnAddress.Fields), "fromEmail")
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, fromEdit("news@"+fixtures.SendingDomainVerifiedDomain), updateParams)
 	require.NoError(t, err)
 
@@ -66,11 +66,11 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	// written back with it.
 	lost := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftFromLostDomainID)}
 	res, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(lost.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		require.Equal(t, "hello@"+fixtures.SendingDomainLostDomain, in.Content.FromEmail)
-		in.Content.Subject = "New subject"
+		require.Equal(t, "hello@"+fixtures.SendingDomainLostDomain, in.FromEmail)
+		in.Variants[0].Subject = "New subject"
 	}), lost)
 	require.NoError(t, err)
-	assert.Equal(t, "New subject", res.Content.Subject)
+	assert.Equal(t, "New subject", res.Variants[0].Subject)
 }
 
 // The editor sends the From as typed (ADR 0206): the server trims it, and a sender name of spaces
@@ -81,14 +81,14 @@ func TestSiteBroadcastsTrimTheFromTheEditorSends(t *testing.T) {
 	ctx := t.Context()
 
 	res, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.FromEmail = "  news@" + fixtures.SendingDomainVerifiedDomain + " "
-		in.Content.FromName = "   "
+		in.FromEmail = "  news@" + fixtures.SendingDomainVerifiedDomain + " "
+		in.Variants[0].FromName = "   "
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
 
 	require.NoError(t, err)
-	assert.Equal(t, "news@"+fixtures.SendingDomainVerifiedDomain, res.Content.FromEmail)
-	assert.Empty(t, res.Content.FromName)
-	assert.Nil(t, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).FromName)
+	assert.Equal(t, "news@"+fixtures.SendingDomainVerifiedDomain, res.FromEmail)
+	assert.Empty(t, res.Variants[0].FromName)
+	assert.Nil(t, env.VariantOf(ctx, fixtures.BroadcastDraftID).FromName)
 }
 
 // A Broadcast is not scheduled from a From on no verified Sending domain (ADR 0233): the site API
@@ -105,8 +105,8 @@ func TestSiteSchedulingABroadcastFromAnUnverifiedFromIsRefused(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	details := map[string]string(refused.Fields)
-	require.Contains(t, details, "content.fromEmail")
-	assert.Contains(t, details["content.fromEmail"], "hello@lost.acme.com")
+	require.Contains(t, details, "fromEmail")
+	assert.Contains(t, details["fromEmail"], "hello@lost.acme.com")
 	row := env.Unscoped.Broadcast.GetX(ctx, id)
 	assert.Equal(t, sendstate.Draft, row.SendState)
 }
@@ -130,7 +130,7 @@ func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 	testhelper.SiteRefusal(t, disabled, http.StatusConflict, "the disabled Send route")
 	testhelper.SiteRefusal(t, blank, http.StatusBadRequest, "the SMS with nothing to send")
 	unverified := testhelper.SiteRefusal(t, lost, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(unverified.Fields), "content.fromEmail")
+	assert.Contains(t, map[string]string(unverified.Fields), "fromEmail")
 	draft, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{
 		WorkspaceID: idStr(fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftFromLostDomainID),
 	})

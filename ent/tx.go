@@ -54,6 +54,8 @@ type Tx struct {
 	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
+	// BroadcastVariant is the client for interacting with the BroadcastVariant builders.
+	BroadcastVariant *BroadcastVariantClient
 	// BusinessEventDelivery is the client for interacting with the BusinessEventDelivery builders.
 	BusinessEventDelivery *BusinessEventDeliveryClient
 	// CapturedMessage is the client for interacting with the CapturedMessage builders.
@@ -455,6 +457,7 @@ func (tx *Tx) init() {
 	tx.Broadcast = NewBroadcastClient(tx.config)
 	tx.BroadcastAuthor = NewBroadcastAuthorClient(tx.config)
 	tx.BroadcastRecipient = NewBroadcastRecipientClient(tx.config)
+	tx.BroadcastVariant = NewBroadcastVariantClient(tx.config)
 	tx.BusinessEventDelivery = NewBusinessEventDeliveryClient(tx.config)
 	tx.CapturedMessage = NewCapturedMessageClient(tx.config)
 	tx.Confirmation = NewConfirmationClient(tx.config)

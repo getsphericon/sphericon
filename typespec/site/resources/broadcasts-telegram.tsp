@@ -22,21 +22,23 @@ model SiteTelegramBroadcastFigures {
 @parentResource(SiteWorkspaceResource)
 model SiteTelegramBroadcastResource {
   ...SiteBroadcastStateOf<SiteTelegramBroadcastFigures>;
-  ...SiteBroadcastFieldsOf<SiteTelegramBroadcastContent>;
+  ...SiteBroadcastFieldsOf<SiteTelegramBroadcastVariant>;
 }
 
 /** Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400. */
 model SiteCreateTelegramBroadcastInput {
   ...SiteCreateBroadcastFields;
 
-  /** What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
-  content?: TelegramBroadcastContentInput;
+  /** What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
+  @minItems(1)
+  @maxItems(1)
+  variants?: TelegramBroadcastVariantInput[];
 }
 
 /** Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor holds them (ADR 0203) */
 @takesTheRead(SiteTelegramBroadcastResource)
 model SiteUpdateTelegramBroadcastInput {
-  ...SiteBroadcastFieldsOf<SiteTelegramBroadcastContentInput>;
+  ...SiteBroadcastFieldsOf<SiteTelegramBroadcastVariantInput>;
 }
 
 /**

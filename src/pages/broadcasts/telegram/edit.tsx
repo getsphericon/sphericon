@@ -99,7 +99,7 @@ function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroad
   return (
     <BroadcastEditor
       broadcast={broadcast}
-      channel={broadcast.content.channel}
+      channel="telegram"
       form={form}
       submits={submits}
       saving={update.isPending}

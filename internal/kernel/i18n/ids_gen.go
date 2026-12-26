@@ -293,6 +293,7 @@ var (
 	ErrorsBroadcastTextTooLong                            = ID{key: "errors.broadcast_text_too_long"}
 	ErrorsBroadcastTopicArchived                          = ID{key: "errors.broadcast_topic_archived"}
 	ErrorsBroadcastTopicNotFound                          = ID{key: "errors.broadcast_topic_not_found"}
+	ErrorsBroadcastVariantNotFound                        = ID{key: "errors.broadcast_variant_not_found"}
 	ErrorsBusinessEventDeliveryNotFailed                  = ID{key: "errors.business_event_delivery_not_failed"}
 	ErrorsBusinessEventDeliverySendLocked                 = ID{key: "errors.business_event_delivery_send_locked"}
 	ErrorsBusinessObjectRequired                          = ID{key: "errors.business_object_required"}

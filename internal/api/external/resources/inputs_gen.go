@@ -531,31 +531,11 @@ func (c *InputsImpl) DateTriggerIn(source external.DateTriggerInput) datetrigger
 	datetriggerDate.LocalTime = string(source.LocalTime)
 	return datetriggerDate
 }
-func (c *InputsImpl) EmailBroadcastContentIn(source external.EmailBroadcastContentInput) broadcasts.EmailContentInput {
-	var broadcastsEmailContentInput broadcasts.EmailContentInput
-	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
-	broadcastsEmailContentInput.PreviewText = previewTextIn(source.PreviewText)
-	broadcastsEmailContentInput.Style = messageStyleIn(c, source.Style)
-	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
-	broadcastsEmailContentInput.FromEmail = nilEmailPtrIn(source.FromEmail)
-	broadcastsEmailContentInput.Doc = blocksIn(source.Doc)
-	return broadcastsEmailContentInput
-}
-func (c *InputsImpl) EmailBroadcastContentPatch(source external.EmailBroadcastContentInput) broadcasts.EmailContentPatch {
-	var broadcastsEmailContentPatch broadcasts.EmailContentPatch
-	broadcastsEmailContentPatch.Subject = stringPatch(source.Subject)
-	broadcastsEmailContentPatch.PreviewText = previewTextPatch(source.PreviewText)
-	broadcastsEmailContentPatch.Style = stylePatch(c, source.Style)
-	broadcastsEmailContentPatch.FromName = nilStringPatch(source.FromName)
-	broadcastsEmailContentPatch.FromEmail = nilEmailPatch(source.FromEmail)
-	broadcastsEmailContentPatch.Doc = blocksPatch(source.Doc)
-	return broadcastsEmailContentPatch
-}
 func (c *InputsImpl) EmailBroadcastCreate(source external.CreateEmailBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
-	broadcastsCreateInput.Content = emailCreateContent(c, source.Content)
+	broadcastsCreateInput.Content = emailCreateContent(c, source)
 	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
@@ -563,17 +543,38 @@ func (c *InputsImpl) EmailBroadcastCreate(source external.CreateEmailBroadcastIn
 }
 func (c *InputsImpl) EmailBroadcastUpdate(source external.UpdateEmailBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
+	broadcastsUpdateInput.VariantID = emailVariantID(source)
 	pInt64, err := ifMatchRevisionPtr(context)
 	if err != nil {
 		return broadcastsUpdateInput, err
 	}
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
-	broadcastsUpdateInput.Content = emailContentPatch(c, source.Content)
+	broadcastsUpdateInput.Content = emailContentPatch(c, source)
 	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
 	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
 	return broadcastsUpdateInput, nil
+}
+func (c *InputsImpl) EmailBroadcastVariantIn(source external.EmailBroadcastVariantInput) broadcasts.EmailContentInput {
+	var broadcastsEmailContentInput broadcasts.EmailContentInput
+	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
+	broadcastsEmailContentInput.PreviewText = previewTextIn(source.PreviewText)
+	broadcastsEmailContentInput.Style = messageStyleIn(c, source.Style)
+	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
+	// broadcastsEmailContentInput.FromEmail: ignore
+	broadcastsEmailContentInput.Doc = blocksIn(source.Doc)
+	return broadcastsEmailContentInput
+}
+func (c *InputsImpl) EmailBroadcastVariantPatch(source external.UpdateEmailBroadcastVariantInput) broadcasts.EmailContentPatch {
+	var broadcastsEmailContentPatch broadcasts.EmailContentPatch
+	broadcastsEmailContentPatch.Subject = stringPatch(source.Subject)
+	broadcastsEmailContentPatch.PreviewText = previewTextPatch(source.PreviewText)
+	broadcastsEmailContentPatch.Style = stylePatch(c, source.Style)
+	broadcastsEmailContentPatch.FromName = nilStringPatch(source.FromName)
+	// broadcastsEmailContentPatch.FromEmail: ignore
+	broadcastsEmailContentPatch.Doc = blocksPatch(source.Doc)
+	return broadcastsEmailContentPatch
 }
 func (c *InputsImpl) EmailLint(source *external.LintEmailInput) emailtemplates.LintInput {
 	var emailtemplatesLintInput emailtemplates.LintInput
@@ -1142,23 +1143,11 @@ func (c *InputsImpl) SkippedEntriesFilter(source external.SkippedEntriesListPara
 	automationsSkippedEntriesFilter.ContactID = entityIDIn(source.ContactID)
 	return automationsSkippedEntriesFilter
 }
-func (c *InputsImpl) SmsBroadcastContentIn(source external.SMSBroadcastContentInput) broadcasts.SMSContentInput {
-	var broadcastsSMSContentInput broadcasts.SMSContentInput
-	broadcastsSMSContentInput.Text = stringPtrIn(source.Text)
-	broadcastsSMSContentInput.LinkTracking = boolPtrIn(source.LinkTracking)
-	return broadcastsSMSContentInput
-}
-func (c *InputsImpl) SmsBroadcastContentPatch(source external.SMSBroadcastContentInput) broadcasts.SMSContentPatch {
-	var broadcastsSMSContentPatch broadcasts.SMSContentPatch
-	broadcastsSMSContentPatch.Text = stringPatch(source.Text)
-	broadcastsSMSContentPatch.LinkTracking = boolPatch(source.LinkTracking)
-	return broadcastsSMSContentPatch
-}
 func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSMSBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
-	broadcastsCreateInput.Content = smsCreateContent(c, source.Content)
+	broadcastsCreateInput.Content = smsCreateContent(c, source)
 	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
@@ -1166,17 +1155,30 @@ func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSMSBroadcastInput)
 }
 func (c *InputsImpl) SmsBroadcastUpdate(source external.UpdateSMSBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
+	broadcastsUpdateInput.VariantID = smsVariantID(source)
 	pInt64, err := ifMatchRevisionPtr(context)
 	if err != nil {
 		return broadcastsUpdateInput, err
 	}
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
-	broadcastsUpdateInput.Content = smsContentPatch(c, source.Content)
+	broadcastsUpdateInput.Content = smsContentPatch(c, source)
 	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
 	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
 	return broadcastsUpdateInput, nil
+}
+func (c *InputsImpl) SmsBroadcastVariantIn(source external.SMSBroadcastVariantInput) broadcasts.SMSContentInput {
+	var broadcastsSMSContentInput broadcasts.SMSContentInput
+	broadcastsSMSContentInput.Text = stringPtrIn(source.Text)
+	broadcastsSMSContentInput.LinkTracking = boolPtrIn(source.LinkTracking)
+	return broadcastsSMSContentInput
+}
+func (c *InputsImpl) SmsBroadcastVariantPatch(source external.UpdateSMSBroadcastVariantInput) broadcasts.SMSContentPatch {
+	var broadcastsSMSContentPatch broadcasts.SMSContentPatch
+	broadcastsSMSContentPatch.Text = stringPatch(source.Text)
+	broadcastsSMSContentPatch.LinkTracking = boolPatch(source.LinkTracking)
+	return broadcastsSMSContentPatch
 }
 func (c *InputsImpl) SmsStepIn(source external.SMSStepInput) automationstep.SMS {
 	var automationstepSMS automationstep.SMS
@@ -1260,7 +1262,32 @@ func (c *InputsImpl) SuppressionChannel(source external.SuppressionChannel) chan
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) TelegramBroadcastContentIn(source external.TelegramBroadcastContentInput) broadcasts.TelegramContentInput {
+func (c *InputsImpl) TelegramBroadcastCreate(source external.CreateTelegramBroadcastInput) broadcasts.CreateInput {
+	var broadcastsCreateInput broadcasts.CreateInput
+	pString := c.externalapiNameToString(source.Name)
+	broadcastsCreateInput.Name = &pString
+	broadcastsCreateInput.Content = telegramCreateContent(c, source)
+	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
+	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
+	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
+	return broadcastsCreateInput
+}
+func (c *InputsImpl) TelegramBroadcastUpdate(source external.UpdateTelegramBroadcastInput, context string) (broadcasts.UpdateInput, error) {
+	var broadcastsUpdateInput broadcasts.UpdateInput
+	broadcastsUpdateInput.VariantID = telegramVariantID(source)
+	pInt64, err := ifMatchRevisionPtr(context)
+	if err != nil {
+		return broadcastsUpdateInput, err
+	}
+	broadcastsUpdateInput.Revision = pInt64
+	broadcastsUpdateInput.Name = namePatch(source.Name)
+	broadcastsUpdateInput.Content = telegramContentPatch(c, source)
+	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
+	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
+	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
+	return broadcastsUpdateInput, nil
+}
+func (c *InputsImpl) TelegramBroadcastVariantIn(source external.TelegramBroadcastVariantInput) broadcasts.TelegramContentInput {
 	var broadcastsTelegramContentInput broadcasts.TelegramContentInput
 	broadcastsTelegramContentInput.Text = stringPtrIn(source.Text)
 	broadcastsTelegramContentInput.ImageURL = stringPtrIn(source.ImageURL)
@@ -1269,7 +1296,7 @@ func (c *InputsImpl) TelegramBroadcastContentIn(source external.TelegramBroadcas
 	broadcastsTelegramContentInput.UnsubscribeButton = stringPtrIn(source.UnsubscribeButton)
 	return broadcastsTelegramContentInput
 }
-func (c *InputsImpl) TelegramBroadcastContentPatch(source external.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch {
+func (c *InputsImpl) TelegramBroadcastVariantPatch(source external.UpdateTelegramBroadcastVariantInput) broadcasts.TelegramContentPatch {
 	var broadcastsTelegramContentPatch broadcasts.TelegramContentPatch
 	broadcastsTelegramContentPatch.Text = stringPatch(source.Text)
 	broadcastsTelegramContentPatch.ImageURL = stringPatch(source.ImageURL)
@@ -1277,30 +1304,6 @@ func (c *InputsImpl) TelegramBroadcastContentPatch(source external.TelegramBroad
 	broadcastsTelegramContentPatch.LinkPreview = boolPatch(source.LinkPreview)
 	broadcastsTelegramContentPatch.UnsubscribeButton = stringPatch(source.UnsubscribeButton)
 	return broadcastsTelegramContentPatch
-}
-func (c *InputsImpl) TelegramBroadcastCreate(source external.CreateTelegramBroadcastInput) broadcasts.CreateInput {
-	var broadcastsCreateInput broadcasts.CreateInput
-	pString := c.externalapiNameToString(source.Name)
-	broadcastsCreateInput.Name = &pString
-	broadcastsCreateInput.Content = telegramCreateContent(c, source.Content)
-	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
-	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
-	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
-	return broadcastsCreateInput
-}
-func (c *InputsImpl) TelegramBroadcastUpdate(source external.UpdateTelegramBroadcastInput, context string) (broadcasts.UpdateInput, error) {
-	var broadcastsUpdateInput broadcasts.UpdateInput
-	pInt64, err := ifMatchRevisionPtr(context)
-	if err != nil {
-		return broadcastsUpdateInput, err
-	}
-	broadcastsUpdateInput.Revision = pInt64
-	broadcastsUpdateInput.Name = namePatch(source.Name)
-	broadcastsUpdateInput.Content = telegramContentPatch(c, source.Content)
-	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
-	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
-	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
-	return broadcastsUpdateInput, nil
 }
 func (c *InputsImpl) TelegramButton(source external.TelegramButtonInput) telegram.Button {
 	var telegramButton telegram.Button

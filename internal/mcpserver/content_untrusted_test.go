@@ -73,11 +73,12 @@ func TestMCPWrapsAnEmailBroadcastsContent(t *testing.T) {
 	res := call(t, s, "email_broadcasts_get", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastAuthoredID)})
 
 	require.False(t, res.IsError, res.Text)
-	content := object(t, decode(t, res.Text), "content")
+	content := item(t, decode(t, res.Text), "variants", 0)
 	assert.Equal(t, "email", content["channel"])
 	assert.Equal(t, wrapped("What is new at CodeBasics"), content["subject"])
 	assert.Equal(t, wrapped("CodeBasics"), content["fromName"])
-	assert.Equal(t, "hello@codebasics.dev", content["fromEmail"], "the sender address is on a verified domain")
+	from := decode(t, res.Text)["fromEmail"]
+	assert.Equal(t, "hello@codebasics.dev", from, "the sender address is on a verified domain")
 	wrappedBody := object(t, content, "body")
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedBody))
 	assert.Equal(t, wrapped("Three new courses, hands-on projects inside"), content["previewText"])
@@ -96,7 +97,7 @@ func TestMCPWrapsATelegramBroadcastsContent(t *testing.T) {
 	res := call(t, s, "telegram_broadcasts_get", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastLacunaTelegramRichID)})
 
 	require.False(t, res.IsError, res.Text)
-	content := object(t, decode(t, res.Text), "content")
+	content := item(t, decode(t, res.Text), "variants", 0)
 	assert.Equal(t, wrapped("Look <b>here</b>"), content["text"])
 	assert.Equal(t, wrapped("https://cdn.example.com/a.png"), content["imageUrl"])
 	assert.Equal(t, wrapped("Stop news"), content["unsubscribeButton"])
@@ -113,7 +114,7 @@ func TestMCPWrapsAnSMSBroadcastsText(t *testing.T) {
 	res := call(t, s, "sms_broadcasts_get", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSmsDraftID)})
 
 	require.False(t, res.IsError, res.Text)
-	content := object(t, decode(t, res.Text), "content")
+	content := item(t, decode(t, res.Text), "variants", 0)
 	assert.Equal(t, wrapped("Hello"), content["text"])
 	assert.Equal(t, true, content["linkTracking"])
 }

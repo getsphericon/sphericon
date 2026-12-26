@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -591,6 +592,25 @@ func init() {
 	broadcastrecipient.DefaultUpdatedAt = broadcastrecipientDescUpdatedAt.Default.(func() time.Time)
 	// broadcastrecipient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	broadcastrecipient.UpdateDefaultUpdatedAt = broadcastrecipientDescUpdatedAt.UpdateDefault.(func() time.Time)
+	broadcastvariantMixin := schema.BroadcastVariant{}.Mixin()
+	broadcastvariantMixinFields0 := broadcastvariantMixin[0].Fields()
+	_ = broadcastvariantMixinFields0
+	broadcastvariantFields := schema.BroadcastVariant{}.Fields()
+	_ = broadcastvariantFields
+	// broadcastvariantDescCreatedAt is the schema descriptor for created_at field.
+	broadcastvariantDescCreatedAt := broadcastvariantMixinFields0[0].Descriptor()
+	// broadcastvariant.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastvariant.DefaultCreatedAt = broadcastvariantDescCreatedAt.Default.(func() time.Time)
+	// broadcastvariantDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastvariantDescUpdatedAt := broadcastvariantMixinFields0[1].Descriptor()
+	// broadcastvariant.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastvariant.DefaultUpdatedAt = broadcastvariantDescUpdatedAt.Default.(func() time.Time)
+	// broadcastvariant.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastvariant.UpdateDefaultUpdatedAt = broadcastvariantDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// broadcastvariantDescPosition is the schema descriptor for position field.
+	broadcastvariantDescPosition := broadcastvariantFields[1].Descriptor()
+	// broadcastvariant.PositionValidator is a validator for the "position" field. It is called by the builders before save.
+	broadcastvariant.PositionValidator = broadcastvariantDescPosition.Validators[0].(func(int) error)
 	businesseventdeliveryMixin := schema.BusinessEventDelivery{}.Mixin()
 	businesseventdeliveryMixinFields0 := businesseventdeliveryMixin[0].Fields()
 	_ = businesseventdeliveryMixinFields0

@@ -16,9 +16,9 @@ import (
 // Broadcast or Automation module writes, and the key formats stay those modules' alone.
 
 // broadcastRequest is the email Request of recipient rec of Broadcast b to c.
-func broadcastRequest(b *ent.Broadcast, rec *ent.BroadcastRecipient, c *ent.Contact) outboundmessages.Request {
+func broadcastRequest(b *ent.Broadcast, v *ent.BroadcastVariant, rec *ent.BroadcastRecipient, c *ent.Contact) outboundmessages.Request {
 	content := outboundmessages.EmailContent{
-		Subject: lo.FromPtr(b.Subject), Body: lo.FromPtr(b.Body), FromEmail: lo.FromPtr(b.FromEmail), FromName: lo.FromPtr(b.FromName),
+		Subject: lo.FromPtr(v.Subject), Body: lo.FromPtr(v.Body), FromEmail: lo.FromPtr(b.FromEmail), FromName: lo.FromPtr(v.FromName),
 	}
 	return outboundmessages.Request{
 		Key:         fmt.Sprintf("test-recipient:%d", rec.ID),

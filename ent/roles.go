@@ -1172,6 +1172,9 @@ const (
 	RoleOf_BroadcastClient_QueryRecipients      = RoleRead
 	RoleOf_Broadcast_QueryRecipients            = RoleRead
 	RoleOf_BroadcastQuery_QueryRecipients       = RoleRead
+	RoleOf_BroadcastClient_QueryVariants        = RoleRead
+	RoleOf_Broadcast_QueryVariants              = RoleRead
+	RoleOf_BroadcastQuery_QueryVariants         = RoleRead
 	RoleOf_BroadcastClient_QuerySegment         = RoleRead
 	RoleOf_Broadcast_QuerySegment               = RoleRead
 	RoleOf_BroadcastQuery_QuerySegment          = RoleRead
@@ -1324,6 +1327,61 @@ const (
 	RoleOf_BroadcastRecipientCreate_OnConflictColumns     = RoleStart
 	RoleOf_BroadcastRecipientCreateBulk_OnConflict        = RoleStart
 	RoleOf_BroadcastRecipientCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for BroadcastVariant.
+const (
+	TypeOf_BroadcastVariant             = TypeEntity
+	TypeOf_BroadcastVariants            = TypeOther
+	TypeOf_BroadcastVariantEdges        = TypeOther
+	EntityOf_BroadcastVariantEdges      = "BroadcastVariant"
+	TypeOf_BroadcastVariantMutation     = TypeOther
+	TypeOf_BroadcastVariantClient       = TypeClient
+	TypeOf_BroadcastVariantQuery        = TypeQuery
+	TypeOf_BroadcastVariantSelect       = TypeQuery
+	TypeOf_BroadcastVariantGroupBy      = TypeQuery
+	TypeOf_BroadcastVariantCreate       = TypeCreate
+	TypeOf_BroadcastVariantCreateBulk   = TypeCreate
+	TypeOf_BroadcastVariantUpdate       = TypeUpdate
+	TypeOf_BroadcastVariantUpdateOne    = TypeUpdate
+	TypeOf_BroadcastVariantDelete       = TypeDelete
+	TypeOf_BroadcastVariantDeleteOne    = TypeDelete
+	EntityOf_BroadcastVariants          = "BroadcastVariant"
+	EntityOf_BroadcastVariant           = "BroadcastVariant"
+	EntityOf_BroadcastVariantMutation   = "BroadcastVariant"
+	EntityOf_BroadcastVariantClient     = "BroadcastVariant"
+	EntityOf_BroadcastVariantQuery      = "BroadcastVariant"
+	EntityOf_BroadcastVariantSelect     = "BroadcastVariant"
+	EntityOf_BroadcastVariantGroupBy    = "BroadcastVariant"
+	EntityOf_BroadcastVariantCreate     = "BroadcastVariant"
+	EntityOf_BroadcastVariantCreateBulk = "BroadcastVariant"
+	EntityOf_BroadcastVariantUpdate     = "BroadcastVariant"
+	EntityOf_BroadcastVariantUpdateOne  = "BroadcastVariant"
+	EntityOf_BroadcastVariantDelete     = "BroadcastVariant"
+	EntityOf_BroadcastVariantDeleteOne  = "BroadcastVariant"
+)
+
+// The reads and the writes ent's methods for BroadcastVariant start.
+const (
+	RoleOf_BroadcastVariantClient_Create         = RoleStart
+	RoleOf_BroadcastVariantClient_CreateBulk     = RoleStart
+	RoleOf_BroadcastVariantClient_MapCreateBulk  = RoleStart
+	RoleOf_BroadcastVariantClient_Update         = RoleStart
+	RoleOf_BroadcastVariantClient_UpdateOne      = RoleStart
+	RoleOf_BroadcastVariantClient_Delete         = RoleStart
+	RoleOf_BroadcastVariantClient_Query          = RoleRead
+	RoleOf_BroadcastVariantClient_UpdateOneID    = RoleStart
+	RoleOf_BroadcastVariantClient_DeleteOne      = RoleStart
+	RoleOf_BroadcastVariantClient_DeleteOneID    = RoleStart
+	RoleOf_BroadcastVariantClient_Get            = RoleRead
+	RoleOf_BroadcastVariantClient_GetX           = RoleRead
+	RoleOf_BroadcastVariantClient_QueryWorkspace = RoleRead
+	RoleOf_BroadcastVariant_QueryWorkspace       = RoleRead
+	RoleOf_BroadcastVariantQuery_QueryWorkspace  = RoleRead
+	RoleOf_BroadcastVariantClient_QueryBroadcast = RoleRead
+	RoleOf_BroadcastVariant_QueryBroadcast       = RoleRead
+	RoleOf_BroadcastVariantQuery_QueryBroadcast  = RoleRead
+	RoleOf_BroadcastVariant_Update               = RoleStart
 )
 
 // The types ent generates for BusinessEventDelivery.
@@ -8592,6 +8650,9 @@ const (
 	RoleOf_WorkspaceClient_QueryBroadcastAuthors               = RoleRead
 	RoleOf_Workspace_QueryBroadcastAuthors                     = RoleRead
 	RoleOf_WorkspaceQuery_QueryBroadcastAuthors                = RoleRead
+	RoleOf_WorkspaceClient_QueryBroadcastVariants              = RoleRead
+	RoleOf_Workspace_QueryBroadcastVariants                    = RoleRead
+	RoleOf_WorkspaceQuery_QueryBroadcastVariants               = RoleRead
 	RoleOf_WorkspaceClient_QueryAutomationAuthors              = RoleRead
 	RoleOf_Workspace_QueryAutomationAuthors                    = RoleRead
 	RoleOf_WorkspaceQuery_QueryAutomationAuthors               = RoleRead

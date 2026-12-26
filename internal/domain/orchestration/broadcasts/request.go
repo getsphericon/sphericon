@@ -18,34 +18,53 @@ func recipientKey(recipientID int64) string {
 	return fmt.Sprintf("broadcast:%d", recipientID)
 }
 
-// contentOf is the Message content of Broadcast b, in the shape of its Channel (ADR 0078, 0080): on
-// email its subject, body and From, on Telegram its text, image, buttons, link preview and
-// unsubscribe button, on SMS its text and whether its links are tracked.
+// contentOf is the Message content of Broadcast b, its Variant's (variantOf), in the shape of its
+// Channel (ADR 0078, 0080): on email the subject, body and From name with the Broadcast's From
+// address, on Telegram the text, image, buttons, link preview and unsubscribe button, on SMS the
+// text and whether its links are tracked.
 func contentOf(b *ent.Broadcast) (outboundmessages.Content, error) {
+	v, err := variantOf(b)
+	if err != nil {
+		return nil, err
+	}
+	return variantContent(b, v)
+}
+
+// variantContent is contentOf for a caller that read the Variant v of b by itself.
+func variantContent(b *ent.Broadcast, v *ent.BroadcastVariant) (outboundmessages.Content, error) {
 	switch b.Channel {
 	case channels.Email:
-		return emailContentOf(b), nil
+		return emailContent(b, v), nil
 	case channels.Telegram:
 		return outboundmessages.TelegramContent{
-			Text:              lo.FromPtr(b.Text),
-			ImageURL:          lo.FromPtr(b.ImageURL),
-			Buttons:           b.Buttons,
-			NoLinkPreview:     !b.LinkPreview,
-			UnsubscribeButton: lo.FromPtr(b.UnsubscribeButton),
+			Text:              lo.FromPtr(v.Text),
+			ImageURL:          lo.FromPtr(v.ImageURL),
+			Buttons:           v.Buttons,
+			NoLinkPreview:     !v.LinkPreview,
+			UnsubscribeButton: lo.FromPtr(v.UnsubscribeButton),
 		}, nil
 	case channels.SMS:
-		return outboundmessages.SMSContent{Text: lo.FromPtr(b.Text), NoLinkTracking: !b.LinkTracking}, nil
+		return outboundmessages.SMSContent{Text: lo.FromPtr(v.Text), NoLinkTracking: !v.LinkTracking}, nil
 	}
 	return nil, fmt.Errorf("broadcast %d is on channel %q, which has no content", b.ID, b.Channel)
 }
 
 // emailContentOf is the content of an email Broadcast (contentOf).
-func emailContentOf(b *ent.Broadcast) outboundmessages.EmailContent {
+func emailContentOf(b *ent.Broadcast) (outboundmessages.EmailContent, error) {
+	v, err := variantOf(b)
+	if err != nil {
+		return outboundmessages.EmailContent{}, err
+	}
+	return emailContent(b, v), nil
+}
+
+// emailContent is emailContentOf of the Variant v of b.
+func emailContent(b *ent.Broadcast, v *ent.BroadcastVariant) outboundmessages.EmailContent {
 	return outboundmessages.EmailContent{
-		Subject:   lo.FromPtr(b.Subject),
-		Body:      lo.FromPtr(b.Body),
+		Subject:   lo.FromPtr(v.Subject),
+		Body:      lo.FromPtr(v.Body),
 		FromEmail: lo.FromPtr(b.FromEmail),
-		FromName:  lo.FromPtr(b.FromName),
+		FromName:  lo.FromPtr(v.FromName),
 	}
 }
 
@@ -59,13 +78,14 @@ func broadcastTest(b *ent.Broadcast) (outboundmessages.BroadcastTest, error) {
 	return outboundmessages.BroadcastTest{Content: c, IntegrationID: b.IntegrationID}, nil
 }
 
-// recipientRequest is the Request for one recipient's message of Broadcast b on its Channel. Its
+// recipientRequest is the Request for one recipient's message of Broadcast b, with its Variant v, on
+// its Channel. Its
 // Destination is the Contact's on that Channel: on email the address, which a Contact with none is
 // Skipped for; a Channel of Bindings reads them when the message is sent. The recipient's wait so
 // far (since its first Deferral, and the cause of its latest) is the Request's, which its message
 // keeps once decided (ADR 0178).
-func recipientRequest(b *ent.Broadcast, rec *ent.BroadcastRecipient, c *ent.Contact) (outboundmessages.Request, error) {
-	msg, err := contentOf(b)
+func recipientRequest(b *ent.Broadcast, v *ent.BroadcastVariant, rec *ent.BroadcastRecipient, c *ent.Contact) (outboundmessages.Request, error) {
+	msg, err := variantContent(b, v)
 	if err != nil {
 		return outboundmessages.Request{}, err
 	}

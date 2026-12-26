@@ -4,13 +4,13 @@
 package telegramrenderbounds
 
 // TelegramButtons are the buttons of a Telegram message.
-// From site TelegramBroadcastContentInput.buttons, site TelegramStepInput.buttons, site SiteTelegramBroadcastContentInput.buttons.
+// From site TelegramBroadcastVariantInput.buttons, site TelegramStepInput.buttons, external UpdateTelegramBroadcastVariantInput.buttons, site SiteTelegramBroadcastVariantInput.buttons.
 const (
 	TelegramButtonsMaxItems = 8
 )
 
 // TelegramUnsubscribeButton is the label of a Telegram message's unsubscribe button.
-// From site TelegramBroadcastContentInput.unsubscribeButton, site TelegramStepInput.unsubscribeButton, site SiteTelegramBroadcastContentInput.unsubscribeButton.
+// From site TelegramBroadcastVariantInput.unsubscribeButton, site TelegramStepInput.unsubscribeButton, external UpdateTelegramBroadcastVariantInput.unsubscribeButton, site SiteTelegramBroadcastVariantInput.unsubscribeButton.
 const (
 	TelegramUnsubscribeButtonMaxLength = 64
 )

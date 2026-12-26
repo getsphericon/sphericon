@@ -18,6 +18,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -49,18 +50,19 @@ func TestFixtureBroadcastBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	rows := env.Unscoped.Broadcast.Query().Where(broadcast.ChannelEQ(channels.Email)).AllX(ctx)
+	rows := env.Unscoped.BroadcastVariant.Query().
+		Where(broadcastvariant.HasBroadcastWith(broadcast.ChannelEQ(channels.Email))).AllX(ctx)
 	require.NotEmpty(t, rows)
 
 	messages := make([]authored, 0, len(rows))
 	for _, row := range rows {
-		require.NotNil(t, row.Body, "broadcasts.yml row %d has no body", row.ID)
-		require.NotNil(t, row.Style, "broadcasts.yml row %d has no style", row.ID)
+		require.NotNil(t, row.Body, "broadcast_variants.yml row %d has no body", row.ID)
+		require.NotNil(t, row.Style, "broadcast_variants.yml row %d has no style", row.ID)
 		messages = append(messages, authored{id: row.ID, body: *row.Body, written: emailrender.Written{
 			PreviewText: lo.FromPtr(row.PreviewText), Style: *row.Style, Doc: row.Doc,
 		}})
 	}
-	rewriteBodies(t, "broadcasts.yml", requireBodiesAreRenders(t, "broadcasts.yml", messages))
+	rewriteBodies(t, "broadcast_variants.yml", requireBodiesAreRenders(t, "broadcast_variants.yml", messages))
 }
 
 // An Automation's email Step keeps its document and body in the version's Steps (ADR 0040 point

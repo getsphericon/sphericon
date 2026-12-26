@@ -4,7 +4,7 @@
 package emailaddressbounds
 
 // EmailAddress is a stored email address.
-// From site EmailAddress, site SiteEmailBroadcastContentInput.fromEmail, site SiteCreateContactInput.email, site SiteUpdateContactInput.email, site SiteInvitationAddress.
+// From site EmailAddress, site SiteUpdateEmailBroadcastInput.fromEmail, site SiteCreateContactInput.email, site SiteUpdateContactInput.email, site SiteInvitationAddress.
 const (
 	EmailAddressMaxLength = 320
 )
