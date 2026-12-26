@@ -274,3 +274,26 @@ func TestAStandingNeedsAttentionForWhatTheProviderSaysOfTheAccount(t *testing.T)
 	assert.True(t, providerlimit.Standing{Enforcement: providers.EnforcementProbation}.NeedsAttention())
 	assert.True(t, providerlimit.Standing{Sandbox: true}.NeedsAttention())
 }
+
+func TestHoldOfHoldsOnTheConnectionsStandingElseOnTheIntegrationsRefusal(t *testing.T) {
+	refused := new(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
+	cases := []struct {
+		name       string
+		connection ent.ConnectionProviderState
+		sender     ent.IntegrationProviderState
+		want       holdreason.Reason
+	}{
+		{"neither", ent.ConnectionProviderState{}, ent.IntegrationProviderState{}, ""},
+		{"the Integration alone is refused", ent.ConnectionProviderState{}, ent.IntegrationProviderState{ProviderRefusedAt: refused}, holdreason.ProviderRefused},
+		{"the Connection is refused", ent.ConnectionProviderState{ProviderRefusedAt: refused}, ent.IntegrationProviderState{}, holdreason.ProviderRefused},
+		{"the Connection's standing comes first", ent.ConnectionProviderState{SettingsFault: new(providers.SettingsInvalid)}, ent.IntegrationProviderState{ProviderRefusedAt: refused}, holdreason.SettingsUnusable},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			sender := integ(ent.Connection{}, c.connection)
+			sender.Edges.ProviderState = &c.sender
+
+			assert.Equal(t, c.want, providerlimit.HoldOf(sender))
+		})
+	}
+}

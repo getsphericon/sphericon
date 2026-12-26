@@ -954,7 +954,13 @@ func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Int
 	}
 	// A business phone number has no Callback setup to claim it before the save, so its edit claims it
 	// whenever it writes the config (ADR 0292).
-	if asked.sealed != nil && (asked.claims || row.Channel == channels.WhatsApp) {
+	claims := asked.claims
+	switch row.Channel {
+	case channels.WhatsApp:
+		claims = true
+	case channels.Email, channels.SMS, channels.Telegram:
+	}
+	if asked.sealed != nil && claims {
 		plaintext, err := m.cipher.Decrypt(*asked.sealed)
 		if err != nil {
 			return nil, err

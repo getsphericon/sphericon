@@ -94,9 +94,10 @@ func (e whatsAppEnv) check(t *testing.T) *externalapi.ConnectionCheck {
 
 func (e whatsAppEnv) refreshQuota(t *testing.T) {
 	t.Helper()
-	worker := jobs.NewRefreshConnectionQuotaWorker(e.Unscoped, testhelper.Module[*integrations.EmailProvider](e.TestEnv), testhelper.Module[*integrations.Module](e.TestEnv))
+	worker := jobs.NewRefreshConnectionQuotaWorker(e.Unscoped, testhelper.Module[*integrations.EmailProvider](e.TestEnv))
 	connection, err := strconv.ParseInt(string(e.connection), 10, 64)
 	require.NoError(t, err)
+	// test writes: the hourly quota refresh is what every caller checks the readings of.
 	require.NoError(t, worker.Work(t.Context(), &river.Job[integrations.RefreshQuotaArgs]{
 		JobRow: &rivertype.JobRow{}, Args: integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: connection},
 	}))

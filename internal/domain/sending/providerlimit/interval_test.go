@@ -16,6 +16,7 @@ func TestIntervalIsOneOverTheEffectiveRate(t *testing.T) {
 		want time.Duration
 	}{
 		{"unlimited", providerlimit.Limits{}, 0},
+		{"a per-second limit of zero spaces nothing", providerlimit.Limits{IntegrationPerSecond: new(0)}, 0},
 		{"per second", providerlimit.Limits{PerSecond: new(14)}, time.Second / 14},
 		{"per day only", providerlimit.Limits{PerDay: new(86400)}, time.Second},
 		{"the daily ceiling is slower", providerlimit.Limits{PerSecond: new(14), PerDay: new(864)}, 100 * time.Second},

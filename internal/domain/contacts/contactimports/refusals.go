@@ -82,8 +82,12 @@ func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 		}
 		var topicID *int64 // only a refusal of a Topic keeps one
 		// Of a WhatsApp refusal only a Suppression is recorded yet.
-		if channel == channels.WhatsApp && v.Refusal != csvimport.RefusalSuppression {
-			return in, ErrUnknownTarget.On(validation.Nested(at, fieldname.Refusal))
+		switch channel {
+		case channels.WhatsApp:
+			if v.Refusal != csvimport.RefusalSuppression {
+				return in, ErrUnknownTarget.On(validation.Nested(at, fieldname.Refusal))
+			}
+		case channels.Email, channels.SMS, channels.Telegram:
 		}
 		switch v.Refusal {
 		case csvimport.RefusalBroadcasts:

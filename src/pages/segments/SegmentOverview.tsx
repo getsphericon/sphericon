@@ -8,7 +8,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { conditionText } from '../../components/segments/conditionText.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { BroadcastChannel as zBroadcastChannel } from '../../generated/site-orval/forms.ts'
 import type { SegmentCondition, SiteSegmentResource } from '../../generated/site-orval/models.ts'
 import {
   getSiteSegmentsPreviewSuspenseQueryOptions,
@@ -17,6 +16,7 @@ import {
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
+import { BROADCAST_CHANNELS } from '../../utils/broadcastRoutes.ts'
 import { ContactSample } from './ContactSample.tsx'
 import { UnknownEngagement } from './SegmentMatch.tsx'
 import { segmentUseLink } from './segmentUseLink.ts'
@@ -151,7 +151,7 @@ function SegmentSize({ workspaceId, segment }: OverviewProps) {
   })
   // Whom a Broadcast would take on each Channel, through its default Integration.
   const reach = useSuspenseQueries({
-    queries: zBroadcastChannel.options.map((channel) =>
+    queries: BROADCAST_CHANNELS.map((channel) =>
       getSiteSegmentsPreviewSuspenseQueryOptions(workspaceId, { condition, channel }),
     ),
   })
@@ -172,7 +172,7 @@ function SegmentSize({ workspaceId, segment }: OverviewProps) {
       </Stack>
       <Stack gap="xs">
         <Text size="sm">{t(($) => $.segments.overview.reach)}</Text>
-        {zBroadcastChannel.options.map((channel, index) => {
+        {BROADCAST_CHANNELS.map((channel, index) => {
           const recipients = reach[index]?.data.recipients ?? 0
           const label = t(($) => $.broadcasts.channels[channel])
           return (
