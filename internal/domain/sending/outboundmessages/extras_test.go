@@ -1,6 +1,7 @@
 package outboundmessages_test
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -97,7 +98,16 @@ func TestSendTransactionalRefusesExtrasThatCannotBeSent(t *testing.T) {
 			r.Attachments = []messaging.Attachment{file(longestName+"a", 1)}
 		}},
 		"files too large together": {want: outboundmessages.ErrAttachmentsTooLarge, extras: func(r *outboundmessages.TransactionalRequest) {
-			r.Attachments = []messaging.Attachment{file("a.pdf", outboundmessages.MaxAttachmentBytes), file("b.pdf", 1)}
+			r.Attachments = []messaging.Attachment{file("a.pdf", 2<<20), file("b.pdf", 1)}
+		}},
+		"more copies than an email takes": {want: validation.ErrTooMany, extras: func(r *outboundmessages.TransactionalRequest) {
+			r.Bcc = []string{"b1@example.com", "b2@example.com", "b3@example.com", "b4@example.com", "b5@example.com", "b6@example.com"}
+		}},
+		"more files than an email takes": {want: validation.ErrTooMany, extras: func(r *outboundmessages.TransactionalRequest) {
+			r.Attachments = slices.Repeat([]messaging.Attachment{file("a.pdf", 1)}, 11)
+		}},
+		"a media type that is none": {want: validation.ErrPatternMismatch, extras: func(r *outboundmessages.TransactionalRequest) {
+			r.Attachments = []messaging.Attachment{{Filename: "a.pdf", ContentType: "application/pdf\r\nBcc: x@example.com", Content: []byte("x")}}
 		}},
 		"a reply address that is none": {want: validation.ErrEmailInvalid, extras: func(r *outboundmessages.TransactionalRequest) {
 			r.ReplyTo = new("not an address")
@@ -117,7 +127,6 @@ func TestSendTransactionalRefusesExtrasThatCannotBeSent(t *testing.T) {
 	assert.Empty(t, left, "a refused request leaves no send record")
 }
 
-// The largest files the module takes fit the provider executor's bound on a built message.
 // longestName is a file name of 255 bytes, the most a file may have, in letters a header writes as six
 // characters each.
 var longestName = strings.Repeat("ж", 125) + "a.pdf"
@@ -133,10 +142,11 @@ func TestTheLongestAttachmentNameFitsAHeaderLine(t *testing.T) {
 	assert.NotRegexp(t, `[^\r\n]{999}`, string(built.Bytes))
 }
 
+// The largest files the module takes, 2 MiB, fit the provider executor's bound on a built message.
 func TestTheLargestAttachmentsFitTheExecutor(t *testing.T) {
 	built, err := messaging.BuildSignedMessage(messaging.EmailMessage{
 		Unsigned: true, From: "sender@example.com", To: "a@example.com", Subject: "s", Text: "hi",
-		Attachments: []messaging.Attachment{{Filename: "a.pdf", Content: make([]byte, outboundmessages.MaxAttachmentBytes)}},
+		Attachments: []messaging.Attachment{{Filename: "a.pdf", Content: make([]byte, 2<<20)}},
 	})
 	require.NoError(t, err)
 

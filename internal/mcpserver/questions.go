@@ -35,9 +35,9 @@ type approvalRule struct {
 	question func(ctx context.Context, c *call) (question, error)
 	// oneAddress is set for a message to one address, which a Persistent approval covers.
 	oneAddress bool
-	// more, when set, reports a call that goes to more than that address, which a Persistent approval
-	// does not cover.
-	more func(args map[string]any) bool
+	// beyondOneAddress, when set, reports a call that goes to more than that address, which a Persistent
+	// approval does not cover.
+	beyondOneAddress func(args map[string]any) bool
 	// free, when set, reports a call that needs no Approval.
 	free func(ctx context.Context, args map[string]any) bool
 	// whenHeld is set when the module that owns the write says whether it needs one (kernel/approval).
@@ -52,7 +52,7 @@ var approvalRules = map[string]*approvalRule{
 	"TelegramBroadcasts_schedule": {question: scheduleQuestion("Telegram", "/telegram-broadcasts/", pagelinks.WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEdit)},
 	"Automations_publish":         {question: publishAutomationQuestion},
 	"Rules_publish":               {question: publishRuleQuestion},
-	"Emails_send":                 {question: emailQuestion, oneAddress: true, more: hasCopies},
+	"Emails_send":                 {question: emailQuestion, oneAddress: true, beyondOneAddress: hasCopies},
 	"ConfirmationRequests_create": {question: confirmationQuestion, oneAddress: true},
 	"EmailBroadcasts_testSend":    {question: testSendQuestion("email", "/email-broadcasts/", "email", pagelinks.WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit), oneAddress: true, free: toOwnAddress},
 	"SmsBroadcasts_testSend":      {question: testSendQuestion("SMS", "/sms-broadcasts/", "phone", pagelinks.WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEdit), oneAddress: true},

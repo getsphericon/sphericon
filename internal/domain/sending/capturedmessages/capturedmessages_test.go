@@ -172,21 +172,17 @@ func TestPurgeWithAZeroWindowDeletesNothing(t *testing.T) {
 // A Captured message holds its recipient, each visible copy and the reply address, found by the whole address.
 func TestNamingFindsTheRecipientTheCopiesAndTheReplyAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.GlobexID)
-	c := capturedmessages.New(200, time.Now).Capturer(s, fixtures.IntegrationGlobexInboxID)
-	require.NoError(t, c.Capture(t.Context(), messaging.Captured{
-		Message: messaging.EmailMessage{To: "ada@example.com", From: "hello@globex.test", Subject: "copied", Text: "x"},
-		Headers: []messaging.Header{{Name: "To", Value: "<ada@example.com>"}, {Name: "Cc", Value: "<joann@example.com>, <books@example.com>"}, {Name: "Reply-To", Value: "<help@example.com>"}},
-	}))
-	subjects := func(addresses ...string) []string {
-		return s.CapturedMessage().Query().Where(capturedmessages.Naming(addresses...)).Select(capturedmessage.FieldSubject).StringsX(t.Context())
+	s := env.DB.Scoped(fixtures.UmbrellaID)
+	naming := func(addresses ...string) []int64 {
+		return s.CapturedMessage().Query().Where(capturedmessages.Naming(addresses...)).IDsX(t.Context())
 	}
 
-	recipient, copied := subjects("ada@example.com"), subjects("nobody@example.com", "books@example.com")
-	tail, reply := subjects("ann@example.com"), subjects("help@example.com")
+	recipient, copied := naming(fixtures.CapturedMessageUmbrellaRecipient), naming("nobody@umbrella.test", "books@umbrella.test")
+	reply, tail := naming("help@umbrella.test"), naming("ann@umbrella.test")
 
-	assert.Equal(t, []string{"copied"}, recipient)
-	assert.Equal(t, []string{"copied"}, copied)
-	assert.Equal(t, []string{"copied"}, reply)
+	message := []int64{fixtures.CapturedMessageUmbrellaID}
+	assert.ElementsMatch(t, []int64{fixtures.CapturedMessageUmbrellaID, fixtures.CapturedMessageUmbrellaExpiredOneID, fixtures.CapturedMessageUmbrellaExpiredTwoID}, recipient)
+	assert.Equal(t, message, copied)
+	assert.Equal(t, message, reply)
 	assert.Empty(t, tail, "an address another one ends with is not it")
 }

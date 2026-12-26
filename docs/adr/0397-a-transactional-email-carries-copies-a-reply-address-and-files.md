@@ -25,7 +25,7 @@ through a transactional API, and an application that needs one of them kept a se
 - **It is one email and one Message.** The destination and the copies are recipients of one handoff to the
   provider, so it takes all of them or none. The Message is the destination's: its status, its Contact
   and its Events. A bounce or a complaint of a copy is recorded for that address, which Suppression then
-  holds, and does not move the Message.
+  holds, and does not move the Message. The provider's notice has to name that address alone (see Consequences).
 - **Suppression holds for each address.** A suppressed copy is left out and the rest goes; a suppressed
   destination sends nothing to anyone. An address named twice gets the email once.
 - **At most five `cc` and five `bcc`.** A Transactional email is to one person, and a copy is for the few
@@ -62,6 +62,13 @@ through a transactional API, and an application that needs one of them kept a se
 
 - One refused address in the envelope can fail the whole email at a relay that checks recipients one by
   one; the Message is then `failed` and nobody got it.
+- Amazon SES tells of a complaint without telling whose it is: it lists every recipient of the email at
+  the domain that complained. A complaint by the holder of a copy at the Destination's own domain is then
+  recorded for the Destination too: the Message is complained and Suppression holds both. Nothing in the
+  notice separates them, and an address suppressed without need is a lesser harm than mail to one that
+  complained. A bounce names its own address.
+- The DKIM signature covers `Reply-To` and `Cc` of every email that carries them, so neither can be changed on
+  the way.
 - The Provider limit counts each address. The Send cap and the usage figures count Messages, so an email
   with copies counts once there.
 - An email over 2 MiB of files is sent with a link instead.

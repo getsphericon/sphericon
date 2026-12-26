@@ -10,15 +10,16 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/outboundmessagesbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// MaxAttachmentBytes bounds the files of one email together. The provider executor takes 3 MiB of
+// maxAttachmentBytes bounds the files of one email together. The provider executor takes 3 MiB of
 // MIME (integrations.MaxEmailMIMEBytes), and base64 in lines makes 2 MiB of files 2.7 MiB of it; the
 // rest is for the body.
-const MaxAttachmentBytes = 2 << 20
+const maxAttachmentBytes = 2 << 20
 
 // maxFilenameBytes bounds a file's name as filesystems do. A header writes a byte outside ASCII as three
 // characters on one line, and RFC 5322 takes 998 in a line.
@@ -28,7 +29,7 @@ var (
 	// ErrTransactionalTrackedCopies: a link and a pixel name one Message, so an open by the holder of
 	// a copy would be recorded as the destination's (ADR 0397).
 	ErrTransactionalTrackedCopies = validation.RefuseField(fieldname.Track, "transactional: an email with copies cannot be tracked", i18n.ErrorsTransactionalTrackedCopies)
-	// ErrAttachmentsTooLarge: the files are over MaxAttachmentBytes together.
+	// ErrAttachmentsTooLarge: the files are over maxAttachmentBytes together.
 	ErrAttachmentsTooLarge = validation.RefuseField(fieldname.Attachments, "transactional: the attachments are too large", i18n.ErrorsAttachmentsTooLarge)
 	// ErrAttachmentNameTooLong: a name is over maxFilenameBytes.
 	ErrAttachmentNameTooLong = validation.RefuseField(fieldname.Attachments, "transactional: an attachment's name is too long", i18n.ErrorsAttachmentNameTooLong)
@@ -80,6 +81,9 @@ func extrasOf(req TransactionalRequest, dest string) (EmailExtras, error) {
 
 // copiesOf is the addresses of raw not in named yet, which it adds them to.
 func copiesOf(field string, raw []string, named *[]string) ([]string, error) {
+	if err := validation.Items(field, len(raw), 0, outboundmessagesbounds.EmailCopiesMaxItems); err != nil {
+		return nil, err
+	}
 	var copies []string
 	for _, r := range raw {
 		address, err := validation.ParseEmail(field, r)
@@ -96,10 +100,13 @@ func copiesOf(field string, raw []string, named *[]string) ([]string, error) {
 }
 
 func checkAttachments(files []messaging.Attachment) error {
+	if err := validation.Items(fieldname.Attachments, len(files), 0, outboundmessagesbounds.EmailAttachmentsMaxItems); err != nil {
+		return err
+	}
 	total := 0
 	for _, f := range files {
-		if len(f.Filename) > maxFilenameBytes {
-			return ErrAttachmentNameTooLong
+		if err := checkAttachmentLabels(f); err != nil {
+			return err
 		}
 		// Windows drops trailing dots and spaces of a name, so "a.exe." opens as a.exe.
 		if slices.Contains(refusedExtensions, strings.ToLower(filepath.Ext(strings.TrimRight(f.Filename, ". ")))) {
@@ -107,10 +114,27 @@ func checkAttachments(files []messaging.Attachment) error {
 		}
 		total += len(f.Content)
 	}
-	if total > MaxAttachmentBytes {
+	if total > maxAttachmentBytes {
 		return ErrAttachmentsTooLarge
 	}
 	return nil
+}
+
+// checkAttachmentLabels checks what the headers of a file's part say of it.
+func checkAttachmentLabels(f messaging.Attachment) error {
+	if err := validation.Length(fieldname.Attachments, f.Filename, outboundmessagesbounds.AttachmentFilenameMinLength, outboundmessagesbounds.AttachmentFilenameMaxLength); err != nil {
+		return err
+	}
+	if len(f.Filename) > maxFilenameBytes {
+		return ErrAttachmentNameTooLong
+	}
+	if f.ContentType == "" {
+		return nil
+	}
+	if err := validation.MaxLength(fieldname.Attachments, f.ContentType, outboundmessagesbounds.AttachmentContentTypeMaxLength); err != nil {
+		return err
+	}
+	return validation.Pattern(fieldname.Attachments, f.ContentType, outboundmessagesbounds.AttachmentContentTypePattern)
 }
 
 // addExtras puts the request's extras on the rendered email. A copy is mail to its address, so

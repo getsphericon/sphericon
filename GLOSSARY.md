@@ -304,7 +304,7 @@ _Avoid_: Backup, dump
 **Erasure**:
 Removing a Contact's personal data at the Workspace's request (GDPR Art. 17). It is what deleting
 a Contact _is_ — there is no softer delete that keeps personal data. The Contact, its Visitors,
-Custom field values, Tags and Confirmation are removed, as are its customer-tracked Events and the Captured messages sent to its Destinations; the
+Custom field values, Tags and Confirmation are removed, as are its customer-tracked Events and the Captured messages sent to its Destinations or naming them as a visible copy or a reply address; the
 reserved `email.*` Events and delivery records stay as anonymous rows, so deliverability and
 metering counts do not change. Its Orders and their financial history stay as Orders of no known Contact (ADR 0064), so revenue
 does not change either, and a **Business event delivery** not yet settled that names it loses the person but keeps its order (ADR 0337); they keep the shop's `order_id`, which a later refund matches. What survives
