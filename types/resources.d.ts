@@ -3735,7 +3735,7 @@ export default interface Resources {
       },
       "connectionCheck": {
         "access": "Account access",
-        "accountSetupRequired": "The provider account needs attention. A setting may be off there, or it may hold as many access tokens as the provider allows: revoke the ones you do not use.",
+        "accountSetupRequired": "The provider account needs attention. A setting may be off there, or it may hold as many access tokens as the provider allows: remove the ones you do not use, or wait until they expire.",
         "available": "Available",
         "balance": "Account balance",
         "balancePermission": "Permission to read the balance",
