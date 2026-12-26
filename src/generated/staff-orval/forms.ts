@@ -146,7 +146,7 @@ export const Timestamp = zod.iso.datetime({"offset":true});
 export type Timestamp = zod.input<typeof Timestamp>;
 export type TimestampOutput = zod.output<typeof Timestamp>;
 
-export const UsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm']).describe('What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text.');
+export const UsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience']).describe('What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text.');
 
 export type UsedByKind = zod.input<typeof UsedByKind>;
 export type UsedByKindOutput = zod.output<typeof UsedByKind>;

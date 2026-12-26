@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -164,9 +165,18 @@ import (
 // goverter:extend sortDirectionIn
 // goverter:extend timeIn
 // goverter:extend branchConditionIn
+// goverter:extend versionNumberIn
 type Inputs interface {
 	// goverter:enum:transform value
 	PreviewWaitOutcome(source siteapi.PreviewWaitOutcome) automations.WaitOutcome
+
+	// The Segment is the path's, and the User who states is the caller, which the handler sets.
+	// goverter:ignore SegmentID
+	// goverter:map . Statement | adAudienceTurnOnStatement
+	AdAudienceTurnOn(source *siteapi.SiteTurnOnAdAudienceInput) adaudiences.TurnOnInput
+	// goverter:map StatementAccepted Stated
+	// goverter:ignore UserID
+	AdAudienceStatement(source *siteapi.SiteAdAudienceStatement) adaudiences.Statement
 
 	// goverter:ignore Platform
 	// goverter:map ServerOnly.Value ServerOnly
@@ -1271,6 +1281,13 @@ func segmentConditionIn(o siteapi.OptSegmentConditionInput) (*conditiontree.Segm
 }
 
 // optVersionIn is the Segment version a request names, nil for the latest (ADR 0316).
+func versionNumberIn(v siteapi.VersionNumber) int64 { return int64(v) }
+
+// adAudienceTurnOnStatement is the statement a turn-on carries, read as the one of a newer version.
+func adAudienceTurnOnStatement(c Inputs, in siteapi.SiteTurnOnAdAudienceInput) adaudiences.Statement {
+	return c.AdAudienceStatement(&siteapi.SiteAdAudienceStatement{SegmentVersion: in.SegmentVersion, StatementAccepted: in.StatementAccepted})
+}
+
 func optVersionIn(o siteapi.OptVersionNumber) *int64 {
 	return convert.PtrVia(o, func(v siteapi.VersionNumber) int64 { return int64(v) })
 }

@@ -677,6 +677,35 @@ func (r *Router) ReadImportPage(ctx context.Context, request *integrationv1.Read
 	return nil, errUnavailable
 }
 
+// ReplaceAdAudience sends a list through the executor selected for the Provider. The call reads the
+// list while it runs, so it has the time the contract gives the longest call, not the usual one.
+func (r *Router) ReplaceAdAudience(ctx context.Context, target *integrationv1.AdAudienceTarget, members providerexec.AdAudienceList) (*integrationv1.ReplaceAdAudienceResponse, error) {
+	if executor, ok := r.executor(ctx, target.GetProviderId()).(providerexec.AdAudienceExecutor); ok {
+		operation := namedCall(target)
+		operation.timeout = providerexec.MaxCallDuration
+		return execute(ctx, &r.guard, operation, func(ctx context.Context, target *integrationv1.AdAudienceTarget) (*integrationv1.ReplaceAdAudienceResponse, error) {
+			return executor.ReplaceAdAudience(ctx, target, members)
+		}, target)
+	}
+	return nil, errUnavailable
+}
+
+// ReadAdAudience reads a list's state through the executor selected for the Provider.
+func (r *Router) ReadAdAudience(ctx context.Context, req *integrationv1.ReadAdAudienceRequest) (*integrationv1.ReadAdAudienceResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.AdAudienceExecutor); ok {
+		return execute(ctx, &r.guard, namedCall(req), executor.ReadAdAudience, req)
+	}
+	return nil, errUnavailable
+}
+
+// DeleteAdAudience deletes a list through the executor selected for the Provider.
+func (r *Router) DeleteAdAudience(ctx context.Context, req *integrationv1.DeleteAdAudienceRequest) (*integrationv1.DeleteAdAudienceResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.AdAudienceExecutor); ok {
+		return execute(ctx, &r.guard, namedCall(req), executor.DeleteAdAudience, req)
+	}
+	return nil, errUnavailable
+}
+
 // Manifest is what executor lists for the Provider id, nil when it does not list it, and why a
 // Router cannot run it: the zero Status for one it runs and for any other executor.
 func Manifest(ctx context.Context, executor interface {

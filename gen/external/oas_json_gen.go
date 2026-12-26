@@ -118629,6 +118629,8 @@ func (s *UsedByKind) Decode(d *jx.Decoder) error {
 		*s = UsedByKindEnrollment
 	case UsedByKindOnsiteForm:
 		*s = UsedByKindOnsiteForm
+	case UsedByKindAdAudience:
+		*s = UsedByKindAdAudience
 	default:
 		*s = UsedByKind(v)
 	}

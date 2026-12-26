@@ -221,6 +221,7 @@ export const UsedByKind = {
   rule: 'rule',
   enrollment: 'enrollment',
   onsiteForm: 'onsiteForm',
+  adAudience: 'adAudience',
 } as const;
 
 /**

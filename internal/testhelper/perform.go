@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -186,6 +187,14 @@ func addStreamImportWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *riv
 	add(tb, p, sqlDB, cfg, jobs.NewSweepTopicSubscriptionsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewReapplyTopicSubscriptionWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewStreamReadWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
+}
+
+// addAdAudienceWorkers registers the workers of the Ad audiences and of their sweep.
+func addAdAudienceWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, unscoped *ent.Unscoped) {
+	tb.Helper()
+	audiences := do.MustInvoke[*adaudiences.Module](injector)
+	add(tb, p, sqlDB, cfg, jobs.NewSweepAdAudiencesWorker(unscoped, audiences, do.MustInvoke[app.Clock](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewSyncAdAudienceWorker(unscoped, audiences))
 }
 
 // addWebhookWorkers adds the workers of a Webhook endpoint's deliveries: the fan-out of a domain

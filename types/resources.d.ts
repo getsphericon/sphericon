@@ -408,6 +408,10 @@ export default interface Resources {
       "title": "Needs attention"
     },
     "auditActions": {
+      "adAudienceEnable": "Turned an Ad audience on",
+      "adAudienceLeave": "Left an Ad audience’s list at the platform",
+      "adAudienceTakeVersion": "Took a newer Segment version for an Ad audience",
+      "adAudienceTurnOff": "Turned an Ad audience off",
       "apiTokenBootstrap": "Created the first API token with the bootstrap token",
       "apiTokenCreate": "Created an API token",
       "apiTokenDelete": "Deleted an API token",
@@ -3795,6 +3799,7 @@ export default interface Resources {
         "revoke": "Revoke authorization",
         "revokeDescription": "This uninstalls the app from the store and stops its {{provider}} uses until you authorize it again.",
         "revoked": "Store authorization revoked.",
+        "stopAdAudiencesBeforeRevoke": "Turn off the ad audiences before revoking this authorization.",
         "stopOrdersBeforeRevoke": "Remove the event subscriptions before revoking this authorization.",
         "title": "Store authorization"
       },
@@ -3803,6 +3808,7 @@ export default interface Resources {
         "checkError": "Could not complete the connection check. Try again.",
         "checking": "Checking connection",
         "createError": "Failed to add the connection",
+        "deleteBlockedAdAudiences": "Turn off the ad audiences before deleting this connection.",
         "deleteBlockedManaged": "An operator manages whether this connection can be deleted.",
         "deleteBlockedOrders": "Remove the event subscriptions before deleting this connection.",
         "deleteBlockedSenders": "Move or remove dependent senders before deleting this connection.",
@@ -3855,6 +3861,7 @@ export default interface Resources {
         "testAgain": "Test again",
         "unused": "No senders use this connection.",
         "updateError": "Failed to update the connection",
+        "useAdAudiences": "Ad audiences",
         "useDataSync": "Order and customer imports",
         "useLiveOrders": "Event subscriptions",
         "usesError": "Failed to load connection uses"
@@ -5345,6 +5352,7 @@ export default interface Resources {
       "working": "Restoring your email address…"
     },
     "usedByKind": {
+      "adAudience": "Ad audience",
       "automation": "Automation",
       "broadcast": "Broadcast",
       "enrollment": "Enrollment",

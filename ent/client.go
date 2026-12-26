@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -164,6 +165,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// APIToken is the client for interacting with the APIToken builders.
 	APIToken *APITokenClient
+	// AdAudience is the client for interacting with the AdAudience builders.
+	AdAudience *AdAudienceClient
 	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
 	AnalyticsRemoval *AnalyticsRemovalClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
@@ -450,6 +453,7 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.APIToken = NewAPITokenClient(c.config)
+	c.AdAudience = NewAdAudienceClient(c.config)
 	c.AnalyticsRemoval = NewAnalyticsRemovalClient(c.config)
 	c.AttentionBaseline = NewAttentionBaselineClient(c.config)
 	c.AttentionItem = NewAttentionItemClient(c.config)
@@ -680,6 +684,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:                           ctx,
 		config:                        cfg,
 		APIToken:                      NewAPITokenClient(cfg),
+		AdAudience:                    NewAdAudienceClient(cfg),
 		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
@@ -837,6 +842,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:                           ctx,
 		config:                        cfg,
 		APIToken:                      NewAPITokenClient(cfg),
+		AdAudience:                    NewAdAudienceClient(cfg),
 		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
@@ -1003,8 +1009,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIToken, c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem,
-		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
+		c.APIToken, c.AdAudience, c.AnalyticsRemoval, c.AttentionBaseline,
+		c.AttentionItem, c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
 		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
@@ -1047,8 +1053,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIToken, c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem,
-		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
+		c.APIToken, c.AdAudience, c.AnalyticsRemoval, c.AttentionBaseline,
+		c.AttentionItem, c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
 		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
@@ -1092,6 +1098,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *APITokenMutation:
 		return c.APIToken.mutate(ctx, m)
+	case *AdAudienceMutation:
+		return c.AdAudience.mutate(ctx, m)
 	case *AnalyticsRemovalMutation:
 		return c.AnalyticsRemoval.mutate(ctx, m)
 	case *AttentionBaselineMutation:
@@ -1565,6 +1573,219 @@ func (c *APITokenClient) mutate(ctx context.Context, m *APITokenMutation) (Value
 		return (&APITokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown APIToken mutation op: %q", m.Op())
+	}
+}
+
+// AdAudienceClient is a client for the AdAudience schema.
+type AdAudienceClient struct {
+	config
+}
+
+// NewAdAudienceClient returns a client for the AdAudience from the given config.
+func NewAdAudienceClient(c config) *AdAudienceClient {
+	return &AdAudienceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adaudience.Hooks(f(g(h())))`.
+func (c *AdAudienceClient) Use(hooks ...Hook) {
+	c.hooks.AdAudience = append(c.hooks.AdAudience, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adaudience.Intercept(f(g(h())))`.
+func (c *AdAudienceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdAudience = append(c.inters.AdAudience, interceptors...)
+}
+
+// Create returns a builder for creating a AdAudience entity.
+func (c *AdAudienceClient) Create() *AdAudienceCreate {
+	mutation := newAdAudienceMutation(c.config, OpCreate)
+	return &AdAudienceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdAudience entities.
+func (c *AdAudienceClient) CreateBulk(builders ...*AdAudienceCreate) *AdAudienceCreateBulk {
+	return &AdAudienceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdAudienceClient) MapCreateBulk(slice any, setFunc func(*AdAudienceCreate, int)) *AdAudienceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdAudienceCreateBulk{err: fmt.Errorf("calling to AdAudienceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdAudienceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdAudienceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdAudience.
+func (c *AdAudienceClient) Update() *AdAudienceUpdate {
+	mutation := newAdAudienceMutation(c.config, OpUpdate)
+	return &AdAudienceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdAudienceClient) UpdateOne(_m *AdAudience) *AdAudienceUpdateOne {
+	mutation := newAdAudienceMutation(c.config, OpUpdateOne, withAdAudience(_m))
+	return &AdAudienceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdAudienceClient) UpdateOneID(id int64) *AdAudienceUpdateOne {
+	mutation := newAdAudienceMutation(c.config, OpUpdateOne, withAdAudienceID(id))
+	return &AdAudienceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdAudience.
+func (c *AdAudienceClient) Delete() *AdAudienceDelete {
+	mutation := newAdAudienceMutation(c.config, OpDelete)
+	return &AdAudienceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdAudienceClient) DeleteOne(_m *AdAudience) *AdAudienceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdAudienceClient) DeleteOneID(id int64) *AdAudienceDeleteOne {
+	builder := c.Delete().Where(adaudience.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &AdAudienceDeleteOne{builder}
+}
+
+// Query returns a query builder for AdAudience.
+func (c *AdAudienceClient) Query() *AdAudienceQuery {
+	return &AdAudienceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdAudience},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdAudience entity by its id.
+func (c *AdAudienceClient) Get(ctx context.Context, id int64) (*AdAudience, error) {
+	return c.Query().Where(adaudience.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdAudienceClient) GetX(ctx context.Context, id int64) *AdAudience {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a AdAudience.
+func (c *AdAudienceClient) QueryWorkspace(_m *AdAudience) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adaudience.Table, adaudience.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adaudience.WorkspaceTable, adaudience.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a AdAudience.
+func (c *AdAudienceClient) QueryConnection(_m *AdAudience) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adaudience.Table, adaudience.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adaudience.ConnectionTable, adaudience.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySegment queries the segment edge of a AdAudience.
+func (c *AdAudienceClient) QuerySegment(_m *AdAudience) *SegmentQuery {
+	query := (&SegmentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adaudience.Table, adaudience.FieldID, id),
+			sqlgraph.To(segment.Table, segment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, adaudience.SegmentTable, adaudience.SegmentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySegmentVersion queries the segment_version edge of a AdAudience.
+func (c *AdAudienceClient) QuerySegmentVersion(_m *AdAudience) *SegmentVersionQuery {
+	query := (&SegmentVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adaudience.Table, adaudience.FieldID, id),
+			sqlgraph.To(segmentversion.Table, segmentversion.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, adaudience.SegmentVersionTable, adaudience.SegmentVersionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryStater queries the stater edge of a AdAudience.
+func (c *AdAudienceClient) QueryStater(_m *AdAudience) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adaudience.Table, adaudience.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, adaudience.StaterTable, adaudience.StaterColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdAudienceClient) Hooks() []Hook {
+	return c.hooks.AdAudience
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdAudienceClient) Interceptors() []Interceptor {
+	return c.inters.AdAudience
+}
+
+func (c *AdAudienceClient) mutate(ctx context.Context, m *AdAudienceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdAudienceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdAudienceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdAudienceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdAudienceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdAudience mutation op: %q", m.Op())
 	}
 }
 
@@ -5534,6 +5755,22 @@ func (c *ConnectionClient) QueryTopicSubscriptions(_m *Connection) *ConnectionTo
 			sqlgraph.From(connection.Table, connection.FieldID, id),
 			sqlgraph.To(connectiontopicsubscription.Table, connectiontopicsubscription.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, connection.TopicSubscriptionsTable, connection.TopicSubscriptionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAdAudiences queries the ad_audiences edge of a Connection.
+func (c *ConnectionClient) QueryAdAudiences(_m *Connection) *AdAudienceQuery {
+	query := (&AdAudienceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(adaudience.Table, adaudience.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.AdAudiencesTable, connection.AdAudiencesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -26597,6 +26834,22 @@ func (c *WorkspaceClient) QueryConnectionTopicSubscriptions(_m *Workspace) *Conn
 	return query
 }
 
+// QueryAdAudiences queries the ad_audiences edge of a Workspace.
+func (c *WorkspaceClient) QueryAdAudiences(_m *Workspace) *AdAudienceQuery {
+	query := (&AdAudienceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(adaudience.Table, adaudience.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AdAudiencesTable, workspace.AdAudiencesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySendingDomainEnvelopes queries the sending_domain_envelopes edge of a Workspace.
 func (c *WorkspaceClient) QuerySendingDomainEnvelopes(_m *Workspace) *SendingDomainEnvelopeQuery {
 	query := (&SendingDomainEnvelopeClient{config: c.config}).Query()
@@ -26870,16 +27123,17 @@ func (c *WorkspaceStandingClient) mutate(ctx context.Context, m *WorkspaceStandi
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIToken, AnalyticsRemoval, AttentionBaseline, AttentionItem, AuditEntry,
-		AuthAttempt, Automation, AutomationAuthor, AutomationOccurrenceCursor,
-		AutomationRun, AutomationSkippedEntry, AutomationStepRecord, AutomationVersion,
-		Binding, BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor,
-		BroadcastRecipient, BusinessEventDelivery, CapturedMessage, Confirmation,
-		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
-		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
-		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
+		AuditEntry, AuthAttempt, Automation, AutomationAuthor,
+		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
+		AutomationStepRecord, AutomationVersion, Binding, BootstrapSpend, BrandKit,
+		Broadcast, BroadcastAuthor, BroadcastRecipient, BusinessEventDelivery,
+		CapturedMessage, Confirmation, Connection, ConnectionImportStream,
+		ConnectionLimiter, ConnectionProviderState, ConnectionSyncRun,
+		ConnectionSystemState, ConnectionTopicSubscription, ConsentRecord,
+		ConsentStamp, Contact, ContactDate, ContactImport, ContactImportChunk,
+		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
+		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
@@ -26902,16 +27156,17 @@ type (
 		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
-		APIToken, AnalyticsRemoval, AttentionBaseline, AttentionItem, AuditEntry,
-		AuthAttempt, Automation, AutomationAuthor, AutomationOccurrenceCursor,
-		AutomationRun, AutomationSkippedEntry, AutomationStepRecord, AutomationVersion,
-		Binding, BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor,
-		BroadcastRecipient, BusinessEventDelivery, CapturedMessage, Confirmation,
-		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
-		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
-		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
+		AuditEntry, AuthAttempt, Automation, AutomationAuthor,
+		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
+		AutomationStepRecord, AutomationVersion, Binding, BootstrapSpend, BrandKit,
+		Broadcast, BroadcastAuthor, BroadcastRecipient, BusinessEventDelivery,
+		CapturedMessage, Confirmation, Connection, ConnectionImportStream,
+		ConnectionLimiter, ConnectionProviderState, ConnectionSyncRun,
+		ConnectionSystemState, ConnectionTopicSubscription, ConsentRecord,
+		ConsentStamp, Contact, ContactDate, ContactImport, ContactImportChunk,
+		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
+		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,

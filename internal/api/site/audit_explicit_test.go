@@ -249,8 +249,11 @@ func eraseSegmentAndSelection(t *testing.T, env *testhelper.TestEnv) {
 func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	registry := checkRotationRegistry(t)
 	require.NoError(t, registry.Register(&integrationstest.CustomerFeed{}))
+	require.NoError(t, registry.Register(&integrationstest.AdPlatform{}))
 	env, fake := signinEnv(t, testhelper.WithProviderExecutor(registry),
-		testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
+		testhelper.WithConfig(func(c *config.Config) {
+			c.BootstrapToken, c.ProviderOAuthApps = "bootstrap-secret", adPlatformApps()
+		}))
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
@@ -378,6 +381,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = owner.SiteUserSessionsDelete(ctx) // user.sign_out_everywhere
 	require.NoError(t, err)
 
+	walkAdAudience(t, env, owner)    // ad_audience.enable, .take_version, .turn_off, .leave
 	eraseSegmentAndSelection(t, env) // segment.erasure, contact.erasure
 
 	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry
@@ -398,7 +402,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	assert.Equal(t, want, seen)
 
 	callSites := testhelper.RecordAuditCallSites(t, "../../..", "internal", "cmd")
-	assert.Equal(t, []string{"internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/contacts/eligibility/controlgroupsetting.go", "internal/domain/contacts/unsubscribes/return_email.go", "internal/domain/identity/apitokens/bootstrap.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/joinlinks/joinlinks.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/businesseventdeliveries/deliveries.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/sendingrules/sendingrules.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
+	assert.Equal(t, []string{"internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/contacts/eligibility/controlgroupsetting.go", "internal/domain/contacts/unsubscribes/return_email.go", "internal/domain/identity/apitokens/bootstrap.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/joinlinks/joinlinks.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/adaudiences/operations.go", "internal/domain/sending/businesseventdeliveries/deliveries.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/sendingrules/sendingrules.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
 		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
 }
 

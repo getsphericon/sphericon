@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
@@ -130,6 +131,8 @@ type Deps struct {
 	EventDeliveries *businesseventdeliveries.Module
 	// Connections reads the due Import streams and prunes their Sync runs.
 	Connections *connections.Module
+	// AdAudiences makes the calls of the Ad platforms (ADR 0402).
+	AdAudiences *adaudiences.Module
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
@@ -250,6 +253,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewProcessBusinessEventDeliveryWorker(unscoped, deps.BusinessEvents))
 	river.AddWorker(workers, &QueueStreamReconciliationWorker{})
 	river.AddWorker(workers, NewReapplyTopicSubscriptionWorker(deps.Unscoped, deps.Connections))
+	river.AddWorker(workers, NewSyncAdAudienceWorker(deps.Unscoped, deps.AdAudiences))
 	river.AddWorker(workers, NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
@@ -355,6 +359,7 @@ func Queues() map[string]river.QueueConfig {
 		jobkind.QueueWebhooks:    {MaxWorkers: 5},
 		jobkind.QueueHTTPCalls:   {MaxWorkers: 5},
 		jobkind.QueueStreamReads: {MaxWorkers: 5},
+		jobkind.QueueAdAudiences: {MaxWorkers: 2},
 		contacts.QueueTags:       {MaxWorkers: 2},
 		// The domain events' consumers (ADR 0101): short jobs, most of which only queue more.
 		events.QueueEvents: {MaxWorkers: 10},
@@ -443,6 +448,7 @@ func corePeriodic(deps Deps) []periodic {
 		// Fill the places of the sending Broadcasts that no ending job filled (ADR 0398).
 		scheduled(every(broadcasts.TopUpInterval), NewPeriodicWorker[TopUpBroadcastsArgs](deps)),
 		// Apply the confirmed topic subscriptions again, so that one a service removed comes back.
+		scheduled[SweepAdAudiencesArgs](every(adAudienceSweep), NewSweepAdAudiencesWorker(unscoped, deps.AdAudiences, deps.Clock)),
 		scheduled[SweepTopicSubscriptionsArgs](every(topicSweep), NewSweepTopicSubscriptionsWorker(unscoped, deps.Connections, deps.Clock)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).

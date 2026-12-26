@@ -4,6 +4,7 @@
 package surface
 
 import (
+	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -82,6 +83,7 @@ type Shared struct {
 	SegmentSaving  *segmentsaving.UseCase
 	SegmentPreview *segmentpreview.UseCase
 	SegmentUses    *segmentuses.UseCase
+	AdAudiences    *adaudiences.Module
 	// Topics are the subjects a person can leave as a whole (ADR 0276).
 	Topics *topics.Module
 	// TopicArchiving archives a Topic unless an Automation still sends under it (a use case, ADR 0276).

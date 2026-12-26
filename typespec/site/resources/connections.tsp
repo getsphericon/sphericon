@@ -39,11 +39,15 @@ model ConnectionDetails {
 enum ConnectionDeleteBlocker {
   managed,
   topicSubscriptions,
+  adAudiences,
   senders,
 }
 
 model SiteConnectionDependencies {
   ...ConnectionDependencies;
+
+  /** Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402). */
+  adAudiences: boolean;
 
   /** Null when there is no business blocker. */
   deleteBlockedBy: ConnectionDeleteBlocker | null;
@@ -290,6 +294,12 @@ model SiteDataSourceDefinition {
   importStreams: SiteImportStream[];
 }
 
+/** What an Ad platform says of the lists it takes. */
+model SiteAdAudienceDefinition {
+  /** The smallest list the platform shows ads to. */
+  minimumMembers: int32;
+}
+
 model SiteProviderCatalogEntry {
   ...ProviderCatalogEntry;
 
@@ -328,6 +338,9 @@ model SiteProviderCatalogEntry {
 
   /** Data source actions declared by the installed Provider. */
   dataSource?: SiteDataSourceDefinition;
+
+  /** Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402). */
+  adAudiences?: SiteAdAudienceDefinition;
 
   /** Whether this Member can add an Event source input now. */
   canAddEventSourceInput?: boolean;

@@ -746,6 +746,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewSweepStreamReconciliationsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
 		add(tb, p, txDB, cfg, &jobs.QueueStreamReconciliationWorker{})
 		addStreamImportWorkers(tb, p, txDB, cfg, injector, unscoped)
+		addAdAudienceWorkers(tb, p, txDB, cfg, injector, unscoped)
 		add(tb, p, txDB, cfg, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*messageobservation.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))

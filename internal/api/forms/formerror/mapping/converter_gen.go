@@ -162,6 +162,8 @@ func (c *ConverterImpl) Problem(source response.Failure) forms.ProblemDetails {
 func (c *ConverterImpl) UsedByKind(source liveuse.Kind) forms.UsedByKind {
 	var formsapiUsedByKind forms.UsedByKind
 	switch source {
+	case liveuse.AdAudience:
+		formsapiUsedByKind = forms.UsedByKindAdAudience
 	case liveuse.Automation:
 		formsapiUsedByKind = forms.UsedByKindAutomation
 	case liveuse.Broadcast:

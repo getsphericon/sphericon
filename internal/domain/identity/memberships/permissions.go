@@ -62,6 +62,7 @@ var grants = []grant{
 	row(PermJoinDomainsManage, i18n.ErrorsPermissionJoinDomainsManage, ownerAndAdmin),
 	row(PermTrackingDomainsManage, i18n.ErrorsPermissionTrackingDomainsManage, ownerAndAdmin),
 	row(PermOnsiteFormsPublish, i18n.ErrorsPermissionOnsiteFormsPublish, ownerAndAdmin),
+	row(PermAdAudiencesManage, i18n.ErrorsPermissionAdAudiencesManage, ownerAndAdmin),
 	row(PermHoldsResolve, i18n.ErrorsPermissionHoldsResolve, ownerAndAdmin),
 	row(PermAccountLinkOpen, i18n.ErrorsPermissionAccountLinkOpen, ownerOnly),
 	row(PermWorkspaceDelete, i18n.ErrorsPermissionWorkspaceDelete, ownerOnly),

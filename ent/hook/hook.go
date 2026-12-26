@@ -21,6 +21,18 @@ func (f APITokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.APITokenMutation", m)
 }
 
+// The AdAudienceFunc type is an adapter to allow the use of ordinary
+// function as AdAudience mutator.
+type AdAudienceFunc func(context.Context, *ent.AdAudienceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AdAudienceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdAudienceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdAudienceMutation", m)
+}
+
 // The AnalyticsRemovalFunc type is an adapter to allow the use of ordinary
 // function as AnalyticsRemoval mutator.
 type AnalyticsRemovalFunc func(context.Context, *ent.AnalyticsRemovalMutation) (ent.Value, error)

@@ -69,6 +69,98 @@ var (
 			},
 		},
 	}
+	// AdAudiencesColumns holds the columns for the "ad_audiences" table.
+	AdAudiencesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "name", Type: field.TypeString},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
+		{Name: "wanted", Type: field.TypeEnum, Enums: []string{"on", "removed"}},
+		{Name: "platform_state", Type: field.TypeEnum, Enums: []string{"pending", "processing", "ready", "tooSmall", "failed", "missing"}},
+		{Name: "issue", Type: field.TypeEnum, Nullable: true, Enums: []string{"connectionUnavailable", "invalidCredentials", "permissionDenied", "setupRequired", "temporarilyUnavailable", "unsupported"}},
+		{Name: "people_sent", Type: field.TypeInt64},
+		{Name: "last_list_at", Type: field.TypeTime, Nullable: true},
+		{Name: "next_sync_at", Type: field.TypeTime, Nullable: true},
+		{Name: "lease_ends_at", Type: field.TypeTime, Nullable: true},
+		{Name: "operation", Type: field.TypeString, Nullable: true},
+		{Name: "revision", Type: field.TypeInt64},
+		{Name: "unanswered", Type: field.TypeBool},
+		{Name: "stated_at", Type: field.TypeTime},
+		{Name: "segment_id", Type: field.TypeInt64},
+		{Name: "segment_version_id", Type: field.TypeInt64},
+		{Name: "stated_by", Type: field.TypeInt64, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AdAudiencesTable holds the schema information for the "ad_audiences" table.
+	AdAudiencesTable = &schema.Table{
+		Name:       "ad_audiences",
+		Columns:    AdAudiencesColumns,
+		PrimaryKey: []*schema.Column{AdAudiencesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "ad_audiences_segments_segment",
+				Columns:    []*schema.Column{AdAudiencesColumns[16]},
+				RefColumns: []*schema.Column{SegmentsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "ad_audiences_segment_versions_segment_version",
+				Columns:    []*schema.Column{AdAudiencesColumns[17]},
+				RefColumns: []*schema.Column{SegmentVersionsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "ad_audiences_users_stater",
+				Columns:    []*schema.Column{AdAudiencesColumns[18]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "ad_audiences_connections_ad_audiences",
+				Columns:    []*schema.Column{AdAudiencesColumns[19]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "ad_audiences_workspaces_ad_audiences",
+				Columns:    []*schema.Column{AdAudiencesColumns[20]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "adaudience_workspace_id_connection_id_segment_id",
+				Unique:  true,
+				Columns: []*schema.Column{AdAudiencesColumns[20], AdAudiencesColumns[19], AdAudiencesColumns[16]},
+			},
+			{
+				Name:    "adaudience_workspace_id_segment_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdAudiencesColumns[20], AdAudiencesColumns[16]},
+			},
+			{
+				Name:    "adaudience_workspace_id_segment_version_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdAudiencesColumns[20], AdAudiencesColumns[17]},
+			},
+			{
+				Name:    "adaudience_stated_by",
+				Unique:  false,
+				Columns: []*schema.Column{AdAudiencesColumns[18]},
+			},
+			{
+				Name:    "adaudience_next_sync_at",
+				Unique:  false,
+				Columns: []*schema.Column{AdAudiencesColumns[10]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "next_sync_at IS NOT NULL",
+				},
+			},
+		},
+	}
 	// AnalyticsRemovalsColumns holds the columns for the "analytics_removals" table.
 	AnalyticsRemovalsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6798,6 +6890,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		APITokensTable,
+		AdAudiencesTable,
 		AnalyticsRemovalsTable,
 		AttentionBaselinesTable,
 		AttentionItemsTable,
@@ -6944,6 +7037,14 @@ func init() {
 	APITokensTable.ForeignKeys[2].RefTable = WorkspacesTable
 	APITokensTable.Annotation = &entsql.Annotation{
 		Table: "api_tokens",
+	}
+	AdAudiencesTable.ForeignKeys[0].RefTable = SegmentsTable
+	AdAudiencesTable.ForeignKeys[1].RefTable = SegmentVersionsTable
+	AdAudiencesTable.ForeignKeys[2].RefTable = UsersTable
+	AdAudiencesTable.ForeignKeys[3].RefTable = ConnectionsTable
+	AdAudiencesTable.ForeignKeys[4].RefTable = WorkspacesTable
+	AdAudiencesTable.Annotation = &entsql.Annotation{
+		Table: "ad_audiences",
 	}
 	AnalyticsRemovalsTable.Annotation = &entsql.Annotation{
 		Table: "analytics_removals",

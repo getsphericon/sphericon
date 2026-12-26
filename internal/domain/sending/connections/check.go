@@ -111,7 +111,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 	if auth.Setup.Keyed {
 		return m.checkKeyed(ctx, s, auth)
 	}
-	if auth.Setup.DataSource != nil {
+	if auth.Setup.DataSource != nil || auth.Setup.AdPlatform {
 		report := m.checkBinding(ctx, AccountBinding{
 			ProviderID: auth.Provider, Version: auth.Version, AccountID: row.ProviderAccountID,
 			Credentials: auth.SendCredentials(),

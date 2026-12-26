@@ -7,6 +7,7 @@ import (
 	"errors"
 	"reflect"
 
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -274,6 +275,93 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "idempotency_keys", Target: "IdempotencyKey", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.APIToken().UpdateOneID(id).AddIdempotencyKeyIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["AdAudience"],
+			Name:           "AdAudience",
+			Wrapper:        reflect.TypeFor[*AdAudienceScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AdAudienceUpdate](), reflect.TypeFor[*AdAudienceUpdateOne](), reflect.TypeFor[*AdAudienceScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AdAudience.Query().Where(adaudience.WorkspaceID(ws)).Order(Asc(adaudience.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AdAudience().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdAudience().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdAudience().Update().Where(adaudience.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdAudience().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdAudience().Delete().Where(adaudience.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.AdAudience.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AdAudience().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				b.SetSegmentID(remap("segment", "Segment", src.SegmentID))
+				b.SetSegmentVersionID(remap("segment_version", "SegmentVersion", src.SegmentVersionID))
+				b.SetName(src.Name)
+				if !reflect.ValueOf(src.ExternalID).IsZero() {
+					b.SetExternalID(src.ExternalID)
+				}
+				b.SetWanted(src.Wanted)
+				b.SetPlatformState(src.PlatformState)
+				if src.Issue != nil {
+					b.SetIssue(*src.Issue)
+				}
+				b.SetPeopleSent(src.PeopleSent)
+				if src.LastListAt != nil {
+					b.SetLastListAt(*src.LastListAt)
+				}
+				if src.NextSyncAt != nil {
+					b.SetNextSyncAt(*src.NextSyncAt)
+				}
+				if src.LeaseEndsAt != nil {
+					b.SetLeaseEndsAt(*src.LeaseEndsAt)
+				}
+				if !reflect.ValueOf(src.Operation).IsZero() {
+					b.SetOperation(src.Operation)
+				}
+				b.SetRevision(src.Revision)
+				b.SetUnanswered(src.Unanswered)
+				if src.StatedBy != nil {
+					b.SetStatedBy(*src.StatedBy)
+				}
+				b.SetStatedAt(src.StatedAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.AdAudience().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "segment_version", Target: "SegmentVersion", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AdAudience().UpdateOneID(id).SetSegmentVersionID(target).Exec(ctx)
 					},
 				},
 			},
@@ -2069,6 +2157,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "topic_subscriptions", Target: "ConnectionTopicSubscription", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Connection().UpdateOneID(id).AddTopicSubscriptionIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "ad_audiences", Target: "AdAudience", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).AddAdAudienceIDs(target).Exec(ctx)
 					},
 				},
 				{

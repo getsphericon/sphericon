@@ -116,7 +116,10 @@ function ConnectionUses({
     },
   })
   const canRevoke =
-    action === 'revoke' && connection.canChangeAuthorization && !data.topicSubscriptions
+    action === 'revoke' &&
+    connection.canChangeAuthorization &&
+    !data.topicSubscriptions &&
+    !data.adAudiences
   const canSetPause = (action === 'pause' || action === 'resume') && connection.canSetPause
   const write = { review: revoke, pause, resume, revoke }[action]
 
@@ -174,10 +177,11 @@ function AffectedUses({
     managed: t(($) => $.settings.connections.deleteBlockedManaged),
     topicSubscriptions: t(($) => $.settings.connections.deleteBlockedOrders),
     senders: t(($) => $.settings.connections.deleteBlockedSenders),
+    adAudiences: t(($) => $.settings.connections.deleteBlockedAdAudiences),
   }
   const entry = useProviderEntry(workspaceId, connection.providerId)
   const storeSync = (entry?.dataSource?.importStreams.length ?? 0) > 0
-  const hasDependencies = data.senders.length > 0 || data.topicSubscriptions
+  const hasDependencies = data.senders.length > 0 || data.topicSubscriptions || data.adAudiences
   const noUses = t(($) => $.settings.connections.unused)
   return (
     <>
@@ -196,6 +200,9 @@ function AffectedUses({
           {data.topicSubscriptions && (
             <List.Item>{t(($) => $.settings.connections.useLiveOrders)}</List.Item>
           )}
+          {data.adAudiences && (
+            <List.Item>{t(($) => $.settings.connections.useAdAudiences)}</List.Item>
+          )}
           {data.senders.map((sender) => (
             <List.Item key={sender.id}>{sender.name}</List.Item>
           ))}
@@ -206,8 +213,21 @@ function AffectedUses({
       {action === 'review' && data.deleteBlockedBy !== null && (
         <Text>{deleteBlocker[data.deleteBlockedBy]}</Text>
       )}
-      {action === 'revoke' && data.topicSubscriptions && (
+      {action === 'revoke' && <RevokeBlockers data={data} />}
+    </>
+  )
+}
+
+// What holds the authorization, to be removed before it is revoked.
+function RevokeBlockers({ data }: { data: SiteConnectionDependencies }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      {data.topicSubscriptions && (
         <Text>{t(($) => $.settings.connectionOAuth.stopOrdersBeforeRevoke)}</Text>
+      )}
+      {data.adAudiences && (
+        <Text>{t(($) => $.settings.connectionOAuth.stopAdAudiencesBeforeRevoke)}</Text>
       )}
     </>
   )

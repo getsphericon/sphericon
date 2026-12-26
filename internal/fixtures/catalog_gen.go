@@ -57,6 +57,14 @@ const (
 	ActivityDestinationOwnerName = "Activity destination owner"
 	// ActivityDestinationOwnerPassword is from fixtures/users.
 	ActivityDestinationOwnerPassword = "password"
+	// AdAudienceGlobexID is from fixtures/ad_audiences.
+	AdAudienceGlobexID = 900
+	// AdAudienceGlobexName is from fixtures/ad_audiences.
+	AdAudienceGlobexName = "Globex only fixtureglobex"
+	// AdAudienceInRazedAllID is from fixtures/ad_audiences.
+	AdAudienceInRazedAllID = 985000
+	// AdAudienceInRazedAllName is from fixtures/ad_audiences.
+	AdAudienceInRazedAllName = "Completed a course fixturerazed"
 	// AdminAliceEmail is from fixtures/users.
 	AdminAliceEmail = "alice@acme.test"
 	// AdminAliceID is from fixtures/users.
@@ -16139,6 +16147,10 @@ const (
 	SegmentUnstatedConfirmingAllID = 900600
 	// SegmentUnstatedConfirmingAllName is from fixtures/segments.
 	SegmentUnstatedConfirmingAllName = "All contacts"
+	// SegmentVersionGlobexID is from fixtures/segment_versions.
+	SegmentVersionGlobexID = 900
+	// SegmentVersionInRazedAllID is from fixtures/segment_versions.
+	SegmentVersionInRazedAllID = 985000
 	// SegmentWindowedAllID is from fixtures/segments.
 	SegmentWindowedAllID = 992009
 	// SegmentWindowedAllName is from fixtures/segments.

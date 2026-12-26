@@ -89,6 +89,8 @@ func (Connection) Edges() []ent.Edge {
 		edge.To("import_streams", ConnectionImportStream.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("sync_runs", ConnectionSyncRun.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("topic_subscriptions", ConnectionTopicSubscription.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
+		// They block the Connection's deletion (ADR 0402): only the platform's answer removes a list.
+		edge.To("ad_audiences", AdAudience.Type).Annotations(entsql.OnDelete(entsql.Restrict)),
 		// What the provider last said about the account (ADR 0327, ADR 0168) dies with it.
 		edge.To("provider_state", ConnectionProviderState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("system_state", ConnectionSystemState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),

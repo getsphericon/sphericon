@@ -36,6 +36,7 @@ type remoteOperations interface {
 	providerexec.ConnectionChecker
 	providerexec.OAuthExecutor
 	providerexec.ImportStreamReader
+	providerexec.AdAudienceExecutor
 	providerexec.SettingsMigrator
 	providerexec.TopicSubscriber
 	providerexec.NotificationResolver

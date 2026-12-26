@@ -162,6 +162,8 @@ func (c *ConverterImpl) Problem(source response.Failure) staff.ProblemDetails {
 func (c *ConverterImpl) UsedByKind(source liveuse.Kind) staff.UsedByKind {
 	var staffapiUsedByKind staff.UsedByKind
 	switch source {
+	case liveuse.AdAudience:
+		staffapiUsedByKind = staff.UsedByKindAdAudience
 	case liveuse.Automation:
 		staffapiUsedByKind = staff.UsedByKindAutomation
 	case liveuse.Broadcast:

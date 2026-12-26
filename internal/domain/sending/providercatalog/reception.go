@@ -167,6 +167,15 @@ func (s Setup) RequireDataSource() error {
 	return nil
 }
 
+// RequireAccountOrigin refuses the binding of an account that neither gives the app data nor takes it
+// (a Data source or an Ad platform).
+func (s Setup) RequireAccountOrigin() error {
+	if s.AdPlatform {
+		return nil
+	}
+	return s.RequireDataSource()
+}
+
 func (s Setup) RequireDataSourceAccount() error {
 	if s.Account == nil {
 		return ErrSetupUnsupported

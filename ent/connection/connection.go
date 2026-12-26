@@ -74,6 +74,8 @@ const (
 	EdgeSyncRuns = "sync_runs"
 	// EdgeTopicSubscriptions holds the string denoting the topic_subscriptions edge name in mutations.
 	EdgeTopicSubscriptions = "topic_subscriptions"
+	// EdgeAdAudiences holds the string denoting the ad_audiences edge name in mutations.
+	EdgeAdAudiences = "ad_audiences"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
 	EdgeProviderState = "provider_state"
 	// EdgeSystemState holds the string denoting the system_state edge name in mutations.
@@ -129,6 +131,13 @@ const (
 	TopicSubscriptionsInverseTable = "connection_topic_subscriptions"
 	// TopicSubscriptionsColumn is the table column denoting the topic_subscriptions relation/edge.
 	TopicSubscriptionsColumn = "connection_id"
+	// AdAudiencesTable is the table that holds the ad_audiences relation/edge.
+	AdAudiencesTable = "ad_audiences"
+	// AdAudiencesInverseTable is the table name for the AdAudience entity.
+	// It exists in this package in order to avoid circular dependency with the "adaudience" package.
+	AdAudiencesInverseTable = "ad_audiences"
+	// AdAudiencesColumn is the table column denoting the ad_audiences relation/edge.
+	AdAudiencesColumn = "connection_id"
 	// ProviderStateTable is the table that holds the provider_state relation/edge.
 	ProviderStateTable = "connection_provider_state"
 	// ProviderStateInverseTable is the table name for the ConnectionProviderState entity.
@@ -417,6 +426,20 @@ func ByTopicSubscriptions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOptio
 	}
 }
 
+// ByAdAudiencesCount orders the results by ad_audiences count.
+func ByAdAudiencesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAdAudiencesStep(), opts...)
+	}
+}
+
+// ByAdAudiences orders the results by ad_audiences terms.
+func ByAdAudiences(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAdAudiencesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByProviderStateField orders the results by provider_state field.
 func ByProviderStateField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -479,6 +502,13 @@ func newTopicSubscriptionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, TopicSubscriptionsTable, TopicSubscriptionsColumn),
 	)
 }
+func newAdAudiencesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AdAudiencesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AdAudiencesTable, AdAudiencesColumn),
+	)
+}
 func newProviderStateStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -523,6 +553,10 @@ const (
 	ReadsOf_HasTopicSubscriptionsWith      = "ConnectionTopicSubscription"
 	ReadsOf_ByTopicSubscriptionsCount      = "ConnectionTopicSubscription"
 	ReadsOf_ByTopicSubscriptions           = "ConnectionTopicSubscription"
+	ReadsOf_HasAdAudiences                 = "AdAudience"
+	ReadsOf_HasAdAudiencesWith             = "AdAudience"
+	ReadsOf_ByAdAudiencesCount             = "AdAudience"
+	ReadsOf_ByAdAudiences                  = "AdAudience"
 	ReadsOf_HasProviderState               = "ConnectionProviderState"
 	ReadsOf_HasProviderStateWith           = "ConnectionProviderState"
 	ReadsOf_ByProviderStateField           = "ConnectionProviderState"

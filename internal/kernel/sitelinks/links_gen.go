@@ -7,6 +7,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
+// AdAudiencesList is the link of GET /ui/workspaces/{workspaceId}/segments/{segmentId}/ad-audiences (SiteAdAudiences_list).
+func AdAudiencesList(workspaceId, segmentId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{segmentId}/ad-audiences").Link(workspaceId, segmentId)
+}
+
 // AgentConnectionsList is the link of GET /ui/workspaces/{workspaceId}/agent-connections (SiteAgentConnections_list).
 func AgentConnectionsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/agent-connections").Link(workspaceId)

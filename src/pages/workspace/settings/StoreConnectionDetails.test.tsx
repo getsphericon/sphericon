@@ -295,6 +295,7 @@ test('reviews all affected store and sending uses before pausing the account', a
     getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: true,
+      adAudiences: false,
       deleteBlockedBy: 'topicSubscriptions',
       senders: [
         { id: testId(58), name: 'Primary sender' },

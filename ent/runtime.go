@@ -5,6 +5,7 @@ package ent
 import (
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -187,6 +188,33 @@ func init() {
 	apitokenDescAPIVersion := apitokenFields[4].Descriptor()
 	// apitoken.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	apitoken.APIVersionValidator = apitokenDescAPIVersion.Validators[0].(func(string) error)
+	adaudienceMixin := schema.AdAudience{}.Mixin()
+	adaudienceMixinFields0 := adaudienceMixin[0].Fields()
+	_ = adaudienceMixinFields0
+	adaudienceFields := schema.AdAudience{}.Fields()
+	_ = adaudienceFields
+	// adaudienceDescCreatedAt is the schema descriptor for created_at field.
+	adaudienceDescCreatedAt := adaudienceMixinFields0[0].Descriptor()
+	// adaudience.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adaudience.DefaultCreatedAt = adaudienceDescCreatedAt.Default.(func() time.Time)
+	// adaudienceDescUpdatedAt is the schema descriptor for updated_at field.
+	adaudienceDescUpdatedAt := adaudienceMixinFields0[1].Descriptor()
+	// adaudience.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adaudience.DefaultUpdatedAt = adaudienceDescUpdatedAt.Default.(func() time.Time)
+	// adaudience.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adaudience.UpdateDefaultUpdatedAt = adaudienceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adaudienceDescName is the schema descriptor for name field.
+	adaudienceDescName := adaudienceFields[3].Descriptor()
+	// adaudience.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	adaudience.NameValidator = adaudienceDescName.Validators[0].(func(string) error)
+	// adaudienceDescPeopleSent is the schema descriptor for people_sent field.
+	adaudienceDescPeopleSent := adaudienceFields[8].Descriptor()
+	// adaudience.PeopleSentValidator is a validator for the "people_sent" field. It is called by the builders before save.
+	adaudience.PeopleSentValidator = adaudienceDescPeopleSent.Validators[0].(func(int64) error)
+	// adaudienceDescRevision is the schema descriptor for revision field.
+	adaudienceDescRevision := adaudienceFields[13].Descriptor()
+	// adaudience.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	adaudience.RevisionValidator = adaudienceDescRevision.Validators[0].(func(int64) error)
 	analyticsremovalMixin := schema.AnalyticsRemoval{}.Mixin()
 	analyticsremovalMixinFields0 := analyticsremovalMixin[0].Fields()
 	_ = analyticsremovalMixinFields0

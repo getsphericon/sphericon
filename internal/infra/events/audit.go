@@ -117,9 +117,14 @@ func APITokenActor(token ActorToken) Actor {
 const (
 	// ActionAPITokenBootstrap: the Instance's bootstrap token minted its one API token (ADR 0373); the
 	// actor is the system and the diff names the scopes.
-	ActionAPITokenBootstrap                          = "api_token.bootstrap"
-	ActionConnectionConfigure                        = "connection.configure"
-	ActionConnectionSetupFailed                      = "connection.setup_failed"
+	ActionAPITokenBootstrap     = "api_token.bootstrap"
+	ActionConnectionConfigure   = "connection.configure"
+	ActionConnectionSetupFailed = "connection.setup_failed"
+	// ActionAdAudienceEnable and the three after it are a Member's operations on an Ad audience (ADR 0402).
+	ActionAdAudienceEnable                           = "ad_audience.enable"
+	ActionAdAudienceTakeVersion                      = "ad_audience.take_version"
+	ActionAdAudienceTurnOff                          = "ad_audience.turn_off"
+	ActionAdAudienceLeave                            = "ad_audience.leave"
 	ActionConnectionBusinessEventDeliveryRetry       = "connection.business_event_delivery_retry"
 	ActionConnectionBusinessEventDeliveryDiscard     = "connection.business_event_delivery_discard"
 	ActionConnectionBusinessEventDeliveryAcknowledge = "connection.business_event_delivery_acknowledge"
@@ -194,6 +199,10 @@ const (
 
 // ExplicitAuditActions lists every action emitted by an explicit RecordAudit call.
 var ExplicitAuditActions = []string{
+	ActionAdAudienceEnable,
+	ActionAdAudienceTakeVersion,
+	ActionAdAudienceTurnOff,
+	ActionAdAudienceLeave,
 	ActionAPITokenBootstrap,
 	ActionConnectionConfigure,
 	ActionConnectionSetupFailed,

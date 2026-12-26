@@ -96,13 +96,15 @@ type ConnectionEdges struct {
 	SyncRuns []*ConnectionSyncRun `json:"sync_runs,omitempty"`
 	// TopicSubscriptions holds the value of the topic_subscriptions edge.
 	TopicSubscriptions []*ConnectionTopicSubscription `json:"topic_subscriptions,omitempty"`
+	// AdAudiences holds the value of the ad_audiences edge.
+	AdAudiences []*AdAudience `json:"ad_audiences,omitempty"`
 	// ProviderState holds the value of the provider_state edge.
 	ProviderState *ConnectionProviderState `json:"provider_state,omitempty"`
 	// SystemState holds the value of the system_state edge.
 	SystemState *ConnectionSystemState `json:"system_state,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [10]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -172,12 +174,21 @@ func (e ConnectionEdges) TopicSubscriptionsOrErr() ([]*ConnectionTopicSubscripti
 	return nil, &NotLoadedError{edge: "topic_subscriptions"}
 }
 
+// AdAudiencesOrErr returns the AdAudiences value or an error if the edge
+// was not loaded in eager-loading.
+func (e ConnectionEdges) AdAudiencesOrErr() ([]*AdAudience, error) {
+	if e.loadedTypes[7] {
+		return e.AdAudiences, nil
+	}
+	return nil, &NotLoadedError{edge: "ad_audiences"}
+}
+
 // ProviderStateOrErr returns the ProviderState value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e ConnectionEdges) ProviderStateOrErr() (*ConnectionProviderState, error) {
 	if e.ProviderState != nil {
 		return e.ProviderState, nil
-	} else if e.loadedTypes[7] {
+	} else if e.loadedTypes[8] {
 		return nil, &NotFoundError{label: connectionproviderstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_state"}
@@ -188,7 +199,7 @@ func (e ConnectionEdges) ProviderStateOrErr() (*ConnectionProviderState, error) 
 func (e ConnectionEdges) SystemStateOrErr() (*ConnectionSystemState, error) {
 	if e.SystemState != nil {
 		return e.SystemState, nil
-	} else if e.loadedTypes[8] {
+	} else if e.loadedTypes[9] {
 		return nil, &NotFoundError{label: connectionsystemstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "system_state"}
@@ -418,6 +429,11 @@ func (_m *Connection) QuerySyncRuns() *ConnectionSyncRunQuery {
 // QueryTopicSubscriptions queries the "topic_subscriptions" edge of the Connection entity.
 func (_m *Connection) QueryTopicSubscriptions() *ConnectionTopicSubscriptionQuery {
 	return NewConnectionClient(_m.config).QueryTopicSubscriptions(_m)
+}
+
+// QueryAdAudiences queries the "ad_audiences" edge of the Connection entity.
+func (_m *Connection) QueryAdAudiences() *AdAudienceQuery {
+	return NewConnectionClient(_m.config).QueryAdAudiences(_m)
 }
 
 // QueryProviderState queries the "provider_state" edge of the Connection entity.

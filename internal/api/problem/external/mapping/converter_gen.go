@@ -162,6 +162,8 @@ func (c *ConverterImpl) Problem(source response.Failure) external.ProblemDetails
 func (c *ConverterImpl) UsedByKind(source liveuse.Kind) external.UsedByKind {
 	var externalapiUsedByKind external.UsedByKind
 	switch source {
+	case liveuse.AdAudience:
+		externalapiUsedByKind = external.UsedByKindAdAudience
 	case liveuse.Automation:
 		externalapiUsedByKind = external.UsedByKindAutomation
 	case liveuse.Broadcast:

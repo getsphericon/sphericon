@@ -468,6 +468,10 @@
     "title": "Requiere atención"
   },
   "auditActions": {
+    "adAudienceEnable": "Audiencia publicitaria activada",
+    "adAudienceLeave": "Lista de una audiencia publicitaria dejada en la plataforma",
+    "adAudienceTakeVersion": "Adoptada una versión más reciente del segmento en una audiencia publicitaria",
+    "adAudienceTurnOff": "Audiencia publicitaria desactivada",
     "apiTokenBootstrap": "Primer token de API creado con el token de arranque",
     "apiTokenCreate": "Token de API creado",
     "apiTokenDelete": "Token de API eliminado",
@@ -3981,6 +3985,7 @@
       "revoke": "Revocar autorización",
       "revoked": "Autorización de la tienda revocada.",
       "revokeDescription": "Esto desinstala la aplicación de la tienda y detiene sus usos de {{provider}} hasta que la autorices de nuevo.",
+      "stopAdAudiencesBeforeRevoke": "Desactiva las audiencias publicitarias antes de revocar esta autorización.",
       "stopOrdersBeforeRevoke": "Quita las suscripciones a eventos antes de revocar esta autorización.",
       "title": "Autorización de la tienda"
     },
@@ -3989,6 +3994,7 @@
       "checkError": "No se pudo completar la comprobación de la conexión. Vuelve a intentarlo.",
       "checking": "Comprobando la conexión",
       "createError": "No se pudo añadir la conexión",
+      "deleteBlockedAdAudiences": "Desactiva las audiencias publicitarias antes de eliminar esta conexión.",
       "deleteBlockedManaged": "Un operador decide si esta conexión se puede eliminar.",
       "deleteBlockedOrders": "Quita las suscripciones a eventos antes de eliminar esta conexión.",
       "deleteBlockedSenders": "Mueve o quita los remitentes que dependen de ella antes de eliminar esta conexión.",
@@ -4041,6 +4047,7 @@
       "testAgain": "Probar de nuevo",
       "unused": "Ningún remitente usa esta conexión.",
       "updateError": "No se pudo actualizar la conexión",
+      "useAdAudiences": "Audiencias publicitarias",
       "useDataSync": "Importaciones de pedidos y clientes",
       "useLiveOrders": "Suscripciones a eventos",
       "usesError": "Error al cargar los usos de la conexión"
@@ -5571,6 +5578,7 @@
     "working": "Restaurando tu dirección de correo…"
   },
   "usedByKind": {
+    "adAudience": "Audiencia publicitaria",
     "automation": "Automatización",
     "broadcast": "Campaña",
     "enrollment": "Inscripción",

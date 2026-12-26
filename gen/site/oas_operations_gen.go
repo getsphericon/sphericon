@@ -6,6 +6,12 @@ package siteapi
 type OperationName = string
 
 const (
+	SiteAdAudiencesLeaveOperation                                 OperationName = "SiteAdAudiencesLeave"
+	SiteAdAudiencesListOperation                                  OperationName = "SiteAdAudiencesList"
+	SiteAdAudiencesSyncOperation                                  OperationName = "SiteAdAudiencesSync"
+	SiteAdAudiencesTakeVersionOperation                           OperationName = "SiteAdAudiencesTakeVersion"
+	SiteAdAudiencesTurnOffOperation                               OperationName = "SiteAdAudiencesTurnOff"
+	SiteAdAudiencesTurnOnOperation                                OperationName = "SiteAdAudiencesTurnOn"
 	SiteAgentConnectionsDeleteOperation                           OperationName = "SiteAgentConnectionsDelete"
 	SiteAgentConnectionsListOperation                             OperationName = "SiteAgentConnectionsList"
 	SiteAnalyticsClicksByLinkOperation                            OperationName = "SiteAnalyticsClicksByLink"

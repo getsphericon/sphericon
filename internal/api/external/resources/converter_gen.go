@@ -5675,6 +5675,8 @@ func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.
 func (c *ConverterImpl) UsedByKindToResource(source liveuse.Kind) external.UsedByKind {
 	var externalapiUsedByKind external.UsedByKind
 	switch source {
+	case liveuse.AdAudience:
+		externalapiUsedByKind = external.UsedByKindAdAudience
 	case liveuse.Automation:
 		externalapiUsedByKind = external.UsedByKindAutomation
 	case liveuse.Broadcast:

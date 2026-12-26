@@ -148,11 +148,15 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 		return nil, errSettingsChanged
 	}
 	// Nothing about the account is answered, and no token is asked for, before the callback is one the
-	// Provider signed for this attempt (ADR 0387).
-	verify := &v1.OAuthVerifyCallback{State: state, CallbackQuery: callbackQuery}
-	if err := m.verifyCallback(ctx, oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
-		&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_VerifyCallback{VerifyCallback: verify}})); err != nil {
-		return nil, err
+	// Provider signed for this attempt (ADR 0387). A Provider that signs none is asked for the tokens
+	// first: its exchange proves whose account it is, and only then is a conflict looked for (ADR 0402).
+	signed := !manifest.GetOauth().GetUnsignedCallback()
+	if signed {
+		verify := &v1.OAuthVerifyCallback{State: state, CallbackQuery: callbackQuery}
+		if err := m.verifyCallback(ctx, oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
+			&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_VerifyCallback{VerifyCallback: verify}})); err != nil {
+			return nil, err
+		}
 	}
 	exchange := &v1.OAuthExchange{
 		State: state, RedirectUri: app.RedirectURI, CodeVerifier: attempt.Verifier, CallbackQuery: callbackQuery,
@@ -160,6 +164,11 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 	request := oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
 		&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_Exchange{Exchange: exchange}})
 	if attempt.ConnectionID == 0 {
+		if signed {
+			if err := m.refuseTakenAccount(ctx, s, attempt); err != nil {
+				return nil, err
+			}
+		}
 		return m.connectOAuthAccount(ctx, s, attempt, request)
 	}
 	leased, _, err := m.leaseGrant(ctx, s, attempt.ConnectionID, func(ctx context.Context, ts *ent.Scoped, row *ent.Connection) (bool, error) {
@@ -205,24 +214,31 @@ func (m *Module) verifyCallback(ctx context.Context, request *v1.OAuthRequest) e
 	}
 }
 
-// errAccountFree rolls back the trial of connectOAuthAccount.
+// errAccountFree rolls back the trial of refuseTakenAccount.
 var errAccountFree = errors.New("connections: the external account is free")
 
-// connectOAuthAccount connects a new account with the tokens request brings, its callback verified.
+// refuseTakenAccount refuses an account another Connection holds, before a token is asked for.
 // Another Workspace may have the account, which only its unique index knows, and new tokens could end
-// those it holds: the Connection is made once on a transaction that is rolled back before the code is
-// exchanged, and for good after. A conflict asks the Provider for nothing: a revocation can end the
-// account's whole authorization of the app, the other Workspace's included.
-func (m *Module) connectOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt, request *v1.OAuthRequest) (*ent.Connection, error) {
+// those it holds: the Connection is made once on a transaction that is rolled back, so the constraint
+// answers. A conflict asks the Provider for nothing: a revocation can end the account's whole
+// authorization of the app, the other Workspace's included.
+func (m *Module) refuseTakenAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt) error {
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if _, err := createOAuthAccount(ctx, ts, attempt, ""); err != nil {
 			return err
 		}
 		return errAccountFree
 	})
-	if !errors.Is(err, errAccountFree) {
-		return nil, err
+	if errors.Is(err, errAccountFree) {
+		return nil
 	}
+	return err
+}
+
+// connectOAuthAccount connects a new account with the tokens request brings. A Provider that signs no
+// callback reaches it with no conflict looked for yet: the constraint refuses it after the exchange, and
+// the tokens are dropped, which leaves the account's earlier grants working (ADR 0402).
+func (m *Module) connectOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt, request *v1.OAuthRequest) (*ent.Connection, error) {
 	response, err := m.askGrant(ctx, request)
 	if err != nil {
 		return nil, err
@@ -524,6 +540,13 @@ func mayRevoke(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, e
 		return false, err
 	}
 	if subscribed {
+		return false, errInUse
+	}
+	audiences, err := adAudiencesInUse(ctx, s, row.ID)
+	if err != nil {
+		return false, err
+	}
+	if audiences {
 		return false, errInUse
 	}
 	return row.AuthorizationEncrypted != "", nil

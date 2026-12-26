@@ -93,7 +93,7 @@ model SitePreviewSegmentResult {
 model SiteSegmentListItem {
   ...SiteSegmentResource;
 
-  /** How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, as many as its uses list */
+  /** How many armed uses the segment has (ADR 0316): the scheduled and sending broadcasts, the published on-site forms and the ad audiences, as many as its uses list */
   uses: int32;
 }
 

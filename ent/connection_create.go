@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
@@ -383,6 +384,21 @@ func (_c *ConnectionCreate) AddTopicSubscriptions(v ...*ConnectionTopicSubscript
 		ids[i] = v[i].ID
 	}
 	return _c.AddTopicSubscriptionIDs(ids...)
+}
+
+// AddAdAudienceIDs adds the "ad_audiences" edge to the AdAudience entity by IDs.
+func (_c *ConnectionCreate) AddAdAudienceIDs(ids ...int64) *ConnectionCreate {
+	_c.mutation.AddAdAudienceIDs(ids...)
+	return _c
+}
+
+// AddAdAudiences adds the "ad_audiences" edges to the AdAudience entity.
+func (_c *ConnectionCreate) AddAdAudiences(v ...*AdAudience) *ConnectionCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAdAudienceIDs(ids...)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
@@ -776,6 +792,22 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AdAudiencesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.AdAudiencesTable,
+			Columns: []string{connection.AdAudiencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

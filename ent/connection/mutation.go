@@ -63,6 +63,9 @@ type Mutation struct {
 	topic_subscriptions              map[int64]struct{}
 	removedtopic_subscriptions       map[int64]struct{}
 	clearedtopic_subscriptions       bool
+	ad_audiences                     map[int64]struct{}
+	removedad_audiences              map[int64]struct{}
+	clearedad_audiences              bool
 	provider_state                   *int64
 	clearedprovider_state            bool
 	system_state                     *int64
@@ -1069,6 +1072,60 @@ func (m *Mutation) ResetTopicSubscriptions() {
 	m.removedtopic_subscriptions = nil
 }
 
+// AddAdAudienceIDs adds the "ad_audiences" edge to the AdAudience entity by ids.
+func (m *Mutation) AddAdAudienceIDs(ids ...int64) {
+	if m.ad_audiences == nil {
+		m.ad_audiences = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.ad_audiences[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAdAudiences clears the "ad_audiences" edge to the AdAudience entity.
+func (m *Mutation) ClearAdAudiences() {
+	m.clearedad_audiences = true
+}
+
+// AdAudiencesCleared reports if the "ad_audiences" edge to the AdAudience entity was cleared.
+func (m *Mutation) AdAudiencesCleared() bool {
+	return m.clearedad_audiences
+}
+
+// RemoveAdAudienceIDs removes the "ad_audiences" edge to the AdAudience entity by IDs.
+func (m *Mutation) RemoveAdAudienceIDs(ids ...int64) {
+	if m.removedad_audiences == nil {
+		m.removedad_audiences = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.ad_audiences, ids[i])
+		m.removedad_audiences[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAdAudiences returns the removed IDs of the "ad_audiences" edge to the AdAudience entity.
+func (m *Mutation) RemovedAdAudiencesIDs() (ids []int64) {
+	for id := range m.removedad_audiences {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AdAudiencesIDs returns the "ad_audiences" edge IDs in the mutation.
+func (m *Mutation) AdAudiencesIDs() (ids []int64) {
+	for id := range m.ad_audiences {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAdAudiences resets all changes to the "ad_audiences" edge.
+func (m *Mutation) ResetAdAudiences() {
+	m.ad_audiences = nil
+	m.clearedad_audiences = false
+	m.removedad_audiences = nil
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by id.
 func (m *Mutation) SetProviderStateID(id int64) {
 	m.provider_state = &id
@@ -1720,7 +1777,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1741,6 +1798,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.topic_subscriptions != nil {
 		edges = append(edges, EdgeTopicSubscriptions)
+	}
+	if m.ad_audiences != nil {
+		edges = append(edges, EdgeAdAudiences)
 	}
 	if m.provider_state != nil {
 		edges = append(edges, EdgeProviderState)
@@ -1793,6 +1853,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeAdAudiences:
+		ids := make([]ent.Value, 0, len(m.ad_audiences))
+		for id := range m.ad_audiences {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeProviderState:
 		if id := m.provider_state; id != nil {
 			return []ent.Value{*id}
@@ -1807,7 +1873,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.removedbusiness_event_deliveries != nil {
 		edges = append(edges, EdgeBusinessEventDeliveries)
 	}
@@ -1822,6 +1888,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedtopic_subscriptions != nil {
 		edges = append(edges, EdgeTopicSubscriptions)
+	}
+	if m.removedad_audiences != nil {
+		edges = append(edges, EdgeAdAudiences)
 	}
 	return edges
 }
@@ -1860,13 +1929,19 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeAdAudiences:
+		ids := make([]ent.Value, 0, len(m.removedad_audiences))
+		for id := range m.removedad_audiences {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1887,6 +1962,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedtopic_subscriptions {
 		edges = append(edges, EdgeTopicSubscriptions)
+	}
+	if m.clearedad_audiences {
+		edges = append(edges, EdgeAdAudiences)
 	}
 	if m.clearedprovider_state {
 		edges = append(edges, EdgeProviderState)
@@ -1915,6 +1993,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsync_runs
 	case EdgeTopicSubscriptions:
 		return m.clearedtopic_subscriptions
+	case EdgeAdAudiences:
+		return m.clearedad_audiences
 	case EdgeProviderState:
 		return m.clearedprovider_state
 	case EdgeSystemState:
@@ -1967,6 +2047,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeTopicSubscriptions:
 		m.ResetTopicSubscriptions()
+		return nil
+	case EdgeAdAudiences:
+		m.ResetAdAudiences()
 		return nil
 	case EdgeProviderState:
 		m.ResetProviderState()

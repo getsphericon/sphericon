@@ -311,6 +311,8 @@ const (
 	EdgeConnectionSyncRuns = "connection_sync_runs"
 	// EdgeConnectionTopicSubscriptions holds the string denoting the connection_topic_subscriptions edge name in mutations.
 	EdgeConnectionTopicSubscriptions = "connection_topic_subscriptions"
+	// EdgeAdAudiences holds the string denoting the ad_audiences edge name in mutations.
+	EdgeAdAudiences = "ad_audiences"
 	// EdgeSendingDomainEnvelopes holds the string denoting the sending_domain_envelopes edge name in mutations.
 	EdgeSendingDomainEnvelopes = "sending_domain_envelopes"
 	// EdgeWebhookAttempts holds the string denoting the webhook_attempts edge name in mutations.
@@ -1039,6 +1041,13 @@ const (
 	ConnectionTopicSubscriptionsInverseTable = "connection_topic_subscriptions"
 	// ConnectionTopicSubscriptionsColumn is the table column denoting the connection_topic_subscriptions relation/edge.
 	ConnectionTopicSubscriptionsColumn = "workspace_id"
+	// AdAudiencesTable is the table that holds the ad_audiences relation/edge.
+	AdAudiencesTable = "ad_audiences"
+	// AdAudiencesInverseTable is the table name for the AdAudience entity.
+	// It exists in this package in order to avoid circular dependency with the "adaudience" package.
+	AdAudiencesInverseTable = "ad_audiences"
+	// AdAudiencesColumn is the table column denoting the ad_audiences relation/edge.
+	AdAudiencesColumn = "workspace_id"
 	// SendingDomainEnvelopesTable is the table that holds the sending_domain_envelopes relation/edge.
 	SendingDomainEnvelopesTable = "sending_domain_envelopes"
 	// SendingDomainEnvelopesInverseTable is the table name for the SendingDomainEnvelope entity.
@@ -2874,6 +2883,20 @@ func ByConnectionTopicSubscriptions(term sql.OrderTerm, terms ...sql.OrderTerm) 
 	}
 }
 
+// ByAdAudiencesCount orders the results by ad_audiences count.
+func ByAdAudiencesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAdAudiencesStep(), opts...)
+	}
+}
+
+// ByAdAudiences orders the results by ad_audiences terms.
+func ByAdAudiences(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAdAudiencesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendingDomainEnvelopesCount orders the results by sending_domain_envelopes count.
 func BySendingDomainEnvelopesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3657,6 +3680,13 @@ func newConnectionTopicSubscriptionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionTopicSubscriptionsTable, ConnectionTopicSubscriptionsColumn),
 	)
 }
+func newAdAudiencesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AdAudiencesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AdAudiencesTable, AdAudiencesColumn),
+	)
+}
 func newSendingDomainEnvelopesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4110,6 +4140,10 @@ const (
 	ReadsOf_HasConnectionTopicSubscriptionsWith   = "ConnectionTopicSubscription"
 	ReadsOf_ByConnectionTopicSubscriptionsCount   = "ConnectionTopicSubscription"
 	ReadsOf_ByConnectionTopicSubscriptions        = "ConnectionTopicSubscription"
+	ReadsOf_HasAdAudiences                        = "AdAudience"
+	ReadsOf_HasAdAudiencesWith                    = "AdAudience"
+	ReadsOf_ByAdAudiencesCount                    = "AdAudience"
+	ReadsOf_ByAdAudiences                         = "AdAudience"
 	ReadsOf_HasSendingDomainEnvelopes             = "SendingDomainEnvelope"
 	ReadsOf_HasSendingDomainEnvelopesWith         = "SendingDomainEnvelope"
 	ReadsOf_BySendingDomainEnvelopesCount         = "SendingDomainEnvelope"
