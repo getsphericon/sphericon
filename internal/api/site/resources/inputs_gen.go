@@ -61,10 +61,10 @@ import (
 	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	customfieldtype "github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	deliverystate "github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	messagekind "github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -771,8 +771,8 @@ func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) cont
 		}
 	}
 	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
-	// contactsFilter.CreatedAfter: ignore
-	// contactsFilter.UpdatedAfter: ignore
+	contactsFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
+	contactsFilter.UpdatedAfter = optTimestampIn(source.UpdatedAfter)
 	return contactsFilter
 }
 func (c *InputsImpl) ContactsSelectionFilter(source site.SiteContactErasuresCreateParams) contacts.Filter {
@@ -798,8 +798,8 @@ func (c *InputsImpl) ContactsSelectionFilter(source site.SiteContactErasuresCrea
 		}
 	}
 	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
-	// contactsFilter.CreatedAfter: ignore
-	// contactsFilter.UpdatedAfter: ignore
+	contactsFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
+	contactsFilter.UpdatedAfter = optTimestampIn(source.UpdatedAfter)
 	return contactsFilter
 }
 func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) eligibility.SetControlGroupInput {
@@ -1095,8 +1095,8 @@ func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) eventlogp
 	eventlogpageLogFilter.BroadcastID = entityIDPtrIn(source.BroadcastID)
 	eventlogpageLogFilter.AutomationID = entityIDPtrIn(source.AutomationID)
 	eventlogpageLogFilter.IncludeMachine = boolIn(source.IncludeMachine)
-	// eventlogpageLogFilter.CreatedAfter: ignore
-	// eventlogpageLogFilter.CreatedBefore: ignore
+	eventlogpageLogFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
+	eventlogpageLogFilter.CreatedBefore = optTimestampIn(source.CreatedBefore)
 	return eventlogpageLogFilter
 }
 func (c *InputsImpl) FiringsFilter(source site.SiteRuleFiringsListParams) rules.FiringsFilter {
@@ -1322,6 +1322,30 @@ func (c *InputsImpl) MembershipRoleChange(source *site.SiteUpdateMembershipInput
 	}
 	return membershipsChangeRoleInput
 }
+func (c *InputsImpl) MessageDeliveryState(source site.MessageDeliveryState) outboundmessages.DeliveryState {
+	var outboundmessagesDeliveryState outboundmessages.DeliveryState
+	switch source {
+	case site.MessageDeliveryStateBounced:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryBounced
+	case site.MessageDeliveryStateDelivered:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryDelivered
+	case site.MessageDeliveryStateFailed:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryFailed
+	case site.MessageDeliveryStatePending:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryPending
+	case site.MessageDeliveryStateSent:
+		outboundmessagesDeliveryState = outboundmessages.DeliverySent
+	case site.MessageDeliveryStateSkipped:
+		outboundmessagesDeliveryState = outboundmessages.DeliverySkipped
+	case site.MessageDeliveryStateUnconfirmed:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryUnconfirmed
+	case site.MessageDeliveryStateUndelivered:
+		outboundmessagesDeliveryState = outboundmessages.DeliveryUndelivered
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return outboundmessagesDeliveryState
+}
 func (c *InputsImpl) MessageEngagementIn(source site.MessageEngagement) conditiontree.Engagement {
 	var conditiontreeEngagement conditiontree.Engagement
 	switch source {
@@ -1334,6 +1358,24 @@ func (c *InputsImpl) MessageEngagementIn(source site.MessageEngagement) conditio
 	}
 	return conditiontreeEngagement
 }
+func (c *InputsImpl) MessageKind(source site.MessageKind) messagekind.Kind {
+	var messagekindKind messagekind.Kind
+	switch source {
+	case site.MessageKindAutomation:
+		messagekindKind = messagekind.Automation
+	case site.MessageKindBroadcast:
+		messagekindKind = messagekind.Broadcast
+	case site.MessageKindConfirmation:
+		messagekindKind = messagekind.Confirmation
+	case site.MessageKindPreference:
+		messagekindKind = messagekind.Preference
+	case site.MessageKindTransactional:
+		messagekindKind = messagekind.Transactional
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return messagekindKind
+}
 func (c *InputsImpl) MessageStyleIn(source site.MessageStyleInput) emailblocks.Style {
 	var emailblocksStyle emailblocks.Style
 	emailblocksStyle.BackgroundColor = c.siteapiHexColorToString(source.BackgroundColor)
@@ -1344,6 +1386,33 @@ func (c *InputsImpl) MessageStyleIn(source site.MessageStyleInput) emailblocks.S
 	emailblocksStyle.BodyFont = c.siteapiFontFamilyToString(source.BodyFont)
 	emailblocksStyle.ButtonRadius = int32ToInt(source.ButtonRadius)
 	return emailblocksStyle
+}
+func (c *InputsImpl) MessagesListFilter(source site.SiteMessagesListParams) outboundmessages.ListFilter {
+	var outboundmessagesListFilter outboundmessages.ListFilter
+	outboundmessagesListFilter.Search = stringIn(source.Search)
+	// outboundmessagesListFilter.BroadcastID: ignore
+	// outboundmessagesListFilter.AutomationID: ignore
+	if source.Kind != nil {
+		outboundmessagesListFilter.Kinds = make([]messagekind.Kind, len(source.Kind))
+		for i := 0; i < len(source.Kind); i++ {
+			outboundmessagesListFilter.Kinds[i] = c.MessageKind(source.Kind[i])
+		}
+	}
+	if source.Channel != nil {
+		outboundmessagesListFilter.Channels = make([]channels.Channel, len(source.Channel))
+		for j := 0; j < len(source.Channel); j++ {
+			outboundmessagesListFilter.Channels[j] = c.ChannelStateChannelIn(source.Channel[j])
+		}
+	}
+	if source.DeliveryState != nil {
+		outboundmessagesListFilter.DeliveryStates = make([]outboundmessages.DeliveryState, len(source.DeliveryState))
+		for k := 0; k < len(source.DeliveryState); k++ {
+			outboundmessagesListFilter.DeliveryStates[k] = c.MessageDeliveryState(source.DeliveryState[k])
+		}
+	}
+	outboundmessagesListFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
+	outboundmessagesListFilter.CreatedBefore = optTimestampIn(source.CreatedBefore)
+	return outboundmessagesListFilter
 }
 func (c *InputsImpl) OnsiteFormAudience(source site.SiteOnsiteFormAudience) onsiteformdef.Audience {
 	var onsiteformdefAudience onsiteformdef.Audience
@@ -2566,35 +2635,6 @@ func (c *InputsImpl) TrackingCall(source site.SiteTrackingCall) trackingcall.Cal
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return trackingcallCall
-}
-func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
-	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter
-	outboundmessagesTransactionalListFilter.Search = stringIn(source.Search)
-	if source.DeliveryState != nil {
-		outboundmessagesTransactionalListFilter.DeliveryStates = make([]deliverystate.State, len(source.DeliveryState))
-		for i := 0; i < len(source.DeliveryState); i++ {
-			outboundmessagesTransactionalListFilter.DeliveryStates[i] = c.TransactionalStatus(source.DeliveryState[i])
-		}
-	}
-	return outboundmessagesTransactionalListFilter
-}
-func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailDeliveryState) deliverystate.State {
-	var deliverystateState deliverystate.State
-	switch source {
-	case site.SiteTransactionalEmailDeliveryStateFailed:
-		deliverystateState = deliverystate.Failed
-	case site.SiteTransactionalEmailDeliveryStatePending:
-		deliverystateState = deliverystate.Pending
-	case site.SiteTransactionalEmailDeliveryStateSent:
-		deliverystateState = deliverystate.Sent
-	case site.SiteTransactionalEmailDeliveryStateSuppressed:
-		deliverystateState = deliverystate.Skipped
-	case site.SiteTransactionalEmailDeliveryStateUnconfirmed:
-		deliverystateState = deliverystate.Unconfirmed
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return deliverystateState
 }
 func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.VerifyEmailLinkInput {
 	var signupVerifyEmailLinkInput signup.VerifyEmailLinkInput

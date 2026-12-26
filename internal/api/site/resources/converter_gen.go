@@ -108,6 +108,7 @@ import (
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	membershipsource "github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
+	messagekind "github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -3308,6 +3309,30 @@ func (c *ConverterImpl) DeletedWorkspacesToResources(source []memberships.Delete
 	}
 	return siteapiSiteDeletedWorkspaceResourceList
 }
+func (c *ConverterImpl) DeliveryStateToResource(source outboundmessages.DeliveryState) site.MessageDeliveryState {
+	var siteapiMessageDeliveryState site.MessageDeliveryState
+	switch source {
+	case outboundmessages.DeliveryBounced:
+		siteapiMessageDeliveryState = site.MessageDeliveryStateBounced
+	case outboundmessages.DeliveryDelivered:
+		siteapiMessageDeliveryState = site.MessageDeliveryStateDelivered
+	case outboundmessages.DeliveryFailed:
+		siteapiMessageDeliveryState = site.MessageDeliveryStateFailed
+	case outboundmessages.DeliveryPending:
+		siteapiMessageDeliveryState = site.MessageDeliveryStatePending
+	case outboundmessages.DeliverySent:
+		siteapiMessageDeliveryState = site.MessageDeliveryStateSent
+	case outboundmessages.DeliverySkipped:
+		siteapiMessageDeliveryState = site.MessageDeliveryStateSkipped
+	case outboundmessages.DeliveryUnconfirmed:
+		siteapiMessageDeliveryState = site.MessageDeliveryStateUnconfirmed
+	case outboundmessages.DeliveryUndelivered:
+		siteapiMessageDeliveryState = site.MessageDeliveryStateUndelivered
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiMessageDeliveryState
+}
 func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.ConfirmationFact) site.DestinationConfirmation {
 	var siteapiDestinationConfirmation site.DestinationConfirmation
 	siteapiDestinationConfirmation.Provenance = c.ConfirmationProvenanceToResource(source.Provenance)
@@ -4931,6 +4956,24 @@ func (c *ConverterImpl) MessageEngagementToResource(source conditiontree.Engagem
 	}
 	return siteapiMessageEngagement
 }
+func (c *ConverterImpl) MessageKindToResource(source messagekind.Kind) site.MessageKind {
+	var siteapiMessageKind site.MessageKind
+	switch source {
+	case messagekind.Automation:
+		siteapiMessageKind = site.MessageKindAutomation
+	case messagekind.Broadcast:
+		siteapiMessageKind = site.MessageKindBroadcast
+	case messagekind.Confirmation:
+		siteapiMessageKind = site.MessageKindConfirmation
+	case messagekind.Preference:
+		siteapiMessageKind = site.MessageKindPreference
+	case messagekind.Transactional:
+		siteapiMessageKind = site.MessageKindTransactional
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiMessageKind
+}
 func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) site.MessageRevenue {
 	var siteapiMessageRevenue site.MessageRevenue
 	siteapiMessageRevenue.ReportingCurrency = nilCurrencyCode(source.Currency)
@@ -4948,6 +4991,38 @@ func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) site.Me
 	siteapiMessageStyle.BodyFont = site.FontFamily(source.BodyFont)
 	siteapiMessageStyle.ButtonRadius = count(source.ButtonRadius)
 	return siteapiMessageStyle
+}
+func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) site.SiteMessageResource {
+	var siteapiSiteMessageResource site.SiteMessageResource
+	if source != nil {
+		siteapiSiteMessageResource.ID = EntityID((*source).ID)
+		siteapiSiteMessageResource.Kind = c.MessageKindToResource((*source).Kind)
+		siteapiSiteMessageResource.Channel = c.ChannelStateChannelToResource((*source).Channel)
+		siteapiSiteMessageResource.ContactID = nilEntityID((*source).ContactID)
+		siteapiSiteMessageResource.Destination = omitEmpty((*source).Destination)
+		siteapiSiteMessageResource.Subject = site.NewNilStringFromPtr((*source).Subject)
+		siteapiSiteMessageResource.BroadcastID = nilEntityID((*source).BroadcastID)
+		siteapiSiteMessageResource.AutomationID = nilEntityID((*source).AutomationID)
+		siteapiSiteMessageResource.TemplateID = nilEntityID((*source).TemplateID)
+		siteapiSiteMessageResource.DeliveryState = messageDeliveryState(c, source)
+		siteapiSiteMessageResource.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
+		siteapiSiteMessageResource.Error = messageFailure((*source).Failure)
+		siteapiSiteMessageResource.Captured = (*source).Captured
+		siteapiSiteMessageResource.CreatedAt = timestamp((*source).ClaimedAt)
+	}
+	return siteapiSiteMessageResource
+}
+func (c *ConverterImpl) MessagesListPage(source pagination.Page[*ent.OutboundMessage]) *site.SiteMessagesListOK {
+	var siteapiSiteMessagesListOK site.SiteMessagesListOK
+	siteapiSiteMessagesListOK.Items = make([]site.SiteMessageResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteMessagesListOK.Items[i] = c.MessageToResource(source.Items[i])
+	}
+	siteapiSiteMessagesListOK.Page = count(source.Page)
+	siteapiSiteMessagesListOK.PageSize = count(source.PageSize)
+	siteapiSiteMessagesListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteMessagesListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteMessagesListOK
 }
 func (c *ConverterImpl) MomentOperatorToResource(source conditiontree.MomentOperator) site.MomentOperator {
 	var siteapiMomentOperator site.MomentOperator
@@ -8620,38 +8695,6 @@ func (c *ConverterImpl) TrackingReasonToResource(source trackinghost.Reason) sit
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiTrackingReason
-}
-func (c *ConverterImpl) TransactionalEmailsListPage(source pagination.Page[*ent.OutboundMessage]) *site.SiteTransactionalEmailsListOK {
-	var siteapiSiteTransactionalEmailsListOK site.SiteTransactionalEmailsListOK
-	siteapiSiteTransactionalEmailsListOK.Items = c.TransactionalMessagesToResources(source.Items)
-	siteapiSiteTransactionalEmailsListOK.Page = count(source.Page)
-	siteapiSiteTransactionalEmailsListOK.PageSize = count(source.PageSize)
-	siteapiSiteTransactionalEmailsListOK.TotalItems = count(source.TotalItems)
-	siteapiSiteTransactionalEmailsListOK.TotalPages = count(source.TotalPages)
-	return &siteapiSiteTransactionalEmailsListOK
-}
-func (c *ConverterImpl) TransactionalMessageToResource(source *ent.OutboundMessage) site.SiteTransactionalEmailResource {
-	var siteapiSiteTransactionalEmailResource site.SiteTransactionalEmailResource
-	if source != nil {
-		siteapiSiteTransactionalEmailResource.ID = EntityID((*source).ID)
-		siteapiSiteTransactionalEmailResource.Channel = transactionalChannel((*source).Channel)
-		siteapiSiteTransactionalEmailResource.Destination = (*source).Destination
-		siteapiSiteTransactionalEmailResource.TemplateID = nilEntityID((*source).TemplateID)
-		siteapiSiteTransactionalEmailResource.ContactID = nilEntityID((*source).ContactID)
-		siteapiSiteTransactionalEmailResource.DeliveryState = transactionalDeliveryState(source)
-		siteapiSiteTransactionalEmailResource.Error = transactionalError(source)
-		siteapiSiteTransactionalEmailResource.Captured = (*source).Captured
-		siteapiSiteTransactionalEmailResource.CreatedAt = timestamp((*source).CreatedAt)
-	}
-	return siteapiSiteTransactionalEmailResource
-}
-func (c *ConverterImpl) TransactionalMessagesToResources(source []*ent.OutboundMessage) []site.SiteTransactionalEmailResource {
-	var siteapiSiteTransactionalEmailResourceList []site.SiteTransactionalEmailResource
-	siteapiSiteTransactionalEmailResourceList = make([]site.SiteTransactionalEmailResource, len(source))
-	for i := 0; i < len(source); i++ {
-		siteapiSiteTransactionalEmailResourceList[i] = c.TransactionalMessageToResource(source[i])
-	}
-	return siteapiSiteTransactionalEmailResourceList
 }
 func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.ContactExportUnsubscribe {
 	var siteapiContactExportUnsubscribe site.ContactExportUnsubscribe

@@ -148,7 +148,7 @@
       "name": "Site Suppressions"
     },
     {
-      "name": "Site Transactional Emails"
+      "name": "Site Messages"
     },
     {
       "name": "Site Captured Messages"
@@ -8821,6 +8821,12 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.createdAfter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.updatedAfter"
           }
         ],
         "responses": {
@@ -8905,6 +8911,12 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.createdAfter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.updatedAfter"
           }
         ],
         "responses": {
@@ -11312,6 +11324,12 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.createdAfter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.updatedAfter"
           }
         ],
         "responses": {
@@ -12206,6 +12224,12 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.createdAfter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.updatedAfter"
           }
         ],
         "responses": {
@@ -12317,6 +12341,12 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.createdAfter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.updatedAfter"
           }
         ],
         "responses": {
@@ -13729,6 +13759,12 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.createdAfter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.updatedAfter"
           }
         ],
         "responses": {
@@ -15602,6 +15638,26 @@
             "description": "List the opens and clicks made by software (machine engagement) too; omitted, they are left out",
             "schema": {
               "type": "boolean"
+            },
+            "explode": false
+          },
+          {
+            "name": "createdAfter",
+            "in": "query",
+            "required": false,
+            "description": "Only the events recorded at or after this time (`createdAt`)",
+            "schema": {
+              "$ref": "#/components/schemas/Timestamp"
+            },
+            "explode": false
+          },
+          {
+            "name": "createdBefore",
+            "in": "query",
+            "required": false,
+            "description": "Only the events recorded strictly before this time (`createdAt`)",
+            "schema": {
+              "$ref": "#/components/schemas/Timestamp"
             },
             "explode": false
           }
@@ -18076,6 +18132,117 @@
         },
         "tags": ["Site Memberships"],
         "x-required-permissions": ["second_factor:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/messages": {
+      "get": {
+        "operationId": "SiteMessages_list",
+        "description": "List the Workspace's messages of every kind and Channel, newest first",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteMessageResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/SiteMessagesListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteMessagesListFilter.kind"
+          },
+          {
+            "$ref": "#/components/parameters/SiteMessagesListFilter.channel"
+          },
+          {
+            "$ref": "#/components/parameters/SiteMessagesListFilter.deliveryState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteMessagesListFilter.createdAfter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteMessagesListFilter.createdBefore"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteMessageResource"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Messages"],
+        "x-required-permissions": []
       }
     },
     "/workspaces/{workspaceId}/oauth-attempt-completions": {
@@ -24889,121 +25056,6 @@
         "x-required-permissions": ["tracking_domains:manage"]
       }
     },
-    "/workspaces/{workspaceId}/transactional-emails": {
-      "get": {
-        "operationId": "SiteTransactionalEmails_list",
-        "description": "List transactional sends, most recent first",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteTransactionalEmailResourceParentKey"
-          },
-          {
-            "$ref": "#/components/parameters/PageQuery.page"
-          },
-          {
-            "$ref": "#/components/parameters/PageQuery.pageSize"
-          },
-          {
-            "name": "search",
-            "in": "query",
-            "required": false,
-            "description": "Only sends whose normalized recipient address contains this text",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
-          },
-          {
-            "name": "deliveryState",
-            "in": "query",
-            "required": false,
-            "description": "Only sends with one of these outcomes; every outcome when absent",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/SiteTransactionalEmailDeliveryState"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/SiteTransactionalEmailResource"
-                      },
-                      "description": "List of items"
-                    },
-                    "page": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Page number (1-based)"
-                    },
-                    "pageSize": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Page size"
-                    },
-                    "totalItems": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Total number of elements"
-                    },
-                    "totalPages": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Total number of pages"
-                    }
-                  },
-                  "description": "Paginated response"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Transactional Emails"],
-        "x-required-permissions": []
-      }
-    },
     "/workspaces/{workspaceId}/unknown-path-checks": {
       "post": {
         "operationId": "SiteAutomations_createUnknownPathCheck",
@@ -26243,6 +26295,16 @@
           }
         }
       },
+      "SiteContactsListFilter.createdAfter": {
+        "name": "createdAfter",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts created at this time or later",
+        "schema": {
+          "$ref": "#/components/schemas/Timestamp"
+        },
+        "explode": false
+      },
       "SiteContactsListFilter.leftTopic": {
         "name": "leftTopic",
         "in": "query",
@@ -26276,6 +26338,16 @@
             "type": "string"
           }
         }
+      },
+      "SiteContactsListFilter.updatedAfter": {
+        "name": "updatedAfter",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts last changed at this time or later",
+        "schema": {
+          "$ref": "#/components/schemas/Timestamp"
+        },
+        "explode": false
       },
       "SiteCustomFieldResourceKey.customFieldId": {
         "name": "customFieldId",
@@ -26556,6 +26628,81 @@
         "schema": {
           "$ref": "#/components/schemas/EntityId"
         }
+      },
+      "SiteMessageResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteMessagesListFilter.channel": {
+        "name": "channel",
+        "in": "query",
+        "required": false,
+        "description": "Only the messages on these Channels; every Channel when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ChannelStateChannel"
+          }
+        }
+      },
+      "SiteMessagesListFilter.createdAfter": {
+        "name": "createdAfter",
+        "in": "query",
+        "required": false,
+        "description": "Only the messages whose send was decided at or after this time (`createdAt`)",
+        "schema": {
+          "$ref": "#/components/schemas/Timestamp"
+        },
+        "explode": false
+      },
+      "SiteMessagesListFilter.createdBefore": {
+        "name": "createdBefore",
+        "in": "query",
+        "required": false,
+        "description": "Only the messages whose send was decided strictly before this time (`createdAt`)",
+        "schema": {
+          "$ref": "#/components/schemas/Timestamp"
+        },
+        "explode": false
+      },
+      "SiteMessagesListFilter.deliveryState": {
+        "name": "deliveryState",
+        "in": "query",
+        "required": false,
+        "description": "Only the messages in these delivery states now; every state when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/MessageDeliveryState"
+          }
+        }
+      },
+      "SiteMessagesListFilter.kind": {
+        "name": "kind",
+        "in": "query",
+        "required": false,
+        "description": "Only the messages of these kinds; every kind when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/MessageKind"
+          }
+        }
+      },
+      "SiteMessagesListFilter.search": {
+        "name": "search",
+        "in": "query",
+        "required": false,
+        "description": "Only the messages whose destination contains this text, ignoring case",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
       },
       "SiteOnsiteFormResourceKey.onsiteFormId": {
         "name": "onsiteFormId",
@@ -26927,15 +27074,6 @@
         }
       },
       "SiteTopicResourceParentKey": {
-        "name": "workspaceId",
-        "in": "path",
-        "required": true,
-        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
-        "schema": {
-          "$ref": "#/components/schemas/EntityId"
-        }
-      },
-      "SiteTransactionalEmailResourceParentKey": {
         "name": "workspaceId",
         "in": "path",
         "required": true,
@@ -40727,6 +40865,20 @@
           }
         }
       },
+      "MessageDeliveryState": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "sent",
+          "skipped",
+          "failed",
+          "unconfirmed",
+          "delivered",
+          "bounced",
+          "undelivered"
+        ],
+        "description": "Where a Message is in its delivery: what the send decided (`pending`, claimed and unanswered;\n`sent`, accepted by the provider; `skipped`; `failed`; `unconfirmed`, the provider's answer never\ncame) and what the provider reported since."
+      },
       "MessageEngagement": {
         "type": "string",
         "enum": ["opened", "clicked"],
@@ -40807,6 +40959,11 @@
             }
           ]
         }
+      },
+      "MessageKind": {
+        "type": "string",
+        "enum": ["broadcast", "automation", "transactional", "confirmation", "preference"],
+        "description": "What asked for the message"
       },
       "MessageOutcomeEventProperties": {
         "type": "object",
@@ -52890,6 +53047,142 @@
         "enum": ["creator", "invitation", "domain", "link"],
         "description": "How a member got in"
       },
+      "SiteMessageResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "channel",
+          "contactId",
+          "destination",
+          "subject",
+          "broadcastId",
+          "automationId",
+          "templateId",
+          "deliveryState",
+          "skippedReason",
+          "error",
+          "captured",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MessageKind",
+            "description": "What asked for the message"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The delivery channel"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the message is for; null when its address belongs to no Contact, and once the Contact is erased"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The normalized destination address; null when the Contact had none, and once an Erasure anonymized the message"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the person received; null on every Channel but email, for a message that was not sent, and once the Contact is erased",
+            "x-untrusted": true
+          },
+          "broadcastId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Broadcast that sent the message; null on every other kind"
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation that sent the message; null on every other kind"
+          },
+          "templateId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Template the send referenced"
+          },
+          "deliveryState": {
+            "$ref": "#/components/schemas/MessageDeliveryState",
+            "description": "Where the message is in its delivery"
+          },
+          "skippedReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkippedReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a `skipped` message was skipped; null on every other delivery state"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state",
+            "x-untrusted": true
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "True when a Test inbox took the message: it was captured and reached nobody"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the send was claimed, before the provider was called"
+          }
+        },
+        "description": "One message the Workspace sent or decided not to send, on any Channel"
+      },
       "SiteMomentScheduleInput": {
         "type": "object",
         "required": ["kind", "at"],
@@ -58592,90 +58885,6 @@
           "testIgnored",
           "testRejected"
         ]
-      },
-      "SiteTransactionalEmailChannel": {
-        "type": "string",
-        "enum": ["email"],
-        "description": "The channel a transactional send went out on (email today; sms reserved)"
-      },
-      "SiteTransactionalEmailDeliveryState": {
-        "type": "string",
-        "enum": ["pending", "sent", "suppressed", "failed", "unconfirmed"],
-        "description": "Outcome of a transactional send"
-      },
-      "SiteTransactionalEmailResource": {
-        "type": "object",
-        "required": [
-          "id",
-          "channel",
-          "destination",
-          "templateId",
-          "contactId",
-          "deliveryState",
-          "error",
-          "captured",
-          "createdAt"
-        ],
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "Unique identifier"
-          },
-          "channel": {
-            "$ref": "#/components/schemas/SiteTransactionalEmailChannel",
-            "description": "The channel this send went out on"
-          },
-          "destination": {
-            "type": "string",
-            "description": "Normalized (lower-cased) destination address"
-          },
-          "templateId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The id of the Template rendered at send time (bound by reference), null once that Template is deleted"
-          },
-          "contactId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The contact this destination resolved to, when one existed"
-          },
-          "deliveryState": {
-            "$ref": "#/components/schemas/SiteTransactionalEmailDeliveryState",
-            "description": "Outcome of the send"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider error message, present when the delivery state is `failed`"
-          },
-          "captured": {
-            "type": "boolean",
-            "description": "True when the send went through a Test inbox: captured, not delivered"
-          },
-          "createdAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "Creation timestamp"
-          }
-        },
-        "description": "One transactional send: the durable, read-only trace of an `/api/emails` call"
       },
       "SiteUndoEmailChangeInput": {
         "type": "object",

@@ -1477,6 +1477,12 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 	SiteMembershipsUpdate(ctx context.Context, req *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams) (*SiteMembershipResource, error)
+	// SiteMessagesList implements SiteMessages_list operation.
+	//
+	// List the Workspace's messages of every kind and Channel, newest first.
+	//
+	// GET /workspaces/{workspaceId}/messages
+	SiteMessagesList(ctx context.Context, params SiteMessagesListParams) (*SiteMessagesListOK, error)
 	// SiteOAuthConsent implements SiteOAuth_consent operation.
 	//
 	// Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
@@ -2428,12 +2434,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}/verify
 	SiteTrackingDomainsVerify(ctx context.Context, params SiteTrackingDomainsVerifyParams) (*TrackingDomainResource, error)
-	// SiteTransactionalEmailsList implements SiteTransactionalEmails_list operation.
-	//
-	// List transactional sends, most recent first.
-	//
-	// GET /workspaces/{workspaceId}/transactional-emails
-	SiteTransactionalEmailsList(ctx context.Context, params SiteTransactionalEmailsListParams) (*SiteTransactionalEmailsListOK, error)
 	// SiteUserCredentialsDelete implements SiteUserCredentials_delete operation.
 	//
 	// Revoke every Personal token and Agent connection of the authenticated User, in every Workspace, with

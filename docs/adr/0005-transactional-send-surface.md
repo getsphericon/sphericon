@@ -87,3 +87,11 @@ every operation that creates or acts, not by the send (ADR 0222); the claim, the
 Sending-domain gate and the freeze check now run inside the shared Outbound send module rather
 than in the HTTP handler. A reversible hold on the Workspace or its Sending domain is returned to
 the client as a 4xx, not recorded as a failed send.
+
+## Amendment: the console lists every Message in one place
+
+The page "Transactional emails" is now "Messages" (`/workspaces/{workspaceId}/messages`): the
+Workspace's Outbound messages of every kind and Channel, newest first, the same list the external
+API's `GET /messages` reads. A Transactional send is that list narrowed by its kind. A message shows
+the delivery state of the external API, so a Transactional send skipped by Suppression reads as
+skipped with the reason beside it, where the old page showed "Suppressed".

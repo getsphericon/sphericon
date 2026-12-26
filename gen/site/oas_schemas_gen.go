@@ -36778,6 +36778,93 @@ func (s *MessageDeliveryEventProperties) SetErrorCode(val OptString) {
 	s.ErrorCode = val
 }
 
+// Where a Message is in its delivery: what the send decided (`pending`, claimed and unanswered;
+// `sent`, accepted by the provider; `skipped`; `failed`; `unconfirmed`, the provider's answer never
+// came) and what the provider reported since.
+// Ref: #/components/schemas/MessageDeliveryState
+type MessageDeliveryState string
+
+const (
+	MessageDeliveryStatePending     MessageDeliveryState = "pending"
+	MessageDeliveryStateSent        MessageDeliveryState = "sent"
+	MessageDeliveryStateSkipped     MessageDeliveryState = "skipped"
+	MessageDeliveryStateFailed      MessageDeliveryState = "failed"
+	MessageDeliveryStateUnconfirmed MessageDeliveryState = "unconfirmed"
+	MessageDeliveryStateDelivered   MessageDeliveryState = "delivered"
+	MessageDeliveryStateBounced     MessageDeliveryState = "bounced"
+	MessageDeliveryStateUndelivered MessageDeliveryState = "undelivered"
+)
+
+// AllValues returns all MessageDeliveryState values.
+func (MessageDeliveryState) AllValues() []MessageDeliveryState {
+	return []MessageDeliveryState{
+		MessageDeliveryStatePending,
+		MessageDeliveryStateSent,
+		MessageDeliveryStateSkipped,
+		MessageDeliveryStateFailed,
+		MessageDeliveryStateUnconfirmed,
+		MessageDeliveryStateDelivered,
+		MessageDeliveryStateBounced,
+		MessageDeliveryStateUndelivered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageDeliveryState) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageDeliveryStatePending:
+		return []byte(s), nil
+	case MessageDeliveryStateSent:
+		return []byte(s), nil
+	case MessageDeliveryStateSkipped:
+		return []byte(s), nil
+	case MessageDeliveryStateFailed:
+		return []byte(s), nil
+	case MessageDeliveryStateUnconfirmed:
+		return []byte(s), nil
+	case MessageDeliveryStateDelivered:
+		return []byte(s), nil
+	case MessageDeliveryStateBounced:
+		return []byte(s), nil
+	case MessageDeliveryStateUndelivered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageDeliveryState) UnmarshalText(data []byte) error {
+	switch MessageDeliveryState(data) {
+	case MessageDeliveryStatePending:
+		*s = MessageDeliveryStatePending
+		return nil
+	case MessageDeliveryStateSent:
+		*s = MessageDeliveryStateSent
+		return nil
+	case MessageDeliveryStateSkipped:
+		*s = MessageDeliveryStateSkipped
+		return nil
+	case MessageDeliveryStateFailed:
+		*s = MessageDeliveryStateFailed
+		return nil
+	case MessageDeliveryStateUnconfirmed:
+		*s = MessageDeliveryStateUnconfirmed
+		return nil
+	case MessageDeliveryStateDelivered:
+		*s = MessageDeliveryStateDelivered
+		return nil
+	case MessageDeliveryStateBounced:
+		*s = MessageDeliveryStateBounced
+		return nil
+	case MessageDeliveryStateUndelivered:
+		*s = MessageDeliveryStateUndelivered
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What a test of an Enrollment's own message asks of it: that it was opened (an email Step's message
 // only) or clicked.
 // Ref: #/components/schemas/MessageEngagement
@@ -36900,6 +36987,70 @@ func (s *MessageFailedHistoryEventAction) UnmarshalText(data []byte) error {
 	switch MessageFailedHistoryEventAction(data) {
 	case MessageFailedHistoryEventActionMessageFailed:
 		*s = MessageFailedHistoryEventActionMessageFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What asked for the message.
+// Ref: #/components/schemas/MessageKind
+type MessageKind string
+
+const (
+	MessageKindBroadcast     MessageKind = "broadcast"
+	MessageKindAutomation    MessageKind = "automation"
+	MessageKindTransactional MessageKind = "transactional"
+	MessageKindConfirmation  MessageKind = "confirmation"
+	MessageKindPreference    MessageKind = "preference"
+)
+
+// AllValues returns all MessageKind values.
+func (MessageKind) AllValues() []MessageKind {
+	return []MessageKind{
+		MessageKindBroadcast,
+		MessageKindAutomation,
+		MessageKindTransactional,
+		MessageKindConfirmation,
+		MessageKindPreference,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageKind) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageKindBroadcast:
+		return []byte(s), nil
+	case MessageKindAutomation:
+		return []byte(s), nil
+	case MessageKindTransactional:
+		return []byte(s), nil
+	case MessageKindConfirmation:
+		return []byte(s), nil
+	case MessageKindPreference:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageKind) UnmarshalText(data []byte) error {
+	switch MessageKind(data) {
+	case MessageKindBroadcast:
+		*s = MessageKindBroadcast
+		return nil
+	case MessageKindAutomation:
+		*s = MessageKindAutomation
+		return nil
+	case MessageKindTransactional:
+		*s = MessageKindTransactional
+		return nil
+	case MessageKindConfirmation:
+		*s = MessageKindConfirmation
+		return nil
+	case MessageKindPreference:
+		*s = MessageKindPreference
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -83270,6 +83421,247 @@ type SiteMembershipsDeleteNoContent struct{}
 // SiteMembershipsResetSecondFactorNoContent is response for SiteMembershipsResetSecondFactor operation.
 type SiteMembershipsResetSecondFactorNoContent struct{}
 
+// One message the Workspace sent or decided not to send, on any Channel.
+// Ref: #/components/schemas/SiteMessageResource
+type SiteMessageResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// What asked for the message.
+	Kind MessageKind `json:"kind"`
+	// The delivery channel.
+	Channel ChannelStateChannel `json:"channel"`
+	// The Contact the message is for; null when its address belongs to no Contact, and once the Contact is
+	// erased.
+	ContactID NilEntityID `json:"contactId"`
+	// The normalized destination address; null when the Contact had none, and once an Erasure anonymized
+	// the message.
+	Destination NilString `json:"destination"`
+	// The subject the person received; null on every Channel but email, for a message that was not sent,
+	// and once the Contact is erased.
+	Subject NilString `json:"subject"`
+	// The Broadcast that sent the message; null on every other kind.
+	BroadcastID NilEntityID `json:"broadcastId"`
+	// The Automation that sent the message; null on every other kind.
+	AutomationID NilEntityID `json:"automationId"`
+	// The Template the send referenced.
+	TemplateID NilEntityID `json:"templateId"`
+	// Where the message is in its delivery.
+	DeliveryState MessageDeliveryState `json:"deliveryState"`
+	// Why a `skipped` message was skipped; null on every other delivery state.
+	SkippedReason NilSkippedReason `json:"skippedReason"`
+	// What a `failed` message failed with, in the provider's or the renderer's words; null on every other
+	// delivery state.
+	Error NilString `json:"error"`
+	// True when a Test inbox took the message: it was captured and reached nobody.
+	Captured bool `json:"captured"`
+	// When the send was claimed, before the provider was called.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteMessageResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteMessageResource) GetKind() MessageKind {
+	return s.Kind
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteMessageResource) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SiteMessageResource) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetDestination returns the value of Destination.
+func (s *SiteMessageResource) GetDestination() NilString {
+	return s.Destination
+}
+
+// GetSubject returns the value of Subject.
+func (s *SiteMessageResource) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *SiteMessageResource) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *SiteMessageResource) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetTemplateID returns the value of TemplateID.
+func (s *SiteMessageResource) GetTemplateID() NilEntityID {
+	return s.TemplateID
+}
+
+// GetDeliveryState returns the value of DeliveryState.
+func (s *SiteMessageResource) GetDeliveryState() MessageDeliveryState {
+	return s.DeliveryState
+}
+
+// GetSkippedReason returns the value of SkippedReason.
+func (s *SiteMessageResource) GetSkippedReason() NilSkippedReason {
+	return s.SkippedReason
+}
+
+// GetError returns the value of Error.
+func (s *SiteMessageResource) GetError() NilString {
+	return s.Error
+}
+
+// GetCaptured returns the value of Captured.
+func (s *SiteMessageResource) GetCaptured() bool {
+	return s.Captured
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteMessageResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteMessageResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteMessageResource) SetKind(val MessageKind) {
+	s.Kind = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteMessageResource) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SiteMessageResource) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *SiteMessageResource) SetDestination(val NilString) {
+	s.Destination = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SiteMessageResource) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *SiteMessageResource) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *SiteMessageResource) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetTemplateID sets the value of TemplateID.
+func (s *SiteMessageResource) SetTemplateID(val NilEntityID) {
+	s.TemplateID = val
+}
+
+// SetDeliveryState sets the value of DeliveryState.
+func (s *SiteMessageResource) SetDeliveryState(val MessageDeliveryState) {
+	s.DeliveryState = val
+}
+
+// SetSkippedReason sets the value of SkippedReason.
+func (s *SiteMessageResource) SetSkippedReason(val NilSkippedReason) {
+	s.SkippedReason = val
+}
+
+// SetError sets the value of Error.
+func (s *SiteMessageResource) SetError(val NilString) {
+	s.Error = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *SiteMessageResource) SetCaptured(val bool) {
+	s.Captured = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteMessageResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// Paginated response.
+type SiteMessagesListOK struct {
+	// List of items.
+	Items []SiteMessageResource `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteMessagesListOK) GetItems() []SiteMessageResource {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteMessagesListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteMessagesListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteMessagesListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteMessagesListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteMessagesListOK) SetItems(val []SiteMessageResource) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteMessagesListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteMessagesListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteMessagesListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteMessagesListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 // The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock.
 // Ref: #/components/schemas/SiteMomentScheduleInput
 type SiteMomentScheduleInput struct {
@@ -96252,284 +96644,6 @@ func (s *SiteTrackingOutcome) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// The channel a transactional send went out on (email today; sms reserved).
-// Ref: #/components/schemas/SiteTransactionalEmailChannel
-type SiteTransactionalEmailChannel string
-
-const (
-	SiteTransactionalEmailChannelEmail SiteTransactionalEmailChannel = "email"
-)
-
-// AllValues returns all SiteTransactionalEmailChannel values.
-func (SiteTransactionalEmailChannel) AllValues() []SiteTransactionalEmailChannel {
-	return []SiteTransactionalEmailChannel{
-		SiteTransactionalEmailChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteTransactionalEmailChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteTransactionalEmailChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteTransactionalEmailChannel) UnmarshalText(data []byte) error {
-	switch SiteTransactionalEmailChannel(data) {
-	case SiteTransactionalEmailChannelEmail:
-		*s = SiteTransactionalEmailChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Outcome of a transactional send.
-// Ref: #/components/schemas/SiteTransactionalEmailDeliveryState
-type SiteTransactionalEmailDeliveryState string
-
-const (
-	SiteTransactionalEmailDeliveryStatePending     SiteTransactionalEmailDeliveryState = "pending"
-	SiteTransactionalEmailDeliveryStateSent        SiteTransactionalEmailDeliveryState = "sent"
-	SiteTransactionalEmailDeliveryStateSuppressed  SiteTransactionalEmailDeliveryState = "suppressed"
-	SiteTransactionalEmailDeliveryStateFailed      SiteTransactionalEmailDeliveryState = "failed"
-	SiteTransactionalEmailDeliveryStateUnconfirmed SiteTransactionalEmailDeliveryState = "unconfirmed"
-)
-
-// AllValues returns all SiteTransactionalEmailDeliveryState values.
-func (SiteTransactionalEmailDeliveryState) AllValues() []SiteTransactionalEmailDeliveryState {
-	return []SiteTransactionalEmailDeliveryState{
-		SiteTransactionalEmailDeliveryStatePending,
-		SiteTransactionalEmailDeliveryStateSent,
-		SiteTransactionalEmailDeliveryStateSuppressed,
-		SiteTransactionalEmailDeliveryStateFailed,
-		SiteTransactionalEmailDeliveryStateUnconfirmed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteTransactionalEmailDeliveryState) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteTransactionalEmailDeliveryStatePending:
-		return []byte(s), nil
-	case SiteTransactionalEmailDeliveryStateSent:
-		return []byte(s), nil
-	case SiteTransactionalEmailDeliveryStateSuppressed:
-		return []byte(s), nil
-	case SiteTransactionalEmailDeliveryStateFailed:
-		return []byte(s), nil
-	case SiteTransactionalEmailDeliveryStateUnconfirmed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteTransactionalEmailDeliveryState) UnmarshalText(data []byte) error {
-	switch SiteTransactionalEmailDeliveryState(data) {
-	case SiteTransactionalEmailDeliveryStatePending:
-		*s = SiteTransactionalEmailDeliveryStatePending
-		return nil
-	case SiteTransactionalEmailDeliveryStateSent:
-		*s = SiteTransactionalEmailDeliveryStateSent
-		return nil
-	case SiteTransactionalEmailDeliveryStateSuppressed:
-		*s = SiteTransactionalEmailDeliveryStateSuppressed
-		return nil
-	case SiteTransactionalEmailDeliveryStateFailed:
-		*s = SiteTransactionalEmailDeliveryStateFailed
-		return nil
-	case SiteTransactionalEmailDeliveryStateUnconfirmed:
-		*s = SiteTransactionalEmailDeliveryStateUnconfirmed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// One transactional send: the durable, read-only trace of an `/api/emails` call.
-// Ref: #/components/schemas/SiteTransactionalEmailResource
-type SiteTransactionalEmailResource struct {
-	// Unique identifier.
-	ID EntityID `json:"id"`
-	// The channel this send went out on.
-	Channel SiteTransactionalEmailChannel `json:"channel"`
-	// Normalized (lower-cased) destination address.
-	Destination string `json:"destination"`
-	// The id of the Template rendered at send time (bound by reference), null once that Template is
-	// deleted.
-	TemplateID NilEntityID `json:"templateId"`
-	// The contact this destination resolved to, when one existed.
-	ContactID NilEntityID `json:"contactId"`
-	// Outcome of the send.
-	DeliveryState SiteTransactionalEmailDeliveryState `json:"deliveryState"`
-	// Provider error message, present when the delivery state is `failed`.
-	Error NilString `json:"error"`
-	// True when the send went through a Test inbox: captured, not delivered.
-	Captured bool `json:"captured"`
-	// Creation timestamp.
-	CreatedAt Timestamp `json:"createdAt"`
-}
-
-// GetID returns the value of ID.
-func (s *SiteTransactionalEmailResource) GetID() EntityID {
-	return s.ID
-}
-
-// GetChannel returns the value of Channel.
-func (s *SiteTransactionalEmailResource) GetChannel() SiteTransactionalEmailChannel {
-	return s.Channel
-}
-
-// GetDestination returns the value of Destination.
-func (s *SiteTransactionalEmailResource) GetDestination() string {
-	return s.Destination
-}
-
-// GetTemplateID returns the value of TemplateID.
-func (s *SiteTransactionalEmailResource) GetTemplateID() NilEntityID {
-	return s.TemplateID
-}
-
-// GetContactID returns the value of ContactID.
-func (s *SiteTransactionalEmailResource) GetContactID() NilEntityID {
-	return s.ContactID
-}
-
-// GetDeliveryState returns the value of DeliveryState.
-func (s *SiteTransactionalEmailResource) GetDeliveryState() SiteTransactionalEmailDeliveryState {
-	return s.DeliveryState
-}
-
-// GetError returns the value of Error.
-func (s *SiteTransactionalEmailResource) GetError() NilString {
-	return s.Error
-}
-
-// GetCaptured returns the value of Captured.
-func (s *SiteTransactionalEmailResource) GetCaptured() bool {
-	return s.Captured
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteTransactionalEmailResource) GetCreatedAt() Timestamp {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *SiteTransactionalEmailResource) SetID(val EntityID) {
-	s.ID = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *SiteTransactionalEmailResource) SetChannel(val SiteTransactionalEmailChannel) {
-	s.Channel = val
-}
-
-// SetDestination sets the value of Destination.
-func (s *SiteTransactionalEmailResource) SetDestination(val string) {
-	s.Destination = val
-}
-
-// SetTemplateID sets the value of TemplateID.
-func (s *SiteTransactionalEmailResource) SetTemplateID(val NilEntityID) {
-	s.TemplateID = val
-}
-
-// SetContactID sets the value of ContactID.
-func (s *SiteTransactionalEmailResource) SetContactID(val NilEntityID) {
-	s.ContactID = val
-}
-
-// SetDeliveryState sets the value of DeliveryState.
-func (s *SiteTransactionalEmailResource) SetDeliveryState(val SiteTransactionalEmailDeliveryState) {
-	s.DeliveryState = val
-}
-
-// SetError sets the value of Error.
-func (s *SiteTransactionalEmailResource) SetError(val NilString) {
-	s.Error = val
-}
-
-// SetCaptured sets the value of Captured.
-func (s *SiteTransactionalEmailResource) SetCaptured(val bool) {
-	s.Captured = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteTransactionalEmailResource) SetCreatedAt(val Timestamp) {
-	s.CreatedAt = val
-}
-
-// Paginated response.
-type SiteTransactionalEmailsListOK struct {
-	// List of items.
-	Items []SiteTransactionalEmailResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *SiteTransactionalEmailsListOK) GetItems() []SiteTransactionalEmailResource {
-	return s.Items
-}
-
-// GetPage returns the value of Page.
-func (s *SiteTransactionalEmailsListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *SiteTransactionalEmailsListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *SiteTransactionalEmailsListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *SiteTransactionalEmailsListOK) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *SiteTransactionalEmailsListOK) SetItems(val []SiteTransactionalEmailResource) {
-	s.Items = val
-}
-
-// SetPage sets the value of Page.
-func (s *SiteTransactionalEmailsListOK) SetPage(val int32) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *SiteTransactionalEmailsListOK) SetPageSize(val int32) {
-	s.PageSize = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *SiteTransactionalEmailsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *SiteTransactionalEmailsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
 }
 
 // Restore the login address using the recovery link mailed to the former address.

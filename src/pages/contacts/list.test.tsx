@@ -54,6 +54,7 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
+import { formatDay, startOfDay } from '../../utils/datetime.ts'
 import { ContactImportPage } from './importPage.tsx'
 import { NewContactImportModal } from './importUpload.tsx'
 import { ContactsListPage } from './list.tsx'
@@ -262,6 +263,36 @@ test('the text, Tags and countries in the URL search filter the request and show
   await expect
     .element(screen.getByRole('button', { name: /^Tags/ }).getByText('vip', { exact: true }))
     .toBeVisible()
+})
+
+test('the dates in the URL search filter the request and show on their controls', async () => {
+  const createdAfter = startOfDay('2026-03-01')
+  const updatedAfter = startOfDay('2026-03-05')
+  const requested: { createdAfter: string | null; updatedAfter: string | null }[] = []
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
+      const params = new URL(request.url).searchParams
+      requested.push({
+        createdAfter: params.get('createdAfter'),
+        updatedAfter: params.get('updatedAfter'),
+      })
+      return HttpResponse.json(page([ALICE]))
+    }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { createdAfter, updatedAfter }),
+  )
+
+  await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
+  expect(requested).toEqual([{ createdAfter, updatedAfter }])
+  await expect
+    .element(screen.getByRole('button', { name: 'Created since' }))
+    .toHaveTextContent(`Created since: ${formatDay('2026-03-01', 'en')}`)
+  await expect
+    .element(screen.getByRole('button', { name: 'Updated since' }))
+    .toHaveTextContent(`Updated since: ${formatDay('2026-03-05', 'en')}`)
 })
 
 test('picking a Tag puts it in the URL search and keeps the text search', async () => {

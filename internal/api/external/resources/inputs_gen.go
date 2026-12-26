@@ -892,10 +892,12 @@ func (c *InputsImpl) MessageStyleIn(source external.MessageStyleInput) emailbloc
 }
 func (c *InputsImpl) MessagesListFilter(source external.MessagesListParams) outboundmessages.ListFilter {
 	var outboundmessagesListFilter outboundmessages.ListFilter
+	// outboundmessagesListFilter.Search: ignore
 	outboundmessagesListFilter.BroadcastID = entityIDPtrIn(source.BroadcastID)
 	outboundmessagesListFilter.AutomationID = entityIDPtrIn(source.AutomationID)
-	outboundmessagesListFilter.Kind = messageKindIn(c, source.Kind)
-	outboundmessagesListFilter.DeliveryState = messageDeliveryStateIn(c, source.DeliveryState)
+	outboundmessagesListFilter.Kinds = messageKindsIn(c, source.Kind)
+	// outboundmessagesListFilter.Channels: ignore
+	outboundmessagesListFilter.DeliveryStates = messageDeliveryStatesIn(c, source.DeliveryState)
 	outboundmessagesListFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
 	outboundmessagesListFilter.CreatedBefore = optTimestampIn(source.CreatedBefore)
 	return outboundmessagesListFilter

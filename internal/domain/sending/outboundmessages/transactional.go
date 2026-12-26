@@ -8,6 +8,8 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -23,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
@@ -186,37 +189,49 @@ func (m *Module) ForContact(ctx context.Context, s *ent.Scoped, contactID int64,
 
 // ListFilter narrows the list of the Workspace's messages; the zero value keeps them all.
 type ListFilter struct {
+	// Search keeps the messages whose destination contains it, ignoring case.
+	Search string
 	// BroadcastID and AutomationID keep the messages of the one Broadcast or Automation.
 	BroadcastID, AutomationID *int64
-	// Kind keeps the messages of one kind, and DeliveryState the ones in that state now
-	// (DeliveryStateOf). An empty one keeps every message.
-	Kind          messagekind.Kind
-	DeliveryState DeliveryState
-	// CreatedAfter and CreatedBefore keep the messages whose send was decided from the one moment up
-	// to, and not including, the other: a zero one is unbounded.
+	// Kinds keeps the messages of these kinds, Channels the ones on these Channels and
+	// DeliveryStates the ones in one of these states now (DeliveryStateOf). An empty one keeps
+	// every message.
+	Kinds          []messagekind.Kind
+	Channels       []channels.Channel
+	DeliveryStates []DeliveryState
+	// CreatedAfter and CreatedBefore keep the messages first claimed (claimed_at, a Message's public
+	// createdAt) from the one moment up to, and not including, the other: a zero one is unbounded.
 	CreatedAfter, CreatedBefore time.Time
 }
 
 // where is the filter as the predicates a message query takes.
 func (f ListFilter) where() []predicate.OutboundMessage {
 	var out []predicate.OutboundMessage
+	if f.Search != "" {
+		out = append(out, outboundmessage.DestinationContainsFold(f.Search))
+	}
 	if f.BroadcastID != nil {
 		out = append(out, outboundmessage.BroadcastID(*f.BroadcastID))
 	}
 	if f.AutomationID != nil {
 		out = append(out, outboundmessage.AutomationID(*f.AutomationID))
 	}
-	if f.Kind != "" {
-		out = append(out, outboundmessage.KindEQ(f.Kind))
+	if len(f.Kinds) > 0 {
+		out = append(out, outboundmessage.KindIn(f.Kinds...))
 	}
-	if f.DeliveryState != "" {
-		out = append(out, inDeliveryState(f.DeliveryState))
+	if len(f.Channels) > 0 {
+		out = append(out, outboundmessage.ChannelIn(f.Channels...))
+	}
+	if len(f.DeliveryStates) > 0 {
+		out = append(out, outboundmessage.Or(lo.Map(f.DeliveryStates, func(state DeliveryState, _ int) predicate.OutboundMessage {
+			return inDeliveryState(state)
+		})...))
 	}
 	if !f.CreatedAfter.IsZero() {
-		out = append(out, outboundmessage.CreatedAtGTE(f.CreatedAfter))
+		out = append(out, outboundmessage.ClaimedAtGTE(f.CreatedAfter))
 	}
 	if !f.CreatedBefore.IsZero() {
-		out = append(out, outboundmessage.CreatedAtLT(f.CreatedBefore))
+		out = append(out, outboundmessage.ClaimedAtLT(f.CreatedBefore))
 	}
 	return out
 }

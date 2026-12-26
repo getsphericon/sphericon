@@ -63,7 +63,7 @@ func TestAListOfADeliveryStateHoldsTheMessagesThatShowIt(t *testing.T) {
 				return outboundmessages.DeliveryStateOf(msg) == state
 			})
 
-			listed := messageIDs(messagesBy(t, m, s, outboundmessages.ListFilter{DeliveryState: state}))
+			listed := messageIDs(messagesBy(t, m, s, outboundmessages.ListFilter{DeliveryStates: []outboundmessages.DeliveryState{state}}))
 
 			assert.Contains(t, listed, c.message)
 			assert.Equal(t, messageIDs(showing), listed)

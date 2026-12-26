@@ -384,6 +384,11 @@ func WorkspacesWorkspaceIdLiveEvents(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/live-events").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdMessages is the link of the app's page /workspaces/$workspaceId/messages.
+func WorkspacesWorkspaceIdMessages(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/messages").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdOnsiteForms is the link of the app's page /workspaces/$workspaceId/onsite-forms.
 func WorkspacesWorkspaceIdOnsiteForms(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/onsite-forms").Link(workspaceId)
@@ -687,9 +692,4 @@ func WorkspacesWorkspaceIdTopics(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdTopicsNew is the link of the app's page /workspaces/$workspaceId/topics/new.
 func WorkspacesWorkspaceIdTopicsNew(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/topics/new").Link(workspaceId)
-}
-
-// WorkspacesWorkspaceIdTransactionalEmails is the link of the app's page /workspaces/$workspaceId/transactional-emails.
-func WorkspacesWorkspaceIdTransactionalEmails(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/transactional-emails").Link(workspaceId)
 }

@@ -65,6 +65,7 @@ export default interface Resources {
       "noRecords": "No events yet",
       "occurredAt": "Occurred at",
       "openContact": "Open contact profile",
+      "period": "Period",
       "properties": "Properties",
       "subject": "Subject",
       "subjectId": "Subject ID",
@@ -94,6 +95,7 @@ export default interface Resources {
       "exportErrorTitle": "Failed to export contact data",
       "firingsLoadErrorTitle": "Failed to load firings",
       "loadErrorTitle": "Failed to load contacts",
+      "messagesLoadErrorTitle": "Failed to load messages",
       "ruleDeleteErrorTitle": "Failed to delete rule",
       "ruleDryRunErrorTitle": "Failed to try the rule",
       "ruleLoadErrorTitle": "Failed to load rules",
@@ -113,8 +115,7 @@ export default interface Resources {
       "topicArchiveErrorTitle": "Failed to archive topic",
       "topicLoadErrorTitle": "Failed to load topics",
       "topicRestoreErrorTitle": "Failed to restore topic",
-      "topicSaveErrorTitle": "Failed to save topic",
-      "transactionalEmailsLoadErrorTitle": "Failed to load transactional emails"
+      "topicSaveErrorTitle": "Failed to save topic"
     },
     "analytics": {
       "channels": {
@@ -2184,6 +2185,7 @@ export default interface Resources {
       "confirmationRequestConfirmed": "The address is already confirmed; nothing was sent",
       "confirmationRequestError": "Could not send the confirmation request",
       "confirmationRequestSent": "The confirmation email is on its way",
+      "createdSinceFilter": "Created since",
       "detailsTitle": "Details",
       "emailBrand": "Brand",
       "emailConfirmedAt": "Confirmed",
@@ -2328,7 +2330,8 @@ export default interface Resources {
       "trackingSince": "Since {{at}}",
       "trackingState": "Tracking",
       "trackingTitle": "Engagement tracking",
-      "updatedAt": "Updated at"
+      "updatedAt": "Updated at",
+      "updatedSinceFilter": "Updated since"
     },
     "createWorkspace": {
       "errorTitle": "Could not create the workspace",
@@ -2365,6 +2368,13 @@ export default interface Resources {
       "rowsOne": "{count} row",
       "selectAll": "Select all rows on the page",
       "selectRow": "Select row"
+    },
+    "dateFilter": {
+      "anyTime": "Any time",
+      "last30Days": "Last 30 days",
+      "last7Days": "Last 7 days",
+      "since": "{{filter}}: {{day}}",
+      "today": "Today"
     },
     "deletedWorkspaces": {
       "erasedOn": "erased {{date}}",
@@ -2784,6 +2794,37 @@ export default interface Resources {
       "revenue": "Revenue",
       "stillAccruing": "Still accruing until {{date}}"
     },
+    "messages": {
+      "captured": "Captured, not delivered",
+      "channelLabel": "Channel",
+      "destinationLabel": "Recipient",
+      "errorLabel": "Error",
+      "kind": {
+        "automation": "Automation",
+        "broadcast": "Broadcast",
+        "confirmation": "Confirmation",
+        "preference": "Preference link",
+        "transactional": "Transactional"
+      },
+      "kindLabel": "Kind",
+      "noRecords": "No messages yet",
+      "period": "Sent",
+      "searchPlaceholder": "Search by recipient",
+      "sentAtLabel": "Sent at",
+      "status": {
+        "bounced": "Bounced",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "pending": "Pending",
+        "sent": "Sent",
+        "skipped": "Skipped",
+        "unconfirmed": "Unconfirmed",
+        "undelivered": "Undelivered"
+      },
+      "statusLabel": "Status",
+      "subjectLabel": "Subject",
+      "title": "Messages"
+    },
     "missingPermission": "You do not have permission to add this. An Owner or Admin of this Workspace can give it to you.",
     "nav": {
       "activity": "Activity",
@@ -2798,6 +2839,7 @@ export default interface Resources {
       "customFields": "Custom fields",
       "docs": "Docs",
       "emails": "Emails",
+      "messages": "Messages",
       "onsiteForms": "On-site forms",
       "overview": "Overview",
       "people": "People",
@@ -2807,8 +2849,7 @@ export default interface Resources {
       "suppressions": "Suppression list",
       "tags": "Tags",
       "templates": "Templates",
-      "topics": "Topics",
-      "transactionalEmails": "Transactional emails"
+      "topics": "Topics"
     },
     "notFound": {
       "description": "The page you are looking for does not exist or has moved",
@@ -3149,6 +3190,7 @@ export default interface Resources {
       "domains": "A sending domain is the domain your email comes from, such as example.com",
       "enrollments": "An enrollment is one contact's way through an automation, step by step",
       "liveEvents": "What your data sources send, as it arrives, such as a page view or an order",
+      "messages": "A message is an email, text or Telegram message the workspace sent or skipped",
       "onsiteForms": "An on-site form is shown on your website, such as a popup that collects emails",
       "rules": "A rule acts at once when an event is recorded, such as tagging who viewed pricing",
       "segments": "A segment is saved conditions that select contacts, such as \"Bought this month\"",
@@ -3158,7 +3200,6 @@ export default interface Resources {
       "tags": "A tag is a label on a contact, such as \"VIP\"",
       "templates": "A template is an email that new messages start from, such as a newsletter layout",
       "topics": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
-      "transactionalEmails": "A transactional email is one your app sends to one person, such as a receipt",
       "webhooks": "A webhook sends events to your server as they happen, such as a delivered message"
     },
     "pageTitles": {
@@ -3663,7 +3704,6 @@ export default interface Resources {
         "anyAction": "Any action",
         "anyActor": "Anyone",
         "anyTarget": "Any target",
-        "anyTime": "Any time",
         "changedMarker": "changed",
         "chipActor": "Actor #{{value}}",
         "chipIp": "IP {{value}}",
@@ -3678,8 +3718,6 @@ export default interface Resources {
         "kindStaff": "Sphericon staff",
         "kindSystem": "System",
         "kindUser": "User",
-        "last30Days": "Last 30 days",
-        "last7Days": "Last 7 days",
         "loadError": "Failed to load the audit log",
         "noMatches": "No entries match the filters",
         "period": "Period",
@@ -3696,7 +3734,6 @@ export default interface Resources {
         "target": "Target",
         "targetType": "Target type",
         "time": "Time",
-        "today": "Today",
         "viaAgentConnection": "via {{client}} ({{host}})",
         "viaAgentConnectionNoHost": "via {{client}} (no host)",
         "viaPersonalToken": "via Personal token {{name}}",
@@ -5299,22 +5336,6 @@ export default interface Resources {
       "noRecords": "No topics yet",
       "rename": "Rename",
       "renameTitle": "Rename topic"
-    },
-    "transactionalEmails": {
-      "captured": "Captured, not delivered",
-      "destinationLabel": "Email",
-      "errorLabel": "Error",
-      "noRecords": "No transactional emails yet",
-      "sentAtLabel": "Sent at",
-      "status": {
-        "failed": "Failed",
-        "pending": "Pending",
-        "sent": "Sent",
-        "suppressed": "Suppressed",
-        "unconfirmed": "Unconfirmed"
-      },
-      "statusLabel": "Status",
-      "title": "Transactional emails"
     },
     "undoEmailChange": {
       "actionLabel": "Reset your password",

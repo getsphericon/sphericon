@@ -227,6 +227,12 @@ model SiteContactsListFilter {
 
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   @query(#{ explode: true }) leftTopic?: EntityId[];
+
+  /** Keeps the contacts created at this time or later */
+  @query createdAfter?: Timestamp;
+
+  /** Keeps the contacts last changed at this time or later */
+  @query updatedAfter?: Timestamp;
 }
 
 /** A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by */

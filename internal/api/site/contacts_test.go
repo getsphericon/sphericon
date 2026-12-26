@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -193,4 +194,31 @@ func TestSiteContactsListFiltersByTheTopicLeft(t *testing.T) {
 	assert.Equal(t, []string{fixtures.ContactBobEmail}, listed(fixtures.TopicProductUpdatesID))
 	assert.ElementsMatch(t, []string{fixtures.ContactAliceEmail, fixtures.ContactBobEmail}, listed(fixtures.TopicPromotionsID, fixtures.TopicProductUpdatesID))
 	assert.Empty(t, listed(fixtures.TopicGlobexID), "a Topic of another Workspace keeps nobody")
+}
+
+// The list keeps the Contacts created, and last changed, at the moment asked for or later: Liam was
+// created two days before the fixtures' instant, Sophia fifteen, and Emma four, changed a day before.
+func TestSiteContactsListFiltersByWhenCreatedAndChanged(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	since := siteapi.NewOptTimestamp(siteapi.Timestamp(env.FixturesNow().Add(-72 * time.Hour)))
+
+	ids := func(params siteapi.SiteContactsListParams) []siteapi.EntityID {
+		params.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+		res, err := c.SiteContactsList(t.Context(), params)
+		require.NoError(t, err)
+		out := make([]siteapi.EntityID, 0, len(res.Items))
+		for _, item := range res.Items {
+			out = append(out, item.ID)
+		}
+		return out
+	}
+	liam := testhelper.EID[siteapi.EntityID](fixtures.ContactLiamID)
+	emma := testhelper.EID[siteapi.EntityID](fixtures.ContactEmmaID)
+
+	python := siteapi.NewOptString(".python@codebasics.dev")
+	assert.Equal(t, []siteapi.EntityID{liam}, ids(siteapi.SiteContactsListParams{Search: python, CreatedAfter: since}))
+	sql := siteapi.NewOptString("emma.sql@")
+	assert.Empty(t, ids(siteapi.SiteContactsListParams{Search: sql, CreatedAfter: since}))
+	assert.Equal(t, []siteapi.EntityID{emma}, ids(siteapi.SiteContactsListParams{Search: sql, UpdatedAfter: since}))
 }

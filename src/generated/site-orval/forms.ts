@@ -6343,6 +6343,11 @@ export const MessageDeliveredHistoryEvent = zod.object({
 export type MessageDeliveredHistoryEvent = zod.input<typeof MessageDeliveredHistoryEvent>;
 export type MessageDeliveredHistoryEventOutput = zod.output<typeof MessageDeliveredHistoryEvent>;
 
+export const MessageDeliveryState = zod.enum(['pending', 'sent', 'skipped', 'failed', 'unconfirmed', 'delivered', 'bounced', 'undelivered']).describe('Where a Message is in its delivery: what the send decided (`pending`, claimed and unanswered;\n`sent`, accepted by the provider; `skipped`; `failed`; `unconfirmed`, the provider\'s answer never\ncame) and what the provider reported since.');
+
+export type MessageDeliveryState = zod.input<typeof MessageDeliveryState>;
+export type MessageDeliveryStateOutput = zod.output<typeof MessageDeliveryState>;
+
 export const MessageOutcomeReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'invalid_content', 'provider_refused', 'settings_unusable', 'retries_exhausted', 'recipient_failed', 'provider_answer_unknown', 'lease_expired']);
 
 export type MessageOutcomeReason = zod.input<typeof MessageOutcomeReason>;
@@ -6378,6 +6383,11 @@ export const MessageFailedHistoryEvent = zod.object({
 
 export type MessageFailedHistoryEvent = zod.input<typeof MessageFailedHistoryEvent>;
 export type MessageFailedHistoryEventOutput = zod.output<typeof MessageFailedHistoryEvent>;
+
+export const MessageKind = zod.enum(['broadcast', 'automation', 'transactional', 'confirmation', 'preference']).describe('What asked for the message');
+
+export type MessageKind = zod.input<typeof MessageKind>;
+export type MessageKindOutput = zod.output<typeof MessageKind>;
 
 export const MessageReferenceEventProperties = zod.object({
   "broadcastId": zod.int().exactOptional(),
@@ -10112,6 +10122,26 @@ export const SiteMembershipResource = zod.object({
 export type SiteMembershipResource = zod.input<typeof SiteMembershipResource>;
 export type SiteMembershipResourceOutput = zod.output<typeof SiteMembershipResource>;
 
+export const SiteMessageResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "kind": MessageKind.describe('What asked for the message'),
+  "channel": ChannelStateChannel.describe('The delivery channel'),
+  "contactId": zod.union([EntityId,zod.null()]).describe('The Contact the message is for; null when its address belongs to no Contact, and once the Contact is erased'),
+  "destination": zod.union([zod.string(),zod.null()]).describe('The normalized destination address; null when the Contact had none, and once an Erasure anonymized the message'),
+  "subject": zod.union([zod.string(),zod.null()]).describe('The subject the person received; null on every Channel but email, for a message that was not sent, and once the Contact is erased'),
+  "broadcastId": zod.union([EntityId,zod.null()]).describe('The Broadcast that sent the message; null on every other kind'),
+  "automationId": zod.union([EntityId,zod.null()]).describe('The Automation that sent the message; null on every other kind'),
+  "templateId": zod.union([EntityId,zod.null()]).describe('The Template the send referenced'),
+  "deliveryState": MessageDeliveryState.describe('Where the message is in its delivery'),
+  "skippedReason": zod.union([SkippedReason,zod.null()]).describe('Why a `skipped` message was skipped; null on every other delivery state'),
+  "error": zod.union([zod.string(),zod.null()]).describe('What a `failed` message failed with, in the provider\'s or the renderer\'s words; null on every other delivery state'),
+  "captured": zod.boolean().describe('True when a Test inbox took the message: it was captured and reached nobody'),
+  "createdAt": Timestamp.describe('When the send was claimed, before the provider was called')
+}).describe('One message the Workspace sent or decided not to send, on any Channel');
+
+export type SiteMessageResource = zod.input<typeof SiteMessageResource>;
+export type SiteMessageResourceOutput = zod.output<typeof SiteMessageResource>;
+
 export const SiteNewPeoplePoint = zod.object({
   "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
   "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
@@ -12022,31 +12052,6 @@ export const SiteTrackingAttempt = zod.object({
 
 export type SiteTrackingAttempt = zod.input<typeof SiteTrackingAttempt>;
 export type SiteTrackingAttemptOutput = zod.output<typeof SiteTrackingAttempt>;
-
-export const SiteTransactionalEmailChannel = zod.enum(['email']).describe('The channel a transactional send went out on (email today; sms reserved)');
-
-export type SiteTransactionalEmailChannel = zod.input<typeof SiteTransactionalEmailChannel>;
-export type SiteTransactionalEmailChannelOutput = zod.output<typeof SiteTransactionalEmailChannel>;
-
-export const SiteTransactionalEmailDeliveryState = zod.enum(['pending', 'sent', 'suppressed', 'failed', 'unconfirmed']).describe('Outcome of a transactional send');
-
-export type SiteTransactionalEmailDeliveryState = zod.input<typeof SiteTransactionalEmailDeliveryState>;
-export type SiteTransactionalEmailDeliveryStateOutput = zod.output<typeof SiteTransactionalEmailDeliveryState>;
-
-export const SiteTransactionalEmailResource = zod.object({
-  "id": EntityId.describe('Unique identifier'),
-  "channel": SiteTransactionalEmailChannel.describe('The channel this send went out on'),
-  "destination": zod.string().describe('Normalized (lower-cased) destination address'),
-  "templateId": zod.union([EntityId,zod.null()]).describe('The id of the Template rendered at send time (bound by reference), null once that Template is deleted'),
-  "contactId": zod.union([EntityId,zod.null()]).describe('The contact this destination resolved to, when one existed'),
-  "deliveryState": SiteTransactionalEmailDeliveryState.describe('Outcome of the send'),
-  "error": zod.union([zod.string(),zod.null()]).describe('Provider error message, present when the delivery state is `failed`'),
-  "captured": zod.boolean().describe('True when the send went through a Test inbox: captured, not delivered'),
-  "createdAt": Timestamp.describe('Creation timestamp')
-}).describe('One transactional send: the durable, read-only trace of an `/api/emails` call');
-
-export type SiteTransactionalEmailResource = zod.input<typeof SiteTransactionalEmailResource>;
-export type SiteTransactionalEmailResourceOutput = zod.output<typeof SiteTransactionalEmailResource>;
 
 export const SiteUndoEmailChangeInput = zod.object({
   "token": zod.string()
@@ -14800,7 +14805,9 @@ export const SiteBulkTagApplicationsCreateQueryParams = zod.object({
   "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
   "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
   "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
-  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent'),
+  "createdAfter": Timestamp.exactOptional().describe('Keeps the contacts created at this time or later'),
+  "updatedAfter": Timestamp.exactOptional().describe('Keeps the contacts last changed at this time or later')
 })
 
 export const SiteBulkTagApplicationsCreateBody = SiteBulkTagInput
@@ -14823,7 +14830,9 @@ export const SiteBulkTagRemovalsCreateQueryParams = zod.object({
   "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
   "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
   "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
-  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent'),
+  "createdAfter": Timestamp.exactOptional().describe('Keeps the contacts created at this time or later'),
+  "updatedAfter": Timestamp.exactOptional().describe('Keeps the contacts last changed at this time or later')
 })
 
 export const SiteBulkTagRemovalsCreateBody = SiteBulkTagInput
@@ -15333,7 +15342,9 @@ export const SiteContactErasuresCreateQueryParams = zod.object({
   "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
   "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
   "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
-  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent'),
+  "createdAfter": Timestamp.exactOptional().describe('Keeps the contacts created at this time or later'),
+  "updatedAfter": Timestamp.exactOptional().describe('Keeps the contacts last changed at this time or later')
 })
 
 export const SiteContactErasuresCreateBody = SiteStartContactErasureInput
@@ -15524,7 +15535,9 @@ export const SiteContactTagCountsListQueryParams = zod.object({
   "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
   "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
   "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
-  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent'),
+  "createdAfter": Timestamp.exactOptional().describe('Keeps the contacts created at this time or later'),
+  "updatedAfter": Timestamp.exactOptional().describe('Keeps the contacts last changed at this time or later')
 })
 
 export const SiteContactTagCountsListResponse = zod.object({
@@ -15560,7 +15573,9 @@ export const SiteContactsListQueryParams = zod.object({
   "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
   "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
   "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
-  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent'),
+  "createdAfter": Timestamp.exactOptional().describe('Keeps the contacts created at this time or later'),
+  "updatedAfter": Timestamp.exactOptional().describe('Keeps the contacts last changed at this time or later')
 })
 
 export const SiteContactsListResponse = zod.object({
@@ -15878,7 +15893,9 @@ export const SiteContactCsvExportsCreateQueryParams = zod.object({
   "country": zod.array(CountryCode).exactOptional().describe('Keeps the contacts in any of these countries'),
   "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
   "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
-  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent')
+  "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent'),
+  "createdAfter": Timestamp.exactOptional().describe('Keeps the contacts created at this time or later'),
+  "updatedAfter": Timestamp.exactOptional().describe('Keeps the contacts last changed at this time or later')
 })
 
 export const SiteContactCsvExportsCreateBody = SiteContactCsvExportInput
@@ -16256,7 +16273,9 @@ export const SiteEventsListQueryParams = zod.object({
   "contactId": EntityId.exactOptional().describe('Filter by the Contact the event resolved to (the stable identity link)'),
   "broadcastId": EntityId.exactOptional().describe('Filter by the Broadcast whose message the event is about'),
   "automationId": EntityId.exactOptional().describe('Filter by the Automation the event is about (an Enrollment\'s, or the one whose message it\nis about)'),
-  "includeMachine": zod.boolean().exactOptional().describe('List the opens and clicks made by software (machine engagement) too; omitted, they are left out')
+  "includeMachine": zod.boolean().exactOptional().describe('List the opens and clicks made by software (machine engagement) too; omitted, they are left out'),
+  "createdAfter": Timestamp.exactOptional().describe('Only the events recorded at or after this time (`createdAt`)'),
+  "createdBefore": Timestamp.exactOptional().describe('Only the events recorded strictly before this time (`createdAt`)')
 })
 
 export const SiteEventsListResponse = zod.object({
@@ -16771,6 +16790,42 @@ export const SiteMembershipsResetSecondFactorParams = zod.object({
 })
 
 export const SiteMembershipsResetSecondFactorResponse = zod.void()
+
+
+/**
+ * List the Workspace's messages of every kind and Channel, newest first
+ */
+export const SiteMessagesListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const siteMessagesListQueryPageDefault = 1;
+export const siteMessagesListQueryPageMin = 1;
+
+export const siteMessagesListQueryPageSizeDefault = 25;
+export const siteMessagesListQueryPageSizeMin = 1;
+export const siteMessagesListQueryPageSizeMax = 100;
+
+
+
+export const SiteMessagesListQueryParams = zod.object({
+  "page": zod.int().min(siteMessagesListQueryPageMin).default(siteMessagesListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteMessagesListQueryPageSizeMin).max(siteMessagesListQueryPageSizeMax).default(siteMessagesListQueryPageSizeDefault).describe('Page size'),
+  "search": zod.string().exactOptional().describe('Only the messages whose destination contains this text, ignoring case'),
+  "kind": zod.array(MessageKind).exactOptional().describe('Only the messages of these kinds; every kind when absent'),
+  "channel": zod.array(ChannelStateChannel).exactOptional().describe('Only the messages on these Channels; every Channel when absent'),
+  "deliveryState": zod.array(MessageDeliveryState).exactOptional().describe('Only the messages in these delivery states now; every state when absent'),
+  "createdAfter": Timestamp.exactOptional().describe('Only the messages whose send was decided at or after this time (`createdAt`)'),
+  "createdBefore": Timestamp.exactOptional().describe('Only the messages whose send was decided strictly before this time (`createdAt`)')
+})
+
+export const SiteMessagesListResponse = zod.object({
+  "items": zod.array(SiteMessageResource).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**
@@ -18248,38 +18303,6 @@ export const SiteTrackingDomainsVerifyParams = zod.object({
 })
 
 export const SiteTrackingDomainsVerifyResponse = TrackingDomainResource
-
-
-/**
- * List transactional sends, most recent first
- */
-export const SiteTransactionalEmailsListParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
-})
-
-export const siteTransactionalEmailsListQueryPageDefault = 1;
-export const siteTransactionalEmailsListQueryPageMin = 1;
-
-export const siteTransactionalEmailsListQueryPageSizeDefault = 25;
-export const siteTransactionalEmailsListQueryPageSizeMin = 1;
-export const siteTransactionalEmailsListQueryPageSizeMax = 100;
-
-
-
-export const SiteTransactionalEmailsListQueryParams = zod.object({
-  "page": zod.int().min(siteTransactionalEmailsListQueryPageMin).default(siteTransactionalEmailsListQueryPageDefault).describe('Page number (1-based)'),
-  "pageSize": zod.int().min(siteTransactionalEmailsListQueryPageSizeMin).max(siteTransactionalEmailsListQueryPageSizeMax).default(siteTransactionalEmailsListQueryPageSizeDefault).describe('Page size'),
-  "search": zod.string().exactOptional().describe('Only sends whose normalized recipient address contains this text'),
-  "deliveryState": zod.array(SiteTransactionalEmailDeliveryState).exactOptional().describe('Only sends with one of these outcomes; every outcome when absent')
-})
-
-export const SiteTransactionalEmailsListResponse = zod.object({
-  "items": zod.array(SiteTransactionalEmailResource).describe('List of items'),
-  "page": zod.int().describe('Page number (1-based)'),
-  "pageSize": zod.int().describe('Page size'),
-  "totalItems": zod.int().describe('Total number of elements'),
-  "totalPages": zod.int().describe('Total number of pages')
-}).describe('Paginated response')
 
 
 /**

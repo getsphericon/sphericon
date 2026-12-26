@@ -66,6 +66,7 @@
     "noRecords": "Событий пока нет",
     "occurredAt": "Произошло",
     "openContact": "Открыть профиль контакта",
+    "period": "Период",
     "properties": "Свойства",
     "subject": "Субъект",
     "subjectId": "ID субъекта",
@@ -95,6 +96,7 @@
     "exportErrorTitle": "Не удалось экспортировать данные контакта",
     "firingsLoadErrorTitle": "Не удалось загрузить срабатывания",
     "loadErrorTitle": "Не удалось загрузить контакты",
+    "messagesLoadErrorTitle": "Не удалось загрузить сообщения",
     "ruleDeleteErrorTitle": "Не удалось удалить правило",
     "ruleDryRunErrorTitle": "Не удалось проверить правило",
     "ruleLoadErrorTitle": "Не удалось загрузить правила",
@@ -114,8 +116,7 @@
     "topicArchiveErrorTitle": "Не удалось архивировать тему подписки",
     "topicLoadErrorTitle": "Не удалось загрузить темы подписки",
     "topicRestoreErrorTitle": "Не удалось вернуть тему подписки из архива",
-    "topicSaveErrorTitle": "Не удалось сохранить тему подписки",
-    "transactionalEmailsLoadErrorTitle": "Не удалось загрузить транзакционные письма"
+    "topicSaveErrorTitle": "Не удалось сохранить тему подписки"
   },
   "analytics": {
     "channels": {
@@ -2359,6 +2360,7 @@
     "confirmationRequestConfirmTitle": "Отправить письмо подтверждения",
     "confirmationRequestError": "Не удалось отправить запрос подтверждения",
     "confirmationRequestSent": "Письмо подтверждения отправляется",
+    "createdSinceFilter": "Созданы с",
     "detailsTitle": "Сведения",
     "emailBrand": "Бренд",
     "emailConfirmedAt": "Подтверждён",
@@ -2518,7 +2520,8 @@
     "trackingSince": "С {{at}}",
     "trackingState": "Отслеживание",
     "trackingTitle": "Отслеживание открытий и переходов",
-    "updatedAt": "Изменён"
+    "updatedAt": "Изменён",
+    "updatedSinceFilter": "Изменены с"
   },
   "createWorkspace": {
     "errorTitle": "Не удалось создать рабочее пространство",
@@ -2558,6 +2561,13 @@
     "rowsOne": "Строк: {count}",
     "selectAll": "Выбрать все строки страницы",
     "selectRow": "Выбрать строку"
+  },
+  "dateFilter": {
+    "anyTime": "За всё время",
+    "last30Days": "Последние 30 дней",
+    "last7Days": "Последние 7 дней",
+    "since": "{{filter}}: {{day}}",
+    "today": "Сегодня"
   },
   "deletedWorkspaces": {
     "erasedOn": "стёрто {{date}}",
@@ -2980,6 +2990,37 @@
     "revenue": "Выручка",
     "stillAccruing": "Ещё накапливается до {{date}}"
   },
+  "messages": {
+    "captured": "Перехвачено, не доставлено",
+    "channelLabel": "Канал",
+    "destinationLabel": "Получатель",
+    "errorLabel": "Ошибка",
+    "kind": {
+      "automation": "Автоматизация",
+      "broadcast": "Рассылка",
+      "confirmation": "Подтверждение",
+      "preference": "Ссылка на настройки",
+      "transactional": "Транзакционное"
+    },
+    "kindLabel": "Вид",
+    "noRecords": "Сообщений пока нет",
+    "period": "Отправка",
+    "searchPlaceholder": "Поиск по получателю",
+    "sentAtLabel": "Отправлено",
+    "status": {
+      "bounced": "Возвращено",
+      "delivered": "Доставлено",
+      "failed": "Не отправлено",
+      "pending": "Ожидает",
+      "sent": "Отправлено",
+      "skipped": "Пропущено",
+      "unconfirmed": "Не подтверждено",
+      "undelivered": "Не доставлено"
+    },
+    "statusLabel": "Статус",
+    "subjectLabel": "Тема",
+    "title": "Сообщения"
+  },
   "missingPermission": "У вас нет права добавлять это. Его может выдать владелец или администратор этого рабочего пространства.",
   "nav": {
     "activity": "Активность",
@@ -2994,6 +3035,7 @@
     "customFields": "Пользовательские поля",
     "docs": "Документация",
     "emails": "Письма",
+    "messages": "Сообщения",
     "onsiteForms": "Формы на сайте",
     "overview": "Обзор",
     "people": "Люди",
@@ -3003,8 +3045,7 @@
     "suppressions": "Список исключений",
     "tags": "Теги",
     "templates": "Шаблоны",
-    "topics": "Темы подписки",
-    "transactionalEmails": "Транзакционные письма"
+    "topics": "Темы подписки"
   },
   "notFound": {
     "description": "Страницы, которую вы ищете, нет или она переехала",
@@ -3372,6 +3413,7 @@
     "domains": "Домен отправки — это домен, с которого приходят ваши письма, например example.com",
     "enrollments": "Участие — это путь одного контакта по автоматизации, шаг за шагом",
     "liveEvents": "Всё, что присылают ваши источники данных, по мере поступления, например просмотр страницы или заказ",
+    "messages": "Сообщение — это письмо, SMS или сообщение в Telegram, отправленное или пропущенное",
     "onsiteForms": "Форма на сайте показывается на вашем сайте, например попап для сбора email",
     "rules": "Правило срабатывает сразу, когда записано событие, например добавляет тег тем, кто смотрел цены",
     "segments": "Сегмент — это сохранённые условия, отбирающие контакты, например «Покупали в этом месяце»",
@@ -3381,7 +3423,6 @@
     "tags": "Тег — это метка контакта, например «VIP»",
     "templates": "Шаблон — это письмо, с которого начинаются новые сообщения, например макет дайджеста",
     "topics": "Тема подписки — это вид сообщений, от которого человек может отписаться целиком, например «Акции»",
-    "transactionalEmails": "Транзакционное письмо ваше приложение отправляет одному человеку, например чек",
     "webhooks": "Вебхук отправляет события на ваш сервер по мере их появления, например доставку сообщения"
   },
   "pageTitles": {
@@ -3940,7 +3981,6 @@
       "anyAction": "Любое действие",
       "anyActor": "Кто угодно",
       "anyTarget": "Любой объект",
-      "anyTime": "За всё время",
       "changedMarker": "изменено",
       "chipActor": "Кто: №{{value}}",
       "chipIp": "IP {{value}}",
@@ -3955,8 +3995,6 @@
       "kindStaff": "Сотрудник Sphericon",
       "kindSystem": "Система",
       "kindUser": "Пользователь",
-      "last30Days": "Последние 30 дней",
-      "last7Days": "Последние 7 дней",
       "loadError": "Не удалось загрузить журнал аудита",
       "noMatches": "Нет записей, подходящих под фильтры",
       "period": "Период",
@@ -3976,7 +4014,6 @@
       "target": "Объект",
       "targetType": "Тип объекта",
       "time": "Время",
-      "today": "Сегодня",
       "viaAgentConnection": "через {{client}} ({{host}})",
       "viaAgentConnectionNoHost": "через {{client}} (без хоста)",
       "viaPersonalToken": "через личный токен {{name}}",
@@ -5639,22 +5676,6 @@
     "noRecords": "Тем подписки пока нет",
     "rename": "Переименовать",
     "renameTitle": "Переименовать тему подписки"
-  },
-  "transactionalEmails": {
-    "captured": "Перехвачено, не доставлено",
-    "destinationLabel": "Email",
-    "errorLabel": "Ошибка",
-    "noRecords": "Транзакционных писем пока нет",
-    "sentAtLabel": "Отправлено",
-    "status": {
-      "failed": "Не отправлено",
-      "pending": "Ожидает",
-      "sent": "Отправлено",
-      "suppressed": "В списке исключений",
-      "unconfirmed": "Не подтверждено"
-    },
-    "statusLabel": "Статус",
-    "title": "Транзакционные письма"
   },
   "undoEmailChange": {
     "actionLabel": "Сбросить пароль",

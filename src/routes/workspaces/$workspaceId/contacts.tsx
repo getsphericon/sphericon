@@ -8,7 +8,7 @@ import {
 } from '../../../generated/site-orval/forms.ts'
 import { getSiteContactsListQueryOptions } from '../../../generated/site-orval/site-contacts/site-contacts.ts'
 import { i18n } from '../../../i18n.ts'
-import { listTextSearch, pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
+import { instantParam, listTextSearch, pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
 import { contactsListParams } from '../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../utils/pageHead.ts'
 import { preload } from '../../../utils/preload.ts'
@@ -24,6 +24,8 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts')({
     channel: zChannelStateChannel.optional().catch(undefined),
     channelState: z.array(zChannelState).optional().catch(undefined),
     leftTopic: z.array(z.coerce.string()).optional().catch(undefined),
+    createdAfter: instantParam,
+    updatedAfter: instantParam,
     page: pageParam,
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },

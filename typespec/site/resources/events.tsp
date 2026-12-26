@@ -153,6 +153,12 @@ namespace SiteEvents {
 
     /** List the opens and clicks made by software (machine engagement) too; omitted, they are left out */
     @query includeMachine?: boolean,
+
+    /** Only the events recorded at or after this time (`createdAt`) */
+    @query createdAfter?: Timestamp,
+
+    /** Only the events recorded strictly before this time (`createdAt`) */
+    @query createdBefore?: Timestamp,
   ): Page<SiteEventResource> | SiteErrorResponse;
 
   /** Distinct event actions in the workspace, sorted — powers the segment builder */

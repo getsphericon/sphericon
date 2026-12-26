@@ -16,7 +16,7 @@ import type {
   SiteSuppressionsListParams,
   SiteTagsListParams,
   SiteTemplatesListParams,
-  SiteTransactionalEmailsListParams,
+  SiteMessagesListParams,
   SiteWebhookAttemptsListParams,
   SiteWebhooksListParams,
   SiteEventsListParams,
@@ -52,7 +52,14 @@ const searched = (search: Pick<TextSearch, 'search'>) =>
 export type ContactsSearch = Filters<
   Pick<
     SiteContactsListParams,
-    'search' | 'tags' | 'country' | 'channel' | 'channelState' | 'leftTopic'
+    | 'search'
+    | 'tags'
+    | 'country'
+    | 'channel'
+    | 'channelState'
+    | 'leftTopic'
+    | 'createdAfter'
+    | 'updatedAfter'
   >
 >
 
@@ -65,6 +72,8 @@ export const contactsFilterQuery = (search: ContactsSearch) => ({
   ...(search.channel && { channel: search.channel }),
   ...(search.channelState && { channelState: search.channelState }),
   ...(search.leftTopic && { leftTopic: search.leftTopic }),
+  ...(search.createdAfter && { createdAfter: search.createdAfter }),
+  ...(search.updatedAfter && { updatedAfter: search.updatedAfter }),
 })
 
 export const automationsListParams = (
@@ -203,12 +212,22 @@ export const templatesListParams = (
   ...(search.purpose && { purpose: search.purpose }),
 })
 
-export const transactionalEmailsListParams = (
-  search: Paged & Filters<Pick<SiteTransactionalEmailsListParams, 'search' | 'deliveryState'>>,
-): SiteTransactionalEmailsListParams => ({
+export const messagesListParams = (
+  search: Paged &
+    Filters<
+      Pick<
+        SiteMessagesListParams,
+        'search' | 'kind' | 'channel' | 'deliveryState' | 'createdAfter' | 'createdBefore'
+      >
+    >,
+): SiteMessagesListParams => ({
   ...paging(search, 20),
   ...searched(search),
+  ...(search.kind && { kind: search.kind }),
+  ...(search.channel && { channel: search.channel }),
   ...(search.deliveryState && { deliveryState: search.deliveryState }),
+  ...(search.createdAfter && { createdAfter: search.createdAfter }),
+  ...(search.createdBefore && { createdBefore: search.createdBefore }),
 })
 
 // An endpoint's attempts: the page and the outcome picked.
@@ -224,15 +243,23 @@ export const webhooksListParams = (search: TextSearch): SiteWebhooksListParams =
   ...searched(search),
 })
 
-// The activity feed of the Workspace: the action, Broadcast and Automation it is filtered by, in the
-// route's search. Live mode refetches it (a caller adds `refetchInterval`).
+// The activity feed of the Workspace: the action, Broadcast, Automation and period it is filtered
+// by, in the route's search. Live mode refetches it (a caller adds `refetchInterval`).
 export const eventsListParams = (
-  search: Paged & Filters<Pick<SiteEventsListParams, 'action' | 'broadcastId' | 'automationId'>>,
+  search: Paged &
+    Filters<
+      Pick<
+        SiteEventsListParams,
+        'action' | 'broadcastId' | 'automationId' | 'createdAfter' | 'createdBefore'
+      >
+    >,
 ): SiteEventsListParams => ({
   ...paging(search, 25),
   ...(search.action && { action: search.action }),
   ...(search.broadcastId && { broadcastId: search.broadcastId }),
   ...(search.automationId && { automationId: search.automationId }),
+  ...(search.createdAfter && { createdAfter: search.createdAfter }),
+  ...(search.createdBefore && { createdBefore: search.createdBefore }),
 })
 
 // The events of one Contact, the machine ones (ADR 0053) only when the switch asks for them.

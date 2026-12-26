@@ -15,12 +15,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
+// onlyTransactional narrows the list to the Transactional messages.
+var onlyTransactional = outboundmessages.ListFilter{Kinds: []messagekind.Kind{messagekind.Transactional}}
+
 // listAllTransactional reads every page of the Workspace's Transactional messages.
 func listAllTransactional(t *testing.T, m *outboundmessages.Module, s *ent.Scoped) []*ent.OutboundMessage {
 	t.Helper()
 	var all []*ent.OutboundMessage
 	for number, pages := 1, 1; number <= pages; number++ {
-		page, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: number, PageSize: 100}, outboundmessages.TransactionalListFilter{})
+		page, err := m.List(t.Context(), s, pagination.Params{Page: number, PageSize: 100}, onlyTransactional)
 		require.NoError(t, err)
 		all = append(all, page.Items...)
 		pages = page.TotalPages
@@ -28,7 +31,7 @@ func listAllTransactional(t *testing.T, m *outboundmessages.Module, s *ent.Scope
 	return all
 }
 
-func TestListTransactionalPagesOnlyTransactionalMessagesNewestFirst(t *testing.T) {
+func TestListOfOneKindPagesOnlyItsMessagesNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -44,11 +47,11 @@ func TestListTransactionalPagesOnlyTransactionalMessagesNewestFirst(t *testing.T
 	assert.IsDecreasing(t, ids)
 
 	// One message a page: the pages go newest to oldest, and the last holds the oldest message.
-	first, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: 1, PageSize: 1}, outboundmessages.TransactionalListFilter{})
+	first, err := m.List(t.Context(), s, pagination.Params{Page: 1, PageSize: 1}, onlyTransactional)
 	require.NoError(t, err)
-	second, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: 2, PageSize: 1}, outboundmessages.TransactionalListFilter{})
+	second, err := m.List(t.Context(), s, pagination.Params{Page: 2, PageSize: 1}, onlyTransactional)
 	require.NoError(t, err)
-	last, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: first.TotalItems, PageSize: 1}, outboundmessages.TransactionalListFilter{})
+	last, err := m.List(t.Context(), s, pagination.Params{Page: first.TotalItems, PageSize: 1}, onlyTransactional)
 	require.NoError(t, err)
 	assert.Greater(t, first.Items[0].ID, second.Items[0].ID)
 	assert.Equal(t, first.TotalItems, second.TotalItems)

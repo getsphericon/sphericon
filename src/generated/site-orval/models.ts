@@ -10585,6 +10585,25 @@ export interface MessageDeliveredHistoryEvent {
   redacted?: boolean;
 }
 
+/**
+ * Where a Message is in its delivery: what the send decided (`pending`, claimed and unanswered;
+ * `sent`, accepted by the provider; `skipped`; `failed`; `unconfirmed`, the provider's answer never
+ * came) and what the provider reported since.
+ */
+export type MessageDeliveryState = typeof MessageDeliveryState[keyof typeof MessageDeliveryState];
+
+
+export const MessageDeliveryState = {
+  pending: 'pending',
+  sent: 'sent',
+  skipped: 'skipped',
+  failed: 'failed',
+  unconfirmed: 'unconfirmed',
+  delivered: 'delivered',
+  bounced: 'bounced',
+  undelivered: 'undelivered',
+} as const;
+
 export type MessageFailedHistoryEventAction = typeof MessageFailedHistoryEventAction[keyof typeof MessageFailedHistoryEventAction];
 
 
@@ -10642,6 +10661,20 @@ export interface MessageFailedHistoryEvent {
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
 }
+
+/**
+ * What asked for the message
+ */
+export type MessageKind = typeof MessageKind[keyof typeof MessageKind];
+
+
+export const MessageKind = {
+  broadcast: 'broadcast',
+  automation: 'automation',
+  transactional: 'transactional',
+  confirmation: 'confirmation',
+  preference: 'preference',
+} as const;
 
 export interface MessageReferenceEventProperties {
   broadcastId?: number;
@@ -16508,6 +16541,40 @@ export interface SiteMembershipResource {
 }
 
 /**
+ * One message the Workspace sent or decided not to send, on any Channel
+ */
+export interface SiteMessageResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** What asked for the message */
+  kind: MessageKind;
+  /** The delivery channel */
+  channel: ChannelStateChannel;
+  /** The Contact the message is for; null when its address belongs to no Contact, and once the Contact is erased */
+  contactId: EntityId | null;
+  /** The normalized destination address; null when the Contact had none, and once an Erasure anonymized the message */
+  destination: string | null;
+  /** The subject the person received; null on every Channel but email, for a message that was not sent, and once the Contact is erased */
+  subject: string | null;
+  /** The Broadcast that sent the message; null on every other kind */
+  broadcastId: EntityId | null;
+  /** The Automation that sent the message; null on every other kind */
+  automationId: EntityId | null;
+  /** The Template the send referenced */
+  templateId: EntityId | null;
+  /** Where the message is in its delivery */
+  deliveryState: MessageDeliveryState;
+  /** Why a `skipped` message was skipped; null on every other delivery state */
+  skippedReason: SkippedReason | null;
+  /** What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state */
+  error: string | null;
+  /** True when a Test inbox took the message: it was captured and reached nobody */
+  captured: boolean;
+  /** When the send was claimed, before the provider was called */
+  createdAt: Timestamp;
+}
+
+/**
  * One step of the New people report: the Contacts created in it by the door they
  * came through, zero-filled across the range.
  */
@@ -19413,54 +19480,6 @@ export interface SiteTrackingAttempt {
 }
 
 /**
- * The channel a transactional send went out on (email today; sms reserved)
- */
-export type SiteTransactionalEmailChannel = typeof SiteTransactionalEmailChannel[keyof typeof SiteTransactionalEmailChannel];
-
-
-export const SiteTransactionalEmailChannel = {
-  email: 'email',
-} as const;
-
-/**
- * Outcome of a transactional send
- */
-export type SiteTransactionalEmailDeliveryState = typeof SiteTransactionalEmailDeliveryState[keyof typeof SiteTransactionalEmailDeliveryState];
-
-
-export const SiteTransactionalEmailDeliveryState = {
-  pending: 'pending',
-  sent: 'sent',
-  suppressed: 'suppressed',
-  failed: 'failed',
-  unconfirmed: 'unconfirmed',
-} as const;
-
-/**
- * One transactional send: the durable, read-only trace of an `/api/emails` call
- */
-export interface SiteTransactionalEmailResource {
-  /** Unique identifier */
-  id: EntityId;
-  /** The channel this send went out on */
-  channel: SiteTransactionalEmailChannel;
-  /** Normalized (lower-cased) destination address */
-  destination: string;
-  /** The id of the Template rendered at send time (bound by reference), null once that Template is deleted */
-  templateId: EntityId | null;
-  /** The contact this destination resolved to, when one existed */
-  contactId: EntityId | null;
-  /** Outcome of the send */
-  deliveryState: SiteTransactionalEmailDeliveryState;
-  /** Provider error message, present when the delivery state is `failed` */
-  error: string | null;
-  /** True when the send went through a Test inbox: captured, not delivered */
-  captured: boolean;
-  /** Creation timestamp */
-  createdAt: Timestamp;
-}
-
-/**
  * Restore the login address using the recovery link mailed to the former address.
  */
 export interface SiteUndoEmailChangeInput {
@@ -21369,6 +21388,8 @@ export type SiteContactsListFilterChannelStateParameter = ChannelState[];
  */
 export type SiteContactsListFilterCountryParameter = CountryCode[];
 
+export type SiteContactsListFilterCreatedAfterParameter = Timestamp;
+
 /**
  * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
  */
@@ -21384,10 +21405,36 @@ export type SiteContactsListFilterSearchParameter = string;
  */
 export type SiteContactsListFilterTagsParameter = string[];
 
+export type SiteContactsListFilterUpdatedAfterParameter = Timestamp;
+
 /**
  * Text contained in the name or identifying text of a record
  */
 export type SiteListSearchParameter = string;
+
+/**
+ * Only the messages on these Channels; every Channel when absent
+ */
+export type SiteMessagesListFilterChannelParameter = ChannelStateChannel[];
+
+export type SiteMessagesListFilterCreatedAfterParameter = Timestamp;
+
+export type SiteMessagesListFilterCreatedBeforeParameter = Timestamp;
+
+/**
+ * Only the messages in these delivery states now; every state when absent
+ */
+export type SiteMessagesListFilterDeliveryStateParameter = MessageDeliveryState[];
+
+/**
+ * Only the messages of these kinds; every kind when absent
+ */
+export type SiteMessagesListFilterKindParameter = MessageKind[];
+
+/**
+ * Only the messages whose destination contains this text, ignoring case
+ */
+export type SiteMessagesListFilterSearchParameter = string;
 
 /**
  * The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.
@@ -21887,6 +21934,10 @@ export type SiteBulkTagApplicationsCreateParams = {
   channelState?: SiteContactsListFilterChannelStateParameter;
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   leftTopic?: SiteContactsListFilterLeftTopicParameter;
+  /** Keeps the contacts created at this time or later */
+  createdAfter?: SiteContactsListFilterCreatedAfterParameter;
+  /** Keeps the contacts last changed at this time or later */
+  updatedAfter?: SiteContactsListFilterUpdatedAfterParameter;
 };
 
 export type SiteBulkTagRemovalsCreateParams = {
@@ -21902,6 +21953,10 @@ export type SiteBulkTagRemovalsCreateParams = {
   channelState?: SiteContactsListFilterChannelStateParameter;
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   leftTopic?: SiteContactsListFilterLeftTopicParameter;
+  /** Keeps the contacts created at this time or later */
+  createdAfter?: SiteContactsListFilterCreatedAfterParameter;
+  /** Keeps the contacts last changed at this time or later */
+  updatedAfter?: SiteContactsListFilterUpdatedAfterParameter;
 };
 
 export type SiteCapturedMessagesListParams = {
@@ -22009,6 +22064,10 @@ export type SiteContactErasuresCreateParams = {
   channelState?: SiteContactsListFilterChannelStateParameter;
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   leftTopic?: SiteContactsListFilterLeftTopicParameter;
+  /** Keeps the contacts created at this time or later */
+  createdAfter?: SiteContactsListFilterCreatedAfterParameter;
+  /** Keeps the contacts last changed at this time or later */
+  updatedAfter?: SiteContactsListFilterUpdatedAfterParameter;
 };
 
 export type SiteContactErasuresListParams = {
@@ -22065,6 +22124,10 @@ export type SiteContactTagCountsListParams = {
   channelState?: SiteContactsListFilterChannelStateParameter;
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   leftTopic?: SiteContactsListFilterLeftTopicParameter;
+  /** Keeps the contacts created at this time or later */
+  createdAfter?: SiteContactsListFilterCreatedAfterParameter;
+  /** Keeps the contacts last changed at this time or later */
+  updatedAfter?: SiteContactsListFilterUpdatedAfterParameter;
 };
 
 /**
@@ -22107,6 +22170,10 @@ export type SiteContactsListParams = {
   channelState?: SiteContactsListFilterChannelStateParameter;
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   leftTopic?: SiteContactsListFilterLeftTopicParameter;
+  /** Keeps the contacts created at this time or later */
+  createdAfter?: SiteContactsListFilterCreatedAfterParameter;
+  /** Keeps the contacts last changed at this time or later */
+  updatedAfter?: SiteContactsListFilterUpdatedAfterParameter;
 };
 
 /**
@@ -22172,6 +22239,10 @@ export type SiteContactCsvExportsCreateParams = {
   channelState?: SiteContactsListFilterChannelStateParameter;
   /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
   leftTopic?: SiteContactsListFilterLeftTopicParameter;
+  /** Keeps the contacts created at this time or later */
+  createdAfter?: SiteContactsListFilterCreatedAfterParameter;
+  /** Keeps the contacts last changed at this time or later */
+  updatedAfter?: SiteContactsListFilterUpdatedAfterParameter;
 };
 
 /**
@@ -22220,6 +22291,10 @@ export type SiteEventsListParams = {
   automationId?: EntityId;
   /** List the opens and clicks made by software (machine engagement) too; omitted, they are left out */
   includeMachine?: boolean;
+  /** Only the events recorded at or after this time (`createdAt`) */
+  createdAfter?: Timestamp;
+  /** Only the events recorded strictly before this time (`createdAt`) */
+  createdBefore?: Timestamp;
 };
 
 /**
@@ -22300,6 +22375,48 @@ export type SiteLiveEventsListParams = {
 export type SiteLiveEventsList200 = {
   /** List of items */
   items: SiteTrackingAttempt[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteMessagesListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Only the messages whose destination contains this text, ignoring case */
+  search?: SiteMessagesListFilterSearchParameter;
+  /** Only the messages of these kinds; every kind when absent */
+  kind?: SiteMessagesListFilterKindParameter;
+  /** Only the messages on these Channels; every Channel when absent */
+  channel?: SiteMessagesListFilterChannelParameter;
+  /** Only the messages in these delivery states now; every state when absent */
+  deliveryState?: SiteMessagesListFilterDeliveryStateParameter;
+  /** Only the messages whose send was decided at or after this time (`createdAt`) */
+  createdAfter?: SiteMessagesListFilterCreatedAfterParameter;
+  /** Only the messages whose send was decided strictly before this time (`createdAt`) */
+  createdBefore?: SiteMessagesListFilterCreatedBeforeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteMessagesList200 = {
+  /** List of items */
+  items: SiteMessageResource[];
   /** Page number (1-based) */
   page: number;
   /** Page size */
@@ -22722,40 +22839,6 @@ export type SiteTopicsList200 = {
   /** Total number of matching Topics. */
   totalItems: number;
   /** Total number of pages. */
-  totalPages: number;
-};
-
-export type SiteTransactionalEmailsListParams = {
-  /**
-   * Page number (1-based)
-   * @minimum 1
-   */
-  page?: PageQueryPageParameter;
-  /**
-   * Page size
-   * @minimum 1
-   * @maximum 100
-   */
-  pageSize?: PageQueryPageSizeParameter;
-  /** Only sends whose normalized recipient address contains this text */
-  search?: string;
-  /** Only sends with one of these outcomes; every outcome when absent */
-  deliveryState?: SiteTransactionalEmailDeliveryState[];
-};
-
-/**
- * Paginated response
- */
-export type SiteTransactionalEmailsList200 = {
-  /** List of items */
-  items: SiteTransactionalEmailResource[];
-  /** Page number (1-based) */
-  page: number;
-  /** Page size */
-  pageSize: number;
-  /** Total number of elements */
-  totalItems: number;
-  /** Total number of pages */
   totalPages: number;
 };
 

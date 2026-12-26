@@ -57,8 +57,8 @@ func TestSiteOperationsRefuseAnAnonymousCaller(t *testing.T) {
 			_, err := c.SiteSetupChecklistGet(ctx, siteapi.SiteSetupChecklistGetParams{WorkspaceID: acme()})
 			return err
 		},
-		"SiteTransactionalEmailsList": func(ctx context.Context, c *siteapi.Client) error {
-			_, err := c.SiteTransactionalEmailsList(ctx, siteapi.SiteTransactionalEmailsListParams{WorkspaceID: acme()})
+		"SiteMessagesList": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteMessagesList(ctx, siteapi.SiteMessagesListParams{WorkspaceID: acme()})
 			return err
 		},
 		"SiteTagsList": func(ctx context.Context, c *siteapi.Client) error {
