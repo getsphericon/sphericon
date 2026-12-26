@@ -6,6 +6,7 @@ import "./open-figures.tsp";
 import "./local-calendar.tsp";
 import "./segments.tsp";
 import "./rules.tsp";
+import "./event-matchers.tsp";
 
 namespace Sphericon;
 
@@ -1057,7 +1058,6 @@ union AutomationStartSelectionInput {
 }
 
 model AutomationStartSystemSelectionInput is AutomationStartSystemSelection;
-model CustomerEventSelectionInput is CustomerEventSelection;
 
 /** A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
@@ -1181,34 +1181,6 @@ union AutomationExitSelectionInput {
   instanceActivity: InstanceActivityEventSelectionInput,
 }
 
-/** System Event actions eligible for Automation goal on at least one Channel. */
-@systemEventSelection("goal")
-enum AutomationGoalAction {
-  ...SystemEventAction,
-}
-
-model AutomationGoalSystemSelection {
-  kind: "system";
-  action: AutomationGoalAction;
-  channels?: ChannelStateChannel[];
-}
-
-model AutomationGoalSystemSelectionInput is AutomationGoalSystemSelection;
-
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
-union AutomationGoalSelection {
-  system: AutomationGoalSystemSelection,
-  customer: CustomerEventSelection,
-  instanceActivity: InstanceActivityEventSelection,
-}
-
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
-union AutomationGoalSelectionInput {
-  system: AutomationGoalSystemSelectionInput,
-  customer: CustomerEventSelectionInput,
-  instanceActivity: InstanceActivityEventSelectionInput,
-}
-
 /** System Event actions eligible for Automation wait on at least one Channel. */
 @systemEventSelection("wait")
 enum AutomationWaitAction {
@@ -1235,17 +1207,6 @@ union AutomationWaitSelectionInput {
   system: AutomationWaitSystemSelectionInput,
   customer: CustomerEventSelectionInput,
   instanceActivity: InstanceActivityEventSelectionInput,
-}
-
-/** An Event matcher that reaches the Enrollment's goal (ADR 0133). */
-model EventMatcher {
-  selection: AutomationGoalSelection;
-  filter?: EventFilter;
-}
-
-model EventMatcherInput {
-  selection: AutomationGoalSelectionInput;
-  filter?: EventFilterInput;
 }
 
 /** An Event matcher that a Wait for event awaits (ADR 0124). */

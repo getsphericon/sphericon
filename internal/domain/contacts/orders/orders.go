@@ -94,7 +94,7 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in OrderEvent, par
 		}
 		if linked != 0 {
 			create.SetContactID(in.ContactID)
-			credit.apply(create)
+			applyCredit(credit, create)
 		}
 	}
 	id, err := create.OnConflictColumns(order.FieldWorkspaceID, order.FieldOriginKey, order.FieldOrderID).DoNothing().ID(ctx)

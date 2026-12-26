@@ -191,7 +191,7 @@ func checkAwaitedEndings(def definition) error {
 	return nil
 }
 
-// anyMatcher is the predicate that a stored Event matches one of the matchers (matching): its
+// anyMatcher is the predicate that a stored Event matches one of the matchers (condition.EventMatching): its
 // action and its properties passing the matcher's filter, which Postgres runs (ADR 0180).
 func anyMatcher(workspaceID int64, matchers []eventmatcher.Matcher) (predicate.Event, error) {
 	preds := make([]predicate.Event, 0, len(matchers))
@@ -199,7 +199,7 @@ func anyMatcher(workspaceID int64, matchers []eventmatcher.Matcher) (predicate.E
 		if m.Selection().Check(systemevent.UseWait) != nil {
 			continue
 		}
-		p, err := matching(workspaceID, m)
+		p, err := condition.EventMatching(workspaceID, m)
 		if err != nil {
 			return nil, err
 		}
