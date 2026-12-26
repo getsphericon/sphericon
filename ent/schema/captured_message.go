@@ -129,16 +129,9 @@ func (CapturedMessage) Indexes() []ent.Index {
 	return []ent.Index{
 		// The list, newest first.
 		index.Fields("workspace_id", "created_at", "id"),
-		// Erasure and the Privacy request reach the messages by recipient.
-		index.Fields("workspace_id", "recipient"),
-		// The keys that need a lookup by the referenced row: its delete or its cascade.
-		index.Fields("workspace_id", "integration_id").
-			StorageKey("captured_messages_workspace_id_integration_id"),
+		// The Outbound message's foreign key's index: a claim that is released deletes its message. The
+		// Integration, the Automation and the Topic go only with their Workspace, after these rows.
 		index.Fields("workspace_id", "outbound_message_id").
 			StorageKey("captured_messages_workspace_id_outbound_message_id"),
-		index.Fields("workspace_id", "automation_id").
-			StorageKey("captured_messages_workspace_id_automation_id"),
-		index.Fields("workspace_id", "topic_id").
-			StorageKey("captured_messages_workspace_id_topic_id"),
 	}
 }

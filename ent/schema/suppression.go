@@ -83,8 +83,8 @@ func (Suppression) Edges() []ent.Edge {
 
 func (Suppression) Indexes() []ent.Index {
 	return []ent.Index{
-		// Backs the external Suppression list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
-		index.Fields("workspace_id", "created_at", "id"),
+		// Backs the Suppression list, newest first by id (ADR 0342).
+		index.Fields("workspace_id", "id"),
 		// One active suppression per (channel, destination) per workspace; lets ingestion
 		// upsert (the conflict target repeats the predicate). A lifted row keeps its place
 		// in the table but not the name, so the destination can be suppressed anew.

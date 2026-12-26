@@ -285,8 +285,6 @@ func (Broadcast) Edges() []ent.Edge {
 
 func (Broadcast) Indexes() []ent.Index {
 	return []ent.Index{
-		// Backs the external Broadcast list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
-		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id", "segment_id"),
 		index.Fields("workspace_id", "integration_id"),
 		// The Topic foreign key's index, which the Broadcasts of a Topic are read by (the Topic's page,

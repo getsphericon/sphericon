@@ -60,7 +60,9 @@ func (TrackingAttempt) Indexes() []ent.Index {
 		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("created_at"),
 		index.Fields("workspace_id", "contact_id"),
-		index.Fields("workspace_id", "event_source_id"),
+		// Backs stitching a Visitor's attempts onto a Contact at Identify time (events.StitchVisitor).
+		index.Fields("workspace_id", "visitor_id").
+			Annotations(entsql.IndexWhere("contact_id IS NULL AND visitor_id IS NOT NULL")),
 		index.Fields("workspace_id", "event_source_input_id", "created_at", "id").
 			Annotations(entsql.IndexWhere("event_source_input_id IS NOT NULL")),
 	}

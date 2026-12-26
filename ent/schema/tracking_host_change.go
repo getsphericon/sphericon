@@ -5,7 +5,6 @@ import (
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
-	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
@@ -55,10 +54,4 @@ func (TrackingHostChange) Fields() []ent.Field {
 // Mixin gives the change a creation time: when the change was recorded.
 func (TrackingHostChange) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}}
-}
-
-func (TrackingHostChange) Indexes() []ent.Index {
-	return []ent.Index{
-		index.Fields("host"),
-	}
 }

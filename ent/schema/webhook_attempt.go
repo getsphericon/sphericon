@@ -54,5 +54,7 @@ func (WebhookAttempt) Indexes() []ent.Index {
 	return []ent.Index{
 		// Serves both foreign keys: the Workspace's and the endpoint's composite one.
 		index.Fields("workspace_id", "webhook_endpoint_id", "id"),
+		// The prune by age, over every Workspace.
+		index.Fields("created_at"),
 	}
 }

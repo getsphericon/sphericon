@@ -229,8 +229,6 @@ func (AutomationRun) Edges() []ent.Edge {
 
 func (AutomationRun) Indexes() []ent.Index {
 	return []ent.Index{
-		// Backs the external Enrollment list (ADR 0222): the keyset page newest first over (created_at, id) inside one Automation, which costs the same on every page.
-		index.Fields("workspace_id", "automation_id", "created_at", "id"),
 		// One active Enrollment per Automation, Contact and key value (ADR 0127, ADR 0165), a null
 		// key value one value (NULLS NOT DISTINCT): the entry checks find none under the Contact's
 		// lock before they make one.
@@ -267,10 +265,9 @@ func (AutomationRun) Indexes() []ent.Index {
 		// The firing's owner key's index (ADR 0250); it leads with the Contact's columns, so Erasure
 		// reaches runs by contact, and deleting a Contact finds its runs by its foreign key.
 		index.Fields("workspace_id", "contact_id", "firing_id"),
-		// "Does an Enrollment stand on this version" decides rewrite or supersede.
+		// "Does an Enrollment stand on this version" decides rewrite or supersede. The index of both of
+		// the version's keys too: a version is of one Automation, so its id finds its Enrollments.
 		index.Fields("workspace_id", "version_id"),
-		// The version's owner key's index (ADR 0250): deleting a version finds its Enrollments by it.
-		index.Fields("workspace_id", "automation_id", "version_id"),
 		// Back an Automation's Results: its Enrollments that began, and those that ended, in a
 		// window, so the report reads the window and not every Enrollment the Automation ever had.
 		// The leading workspace_id and automation_id also serve the Automation's composite foreign

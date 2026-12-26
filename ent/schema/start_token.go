@@ -80,14 +80,16 @@ func (StartToken) Indexes() []ent.Index {
 		index.Fields("workspace_id", "token_hash").
 			Unique().
 			StorageKey("start_tokens_token_hash"),
-		index.Fields("workspace_id", "integration_id").
-			StorageKey("start_tokens_workspace_id_integration_id"),
 		index.Fields("workspace_id", "contact_id").
 			StorageKey("start_tokens_workspace_id_contact_id"),
 		index.Fields("workspace_id", "visitor_id").
 			StorageKey("start_tokens_workspace_id_visitor_id"),
-		// The purge of lapsed tokens finds them by their expiry.
+		// The purge finds the lapsed tokens by their expiry and the used ones by their use: it asks for
+		// either, so each side needs its index.
 		index.Fields("expires_at").
 			StorageKey("start_tokens_expires_at"),
+		index.Fields("used_at").
+			Annotations(entsql.IndexWhere("used_at IS NOT NULL")).
+			StorageKey("start_tokens_used_at"),
 	}
 }

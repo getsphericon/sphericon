@@ -147,8 +147,9 @@ func (Order) Indexes() []ent.Index {
 		// An Order Completed repeats a purchase only inside its origin.
 		index.Fields("workspace_id", "origin_key", "order_id").
 			Unique(),
-		// Backs the Analytics store's loader (ADR 0347): the Orders written between two transactions.
-		index.Fields("workspace_id", "written_xid", "id"),
+		// Backs the Analytics store's loader (ADR 0347): the Orders written between two transactions,
+		// of every Workspace it keeps, in the order they were written.
+		index.Fields("written_xid", "id"),
 		// The contact foreign key's index: deleting a Contact finds its Orders by it.
 		index.Fields("workspace_id", "contact_id"),
 		// The credit's foreign keys' indexes, and the revenue of one Broadcast or Automation.
@@ -212,8 +213,9 @@ func (OrderMovement) Edges() []ent.Edge {
 
 func (OrderMovement) Indexes() []ent.Index {
 	return []ent.Index{
-		// Backs the Analytics store's loader (ADR 0347): the Movements written between two transactions.
-		index.Fields("workspace_id", "written_xid", "id"),
+		// Backs the Analytics store's loader (ADR 0347): the Movements written between two transactions,
+		// of every Workspace it keeps, in the order they were written.
+		index.Fields("written_xid", "id"),
 		// Backs the revenue reads: the movements of one Workspace in a window of time.
 		index.Fields("workspace_id", "occurred_at"),
 		// The order foreign key's index: an Order's Movements, and the cascade.

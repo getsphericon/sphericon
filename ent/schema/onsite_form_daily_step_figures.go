@@ -50,7 +50,7 @@ func (OnsiteFormDailyStepFigures) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "onsite_form_id", "day", "version_id", "device", "step").
 			Unique().StorageKey("onsite_form_daily_step_figures_bucket"),
+		// The index of both of the version's keys: a version is of one On-site form.
 		index.Fields("workspace_id", "version_id"),
-		index.Fields("workspace_id", "onsite_form_id", "version_id"),
 	}
 }

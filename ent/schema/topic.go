@@ -35,9 +35,6 @@ func (Topic) Fields() []ent.Field {
 
 func (Topic) Indexes() []ent.Index {
 	return []ent.Index{
-		// Backs the external Topic list (ADR 0222): the keyset page newest first over
-		// (created_at, id) inside one Workspace, which costs the same on every page.
-		index.Fields("workspace_id", "created_at", "id"),
 		// A name is held by one Topic that is not archived; an archived Topic leaves it free, and
 		// restoring one whose name has been taken since is refused.
 		index.Fields("workspace_id", "name").

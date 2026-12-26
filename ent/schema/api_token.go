@@ -99,8 +99,6 @@ func (APIToken) Edges() []ent.Edge {
 
 func (APIToken) Indexes() []ent.Index {
 	return []ent.Index{
-		// Backs the external API token list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
-		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id", "membership_id"),
 		index.Fields("oauth_client_id"),
 	}
