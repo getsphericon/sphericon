@@ -225,12 +225,22 @@ func (Broadcast) Fields() []ent.Field {
 			Nillable(),
 		// The audit entry for Continue records the Member. The latch prevents another content Hold.
 		field.Time("content_accepted_at").Annotations(Latch()).Optional().Nillable(),
-		// When the last paced recipient job is scheduled (ADR 0023): the planner spreads
-		// recipient jobs at one over the Integration's effective rate, and the ETA is
-		// derived from this and the recipients still pending. Nil when the plan was not
-		// paced (no Provider limit).
+		// When the last send is expected to go (ADR 0023): the plan spreads the sends at one over
+		// the Integration's effective rate, and the ETA is derived from this and the recipients
+		// still pending. Nil when nothing limits the route. The jobs are paced as they are queued
+		// (ADR 0398).
 		field.Time("last_scheduled_at").
 			Annotations(Attribute("the planner's bookkeeping of the last occurrence it scheduled")).
+			Optional().
+			Nillable(),
+		// The last send queued for the Broadcast through a route with a Provider limit (ADR 0398): when
+		// it goes and how many calls it makes, from which the next send of the account is timed, after
+		// the job has ended and after a restart.
+		field.Time("paced_at").
+			Annotations(Attribute("the pace's bookkeeping, written as a send is queued")).
+			Optional().
+			Nillable(),
+		field.Int("paced_calls").
 			Optional().
 			Nillable(),
 		// The first and the last due moment of the Recipients of a Broadcast under a Local-time

@@ -5,6 +5,9 @@ build: [2836]
 
 # A Broadcast that bounces too much is held until a person continues it
 
+> **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** the wake puts the held Recipients back in the backlog and queues them
+> within the places of their account.
+
 > Amends [[0011-deliverability-rate-metrics]] (the core acts on hard bounces, within one Broadcast) and
 > [[0073-the-overview-leads-with-what-needs-attention]] (a new reason of a held Broadcast).
 

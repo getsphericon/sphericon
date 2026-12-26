@@ -1439,6 +1439,12 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastScheduledAt != nil {
 					b.SetLastScheduledAt(*src.LastScheduledAt)
 				}
+				if src.PacedAt != nil {
+					b.SetPacedAt(*src.PacedAt)
+				}
+				if src.PacedCalls != nil {
+					b.SetPacedCalls(*src.PacedCalls)
+				}
 				if src.FirstDueAt != nil {
 					b.SetFirstDueAt(*src.FirstDueAt)
 				}
@@ -1627,6 +1633,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.DueAt != nil {
 					b.SetDueAt(*src.DueAt)
+				}
+				if src.QueueAt != nil {
+					b.SetQueueAt(*src.QueueAt)
 				}
 				if src.UnsubscribedAt != nil {
 					b.SetUnsubscribedAt(*src.UnsubscribedAt)

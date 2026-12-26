@@ -231,7 +231,7 @@ func (env *TestEnv) TryDeliverQueuedBroadcasts(t *testing.T) error {
 // (ErrBroadcastWaits) and at a plan job's error.
 func (env *TestEnv) DeliverQueuedBroadcastsThrough(t *testing.T, mod *outboundmessages.Module) error {
 	t.Helper()
-	return env.deliverQueuedBroadcasts(t, mod, broadcasts.SendArgs{}.Kind(), jobs.SendRecipientArgs{}.Kind())
+	return env.deliverQueuedBroadcasts(t, mod, broadcasts.SendArgs{}.Kind(), broadcasts.SendRecipientArgs{}.Kind())
 }
 
 // PlanQueuedBroadcastsThrough works only the queued plan jobs of the Broadcasts through mod (a plan,
@@ -246,7 +246,7 @@ func (env *TestEnv) PlanQueuedBroadcastsThrough(t *testing.T, mod *outboundmessa
 func (env *TestEnv) deliverQueuedBroadcasts(t *testing.T, mod *outboundmessages.Module, kinds ...string) error {
 	t.Helper()
 	conditions := condition.New(mod.Now)
-	del := broadcasts.NewDelivery(env.Bus, mod, jobs.RecipientJobs{}, conditions, segments.New(env.Bus, conditions, mod.Now), mod.Now)
+	del := broadcasts.NewDelivery(env.Bus, mod, conditions, segments.New(env.Bus, conditions, mod.Now), mod.Now)
 	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
 	workers := performers{}
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendBroadcastWorker(env.Unscoped, del))
@@ -352,6 +352,17 @@ func (env *TestEnv) runNextStep(t *testing.T, work performFunc) bool {
 func (env *TestEnv) JobRowsOf(t *testing.T, kind string) []*rivertype.JobRow {
 	t.Helper()
 	return listRows(t, env.riverClient, river.NewJobListParams().Kinds(kind))
+}
+
+// StampJobsRunning leaves every queued job of kind the way river leaves one a worker took since
+// ago and has not ended, as the job of a process that died stays.
+func (env *TestEnv) StampJobsRunning(t *testing.T, kind string, since time.Duration) {
+	t.Helper()
+	// raw sql: river_job has no ent schema and river exposes no call that sets a row's state or attempt time
+	_, err := env.SQLDB.ExecContext(t.Context(),
+		`UPDATE river_job SET state = 'running', attempted_at = now() - make_interval(secs => $2) WHERE kind = $1`,
+		kind, since.Seconds())
+	require.NoError(t, err)
 }
 
 // RecordJobFailure gives the queued job id an error, metadata, a tag and a worker the way a failed

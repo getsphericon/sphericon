@@ -111,18 +111,19 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 
 // Pacer's four confirmed phones are paced: their recipients are pending in the sending Broadcast.
 func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
-	env := testhelper.Setup(t)
+	start := time.Now()
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return start }))
 	ctx := t.Context()
 	id := int64(fixtures.BroadcastPacerSmsHelloID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.PacerID)
 
 	ids := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).IDsX(ctx)
-	// test writes: pacing the planned recipients is the operation under test: the test asserts the times it assigns at the provider limit
-	times, err := del.Pace(ctx, s, id, ids)
+	// test writes: pacing the planned recipients is the operation under test: the test asserts the last time it assigns at the provider limit
+	err := del.Pace(ctx, s, id, ids)
 	require.NoError(t, err)
 
-	require.NotEmpty(t, times)
-	offsets := lo.Map(times, func(at time.Time, _ int) time.Duration { return at.Sub(times[0]) })
-	assert.Equal(t, []time.Duration{0, 250 * time.Millisecond, 500 * time.Millisecond, 750 * time.Millisecond}, offsets, "four a second is 250ms apart")
+	last := env.Unscoped.Broadcast.GetX(ctx, id).LastScheduledAt
+	require.NotNil(t, last)
+	assert.WithinDuration(t, start.Add(750*time.Millisecond), *last, time.Millisecond, "four a second is 250ms apart")
 }

@@ -4903,6 +4903,12 @@ const (
 	BroadcastSqWithdrawUsageName = "Withdraw news"
 	// BroadcastSqWithdrawUsageSubject is from fixtures/broadcasts.
 	BroadcastSqWithdrawUsageSubject = "Withdraw news"
+	// BroadcastSurgeFast1001ID is from fixtures/broadcasts.
+	BroadcastSurgeFast1001ID = 903807
+	// BroadcastSurgeFast1001Name is from fixtures/broadcasts.
+	BroadcastSurgeFast1001Name = "Surge large fast"
+	// BroadcastSurgeFast1001Subject is from fixtures/broadcasts.
+	BroadcastSurgeFast1001Subject = "Hello from Surge"
 	// BroadcastSurgeFresh1000ID is from fixtures/broadcasts.
 	BroadcastSurgeFresh1000ID = 903802
 	// BroadcastSurgeFresh1000Name is from fixtures/broadcasts.
@@ -4927,6 +4933,30 @@ const (
 	BroadcastSurgeHistory1201Name = "Surge 1201"
 	// BroadcastSurgeHistory1201Subject is from fixtures/broadcasts.
 	BroadcastSurgeHistory1201Subject = "Hello from Surge"
+	// BroadcastSurgeQueueDailyID is from fixtures/broadcasts.
+	BroadcastSurgeQueueDailyID = 903808
+	// BroadcastSurgeQueueDailyName is from fixtures/broadcasts.
+	BroadcastSurgeQueueDailyName = "Surge queue daily"
+	// BroadcastSurgeQueueDailySubject is from fixtures/broadcasts.
+	BroadcastSurgeQueueDailySubject = "Hello from Surge"
+	// BroadcastSurgeQueueID is from fixtures/broadcasts.
+	BroadcastSurgeQueueID = 903804
+	// BroadcastSurgeQueueName is from fixtures/broadcasts.
+	BroadcastSurgeQueueName = "Surge queue"
+	// BroadcastSurgeQueueSubject is from fixtures/broadcasts.
+	BroadcastSurgeQueueSubject = "Hello from Surge"
+	// BroadcastSurgeShortFastID is from fixtures/broadcasts.
+	BroadcastSurgeShortFastID = 903806
+	// BroadcastSurgeShortFastName is from fixtures/broadcasts.
+	BroadcastSurgeShortFastName = "Surge short fast"
+	// BroadcastSurgeShortFastSubject is from fixtures/broadcasts.
+	BroadcastSurgeShortFastSubject = "Hello from Surge"
+	// BroadcastSurgeShortID is from fixtures/broadcasts.
+	BroadcastSurgeShortID = 903805
+	// BroadcastSurgeShortName is from fixtures/broadcasts.
+	BroadcastSurgeShortName = "Surge short"
+	// BroadcastSurgeShortSubject is from fixtures/broadcasts.
+	BroadcastSurgeShortSubject = "Hello from Surge"
 	// BroadcastTelegramArchivedID is from fixtures/broadcasts.
 	BroadcastTelegramArchivedID = 114
 	// BroadcastTelegramArchivedName is from fixtures/broadcasts.
@@ -5593,6 +5623,10 @@ const (
 	ConnectionStrainedSesID = 31000037
 	// ConnectionStrainedSesName is from fixtures/connections.
 	ConnectionStrainedSesName = "ses fixture account"
+	// ConnectionSurgeID is from fixtures/connections.
+	ConnectionSurgeID = 31000116
+	// ConnectionSurgeName is from fixtures/connections.
+	ConnectionSurgeName = "ses fixture account"
 	// ConnectionUmbrellaResendID is from fixtures/connections.
 	ConnectionUmbrellaResendID = 990101
 	// ConnectionUmbrellaResendName is from fixtures/connections.
@@ -12169,12 +12203,24 @@ const (
 	IntegrationStrandedInboxIngestKey = "omik_test_integrationstrandedinbox"
 	// IntegrationStrandedInboxName is from fixtures/integrations.
 	IntegrationStrandedInboxName = "Test inbox"
+	// IntegrationSurgeDailyID is from fixtures/integrations.
+	IntegrationSurgeDailyID = 903802
+	// IntegrationSurgeDailyIngestKey is from fixtures/integrations.
+	IntegrationSurgeDailyIngestKey = "omik_test_integrationsurgedaily"
+	// IntegrationSurgeDailyName is from fixtures/integrations.
+	IntegrationSurgeDailyName = "Surge SES daily"
 	// IntegrationSurgeDefaultID is from fixtures/integrations.
 	IntegrationSurgeDefaultID = 903800
 	// IntegrationSurgeDefaultIngestKey is from fixtures/integrations.
 	IntegrationSurgeDefaultIngestKey = "omik_test_integrationsurgedefault"
 	// IntegrationSurgeDefaultName is from fixtures/integrations.
 	IntegrationSurgeDefaultName = "Surge SES"
+	// IntegrationSurgeFastID is from fixtures/integrations.
+	IntegrationSurgeFastID = 903801
+	// IntegrationSurgeFastIngestKey is from fixtures/integrations.
+	IntegrationSurgeFastIngestKey = "omik_test_integrationsurgefast"
+	// IntegrationSurgeFastName is from fixtures/integrations.
+	IntegrationSurgeFastName = "Surge SES fast"
 	// IntegrationTestInboxDraftInboxID is from fixtures/integrations.
 	IntegrationTestInboxDraftInboxID = 1000000
 	// IntegrationTestInboxDraftInboxIngestKey is from fixtures/integrations.
@@ -16023,10 +16069,18 @@ const (
 	SegmentSurgeFourDomainsID = 903802
 	// SegmentSurgeFourDomainsName is from fixtures/segments.
 	SegmentSurgeFourDomainsName = "SurgeFourDomains"
+	// SegmentSurgeFourthID is from fixtures/segments.
+	SegmentSurgeFourthID = 903805
+	// SegmentSurgeFourthName is from fixtures/segments.
+	SegmentSurgeFourthName = "SurgeFourth"
 	// SegmentSurgeOneDomainID is from fixtures/segments.
 	SegmentSurgeOneDomainID = 903803
 	// SegmentSurgeOneDomainName is from fixtures/segments.
 	SegmentSurgeOneDomainName = "SurgeOneDomain"
+	// SegmentSurgeQueueID is from fixtures/segments.
+	SegmentSurgeQueueID = 903804
+	// SegmentSurgeQueueName is from fixtures/segments.
+	SegmentSurgeQueueName = "SurgeQueue"
 	// SegmentSurgeThreeDomainsID is from fixtures/segments.
 	SegmentSurgeThreeDomainsID = 903801
 	// SegmentSurgeThreeDomainsName is from fixtures/segments.

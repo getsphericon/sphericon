@@ -43,7 +43,7 @@ var (
 // deliver runs one attempt at a recipient's send job.
 func (d *delivery) deliver(recipientID int64, attempt jobrun.Attempt) jobrun.Outcome {
 	// test writes: DeliverRecipient is the operation under test: every caller asserts its outcome and the recipient's state
-	return d.del.DeliverRecipient(d.t.Context(), d.s, recipientID, attempt)
+	return d.del.DeliverRecipient(d.t.Context(), d.s, broadcasts.SendRecipientArgs{RecipientID: recipientID, BroadcastID: d.broadcastID}, attempt)
 }
 
 func (d *delivery) status(id int64) sendstate.State {
@@ -65,8 +65,15 @@ func TestAQueuedPlanOfADraftIsDoneWithNothingPlanned(t *testing.T) {
 	assert.Empty(t, planned)
 }
 
+// afterEverySchedule is a clock past the scheduled time of every Broadcast of these tests: a plan job
+// runs when its schedule comes, and one run before it queues nothing yet.
+func afterEverySchedule() func() time.Time {
+	at := utc(2031, time.January, 1, 0, 0)
+	return func() time.Time { return at }
+}
+
 func TestAQueuedPlanPlansAScheduledBroadcast(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	d := newDelivery(t, afterEverySchedule())
 
 	out, sched := d.runQueued(fixtures.BroadcastScheduledID, nil)
 
@@ -79,7 +86,7 @@ func TestAQueuedPlanPlansAScheduledBroadcast(t *testing.T) {
 // + schedule) the superseded job must not send the Broadcast early. Relay's scheduled Broadcast is
 // the one rescheduled: the job queued for the schedule it had 48 hours earlier is the superseded one.
 func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) {
-	d := newRelayDelivery(t, time.Now)
+	d := newRelayDelivery(t, afterEverySchedule())
 	newAt := *d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayScheduledID).ScheduledAt
 	oldAt := newAt.Add(-48 * time.Hour)
 
@@ -98,7 +105,7 @@ func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) 
 // A delayed job is also superseded by an immediate send (which clears scheduled_at), while a
 // retry of the job that legitimately started the send (sending, same scheduled_at) runs.
 func TestAQueuedPlanOfADelayedJobAcrossSendAndRetry(t *testing.T) {
-	d := newRelayDelivery(t, time.Now)
+	d := newRelayDelivery(t, afterEverySchedule())
 	// Relay's scheduled sending Broadcast is sending with the schedule it started at; its sent-now one has none.
 	at := *d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayScheduledSendingID).ScheduledAt
 

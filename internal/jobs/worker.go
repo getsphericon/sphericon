@@ -440,6 +440,8 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[SweepConnectionSettingsArgs](every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Integrations)),
 		scheduled[SweepStreamReconciliationsArgs](every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
 		scheduled(every(time.Minute), NewPeriodicWorker[SweepStreamImportsArgs](deps)),
+		// Fill the places of the sending Broadcasts that no ending job filled (ADR 0398).
+		scheduled(every(broadcasts.TopUpInterval), NewPeriodicWorker[TopUpBroadcastsArgs](deps)),
 		// Apply the confirmed topic subscriptions again, so that one a service removed comes back.
 		scheduled[SweepTopicSubscriptionsArgs](every(topicSweep), NewSweepTopicSubscriptionsWorker(unscoped, deps.Connections, deps.Clock)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record

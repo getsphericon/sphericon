@@ -96,6 +96,11 @@ func DueAt(v time.Time) predicate.BroadcastRecipient {
 	return predicate.BroadcastRecipient(sql.FieldEQ(FieldDueAt, v))
 }
 
+// QueueAt applies equality check predicate on the "queue_at" field. It's identical to QueueAtEQ.
+func QueueAt(v time.Time) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldEQ(FieldQueueAt, v))
+}
+
 // UnsubscribedAt applies equality check predicate on the "unsubscribed_at" field. It's identical to UnsubscribedAtEQ.
 func UnsubscribedAt(v time.Time) predicate.BroadcastRecipient {
 	return predicate.BroadcastRecipient(sql.FieldEQ(FieldUnsubscribedAt, v))
@@ -439,6 +444,56 @@ func DueAtIsNil() predicate.BroadcastRecipient {
 // DueAtNotNil applies the NotNil predicate on the "due_at" field.
 func DueAtNotNil() predicate.BroadcastRecipient {
 	return predicate.BroadcastRecipient(sql.FieldNotNull(FieldDueAt))
+}
+
+// QueueAtEQ applies the EQ predicate on the "queue_at" field.
+func QueueAtEQ(v time.Time) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldEQ(FieldQueueAt, v))
+}
+
+// QueueAtNEQ applies the NEQ predicate on the "queue_at" field.
+func QueueAtNEQ(v time.Time) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldNEQ(FieldQueueAt, v))
+}
+
+// QueueAtIn applies the In predicate on the "queue_at" field.
+func QueueAtIn(vs ...time.Time) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldIn(FieldQueueAt, vs...))
+}
+
+// QueueAtNotIn applies the NotIn predicate on the "queue_at" field.
+func QueueAtNotIn(vs ...time.Time) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldNotIn(FieldQueueAt, vs...))
+}
+
+// QueueAtGT applies the GT predicate on the "queue_at" field.
+func QueueAtGT(v time.Time) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldGT(FieldQueueAt, v))
+}
+
+// QueueAtGTE applies the GTE predicate on the "queue_at" field.
+func QueueAtGTE(v time.Time) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldGTE(FieldQueueAt, v))
+}
+
+// QueueAtLT applies the LT predicate on the "queue_at" field.
+func QueueAtLT(v time.Time) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldLT(FieldQueueAt, v))
+}
+
+// QueueAtLTE applies the LTE predicate on the "queue_at" field.
+func QueueAtLTE(v time.Time) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldLTE(FieldQueueAt, v))
+}
+
+// QueueAtIsNil applies the IsNil predicate on the "queue_at" field.
+func QueueAtIsNil() predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldIsNull(FieldQueueAt))
+}
+
+// QueueAtNotNil applies the NotNil predicate on the "queue_at" field.
+func QueueAtNotNil() predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(sql.FieldNotNull(FieldQueueAt))
 }
 
 // UnsubscribedAtEQ applies the EQ predicate on the "unsubscribed_at" field.

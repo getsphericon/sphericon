@@ -48,7 +48,7 @@ func TestAnAudienceIsReadFromTheSetsOfThePort(t *testing.T) {
 	src := &plantedSets{ids: []int64{fixtures.ContactAliceID}}
 	conditions := condition.NewReadingSets(time.Now, src)
 	module := d.broadcastsOver(conditions)
-	del := broadcasts.NewDelivery(d.env.Bus, d.out, d.sched, conditions, segments.New(d.env.Bus, conditions, time.Now), time.Now)
+	del := broadcasts.NewDelivery(d.env.Bus, d.out, conditions, segments.New(d.env.Bus, conditions, time.Now), time.Now)
 	draft := d.env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	version := int64(1)
 	draft.SegmentVersion = &version

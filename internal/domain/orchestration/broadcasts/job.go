@@ -3,6 +3,7 @@ package broadcasts
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -36,13 +37,27 @@ func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) 
 	return outcomeOf(err)
 }
 
-// DeliverRecipient runs one attempt at a recipient's send job. A failed send spends the attempt,
+// DeliverRecipient runs one attempt at a recipient's send job, and then queues what its account has
+// places for: the job that ends gives its place to the next (ADR 0398). A fill that fails changes
+// nothing of the attempt's outcome: the top-up fills the place.
+func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, args SendRecipientArgs, attempt jobrun.Attempt) jobrun.Outcome {
+	out := d.attempt(ctx, s, args.RecipientID, attempt)
+	if out.Yield {
+		return out
+	}
+	if err := d.Fill(ctx, s, args.BroadcastID); err != nil {
+		slog.WarnContext(ctx, "broadcast places not filled", "error", err, "broadcast_id", args.BroadcastID)
+	}
+	return out
+}
+
+// attempt is one attempt at the send. A failed send spends the attempt,
 // and on the last one the recipient is given up so the Broadcast can settle instead of hanging in
 // sending. A refusal (validation.IsRefusal) is given up at once: every attempt gets the same answer,
 // and the job runner ends the job with it (ADR 0107). A recipient whose claim another attempt still
 // holds is not given up: that attempt may yet reach the provider, so the job waits out the lease and
 // gives up then.
-func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, recipientID int64, attempt jobrun.Attempt) jobrun.Outcome {
+func (d *Delivery) attempt(ctx context.Context, s *ent.Scoped, recipientID int64, attempt jobrun.Attempt) jobrun.Outcome {
 	err := d.SendRecipient(ctx, s, recipientID)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return jobrun.Outcome{} // decided meanwhile: a stale job
@@ -60,6 +75,9 @@ func outcomeOf(err error) jobrun.Outcome {
 		return jobrun.Outcome{Err: err, Wait: sendpolicy.HoldRetry().After}
 	}
 	if deferred, ok := errors.AsType[*DeferredError](err); ok {
+		if deferred.Released {
+			return jobrun.Outcome{}
+		}
 		return jobrun.Outcome{Err: err, Wait: deferred.Delay}
 	}
 	return outboundmessages.FailureOutcome(err)

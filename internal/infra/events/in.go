@@ -6,6 +6,7 @@ import (
 
 	"entgo.io/ent/dialect"
 	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -88,6 +89,22 @@ func (b *Bus) JoinIn(tx InTx, s *ent.Scoped) (*ent.Scoped, error) {
 		return nil, err
 	}
 	return s.InTx(pub.client, pub), nil
+}
+
+// JobsIn is the jobs params selects, as the transaction in is bound to sees them.
+func (b *Bus) JobsIn(ctx context.Context, in InTx, params *river.JobListParams) ([]*rivertype.JobRow, error) {
+	pub, err := b.publisherOf(in)
+	if err != nil {
+		return nil, err
+	}
+	if b.jobs == nil {
+		return nil, ErrNoJobQueue
+	}
+	res, err := b.jobs.JobListTx(ctx, pub.tx.SQL(), params)
+	if err != nil {
+		return nil, err
+	}
+	return res.Jobs, nil
 }
 
 // publisherOf recovers the publisher Bus.within bound to the transaction in runs in, under the bus

@@ -194,7 +194,9 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		outboundmessage.FieldHardBouncedAt)
 	covered(reflect.TypeFor[externalapi.ContactExportBroadcastRecipient](), broadcastrecipient.Columns,
 		"workspace_id", "contact_id", "updated_at", "outbound_message_id", "deferred_until", broadcastrecipient.FieldDeferralCause,
-		broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldDueAt)
+		broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldDueAt,
+		// When the send queue may take the Recipient is how it is sent, nothing about the person (ADR 0398).
+		broadcastrecipient.FieldQueueAt)
 }
 
 // No tenant id and no rendered message content reach the document.

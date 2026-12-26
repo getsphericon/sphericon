@@ -1396,10 +1396,10 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*broadcasts.Views, error) {
 		return broadcasts.NewViews(do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*orders.Revenues](i)), nil
 	}),
-	// The delivery plans, paces and sends a Broadcast through Outbound send; it hands the sends to the
-	// job queue, one recipient job each.
+	// The delivery plans, paces and sends a Broadcast through Outbound send; it queues a few recipient jobs of
+	// each sending account at a time (ADR 0398).
 	do.Lazy(func(i do.Injector) (*broadcasts.Delivery, error) {
-		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}, do.MustInvoke[*condition.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[Clock](i)), nil
+		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*condition.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 )
 

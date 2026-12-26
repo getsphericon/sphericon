@@ -126,15 +126,16 @@ func TestASkippedRacingCancelLoses(t *testing.T) {
 }
 
 // A plan that Cancel overtakes while it writes the Recipients schedules none of them: they read as
-// cancelled.
+// cancelled. The plan writes them in one transaction, so the Cancel runs on a connection of its own,
+// which the committed database gives it.
 func TestAPlanRacingCancelSchedulesNothing(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	d := newDelivery(t, time.Now, testhelper.Committed())
 	cancelled := make(chan broadcasts.Cancelled, 1)
 	d.env.Unscoped.BroadcastRecipient.Use(cancelAfterTheClaim(d, cancelled))
 
 	out, sched := d.runQueued(fixtures.BroadcastSendingID, nil)
 
-	testhelper.Receive(t, cancelled, "Cancel landed after the first Recipients were written")
+	testhelper.Receive(t, cancelled, "Cancel landed while the Recipients were written")
 	assert.Equal(t, jobrun.Outcome{}, out, "the plan job is stale")
 	assert.Empty(t, sched.sends)
 	rows := d.env.Unscoped.BroadcastRecipient.Query().
@@ -142,7 +143,7 @@ func TestAPlanRacingCancelSchedulesNothing(t *testing.T) {
 		AllX(d.t.Context())
 	planned := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
 	assert.Subset(t, planned, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID},
-		"the plan wrote the audience's recipients before Cancel landed")
+		"the plan wrote the audience's recipients, which Cancel does not stop")
 	recipientIDs := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
 	messages := d.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientIDIn(recipientIDs...)).IDsX(d.t.Context())
 	assert.Empty(t, messages, "a cancelled recipient has no message")

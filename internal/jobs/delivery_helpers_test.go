@@ -8,15 +8,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// deliveryOf is the Broadcast delivery over mod, its sends scheduled as recipient jobs, as the
-// wiring builds it.
+// deliveryOf is the Broadcast delivery over mod, as the wiring builds it.
 func deliveryOf(env *testhelper.TestEnv, mod *outboundmessages.Module) *broadcasts.Delivery {
 	conditions := condition.New(mod.Now)
-	return broadcasts.NewDelivery(env.Bus, mod, jobs.RecipientJobs{}, conditions, segments.New(env.Bus, conditions, mod.Now), mod.Now)
+	return broadcasts.NewDelivery(env.Bus, mod, conditions, segments.New(env.Bus, conditions, mod.Now), mod.Now)
 }
 
 // planAudience plans a Broadcast already sending through the module and returns its recipient ids, as the

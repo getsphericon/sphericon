@@ -184,17 +184,17 @@ func TestContinueSendsToTheRestAndTheBroadcastIsNotHeldForItsBouncesAgain(t *tes
 	assert.Nil(t, r.held(), "later bounces do not hold it again")
 }
 
-// The jobs of the pending Recipients that the first plan queued are snoozed by the hold, and a job of
-// the same args is not queued twice: Continue sends them at once only through jobs of its own.
-// recipientsWokenWithin are the Recipients with a job of a Continue's wake that runs within d.
-func recipientsWokenWithin(t *testing.T, env *testhelper.TestEnv, d time.Duration) []int64 {
+// The jobs of the pending Recipients are snoozed by the hold: Continue sends them at once only through
+// jobs of its own.
+// recipientsWokenWithin are the Recipients with a job inserted after the job `after` that runs within d.
+func recipientsWokenWithin(t *testing.T, env *testhelper.TestEnv, after int64, d time.Duration) []int64 {
 	t.Helper()
 	soon := time.Now().Add(d)
 	var woken []int64
-	for _, row := range env.JobRowsOf(t, jobs.SendRecipientArgs{}.Kind()) {
-		var args jobs.SendRecipientArgs
+	for _, row := range env.JobRowsOf(t, broadcasts.SendRecipientArgs{}.Kind()) {
+		var args broadcasts.SendRecipientArgs
 		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
-		if args.Resumed && row.ScheduledAt.Before(soon) {
+		if row.ID > after && row.ScheduledAt.Before(soon) {
 			woken = append(woken, args.RecipientID)
 		}
 	}
@@ -204,21 +204,26 @@ func recipientsWokenWithin(t *testing.T, env *testhelper.TestEnv, d time.Duratio
 func TestContinueSendsTheRecipientsItAlreadyHadAtOnceAndPlansNoOne(t *testing.T) {
 	r := newBounceRun(t, fixtures.BroadcastBouncedSmallID)
 	pending := r.recipients[r.sentTo():]
-	// test writes: exercise the original schedule and Continue together to check River's uniqueness across the two schedules
-	err := r.sched.Schedule(t.Context(), r.s.WorkspaceID(), r.broadcastID, lo.Map(pending, func(id int64, _ int) broadcasts.Send { return broadcasts.Send{RecipientID: id} }))
-	require.NoError(t, err)
+	require.NoError(t, r.del.TopUp(t.Context(), r.env.Unscoped))
 	original := r.queued(r.broadcastID)
-	require.ElementsMatch(t, pending, original.recipientIDs())
+	require.NotEmpty(t, original.sends)
+	require.Subset(t, pending, original.recipientIDs())
+	rows := r.env.JobRowsOf(t, broadcasts.SendRecipientArgs{}.Kind())
+	last := rows[len(rows)-1].ID
 	r.holdThroughBounces()
 	held := r.env.DeliverQueuedBroadcastsThrough(t, r.out)
 	require.ErrorIs(t, held, testhelper.ErrBroadcastWaits, "the hold snoozes their jobs")
 
-	_, err = r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision())
+	_, err := r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision())
 	require.NoError(t, err)
 	r.env.PlanQueuedBroadcastsThrough(t, r.out)
 
-	woken := recipientsWokenWithin(t, r.env, time.Minute)
-	assert.ElementsMatch(t, pending, woken, "each pending Recipient has a job that runs now, not after the hold's backoff")
+	woken := recipientsWokenWithin(t, r.env, last, time.Minute)
+	require.NotEmpty(t, woken)
+	due := r.env.Unscoped.BroadcastRecipient.Query().
+		Where(broadcastrecipient.IDIn(pending...), broadcastrecipient.QueueAtLTE(time.Now())).IDsX(t.Context())
+	assert.ElementsMatch(t, pending, append(due, woken...),
+		"each pending Recipient has a job that runs now or waits its turn for one, none for the hold's backoff")
 
 	delivered := r.env.DeliverQueuedBroadcastsThrough(t, r.out)
 	require.NoError(t, delivered)
@@ -227,6 +232,25 @@ func TestContinueSendsTheRecipientsItAlreadyHadAtOnceAndPlansNoOne(t *testing.T)
 		Where(broadcastrecipient.BroadcastID(r.broadcastID), broadcastrecipient.ContactID(fixtures.ContactBouncedLateID)).ExistX(t.Context())
 	assert.False(t, added,
 		"a Contact that matches the Segment only since is no Recipient")
+}
+
+// A Recipient not due yet (ADR 0157) goes back to the backlog from its due moment, not from the
+// Continue.
+func TestContinuePutsARecipientNotYetDueBackFromItsDueMoment(t *testing.T) {
+	r := newBounceRun(t, fixtures.BroadcastBouncedLargeID)
+	// Over 5% of 201 Recipients.
+	for i := range 11 {
+		r.hard(i)
+	}
+	require.NotNil(t, r.held())
+	_, err := r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision())
+	require.NoError(t, err)
+
+	r.env.PlanQueuedBroadcastsThrough(t, r.out)
+
+	early := r.env.Unscoped.BroadcastRecipient.GetX(t.Context(), r.recipients[len(r.recipients)-1])
+	require.NotNil(t, early.QueueAt)
+	assert.True(t, early.DueAt.Equal(*early.QueueAt))
 }
 
 func TestContinueIsRefusedWithAStaleRevisionAndOnABroadcastNotHeldForItsBounces(t *testing.T) {

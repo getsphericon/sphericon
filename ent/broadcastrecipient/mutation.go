@@ -23,6 +23,7 @@ type Mutation struct {
 	deferral_cause   *deferralcause.Cause
 	deferred_since   *time.Time
 	due_at           *time.Time
+	queue_at         *time.Time
 	unsubscribed_at  *time.Time
 	clearedFields    map[string]struct{}
 	workspace        *int64
@@ -284,6 +285,38 @@ func (m *Mutation) ResetDueAt() {
 	delete(m.clearedFields, FieldDueAt)
 }
 
+// SetQueueAt sets the "queue_at" field.
+func (m *Mutation) SetQueueAt(t time.Time) {
+	m.queue_at = &t
+}
+
+// QueueAt returns the value of the "queue_at" field in the mutation.
+func (m *Mutation) QueueAt() (r time.Time, exists bool) {
+	v := m.queue_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (m *Mutation) ClearQueueAt() {
+	m.queue_at = nil
+	m.clearedFields[FieldQueueAt] = struct{}{}
+}
+
+// QueueAtCleared returns if the "queue_at" field was cleared in this mutation.
+func (m *Mutation) QueueAtCleared() bool {
+	_, ok := m.clearedFields[FieldQueueAt]
+	return ok
+}
+
+// ResetQueueAt resets all changes to the "queue_at" field.
+func (m *Mutation) ResetQueueAt() {
+	m.queue_at = nil
+	delete(m.clearedFields, FieldQueueAt)
+}
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (m *Mutation) SetUnsubscribedAt(t time.Time) {
 	m.unsubscribed_at = &t
@@ -431,7 +464,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -458,6 +491,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.due_at != nil {
 		fields = append(fields, FieldDueAt)
+	}
+	if m.queue_at != nil {
+		fields = append(fields, FieldQueueAt)
 	}
 	if m.unsubscribed_at != nil {
 		fields = append(fields, FieldUnsubscribedAt)
@@ -488,6 +524,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.DeferredSince()
 	case FieldDueAt:
 		return m.DueAt()
+	case FieldQueueAt:
+		return m.QueueAt()
 	case FieldUnsubscribedAt:
 		return m.UnsubscribedAt()
 	}
@@ -569,6 +607,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDueAt(v)
 		return nil
+	case FieldQueueAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQueueAt(v)
+		return nil
 	case FieldUnsubscribedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -624,6 +669,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDueAt) {
 		fields = append(fields, FieldDueAt)
 	}
+	if m.FieldCleared(FieldQueueAt) {
+		fields = append(fields, FieldQueueAt)
+	}
 	if m.FieldCleared(FieldUnsubscribedAt) {
 		fields = append(fields, FieldUnsubscribedAt)
 	}
@@ -655,6 +703,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldDueAt:
 		m.ClearDueAt()
+		return nil
+	case FieldQueueAt:
+		m.ClearQueueAt()
 		return nil
 	case FieldUnsubscribedAt:
 		m.ClearUnsubscribedAt()
@@ -693,6 +744,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldDueAt:
 		m.ResetDueAt()
+		return nil
+	case FieldQueueAt:
+		m.ResetQueueAt()
 		return nil
 	case FieldUnsubscribedAt:
 		m.ResetUnsubscribedAt()

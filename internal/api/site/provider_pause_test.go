@@ -14,10 +14,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -94,7 +94,7 @@ func TestABroadcastSentDuringAnOutageIsDeliveredAfterIt(t *testing.T) {
 				return nil
 			}
 			require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
-			env.RunScheduledJobs(t, jobs.SendRecipientArgs{})
+			env.RunScheduledJobs(t, broadcasts.SendRecipientArgs{})
 			err = env.DeliverQueuedBroadcastsThrough(t, mod)
 		}
 		return err

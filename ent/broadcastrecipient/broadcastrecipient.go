@@ -34,6 +34,8 @@ const (
 	FieldDeferredSince = "deferred_since"
 	// FieldDueAt holds the string denoting the due_at field in the database.
 	FieldDueAt = "due_at"
+	// FieldQueueAt holds the string denoting the queue_at field in the database.
+	FieldQueueAt = "queue_at"
 	// FieldUnsubscribedAt holds the string denoting the unsubscribed_at field in the database.
 	FieldUnsubscribedAt = "unsubscribed_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -79,6 +81,7 @@ var Columns = []string{
 	FieldDeferralCause,
 	FieldDeferredSince,
 	FieldDueAt,
+	FieldQueueAt,
 	FieldUnsubscribedAt,
 }
 
@@ -162,6 +165,11 @@ func ByDeferredSince(opts ...sql.OrderTermOption) OrderOption {
 // ByDueAt orders the results by the due_at field.
 func ByDueAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDueAt, opts...).ToFunc()
+}
+
+// ByQueueAt orders the results by the queue_at field.
+func ByQueueAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldQueueAt, opts...).ToFunc()
 }
 
 // ByUnsubscribedAt orders the results by the unsubscribed_at field.

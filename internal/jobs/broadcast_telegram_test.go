@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -157,7 +158,8 @@ func TestATelegramBroadcastRecipientWithALostBindingIsSkipped(t *testing.T) {
 
 // Lacuna's Segment Chatham holds Ben, Eve and Fay, each in one chat of the bot.
 func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
-	env := testhelper.Setup(t)
+	start := time.Now()
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return start }))
 	ctx := t.Context()
 	pacerBot(env)
 	id := int64(fixtures.BroadcastPacerTelegramChathamID)
@@ -167,55 +169,48 @@ func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
 	// test writes: planning is the operation under test: it must freeze Ben, Eve and Fay, each bound in one chat
 	ids, err := del.Plan(ctx, s, id)
 	require.NoError(t, err)
-	// test writes: pacing is the operation under test: the test asserts the times it assigns at the lowered provider limit
-	times, err := del.Pace(ctx, s, id, ids)
+	// test writes: pacing is the operation under test: the test asserts the last time it assigns at the lowered provider limit
+	err = del.Pace(ctx, s, id, ids)
 	require.NoError(t, err)
 
 	frozen := recipientContacts(t, env, ids)
 	require.ElementsMatch(t, []int64{fixtures.ContactPacerBenID, fixtures.ContactPacerEveID, fixtures.ContactPacerFayID}, frozen, "Ben, Eve and Fay")
-	require.NotEmpty(t, times)
-	offsets := lo.Map(times, func(at time.Time, _ int) time.Duration { return at.Sub(times[0]) })
-	require.Equal(t, []time.Duration{0, 500 * time.Millisecond, time.Second}, offsets, "two a second is 500ms apart")
-	assert.True(t, env.Unscoped.Broadcast.GetX(ctx, id).LastScheduledAt.Equal(times[2].Truncate(time.Microsecond)), "the progress estimate reads the last scheduled send")
+	last := env.Unscoped.Broadcast.GetX(ctx, id).LastScheduledAt
+	require.NotNil(t, last)
+	assert.WithinDuration(t, start.Add(time.Second), *last, time.Millisecond, "two a second is 500ms apart, and the progress estimate reads the last one")
 }
 
 // The pacer spaces sends by the calls they make: a Contact with two chats takes two steps, so the
 // next Contact starts one second after it at two calls a second, and the bucket never goes negative.
 // Tia has two chats; Ben, Eve and Fay one each.
 func TestATelegramBroadcastPaceReservesOneStepPerChatOfARecipient(t *testing.T) {
-	start := time.Now()
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return start }))
-	ctx := t.Context()
+	c := testhelper.NewClock(time.Now().Add(time.Hour))
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	pacerBot(env)
+	start := c.Now()
 	id := int64(fixtures.BroadcastPacerTelegramHelloID)
-	del := testhelper.Module[*broadcasts.Delivery](env)
+	mod := testhelper.Module[*outboundmessages.Module](env)
 	s := env.DB.Scoped(fixtures.PacerID)
-
-	// test writes: planning is the operation under test: it must freeze the Contacts with their chats, Tia having two
-	ids, err := del.Plan(ctx, s, id)
-	require.NoError(t, err)
-	frozen := recipientContacts(t, env, ids)
-	require.ElementsMatch(t, []int64{fixtures.ContactPacerTiaID, fixtures.ContactPacerBenID, fixtures.ContactPacerEveID, fixtures.ContactPacerFayID}, frozen)
-	// test writes: pacing is the operation under test: the test asserts a Contact with two chats takes two steps and the bucket never goes negative
-	times, err := del.Pace(ctx, s, id, ids)
+	// test writes: the Send whose plan queues the paced jobs is the operation under test
+	_, err := testhelper.Module[*broadcasts.Module](env).Send(t.Context(), s, id, testhelper.BroadcastRevisionIn(t.Context(), t, s, id))
 	require.NoError(t, err)
 
+	env.PlanQueuedBroadcastsThrough(t, mod)
+
+	rows := env.JobRowsOf(t, broadcasts.SendRecipientArgs{}.Kind())
+	contacts := recipientContacts(t, env, recipientsOfJobs(t, rows))
 	chats := map[int64]int{fixtures.ContactPacerTiaID: 2}
-	// Whoever goes first starts at once, and each next one waits one 500ms step per call the one
-	// before it makes.
-	want := lo.Map(frozen, func(_ int64, i int) time.Duration {
-		if i == 0 {
-			return 0
-		}
-		return time.Duration(max(chats[frozen[i-1]], 1)) * 500 * time.Millisecond
+	var after time.Duration
+	want := lo.Map(contacts, func(contact int64, _ int) time.Duration {
+		at := after
+		after += time.Duration(max(chats[contact], 1)) * 500 * time.Millisecond
+		return at
 	})
-	gaps := lo.Map(times, func(at time.Time, i int) time.Duration {
-		if i == 0 {
-			return at.Sub(start)
-		}
-		return at.Sub(times[i-1])
+	// The first goes at once, on the database's clock.
+	got := lo.Map(rows[1:], func(j *rivertype.JobRow, _ int) time.Duration {
+		return j.ScheduledAt.Sub(start).Round(time.Millisecond)
 	})
-	assert.Equal(t, want, gaps)
+	assert.Equal(t, want[1:], got)
 }
 
 // Lacuna's Segment Chatham holds Ben, Eve and Fay, bound on the bot, and Cal, bound only on the

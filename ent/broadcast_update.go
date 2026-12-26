@@ -719,6 +719,53 @@ func (_u *BroadcastUpdate) ClearLastScheduledAt() *BroadcastUpdate {
 	return _u
 }
 
+// SetPacedAt sets the "paced_at" field.
+func (_u *BroadcastUpdate) SetPacedAt(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetPacedAt(v)
+	return _u
+}
+
+// SetNillablePacedAt sets the "paced_at" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillablePacedAt(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetPacedAt(*v)
+	}
+	return _u
+}
+
+// ClearPacedAt clears the value of the "paced_at" field.
+func (_u *BroadcastUpdate) ClearPacedAt() *BroadcastUpdate {
+	_u.mutation.ClearPacedAt()
+	return _u
+}
+
+// SetPacedCalls sets the "paced_calls" field.
+func (_u *BroadcastUpdate) SetPacedCalls(v int) *BroadcastUpdate {
+	_u.mutation.ResetPacedCalls()
+	_u.mutation.SetPacedCalls(v)
+	return _u
+}
+
+// SetNillablePacedCalls sets the "paced_calls" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillablePacedCalls(v *int) *BroadcastUpdate {
+	if v != nil {
+		_u.SetPacedCalls(*v)
+	}
+	return _u
+}
+
+// AddPacedCalls adds value to the "paced_calls" field.
+func (_u *BroadcastUpdate) AddPacedCalls(v int) *BroadcastUpdate {
+	_u.mutation.AddPacedCalls(v)
+	return _u
+}
+
+// ClearPacedCalls clears the value of the "paced_calls" field.
+func (_u *BroadcastUpdate) ClearPacedCalls() *BroadcastUpdate {
+	_u.mutation.ClearPacedCalls()
+	return _u
+}
+
 // SetFirstDueAt sets the "first_due_at" field.
 func (_u *BroadcastUpdate) SetFirstDueAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetFirstDueAt(v)
@@ -1134,6 +1181,21 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.LastScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldLastScheduledAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PacedAt(); ok {
+		_spec.SetField(broadcast.FieldPacedAt, field.TypeTime, value)
+	}
+	if _u.mutation.PacedAtCleared() {
+		_spec.ClearField(broadcast.FieldPacedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PacedCalls(); ok {
+		_spec.SetField(broadcast.FieldPacedCalls, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPacedCalls(); ok {
+		_spec.AddField(broadcast.FieldPacedCalls, field.TypeInt, value)
+	}
+	if _u.mutation.PacedCallsCleared() {
+		_spec.ClearField(broadcast.FieldPacedCalls, field.TypeInt)
 	}
 	if value, ok := _u.mutation.FirstDueAt(); ok {
 		_spec.SetField(broadcast.FieldFirstDueAt, field.TypeTime, value)
@@ -2008,6 +2070,53 @@ func (_u *BroadcastUpdateOne) ClearLastScheduledAt() *BroadcastUpdateOne {
 	return _u
 }
 
+// SetPacedAt sets the "paced_at" field.
+func (_u *BroadcastUpdateOne) SetPacedAt(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetPacedAt(v)
+	return _u
+}
+
+// SetNillablePacedAt sets the "paced_at" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillablePacedAt(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetPacedAt(*v)
+	}
+	return _u
+}
+
+// ClearPacedAt clears the value of the "paced_at" field.
+func (_u *BroadcastUpdateOne) ClearPacedAt() *BroadcastUpdateOne {
+	_u.mutation.ClearPacedAt()
+	return _u
+}
+
+// SetPacedCalls sets the "paced_calls" field.
+func (_u *BroadcastUpdateOne) SetPacedCalls(v int) *BroadcastUpdateOne {
+	_u.mutation.ResetPacedCalls()
+	_u.mutation.SetPacedCalls(v)
+	return _u
+}
+
+// SetNillablePacedCalls sets the "paced_calls" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillablePacedCalls(v *int) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetPacedCalls(*v)
+	}
+	return _u
+}
+
+// AddPacedCalls adds value to the "paced_calls" field.
+func (_u *BroadcastUpdateOne) AddPacedCalls(v int) *BroadcastUpdateOne {
+	_u.mutation.AddPacedCalls(v)
+	return _u
+}
+
+// ClearPacedCalls clears the value of the "paced_calls" field.
+func (_u *BroadcastUpdateOne) ClearPacedCalls() *BroadcastUpdateOne {
+	_u.mutation.ClearPacedCalls()
+	return _u
+}
+
 // SetFirstDueAt sets the "first_due_at" field.
 func (_u *BroadcastUpdateOne) SetFirstDueAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetFirstDueAt(v)
@@ -2453,6 +2562,21 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	}
 	if _u.mutation.LastScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldLastScheduledAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PacedAt(); ok {
+		_spec.SetField(broadcast.FieldPacedAt, field.TypeTime, value)
+	}
+	if _u.mutation.PacedAtCleared() {
+		_spec.ClearField(broadcast.FieldPacedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PacedCalls(); ok {
+		_spec.SetField(broadcast.FieldPacedCalls, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPacedCalls(); ok {
+		_spec.AddField(broadcast.FieldPacedCalls, field.TypeInt, value)
+	}
+	if _u.mutation.PacedCallsCleared() {
+		_spec.ClearField(broadcast.FieldPacedCalls, field.TypeInt)
 	}
 	if value, ok := _u.mutation.FirstDueAt(); ok {
 		_spec.SetField(broadcast.FieldFirstDueAt, field.TypeTime, value)

@@ -62,11 +62,10 @@ func TestPlanHoldsABroadcastWhoseNamedIntegrationCannotSend(t *testing.T) {
 func TestPaceHoldsABroadcastWhoseRouteCannotSend(t *testing.T) {
 	d := newRelayDelivery(t, time.Now)
 
-	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftOffID, make([]int64, 3))
+	err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftOffID, make([]int64, 3))
 
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
-	assert.Nil(t, times)
 	route, err := d.out.Route(d.t.Context(), d.s, channels.Email, new(int64(fixtures.IntegrationBcRelayOffID)))
 	require.NoError(t, err)
 	assert.Equal(t, route.Hold, held.Reason, "the pace holds for the reason the route gives")
@@ -95,11 +94,10 @@ func TestPaceHoldsABroadcastWhoseIntegrationConfigBuildsNoSender(t *testing.T) {
 	d := newRelayDelivery(t, time.Now)
 	d.res.err = messaging.ErrUnusableConfig
 
-	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftID, make([]int64, 3))
+	err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftID, make([]int64, 3))
 
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
-	assert.Nil(t, times)
 	assert.Equal(t, holdreason.NoIntegration, held.Reason)
 	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftID).HoldReason
 	require.NotNil(t, hold)

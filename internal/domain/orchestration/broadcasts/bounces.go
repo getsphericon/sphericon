@@ -3,11 +3,13 @@ package broadcasts
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/bouncestop"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -133,11 +135,12 @@ func refuseNotHeldForReview(b *ent.Broadcast) error {
 	return nil
 }
 
-// resume is the wake of a Continue (ADR 0269): it schedules the sends of the Recipients the Broadcast
-// has and has not sent to, as the plan paces them, and plans nothing: the audience is the one the
+// resume is the wake of a Continue (ADR 0269): it puts the Recipients the Broadcast has and has not
+// sent to back in the backlog, records the pace as the plan does, fills the places and plans nothing: the audience is the one the
 // Broadcast was sent to, so a Contact that matches its Segment only since is never a Recipient.
-// Their jobs are marked Send.Resumed, because the jobs queued before the hold were snoozed by it and
-// a job of the same args is not queued twice. A Broadcast no longer sending, or held again, is
+// The jobs queued before the hold were snoozed by it, so each of their recipients goes back to the
+// backlog and gets a new job as a place is free; the snoozed one finds the recipient decided and ends. A
+// Broadcast no longer sending, or held again, is
 // lifecycle.ErrInvalidTransition (a stale wake); one with nothing left to send settles.
 func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 	b, err := load(ctx, s, id)
@@ -157,5 +160,37 @@ func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 	if len(ids) == 0 {
 		return finalize(ctx, s, d.bus, d.segments, id, d.now())
 	}
-	return d.schedule(ctx, s, id, ids, true)
+	if err := d.putBack(ctx, s, id); err != nil {
+		return err
+	}
+	return d.schedule(ctx, s, id, ids)
+}
+
+// putBack returns the queued pending Recipients of Broadcast id to the backlog, each from now, or from
+// its due moment when that is later (ADR 0157).
+func (d *Delivery) putBack(ctx context.Context, s *ent.Scoped, id int64) error {
+	now := d.now()
+	// The clip keeps the two appends below from sharing one array.
+	queued := slices.Clip([]predicate.BroadcastRecipient{broadcastrecipient.BroadcastID(id), broadcastrecipient.QueueAtIsNil(), Pending()})
+	early, err := s.BroadcastRecipient().Query().
+		Where(append(queued, broadcastrecipient.DueAtGT(now))...).
+		Select(broadcastrecipient.FieldID, broadcastrecipient.FieldDueAt).
+		All(ctx)
+	if err != nil {
+		return fmt.Errorf("read the recipients of broadcast %d not yet due: %w", id, err)
+	}
+	// Only the ones queued within the horizon are not due yet, so they are few.
+	for _, r := range early {
+		if err := s.BroadcastRecipient().UpdateOneID(r.ID).SetQueueAt(*r.DueAt).Exec(ctx); err != nil {
+			return fmt.Errorf("put recipient %d back: %w", r.ID, err)
+		}
+	}
+	err = s.BroadcastRecipient().Update().
+		Where(append(queued, broadcastrecipient.Or(broadcastrecipient.DueAtIsNil(), broadcastrecipient.DueAtLTE(now)))...).
+		SetQueueAt(now).
+		Exec(ctx)
+	if err != nil {
+		return fmt.Errorf("put the recipients of broadcast %d back: %w", id, err)
+	}
+	return nil
 }

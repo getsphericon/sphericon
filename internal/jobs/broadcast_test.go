@@ -29,7 +29,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -321,7 +320,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	pending := env.Unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastScheduledID), broadcasts.Pending()).IDsX(ctx)
 	assert.ElementsMatch(t, audience, pending, "every recipient waits on the hold")
-	for _, job := range env.JobRowsOf(t, jobs.SendRecipientArgs{}.Kind()) {
+	for _, job := range env.JobRowsOf(t, broadcasts.SendRecipientArgs{}.Kind()) {
 		assert.NotContains(t, []rivertype.JobState{rivertype.JobStateCancelled, rivertype.JobStateDiscarded}, job.State,
 			"a held recipient keeps its job")
 	}
@@ -471,8 +470,8 @@ func newMod(env *testhelper.TestEnv, resolver outboundmessages.Senders) *outboun
 	return emailOutbound(env, resolver, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, testhelper.Module[app.Clock](env))
 }
 
-// A Send delivered by the real workers runs the production sequence: the module plans, paces and settles
-// the Broadcast, so the pacing it records is what the river adapter would schedule by.
+// A Send delivered by the real workers runs the production sequence: the module plans, records when
+// the last send is expected and settles the Broadcast.
 func TestSendBroadcastRunsTheProductionSequence(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -493,8 +492,8 @@ func TestSendBroadcastRunsTheProductionSequence(t *testing.T) {
 	assert.Equal(t, broadcasts.Stats{Recipients: sent, Sent: sent}, figures)
 }
 
-// A Send delivered by the real workers paces from Outbound send's clock (the Instance clock), as the river
-// adapter does, not from the wall.
+// A Send delivered by the real workers paces the jobs it queues from Outbound send's clock (the Instance
+// clock), not from the wall.
 func TestSendBroadcastPacesFromOutboundSendsClock(t *testing.T) {
 	at := time.Now().Add(time.Hour)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))

@@ -28,7 +28,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -95,24 +94,23 @@ func (p *provider) EmailSender(context.Context, *ent.Scoped, *ent.Integration) (
 // delivery is a sending Broadcast (the fixture, with no recipients yet) over a mailbox, its sends
 // queued in River.
 type delivery struct {
-	now   func() time.Time
-	t     *testing.T
-	env   *testhelper.TestEnv
-	box   *mailbox
-	res   *provider
-	out   *outboundmessages.Module
-	sched jobs.RecipientQueue
-	del   *broadcasts.Delivery
-	s     *ent.Scoped
+	now func() time.Time
+	t   *testing.T
+	env *testhelper.TestEnv
+	box *mailbox
+	res *provider
+	out *outboundmessages.Module
+	del *broadcasts.Delivery
+	s   *ent.Scoped
 	// broadcastID is the sending Broadcast the delivery is about: Acme's, with its audience of its own
 	// to plan, or one of the Dispatch, Relay and other scenario Workspaces whose recipients the fixtures place.
 	broadcastID int64
 }
 
 // newDelivery builds the delivery over an Outbound send module on a clock of the test's.
-func newDelivery(t *testing.T, now func() time.Time) *delivery {
+func newDelivery(t *testing.T, now func() time.Time, opts ...testhelper.Option) *delivery {
 	t.Helper()
-	return newDeliveryOf(t, now, fixtures.AcmeID, fixtures.BroadcastSendingID)
+	return newDeliveryWith(t, now, fixtures.AcmeID, fixtures.BroadcastSendingID, outboundmessages.Config{}, opts...)
 }
 
 // newDispatchDelivery is newDelivery for a sending Broadcast of the Dispatch Workspace, whose recipients
@@ -147,9 +145,9 @@ func newDeliveryOf(t *testing.T, now func() time.Time, workspaceID, broadcastID 
 
 // newDeliveryWith is newDeliveryOf over an Outbound send configured as cfg: with SendCaps, a Workspace's
 // Send cap is enforced.
-func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastID int64, cfg outboundmessages.Config) *delivery {
+func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastID int64, cfg outboundmessages.Config, opts ...testhelper.Option) *delivery {
 	t.Helper()
-	env := testhelper.Setup(t, testhelper.WithClock(now))
+	env := testhelper.Setup(t, append(opts, testhelper.WithClock(now))...)
 	from, ok := providerFrom[workspaceID]
 	if !ok {
 		from = "hello@codebasics.dev"
@@ -164,11 +162,10 @@ func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastI
 		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](env), now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
-	sched := jobs.RecipientQueue{Client: testhelper.RiverClientOn(t, env.SQLDB)}
 	conditions := condition.New(now)
 	return &delivery{
 		now: now, t: t, env: env, box: box, res: res,
-		out: out, sched: sched, del: broadcasts.NewDelivery(env.Bus, out, sched, conditions, segments.New(env.Bus, conditions, now), now),
+		out: out, del: broadcasts.NewDelivery(env.Bus, out, conditions, segments.New(env.Bus, conditions, now), now),
 		s: env.DB.Scoped(workspaceID), broadcastID: broadcastID,
 	}
 }

@@ -14,10 +14,10 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -35,14 +35,14 @@ func publishAndEnqueueIn(ctx context.Context, bus *events.Bus, in events.InTx, e
 	if err := bus.PublishIn(ctx, in, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}); err != nil {
 		return err
 	}
-	return bus.EnqueueIn(ctx, in, jobs.SendRecipientArgs{WorkspaceID: fixtures.AcmeID, RecipientID: recipient, BroadcastID: 1}, nil)
+	return bus.EnqueueIn(ctx, in, broadcasts.SendRecipientArgs{WorkspaceID: fixtures.AcmeID, RecipientID: recipient, BroadcastID: 1}, nil)
 }
 
 // queuedBroadcastsFor returns the broadcast IDs in send jobs for this recipient.
 func queuedBroadcastsFor(t *testing.T, env *testhelper.TestEnv, recipient int64) []float64 {
 	t.Helper()
 	var broadcastIDs []float64
-	for _, args := range env.JobsOf(t, jobs.SendRecipientArgs{}.Kind()) {
+	for _, args := range env.JobsOf(t, broadcasts.SendRecipientArgs{}.Kind()) {
 		if args["recipient_id"] == float64(recipient) {
 			id, ok := args["broadcast_id"].(float64)
 			require.True(t, ok)
@@ -138,7 +138,7 @@ func TestPublishInRefusesAClientOutsideABusTransaction(t *testing.T) {
 	refused := func(t *testing.T, in events.InTx) {
 		t.Helper()
 		require.ErrorIs(t, publishAndEnqueueIn(ctx, env.Bus, in, "in-refused@example.com", 921), events.ErrNotInBusTx)
-		require.ErrorIs(t, env.Bus.EnqueueIn(ctx, in, jobs.SendRecipientArgs{WorkspaceID: fixtures.AcmeID, RecipientID: 921, BroadcastID: 1}, nil), events.ErrNotInBusTx)
+		require.ErrorIs(t, env.Bus.EnqueueIn(ctx, in, broadcasts.SendRecipientArgs{WorkspaceID: fixtures.AcmeID, RecipientID: 921, BroadcastID: 1}, nil), events.ErrNotInBusTx)
 	}
 	t.Run("the pool's client", func(t *testing.T) { refused(t, env.DB) })
 	t.Run("a scope over the pool", func(t *testing.T) { refused(t, env.DB.Scoped(fixtures.AcmeID)) })

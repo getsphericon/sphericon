@@ -136,6 +136,20 @@ func (_c *BroadcastRecipientCreate) SetNillableDueAt(v *time.Time) *BroadcastRec
 	return _c
 }
 
+// SetQueueAt sets the "queue_at" field.
+func (_c *BroadcastRecipientCreate) SetQueueAt(v time.Time) *BroadcastRecipientCreate {
+	_c.mutation.SetQueueAt(v)
+	return _c
+}
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (_c *BroadcastRecipientCreate) SetNillableQueueAt(v *time.Time) *BroadcastRecipientCreate {
+	if v != nil {
+		_c.SetQueueAt(*v)
+	}
+	return _c
+}
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (_c *BroadcastRecipientCreate) SetUnsubscribedAt(v time.Time) *BroadcastRecipientCreate {
 	_c.mutation.SetUnsubscribedAt(v)
@@ -297,6 +311,10 @@ func (_c *BroadcastRecipientCreate) createSpec() (*BroadcastRecipient, *sqlgraph
 	if value, ok := _c.mutation.DueAt(); ok {
 		_spec.SetField(broadcastrecipient.FieldDueAt, field.TypeTime, value)
 		_node.DueAt = &value
+	}
+	if value, ok := _c.mutation.QueueAt(); ok {
+		_spec.SetField(broadcastrecipient.FieldQueueAt, field.TypeTime, value)
+		_node.QueueAt = &value
 	}
 	if value, ok := _c.mutation.UnsubscribedAt(); ok {
 		_spec.SetField(broadcastrecipient.FieldUnsubscribedAt, field.TypeTime, value)
@@ -519,6 +537,24 @@ func (u *BroadcastRecipientUpsert) ClearDueAt() *BroadcastRecipientUpsert {
 	return u
 }
 
+// SetQueueAt sets the "queue_at" field.
+func (u *BroadcastRecipientUpsert) SetQueueAt(v time.Time) *BroadcastRecipientUpsert {
+	u.Set(broadcastrecipient.FieldQueueAt, v)
+	return u
+}
+
+// UpdateQueueAt sets the "queue_at" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsert) UpdateQueueAt() *BroadcastRecipientUpsert {
+	u.SetExcluded(broadcastrecipient.FieldQueueAt)
+	return u
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (u *BroadcastRecipientUpsert) ClearQueueAt() *BroadcastRecipientUpsert {
+	u.SetNull(broadcastrecipient.FieldQueueAt)
+	return u
+}
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (u *BroadcastRecipientUpsert) SetUnsubscribedAt(v time.Time) *BroadcastRecipientUpsert {
 	u.Set(broadcastrecipient.FieldUnsubscribedAt, v)
@@ -721,6 +757,27 @@ func (u *BroadcastRecipientUpsertOne) UpdateDueAt() *BroadcastRecipientUpsertOne
 func (u *BroadcastRecipientUpsertOne) ClearDueAt() *BroadcastRecipientUpsertOne {
 	return u.Update(func(s *BroadcastRecipientUpsert) {
 		s.ClearDueAt()
+	})
+}
+
+// SetQueueAt sets the "queue_at" field.
+func (u *BroadcastRecipientUpsertOne) SetQueueAt(v time.Time) *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.SetQueueAt(v)
+	})
+}
+
+// UpdateQueueAt sets the "queue_at" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsertOne) UpdateQueueAt() *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.UpdateQueueAt()
+	})
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (u *BroadcastRecipientUpsertOne) ClearQueueAt() *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.ClearQueueAt()
 	})
 }
 
@@ -1095,6 +1152,27 @@ func (u *BroadcastRecipientUpsertBulk) UpdateDueAt() *BroadcastRecipientUpsertBu
 func (u *BroadcastRecipientUpsertBulk) ClearDueAt() *BroadcastRecipientUpsertBulk {
 	return u.Update(func(s *BroadcastRecipientUpsert) {
 		s.ClearDueAt()
+	})
+}
+
+// SetQueueAt sets the "queue_at" field.
+func (u *BroadcastRecipientUpsertBulk) SetQueueAt(v time.Time) *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.SetQueueAt(v)
+	})
+}
+
+// UpdateQueueAt sets the "queue_at" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsertBulk) UpdateQueueAt() *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.UpdateQueueAt()
+	})
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (u *BroadcastRecipientUpsertBulk) ClearQueueAt() *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.ClearQueueAt()
 	})
 }
 

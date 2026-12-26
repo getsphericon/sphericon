@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -60,27 +59,39 @@ func atFixedNow() func() time.Time {
 type queuedSends struct {
 	workspaceID int64
 	broadcastID int64
-	sends       []broadcasts.Send
+	sends       []queuedSend
+}
+
+// queuedSend is one recipient job: whom it sends to and when it runs.
+type queuedSend struct {
+	RecipientID int64
+	At          time.Time
 }
 
 func (d *delivery) queued(id int64) *queuedSends {
 	d.t.Helper()
 	result := &queuedSends{}
-	for _, row := range d.env.JobRowsOf(d.t, jobs.SendRecipientArgs{}.Kind()) {
-		var args jobs.SendRecipientArgs
+	for _, row := range d.env.JobRowsOf(d.t, broadcasts.SendRecipientArgs{}.Kind()) {
+		var args broadcasts.SendRecipientArgs
 		require.NoError(d.t, json.Unmarshal(row.EncodedArgs, &args))
 		if args.BroadcastID != id {
 			continue
 		}
 		result.workspaceID = args.WorkspaceID
 		result.broadcastID = args.BroadcastID
-		result.sends = append(result.sends, broadcasts.Send{RecipientID: args.RecipientID, At: row.ScheduledAt, Resumed: args.Resumed})
+		// A job due at once is given no time and river stamps it with the database's, which reads here
+		// as the delivery's now.
+		at := row.ScheduledAt
+		if !at.After(time.Now()) {
+			at = d.now()
+		}
+		result.sends = append(result.sends, queuedSend{RecipientID: args.RecipientID, At: at})
 	}
 	return result
 }
 
 func (r *queuedSends) recipientIDs() []int64 {
-	return lo.Map(r.sends, func(s broadcasts.Send, _ int) int64 { return s.RecipientID })
+	return lo.Map(r.sends, func(s queuedSend, _ int) int64 { return s.RecipientID })
 }
 
 func (r *queuedSends) times() []time.Time {
@@ -276,7 +287,7 @@ func TestPaceSpreadsSendsAtTheEffectiveRate(t *testing.T) {
 
 // A Broadcast that names an Integration is paced by that Integration's limit, not the default's.
 func TestPaceUsesTheBroadcastsOwnIntegration(t *testing.T) {
-	d := newRelayDelivery(t, time.Now) // Relay's draft names the Integration limited to 2 per second
+	d := newRelayDelivery(t, atFixedNow()) // Relay's draft names the Integration limited to 2 per second
 
 	sched, err := d.run(fixtures.BroadcastBcRelayDraftSlow2ID)
 	require.NoError(t, err)
@@ -302,7 +313,7 @@ func TestPlanIsHeldWhenTheBroadcastsIntegrationIsDisabled(t *testing.T) {
 // A ceiling discovered from the provider paces a Broadcast just like a manual one: the
 // effective rate is the lower of the two (ADR 0023).
 func TestPaceByTheProviderDiscoveredRate(t *testing.T) {
-	d := newRelayDelivery(t, time.Now) // Relay's draft names the Integration limited to 100 per second, the provider's ceiling 4
+	d := newRelayDelivery(t, atFixedNow()) // Relay's draft names the Integration limited to 100 per second, the provider's ceiling 4
 
 	sched, err := d.run(fixtures.BroadcastBcRelayDraftFastID)
 	require.NoError(t, err)
@@ -316,8 +327,10 @@ func TestPaceByTheProviderDiscoveredRate(t *testing.T) {
 
 // A Broadcast scheduled for later starts pacing at its scheduled time, not at now.
 func TestPaceStartsAtTheScheduledTimeWhenLater(t *testing.T) {
-	d := newRelayDelivery(t, time.Now) // Relay's draft is scheduled for 12:00 on 2030-03-04, through the Integration limited to 86400 a day
 	start := fixedNow.Add(2 * time.Hour)
+	// Relay's draft is scheduled for 12:00 on 2030-03-04, through the Integration limited to 86400 a
+	// day, and is planned a moment early, so that its sends are within the queue's horizon.
+	d := newRelayDelivery(t, func() time.Time { return start.Add(-5 * time.Second) })
 
 	sched, err := d.run(fixtures.BroadcastBcRelayDraftDailyID)
 	require.NoError(t, err)
@@ -348,10 +361,10 @@ func TestPaceLeavesAnUnlimitedBroadcastUnpaced(t *testing.T) {
 func TestAnotherWorkspacesLimitDoesNotPaceThisBroadcast(t *testing.T) {
 	d := newRelayDelivery(t, time.Now)
 
-	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftID, make([]int64, 50))
+	err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftID, make([]int64, 50))
 
 	require.NoError(t, err)
-	assert.Nil(t, times)
+	assert.Nil(t, d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftID).LastScheduledAt)
 }
 
 // The progress estimate and the planner pace by the same interval: with the planned jobs
@@ -535,21 +548,15 @@ func TestPaceStartsAScheduledBroadcastAtItsMoment(t *testing.T) {
 	step := time.Second / 3
 	const n = 5
 
-	// test writes: Pace is the operation under test: it assigns the times and stores the last one
-	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftScheduled3ID, make([]int64, n))
+	// test writes: Pace is the operation under test: it stores the last of the times it assigns
+	err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftScheduled3ID, make([]int64, n))
 
 	require.NoError(t, err)
-	require.Equal(t, lo.Times(n, func(i int) time.Duration { return time.Duration(i) * step }), sinceStart(times, scheduledStart))
 	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftScheduled3ID).LastScheduledAt
 	require.NotNil(t, last)
-	assert.WithinDuration(t, times[n-1], *last, time.Microsecond)
+	assert.WithinDuration(t, scheduledStart.Add((n-1)*step), *last, time.Microsecond)
 }
 
 // scheduledStart is the moment the scheduled drafts of BcRelay start at (scheduled_at in broadcasts.yml), a
 // day and two hours after fixedNow.
 var scheduledStart = time.Date(2030, time.March, 5, 12, 0, 0, 0, time.UTC)
-
-// sinceStart is how long after start each time is.
-func sinceStart(times []time.Time, start time.Time) []time.Duration {
-	return lo.Map(times, func(at time.Time, _ int) time.Duration { return at.Sub(start) })
-}

@@ -965,6 +965,8 @@ var (
 		{Name: "content_held_at", Type: field.TypeTime, Nullable: true},
 		{Name: "content_accepted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_scheduled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "paced_at", Type: field.TypeTime, Nullable: true},
+		{Name: "paced_calls", Type: field.TypeInt, Nullable: true},
 		{Name: "first_due_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_due_at", Type: field.TypeTime, Nullable: true},
 		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
@@ -981,31 +983,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcasts_segments_segment",
-				Columns:    []*schema.Column{BroadcastsColumns[37]},
+				Columns:    []*schema.Column{BroadcastsColumns[39]},
 				RefColumns: []*schema.Column{SegmentsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_integrations_integration",
-				Columns:    []*schema.Column{BroadcastsColumns[38]},
+				Columns:    []*schema.Column{BroadcastsColumns[40]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_topics_topic",
-				Columns:    []*schema.Column{BroadcastsColumns[39]},
+				Columns:    []*schema.Column{BroadcastsColumns[41]},
 				RefColumns: []*schema.Column{TopicsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_users_bounces_accepter",
-				Columns:    []*schema.Column{BroadcastsColumns[40]},
+				Columns:    []*schema.Column{BroadcastsColumns[42]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "broadcasts_workspaces_broadcasts",
-				Columns:    []*schema.Column{BroadcastsColumns[41]},
+				Columns:    []*schema.Column{BroadcastsColumns[43]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1014,27 +1016,27 @@ var (
 			{
 				Name:    "broadcast_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[41], BroadcastsColumns[1], BroadcastsColumns[0]},
+				Columns: []*schema.Column{BroadcastsColumns[43], BroadcastsColumns[1], BroadcastsColumns[0]},
 			},
 			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[41], BroadcastsColumns[37]},
+				Columns: []*schema.Column{BroadcastsColumns[43], BroadcastsColumns[39]},
 			},
 			{
 				Name:    "broadcast_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[41], BroadcastsColumns[38]},
+				Columns: []*schema.Column{BroadcastsColumns[43], BroadcastsColumns[40]},
 			},
 			{
 				Name:    "broadcasts_workspace_id_topic_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[41], BroadcastsColumns[39]},
+				Columns: []*schema.Column{BroadcastsColumns[43], BroadcastsColumns[41]},
 			},
 			{
 				Name:    "broadcast_bounces_accepted_by",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[40]},
+				Columns: []*schema.Column{BroadcastsColumns[42]},
 			},
 		},
 	}
@@ -1126,6 +1128,7 @@ var (
 		{Name: "deferral_cause", Type: field.TypeEnum, Nullable: true, Enums: []string{"provider_limit", "send_cap", "provider", "sending_window", "frequency_cap"}},
 		{Name: "deferred_since", Type: field.TypeTime, Nullable: true},
 		{Name: "due_at", Type: field.TypeTime, Nullable: true},
+		{Name: "queue_at", Type: field.TypeTime, Nullable: true},
 		{Name: "unsubscribed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
@@ -1139,19 +1142,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_recipients_broadcasts_recipients",
-				Columns:    []*schema.Column{BroadcastRecipientsColumns[8]},
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[9]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "broadcast_recipients_contacts_contact",
-				Columns:    []*schema.Column{BroadcastRecipientsColumns[9]},
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[10]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "broadcast_recipients_workspaces_broadcast_recipients",
-				Columns:    []*schema.Column{BroadcastRecipientsColumns[10]},
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[11]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1160,12 +1163,20 @@ var (
 			{
 				Name:    "broadcast_recipients_workspace_id_broadcast_id_contact_id",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastRecipientsColumns[10], BroadcastRecipientsColumns[8], BroadcastRecipientsColumns[9]},
+				Columns: []*schema.Column{BroadcastRecipientsColumns[11], BroadcastRecipientsColumns[9], BroadcastRecipientsColumns[10]},
 			},
 			{
 				Name:    "broadcast_recipients_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastRecipientsColumns[10], BroadcastRecipientsColumns[9]},
+				Columns: []*schema.Column{BroadcastRecipientsColumns[11], BroadcastRecipientsColumns[10]},
+			},
+			{
+				Name:    "broadcast_recipients_backlog",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastRecipientsColumns[11], BroadcastRecipientsColumns[9], BroadcastRecipientsColumns[7], BroadcastRecipientsColumns[0]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "queue_at IS NOT NULL",
+				},
 			},
 		},
 	}
