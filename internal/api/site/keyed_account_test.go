@@ -6,10 +6,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -197,4 +199,96 @@ func TestAnAccountWhoseEveryTokenIsRefusedDoesNotUseThemUp(t *testing.T) {
 	f.clock.Advance(time.Hour)
 	report = f.check(t)
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+}
+
+// keyedAds is keyedFeed whose accounts keep audiences too, as one Provider may.
+type keyedAds struct {
+	keyedFeed
+
+	ads *integrationstest.AdPlatform
+}
+
+func (p keyedAds) Manifest() *v1.ProviderManifest {
+	manifest := p.keyedFeed.Manifest()
+	manifest.AdAudiences = p.ads.Manifest().GetAdAudiences()
+	return manifest
+}
+
+// admitted is oauth as the platform knows it, or why an operation is refused.
+func (p keyedAds) admitted(ctx context.Context, oauth *v1.OAuthConnection) (*v1.OAuthConnection, v1.CheckIssue) {
+	report, err := p.CheckConnection(ctx, &v1.CheckConnectionRequest{Oauth: oauth})
+	if err != nil || report.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+		return nil, report.GetIssue()
+	}
+	known, err := p.ads.OAuth(ctx, &v1.OAuthRequest{Operation: &v1.OAuthRequest_Refresh{}})
+	if err != nil {
+		return nil, v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE
+	}
+	return &v1.OAuthConnection{AccessToken: known.GetTokens().GetAccessToken()}, v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED
+}
+
+func (p keyedAds) ReplaceAdAudience(ctx context.Context, target *v1.AdAudienceTarget, members integrations.AdAudienceList) (*v1.ReplaceAdAudienceResponse, error) {
+	oauth, issue := p.admitted(ctx, target.GetOauth())
+	if oauth == nil {
+		return &v1.ReplaceAdAudienceResponse{ExternalId: target.GetExternalId(), Issue: issue}, nil
+	}
+	known := proto.CloneOf(target)
+	known.Oauth = oauth
+	return p.ads.ReplaceAdAudience(ctx, known, members)
+}
+
+func (p keyedAds) ReadAdAudience(ctx context.Context, req *v1.ReadAdAudienceRequest) (*v1.ReadAdAudienceResponse, error) {
+	oauth, issue := p.admitted(ctx, req.GetOauth())
+	if oauth == nil {
+		return &v1.ReadAdAudienceResponse{Issue: issue}, nil
+	}
+	return p.ads.ReadAdAudience(ctx, &v1.ReadAdAudienceRequest{Oauth: oauth, ExternalId: req.GetExternalId()})
+}
+
+func (p keyedAds) DeleteAdAudience(ctx context.Context, req *v1.DeleteAdAudienceRequest) (*v1.DeleteAdAudienceResponse, error) {
+	oauth, issue := p.admitted(ctx, req.GetOauth())
+	if oauth == nil {
+		return &v1.DeleteAdAudienceResponse{Issue: issue}, nil
+	}
+	return p.ads.DeleteAdAudience(ctx, &v1.DeleteAdAudienceRequest{Oauth: oauth, ExternalId: req.GetExternalId()})
+}
+
+func TestAnAccountWithKeysKeepsAnAdAudience(t *testing.T) {
+	platform := keyedAds{keyedFeed: keyedFeed{&integrationstest.KeyedFeed{}}, ads: &integrationstest.AdPlatform{}}
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithEmbeddedProvider(platform), testhelper.WithClock(clock.Now))
+	owner, acme := env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	account := &keyedImport{keyed: platform.KeyedFeed, feedImport: &feedImport{env: env, clock: clock, owner: owner, workspace: acme}}
+	err := account.connect(t, integrationstest.KeyedFeedClientSecret)
+	require.NoError(t, err)
+	d := &adDriver{t: t, env: env, clock: clock, platform: &processingPlatform{AdPlatform: platform.ads}, owner: owner, acme: acme}
+	segment := int64(fixtures.SegmentActiveID)
+	turned, err := d.turnOn(segment, account.connection)
+	require.NoError(t, err)
+	d.work()
+	first := d.only(segment)
+	require.Equal(t, siteapi.SiteAdAudienceStateReady, first.State)
+
+	// The owner ends the token at the platform before it expires. The next list goes with another one.
+	platform.EndTokens()
+	d.sweep(23 * time.Hour)
+	row := d.only(segment)
+	assert.True(t, row.Issue.Null)
+	assert.NotEqual(t, first.LastListAt, row.LastListAt)
+	assert.Equal(t, 2, platform.Issued())
+	assert.NotEmpty(t, d.emails(), "the list is read anew for the second call")
+
+	// One that replaced a refused token lately stays, and the refusal is shown.
+	platform.EndTokens()
+	d.syncNow(turned.ID)
+	d.work()
+	assert.Equal(t, siteapi.SiteAdAudienceIssueInvalidCredentials, d.only(segment).Issue.Value)
+	assert.Equal(t, 2, platform.Issued())
+
+	d.clock.Advance(2 * time.Hour)
+	d.turnOff(turned.ID)
+	d.work()
+	assert.Empty(t, d.standing())
+	assert.Empty(t, d.list(segment).Items)
+	assert.Equal(t, 3, platform.Issued())
 }

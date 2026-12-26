@@ -49,6 +49,12 @@ ground, which the app cannot know.
   with nothing to take them out. When the platform cannot delete it, because something there is built on it or
   the access is gone, the app says so and tries again each day. A Member may instead leave the list at the
   platform, which the Audit log records.
+- **A platform that cannot replace a list takes the new one beside the one before.** The one before goes when
+  the platform has processed the new one, so ads run on meanwhile, and the app reads the state each hour until
+  then. When a list with people who left cannot be deleted, the app says so beside the state of the audience. The
+  next list or the next deletion tries again. When the audience itself is gone from the platform and a list of it
+  is not, the app looks for that list by the audience's name each day, or in an hour when the platform did not
+  answer.
 - **A Connection that Ad audiences use cannot be deleted.** While it is paused, or the platform refuses its
   credentials, nothing is synced and the console says that people who left stay in the list.
 - **A Provider that signs no OAuth callback is authorized by the exchange.** Its manifest says so

@@ -413,7 +413,7 @@ function AdAudienceMenu({
               title: t(($) => $.adAudiences.turnOffTitle),
               name: audience.name,
               description:
-                audience.state === 'missing'
+                audience.state === 'missing' && !audience.listMayStand
                   ? t(($) => $.adAudiences.turnOffLostDescription, { provider })
                   : t(($) => $.adAudiences.turnOffDescription, { provider }),
               confirmLabel: t(($) => $.adAudiences.turnOffConfirm),

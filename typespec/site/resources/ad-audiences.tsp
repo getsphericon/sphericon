@@ -34,7 +34,8 @@ enum SiteAdAudienceState {
 /**
  * Why the last call did not do what it was made for. It is tried again. `setupRequired` says that
  * something is to be done at the platform first: a deletion refused because something there is built
- * on the list, or terms not accepted.
+ * on the list, or terms not accepted. An issue may stand beside a state the platform answered: a list it
+ * should no longer have, with people who left, is still there.
  */
 enum SiteAdAudienceIssue {
   connectionUnavailable,

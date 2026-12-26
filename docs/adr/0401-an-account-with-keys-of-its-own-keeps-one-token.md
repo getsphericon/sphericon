@@ -34,9 +34,10 @@ within hours.
   programs.
 - **New keys are checked with a token of theirs, and that token is saved with them.** Keys that an edit
   leaves as they are keep the token they have. A token whose check then fails is lost, and ends by itself.
-- **Such an account only imports.** Sending, subscription topics, received events and settings with options
-  of the account would each need to replace a refused token too, and no Provider asks for it yet. One that
-  declares them beside such a grant is shown as unsupported.
+- **Such an account imports and keeps Ad audiences** ([[0402-an-ad-audience-holds-the-people-of-a-segment-version]]).
+  Sending, subscription topics, received events and settings with options of the account would each need to
+  replace a refused token too, and no Provider asks for it yet. One that declares them beside such a grant is
+  shown as unsupported.
 
 ## Considered options
 

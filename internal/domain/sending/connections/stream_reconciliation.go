@@ -70,12 +70,12 @@ func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, target Import
 	}
 	page, apply, err := m.readWindow(ctx, &read)
 	if refused, named := errors.AsType[*issueError](err); named && refused.issue == IssueInvalidCredentials {
-		binding, replaced, failure := m.replaceRefused(ctx, s, read.binding)
+		renewed, failure := m.ReplaceRefused(ctx, s, read.binding)
 		if failure != nil {
 			return m.failReconciliation(ctx, s, &read, failure)
 		}
-		if replaced {
-			read.binding = binding
+		if renewed != nil {
+			read.binding = *renewed
 			page, apply, err = m.readWindow(ctx, &read)
 		}
 	}

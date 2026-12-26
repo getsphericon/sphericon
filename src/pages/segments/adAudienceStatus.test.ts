@@ -50,7 +50,18 @@ describe('the one status and its sentence', () => {
       status: 'connectionRefused',
       says: 'connectionRefused',
     },
-    { name: 'a lost list', extra: { state: 'missing' }, status: 'missing', says: 'missing' },
+    {
+      name: 'a lost list',
+      extra: { state: 'missing', listMayStand: false },
+      status: 'missing',
+      says: 'missing',
+    },
+    {
+      name: 'a lost audience whose list stays',
+      extra: { state: 'missing', issue: 'setupRequired' },
+      status: 'notDeleted',
+      says: 'missingListStays',
+    },
     {
       name: 'a turn-off at work',
       extra: { wanted: 'removed' },
@@ -124,13 +135,19 @@ test.each([
   },
   {
     name: 'a lost list is turned on again',
-    extra: { state: 'missing' },
+    extra: { state: 'missing', listMayStand: false },
     segment: { version: 2, archived: false },
     offers: ['turnOnAgain', 'turnOff'],
   },
   {
+    name: 'a list that outlives its audience can be left',
+    extra: { state: 'missing', issue: 'setupRequired' },
+    segment: { version: 1, archived: false },
+    offers: ['turnOnAgain', 'turnOff', 'turnOffAndKeep'],
+  },
+  {
     name: 'a lost list of an archived Segment is only turned off',
-    extra: { state: 'missing' },
+    extra: { state: 'missing', listMayStand: false },
     segment: { version: 1, archived: true },
     offers: ['turnOff'],
   },

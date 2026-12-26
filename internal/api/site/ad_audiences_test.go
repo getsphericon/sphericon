@@ -32,6 +32,8 @@ type processingPlatform struct {
 	*integrationstest.AdPlatform
 
 	processing bool
+	// beside is an issue answered beside the state of an audience.
+	beside v1.CheckIssue
 	// during and duringDelete run once while the platform is taking a list, or a deletion. A call whose
 	// context they end gets no answer, as of a worker stopped mid-call: the platform has done it all the
 	// same.
@@ -49,6 +51,17 @@ func (p *processingPlatform) ReplaceAdAudience(ctx context.Context, target *v1.A
 	if p.processing && err == nil && response.GetExternalId() != "" && response.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
 		response.State = v1.AdAudienceState_AD_AUDIENCE_STATE_PROCESSING
 		p.SetState(response.GetExternalId(), v1.AdAudienceState_AD_AUDIENCE_STATE_PROCESSING)
+	}
+	if err == nil && response.GetState() != v1.AdAudienceState_AD_AUDIENCE_STATE_UNSPECIFIED {
+		response.Issue = p.beside
+	}
+	return response, err
+}
+
+func (p *processingPlatform) ReadAdAudience(ctx context.Context, req *v1.ReadAdAudienceRequest) (*v1.ReadAdAudienceResponse, error) {
+	response, err := p.AdPlatform.ReadAdAudience(ctx, req)
+	if err == nil && response.GetState() != v1.AdAudienceState_AD_AUDIENCE_STATE_UNSPECIFIED {
+		response.Issue = p.beside
 	}
 	return response, err
 }

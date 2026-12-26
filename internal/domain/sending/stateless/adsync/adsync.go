@@ -16,7 +16,7 @@ const (
 	Read
 	// Delete deletes the list at the platform.
 	Delete
-	// Find sends an empty list, which names a list left by a call that was never answered.
+	// Find sends an empty list, which names or deletes a list the app does not know the id of.
 	Find
 	// Forget removes an audience that has no list at the platform.
 	Forget
@@ -26,6 +26,8 @@ const (
 type Audience struct {
 	// Removed is a turned-off audience, whose list is to be deleted.
 	Removed bool
+	// Missing is an audience the platform no longer has, whose list may still be there.
+	Missing bool
 	// Named is whether the app knows the platform's id of the list.
 	Named bool
 	// Unanswered is whether a list may stand at the platform that no answer named.
@@ -39,11 +41,11 @@ type Audience struct {
 // Next is the call due for the audience at now.
 func (a Audience) Next(now time.Time) Step {
 	switch {
-	case a.Removed && a.Named:
+	case (a.Removed || a.Missing) && a.Named:
 		return Delete
-	case a.Removed && a.Unanswered:
+	case (a.Removed || a.Missing) && a.Unanswered:
 		return Find
-	case a.Removed:
+	case a.Removed || a.Missing:
 		return Forget
 	case a.Processing && a.SentAt != nil && now.Before(a.SentAt.Add(Every)):
 		return Read
