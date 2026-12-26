@@ -679,7 +679,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	botAPI := telegramtest.New(t)
 	fakeSMS := newFakeSMS()
 	fakeMeta := newFakeMeta(t)
-	cfg.ProviderOptions = offlineProviderOptions(t, botAPI.URL(), fakeMeta.server.URL)
+	cfg.ProviderOptions = offlineProviderOptions(t, botAPI.URL(), fakeMeta.url())
 	relay, confirmations := &FakeRelayRanges{}, &Confirmations{}
 
 	injector := app.Container(&cfg)

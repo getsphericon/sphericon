@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -23,7 +22,7 @@ func TestExternalBroadcastReportReviewAndSegmentAreAtEachChannelsResource(t *tes
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	readOnly := env.ScopedBearer(t, apitokens.ScopeBroadcastsRead)
 	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
-	for _, channel := range externalapi.BroadcastChannel("").AllValues() {
+	for _, channel := range builtBroadcastChannels() {
 		tc := struct{ channel, other string }{string(channel), otherChannels(string(channel))[0]}
 		t.Run(tc.channel, func(t *testing.T) {
 			id := strconv.FormatInt(channelDraftFixtures[channel], 10)

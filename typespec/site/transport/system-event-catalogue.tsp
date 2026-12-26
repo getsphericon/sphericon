@@ -241,6 +241,13 @@ model ChannelSentEventProperties {
   sendingSource?: string;
 }
 
+/** The Channels a message is sent on */
+enum MessageSendChannel {
+  email,
+  sms,
+  telegram,
+}
+
 /** Channels whose providers report final delivery. */
 enum MessageDeliveryChannel {
   email,
@@ -287,7 +294,7 @@ model MessageClickEventProperties {
 @systemEvent(messageClickedPolicy)
 model MessageClickedHistoryEvent is SystemEventOf<
   SystemEventAction.messageClicked,
-  ChannelStateChannel,
+  MessageSendChannel,
   MessageClickEventProperties
 >;
 
@@ -389,28 +396,28 @@ model MessageOutcomeEventProperties {
 @systemEvent(messageSentPolicy)
 model MessageSentHistoryEvent is SystemEventOf<
   SystemEventAction.messageSent,
-  ChannelStateChannel,
+  MessageSendChannel,
   MessageOutcomeEventProperties | null
 >;
 
 @systemEvent(messageSkippedPolicy)
 model MessageSkippedHistoryEvent is SystemEventOf<
   SystemEventAction.messageSkipped,
-  ChannelStateChannel,
+  MessageSendChannel,
   MessageOutcomeEventProperties | null
 >;
 
 @systemEvent(messageFailedPolicy)
 model MessageFailedHistoryEvent is SystemEventOf<
   SystemEventAction.messageFailed,
-  ChannelStateChannel,
+  MessageSendChannel,
   MessageOutcomeEventProperties | null
 >;
 
 @systemEvent(messageUnconfirmedPolicy)
 model MessageUnconfirmedHistoryEvent is SystemEventOf<
   SystemEventAction.messageUnconfirmed,
-  ChannelStateChannel,
+  MessageSendChannel,
   MessageOutcomeEventProperties | null
 >;
 

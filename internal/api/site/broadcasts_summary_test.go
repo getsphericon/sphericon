@@ -46,7 +46,7 @@ func TestSiteBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
 		}
 		seen = append(seen, read.Channel)
 	}
-	assert.ElementsMatch(t, siteapi.BroadcastChannel("").AllValues(), seen, "a draft of every Channel")
+	assert.ElementsMatch(t, lo.Without(siteapi.BroadcastChannel("").AllValues(), siteapi.BroadcastChannelWhatsapp), seen, "a draft of every Channel a Broadcast is made on")
 }
 
 func TestSiteSharedOperationsWorkOnEveryChannel(t *testing.T) {

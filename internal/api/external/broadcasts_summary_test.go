@@ -49,7 +49,7 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 		assert.NotContains(t, listedKeys, "content", "broadcast %d listed", id)
 		seen = append(seen, listedOne.Channel)
 	}
-	assert.ElementsMatch(t, externalapi.BroadcastChannel("").AllValues(), seen, "a draft of every Channel")
+	assert.ElementsMatch(t, builtBroadcastChannels(), seen, "a draft of every Channel")
 }
 
 func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
@@ -155,7 +155,7 @@ func sharedOperationsOf(c *externalapi.Client, channel externalapi.BroadcastChan
 				return c.TelegramBroadcastsUnarchive(ctx, externalapi.TelegramBroadcastsUnarchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 		}
-	case externalapi.BroadcastChannelEmail:
+	case externalapi.BroadcastChannelEmail, externalapi.BroadcastChannelWhatsapp: // No WhatsApp resource exists.
 	}
 	return sharedOperations{
 		setSegment: func(ctx context.Context, in *externalapi.SetBroadcastSegmentInput, etag string, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
@@ -192,7 +192,7 @@ func readResource(t *testing.T, c *externalapi.Client, channel externalapi.Broad
 		read, err := c.TelegramBroadcastsGet(t.Context(), externalapi.TelegramBroadcastsGetParams{BroadcastID: id})
 		require.NoError(t, err)
 		return testhelper.JSONFields(t, &read.Response)
-	case externalapi.BroadcastChannelEmail:
+	case externalapi.BroadcastChannelEmail, externalapi.BroadcastChannelWhatsapp: // No WhatsApp resource exists.
 	}
 	read, err := c.EmailBroadcastsGet(t.Context(), externalapi.EmailBroadcastsGetParams{BroadcastID: id})
 	require.NoError(t, err)

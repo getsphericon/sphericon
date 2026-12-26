@@ -3,7 +3,11 @@
 // contract's channel enums carry. It is a leaf, so the ent schema types those columns with it.
 package channels
 
-import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+import (
+	"slices"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+)
 
 // Channel identifies a delivery medium.
 //
@@ -30,6 +34,12 @@ var rank = closedset.Order[Channel]{Email: 0, Telegram: 1, SMS: 2, WhatsApp: 3}
 
 // All is every Channel, in the order the columns list them.
 func All() []Channel { return rank.Members() }
+
+// Reported are the Channels the reports have figures for, in the order of All: every one but
+// WhatsApp, whose figures are not built.
+func Reported() []Channel {
+	return slices.DeleteFunc(All(), func(c Channel) bool { return c == WhatsApp })
+}
 
 // Values is every Channel as a string, for the ent enum columns typed with it.
 func (Channel) Values() []string { return rank.Values() }

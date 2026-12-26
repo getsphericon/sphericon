@@ -42,7 +42,7 @@ func connectWhatsApp(t *testing.T, opts ...testhelper.Option) whatsAppEnv {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	// test writes: the Connection authorizes a Meta app and saves its first number.
 	connection, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
-		Name: "Meta app", ProviderID: testhelper.MetaProviderID, Authorization: testhelper.MetaAccount(testhelper.MetaToken),
+		Name: "Meta app", ProviderID: testhelper.MetaProviderID, Authorization: env.Meta.Account(testhelper.MetaToken),
 		Sender: firstSenderOf(testhelper.MetaProviderID, externalapi.IntegrationChannelWhatsapp, testhelper.MetaSender(firstWhatsAppNumber)),
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
@@ -189,7 +189,7 @@ func TestExternalWhatsAppARefusedTokenHoldsTheConnection(t *testing.T) {
 
 	// New credentials lift it.
 	_, err := env.c.ConnectionsUpdate(t.Context(), &externalapi.UpdateConnectionInput{
-		Name: "Meta app", Authorization: externalapi.NewOptConnectionSettings(testhelper.MetaAccount("a-new-token")),
+		Name: "Meta app", Authorization: externalapi.NewOptConnectionSettings(env.Meta.Account("a-new-token")),
 	}, externalapi.ConnectionsUpdateParams{ConnectionID: env.connection, IfMatch: testhelper.ETag(env.ConnectionRevision(t.Context(), t, testhelper.Key(env.connection)))})
 	require.NoError(t, err)
 

@@ -1,0 +1,7 @@
+# InRazedAll: the Workspace erasure test exercises ownership of quota rows.
+- id: 985000
+  workspace_id: 985000
+  integration_id: 985000
+  refilled_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

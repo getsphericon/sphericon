@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -27,13 +28,18 @@ var channelDraftFixtures = map[externalapi.BroadcastChannel]int64{
 	externalapi.BroadcastChannelTelegram: fixtures.BroadcastTelegramDraftID,
 }
 
+// builtBroadcastChannels are the Channels a Broadcast can be made on: no WhatsApp content is built.
+func builtBroadcastChannels() []externalapi.BroadcastChannel {
+	return lo.Without(externalapi.BroadcastChannel("").AllValues(), externalapi.BroadcastChannelWhatsapp)
+}
+
 // channelDrafts is each Channel's path segment with the id and the ETag of Acme's fixture draft on it.
 // It adds the fakes the SMS and Telegram sends go through.
 func channelDrafts(t *testing.T, env *testhelper.TestEnv, bearer string) map[string][2]string {
 	t.Helper()
 	env.AcmeTelegram(t)
 	drafts := map[string][2]string{}
-	for _, channel := range externalapi.BroadcastChannel("").AllValues() {
+	for _, channel := range builtBroadcastChannels() {
 		id := strconv.FormatInt(channelDraftFixtures[channel], 10)
 		read := send(t, env, bearer, http.MethodGet, "/api/"+string(channel)+"-broadcasts/"+id, "", nil)
 		require.Equal(t, http.StatusOK, read.Code, read.Body.String())
@@ -45,7 +51,7 @@ func channelDrafts(t *testing.T, env *testhelper.TestEnv, bearer string) map[str
 // otherChannels are the Channels but the given one.
 func otherChannels(channel string) []string {
 	var others []string
-	for _, c := range externalapi.BroadcastChannel("").AllValues() {
+	for _, c := range builtBroadcastChannels() {
 		if string(c) != channel {
 			others = append(others, string(c))
 		}

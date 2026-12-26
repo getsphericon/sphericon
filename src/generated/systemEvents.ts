@@ -193,19 +193,6 @@ export const systemEventCatalogue = {
           "wait": true,
           "webhook": true
         }
-      },
-      {
-        "channel": "whatsapp",
-        "uses": {
-          "history": true,
-          "count": false,
-          "rule": false,
-          "start": false,
-          "exit": false,
-          "goal": false,
-          "wait": false,
-          "webhook": true
-        }
       }
     ],
     "filterKinds": {
@@ -274,19 +261,6 @@ export const systemEventCatalogue = {
           "wait": false,
           "webhook": true
         }
-      },
-      {
-        "channel": "whatsapp",
-        "uses": {
-          "history": true,
-          "count": false,
-          "rule": false,
-          "start": false,
-          "exit": false,
-          "goal": false,
-          "wait": false,
-          "webhook": true
-        }
       }
     ],
     "filterKinds": {
@@ -339,19 +313,6 @@ export const systemEventCatalogue = {
         "uses": {
           "history": true,
           "count": true,
-          "rule": false,
-          "start": false,
-          "exit": false,
-          "goal": false,
-          "wait": false,
-          "webhook": true
-        }
-      },
-      {
-        "channel": "whatsapp",
-        "uses": {
-          "history": true,
-          "count": false,
           "rule": false,
           "start": false,
           "exit": false,
@@ -418,19 +379,6 @@ export const systemEventCatalogue = {
           "wait": false,
           "webhook": true
         }
-      },
-      {
-        "channel": "whatsapp",
-        "uses": {
-          "history": true,
-          "count": false,
-          "rule": false,
-          "start": false,
-          "exit": false,
-          "goal": false,
-          "wait": false,
-          "webhook": true
-        }
       }
     ],
     "filterKinds": {
@@ -483,19 +431,6 @@ export const systemEventCatalogue = {
         "uses": {
           "history": true,
           "count": true,
-          "rule": false,
-          "start": false,
-          "exit": false,
-          "goal": false,
-          "wait": false,
-          "webhook": true
-        }
-      },
-      {
-        "channel": "whatsapp",
-        "uses": {
-          "history": true,
-          "count": false,
           "rule": false,
           "start": false,
           "exit": false,

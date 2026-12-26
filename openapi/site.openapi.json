@@ -41151,7 +41151,7 @@
             "enum": ["message.clicked"]
           },
           "channel": {
-            "$ref": "#/components/schemas/ChannelStateChannel"
+            "$ref": "#/components/schemas/MessageSendChannel"
           },
           "properties": {
             "$ref": "#/components/schemas/MessageClickEventProperties"
@@ -41211,19 +41211,6 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
-              }
-            },
-            {
-              "channel": "whatsapp",
-              "uses": {
-                "history": true,
-                "count": false,
-                "rule": false,
-                "start": false,
-                "exit": false,
-                "goal": false,
-                "wait": false,
                 "webhook": true
               }
             }
@@ -41394,7 +41381,7 @@
             "enum": ["message.failed"]
           },
           "channel": {
-            "$ref": "#/components/schemas/ChannelStateChannel"
+            "$ref": "#/components/schemas/MessageSendChannel"
           },
           "properties": {
             "anyOf": [
@@ -41450,19 +41437,6 @@
               "uses": {
                 "history": true,
                 "count": true,
-                "rule": false,
-                "start": false,
-                "exit": false,
-                "goal": false,
-                "wait": false,
-                "webhook": true
-              }
-            },
-            {
-              "channel": "whatsapp",
-              "uses": {
-                "history": true,
-                "count": false,
                 "rule": false,
                 "start": false,
                 "exit": false,
@@ -41601,6 +41575,11 @@
         },
         "description": "The Orders credited to one Broadcast or Automation and the net revenue of their Movements\n(ADR 0064), in the Reporting currency, read from the Movements and never stored: a refund\nlowers `amount` on its own day. Orders in another currency are counted in neither field."
       },
+      "MessageSendChannel": {
+        "type": "string",
+        "enum": ["email", "sms", "telegram"],
+        "description": "The Channels a message is sent on"
+      },
       "MessageSender": {
         "type": "string",
         "enum": ["broadcast", "automation"],
@@ -41615,7 +41594,7 @@
             "enum": ["message.sent"]
           },
           "channel": {
-            "$ref": "#/components/schemas/ChannelStateChannel"
+            "$ref": "#/components/schemas/MessageSendChannel"
           },
           "properties": {
             "anyOf": [
@@ -41671,19 +41650,6 @@
               "uses": {
                 "history": true,
                 "count": true,
-                "rule": false,
-                "start": false,
-                "exit": false,
-                "goal": false,
-                "wait": false,
-                "webhook": true
-              }
-            },
-            {
-              "channel": "whatsapp",
-              "uses": {
-                "history": true,
-                "count": false,
                 "rule": false,
                 "start": false,
                 "exit": false,
@@ -41704,7 +41670,7 @@
             "enum": ["message.skipped"]
           },
           "channel": {
-            "$ref": "#/components/schemas/ChannelStateChannel"
+            "$ref": "#/components/schemas/MessageSendChannel"
           },
           "properties": {
             "anyOf": [
@@ -41760,19 +41726,6 @@
               "uses": {
                 "history": true,
                 "count": true,
-                "rule": false,
-                "start": false,
-                "exit": false,
-                "goal": false,
-                "wait": false,
-                "webhook": true
-              }
-            },
-            {
-              "channel": "whatsapp",
-              "uses": {
-                "history": true,
-                "count": false,
                 "rule": false,
                 "start": false,
                 "exit": false,
@@ -41886,7 +41839,7 @@
             "enum": ["message.unconfirmed"]
           },
           "channel": {
-            "$ref": "#/components/schemas/ChannelStateChannel"
+            "$ref": "#/components/schemas/MessageSendChannel"
           },
           "properties": {
             "anyOf": [
@@ -41942,19 +41895,6 @@
               "uses": {
                 "history": true,
                 "count": true,
-                "rule": false,
-                "start": false,
-                "exit": false,
-                "goal": false,
-                "wait": false,
-                "webhook": true
-              }
-            },
-            {
-              "channel": "whatsapp",
-              "uses": {
-                "history": true,
-                "count": false,
                 "rule": false,
                 "start": false,
                 "exit": false,

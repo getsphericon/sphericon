@@ -79,6 +79,9 @@ type Standing struct {
 // noState is what an Integration with no Connection reads as.
 var noState = &ent.ConnectionProviderState{}
 
+// noSenderState is what an Integration with no state of its own reads as.
+var noSenderState = &ent.IntegrationProviderState{}
+
 // StateOf is what the provider last said about the Connection integ sends through (ADR 0327, ADR
 // 0168), read through the Connection's provider_state edge, which every read that judges a send or
 // shows a limit loads (WithConnection with WithProviderState). Every Connection has the row, made
@@ -198,10 +201,13 @@ func EffectiveOf(integ *ent.Integration) Effective {
 }
 
 // integrationStateOf is what the provider last said about integ alone (ADR 0403), read through its
-// provider_state edge, which every read that judges a send loads. As StateOf, an edge not loaded
-// is a reader's bug and panics.
+// provider_state edge, which every read that judges a send loads; nothing reported for one that has
+// no row. As StateOf, an edge not loaded is a reader's bug and panics.
 func integrationStateOf(integ *ent.Integration) *ent.IntegrationProviderState {
 	state, err := integ.Edges.ProviderStateOrErr()
+	if ent.IsNotFound(err) {
+		return noSenderState
+	}
 	if err != nil {
 		panic(fmt.Sprintf("providerlimit: Integration %d read without its provider state: %v", integ.ID, err))
 	}

@@ -176,12 +176,6 @@ func revenueFigures(p orders.RevenuePeriod) RevenueFigures {
 	}
 }
 
-// reportedChannels are the Channels the reports have a row for: every one but WhatsApp, whose
-// figures are not built (ADR 0403, #3198).
-func reportedChannels() []channels.Channel {
-	return lo.Without(channels.All(), channels.WhatsApp)
-}
-
 // channelResults is the row of each Channel that has one. What the rows are summed from is read once
 // by Report day, over both periods.
 func (m *UseCase) channelResults(ctx context.Context, s *ent.Scoped, span compared) ([]*ChannelResults, error) {
@@ -189,8 +183,8 @@ func (m *UseCase) channelResults(ctx context.Context, s *ent.Scoped, span compar
 	if err != nil {
 		return nil, err
 	}
-	rows := make([]*ChannelResults, 0, len(reportedChannels()))
-	for _, ch := range reportedChannels() {
+	rows := make([]*ChannelResults, 0, len(channels.Reported()))
+	for _, ch := range channels.Reported() {
 		row := &ChannelResults{Channel: ch}
 		sent, err := figuresOn(ctx, s, span, row)
 		if err != nil {
@@ -253,7 +247,7 @@ func figuresOn(ctx context.Context, s *ent.Scoped, span compared, row *ChannelRe
 		})
 		return row.Telegram.Current.Sent + row.Telegram.Previous.Sent, nil
 	case channels.WhatsApp:
-		// WhatsApp is not reported (reportedChannels).
+		// WhatsApp is not reported (channels.Reported).
 	}
 	return 0, nil
 }

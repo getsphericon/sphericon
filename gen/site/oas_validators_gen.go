@@ -19639,6 +19639,19 @@ func (s *MessageRevenue) Validate() error {
 	return nil
 }
 
+func (s MessageSendChannel) Validate() error {
+	switch s {
+	case "email":
+		return nil
+	case "sms":
+		return nil
+	case "telegram":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s MessageSender) Validate() error {
 	switch s {
 	case "broadcast":

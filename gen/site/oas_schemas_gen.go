@@ -36541,7 +36541,7 @@ func (s *MessageClickEventProperties) SetMachine(val bool) {
 // Ref: #/components/schemas/MessageClickedHistoryEvent
 type MessageClickedHistoryEvent struct {
 	Action     MessageClickedHistoryEventAction `json:"action"`
-	Channel    ChannelStateChannel              `json:"channel"`
+	Channel    MessageSendChannel               `json:"channel"`
 	Properties MessageClickEventProperties      `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
@@ -36553,7 +36553,7 @@ func (s *MessageClickedHistoryEvent) GetAction() MessageClickedHistoryEventActio
 }
 
 // GetChannel returns the value of Channel.
-func (s *MessageClickedHistoryEvent) GetChannel() ChannelStateChannel {
+func (s *MessageClickedHistoryEvent) GetChannel() MessageSendChannel {
 	return s.Channel
 }
 
@@ -36573,7 +36573,7 @@ func (s *MessageClickedHistoryEvent) SetAction(val MessageClickedHistoryEventAct
 }
 
 // SetChannel sets the value of Channel.
-func (s *MessageClickedHistoryEvent) SetChannel(val ChannelStateChannel) {
+func (s *MessageClickedHistoryEvent) SetChannel(val MessageSendChannel) {
 	s.Channel = val
 }
 
@@ -37096,7 +37096,7 @@ func (s *MessageEngagement) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/MessageFailedHistoryEvent
 type MessageFailedHistoryEvent struct {
 	Action     MessageFailedHistoryEventAction  `json:"action"`
-	Channel    ChannelStateChannel              `json:"channel"`
+	Channel    MessageSendChannel               `json:"channel"`
 	Properties NilMessageOutcomeEventProperties `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
@@ -37108,7 +37108,7 @@ func (s *MessageFailedHistoryEvent) GetAction() MessageFailedHistoryEventAction 
 }
 
 // GetChannel returns the value of Channel.
-func (s *MessageFailedHistoryEvent) GetChannel() ChannelStateChannel {
+func (s *MessageFailedHistoryEvent) GetChannel() MessageSendChannel {
 	return s.Channel
 }
 
@@ -37128,7 +37128,7 @@ func (s *MessageFailedHistoryEvent) SetAction(val MessageFailedHistoryEventActio
 }
 
 // SetChannel sets the value of Channel.
-func (s *MessageFailedHistoryEvent) SetChannel(val ChannelStateChannel) {
+func (s *MessageFailedHistoryEvent) SetChannel(val MessageSendChannel) {
 	s.Channel = val
 }
 
@@ -37593,6 +37593,56 @@ func (s *MessageRevenue) SetAmount(val int64) {
 	s.Amount = val
 }
 
+// The Channels a message is sent on.
+// Ref: #/components/schemas/MessageSendChannel
+type MessageSendChannel string
+
+const (
+	MessageSendChannelEmail    MessageSendChannel = "email"
+	MessageSendChannelSMS      MessageSendChannel = "sms"
+	MessageSendChannelTelegram MessageSendChannel = "telegram"
+)
+
+// AllValues returns all MessageSendChannel values.
+func (MessageSendChannel) AllValues() []MessageSendChannel {
+	return []MessageSendChannel{
+		MessageSendChannelEmail,
+		MessageSendChannelSMS,
+		MessageSendChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageSendChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageSendChannelEmail:
+		return []byte(s), nil
+	case MessageSendChannelSMS:
+		return []byte(s), nil
+	case MessageSendChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageSendChannel) UnmarshalText(data []byte) error {
+	switch MessageSendChannel(data) {
+	case MessageSendChannelEmail:
+		*s = MessageSendChannelEmail
+		return nil
+	case MessageSendChannelSMS:
+		*s = MessageSendChannelSMS
+		return nil
+	case MessageSendChannelTelegram:
+		*s = MessageSendChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What sends the message a message's System event is about.
 // Ref: #/components/schemas/MessageSender
 type MessageSender string
@@ -37640,7 +37690,7 @@ func (s *MessageSender) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/MessageSentHistoryEvent
 type MessageSentHistoryEvent struct {
 	Action     MessageSentHistoryEventAction    `json:"action"`
-	Channel    ChannelStateChannel              `json:"channel"`
+	Channel    MessageSendChannel               `json:"channel"`
 	Properties NilMessageOutcomeEventProperties `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
@@ -37652,7 +37702,7 @@ func (s *MessageSentHistoryEvent) GetAction() MessageSentHistoryEventAction {
 }
 
 // GetChannel returns the value of Channel.
-func (s *MessageSentHistoryEvent) GetChannel() ChannelStateChannel {
+func (s *MessageSentHistoryEvent) GetChannel() MessageSendChannel {
 	return s.Channel
 }
 
@@ -37672,7 +37722,7 @@ func (s *MessageSentHistoryEvent) SetAction(val MessageSentHistoryEventAction) {
 }
 
 // SetChannel sets the value of Channel.
-func (s *MessageSentHistoryEvent) SetChannel(val ChannelStateChannel) {
+func (s *MessageSentHistoryEvent) SetChannel(val MessageSendChannel) {
 	s.Channel = val
 }
 
@@ -37724,7 +37774,7 @@ func (s *MessageSentHistoryEventAction) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/MessageSkippedHistoryEvent
 type MessageSkippedHistoryEvent struct {
 	Action     MessageSkippedHistoryEventAction `json:"action"`
-	Channel    ChannelStateChannel              `json:"channel"`
+	Channel    MessageSendChannel               `json:"channel"`
 	Properties NilMessageOutcomeEventProperties `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
@@ -37736,7 +37786,7 @@ func (s *MessageSkippedHistoryEvent) GetAction() MessageSkippedHistoryEventActio
 }
 
 // GetChannel returns the value of Channel.
-func (s *MessageSkippedHistoryEvent) GetChannel() ChannelStateChannel {
+func (s *MessageSkippedHistoryEvent) GetChannel() MessageSendChannel {
 	return s.Channel
 }
 
@@ -37756,7 +37806,7 @@ func (s *MessageSkippedHistoryEvent) SetAction(val MessageSkippedHistoryEventAct
 }
 
 // SetChannel sets the value of Channel.
-func (s *MessageSkippedHistoryEvent) SetChannel(val ChannelStateChannel) {
+func (s *MessageSkippedHistoryEvent) SetChannel(val MessageSendChannel) {
 	s.Channel = val
 }
 
@@ -37989,7 +38039,7 @@ func (s *MessageStyleInput) SetButtonRadius(val int32) {
 // Ref: #/components/schemas/MessageUnconfirmedHistoryEvent
 type MessageUnconfirmedHistoryEvent struct {
 	Action     MessageUnconfirmedHistoryEventAction `json:"action"`
-	Channel    ChannelStateChannel                  `json:"channel"`
+	Channel    MessageSendChannel                   `json:"channel"`
 	Properties NilMessageOutcomeEventProperties     `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
@@ -38001,7 +38051,7 @@ func (s *MessageUnconfirmedHistoryEvent) GetAction() MessageUnconfirmedHistoryEv
 }
 
 // GetChannel returns the value of Channel.
-func (s *MessageUnconfirmedHistoryEvent) GetChannel() ChannelStateChannel {
+func (s *MessageUnconfirmedHistoryEvent) GetChannel() MessageSendChannel {
 	return s.Channel
 }
 
@@ -38021,7 +38071,7 @@ func (s *MessageUnconfirmedHistoryEvent) SetAction(val MessageUnconfirmedHistory
 }
 
 // SetChannel sets the value of Channel.
-func (s *MessageUnconfirmedHistoryEvent) SetChannel(val ChannelStateChannel) {
+func (s *MessageUnconfirmedHistoryEvent) SetChannel(val MessageSendChannel) {
 	s.Channel = val
 }
 

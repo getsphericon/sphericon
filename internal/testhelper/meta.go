@@ -16,13 +16,8 @@ import (
 // pointed at FakeMeta.
 const MetaProviderID = meta.ID
 
-// MetaToken is the access token of MetaAccount.
+// MetaToken is an access token for FakeMeta.Account.
 const MetaToken = "fixture-meta-token"
-
-// MetaAccount is the authorization of a Meta app, with the access token given.
-func MetaAccount(token string) map[string]string {
-	return map[string]string{"accessToken": token, "appId": "1000000001", "appSecret": "fixture-app-secret", "verifyToken": "fixture-verify-token"}
-}
 
 // MetaSender is the settings of a sender on the business phone number.
 func MetaSender(phoneNumberID string) map[string]string {
@@ -48,6 +43,7 @@ type MetaRequest struct {
 // connected, of standard throughput and a limit of 1,000, until the test says otherwise.
 type FakeMeta struct {
 	server *httptest.Server
+	start  sync.Once
 
 	mu       sync.Mutex
 	numbers  map[string]MetaNumber
@@ -59,9 +55,21 @@ type FakeMeta struct {
 func newFakeMeta(t *testing.T) *FakeMeta {
 	t.Helper()
 	f := &FakeMeta{numbers: make(map[string]MetaNumber), refused: make(map[string]int), broken: make(map[string]bool)}
-	f.server = httptest.NewServer(f)
+	// It serves from the first Account: an accept loop started inside a synctest bubble would never
+	// block durably, and every other test has no use for it.
+	f.server = httptest.NewUnstartedServer(f)
 	t.Cleanup(f.server.Close)
 	return f
+}
+
+// url is the base URL at which the fake serves the Graph API.
+func (f *FakeMeta) url() string { return "http://" + f.server.Listener.Addr().String() }
+
+// Account is the authorization of a Meta app with the access token given, the settings a Connection
+// is made with. The fake serves from the first call, which every request of a test follows.
+func (f *FakeMeta) Account(token string) map[string]string {
+	f.start.Do(f.server.Start)
+	return map[string]string{"accessToken": token, "appId": "1000000001", "appSecret": "fixture-app-secret", "verifyToken": "fixture-verify-token"}
 }
 
 // SetNumber sets what Meta reports of the number.
