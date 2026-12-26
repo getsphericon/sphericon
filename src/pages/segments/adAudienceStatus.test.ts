@@ -25,6 +25,7 @@ function audience(extra: Partial<SiteAdAudienceResource> = {}): SiteAdAudienceRe
     state: 'ready',
     issue: null,
     hold: null,
+    listMayStand: true,
     peopleSent: 3,
     lastListAt: hoursAgo(12),
     nextSyncAt: '2026-03-10T22:00:00Z',
@@ -75,16 +76,35 @@ describe('the one status and its sentence', () => {
 })
 
 test.each([
-  { name: 'a list taken today', extra: {}, stale: false },
+  { name: 'a list processed today', extra: {}, stale: false },
   { name: 'a list older than a day', extra: { lastListAt: hoursAgo(25) }, stale: true },
   { name: 'a hold', extra: { hold: 'connectionPaused' }, stale: true },
   { name: 'an issue', extra: { issue: 'permissionDenied' }, stale: true },
   {
-    name: 'no list taken yet',
-    extra: { hold: 'connectionPaused', lastListAt: null },
+    name: 'never sent',
+    extra: { listMayStand: false, lastListAt: null, hold: 'connectionPaused' },
     stale: false,
   },
-  { name: 'a list the platform lost', extra: { state: 'missing' }, stale: false },
+  {
+    name: 'sent today, not processed',
+    extra: { lastListAt: null, statedAt: hoursAgo(1) },
+    stale: false,
+  },
+  {
+    name: 'sent, not processed for over a day',
+    extra: { lastListAt: null, statedAt: hoursAgo(25) },
+    stale: true,
+  },
+  {
+    name: 'sent, not processed, with a hold',
+    extra: { lastListAt: null, statedAt: hoursAgo(1), hold: 'connectionPaused' },
+    stale: true,
+  },
+  {
+    name: 'a list the platform lost',
+    extra: { state: 'missing', listMayStand: false },
+    stale: false,
+  },
 ] as const)('people who left are said to stay in the list: $name', ({ extra, stale }) => {
   expect(listIsStale(audience(extra))).toBe(stale)
 })

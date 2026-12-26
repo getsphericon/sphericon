@@ -64,6 +64,7 @@ function audience(extra: Partial<SiteAdAudienceResource> = {}): SiteAdAudienceRe
     state: 'ready',
     issue: null,
     hold: null,
+    listMayStand: true,
     peopleSent: 1234,
     lastListAt: new Date().toISOString(),
     nextSyncAt: new Date().toISOString(),
@@ -238,4 +239,91 @@ test('with no Connection to an Ad platform, who may add one is sent to their pag
     .element(screen.getByRole('link', { name: 'Open ad platforms' }))
     .toHaveAttribute('href', '/workspaces/101/settings/ad-platforms')
   await expectAccessible()
+})
+
+test('a version saved while the dialog is open is the one stated, with the box ticked again', async () => {
+  const sent: unknown[] = []
+  serve({ items: [], connections: [CONNECTION] })
+  worker.use(
+    http.post(getSiteAdAudiencesTurnOnUrl('101', testId(1)), recording(sent, audience(), 201)),
+  )
+  const { screen, queryClient } = await render()
+  await screen.getByRole('button', { name: 'Turn on ad audience' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Turn on ad audience' })
+  await dialog.getByRole('checkbox', { name: STATEMENT }).click()
+
+  worker.use(getSiteSegmentsGetMockHandler({ ...SEGMENT, version: 3 }))
+  await queryClient.invalidateQueries()
+
+  await expect.element(dialog.getByRole('checkbox', { name: STATEMENT })).not.toBeChecked()
+  await dialog.getByRole('checkbox', { name: STATEMENT }).click()
+  await dialog.getByRole('button', { name: 'Turn on ad audience' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(sent).toEqual([
+    { connectionId: CONNECTION.connectionId, segmentVersion: 3, statementAccepted: true },
+  ])
+})
+
+test('choosing another Connection asks for the statement again', async () => {
+  const other = {
+    ...CONNECTION,
+    connectionId: testId(8),
+    name: 'Second account',
+    providerName: 'Other Ad Platform',
+  }
+  serve({ items: [], connections: [CONNECTION, other] })
+  const { screen } = await render()
+  await screen.getByRole('button', { name: 'Turn on ad audience' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Turn on ad audience' })
+  const connection = dialog.getByRole('combobox', { name: 'Connection' })
+  await connection.click()
+  await screen.getByRole('option', { name: /Brand account/ }).click()
+  await dialog.getByRole('checkbox', { name: STATEMENT }).click()
+
+  await connection.click()
+  await screen.getByRole('option', { name: /Second account/ }).click()
+
+  await expect
+    .element(dialog.getByRole('checkbox', { name: /passed on to Other Ad Platform/ }))
+    .not.toBeChecked()
+})
+
+test.each([
+  {
+    name: 'a call that did not go through',
+    extra: { issue: 'temporarilyUnavailable' },
+    says: /did not go through/,
+  },
+  {
+    name: 'something to do at the platform',
+    extra: { issue: 'setupRequired' },
+    says: /taking the list out of what uses it/,
+  },
+] as const)('says of $name what is true of it', async ({ extra, says }) => {
+  serve({ items: [audience(extra)], connections: [CONNECTION] })
+  const { screen } = await render()
+
+  await expect.element(screen.getByText(says)).toBeVisible()
+})
+
+test.each([
+  { issue: 'connectionUnavailable' },
+  { issue: 'invalidCredentials' },
+  { issue: 'permissionDenied' },
+] as const)('$issue leads to the Connection', async ({ issue }) => {
+  serve({ items: [audience({ issue })], connections: [CONNECTION] })
+  const { screen } = await render()
+
+  await expect.element(screen.getByRole('link', { name: 'Open connection' })).toBeVisible()
+})
+
+test('a newer version of a list that was never made says nothing of who is in it', async () => {
+  serve({
+    items: [audience({ segmentVersion: 1, listMayStand: false, lastListAt: null })],
+    connections: [CONNECTION],
+  })
+  const { screen } = await render()
+
+  await expect.element(screen.getByText(/Version 2 of the segment is newer/)).toBeVisible()
+  await expect.element(screen.getByText(/The list holds the people/)).not.toBeInTheDocument()
 })

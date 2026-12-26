@@ -32,8 +32,12 @@ export const STATUS_TYPES: Record<AdAudienceStatus, StatusType> = {
   missing: 'error',
 }
 
-// The sentence under the status: what is so and what the Member can do.
-export type AdAudienceExplanation = AdAudienceStatus | SiteAdAudienceIssue | 'deletionSetupRequired'
+// The sentence under the status: what is so and what the Member can do. A failed sync and a failed
+// deletion say which failure it was, so their statuses have no sentence of their own.
+export type AdAudienceExplanation =
+  | Exclude<AdAudienceStatus, 'notDeleted' | 'syncFailing'>
+  | SiteAdAudienceIssue
+  | 'deletionSetupRequired'
 
 export function adAudienceStatus(audience: SiteAdAudienceResource): AdAudienceStatus {
   const { wanted, hold, issue, state } = audience
@@ -53,34 +57,33 @@ export function adAudienceStatus(audience: SiteAdAudienceResource): AdAudienceSt
 }
 
 export function adAudienceExplanation(audience: SiteAdAudienceResource): AdAudienceExplanation {
-  const { wanted, hold, issue } = audience
-  const status = adAudienceStatus(audience)
-  if (status === 'syncFailing' && issue) {
-    return issue
+  const { wanted, hold, issue, state } = audience
+  if (hold) {
+    return hold
   }
   if (wanted === SiteAdAudienceWanted.removed) {
-    if (hold) {
-      return hold
-    }
     if (issue === 'setupRequired') {
       return 'deletionSetupRequired'
     }
-    return issue ?? status
+    return issue ?? 'deleting'
   }
-  return status
+  if (state === SiteAdAudienceState.missing) {
+    return state
+  }
+  return issue ?? state
 }
 
 const MINUTES_A_DAY = 24 * 60
 
-// Whether the platform keeps a list that may hold people who have left since: nothing replaces it
-// (a hold, an issue) or the last one it took is older than a day. A list the platform lost, or one it
-// never took, holds nobody.
+// Whether the platform may keep a list that holds people who have left since: nothing replaces it
+// (a hold, an issue) or it is older than a day. A list never reported processed is as old as the
+// statement it was sent on.
 export function listIsStale(audience: SiteAdAudienceResource): boolean {
-  const { hold, issue, state, lastListAt } = audience
-  if (lastListAt === null || state === SiteAdAudienceState.missing) {
+  const { listMayStand, hold, issue, lastListAt, statedAt } = audience
+  if (!listMayStand) {
     return false
   }
-  return Boolean(hold ?? issue) || minutesUntil(lastListAt) < -MINUTES_A_DAY
+  return Boolean(hold ?? issue) || minutesUntil(lastListAt ?? statedAt) < -MINUTES_A_DAY
 }
 
 export function adAudienceActions(

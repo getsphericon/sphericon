@@ -39,8 +39,12 @@ export function ProviderOAuthPage() {
   const state = query.get('state')
   // The prefix routes the callback. The Site API verifies the complete state within that Workspace.
   const workspaceId = state?.match(/^([1-9][0-9]*)\./)?.[1]
-  const attempt = workspaceId ? readStoreOAuth(workspaceId) : undefined
-  const pending = attempt?.state === state ? attempt : undefined
+  // Read once: saving the authorization clears what the tab keeps, and the return still leads
+  // where the attempt left from.
+  const [pending] = useState(() => {
+    const attempt = workspaceId ? readStoreOAuth(workspaceId) : undefined
+    return attempt?.state === state ? attempt : undefined
+  })
   const finish = useSiteConnectionsCreateOAuthAttemptCompletion({
     mutation: {
       onSuccess: (_result, request) => {
@@ -93,19 +97,9 @@ export function ProviderOAuthPage() {
         {!workspaceId && <Alert color="red">{t(($) => $.settings.connectionOAuth.error)}</Alert>}
         {workspaceId && (
           <>
-            {finish.data && (
-              <Alert>
-                {adPlatform
-                  ? t(($) => $.settings.adPlatforms.saved)
-                  : t(($) => $.settings.store.saved)}
-              </Alert>
-            )}
+            {finish.data && <Alert>{t(($) => $.settings.connectionOAuth.saved)}</Alert>}
             {interrupted && (
-              <Alert color="red">
-                {adPlatform
-                  ? t(($) => $.settings.adPlatforms.interrupted)
-                  : t(($) => $.settings.store.interrupted)}
-              </Alert>
+              <Alert color="red">{t(($) => $.settings.connectionOAuth.notSaved)}</Alert>
             )}
             {!finish.data && !interrupted && (
               <Button

@@ -99,6 +99,8 @@ export function SegmentAds({
     >
       {stating && (
         <AdAudienceStatementForm
+          // A version saved meanwhile is another set of people: the statement is made anew.
+          key={segment.version}
           segment={segment}
           connections={stating.connections ?? []}
           audience={stating.audience}
@@ -159,6 +161,16 @@ export function SegmentAds({
       ))}
       {dialog}
     </Stack>
+  )
+}
+
+// A hold, and these issues, are put right on the Connection's page.
+function needsConnection({ hold, issue }: SiteAdAudienceResource) {
+  return (
+    hold !== null ||
+    issue === 'connectionUnavailable' ||
+    issue === 'invalidCredentials' ||
+    issue === 'permissionDenied'
   )
 }
 
@@ -240,13 +252,12 @@ function AdAudienceCard({
         </DataList>
         {audience.wanted === 'on' && segment.version > audience.segmentVersion && (
           <Text size="sm">
-            {t(($) => $.adAudiences.newerVersion, {
-              latest: segment.version,
-              version: audience.segmentVersion,
-            })}
+            {t(($) => $.adAudiences.newerVersion, { latest: segment.version })}
+            {audience.listMayStand &&
+              ` ${t(($) => $.adAudiences.listHolds, { version: audience.segmentVersion })}`}
           </Text>
         )}
-        {canOpenConnection && audience.hold !== null && (
+        {canOpenConnection && needsConnection(audience) && (
           <Group>
             <ButtonLink
               variant="default"

@@ -4,6 +4,7 @@ import { beforeEach, expect, onTestFinished, test } from 'vitest'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsDependenciesMockHandler,
   getSiteConnectionsGetMockHandler,
   getSiteConnectionsListMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
@@ -123,4 +124,32 @@ test('a paused Connection says that people who left stay in the lists', async ()
   await expect.element(screen.getByText(/stay in the lists at the platform/)).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).toBeVisible()
   await expectAccessible()
+})
+
+test('revoking says what ends, in words true of an ad platform', async () => {
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([platform]),
+    getSiteConnectionsGetMockHandler(
+      connection(1, platform.providerId, { name: 'Brand account', canChangeAuthorization: true }),
+    ),
+    getSiteConnectionsDependenciesMockHandler({
+      senders: [],
+      topicSubscriptions: false,
+      adAudiences: false,
+      deleteBlockedBy: null,
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <AdPlatformConnectionPage />,
+    routeMount(connectionRoute, { workspaceId: '101', connectionId: testId(1) }),
+  )
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Revoke authorization' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: 'Revoke authorization' })
+  await expect.element(dialog.getByText('Nothing uses this connection')).toBeVisible()
+  await expect
+    .element(dialog.getByText(/stops using this account until you authorize it again/))
+    .toBeVisible()
 })

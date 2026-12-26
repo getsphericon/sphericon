@@ -90,7 +90,11 @@ export function AdAudienceStatementForm({
       <SaveForm form={form} pending={pending}>
         <Stack>
           {!audience && (
-            <form.AppField name="connectionId">
+            <form.AppField
+              name="connectionId"
+              // The statement names the platform: another Connection asks for it again.
+              listeners={{ onChange: () => form.setFieldValue('statementAccepted', false) }}
+            >
               {(field) => (
                 <field.SelectField
                   required
