@@ -45,6 +45,17 @@ func (m *Module) Authorize(ctx context.Context, s *ent.Scoped, id int64, forSend
 	return m.authorize(ctx, s, id, forSend, m.catalog.AccountSetup)
 }
 
+// AuthorizePrepared is Authorize for an account that is not saved yet, so that its Provider can be
+// asked about its first sender before the transaction that inserts both.
+func (m *Module) AuthorizePrepared(ctx context.Context, p *PreparedAccount) (SMSAccount, error) {
+	return m.openAccount(ctx, p.row(), m.catalog.AccountSetup)
+}
+
+// AuthorizePreparedSMS is AuthorizeSMS for an account that is not saved yet.
+func (m *Module) AuthorizePreparedSMS(ctx context.Context, p *PreparedAccount) (SMSAccount, error) {
+	return m.openAccount(ctx, p.row(), m.catalog.SMSSetup)
+}
+
 // authorize opens the account's authorization against the setup its Provider's manifest gives.
 func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, forSend bool, setupOf func(context.Context, providers.ID) (providercatalog.Setup, error)) (SMSAccount, error) {
 	row, err := readAccount(ctx, s, id, forSend)

@@ -51,8 +51,12 @@ nothing that the following write needs.
   what it needs (the account's capabilities, the selected options, the settings it warns about)
   before the transaction opens, so a slow Provider holds up no other write of the Workspace. Under
   the lock it compares what it asked about, the sender and its account's authorization, and is
-  refused as a stale revision when either changed. A hook or callback is still registered under the
-  lock, together with the claim it serves.
+  refused as a stale revision when either changed. A hook or callback is registered, inspected and
+  released the same way, without the lock or a transaction: creating, editing, rotating the key of a
+  sender and a Member's Register or Release ask first and save under the lock, where an SMS number
+  is claimed. A save that does not commit takes the registration back: it releases the hook, or
+  points the Provider back at the stored key of a sender that keeps it. A Provider changes only a
+  hook that is at the URL it is asked about, so a hook another route holds stays.
 - **The Workspace lock is a type.**
   - The bus hands a scope type of its own only inside `WithinWorkspaceLockTx`. `scopegen` generates it
     beside `*ent.Scoped`.

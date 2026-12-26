@@ -32,6 +32,13 @@ type PreparedAccount struct {
 	authorization map[string]string
 }
 
+// row is what opening the authorization reads of the account, as InsertAccount will write it.
+func (p *PreparedAccount) row() *ent.Connection {
+	return &ent.Connection{
+		ProviderID: p.provider, ProviderAccountID: p.providerAccount, SettingsVersion: p.settingsVersion, AuthorizationEncrypted: p.sealed,
+	}
+}
+
 // Provider is the account's Provider.
 func (p *PreparedAccount) Provider() providers.ID { return p.provider }
 

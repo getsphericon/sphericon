@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -36,47 +37,87 @@ func (m *Module) InspectHook(ctx context.Context, s *ent.Scoped, id int64) (Hook
 	return HookStatus{Ownership: status}, err
 }
 
-// ConfigureHook repairs or releases a callback endpoint after a fresh ownership check.
+// ConfigureHook repairs or releases a callback endpoint after a fresh ownership check. The Provider
+// is asked without the Workspace lock; the answer is saved under it, and a sender or an account that
+// changed meanwhile is ErrRevisionChanged.
 func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, action hookownership.HookChange) (HookStatus, error) {
 	switch action {
 	case hookownership.HookRegister, hookownership.HookRelease:
 	default:
 		return HookStatus{}, validation.RefuseField(fieldname.Action, "integrations: unsupported callback change", i18n.ErrorsProviderSettingsInvalid)
 	}
-	var status hookownership.HookOwnership
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	row, err := m.editable(ctx, s, id)
+	if err != nil {
+		return HookStatus{}, err
+	}
+	// Read before the request, so that an authorization replaced between the two is not missed; its
+	// failure matters only when there is a request to make, which hookRequest decides.
+	basis, basisErr := m.accountBasis(ctx, s, row.ConnectionID)
+	req, status, err := m.hookRequest(ctx, s, row)
+	if req == nil || err != nil {
+		return HookStatus{Ownership: status}, err
+	}
+	if basisErr != nil {
+		return HookStatus{Ownership: status}, basisErr
+	}
+	status = m.inspectHook(ctx, req)
+	if !hookownership.MayChange(action, status, row.Enabled) {
+		return HookStatus{Ownership: status}, nil
+	}
+	switch action {
+	case hookownership.HookRegister:
+		req.Action = v1.HookAction_HOOK_ACTION_REGISTER
+		secret, err := m.hookSecretFor(ctx, row, providers.ID(req.GetProviderId()))
+		if err != nil {
+			return HookStatus{Ownership: status}, err
+		}
+		req.Secret = secret
+	case hookownership.HookRelease:
+		req.Action = v1.HookAction_HOOK_ACTION_RELEASE
+	}
+	status = m.changeHook(ctx, req)
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
-		row, err := m.editable(ctx, ts, id)
+		current, err := m.editable(ctx, ts, id)
 		if err != nil {
 			return err
 		}
-		req, initial, err := m.hookRequest(ctx, ts, row)
-		status = initial
-		if req == nil || err != nil {
+		if err := m.requireStillAsked(ctx, ts, askedEdit{read: row, basis: basis}, current); err != nil {
 			return err
 		}
-		status = m.inspectHook(ctx, req)
-		if !hookownership.MayChange(action, status, row.Enabled) {
-			return nil
-		}
-		switch action {
-		case hookownership.HookRegister:
-			req.Action = v1.HookAction_HOOK_ACTION_REGISTER
-			secret, err := m.hookSecretFor(ctx, row, providers.ID(req.GetProviderId()))
-			if err != nil {
-				return err
-			}
-			req.Secret = secret
-		case hookownership.HookRelease:
-			req.Action = v1.HookAction_HOOK_ACTION_RELEASE
-		}
-		status = m.changeHook(ctx, req)
-		if row.Channel.SetsUpSMSAccount() && (status == hookownership.HookOwned || status == hookownership.HookFree) {
-			return m.storeSMSHookState(ctx, ts, row, status)
+		if current.Channel.SetsUpSMSAccount() && (status == hookownership.HookOwned || status == hookownership.HookFree) {
+			return m.storeSMSHookState(ctx, ts, current, status)
 		}
 		return nil
 	})
+	if err != nil && action == hookownership.HookRegister && status == hookownership.HookOwned {
+		registration, regErr := m.registrationOf(row, req)
+		if regErr != nil {
+			return HookStatus{Ownership: status}, errors.Join(err, regErr)
+		}
+		m.undoHook(ctx, s, id, registration)
+	}
 	return HookStatus{Ownership: status}, err
+}
+
+// registrationOf takes back the registration req made for the sender row.
+func (m *Module) registrationOf(row *ent.Integration, req *v1.ConfigureHookRequest) (*hookRegistration, error) {
+	cfg, err := storedGeneric(m.cipher, row)
+	if err != nil {
+		return nil, err
+	}
+	out := &hookRegistration{
+		call: hookCall{
+			module: m, sender: hooked{provider: cfg.ProviderID, channel: row.Channel, capability: req.GetCapability()},
+			version: req.GetSettingsVersion(), credentials: req.GetCredentials(), values: req.GetSettings(),
+			key: row.IngestKey, secret: req.GetSecret(),
+		},
+		connectionID: lo.FromPtr(row.ConnectionID),
+	}
+	if row.Channel.SetsUpSMSAccount() {
+		out.number = cfg.Address
+	}
+	return out, nil
 }
 
 func (m *Module) hookRequest(ctx context.Context, s *ent.Scoped, row *ent.Integration) (*v1.ConfigureHookRequest, hookownership.HookOwnership, error) {
