@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.24.2](https://github.com/getsphericon/sphericon/compare/v0.24.1...v0.24.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **connections:** settle a deleted connection's unsettled business event deliveries ([#4024](https://github.com/getsphericon/sphericon/issues/4024)) ([4ee2d50](https://github.com/getsphericon/sphericon/commit/4ee2d50701bf24a8ac7956f71f4fe76ca1c9b66d))
+* **console:** word an account's standing for any Provider ([#4006](https://github.com/getsphericon/sphericon/issues/4006)) ([e6bfb45](https://github.com/getsphericon/sphericon/commit/e6bfb4583a10a717ed8e804bfac8914c113776bc))
+* **integrations:** ask the Provider about a sender's hook outside the Workspace lock ([#4022](https://github.com/getsphericon/sphericon/issues/4022)) ([ae67a39](https://github.com/getsphericon/sphericon/commit/ae67a397c3735c4f789c357cd3570a972bbbc6ce))
+* **whatsapp:** keep what a webhook holds beside a part that cannot be read ([#4005](https://github.com/getsphericon/sphericon/issues/4005)) ([3fb1d1e](https://github.com/getsphericon/sphericon/commit/3fb1d1e206a7cc35c7a55993b89187ff57f7a334))
+
 ## [0.24.1](https://github.com/getsphericon/sphericon/compare/v0.24.0...v0.24.1) (2026-12-26)
 
 
