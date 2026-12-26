@@ -148,8 +148,6 @@ func (m AuthorMixin) Indexes() []ent.Index {
 			Annotations(entsql.IndexWhere(authortable.UnapprovedWhere), entsql.IndexNullsNotDistinct()).
 			StorageKey(authortable.UnapprovedIndex(m.object())),
 		index.Fields(WorkspaceColumn, object),
-		// The objects by the kinds of their authors (ADR 0139's list filter).
-		index.Fields(WorkspaceColumn, AuthorKindColumn, object),
 		index.Fields(WorkspaceColumn, AuthorTokenColumn),
 		index.Fields(AuthorUserColumn),
 	}

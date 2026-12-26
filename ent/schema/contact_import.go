@@ -142,8 +142,6 @@ func (ContactImport) Edges() []ent.Edge {
 func (ContactImport) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "membership_id"),
-		// The imports of a Workspace in a state: the running one, the uploads to expire.
-		index.Fields("workspace_id", "progress_state"),
 		// One import runs per Workspace at a time (ADR 0138).
 		index.Fields("workspace_id").
 			Unique().

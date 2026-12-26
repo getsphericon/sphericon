@@ -19,7 +19,7 @@ exclusions:
     reason: supported by the partial index event_workspace_id_automation_version_id_automation_step_id (WHERE automation_version_id IS NOT NULL); the delete action's automation_version_id = $2 implies the predicate, and most Events reference no Automation version
   - rule: fk-without-index
     object: public.events.foreign_key:events_event_source_inputs_event_source_input
-    reason: The lookup uses the leading workspace_id and event_source_input_id columns of event_workspace_id_event_source_input_id. Equality on event_source_input_id implies its IS NOT NULL predicate.
+    reason: 'An input is deleted only by the erasure of its Workspace, after the Events (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
   - rule: fk-without-index
     object: public.tracking_attempts.foreign_key:tracking_attempts_event_source_inputs_event_source_input
     reason: The lookup uses the leading workspace_id and event_source_input_id columns of trackingattempt_workspace_id_e_bfc22a3e5ca7ca0da759d398c985ac8f. Equality on event_source_input_id implies its IS NOT NULL predicate.
@@ -29,3 +29,45 @@ exclusions:
   - rule: fk-without-index
     object: public.automation_skipped_entries.foreign_key:automation_skipped_entries_trigger_version_id_owner
     reason: The lookup matches all three columns of automation_skipped_entries_trigger_version_owner_idx by equality regardless of their order. Equality on trigger_version_id implies its IS NOT NULL predicate.
+  - rule: fk-without-index
+    object: public.automation_runs.foreign_key:automation_runs_version_id_owner
+    reason: 'The lookup uses automationrun_workspace_id_version_id: a version is of one Automation, so its id alone finds the Enrollments and automation_id filters none out.'
+  - rule: fk-without-index
+    object: public.captured_messages.foreign_key:captured_messages_automations_automation
+    reason: 'An Automation is deleted only by the erasure of its Workspace, after the captured messages (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
+  - rule: fk-without-index
+    object: public.captured_messages.foreign_key:captured_messages_integrations_captured_messages
+    reason: 'An Integration is deleted only by the erasure of its Workspace, after the captured messages (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
+  - rule: fk-without-index
+    object: public.captured_messages.foreign_key:captured_messages_topics_topic
+    reason: 'A Topic is deleted only by the erasure of its Workspace, after the captured messages (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
+  - rule: fk-without-index
+    object: public.consent_stamps.foreign_key:consent_stamps_automations_automation
+    reason: 'An Automation is deleted only by the erasure of its Workspace, after the consent stamps (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
+  - rule: fk-without-index
+    object: public.consent_stamps.foreign_key:consent_stamps_topics_topic
+    reason: 'A Topic is deleted only by the erasure of its Workspace, after the consent stamps (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
+  - rule: fk-without-index
+    object: public.contact_tags.foreign_key:contact_tags_contact_id
+    reason: "The lookup uses the primary key, which leads with contact_id: a Contact's id is unique across Workspaces."
+  - rule: fk-without-index
+    object: public.onsite_form_daily_figures.foreign_key:onsite_form_daily_figures_version_id_owner
+    reason: 'The lookup uses onsiteformdailyfigures_workspace_id_version_id: a version is of one On-site form, so its id alone finds the figures.'
+  - rule: fk-without-index
+    object: public.onsite_form_daily_step_figures.foreign_key:onsite_form_daily_step_figures_version_id_owner
+    reason: 'The lookup uses onsiteformdailystepfigures_workspace_id_version_id: a version is of one On-site form, so its id alone finds the figures.'
+  - rule: fk-without-index
+    object: public.outbound_messages.foreign_key:outbound_messages_broadcast_recipient_id_owner
+    reason: 'The lookup uses the unique outbound_messages_workspace_id_broadcast_recipient_id_key: a recipient has one message, so its id alone finds it.'
+  - rule: fk-without-index
+    object: public.outbound_messages.foreign_key:outbound_messages_topics_topic
+    reason: 'A Topic is deleted only by the erasure of its Workspace, after the Outbound messages (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
+  - rule: fk-without-index
+    object: public.rule_firings.foreign_key:rule_firings_version_id_owner
+    reason: 'The lookup uses rulefiring_workspace_id_version_id: a version is of one Rule, so its id alone finds the Firings and rule_id filters none out.'
+  - rule: fk-without-index
+    object: public.start_tokens.foreign_key:start_tokens_integrations_start_tokens
+    reason: 'An Integration is deleted only by the erasure of its Workspace, after the Contacts and Visitors whose Start tokens cascade with them (internal/usecase/workspacedeletion, eraseSteps), and no query looks the tokens up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
+  - rule: fk-without-index
+    object: public.tracking_attempts.foreign_key:tracking_attempts_event_sources_event_source
+    reason: 'An Event source is deleted only by the erasure of its Workspace, after the Tracking attempts (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'

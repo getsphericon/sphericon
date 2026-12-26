@@ -138,8 +138,8 @@ func (Contact) Indexes() []ent.Index {
 		// Contact are distinct. It leads with user_id, which serves the User's foreign key.
 		index.Fields("user_id", "workspace_id").Unique().
 			StorageKey("contacts_user_id_workspace_id"),
-		// Backs the external Contact list (ADR 0222): the keyset page newest first over
-		// (created_at, id) inside one Workspace, which costs the same on every page.
+		// A Workspace's Contacts created in a window of time: the reports of new people and the list's
+		// filter by creation.
 		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id").
 			StorageKey("contacts_workspace_id_identified").

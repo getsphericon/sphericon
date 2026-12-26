@@ -105,12 +105,8 @@ func (ConsentStamp) Indexes() []ent.Index {
 			Unique().
 			Annotations(entsql.IndexNullsNotDistinct()).
 			StorageKey(ConsentStampSourceIndex),
-		// The Automation foreign key's index.
-		index.Fields("workspace_id", "automation_id").
-			StorageKey("consent_stamps_workspace_id_automation_id"),
-		// The Topic foreign key's index.
-		index.Fields("workspace_id", "topic_id").
-			StorageKey("consent_stamps_workspace_id_topic_id"),
+		// The Automation and the Topic have no index of their own: they go only with their Workspace,
+		// after these rows.
 	}
 }
 

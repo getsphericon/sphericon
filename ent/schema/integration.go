@@ -106,8 +106,6 @@ func (Integration) Edges() []ent.Edge {
 func (Integration) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "connection_id"),
-		// Backs the external Integration list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
-		index.Fields("workspace_id", "created_at", "id"),
 		// At most one default provider per (workspace, channel). Partial index so
 		// only kept is_default rows are constrained (an archived Integration holds no default).
 		index.Fields("workspace_id", "channel").

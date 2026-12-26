@@ -55,9 +55,7 @@ func (ContactTag) Edges() []ent.Edge {
 
 func (ContactTag) Indexes() []ent.Index {
 	return []ent.Index{
-		// Each composite key has an index that leads with its columns (ADR 0017); ent keys an edge
-		// table on its two edge columns alone, so the primary key cannot be the one for contact_id.
-		index.Fields("workspace_id", "contact_id"),
+		// The Contact's key is served by the primary key, which leads with contact_id.
 		index.Fields("workspace_id", "tag_id"),
 	}
 }

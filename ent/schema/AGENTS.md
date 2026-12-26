@@ -108,6 +108,12 @@
   precedent is not an example: `check:upgrade` lints only the migrations a PR adds, so it never read that one).
   The index that serves such an edge leads with `workspace_id`: `index.Fields("workspace_id", "x_id")`, and a unique key over the edge column starts with
   `workspace_id` too; `check:schema` names an edge without one (`fk-without-index`).
+  An index costs every write of its table, so an edge goes without one of its own, by an exclusion in
+  `schemalens.yml` that says which case it is, when another index already finds the rows by the
+  referenced id (a version's, for its owner key), or when the parent goes only with its Workspace,
+  after these rows, and no query, of one row or of a set, reads by the edge alone. `contact_tags` is
+  the one served by its primary key, which leads with `contact_id`. A plan that needs a skip scan is no reason:
+  Postgres has it from 18, and the Instance runs on `postgres.MinMajor`.
   An edge to a child of another entity of the same row carries `schema.OwnerKey{Field: "owner_id"}`
   (ADR 0250, `kinds.go`): the generator adds `(workspace_id, owner_id, x_id)` → the child's
   `(workspace_id, owner_id, id)` beside the Workspace key, with the child's unique key, and an

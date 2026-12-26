@@ -130,7 +130,7 @@ type lastFiring struct {
 const lastFiringColumn = "last_fired_at"
 
 // lastFirings reads when each Rule of ids last fired, keyed by id, in one query: per Rule, its newest
-// Firing found through the (workspace_id, rule_id, created_at) index, so a Rule that fired often costs
+// Firing found through the (workspace_id, rule_id, id) index, so a Rule that fired often costs
 // no more than one that fired once. A Rule that never fired is absent.
 func lastFirings(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*time.Time, error) {
 	if len(ids) == 0 {
@@ -145,7 +145,7 @@ func lastFirings(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ti
 					sql.ColumnsEQ(f.C(rulefiring.FieldWorkspaceID), sel.C(rule.FieldWorkspaceID)),
 					sql.ColumnsEQ(f.C(rulefiring.FieldRuleID), sel.C(rule.FieldID)),
 				)).
-				OrderBy(sql.Desc(f.C(rulefiring.FieldCreatedAt))).
+				OrderBy(sql.Desc(f.C(rulefiring.FieldID))).
 				Limit(1)
 			sel.Select(sel.C(rule.FieldID)).AppendSelectExprAs(newest, lastFiringColumn)
 		}).Scan(ctx, &rows)

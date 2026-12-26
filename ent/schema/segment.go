@@ -8,7 +8,6 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
-	"entgo.io/ent/schema/index"
 
 	"github.com/samber/lo"
 
@@ -64,13 +63,5 @@ func (Segment) Fields() []ent.Field {
 		field.Int64("version").
 			Annotations(Attribute("moved with the Condition: every save that changes it appends a version")).
 			Positive(),
-	}
-}
-
-func (Segment) Indexes() []ent.Index {
-	return []ent.Index{
-		// Backs the external Segment list (ADR 0222): the keyset page newest first over
-		// (created_at, id) inside one Workspace, which costs the same on every page.
-		index.Fields("workspace_id", "created_at", "id"),
 	}
 }

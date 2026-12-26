@@ -113,8 +113,8 @@ func (Unsubscribe) Edges() []ent.Edge {
 
 func (Unsubscribe) Indexes() []ent.Index {
 	return []ent.Index{
-		// Backs the external Unsubscribe list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
-		index.Fields("workspace_id", "created_at", "id"),
+		// Backs the Unsubscribe list, newest first by id (ADR 0342).
+		index.Fields("workspace_id", "id"),
 		// One opt-out per (channel, destination, sending source) per workspace;
 		// lets the unsubscribe link upsert idempotently. Its leading columns also
 		// serve the layered eligibility check and display by (channel, destination).
@@ -128,10 +128,11 @@ func (Unsubscribe) Indexes() []ent.Index {
 		// index (whole: a key's index cannot be partial).
 		index.Fields("workspace_id", "contact_id").
 			StorageKey("unsubscribes_workspace_id_contact_id"),
-		// The Automation foreign key's index.
+		// The opt-outs of one Automation or Topic, read for a set of Contacts: the Contact list's filter
+		// by a Topic left, and the audience of a Broadcast or of an Automation. The foreign keys'
+		// indexes too.
 		index.Fields("workspace_id", "automation_id").
 			StorageKey("unsubscribes_workspace_id_automation_id"),
-		// The Topic foreign key's index.
 		index.Fields("workspace_id", "topic_id").
 			StorageKey("unsubscribes_workspace_id_topic_id"),
 	}

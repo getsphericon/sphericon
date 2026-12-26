@@ -219,8 +219,9 @@ func (Event) Indexes() []ent.Index {
 		// Backs the Event log's order, newest first by id (ADR 0342), and a count of all of a
 		// Workspace's Events; the list's own count also filters on machine and reads the rows.
 		index.Fields("workspace_id", "id"),
-		// Backs the Analytics store's loader (ADR 0347): the Events written between two transactions.
-		index.Fields("workspace_id", "written_xid", "id"),
+		// Backs the Analytics store's loader (ADR 0347): the Events written between two transactions,
+		// of every Workspace it keeps, in the order they were written.
+		index.Fields("written_xid", "id"),
 		// An upstream identifier belongs to its Workspace, not to another customer's source.
 		index.Fields("workspace_id", "source_id").Unique(),
 		// Backs event-based segment conditions: the correlated EXISTS joins the
@@ -250,8 +251,6 @@ func (Event) Indexes() []ent.Index {
 		// Backs stitching anonymous events onto a Contact at Identify time, by the Visitor's key
 		// (the Event source or none, the id), and the Event source's foreign key.
 		index.Fields("workspace_id", "event_source_id", "visitor_id"),
-		index.Fields("workspace_id", "event_source_input_id").
-			Annotations(entsql.IndexWhere("event_source_input_id IS NOT NULL")),
 		// Back the reports of a Broadcast's and an Automation's email (its opens, its clicks by
 		// link) and the foreign keys' check when either is deleted. Partial: most Events are about
 		// no email.

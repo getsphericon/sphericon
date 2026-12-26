@@ -70,8 +70,8 @@ func (EngagementTrackingConsent) Fields() []ent.Field {
 
 func (EngagementTrackingConsent) Indexes() []ent.Index {
 	return []ent.Index{
-		// Backs the external Engagement tracking consent list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
-		index.Fields("workspace_id", "created_at", "id"),
+		// Backs the Engagement tracking consent list, newest first by id (ADR 0342).
+		index.Fields("workspace_id", "id"),
 		// One consent per (Channel, Destination) per Workspace; the send path and the recorder read
 		// it by that key.
 		index.Fields("workspace_id", "channel", "destination").

@@ -308,8 +308,9 @@ func (OutboundMessage) Indexes() []ent.Index {
 		index.Fields("workspace_id", "kind", "claimed_at"),
 		// Usage of an Integration over a trailing window (ADR 0023).
 		index.Fields("workspace_id", "integration_id", "sent_at"),
-		// Deliverability windows per Sending domain (ADR 0011).
-		index.Fields("workspace_id", "sending_domain", "created_at"),
+		// A Workspace's sends in a window of time: the reports, the last 24 hours, the Usage and the
+		// advice of a Sending domain.
+		index.Fields("workspace_id", "sent_at"),
 		// A Delivery notice reaches its message by the provider's message id (ADR 0053).
 		index.Fields("workspace_id", "provider_message_id").
 			StorageKey("outbound_messages_workspace_id_provider_message_id"),
@@ -328,7 +329,7 @@ func (OutboundMessage) Indexes() []ent.Index {
 		// A Broadcast recipient's message: one per recipient (ADR 0015), whatever its idempotency
 		// key, so "is this recipient still pending" is an indexed lookup. Only Broadcast sends
 		// carry the column. A claim that meets it is a fault, not a replay. Whole (NULLs are
-		// distinct): it is the recipient foreign key's index too.
+		// distinct): it is the index of both of the recipient's keys too.
 		index.Fields("workspace_id", "broadcast_recipient_id").
 			Unique().
 			StorageKey("outbound_messages_workspace_id_broadcast_recipient_id_key"),
@@ -338,22 +339,15 @@ func (OutboundMessage) Indexes() []ent.Index {
 			Unique().
 			StorageKey("outbound_messages_workspace_id_automation_run_id_step_key"),
 		// The keys that need a lookup by the referenced row: its delete or its restriction check.
-		// The Broadcast's and the Integration's are served by the indexes above that lead with them.
-		// The owner keys' own indexes (ADR 0250), whole: the Broadcast's and the Automation's reads
-		// lead with them too, so the Automation key needs no index of its own.
-		index.Fields("workspace_id", "broadcast_id", "broadcast_recipient_id").
-			StorageKey("outbound_messages_workspace_id_broadcast_id_recipient"),
+		// The Broadcast's and the Integration's are served by the indexes above that lead with them,
+		// and the Topic's has none: a Topic goes only with its Workspace, after the messages.
+		// The Enrollment's owner key's index (ADR 0250), whole: the Automation's reads lead with it
+		// too, so the Automation key needs no index of its own.
 		index.Fields("workspace_id", "automation_id", "automation_run_id").
 			StorageKey("outbound_messages_workspace_id_automation_id_run"),
 		index.Fields("workspace_id", "automation_version_id").
 			StorageKey("outbound_messages_workspace_id_automation_version_id"),
 		index.Fields("workspace_id", "template_id").
 			StorageKey("outbound_messages_workspace_id_template_id"),
-		index.Fields("workspace_id", "topic_id").
-			StorageKey("outbound_messages_workspace_id_topic_id"),
-		// The workspace analytics dashboard's send cohort: Broadcast sends by send time.
-		index.Fields("workspace_id", "sent_at").
-			StorageKey("outbound_messages_workspace_id_sent_at_broadcast").
-			Annotations(entsql.IndexWhere("broadcast_recipient_id IS NOT NULL")),
 	}
 }
