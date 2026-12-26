@@ -76,6 +76,9 @@ jobs:
       e2e: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.e2e == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       provider: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.provider == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       sdks: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.sdks == 'true') }}
+      # Whether the checks job regenerates the code: for any change but one to Markdown alone, which no
+      # generator reads.
+      generated: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.generated == 'true' || steps.parts.outputs.generated == 'true')) }}
       # Pull requests only: the mutation job mutates the lines a pull request changes, and a push
       # to main has none against origin/main.
       mutation: ${{ steps.mutation.outputs.mutation == 'true' }}
@@ -155,6 +158,9 @@ jobs:
             frontend:
               - 'internal/kernel/docslinks/links.json'
               - 'internal/server/assets/*.js'
+            # The one generated Markdown file: a hand edit of it is what generate:check refuses.
+            generated:
+              - 'docs/configuration.md'
 
       - name: Find the changed sides
         id: filter
@@ -164,6 +170,9 @@ jobs:
           base: ${{ steps.push.outputs.filter_base }}
           predicate-quantifier: every
           filters: |
+            generated:
+              - '**'
+              - '!**/*.md'
             backend:
               - '**'
               - '!**/*.md'
@@ -440,6 +449,7 @@ jobs:
 
   # The short checks, each a few seconds of work after a setup that used to be repeated per job.
   checks:
+    needs: changes
     # Not on the draft release pull request: its CHANGELOG.md and manifest change nothing checks reads.
     if: >-
       github.head_ref != 'release-please--branches--main' || !github.event.pull_request.draft
@@ -464,16 +474,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The Go steps, three of the job's four minutes, only when something but Markdown changed.
       - name: Cache Go
+        if: needs.changes.outputs.generated == 'true'
         uses: $/.github/actions/go-cache
 
       - name: Check Provider independence in handwritten sources
+        if: needs.changes.outputs.generated == 'true'
         run: mise run check:providers
 
       # Regenerates everything and fails if the committed output differs. It needs a clean
       # tree, and the tracker build below writes (ignored) files. On a warm build cache it takes a
       # minute and a half; on a cold one goverter and moq type-check every package, eight minutes.
       - name: Check generated code is up to date
+        if: needs.changes.outputs.generated == 'true'
         run: mise run generate:check
 
       # ADR 0033: a removal or a rename reaches a minor release only through a breaking pull
@@ -494,6 +508,7 @@ jobs:
       # Saved right after the last step that builds Go, not at the end of the job: a check below
       # that fails (a commit message) skipped the save, and the next run regenerated on a cold cache.
       - name: Save the Go build cache
+        if: needs.changes.outputs.generated == 'true'
         uses: $/.github/actions/go-cache-save
 
       # The contract decorators refuse what generate:check cannot see: a malformed declaration.
