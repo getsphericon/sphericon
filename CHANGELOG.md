@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.24.0](https://github.com/getsphericon/sphericon/compare/v0.23.1...v0.24.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* this program reads no License key and has no Enterprise feature; no row is deleted. Upgrade: an Instance with a License key stays on its version until it moves to an Enterprise build, and one without a key does nothing; remove analyticsStore from the Helm values.
+
+### Features
+
+* **ad-audiences:** keep a list at an ad platform in step with a segment ([#3989](https://github.com/getsphericon/sphericon/issues/3989)) ([4879fe2](https://github.com/getsphericon/sphericon/commit/4879fe21f08f3b1712a32bc0d55d70d608f7e4aa))
+* **api:** a transactional email carries copies, a reply address and files ([#3971](https://github.com/getsphericon/sphericon/issues/3971)) ([caf9d32](https://github.com/getsphericon/sphericon/commit/caf9d32f55a9c9b9e6e2385928988efccea30dad))
+* **api:** an Event names its person by any alias key and creates a new Contact ([#3964](https://github.com/getsphericon/sphericon/issues/3964)) ([249a372](https://github.com/getsphericon/sphericon/commit/249a372df892f265bdbe3ef72dd74f5ce715e7ac))
+* **api:** list messages and images, upload an image, and filter Contacts and Events ([#3965](https://github.com/getsphericon/sphericon/issues/3965)) ([fb7fae7](https://github.com/getsphericon/sphericon/commit/fb7fae766247d20d8fe77bb21dc36e355432fc40))
+* **connections:** connect VK Ads and receive the leads of its forms ([#3982](https://github.com/getsphericon/sphericon/issues/3982)) ([aef4d46](https://github.com/getsphericon/sphericon/commit/aef4d46e651346e171e47275299fd9d36a8a3a6f))
+* **connections:** take the new provider adapters ([#3961](https://github.com/getsphericon/sphericon/issues/3961)) ([c756465](https://github.com/getsphericon/sphericon/commit/c7564654e845d16910e6ccd77b98e85c3eb64091))
+* **connections:** take what a stream reads after its connection as live ([#3976](https://github.com/getsphericon/sphericon/issues/3976)) ([3ff37a2](https://github.com/getsphericon/sphericon/commit/3ff37a27ebb4476ea4c3809eec463f1859f8206f))
+* **console:** list every message of a Workspace, and narrow Contacts and Events by date ([#3985](https://github.com/getsphericon/sphericon/issues/3985)) ([e175eed](https://github.com/getsphericon/sphericon/commit/e175eed90eeee29a1ef7d4842796aa30ac0be642))
+* **console:** start the path at the overview and end it at the page ([#3960](https://github.com/getsphericon/sphericon/issues/3960)) ([0159575](https://github.com/getsphericon/sphericon/commit/01595755ebce6baa7e91099414d464bb4f7c0f81))
+* **contacts:** change a tag of everything the Contacts list's filters match ([#3974](https://github.com/getsphericon/sphericon/issues/3974)) ([38a07fa](https://github.com/getsphericon/sphericon/commit/38a07fadd01c9bdf8d7ad2fc42c59e8513bdceb8))
+* **contacts:** erase the selection of the Contacts list, or everything its filters match ([#3968](https://github.com/getsphericon/sphericon/issues/3968)) ([0604d8b](https://github.com/getsphericon/sphericon/commit/0604d8b5ce089ec41156e069d9a0788d990fe972))
+* **contacts:** export the selection of the Contacts list, or everything its filters match ([#3963](https://github.com/getsphericon/sphericon/issues/3963)) ([622e85c](https://github.com/getsphericon/sphericon/commit/622e85c09e3ba7ccba218835d174392234f2acb8))
+* **contacts:** select Contacts on a page of the list, and add or remove a Tag ([#3957](https://github.com/getsphericon/sphericon/issues/3957)) ([bd1d61c](https://github.com/getsphericon/sphericon/commit/bd1d61c71c2a420a599ec731558951250d19637f))
+* **contacts:** the list shows the Channels a Contact has and filters them with one chip ([#3951](https://github.com/getsphericon/sphericon/issues/3951)) ([bbf6bc9](https://github.com/getsphericon/sphericon/commit/bbf6bc9675fddafe763a4e7593c69d7a2ebdca8b))
+* **hooks:** let an email Provider check its webhook address with a GET ([#3959](https://github.com/getsphericon/sphericon/issues/3959)) ([64cb978](https://github.com/getsphericon/sphericon/commit/64cb9780b76c5585e1232a3098966ea57132632c))
+* **integrations:** connect accounts that authorize by a client ID and a secret of their own ([#3981](https://github.com/getsphericon/sphericon/issues/3981)) ([63a6756](https://github.com/getsphericon/sphericon/commit/63a6756dc57a08794778068d354da16891ca2128))
+* the Enterprise Edition is a module outside this repository ([#3986](https://github.com/getsphericon/sphericon/issues/3986)) ([8332d5b](https://github.com/getsphericon/sphericon/commit/8332d5b2b0bac3926fd100a53fe460cbb3abcc62))
+
+
+### Bug Fixes
+
+* **api:** refuse an email before a person is asked, and fix what the reviews of the API found ([#3978](https://github.com/getsphericon/sphericon/issues/3978)) ([f875b65](https://github.com/getsphericon/sphericon/commit/f875b657a2bb0d5dd59828540f2f7b8008c5b4a3))
+* **broadcasts:** queue a few recipient jobs of each sending account at a time ([#3970](https://github.com/getsphericon/sphericon/issues/3970)) ([33ba84e](https://github.com/getsphericon/sphericon/commit/33ba84e7f03f6f3719149572b90914738244daba))
+* **contacts:** refuse a bulk removal of a tag that is still being added ([#3979](https://github.com/getsphericon/sphericon/issues/3979)) ([55aa710](https://github.com/getsphericon/sphericon/commit/55aa71028f01d7ccfad3fdee39f1b8cec6ba9fcb))
+* **jobs:** close the connection of the Private Relay download ([#3988](https://github.com/getsphericon/sphericon/issues/3988)) ([8571829](https://github.com/getsphericon/sphericon/commit/857182924a7330dfdf563a56d7a8b442fea6f0d9))
+* **sending:** let a send wait in its worker for a free call of its account ([#3945](https://github.com/getsphericon/sphericon/issues/3945)) ([83e2e04](https://github.com/getsphericon/sphericon/commit/83e2e04fb508edf9bf045f0667d07a921af1ce99))
+
 ## [0.23.1](https://github.com/getsphericon/sphericon/compare/v0.23.0...v0.23.1) (2026-12-25)
 
 
