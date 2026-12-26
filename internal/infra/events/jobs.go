@@ -29,10 +29,10 @@ type JobQueue interface {
 	JobDeleteManyTx(ctx context.Context, tx *sql.Tx, params *river.JobDeleteManyParams) (*river.JobDeleteManyResult, error)
 }
 
-// Enqueuer puts a job on the queue inside the open transaction. Only WithinScopedEnqueueTx
-// hands one out, so a state change and the job it needs commit or roll back together: no
-// claim is left behind by a job that was never queued, and no job runs for a claim that
-// was never written.
+// Enqueuer puts a job on the queue inside the open transaction, and says whether one still stands
+// there. Only WithinScopedEnqueueTx hands one out, so a state change and the job it needs commit or roll
+// back together: no claim is left behind by a job that was never queued, and no job runs for a claim
+// that was never written.
 type Enqueuer interface {
 	Enqueue(ctx context.Context, args river.JobArgs, opts *river.InsertOpts) error
 	// EnqueueNew is Enqueue for a job unique by its options: false when a job they match stands
@@ -109,6 +109,8 @@ func (p *txPublisher) Unfinished(ctx context.Context, kind string, match map[str
 	if err != nil {
 		return false, err
 	}
+	// raw sql: fields of the args matched by containment, which river's GIN index on args serves; river's
+	// list filters stop at a job's own columns.
 	found, err := p.bus.jobs.JobListTx(ctx, p.tx.SQL(), river.NewJobListParams().
 		Kinds(kind).States(jobkind.Unfinished()...).First(1).
 		Where("args @> @match::jsonb", river.NamedArgs{"match": string(args)}))

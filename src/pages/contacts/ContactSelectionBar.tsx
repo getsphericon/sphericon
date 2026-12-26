@@ -45,6 +45,7 @@ import {
   useSiteTagApplicationsCreate,
   useSiteTagRemovalsCreate,
 } from '../../generated/site-orval/site-tags/site-tags.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { tagSuggestionsParams } from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
@@ -302,6 +303,7 @@ function AddTagForm({ workspaceId, contacts, all, untick }: SelectionProps) {
 // The Tags the selected Contacts carry, each with how many of them have it.
 function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
   const { t } = useTranslation()
+  const confirm = useConfirmation()
   const actionFeedback = useMutationFeedback()
   const onError = (error: Error) =>
     actionFeedback.error(
@@ -324,7 +326,7 @@ function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
         actionFeedback.success(
           count > 0
             ? t(($) => $.contacts.selection.tagRemoving, { count })
-            : t(($) => $.contacts.selection.tagRemoved),
+            : t(($) => $.contacts.selection.noneHaveTag),
         )
         untick(ids)
       },
@@ -369,8 +371,15 @@ function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
               <TagsOfAll
                 workspaceId={workspaceId}
                 all={all}
-                onPick={(name) =>
-                  removeFromAll.mutate({ workspaceId, params: all.filter, data: { name } })
+                onPick={({ name, count }) =>
+                  confirm({
+                    title: t(($) => $.contacts.selection.removeTag),
+                    name,
+                    description: t(($) => $.contacts.selection.removeFromAll, { count }),
+                    confirmLabel: t(($) => $.contacts.selection.removeTag),
+                    onConfirm: () =>
+                      removeFromAll.mutate({ workspaceId, params: all.filter, data: { name } }),
+                  })
                 }
               />
             </QueryBoundary>
@@ -378,7 +387,7 @@ function RemoveTag({ workspaceId, contacts, all, untick }: SelectionProps) {
             <TagItems
               tags={carried}
               total={contacts.length}
-              onPick={(name) =>
+              onPick={({ name }) =>
                 removeMutation.mutate({
                   workspaceId,
                   data: { name, contactIds: contacts.map(({ id }) => id) },
@@ -401,7 +410,7 @@ function TagsOfAll({
 }: {
   workspaceId: string
   all: NonNullable<SelectionProps['all']>
-  onPick: (name: string) => void
+  onPick: (tag: SiteContactTagCount) => void
 }) {
   const { t } = useTranslation()
   const { data } = useSiteContactTagCountsListSuspense(workspaceId, {
@@ -429,20 +438,20 @@ function TagItems({
 }: {
   tags: SiteContactTagCount[]
   total: number
-  onPick: (name: string) => void
+  onPick: (tag: SiteContactTagCount) => void
 }) {
   const { t } = useTranslation()
-  return tags.map(({ name, count }) => (
+  return tags.map((tag) => (
     <Menu.Item
-      key={name}
+      key={tag.name}
       rightSection={
         <Text size="xs" c="dimmed">
-          {t(($) => $.contacts.selection.having, { having: count, total })}
+          {t(($) => $.contacts.selection.having, { having: tag.count, total })}
         </Text>
       }
-      onClick={() => onPick(name)}
+      onClick={() => onPick(tag)}
     >
-      {name}
+      {tag.name}
     </Menu.Item>
   ))
 }

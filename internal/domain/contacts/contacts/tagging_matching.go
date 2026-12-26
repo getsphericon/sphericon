@@ -26,8 +26,9 @@ import (
 // queues thousands at once, which must not hold up the default queue.
 const QueueTags = "contact_tags"
 
-// tagBatchAttempts is how many times a batch is tried: within minutes, since the Tag takes no other
-// bulk change until its batches have ended.
+// tagBatchAttempts is how many times a batch is tried: a few, so its retries end within minutes, since
+// the Tag takes no other bulk change until its batches have ended. A batch whose server was killed is
+// tried again only once River takes it for lost, after an hour (ADR 0144).
 const tagBatchAttempts = 5
 
 // ErrTagChangeActive means a bulk application or removal of the same Tag is under way. A second one would
@@ -37,63 +38,80 @@ var ErrTagChangeActive = validation.Conflict("contacts: a bulk change of the tag
 // TagMatching gives the named Tag, created on first use, to the Contacts f keeps now, in the background,
 // and returns how many they are. With none nothing is queued and no Tag is created.
 func (m *Module) TagMatching(ctx context.Context, s *ent.Scoped, f Filter, name string) (int, error) {
-	return m.queueTagBatches(ctx, s, f.Where(), func(ts *ent.Scoped) (TagBatchArgs, error) {
-		t, err := m.tags.EnsureIn(ctx, ts, name)
-		if err != nil {
-			return TagBatchArgs{}, err
-		}
-		return TagBatchArgs{TagID: t.ID}, nil
-	})
-}
-
-// UntagMatching takes the named Tag off those of the Contacts f keeps now that have it, in the background,
-// and returns how many they are.
-func (m *Module) UntagMatching(ctx context.Context, s *ent.Scoped, f Filter, name string) (int, error) {
-	t, err := s.Tag().Query().Where(tags.Named(name)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return 0, nil
-	}
-	if err != nil {
-		return 0, err
-	}
-	having := append(f.Where(), contact.HasTagsWith(tag.ID(t.ID)))
-	return m.queueTagBatches(ctx, s, having, func(*ent.Scoped) (TagBatchArgs, error) {
-		return TagBatchArgs{TagID: t.ID, Remove: true}, nil
-	})
-}
-
-// queueTagBatches fixes the Contacts where keeps and queues the change of begin for them, a bounded
-// batch a job (ADR 0144). The Workspace lock orders two starts for one Tag, so the second sees the
-// batches of the first.
-func (m *Module) queueTagBatches(ctx context.Context, s *ent.Scoped, where []predicate.Contact, begin func(ts *ent.Scoped) (TagBatchArgs, error)) (int, error) {
 	reached := 0
 	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, queue events.Enqueuer) error {
 		ts := locked.Scope()
-		ids, err := ts.Contact().Query().Where(where...).Order(ent.Asc(contact.FieldID)).IDs(ctx)
+		ids, err := matchingIDs(ctx, ts, f.Where())
 		if err != nil || len(ids) == 0 {
 			return err
 		}
-		change, err := begin(ts)
+		t, err := m.tags.EnsureIn(ctx, ts, name)
 		if err != nil {
 			return err
 		}
-		active, err := queue.Unfinished(ctx, change.Kind(), map[string]any{jobkind.WorkspaceArg: ts.WorkspaceID(), tagBatchTagArg: change.TagID})
-		if err != nil {
+		change := TagBatchArgs{Workspace: jobkind.Workspace{WorkspaceID: ts.WorkspaceID()}, TagID: t.ID}
+		if err := refuseActiveTagChange(ctx, queue, change); err != nil {
 			return err
-		}
-		if active {
-			return ErrTagChangeActive
 		}
 		reached = len(ids)
-		change.WorkspaceID = ts.WorkspaceID()
-		var batches []river.JobArgs
-		for batch := range slices.Chunk(ids, contactbounds.SelectionMaxItems) {
-			change.ContactIDs = batch
-			batches = append(batches, change)
-		}
-		return queue.EnqueueMany(ctx, batches)
+		return queueTagBatches(ctx, queue, change, ids)
 	})
 	return reached, err
+}
+
+// UntagMatching takes the named Tag off those of the Contacts f keeps now that have it, in the background,
+// and returns how many they are. It reads who has the Tag only once no batch is left to give it to more.
+func (m *Module) UntagMatching(ctx context.Context, s *ent.Scoped, f Filter, name string) (int, error) {
+	reached := 0
+	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, queue events.Enqueuer) error {
+		ts := locked.Scope()
+		t, err := ts.Tag().Query().Where(tags.Named(name)).Only(ctx)
+		if ent.IsNotFound(err) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		change := TagBatchArgs{Workspace: jobkind.Workspace{WorkspaceID: ts.WorkspaceID()}, TagID: t.ID, Remove: true}
+		if err := refuseActiveTagChange(ctx, queue, change); err != nil {
+			return err
+		}
+		ids, err := matchingIDs(ctx, ts, append(f.Where(), contact.HasTagsWith(tag.ID(t.ID))))
+		if err != nil {
+			return err
+		}
+		reached = len(ids)
+		return queueTagBatches(ctx, queue, change, ids)
+	})
+	return reached, err
+}
+
+// matchingIDs fixes the Contacts a bulk change of a Tag reaches.
+func matchingIDs(ctx context.Context, ts *ent.Scoped, where []predicate.Contact) ([]int64, error) {
+	return ts.Contact().Query().Where(where...).Order(ent.Asc(contact.FieldID)).IDs(ctx)
+}
+
+// refuseActiveTagChange is ErrTagChangeActive while batches of the Tag of change are unfinished. The
+// Workspace lock orders two starts for one Tag, so the second sees the batches of the first.
+func refuseActiveTagChange(ctx context.Context, queue events.Enqueuer, change TagBatchArgs) error {
+	active, err := queue.Unfinished(ctx, change.Kind(), map[string]any{jobkind.WorkspaceArg: change.WorkspaceID, tagBatchTagArg: change.TagID})
+	if err != nil {
+		return err
+	}
+	if active {
+		return ErrTagChangeActive
+	}
+	return nil
+}
+
+// queueTagBatches queues change for the Contacts of ids, a bounded batch a job (ADR 0144).
+func queueTagBatches(ctx context.Context, queue events.Enqueuer, change TagBatchArgs, ids []int64) error {
+	var batches []river.JobArgs
+	for batch := range slices.Chunk(ids, contactbounds.SelectionMaxItems) {
+		change.ContactIDs = batch
+		batches = append(batches, change)
+	}
+	return queue.EnqueueMany(ctx, batches)
 }
 
 // tagBatchTagArg is the args field that names a batch's Tag.

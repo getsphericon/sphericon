@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"fmt"
 	"net/http"
 	"slices"
 	"testing"
@@ -9,11 +10,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -224,10 +229,39 @@ func TestABulkTagChangeIsRefusedWhileOneOfTheSameTagIsUnderWay(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	_, err = c.SiteBulkTagApplicationsCreate(ctx, &siteapi.SiteBulkTagInput{Name: "another"}, bulkApplyParams)
 	require.NoError(t, err, "another Tag is free")
+	_, err = c.SiteBulkTagRemovalsCreate(ctx, &siteapi.SiteBulkTagInput{Name: "another"}, bulkRemoveParams)
+	testhelper.SiteRefusal(t, err, http.StatusConflict) // though no Contact has it yet
 
 	env.PerformEnqueuedJobs(t, contacts.TagBatchArgs{})
 	_, err = c.SiteBulkTagRemovalsCreate(ctx, same, bulkRemoveParams)
 	require.NoError(t, err)
+}
+
+func TestSiteBulkTagApplicationsReachMoreContactsThanOneBatch(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	ctx := t.Context()
+	many := contactbounds.SelectionMaxItems + 1
+	initech := env.DB.Scoped(fixtures.InitechID).Contact()
+	builders := make([]*ent.ContactScopedCreate, many)
+	for i := range builders {
+		// test writes: more Contacts than one batch takes, which no fixture has
+		builders[i] = initech.Create().SetSource(contactsource.Manual).SetEmail(emailaddress.Address(fmt.Sprintf("many-%d@example.com", i))).SetCountry("PT")
+	}
+	// test writes: more Contacts than one batch takes, which no fixture has
+	created, err := initech.CreateBulk(builders...).Save(ctx)
+	require.NoError(t, err)
+	want := slices.Sorted(slices.Values(lo.Map(created, func(c *ent.Contact, _ int) int64 { return c.ID })))
+	params := bulkApplyParams
+	params.Country = []siteapi.CountryCode{"PT"}
+
+	started, err := c.SiteBulkTagApplicationsCreate(ctx, &siteapi.SiteBulkTagInput{Name: "win-back"}, params)
+	require.NoError(t, err)
+	assert.Equal(t, int32(many), started.Count)
+	env.PerformEnqueuedJobs(t, contacts.TagBatchArgs{})
+
+	tagged := tagChanges(t, env, systemevent.ContactTagged)
+	assert.Equal(t, want, tagged)
 }
 
 func TestSiteBulkTagApplicationsForNobodyCreateNoTag(t *testing.T) {
