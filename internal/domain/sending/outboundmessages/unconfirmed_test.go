@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -35,12 +34,12 @@ import (
 // message over right before the provider call, and an answer that never came, or a lease that ran
 // out on a marked claim, ends the message Unconfirmed.
 
-// answeringSender is the provider the test scripts: it counts its calls, takes each message into the
+// answeringSender is the provider the test scripts: it keeps the address of each call, takes each message into the
 // test's mail sink, and answers with err when set.
 type answeringSender struct {
 	messaging.EmailSender
 
-	calls atomic.Int32
+	asked []string
 	err   error
 	// during runs inside the first call, while the attempt is between the hand-over and the answer.
 	during func()
@@ -53,7 +52,7 @@ func (s *answeringSender) DefaultFrom() (address emailaddress.Address, name stri
 var _ messaging.DefaultFromer = (*answeringSender)(nil)
 
 func (s *answeringSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
-	s.calls.Add(1)
+	s.asked = append(s.asked, msg.To)
 	if hook := s.during; hook != nil {
 		s.during = nil
 		hook()
@@ -91,7 +90,7 @@ func TestAnAmbiguousAnswerEndsTheMessageUnconfirmedAndItIsNeverResent(t *testing
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Unconfirmed, again.Outcome)
 	assert.True(t, again.Replayed)
-	assert.EqualValues(t, 1, provider.calls.Load(), "one provider call, however often the send is retried")
+	assert.Equal(t, []string{"a@example.com"}, provider.asked, "one provider call, however often the send is retried")
 	assert.Empty(t, env.CustomerMail.Messages())
 }
 
@@ -111,7 +110,7 @@ func TestAnUnconfirmedMessageCountsAgainstTheSendCap(t *testing.T) {
 
 	assert.Equal(t, outboundmessages.Deferral, res.Outcome, "2 per 24 hours, both spent on unanswered sends")
 	assert.Equal(t, deferralcause.SendCap, res.Cause)
-	assert.EqualValues(t, 2, provider.calls.Load())
+	assert.Equal(t, []string{fixtures.ContactDomCap2Email, fixtures.ContactDomCap2Email}, provider.asked)
 }
 
 func TestAnUnconfirmedMessageCountsAgainstTheFrequencyCap(t *testing.T) {

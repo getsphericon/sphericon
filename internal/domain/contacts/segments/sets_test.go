@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,15 +18,15 @@ import (
 )
 
 // plantedSets answers every test with the one set it holds, which Postgres would not: a read that
-// returns it read the port. It counts the questions it is asked.
+// returns it read the port. It keeps the event actions each question tests.
 type plantedSets struct {
 	ids   []int64
 	err   error
-	asked int
+	asked [][]string
 }
 
 func (p *plantedSets) Sets(_ context.Context, _ int64, tests []condition.SetTest) (condition.SetAnswer, error) {
-	p.asked++
+	p.asked = append(p.asked, lo.Map(tests, func(test condition.SetTest, _ int) string { return test.Event.Action }))
 	if p.err != nil {
 		return condition.SetAnswer{}, p.err
 	}
@@ -56,7 +57,7 @@ func TestASegmentsContactsAreReadFromTheSetsOfThePort(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.MassiveBobID}, idsOf(list.Items))
 	assert.Equal(t, 1, list.TotalItems)
-	assert.Equal(t, 1, src.asked, "the page and its total are one read")
+	assert.Equal(t, [][]string{{"email.opened"}}, src.asked, "the page and its total are one read")
 }
 
 // A source that answers none leaves the reads as they were, and one that errs fails the read: it
