@@ -136,27 +136,28 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   | Squawk        | `-- squawk-ignore <rule>` on the line before, under a comment why | not checked (`ent/schema/AGENTS.md`)       |
   | check:copies  | `// contractcopy-ignore-next-line -- <why>`                       | the check itself                           |
 
-- **Rule 1, `handmapper`.** A function that takes an ent entity and returns a type of a `gen/*` or `ee/gen/*` package
+- **The Edition is checked by the same analyzers.** `tools/analyzers` also knows the packages of an Edition,
+  a module of its own under the import path `…/sphericon/ee` (ADR 0400), by the roots `tools/analyzers/tier`
+  names. The paths below are the core's.
+- **Rule 1, `handmapper`.** A function that takes an ent entity and returns a type of a `gen/*` package
   must map through a goverter converter (it calls a `...Converter`/`...ConverterImpl` method, directly or
   through a package function that does) or be registered in the converter (`goverter:extend`, or named in
   a `goverter:map ... | helper` line). Add the mapping to the surface's `Converter` instead; test files are not checked.
   Whatever a function takes, a composite literal of a type of these packages whose elements copy a field of an ent entity
   (directly, through a conversion or a helper call, or through a loaded edge: a handler that loops over the rows a
-  module returned) is a finding in the handler packages (`/collect` and `ee/api/staff` too) and `internal/server`; a
+  module returned) is a finding in the handler packages (`/collect` too) and `internal/server`; a
   value handed to a converter method, and a fact decided from a field (`u.PasswordHash != ""`), are not. Make it a
   `Converter` method (a list method for a slice), with a value the row does not hold as a `goverter:map ... | helper`
   or a `goverter:context` argument.
   The input direction is checked too: a struct literal of a module input (a struct named `...Input` of a package
-  of the domain or the use case tier, `tier.IsCore`) in a handler package (`/ui`, `/api`, `/ui-staff`, and the Enterprise `/ui-staff` and `/service` in
-  `ee/api/staff`) is a finding. Add a method to the surface's `Inputs` (`resources/inputs.go`; `ServiceInputs` for the service
-  API) and call it; a field the request does not carry (the actor) is a `goverter:ignore` with
+  of the domain or the use case tier, `tier.IsCore`) in a handler package (`/ui`, `/api`, `/ui-staff`) is a finding. Add a method to the surface's `Inputs` (`resources/inputs.go`) and call it; a field the request does not carry (the actor) is a `goverter:ignore` with
   its reason, assigned by the handler after the call, and a value of the request outside the mapped part (a
   batch's flag on each of its Events) is a `goverter:context` argument.
   A response converter (a `goverter:converter` interface not named `...Inputs`) takes no `goverter:ignore` on any
   method (ADR 0239): goverter's check that every field is mapped then covers every resource; map the field with
   `goverter:map` (a helper, or a `goverter:context` argument for a value the row lacks). Only the input converters
-  (`Inputs`, `StaffInputs`, `ServiceInputs`) keep it.
-- **Rule 6, `check:copies` (`tools/contractcopy`, in `check`).** It reads the generated `*.openapi.json` of `openapi/` and `ee/openapi/`
+  (`Inputs`, `StaffInputs`) keep it.
+- **Rule 6, `check:copies` (`tools/contractcopy`, in `check`).** It reads the generated `*.openapi.json` of `openapi/`
   and fails on a hand-written copy of its values: a Go list, `case` list or TypeScript array (its
   spreads aside) or union of literals, or a TypeScript file's top-level string constants together, that
   restates an enum (all of its values, or three or more that are a quarter of a larger one),
@@ -195,7 +196,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `check:copies` reads no Go constant. `TestEveryBoundIsCheckedByItsOwner` (`tools/analyzers/entityaccess`)
   refuses a listed bound that no non-test code of its owner uses. Every bound of every OpenAPI document on
   what a client sends (a request body, a parameter, the schemas they reach) is accounted for: a line of
-  `boundgen.Bounds` or, for the Enterprise contracts, of `ee/codegen` (lines that share a name are one bound declared in several places, such as a field
+  `boundgen.Bounds` (lines that share a name are one bound declared in several places, such as a field
   of the site and the external input) or of `boundgen.TransportOnly`, which names a bound no write meets
   (a parameter of a read, the form of an identifier ogen parses, a report the Instance only sends) and
   says why. `mise run generate` fails and names every bound neither list accounts for, and every
@@ -206,7 +207,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   the change, or by `Bus.RecordAuditIn(ctx, in, entry)`, which calls it with the publisher of the bus
   transaction `in` is bound to (a domain operation that took the bus in its constructor): a call of
   `RecordAudit` on any other receiver is a finding. Package `events` calls it
-  unqualified for the generated wrappers; `ent/`, `gen/` and `ee/gen/` are not read.
+  unqualified for the generated wrappers; `ent/` and `gen/` are not read.
 - **Rule 6, `one-csv-writer` (ast-grep).** Every CSV the app writes goes through
   `internal/kernel/csvfile` (ADR 0138), which begins the file with a UTF-8 BOM and writes a cell a
   spreadsheet would run (beginning with `=`, `+`, `-`, `@`, a tab or a carriage return) with a leading
@@ -245,7 +246,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   its line; an empty reason is still a finding, there is no baseline file, and generated files (moq's mocks) are skipped.
   So does a write by any other path a test does not exercise as its own: a function of a domain or use case
   package other than the test's own that writes rows, an API operation other than a GET of a generated client
-  (`gen/`, `ee/gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`; a client of a
+  (`gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`; a client of a
   server outside this repository, `Outside` there, is no API of ours), and a
   helper of the harness that writes rows. Whether a function writes is a fact the analyzer derives: its body
   starts an ent write, carries one on through an interface of ent (a method of `ent.VersionedStore` the
@@ -284,7 +285,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   function of the owner that makes the write, which the writer calls. An entry point (a driver of
   `tools/analyzers/tier`) does not write through ent at all: there every write is a finding worded for the
   entry point. The HTTP handlers (`tier.IsHandler`: `internal/api/site`, `external`, `collect`, `staff`,
-  `oauth`, `tracking`, `hooks`, `tlsask` and `ee/api`) do not read through ent either: a method whose role
+  `oauth`, `tracking`, `hooks` and `tlsask`) do not read through ent either: a method whose role
   starts a read (a `Get`, a `Query…` method, the scoped client's `Workspace`) there is a finding, and the read is a function of the
   module that owns the entity; the other entry points may read. Nor does a handler there open a transaction
   (a method of the events bus whose callback is handed the transaction's client or a scope on it, the
@@ -321,8 +322,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `internal/testhelper` and skips `_test.go` files. Revive counts named parameters on function
   and method declarations. Review covers unnamed parameters and function literals.
 - **Rule 5, `callshape`.** An operation is called one way: a use case's (ADR 0104) and a domain
-  module's (ADR 0167). In a package of the use case tier (`internal/usecase`, `ee/usecase`) or the domain
-  tier (`internal/domain`, `ee/domain`), test files not read, the analyzer refuses, on an exported
+  module's (ADR 0167). In a package of the use case tier (`internal/usecase`) or the domain
+  tier (`internal/domain`), test files not read, the analyzer refuses, on an exported
   operation (a method that takes a `context.Context`): more than two results, a second result that is
   not `error`, named results, a `[]error` result, more than two arguments after `ctx` and the scope
   (`*ent.Scoped`, `*ent.WorkspaceLocked`, `*ent.DestinationLocked`, `*ent.Unscoped` or `*ent.Client`), a `now` argument, a `func() time.Time`
@@ -344,7 +345,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   reader take the shapes of docs/architecture/modules.md (Shapes under the call contract). An
   `io.Writer` is `nowriter`'s.
 - **Rule 5, `nowriter`.** The domain and the use case tiers write to no `io.Writer` (ADR 0104, ADR 0111).
-  In a package under `internal/domain`, `ee/domain`, `internal/usecase` or `ee/usecase` (test files are
+  In a package under `internal/domain` or `internal/usecase` (test files are
   not read) the analyzer refuses an `io.Writer` parameter of a function, a method, a function literal or
   a function type, and a struct field that holds one. The fix is a value or an iterator (`iter.Seq2`) the
   module or the use case returns: the command line prints a report (`internal/commandline`), and an HTTP
@@ -355,7 +356,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   domain or the use case tier to a named interface of those tiers declared in another package: a call
   argument, a return, an assignment, a value spec (`var _ I = (*T)(nil)`), a struct field, an element,
   key or value of a composite literal, a channel send and an explicit conversion `I(v)`. It allows an
-  interface of the core filled by a type of `ee/`, a sealed interface (one with an unexported method),
+  interface of the core filled by a type of an Edition, a sealed interface (one with an unexported method),
   and the interfaces several modules implement, which `shared` in `tools/analyzers/coreport` lists, each
   with its reason; a new entry there is a decision, not a fix. The fix is one of ADR 0102's moves: the
   module imports the one it asked through the port, a shared piece moves below both, or a use case
@@ -364,9 +365,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   domain is `tools/analyzers/tier`, which every analyzer above reads; its test checks it against the
   rows of `layers` in `easement.yml`, so a new driver or a moved tier changes both.
 - **Rule 5, `driverops`.** A driver function calls one operation of the core (ADR 0111). The drivers
-  are those of `tools/analyzers/tier`: the packages under `internal/api` and `ee/api`, `internal/mcpserver`,
-  `internal/jobs`, `ee/jobs`, `internal/commandline` and `ee/commandline`, not the wiring (`internal/server`,
-  `internal/app`, `cmd/sphericon`, `ee/wiring`, `ee/ee.go`); an operation is a call into a package of the domain or the use case tier
+  are those of `tools/analyzers/tier`: the packages under `internal/api`, `internal/mcpserver`,
+  `internal/jobs` and `internal/commandline`, not the wiring (`internal/server`,
+  `internal/app`, `cmd/sphericon`); an operation is a call into a package of the domain or the use case tier
   that takes a `context.Context`, so reading the actor or the scope and mapping to and from the contract
   are none. The count follows the
   function's control flow: one operation on each branch of a `switch` is one per run, while two on
@@ -385,7 +386,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   the domain module that owns the rows, or a use case, which the driver calls with the row's id.
 - **Rule 5, `contextapi`.** A domain package's API names no entity of a higher context (ADR 0102,
   ADR 0194). An exported function, method, variable, field (an embedded one included), interface method
-  or type of a package under `internal/domain` or `ee/domain` whose parameters, results, fields or
+  or type of a package under `internal/domain` whose parameters, results, fields or
   underlying type name an `ent` type (the entity, its edges, its query or client) is a finding when the
   owner of that entity (`owners` in `tools/analyzers/entityaccess`) sits in a context above the
   package's, in the order of `layers` in `easement.yml` (`tools/analyzers/tier`). The Workspace, which
@@ -426,7 +427,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   Channel behavior in the Channel vocabulary and take Provider settings, endpoints and setup
   copy from the adapter. Tests and fixtures may name Providers.
 - **Rule 15, `no-common-refusal-in-handlers` (ast-grep).** A handler in `internal/api/site`,
-  `internal/api/external`, `internal/api/staff` or `ee/api/**` names no `validation.RefusalError`,
+  `internal/api/external` or `internal/api/staff` names no `validation.RefusalError`,
   `validation.FieldsError` or `validation.Message` and nothing of `liveuse`, and never spells `"workspace not found"`: it returns
   the module's error, and `internal/api/problem` (the surface's `NewError`) answers a module's sentinel refusal
   by its kind, which is the status alone (`validation.NotFound` 404, `validation.Refuse` 400,
@@ -447,8 +448,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   a 404. A sentinel one context answers differently from another is two sentinels of the module,
   one per context, never a mapping in the handler.
 - **Rule 15, `no-hand-written-problem-in-handlers` (ast-grep).** A handler in `internal/api/**`
-  or `ee/api/**` builds no `ProblemDetails` or `ProblemDetailsStatusCode` literal of any contract
-  (`siteapi`, `externalapi`, `collectapi`, `staffapi`, `staffeeapi`, `serviceapi`) and no
+  builds no `ProblemDetails` or `ProblemDetailsStatusCode` literal of any contract
+  (`siteapi`, `externalapi`, `collectapi`, `staffapi`) and no
   `response.Error`: every operation answers a refusal with the contract's one `Problem` (its
   `default` response), the handler returns the module's sentinel as its error, and the surface's
   `NewError` answers it through `internal/api/problem`, which the rule does not cover: it is where
@@ -470,7 +471,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   content only after a click: `RemoteAvatar` (a Contact's avatar) and `MessageFrame` (a message's
   HTML, its remote content blocked by a Content Security Policy until the Member shows it), both in
   `src/components`. The rule's names are held to the contract by `check:copies`
-  (`internal/contractcopy`, `CheckImages`): every field the site, staff or staffee contract marks
+  (`internal/contractcopy`, `CheckImages`): every field the site or staff contract marks
   `x-untrusted` that is an `ImageUrl` or named as an image is in the rule's names, or in its
   `metadata.memberWritten` when only a Member writes it (a Telegram image, the Brand kit's logo).
 - **Rule 17, `page-test-checks-accessibility` (ast-grep).** A frontend test file that mounts a route

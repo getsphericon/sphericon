@@ -1,6 +1,0 @@
-{
-  "addExtensions": true,
-  "routesDirectory": "../../src/routes",
-  "generatedRouteTree": "./routeTree.gen.ts",
-  "virtualRouteConfig": "./routes.ts"
-}

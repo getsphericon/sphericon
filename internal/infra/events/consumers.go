@@ -44,7 +44,7 @@ func PublishedOf(env Envelope, ev DomainEvent) Published {
 
 // Consumer is one consumer of the domain events: which events it wants and the job it is handed
 // for each. Producers never learn about it: the consumers are registered on the Bus when the
-// application is wired (UseConsumers), core's and the Enterprise Edition's alike.
+// application is wired (UseConsumers), core's and the Edition's alike.
 type Consumer struct {
 	// Wants reports whether the consumer handles the event. It reads only the published event
 	// (its envelope, the event and its projection), never the database, so deciding who gets an

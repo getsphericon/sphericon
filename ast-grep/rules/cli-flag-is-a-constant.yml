@@ -19,6 +19,5 @@ files:
   - 'cmd/**/*.go'
   - 'tools/**/*.go'
   - 'internal/commandline/**/*.go'
-  - 'ee/commandline/**/*.go'
 ignores:
   - 'tools/analyzers/**'

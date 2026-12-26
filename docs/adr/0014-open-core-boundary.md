@@ -4,6 +4,9 @@ status: accepted
 
 # Open-core boundary: gate on org-shape, not product value
 
+> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the Enterprise code left this
+> repository and its binary. The boundary between free and paid features stands.
+
 > **Amended by [[0291-the-core-uses-elv2-and-the-sdks-use-mit]]:** the licensing terms
 > below are historical. The free feature boundary remains in effect.
 

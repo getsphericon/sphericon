@@ -181,33 +181,14 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
 7. the Instance operator: `sphericon providers provision-account` builds a System scope in the
    command app and checks that the named Workspace is live before provisioning its Managed Connection
    and sender (ADR 0292);
-8. the platform Staff member (ADR 0026): `ee/domain/insights/workspaceoversight` scopes over the one Workspace the console
-   is looking at, in three reads, each after the Workspace row is loaded and each through
-   the module that already serves `/ui`: its Audit log (`Module.AuditEntries`, via
-   `auditentries.Log.Entries`), its deliverability rates (`Module.WorkspaceDeliverability`, via
-   `reputation.Rates`) and its sends of the last 24 hours shown next to its Send cap
-   (`Module.SentLast24h`, via `providerlimit.Module.SentLast24h`, ADR 0067). It scopes the Staff
-   hold writes (`Module.SetStaffHold`, `ClearStaffHold`) over the named Workspace after loading its row, with the authenticated Staff actor. The service endpoints (a Service credential) scope over the one
-   Workspace a call names, after its row is loaded, to set, clear and list its Staff holds
-   (`Module.SetHold`, `ClearHold`, `ActiveHolds`; the send path and the site API read them
-   through the `holds` module, which holds no raw client); the abuse detector
-   (ADR 0026) scopes over the Workspace being judged, after its row is loaded, to read the
-   rates (`abusedetector.Watch` of `ee/domain/insights/abusedetector`); the deliverability warning's pass
-   (ADR 0273, `internal/usecase/deliverabilitywarning`, which takes an `*ent.Unscoped` to list the Workspaces) scopes the same way
-   over the Workspace it judges, to read its rates (`reputation.Module.Warnings`); the marketing email
-   arming upgrade (ADR 0281, `internal/usecase/marketingarmingupgrade`) lists Workspaces through
-   `*ent.Unscoped` and scopes each history read and policy update under that Workspace's lock; and the service usage
-   read (`Module.WorkspaceUsage`, `ee/domain/insights/workspaceoversight/service_usage.go`), scoped over the one
-   Workspace a call names, after its row is loaded, to read its stored Usage figures; and
-   the Staff list's reasons (ADR 0273, `Module.ListWorkspaces` and `GetWorkspace`) read the recorded
-   Broadcasts, Sender rejections and sends of every Workspace through the `*ent.Unscoped` the module
-   holds (`reputation.Module.RejectionsSince` and `Bursts`, which take it in their scope slot), and scope
-   over a Workspace only after its row is loaded and found listed, to read a Sending domain's history
-   (`reputation.Module.JumpedAt`); and
-   `Module.TrackingHostFeed` (ADR 0038) reads the Instance-wide tracking host change log, which
-   holds hosts and states, no Workspace data, so it scopes over nothing; and the contacts peak
-   of `ee/domain/insights/usages` (`raise`, run by its ent hook), which scopes over each
-   Workspace id it is given only after loading that Workspace's row and finding it live.
+8. the deliverability warning's pass (ADR 0273, `internal/usecase/deliverabilitywarning`, which takes an
+   `*ent.Unscoped` to list the Workspaces) scopes over the Workspace it judges, after its row is loaded, to
+   read its rates (`reputation.Module.Warnings`); the marketing email arming upgrade (ADR 0281,
+   `internal/usecase/marketingarmingupgrade`) lists Workspaces through `*ent.Unscoped` and scopes each
+   history read and policy update under that Workspace's lock;
+9. an Edition (ADR 0400), whose Staff console and service endpoints look across Workspaces: it scopes over
+   the one Workspace a call names, after its row is loaded, and reads and writes through the modules that
+   already serve `/ui`.
 
 ## Holders of `*ent.Unscoped` and the rule
 
@@ -296,8 +277,7 @@ ent and test support. The packages that use an entity of no Workspace:
 - infrastructure: `internal/infra/db` (the schema guard), `internal/infra/events` (the journal and
   receipts, which a null Workspace may own) and `internal/infra/throttle` (attempts that belong to an
   address);
-- the Enterprise Edition: `servicecredentials`, `abusedetector`, `usages` (and its hook),
-  `workspaceoversight` and `auditlogretention`, which read or list the Workspace row.
+- an Edition holds it in packages of its own, which its own boundaries list.
 
 The packages that hold no such entity but stay in the list are the ones that open or receive a bus
 transaction's `*ent.Client`, which no `*ent.Unscoped` or `*ent.Scoped` hands over: `signup`,

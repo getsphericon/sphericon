@@ -10,7 +10,7 @@ note: >-
   is refused here. A frame's `srcDoc` holds a message's HTML, whose images and styles would load as
   it opens, so every one is MessageFrame's. The names below are held to the contract by
   `mise run check:copies` (internal/contractcopy, CheckImages): every untrusted image field of the
-  site, staff and staffee contracts is in both lists of names, or in metadata.memberWritten. Those are
+  site and staff contracts is in both lists of names, or in metadata.memberWritten. Those are
   untrusted for an agent but written only by a Member (a Telegram message's image, the Brand kit's
   logo), so ADR 0132 lets them load as they are shown.
 metadata:
@@ -42,9 +42,7 @@ rule:
         regex: ^srcDoc$
 files:
   - src/**/*.tsx
-  - ee/console/**/*.tsx
 ignores:
   - src/generated/**
-  - ee/console/generated/**
   - src/components/RemoteAvatar.tsx
   - src/components/MessageFrame.tsx

@@ -164,7 +164,7 @@ type Mailing struct {
 // Mailings is the current consent to the operator's mailings of each of the Users that has
 // answered the item standing for it, by User id. A User who never answered it, and every User
 // when no item stands for it, is absent: they have not consented. It reads the records through
-// the module's raw client, for the service feed of Users (ee/domain/insights/workspaceoversight), which pages over
+// the module's raw client, for an Edition's feed of Users, which pages over
 // many Users at once.
 func (m *Module) Mailings(ctx context.Context, userIDs ...int64) (map[int64]Mailing, error) {
 	rows, err := m.ent.ConsentRecord.Query().

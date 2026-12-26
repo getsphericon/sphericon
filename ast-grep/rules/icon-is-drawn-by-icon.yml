@@ -24,4 +24,3 @@ rule:
         has: { field: name, regex: ^Icon$ }
 files:
   - src/**/*.tsx
-  - ee/console/**/*.tsx

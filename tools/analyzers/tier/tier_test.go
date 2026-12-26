@@ -66,8 +66,7 @@ func TestOnlyHTTPDriversAreHandlers(t *testing.T) {
 }
 
 // TestTheTiersAgreeWithEasementLayers reads easement.yml: each root the statement names is a
-// component of `layers`; a row of `layers` that holds a driver holds only drivers and the wiring (the
-// Edition sits beside the drivers for its fence), one that holds a use case or a domain module only
+// component of `layers`; a row of `layers` that holds a driver holds only drivers, one that holds a use case or a domain module only
 // those; and going down `layers` the tiers keep their order, wiring, drivers, use cases, domain.
 func TestTheTiersAgreeWithEasementLayers(t *testing.T) {
 	cfg := readEasement(t)
@@ -125,7 +124,7 @@ func rowDisagreements(cfg easement) []string {
 		distinct := slices.Compact(slices.Sorted(slices.Values(tiers)))
 		allowed := []tier.Tier{known[0]}
 		if slices.Contains(known, tier.Driver) {
-			allowed = []tier.Tier{tier.Driver, tier.Wiring}
+			allowed = []tier.Tier{tier.Driver}
 		}
 		if slices.ContainsFunc(distinct, func(t tier.Tier) bool { return !slices.Contains(allowed, t) }) {
 			bad = append(bad, fmt.Sprintf("row %d (%v) mixes tiers %v", i, row, distinct))
@@ -138,6 +137,7 @@ func rowDisagreements(cfg easement) []string {
 	return bad
 }
 
+// missingRoots leaves out the Edition's roots: its module has an easement.yml of its own.
 func missingRoots(cfg easement) []string {
 	roots := make([]string, 0, len(cfg.Layers))
 	for _, row := range cfg.Layers {
@@ -146,7 +146,7 @@ func missingRoots(cfg easement) []string {
 	var missing []string
 	for _, tr := range []tier.Tier{tier.Wiring, tier.Driver, tier.UseCase, tier.Domain} {
 		for _, r := range tier.Roots(tr) {
-			if !slices.ContainsFunc(roots, func(c string) bool { return c == r || strings.HasPrefix(c, r+"/") }) {
+			if !tier.IsEdition(tier.Module+r) && !slices.ContainsFunc(roots, func(c string) bool { return c == r || strings.HasPrefix(c, r+"/") }) {
 				missing = append(missing, r)
 			}
 		}

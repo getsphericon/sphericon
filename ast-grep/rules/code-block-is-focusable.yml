@@ -21,6 +21,5 @@ rule:
       regex: ^Code$
 files:
   - src/**/*.tsx
-  - ee/console/**/*.tsx
 ignores:
   - src/components/CodeBlock.tsx

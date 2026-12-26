@@ -58,7 +58,7 @@ while purging any final history and jobs and committing the tombstone.
 [event flow](../design/domain-events.md)). `events.Bus` publishes an event inside the transaction of
 the state change: it writes the Event row (a repeated Workspace-scoped `source_id` publishes nothing) and
 inserts one job per consumer whose filter wants the envelope (`events.Consumer`, registered in
-`internal/app`: `jobs.EventConsumers` and the Enterprise runner's `ee/jobs.EventConsumers`). A producer never names a
+`internal/app`: `jobs.EventConsumers` and the Edition's, `app.EditionGrant`). A producer never names a
 consumer; a new consumer is an args type (embedding `events.EventJob` when the whole envelope
 is needed), a worker and a registry
 entry, its jobs in the `events` queue. Anonymous report jobs carry only Workspace, delivery reference,

@@ -10,7 +10,7 @@
 that owns its subject, which may compose the modules of its own context and of the contexts below.
 It is a use case only when that owner would have to call a module above it (a base module knows no
 module that uses it) or when no single module can own it (it composes modules of several contexts
-none of which owns it, or the Enterprise License with a core module's rows):
+none of which owns it, or an Edition's License with a core module's rows):
 `internal/usecase/<subject><action>` in glossary words (`tagdeletion`). An operation whose
 modules its owner may import is the owner's, with its tests: the Contact intake of an import is
 `contacts.Module.UpsertBatch`, which records a row's SMS Confirmation through `confirmations` in
@@ -66,7 +66,7 @@ of `ent.Client` (`internal/usecase/workspacedeletion/*.go`), and it stays an iso
 like the others.
 Such use cases are the deletion cycle of a Workspace
 (`internal/usecase/workspacedeletion`), which erases the Workspaces past their window, which have no scope yet, one
-table at a time, each batch of listed ids deleted by itself through `*ent.Scoped`, the Enterprise Edition's tables included (ADR 0110: the one writer of a Workspace-owned table besides its owner,
+table at a time, each batch of listed ids deleted by itself through `*ent.Scoped`, an Edition's tables included (ADR 0110: the one writer of a Workspace-owned table besides its owner,
 [Table ownership](modules.md#table-ownership)), and moves the
 Workspace row on through
 `TombstoneIn` (the table of the cycle's moves is `workspaces.DeletionCycle`), with every
@@ -104,11 +104,9 @@ entry, a read under a lock), and the write itself is the subpackage's, which `en
 its owner's. easement holds the subpackages of each context in a component of its own,
 `domain-<context>-unchecked` (`internal/domain/<context>/**/*unchecked`, and `infra-unchecked` for
 the bus's), each with `allow_importers: [usecase]`, so only a use case imports one: no
-handler, job, MCP tool, command, other domain module, Enterprise package nor the owner bypasses the
+handler, job, MCP tool, command, other domain module nor the owner bypasses the
 check. Each sits in `layers` right above its context, so a subpackage reaches its owner and what
-its owner's context may, never a context above. The Enterprise Edition's are
-`ee-domain-<context>-unchecked` (`ee/domain/<context>/**/*unchecked`), imported only by its own use
-cases; none exists today. An unchecked operation that composes the writes of owners in several contexts, none of which
+its owner's context may, never a context above. An unchecked operation that composes the writes of owners in several contexts, none of which
 may call the others, and that more than one use case runs, is one package of the highest context it
 touches, named for the operation with no owner of its own: a refusal's reach-back (ADR 0120) is
 `internal/domain/orchestration/reachbackunchecked`, which withdraws a batch of a Destination's
@@ -177,7 +175,7 @@ Workspace lock), and each removal that runs it races those writes in its use cas
 every Workspace and the Users and Staff members besides, and is no use case (#1361): it holds no
 rule of its own. Each module that owns a table with stored secrets (`integrations`,
 `webhookendpoints`, `sendingdomains`, `secondfactors`, `staffmembers`, `automations`, `rules`, and
-the Enterprise Edition's) hands over its columns as `secrets.Sweep` values (`SecretSweeps`), which
+an Edition's) hands over its columns as `secrets.Sweep` values (`SecretSweeps`), which
 the wiring builds on the raw client in a fixed order and binds to the cipher
 (`app.SecretReencryption`), and the cipher sweeps them by id (`secrets.Cipher.Reencrypt`): a
 compare-and-swap of the text, or for a version of a Rule or an Automation a write on its owner's

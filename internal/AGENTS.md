@@ -147,8 +147,8 @@ against the send lease comes from a fixture claim and the injected clock (Acme's
 
 **`env.DB` refuses a change a hook records outside a transaction, as production's client does.**
 It carries the Hooks of `internal/domain/identity/workspacefeed`,
-`internal/domain/identity/usertombstones`, `internal/domain/sending/trackinghostchanges` and, with
-the `staff` license, `ee/domain/insights/usages` (`internal/app/entclient` builds the client, the
+`internal/domain/identity/usertombstones`, `internal/domain/sending/trackinghostchanges` and those of
+the Edition it is built with (`internal/app/entclient` builds the client, the
 harness's through the application's own `entclient.Clients`), which record a change only inside a
 transaction, so a module that writes a Workspace's deletion, an owner change, a User, a Consent
 record, the mailings mark, a Tracking host, or a Contact's creation with an email, its email or its
@@ -290,7 +290,7 @@ same `Load` as the other rows; loading a table a second time would wipe the firs
 deletes every table of its files first), so volume never comes from a second loader. The generator
 reads a loop body once and refuses a `# fixture:` name inside one. Every row is one INSERT into the
 template of every test run, so keep the volume small and scale the code under test's thresholds
-down in the test (see `ee/domain/insights/abusedetector/detector_test.go`, whose scenarios are day offsets in `events.yml`).
+down in the test, with scenarios at day offsets of their own in `events.yml`.
 
 ### Credentials and anchor identities
 

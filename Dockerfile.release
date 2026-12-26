@@ -16,7 +16,6 @@ RUN apk add --no-cache ca-certificates tzdata \
 # and the directories of uploads and keys.
 FROM scratch
 COPY LICENSE LICENSING.md /usr/share/licenses/sphericon/
-COPY ee/LICENSE /usr/share/licenses/sphericon/ee/
 COPY packages/analytics/LICENSE /usr/share/licenses/sphericon/packages/analytics/
 COPY --from=rootfs /rootfs/ /
 # The directories the volumes of uploaded pictures (compose.yaml) and of the Instance's own keys

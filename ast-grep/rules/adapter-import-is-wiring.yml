@@ -13,7 +13,6 @@ files:
   - 'internal/**/*.go'
   - 'cmd/**/*.go'
   - 'config/**/*.go'
-  - 'ee/**/*.go'
 ignores:
   - '**/*_test.go'
   - '**/*_gen.go'

@@ -1,7 +1,7 @@
 name: Nightly
 
 # Checks that do not need to run on every pull request: the Go and frontend coverage floors, the
-# race detector (one Go run for both), the Analytics store's tests, fuzzing, the contract fuzz, the
+# race detector (one Go run for both), fuzzing, the contract fuzz, the
 # external links of the Markdown files, the compose.yaml smoke test, and the dependency scan, whose
 # answer changes with the advisory database rather than with our code. It also reports where CI's time
 # goes. One scheduled run covers them; `workflow_dispatch` runs them on demand. A scheduled workflow
@@ -75,7 +75,7 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
 
-  # The Go suite once, over cmd/, tools/, internal/ and ee/, under the race detector and with
+  # The Go suite once, over cmd/, tools/ and internal/, under the race detector and with
   # coverage, failing under the total in .testcoverage.yml. It takes 45 to 62 minutes (December
   # 2026); the limit keeps room above the one run.
   go-race-coverage:
@@ -99,35 +99,6 @@ jobs:
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests with the race detector and coverage
         run: mise run test:race:cover
-
-  # The Analytics store's module (ADR 0347). A pull request runs it only for a change to the store or
-  # to what it answers from (ci.yml, test-analytics-store); this run covers every other change.
-  analytics-store:
-    needs: gate
-    if: needs.gate.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
-
-      - name: Cache Go
-        uses: $/.github/actions/go-cache
-
-      # The task starts the `db` mise daemon (Postgres preset) itself and sets CGO_ENABLED=1.
-      - name: Vet and test the store's module
-        run: |
-          (cd ee/analyticsstore && CGO_ENABLED=1 go vet ./...)
-          mise run test:analyticsstore
 
   # The whole frontend suite with v8 coverage, failing under the thresholds in vite.config.ts. A pull
   # request runs the suite without coverage (ci.yml, test-frontend); on one runner it takes about
@@ -435,7 +406,6 @@ jobs:
     needs:
       - gate
       - go-race-coverage
-      - analytics-store
       - frontend-coverage
       - contract
       - fuzz-targets

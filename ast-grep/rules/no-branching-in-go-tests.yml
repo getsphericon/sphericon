@@ -30,4 +30,3 @@ files:
   - '**/*_test.go'
 ignores:
   - gen/**
-  - ee/gen/**

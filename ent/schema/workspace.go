@@ -107,9 +107,8 @@ func (Workspace) Fields() []ent.Field {
 		// reads and /collect keep working. Attribution records who set it (the
 		// automated abuse detector, actor "system", or a platform Staff member's id) and
 		// why, so the owner sees the notice and can appeal.
-		// EE advanced retention (ADR 0014, ADR 0022): audit entries older than this many
-		// days are pruned by ee/retention, and only under a license that includes the
-		// retention feature. NULL keeps them forever. Core never reads it.
+		// An Edition's audit retention (ADR 0014, ADR 0022): it prunes the Audit entries older
+		// than this many days. NULL keeps them forever. Core never reads it.
 		field.Int("retention_days").
 			Optional().
 			Nillable().

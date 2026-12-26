@@ -56,8 +56,7 @@ or `AGENTS.md`.
    else calls it but another unchecked operation that only a use case imports (a refusal's
    reach-back, `reachbackunchecked`, which composes the writes of several owners for the two use
    cases that run it). A domain module calls only the modules of its own context and of the contexts below it
-   (`internal/domain/<context>`, and the Enterprise Edition's `ee/domain/<context>` in the same
-   contexts, ADR 0102); an operation that needs a module above is a use case. A use case is called
+   (`internal/domain/<context>`, ADR 0102); an operation that needs a module above is a use case. A use case is called
    one way (ADR 0104). A package can export several role types (ADR 0338). Each role's
    `New<Role>` takes every dependency and the clock and returns its pointer alone.
    `New` returning `*UseCase` is also valid. Each operation takes the context, the scope and at most
@@ -140,8 +139,8 @@ or `AGENTS.md`.
    3. Facts (Event, Outbound message, Audit entry, Suppression) are never discarded and never
       deleted by age (ADR 0215). Only an Erasure (of a Contact, or of a Workspace once its deletion
       window ends), a refusal of Engagement tracking, whose reach-back deletes the opens and clicks
-      recorded of the Destination's earlier messages (ADR 0120), and the Audit log's Enterprise
-      Retention remove them.
+      recorded of the Destination's earlier messages (ADR 0120), and an Edition's Audit log
+      retention remove them.
 
 ## Tests
 
@@ -167,7 +166,7 @@ or `AGENTS.md`.
     exports, and no `export_test.go` opens the package's insides to it. The one exception is a race
     that only a hook can replay and that no production caller may reach: the Sign-up's lookup of an
     address (`internal/domain/identity/signup/export_test.go`), which the race test of two Sign-ups of
-    one new address replaces. A command (`internal/commandline/commands`, `ee/commandline/commands`, `tools/<name>`) is a
+    one new address replaces. A command (`internal/commandline/commands`, `tools/<name>`) is a
     handler like an HTTP one: its logic lives in an internal package, which is tested, and the
     command has no tests.
 12. **Tests cover our logic only.** A test exercises a decision the code makes and checks what came

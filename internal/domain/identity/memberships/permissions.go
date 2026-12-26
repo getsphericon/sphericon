@@ -70,7 +70,7 @@ var grants = []grant{
 }
 
 // Allows reports whether role holds the Permission p. A Permission outside the table is held
-// by no Role. It is the seam an Enterprise implementation of finer Roles would replace.
+// by no Role. It is the seam an Edition's implementation of finer Roles would replace.
 func Allows(role memberrole.Role, p Permission) bool {
 	g, ok := grantOf(p)
 	return ok && slices.Contains(g.roles, role)

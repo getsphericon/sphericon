@@ -2,7 +2,7 @@
 // another instead of spreading it (enumcopies.ts).
 import { findContractEnumCopies } from './enumcopies.ts'
 
-const findings = await findContractEnumCopies(process.cwd(), ['typespec', 'ee/typespec'])
+const findings = await findContractEnumCopies(process.cwd(), ['typespec'])
 for (const finding of findings) {
   process.stderr.write(`${finding}\n`)
 }

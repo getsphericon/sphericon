@@ -3,7 +3,7 @@
 // retention window, each refused as unlicensed on an Instance whose License lacks the feature
 // (Log), and the customer-facing view of an entry, so the surfaces map one
 // result and cannot diverge on masking (ADR 0111). The Staff console's view, which names a Service
-// credential, is its own module's (ee/domain/insights/workspaceoversight).
+// credential, is the Edition's.
 package auditlog
 
 import (

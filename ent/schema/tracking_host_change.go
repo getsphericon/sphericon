@@ -17,7 +17,7 @@ import (
 // (internal/trackinghostlog) writes it in the transaction of the change, so no write
 // path can forget it, and takes an advisory lock held to the end of the transaction so
 // positions commit in the order they are taken: a reader that passed a position cannot
-// miss an entry committed below it. Only that hook writes the table; ee/staff reads it.
+// miss an entry committed below it. Only that hook writes the table; an Edition reads it.
 // It has no Workspace edge: an entry must outlive the Workspace row it reports, because
 // the removal of a host is what a platform service reads it for.
 type TrackingHostChange struct {

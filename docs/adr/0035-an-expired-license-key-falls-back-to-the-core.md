@@ -4,6 +4,9 @@ status: accepted
 
 # An expired license key falls back to the core instead of stopping the Instance
 
+> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** an Edition reads the key, and the
+> program of this repository reads none.
+
 > Amended by [[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]]: the lapse is
 > shown in the Staff console, not in a banner of a Workspace's owner
 > ([[0032-instance-telemetry-report-and-release-check]]).

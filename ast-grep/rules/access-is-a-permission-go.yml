@@ -42,4 +42,3 @@ ignores:
   - '**/*_gen.go'
   - ent/**
   - gen/**
-  - ee/gen/**

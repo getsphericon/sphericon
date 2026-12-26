@@ -1,8 +1,7 @@
 # Working in src/
 
 - Use Orval's generated Fetch calls, query options, keys, mutation hooks, Zod schemas and MSW
-  handlers in `src/generated/{site,staff}-orval/` (`ee/console/generated/` for the Enterprise
-  screens). The
+  handlers in `src/generated/{site,staff}-orval/`. The
   [Topics reference](../docs/agents/topics-reference.md) maps each behavior to its tests.
 - The architecture of the console (routes and search params, layers, forms, data loading and the
   query cache, lists, the per-Channel Broadcast pages) is

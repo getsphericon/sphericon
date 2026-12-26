@@ -214,15 +214,6 @@ linters:
               desc: no HTML in Go; pages are rendered by the SPA
             - pkg: github.com/google/uuid
               desc: use the standard library's uuid (Go 1.27), the type ogen generates for format uuid
-        # easement reads no test; this rule holds the core's tests to ADR 0393 too.
-        core:
-          list-mode: lax
-          files:
-            - '**/internal/**'
-            - '**/e2e/**'
-          deny:
-            - pkg: github.com/getsphericon/sphericon/ee
-              desc: the core names no Edition; a program hands it one with app.WithEdition (ADR 0393)
     gocritic:
       enabled-tags:
         - diagnostic
@@ -360,7 +351,7 @@ linters:
         text: no direct SQL in tests
       # The clock rule is for the Instance: a test, the harness, the fixtures, the end-to-end
       # driver, the dev seed and an ent schema's row default read the wall clock (#1172).
-      - path: (_test\.go|^internal/testhelper/.*|^ee/eetest/.*|^internal/fixtures/.*|^e2e/.*|^tools/seed/.*|^ent/schema/.*)$
+      - path: (_test\.go|^internal/testhelper/.*|^internal/fixtures/.*|^e2e/.*|^tools/seed/.*|^ent/schema/.*)$
         linters:
           - forbidigo
         text: the Instance reads one clock

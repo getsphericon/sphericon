@@ -12,12 +12,11 @@ import (
 )
 
 // AuditEntry is one row of a Workspace's append-only Audit log (GLOSSARY, ADR 0022).
-// It is an Enterprise feature (ee/LICENSE): only the ee/audit subscriber writes it, and
-// only the ee/audit reader reads it. ent keeps one schema package per graph, so the
-// table is declared here next to the others and migrated by the same flow; the
-// license gate lives in ee/, not in the schema. No code path updates or deletes a row
-// but ee/usecase/auditlogretention: its prune (ADR 0014) is the only remover, and it clears an
-// entry's ip and user_agent once they are older than the client window.
+// The core alone keeps no Audit log: an Edition's subscriber writes the table and its reader
+// reads it (ADR 0393). ent keeps one schema package per graph, so the table is declared here
+// next to the others and migrated by the same flow. No code path updates or deletes a row but
+// the Edition's retention: its prune (ADR 0014) is the only remover, and it clears an entry's
+// ip and user_agent once they are older than the client window.
 type AuditEntry struct {
 	ent.Schema
 }

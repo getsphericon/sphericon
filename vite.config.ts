@@ -109,13 +109,13 @@ const browser = () =>
   }) satisfies BrowserConfigOptions
 
 // What an Edition's build replaces: the directory that stands in for src/edition/ (`#edition/`), and
-// the routes, its own over the core's (ee/console/vite.config.ts).
+// the routes, its own over the core's.
 interface EditionBuild {
   directory: string
   routes: VirtualRootRoute
 }
 
-// `#core` is package.json's in this tree; an Edition outside it has no such import of its own.
+// An Edition imports the core as `#core/`; the core itself never does.
 const editionAlias = (directory: string) => ({
   '#edition': directory,
   '#core': `${import.meta.dirname}/src`,
@@ -286,12 +286,7 @@ export const appConfig = (edition?: EditionBuild) =>
       restoreMocks: true,
       coverage: {
         provider: 'v8',
-        include: [
-          'src/**/*.{ts,tsx}',
-          'ee/console/**/*.{ts,tsx}',
-          'packages/analytics/src/**/*.ts',
-          'libs/**/*.{ts,tsx}',
-        ],
+        include: ['src/**/*.{ts,tsx}', 'packages/analytics/src/**/*.ts', 'libs/**/*.{ts,tsx}'],
         // The route files are declarations: the router plugin compiles each into lazy-loading
         // glue whose branches no test calls, and the guards in them delegate to src/guards.ts.
         exclude: [
@@ -300,8 +295,6 @@ export const appConfig = (edition?: EditionBuild) =>
           'src/test/**',
           'src/main.tsx',
           'src/routes/**',
-          'ee/console/routes/**',
-          'ee/console/routeTree.gen.ts',
           'src/edition/routeTree.gen.ts',
           // A table of dynamic imports (dayjs locale data); its test loads every one.
           'src/utils/dayjsLocaleLoaders.ts',
@@ -328,7 +321,7 @@ export const appConfig = (edition?: EditionBuild) =>
             browser: browser(),
           },
         },
-        editionTests(edition?.directory ?? `${import.meta.dirname}/ee/console`),
+        ...(edition ? [editionTests(edition.directory)] : []),
         {
           extends: true,
           test: {

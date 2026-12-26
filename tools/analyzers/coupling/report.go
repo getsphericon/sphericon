@@ -27,7 +27,7 @@ func Read(ctx context.Context, root, domain, since string) (Report, error) {
 	if domain != "" && !slices.Contains(tier.Contexts(), domain) {
 		return Report{}, fmt.Errorf("unknown context %q: it is one of %s", domain, strings.Join(tier.Contexts(), ", "))
 	}
-	code, err := Load(ctx, root, "./internal/domain/...", "./internal/usecase/...", "./ee/domain/...", "./ee/usecase/...")
+	code, err := Load(ctx, root, "./internal/domain/...", "./internal/usecase/...")
 	if err != nil {
 		return Report{}, err
 	}

@@ -7,7 +7,7 @@ import (
 	"io/fs"
 )
 
-// embeddedSPA holds the built Vite frontend. `mise run build:spa` runs `pnpm build:enterprise`
+// embeddedSPA holds the built Vite frontend. `mise run build:spa` runs `pnpm build`
 // and copies dist/ into assets/spa/ before compilation. The directory is
 // gitignored and only populated for release builds — building with the
 // embed_spa tag against an empty assets/spa fails loudly at compile time,

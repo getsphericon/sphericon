@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/tools/analyzers/entityaccess"
+	"github.com/getsphericon/sphericon/tools/analyzers/tier"
 )
 
 // root is the repository the analyzer checks, from this package's directory.
@@ -20,7 +21,8 @@ const root = "../../.."
 
 // TestEveryEntityHasAnOwner reads the ent schema: each entity (a type that embeds ent.Schema)
 // names its owner in the map, the map names no entity the schema lacks, and each owner is a
-// directory of the repository, so a moved package fails here instead of passing every write.
+// directory of the repository, so a moved package fails here instead of passing every write. An
+// owner in the Edition is in the Edition's module, outside this repository.
 func TestEveryEntityHasAnOwner(t *testing.T) {
 	entities := schemaEntities(t)
 	owners := entityaccess.Owners()
@@ -30,7 +32,7 @@ func TestEveryEntityHasAnOwner(t *testing.T) {
 	}
 	for e, owner := range owners {
 		assert.True(t, slices.Contains(entities, e), "owners names %s, which the schema does not declare", e)
-		assert.True(t, isDir(filepath.Join(root, owner)), "the owner of %s is no directory: %s", e, owner)
+		assert.True(t, tier.IsEdition(tier.Module+owner) || isDir(filepath.Join(root, owner)), "the owner of %s is no directory: %s", e, owner)
 	}
 }
 

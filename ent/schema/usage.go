@@ -11,9 +11,8 @@ import (
 // Usage is one materialized figure of a Workspace: the value of one metric over one
 // Usage period (GLOSSARY, ADR 0009). While the period is open the row is its Live
 // usage (finalized_at unset, refreshed by the usage worker); at period close the same row
-// becomes the Usage snapshot (finalized_at set) and never changes again. Only ee/usage
-// writes and reads it. A new metric needs a Metric constant in ee/usage and no schema
-// change: the metric is a plain string, one row per (Workspace, period, metric).
+// becomes the Usage snapshot (finalized_at set) and never changes again. Only an
+// Edition writes and reads it (ADR 0393). A new metric needs no schema change: the metric is a plain string, one row per (Workspace, period, metric).
 type Usage struct {
 	ent.Schema
 }

@@ -191,7 +191,7 @@ type Deps struct {
 }
 
 // NewClient builds the river client with every worker registered over deps. ext plugs in the
-// workers and periodic jobs of the Enterprise Edition and of the Instance. driver is river's database/sql driver over the
+// workers and periodic jobs of the Edition and of the Instance. driver is river's database/sql driver over the
 // job queue's pool; built with riverdatabasesql.NewWithPgxListener it carries the LISTEN
 // connection that tells the client of a new job, a cancellation or a paused queue at once, and
 // built with riverdatabasesql.New (tests on one transaction) the client only polls.

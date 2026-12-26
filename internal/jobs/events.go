@@ -27,7 +27,7 @@ import (
 // whose filter reads only the published event, and the job the publish queues for it: a job kind of its
 // own whose args embed events.EventJob, with a worker, or the evaluation the event asks for
 // (against the Automations, against the Rules), queued at once. The application registers the entries on the bus when it is wired, and the
-// Enterprise Edition registers its own beside them; the events module knows none of them.
+// Edition registers its own beside them; the events module knows none of them.
 
 // EventConsumers are core's consumers of the domain events, for the bus to insert their jobs.
 func EventConsumers() []events.Consumer {

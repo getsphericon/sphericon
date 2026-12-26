@@ -1727,7 +1727,7 @@ trailing time window, counting only mail to a **Mailbox provider** that reports 
 where connected, Gmail's own spam rate beside it. A **flow rate**: each event counts by its own
 `occurred_at`, so it is always current and never needs a Delivery notice to be linked back to its
 send. It is computed from `email.complained` and the email Channel's `message.delivered` Events.
-The automated-suspension _thresholds_ that read it are EE (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
+The automated-suspension _thresholds_ that read it are an Edition's (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
 **undefined** below a volume floor of counted deliveries, never a scary ratio off a handful of sends.
 Both sides are counted over the same mail: only mail through a source that reported both complaints
 and deliveries when its notice arrived (as declared by its adapter).
@@ -2479,8 +2479,8 @@ _Avoid_: Meter, counter, quota (quota is an allowance, not a measurement)
 A machine identity of the Staff surface, next to the human Staff member and not a User: a bearer value
 that lets a service call the service endpoints without a login, held by no Workspace and no
 Membership. It carries a name, a set of scopes (read usage, read Workspaces, read Users, write holds) and an
-optional expiry, and records when it was last used. Created, rotated and revoked only by the
-`sphericon service-credential` command (no endpoint can mint or change one); the value is shown once
+optional expiry, and records when it was last used. Created, rotated and revoked only by a
+command an **Edition** adds (no endpoint can mint or change one); the value is shown once
 and only a hash is stored. A service may hold two active credentials at once so a rotation has no
 downtime. The service endpoints are served only by a separate internal listener, never on the public
 port. Its writes are recorded in the Audit log under its name, which customers see only as
@@ -2554,7 +2554,12 @@ Which kind of deployment an Instance is: `selfhosted` (the default) or `saas`. I
 what differs between them, such as whether the Instance reports to the project; no separate
 setting does, except that a Staff member may turn Sign-up away from the Mode's default. It is not a License key and
 unlocks no Enterprise feature.
-_Avoid_: Edition (that is core or Enterprise, by License key), plan, tier, flavour
+_Avoid_: Edition (that is what a program adds to the core), plan, tier, flavour
+
+**Edition**:
+What a program adds to the core: the Enterprise features, as a module outside the core's repository. The
+core's own program adds none, and the core names no Edition (ADR 0393, ADR 0400).
+_Avoid_: Mode (that is `selfhosted` or `saas`), plan, tier, version
 
 **Instance id**:
 A random identifier an Instance generates for itself at first start. It is derived from nothing
@@ -2563,7 +2568,8 @@ Instance be told apart over time.
 _Avoid_: Install id, machine id, license id
 
 **License key**:
-The signed token that switches an Instance's Enterprise features on, with an optional expiry. With
+The signed token that switches the Enterprise features of an **Edition** on, with an optional expiry; the core's
+own program reads none. With
 none, or after it has expired, the Instance runs the core alone and loses no data; a key that does
 not verify is a mistake and stops the start.
 _Avoid_: Licence, serial, activation code

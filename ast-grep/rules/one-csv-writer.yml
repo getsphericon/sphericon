@@ -26,7 +26,6 @@ files:
 ignores:
   - ent/**
   - gen/**
-  - ee/gen/**
   - '**/*_test.go'
   # The one CSV writer.
   - internal/kernel/csvfile/*.go

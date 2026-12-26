@@ -14,7 +14,7 @@
 // The use case takes the raw client: it erases Workspaces that have no scope yet and opens a
 // transaction per erase step.
 // Each erase step lists a batch of the Workspace's rows of one entity and deletes them itself
-// through *ent.Scoped, whichever module owns the table, the Enterprise Edition's included
+// through *ent.Scoped, whichever module owns the table, the Edition's included
 // (ADR 0110): no rule of an owner governs the rows of a Workspace past its window. The Images'
 // step queues the deletion of their stored files (images.DeleteFilesArgs) in the transaction that
 // deletes the rows, so the object store is never called under the transaction's locks.

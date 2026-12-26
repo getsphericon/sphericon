@@ -5004,11 +5004,11 @@
   occurred_at: '{{hoursAgo 24}}'
   created_at: '{{hoursAgo 24}}'
 
-# Abuse detector traffic (ADR 0026, ee/domain/insights/abusedetector tests): one scenario per day offset, so a test runs the
+# Abuse detector traffic (ADR 0026, the tests of an Edition): one scenario per day offset, so a test runs the
 # detector at `now - days` and sees only its own scenario in the trailing 24 hours. Rows are one
 # hour before the scenario's day. Volumes are small: the tests judge with floors of 20 sent (the
 # Bounce rate) and 20 counted deliveries (the Complaint rate). The deliveries and complaints are at yahoo-hosted.test through the ses adapter, which the
-# Complaint rate counts (ADR 0185). Ids 30000 and up (day 2: 7100 and up). ee/domain/insights/abusedetector/detector_test.go names the day of each
+# Complaint rate counts (ADR 0185). Ids 30000 and up (day 2: 7100 and up). The tests of the Edition name the day of each
 # scenario.
 
 # day 3, over the freeze limit (Vandelay 15% complaints; Kramerica, exempt, 50%)
@@ -7852,7 +7852,7 @@
   occurred_at: '{{hoursAhead 2}}'
   created_at: '{{hoursAhead 2}}'
 # {{end}}
-# day 100 (Smuggler and Vandelay, over the freeze limit; for ee/jobs)
+# day 100 (Smuggler and Vandelay, over the freeze limit; for the job tests of an Edition)
 # {{range $i := seq 910600 910639}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'

@@ -2,8 +2,8 @@
 
 ## Core
 
-The [Elastic License 2.0](LICENSE) (ELv2) covers this repository except for the SDKs,
-Enterprise code and third-party components listed below. The core is source-available.
+The [Elastic License 2.0](LICENSE) (ELv2) covers this repository except for the SDKs
+and third-party components listed below. The core is source-available.
 You can run it on your infrastructure for free, including for your own business,
 without a license key. You can modify and redistribute it under ELv2.
 
@@ -22,20 +22,11 @@ The [browser SDK](packages/analytics/LICENSE) and the [server SDKs](sdks/README.
 repositories of their own, each carry the MIT license. You can include them
 in commercial applications. Keep the MIT notice with copies or substantial portions.
 
-## Enterprise Edition
+## Enterprise
 
-The [commercial license](ee/LICENSE) covers `ee/` and files explicitly marked with the
-sphericon Enterprise Edition License. Production use of Enterprise features requires a
-valid subscription covering that use.
-
-## How Enterprise ships
-
-Enterprise code is compiled into the **same single binary** as the core; its features
-remain locked until a valid license key is present at runtime. We distribute one
-artifact for everyone — there is no separate enterprise build. The one exception is the
-Analytics store (ADR 0347): it runs as a process of its own from an image of its own, because its
-database engine needs native code the static core binary does not carry. It is locked by the same
-license key.
+Enterprise features are not in this repository, and the binaries, images and chart built from it
+hold none of them. They come in a separate distribution under a commercial license and need a
+valid subscription.
 
 ## Third-party code in the repository
 

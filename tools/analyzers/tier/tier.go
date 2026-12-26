@@ -3,12 +3,15 @@
 // roots of the components that easement.yml orders in `layers`, and a test checks the two agree, so a
 // new driver or a moved tier changes both or fails.
 //
+// The Edition is a Go module of its own at the import path tier.Module+"ee", with the core's shape. Its
+// code is not in this repository; the analyzers check it as they check the core.
+//
 // The drivers receive input from outside the program: an HTTP handler of a surface or of a public
 // endpoint with the security handlers, the Problem mapping and the modules the surfaces share (which
 // easement puts in a row below the other drivers so that they can import them), MCP, the job runners
 // and the command line. The wiring builds the program and handles no input: the composition root, the
 // router with its middleware (internal/server), the main of the binary (cmd/sphericon), the
-// Enterprise Edition's wiring (ee/wiring) and the Edition itself (ee/ee.go), which easement lists beside the drivers only to fence what it imports.
+// Edition's wiring (ee/wiring) and the Edition itself (ee/ee.go).
 //
 // It also names the packages of the module that hold no code an analyzer checks as the product's:
 // the generated ent package and the test code outside `_test.go` files.
@@ -36,8 +39,7 @@ const (
 
 // handlers are the drivers that answer an HTTP request: the API surfaces, the OAuth server, the
 // public endpoints with no contract (the tracked links, the Ingest hook, the edge's TLS question, the
-// image route) and
-// the Enterprise surfaces.
+// image route) and the Edition's surfaces.
 var handlers = []string{
 	"internal/api/site",
 	"internal/api/external",
@@ -55,7 +57,7 @@ var handlers = []string{
 
 // drivers are every package that receives input from outside the program: the handlers with the
 // security handlers, the Problem mapping and the modules they share, MCP, the job runners of the
-// core and of the Enterprise Edition, and their command lines.
+// core and of the Edition, and their command lines.
 var drivers = append([]string{
 	"internal/api/auth",
 	"internal/api/problem",
@@ -68,7 +70,7 @@ var drivers = append([]string{
 }, handlers...)
 
 // wiring builds the program: the composition root, the router, the test harnesses, the doctor, the
-// health check, the Enterprise Edition's wiring and the main of the binary. The Edition is the package ee alone (edition), not the tree under it.
+// health check, the Edition's wiring and the main of the binary. The Edition is the package ee alone (edition), not the tree under it.
 var wiring = []string{
 	"internal/app",
 	"internal/server",
@@ -80,7 +82,7 @@ var wiring = []string{
 	"cmd/sphericon",
 }
 
-// edition is the Enterprise Edition's assembly, ee/ee.go.
+// edition is the Edition's assembly, ee/ee.go.
 const edition = "ee"
 
 var useCases = []string{"internal/usecase", "ee/usecase"}
@@ -170,7 +172,7 @@ func Roots(t Tier) []string {
 	return nil
 }
 
-// IsEdition holds for a package of the Enterprise Edition: ee/ee.go or a package below it.
+// IsEdition holds for a package of the Edition: ee/ee.go or a package below it.
 func IsEdition(path string) bool { return In(path, edition) }
 
 // IsTestOrGenerated holds for the generated ent package and for a package of test code outside

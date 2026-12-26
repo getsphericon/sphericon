@@ -4,6 +4,9 @@ status: accepted
 
 # The configuration is the process environment, read by one library
 
+> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the reference of an Edition's variables,
+> `ee/CONFIGURATION.md`, is in its own module.
+
 > **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** a bound the product chooses has no
 > variable, two variables are renamed, and a `SPHERICON_` variable nothing reads is a warning.
 

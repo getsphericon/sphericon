@@ -4,6 +4,9 @@ status: accepted
 
 # An Instance runs in one Mode, and the Mode, not a flag, decides what differs
 
+> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the program of this repository is
+> the core, which refuses the `saas` Mode; an Edition builds a program of its own.
+
 > **Amended by [[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]]:** the Mode
 > no longer decides sign-up, which is always open, and the Staff member and the console no longer
 > need `saas`.

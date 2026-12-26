@@ -27,4 +27,3 @@ rule:
       regex: ^(Button|ButtonLink|ContinueSetupLink|CopyTextButton)$
 files:
   - src/**/*.tsx
-  - ee/console/**/*.tsx

@@ -118,7 +118,7 @@ func importsOfAnotherOwnersBounds(t *testing.T, tables map[string]string) []stri
 	}
 	const prefix = "github.com/getsphericon/sphericon/internal/kernel/bounds/"
 	var out []string
-	for _, top := range []string{"internal", "ent", "ee", "cmd", "libs"} {
+	for _, top := range []string{"internal", "ent", "cmd", "libs"} {
 		err := filepath.WalkDir(filepath.Join(root, top), func(file string, d os.DirEntry, err error) error {
 			if err != nil || d.IsDir() || !strings.HasSuffix(file, ".go") || strings.HasSuffix(file, "_test.go") {
 				return err

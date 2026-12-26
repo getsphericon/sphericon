@@ -25,7 +25,6 @@ files:
 ignores:
   - ent/**
   - gen/**
-  - ee/gen/**
   - '**/*_gen.go'
   - internal/infra/events/history.go
   - internal/infra/events/store.go

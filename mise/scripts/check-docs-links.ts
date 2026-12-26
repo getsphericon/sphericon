@@ -32,7 +32,6 @@ for (const [id, path] of Object.entries(registry)) {
 const shipped = [
   'cmd',
   'config',
-  'ee',
   'internal',
   'src',
   'locales',
@@ -97,7 +96,6 @@ for (const { where, url } of matches(
 const reserved = /(^|\.)example\.(com|org|net)$|\.(example|test|invalid|localhost)$/
 const consoleSources = [
   'src',
-  'ee/console',
   'locales',
   ':(exclude,attr:linguist-generated=true)',
   ':(exclude,glob)**/*.test.ts',

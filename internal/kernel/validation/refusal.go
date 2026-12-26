@@ -38,7 +38,7 @@ const (
 	// KindIncomplete is a request that lacks an input this case alone needs, which the client
 	// asks for only once it is refused (a password for a link opened in another browser).
 	KindIncomplete
-	// KindUnlicensed is a capability of the Enterprise Edition that the Instance's License does not
+	// KindUnlicensed is a capability of an Edition that the Instance's License does not
 	// include (ADR 0014): the Audit log without the `audit` feature.
 	KindUnlicensed
 	// KindUnprocessable is a request that is well formed and still cannot be taken as it stands:

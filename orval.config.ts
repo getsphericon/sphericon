@@ -39,13 +39,4 @@ export default defineConfig({
     },
     StaffJobs_list: cursorTable,
   }),
-  ...browserClient(
-    {
-      name: 'staffee',
-      spec: './ee/openapi/staffee.openapi.json',
-      directory: './ee/console/generated/staffee-orval',
-      baseUrl: '/ui-staff',
-    },
-    {},
-  ),
 })

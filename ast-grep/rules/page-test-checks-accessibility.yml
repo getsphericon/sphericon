@@ -36,4 +36,3 @@ rule:
         pattern: expectAccessible()
 files:
   - src/**/*.test.tsx
-  - ee/console/**/*.test.tsx

@@ -294,7 +294,7 @@ ready_cmd = "nc -z 127.0.0.1 $SPOTLIGHT_PORT"
 proxy = false
 
 [daemons.frontend]
-run = "exec pnpm exec vite --config ee/console/vite.config.ts"
+run = "exec pnpm exec vite"
 port = { auto = true, base = 5173 }
 # Ready is "the app's entry module transforms", not "the port is open": Vite listens before it has
 # optimized its dependencies, and a page opened then is blank. The request waits for the

@@ -42,7 +42,6 @@ archives:
       - CHANGELOG.md
       - LICENSE
       - LICENSING.md
-      - ee/LICENSE
       - packages/analytics/LICENSE
     name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
 
@@ -79,8 +78,6 @@ nfpms:
         dst: /usr/share/doc/sphericon/LICENSE
       - src: LICENSING.md
         dst: /usr/share/doc/sphericon/LICENSING.md
-      - src: ee/LICENSE
-        dst: /usr/share/doc/sphericon/ee/LICENSE
       - src: packages/analytics/LICENSE
         dst: /usr/share/doc/sphericon/packages/analytics/LICENSE
     scripts:

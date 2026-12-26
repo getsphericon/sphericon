@@ -19,7 +19,7 @@ const moduleRoot = "../../.."
 
 // jobSources are the directories of the module that hold job args: the generated code and the
 // end-to-end suite declare none.
-var jobSources = []string{"cmd", "config", "ee", "internal"}
+var jobSources = []string{"cmd", "config", "internal"}
 
 // instanceJobsWithArgs are the job args of no Workspace that still carry arguments, each with why
 // it holds no Workspace's data. An args type with no field is a job of the Instance (a periodic

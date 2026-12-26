@@ -4,8 +4,8 @@
 // position whenever they are created, renamed, change email or verification, make a new
 // decision on the Sign-up item that stands for consent to the operator's mailings, or that
 // item's mark is set or cleared. A deleted User leaves a tombstone (UserTombstone) that takes
-// the next position, because the User row is gone. The service endpoint reads Users and
-// tombstones in the order of that position (ee/domain/insights/workspaceoversight), so what a caller saved as its cursor
+// the next position, because the User row is gone. An Edition's feed reads Users and
+// tombstones in the order of that position, so what a caller saved as its cursor
 // always names a place in the order of changes.
 //
 // An ent hook keeps it so no write path can forget it, as in internal/domain/identity/workspacefeed

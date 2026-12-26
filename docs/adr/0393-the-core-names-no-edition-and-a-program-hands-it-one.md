@@ -5,6 +5,10 @@ build: done
 
 # The core names no Edition, and a program hands it one
 
+> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** `ee/` below is that module, and
+> `cmd/sphericon` hands the core no Edition.
+> The `core` rule of depguard is gone: nothing in this tree can name the module.
+
 Refines [[0014-open-core-boundary]] and
 [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]: the core's domain modules
 never imported `ee/`, but its composition root did.

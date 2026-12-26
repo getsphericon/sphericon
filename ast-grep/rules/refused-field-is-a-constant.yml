@@ -33,4 +33,3 @@ files:
 ignores:
   - ent/**
   - gen/**
-  - ee/gen/**

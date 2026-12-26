@@ -8,22 +8,21 @@ confirmations, form validation, tables, empty states, loading, errors, wording) 
 
 ## An Edition's screens
 
-The core's frontend has no screen of the Enterprise Edition and names none (ADR 0393). `src/edition/`
+The core's frontend has no screen of an Edition and names none (ADR 0393). `src/edition/`
 is the seam: the core reads three modules through the import path `#edition/`, and a build of an
-Edition puts a directory of its own in their place, `ee/console/` for the Enterprise one:
+Edition puts a directory of its own, outside this tree, in their place:
 
 - `routeTree.gen.ts`: the generated route tree. The Edition's holds the core's routes and its own,
-  mounted by TanStack Router's virtual file routes (`ee/console/routes.ts`); a route file there sits at
+  mounted by TanStack Router's virtual file routes; a route file there sits at
   the path it would have in `src/routes/` and joins the layouts there.
 - `console.ts`: the section it adds to the Staff console (`src/console/section.ts`), when it is offered
   and its menu entry.
 - `catalogs.ts`: its texts, a namespace beside the core's.
 
-`pnpm build` builds the core alone and `pnpm build:enterprise` the frontend the program ships;
-`mise run dev` serves the latter. Both come from `appConfig` in `vite.config.ts`. Each is a TypeScript
-program of its own (`tsconfig.json`, `ee/console/tsconfig.json`), since the two route trees declare the same
-types. The Edition imports the core as `#core/…`, and its tests are the `edition` project of Vitest. The
-directory may lie outside this tree: it then resolves the packages from the core's `node_modules`.
+An Edition builds its frontend with `appConfig` of `vite.config.ts`, given its directory and routes. It is a
+TypeScript program of its own, since the two route trees declare the same types. It imports the core as
+`#core/…` (an alias of `appConfig`, and a `paths` entry of its own tsconfig), resolves the packages from the core's `node_modules`, and its tests are the `edition` project of
+Vitest, which exists only when `appConfig` is given an Edition.
 
 ## Routes
 

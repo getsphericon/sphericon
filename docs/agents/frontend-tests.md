@@ -84,8 +84,7 @@ difference matters to the person, assert the one that is meant.
 
 1. **See it fail.** Break the decision in the code, run the test, and check that it fails on the
    assertion that names the behavior. Then restore the code.
-2. **Run the file**: `pnpm exec vitest run --project logic <path>`, or `--project ui <path>`, and
-   `--project edition <path>` for the Enterprise screens (`ee/console`). For a
+2. **Run the file**: `pnpm exec vitest run --project logic <path>`, or `--project ui <path>`. For a
    test with timers, pending requests or an absence, add `--repeats 9`.
 3. **Read each assertion as the person using the page**: what would they lose if it failed? An
    assertion with no answer goes ([presentation assertions](presentation-assertions.md)).

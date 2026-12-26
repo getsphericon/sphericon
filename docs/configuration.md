@@ -14,8 +14,7 @@ Two variables are read apart from the list below:
 
 - `SPHERICON_ENV`: the environment the process runs as. `production` (also when unset), or
   `development` and `test` for a checkout's dev stack and the test suites.
-  It changes no default; `development` and `test` relax production-only behaviour such as the
-  development License key, and the release image sets `production`.
+  It changes no default; `development` and `test` relax production-only behaviour, and the release image sets `production`.
 - `OTEL_CONFIG_FILE` points to an OpenTelemetry declarative configuration file (YAML) for exporting
   traces and metrics. The [example configuration](otel.example.yaml) sends both over OTLP/HTTP to a
   local collector at `http://localhost:4318`. To use a different collector, set
@@ -154,9 +153,6 @@ starts only when a Workspace member enables it. A Workspace member
 completes authorization in the console for each store. An API token cannot complete a browser
 authorization started by a member. See [Shopify setup and coverage](https://getsphericon.com/docs/integrations/shopify)
 for import scope and recovery.
-
-The variables of the Enterprise Edition, its license key among them, are listed in
-[`ee/CONFIGURATION.md`](../ee/CONFIGURATION.md).
 
 <!-- The list between the envdoc markers is generated from the `env` tags and doc comments of
 config.Environment: change the code and run `mise run generate:configdoc`, never edit it by hand. -->

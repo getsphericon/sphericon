@@ -1,5 +1,5 @@
 // Package jobextension is what a package outside the job runner (internal/jobs) hands it to run:
-// its workers and its periodic jobs. It is a leaf, so the Enterprise job runner (ee/jobs, ADR 0111)
+// its workers and its periodic jobs. It is a leaf, so an Edition's job runner (ADR 0111)
 // and the Instance's own jobs declare theirs without importing the runner, which imports the domain
 // modules; the composition root passes them to jobs.NewClient. Both runners queue a fan-out with
 // its QueueEach.

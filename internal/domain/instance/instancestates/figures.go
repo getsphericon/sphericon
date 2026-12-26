@@ -24,7 +24,7 @@ import (
 )
 
 // figures are the facts about the whole Instance a Telemetry report summarizes (ADR 0032), read from
-// core tables only: never from an Enterprise Usage snapshot, which a plain install does not have.
+// core tables only: never from an Edition's Usage snapshot, which the core alone does not have.
 // The counts are exact; the report rounds them (buildReport), and nothing here names a Workspace
 // or a person.
 type figures struct {

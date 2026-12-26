@@ -1,5 +1,5 @@
 # go-test-coverage config (mise run test:race:cover). The profile is taken over cmd/,
-# tools/, internal/, libs/ and ee/ with -coverpkg, so a package is credited for what every test in
+# tools/, internal/ and libs/ with -coverpkg, so a package is credited for what every test in
 # the repo runs through it, not only its own tests.
 profile: cover.out
 threshold:
@@ -9,7 +9,7 @@ threshold:
 exclude:
   paths:
     # Generated code: ogen servers, goverter converters, moq mocks, fixture catalog.
-    - ^github\.com/getsphericon/sphericon/(ee/)?gen/
+    - ^github\.com/getsphericon/sphericon/gen/
     - ^github\.com/getsphericon/sphericon/ent/
     - _gen\.go$
     - _gen_test\.go$

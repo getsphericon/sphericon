@@ -7,10 +7,7 @@ const goDependencies = execFileSync('go', ['run', './tools/surfacecheck'], { enc
   .trimEnd()
   .split('\n')
   .filter(Boolean)
-const contractDependencies = await findContractSurfaceDependencies(
-  join(process.cwd(), 'typespec'),
-  join(process.cwd(), 'ee', 'typespec'),
-)
+const contractDependencies = await findContractSurfaceDependencies(join(process.cwd(), 'typespec'))
 const current = new Set([
   ...goDependencies.map((dependency) => `Go ${dependency}`),
   ...contractDependencies.map((dependency) => `TypeSpec ${dependency}`),

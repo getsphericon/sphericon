@@ -44,16 +44,13 @@ rule:
                   regex: ^role$
 files:
   - src/**/*.ts
-  - ee/console/**/*.ts
   - src/**/*.tsx
-  - ee/console/**/*.tsx
   - packages/**/*.ts
   - packages/**/*.tsx
   - demo/**/*.ts
   - demo/**/*.tsx
 ignores:
   - src/generated/**
-  - ee/console/generated/**
   - packages/*/src/generated/**
   - '**/*.gen.ts'
   - '**/*.test.ts'
