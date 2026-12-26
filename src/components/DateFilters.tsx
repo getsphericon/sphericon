@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useFormat, useTimeZone } from '../hooks/useFormat.ts'
-import { dayOf, daysBefore, nextDay, startOfDay } from '../utils/datetime.ts'
+import { dayOf, daysBefore, lastDayBefore, nextDay, startOfDay } from '../utils/datetime.ts'
 
 // Both pickers stand in a table's toolbar. Not the grid toolbar's size: the picker hands its size
 // to its calendar too, which has none by that name. xs is the nearest Mantine size.
@@ -40,6 +40,7 @@ export function PeriodInput({
       {...TOOLBAR_PICKER}
       w={200}
       type="range"
+      allowSingleDateInRange
       // A label, not an aria-label: the button shows the period chosen (or "Any time"), and a name
       // set with aria-label that leaves that text out would differ from what a voice user reads.
       label={<VisuallyHidden>{label}</VisuallyHidden>}
@@ -67,12 +68,14 @@ export function GridPeriodFilter({ label }: { label: string }) {
   const [first, setFirst] = useState<string | null>(null)
   const applied: DatesRangeValue<string> = [
     typeof after === 'string' ? dayOf(after, timeZone) : null,
-    typeof before === 'string' ? daysBefore(dayOf(before, timeZone), 1) : null,
+    typeof before === 'string' ? lastDayBefore(before, timeZone) : null,
   ]
 
   const pick = ([from, to]: DatesRangeValue<string>) => {
-    setFirst(to === null ? from : null)
-    if ((from === null) !== (to === null)) {
+    const half = from !== null && to === null
+    setFirst(half ? from : null)
+    // The picker empties a half-picked range when it closes: the period applied stays.
+    if (half || (from === null && first !== null)) {
       return
     }
     table.setColumnFilters((filters) => [

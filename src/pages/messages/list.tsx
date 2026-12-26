@@ -154,19 +154,16 @@ export function MessagesListPage() {
           {
             accessorKey: 'destination',
             header: t(($) => $.messages.destinationLabel),
-            cell: ({ row: { original: record } }) =>
-              record.destination === null ? (
-                '-'
-              ) : (
-                <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
-                  {record.destination}
-                </ContactProfileLink>
-              ),
+            cell: ({ row: { original: record } }) => (
+              <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
+                {record.destination ?? '-'}
+              </ContactProfileLink>
+            ),
           },
           {
             accessorKey: 'subject',
             header: t(($) => $.messages.subjectLabel),
-            cell: ({ row: { original: record } }) => record.subject ?? '',
+            cell: ({ row: { original: record } }) => record.subject ?? '-',
           },
           {
             accessorKey: 'channel',
@@ -184,7 +181,7 @@ export function MessagesListPage() {
           {
             accessorKey: 'error',
             header: t(($) => $.messages.errorLabel),
-            cell: ({ row: { original: record } }) => record.error ?? '',
+            cell: ({ row: { original: record } }) => record.error ?? '-',
           },
           {
             accessorKey: 'createdAt',

@@ -169,6 +169,12 @@ export function dayOf(value: DateInput, timeZone?: string): string {
   return inZone(value, timeZone).format('YYYY-MM-DD')
 }
 
+// The last calendar day of a period that ends at the instant, not including it: the day before when
+// the instant is a midnight of the zone.
+export function lastDayBefore(value: DateInput, timeZone?: string): string {
+  return inZone(value, timeZone).subtract(1, 'millisecond').format('YYYY-MM-DD')
+}
+
 // A date spelled out ("October 30, 2026"), for a sentence rather than a table cell.
 export function formatLongDate(value: DateInput, locale: string): string {
   if (isCalendarDay(value)) {

@@ -58,6 +58,25 @@ const SKIPPED: SiteMessageResource = {
   captured: true,
 }
 
+const UNADDRESSED: SiteMessageResource = {
+  ...SKIPPED,
+  id: testId(5),
+  contactId: testId(6),
+  destination: null,
+  skippedReason: 'no_destination',
+  captured: false,
+}
+
+test('a message without an address still opens its Contact by a link', async () => {
+  worker.use(getSiteMessagesListMockHandler(page([UNADDRESSED])))
+
+  const { screen } = await renderWithRouter(<MessagesListPage />, LIST_ROUTE)
+
+  await expect
+    .element(screen.getByRole('link', { name: '-', exact: true }))
+    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(6)}`)
+})
+
 test('lists messages of every kind with who got them, how they ended and why', async () => {
   worker.use(getSiteMessagesListMockHandler(page([TEXT, FAILED, SKIPPED])))
 

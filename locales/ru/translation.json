@@ -3008,7 +3008,7 @@
     "searchPlaceholder": "Поиск по получателю",
     "sentAtLabel": "Отправлено",
     "status": {
-      "bounced": "Возвращено",
+      "bounced": "Отказ доставки",
       "delivered": "Доставлено",
       "failed": "Не отправлено",
       "pending": "Ожидает",

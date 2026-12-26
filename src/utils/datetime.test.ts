@@ -1,6 +1,14 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { daysBefore, formatLocalTime, formatZonedDateTime, minutesUntil } from './datetime.ts'
+import {
+  daysBefore,
+  formatLocalTime,
+  formatZonedDateTime,
+  lastDayBefore,
+  minutesUntil,
+  nextDay,
+  startOfDay,
+} from './datetime.ts'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -22,6 +30,19 @@ test.each([
 test('days before a day cross month and year ends', () => {
   expect(daysBefore('2026-03-01', 1)).toBe('2026-02-28')
   expect(daysBefore('2026-01-05', 29)).toBe('2025-12-07')
+})
+
+test.each(['Europe/Moscow', 'America/New_York', 'UTC'])(
+  'a period that ends as the day after its last begins shows that last day in %s',
+  (timeZone) => {
+    const end = startOfDay(nextDay('2026-03-07'), timeZone)
+    expect(lastDayBefore(end, timeZone)).toBe('2026-03-07')
+  },
+)
+
+test('a period ending within a day of the zone still holds that day', () => {
+  const end = startOfDay('2026-03-08', 'Europe/Moscow')
+  expect(lastDayBefore(end, 'America/New_York')).toBe('2026-03-07')
 })
 
 test('minutes until an instant count down to it and below zero past it', () => {
