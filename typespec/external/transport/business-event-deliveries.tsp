@@ -13,7 +13,7 @@ enum BusinessEventDeliveryOutcome {
   invalid,
   failed,
 
-  /** A failed delivery a Member dropped without applying it. */
+  /** A delivery dropped without applying it: a failed one by a Member, a waiting or failed one by the deletion of its Connection. */
   discarded,
 }
 
@@ -67,7 +67,7 @@ model BusinessEventDeliveryResource {
   operations?: BusinessOperation[];
   receivedAt: Timestamp;
 
-  /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
+  /** When a Member acknowledged this Conflict or the deletion of its Connection settled it; only a conflicting delivery has it. */
   acknowledgedAt?: Timestamp;
 
   /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */

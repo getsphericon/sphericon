@@ -6093,7 +6093,7 @@ export interface BusinessEventDelivery {
   outcome: BusinessEventDeliveryOutcome;
   operations?: BusinessOperation[];
   receivedAt: Timestamp;
-  /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
+  /** When a Member acknowledged this Conflict or the deletion of its Connection settled it; only a conflicting delivery has it. */
   acknowledgedAt?: Timestamp;
   /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
   acknowledgedBy?: EntityId;

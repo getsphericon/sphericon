@@ -12890,7 +12890,8 @@ type BusinessEventDelivery struct {
 	Outcome    BusinessEventDeliveryOutcome `json:"outcome"`
 	Operations []BusinessOperation          `json:"operations"`
 	ReceivedAt Timestamp                    `json:"receivedAt"`
-	// When a Member acknowledged this Conflict; only a conflicting delivery has it.
+	// When a Member acknowledged this Conflict or the deletion of its Connection settled it; only a
+	// conflicting delivery has it.
 	AcknowledgedAt OptTimestamp `json:"acknowledgedAt"`
 	// The User id of the Member who acknowledged this Conflict; absent once that User is erased.
 	AcknowledgedBy OptEntityID `json:"acknowledgedBy"`

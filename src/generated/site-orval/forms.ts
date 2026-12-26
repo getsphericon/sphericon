@@ -3560,7 +3560,7 @@ export const BusinessEventDelivery = zod.object({
   "outcome": BusinessEventDeliveryOutcome,
   "operations": zod.array(BusinessOperation).exactOptional(),
   "receivedAt": Timestamp,
-  "acknowledgedAt": Timestamp.exactOptional().describe('When a Member acknowledged this Conflict; only a conflicting delivery has it.'),
+  "acknowledgedAt": Timestamp.exactOptional().describe('When a Member acknowledged this Conflict or the deletion of its Connection settled it; only a conflicting delivery has it.'),
   "acknowledgedBy": EntityId.exactOptional().describe('The User id of the Member who acknowledged this Conflict; absent once that User is erased.')
 }).describe('Safe processing details for a verified Business event delivery.');
 
