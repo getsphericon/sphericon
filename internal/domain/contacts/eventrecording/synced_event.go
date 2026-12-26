@@ -37,11 +37,11 @@ type RecordSynced func(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (b
 // PrepareSyncedEvents reads the mail domains of the people items may create, all together, so call it
 // before the transaction that records them.
 func (m *Module) PrepareSyncedEvents(ctx context.Context, items []SyncedEvent) RecordSynced {
-	mail := m.contacts.MailDomains(ctx, lo.FilterMap(items, func(item SyncedEvent, _ int) (string, bool) {
+	reachable := m.contacts.PrepareReachable(ctx, lo.FilterMap(items, func(item SyncedEvent, _ int) (string, bool) {
 		return item.Track.GetEmail(), !item.past()
 	}))
 	return func(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error) {
-		return m.recordSynced(ctx, ts, item, mail)
+		return m.recordSynced(ctx, ts, item, reachable)
 	}
 }
 
@@ -49,7 +49,7 @@ func (m *Module) PrepareSyncedEvents(ctx context.Context, items []SyncedEvent) R
 // a Backfill of a Contact the Workspace knows, and is ignored of anyone else (ADR 0339). A later one
 // also claims its person, as a Business event does; read after the live window it still does, and is
 // history to all else (ADR 0399). It reports false when nothing is recorded.
-func (m *Module) recordSynced(ctx context.Context, ts *ent.Scoped, item SyncedEvent, mail contacts.MailDomains) (bool, error) {
+func (m *Module) recordSynced(ctx context.Context, ts *ent.Scoped, item SyncedEvent, reachable contacts.Reachable) (bool, error) {
 	event := item.Track
 	if event.GetIgnore() != nil {
 		return false, nil
@@ -94,7 +94,7 @@ func (m *Module) recordSynced(ctx context.Context, ts *ent.Scoped, item SyncedEv
 		if past || (person != 0 && len(traits) == 0) {
 			return nil
 		}
-		claim, err := mail.Reachable(ctx, ts, businessClaim(keys, traits))
+		claim, err := reachable(ctx, ts, businessClaim(keys, traits))
 		if err != nil {
 			return err
 		}

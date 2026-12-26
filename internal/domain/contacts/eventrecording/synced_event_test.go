@@ -49,6 +49,7 @@ func named(item eventrecording.SyncedEvent, traits string) eventrecording.Synced
 
 func recordSynced(t *testing.T, env *testhelper.TestEnv, item eventrecording.SyncedEvent) (recorded bool, err error) {
 	t.Helper()
+	// test writes: the preparation reads domains only.
 	record := newModule(env).PrepareSyncedEvents(t.Context(), []eventrecording.SyncedEvent{item})
 	err = env.Bus.WithinCollectionTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: the Event whose recording every caller checks.

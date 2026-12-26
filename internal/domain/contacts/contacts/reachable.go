@@ -53,38 +53,34 @@ func (m *Module) WithReachableEmail(ctx context.Context, s *ent.Scoped, in Upser
 // WithReachableEmails is WithReachableEmail for each of rows: their domains are read together,
 // within the time of one lookup.
 func (m *Module) WithReachableEmails(ctx context.Context, s *ent.Scoped, rows []UpsertInput) ([]UpsertInput, error) {
-	mail := m.MailDomains(ctx, lo.Map(rows, func(in UpsertInput, _ int) string { return lo.FromPtr(in.Email) }))
+	reachable := m.PrepareReachable(ctx, lo.Map(rows, func(in UpsertInput, _ int) string { return lo.FromPtr(in.Email) }))
 	out := make([]UpsertInput, len(rows))
-	for i, in := range rows {
+	for i := range rows {
 		var err error
-		if out[i], err = mail.Reachable(ctx, s, in); err != nil {
+		if out[i], err = reachable(ctx, s, rows[i]); err != nil {
 			return nil, err
 		}
 	}
 	return out, nil
 }
 
-// MailDomains is which domains of a batch of addresses accept mail, read before the transaction that
-// writes their Contacts.
-type MailDomains struct {
-	verdicts map[string]addresscheck.Verdict
-}
+// Reachable is an assertion as WithReachableEmail makes it, by the domains it was prepared with.
+type Reachable func(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error)
 
-// MailDomains reads the domains of emails together, within the time of one lookup.
-func (m *Module) MailDomains(ctx context.Context, emails []string) MailDomains {
-	return MailDomains{verdicts: addresscheck.Domains(ctx, m.mail, lo.Uniq(lo.FilterMap(emails, func(email string, _ int) (string, bool) {
+// PrepareReachable reads the mail domains of emails together, within the time of one lookup, before
+// the transaction that writes their Contacts.
+func (m *Module) PrepareReachable(ctx context.Context, emails []string) Reachable {
+	mail := addresscheck.Domains(ctx, m.mail, lo.Uniq(lo.FilterMap(emails, func(email string, _ int) (string, bool) {
 		domain := addresscheck.Domain(canonicalEmail(strings.TrimSpace(email)))
 		return domain, domain != ""
-	})))}
-}
-
-// Reachable is in as WithReachableEmail makes it, by the domains already read.
-func (d MailDomains) Reachable(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
-	in = in.normalized()
-	err := admitAddress(ctx, s, in.Email, d.verdicts)
-	if errors.Is(err, ErrEmailDomainNoMail) {
-		in.Email = nil
-		return in, nil
+	})))
+	return func(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
+		in = in.normalized()
+		err := admitAddress(ctx, s, in.Email, mail)
+		if errors.Is(err, ErrEmailDomainNoMail) {
+			in.Email = nil
+			return in, nil
+		}
+		return in, err
 	}
-	return in, err
 }
