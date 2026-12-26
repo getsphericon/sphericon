@@ -593,6 +593,8 @@ type Dependencies struct {
 	TopicSubscriptions bool
 	AdAudiences        bool
 	DeleteBlockedBy    DeleteBlocker
+	// DiscardedDeliveries is how many waiting or failed deliveries deleting the Connection discards.
+	DiscardedDeliveries int64
 }
 
 func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dependencies, error) {
@@ -613,11 +615,16 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 	if err != nil {
 		return Dependencies{}, err
 	}
+	discarded, err := m.deliveries.CountDiscardable(ctx, s, id)
+	if err != nil {
+		return Dependencies{}, err
+	}
 	return Dependencies{
-		Senders:            rows,
-		TopicSubscriptions: subscribed,
-		AdAudiences:        audiences,
-		DeleteBlockedBy:    deleteBlocker(current, usesOf{subscribed: subscribed, adAudiences: audiences, senders: len(rows) > 0}),
+		DiscardedDeliveries: int64(discarded),
+		Senders:             rows,
+		TopicSubscriptions:  subscribed,
+		AdAudiences:         audiences,
+		DeleteBlockedBy:     deleteBlocker(current, usesOf{subscribed: subscribed, adAudiences: audiences, senders: len(rows) > 0}),
 	}, nil
 }
 
@@ -647,6 +654,11 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 			return errManagedAction
 		case DeleteBlockerTopicSubscriptions, DeleteBlockerAdAudiences, DeleteBlockerSenders:
 			return errInUse
+		}
+		// No Member reaches the deliveries of a discarded Connection, so none is left unsettled. They are
+		// locked before the Connection is written.
+		if err := m.deliveries.SettleAllIn(ctx, scope, id); err != nil {
+			return err
 		}
 		// Archived senders retain their account reference for delivery history. Remove
 		// the credentials and discard the Connection in the same transaction.

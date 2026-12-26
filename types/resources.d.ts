@@ -3910,6 +3910,7 @@ export default interface Resources {
         "deleteBlockedOrders": "Remove the event subscriptions before deleting this connection.",
         "deleteBlockedSenders": "Move or remove dependent senders before deleting this connection.",
         "deleteDescription": "The connection and its saved credentials will be removed.",
+        "deleteDiscards": "{{count, number}} unprocessed delivery will be discarded." | "{{count, number}} unprocessed deliveries will be discarded.",
         "deleteError": "Failed to delete the connection",
         "edit": "Edit connection",
         "limit": {

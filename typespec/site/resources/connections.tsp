@@ -49,6 +49,9 @@ model SiteConnectionDependencies {
   /** Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402). */
   adAudiences: boolean;
 
+  /** Business event deliveries waiting or failed, which deleting the Connection discards. */
+  discardedDeliveries: int64;
+
   /** Null when there is no business blocker. */
   deleteBlockedBy: ConnectionDeleteBlocker | null;
 }

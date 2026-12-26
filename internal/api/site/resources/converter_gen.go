@@ -2217,6 +2217,7 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 	}
 	siteapiSiteConnectionDependencies.TopicSubscriptions = source.TopicSubscriptions
 	siteapiSiteConnectionDependencies.AdAudiences = source.AdAudiences
+	siteapiSiteConnectionDependencies.DiscardedDeliveries = source.DiscardedDeliveries
 	siteapiSiteConnectionDependencies.DeleteBlockedBy = connectionDeleteBlocker(c, source.DeleteBlockedBy)
 	return &siteapiSiteConnectionDependencies
 }

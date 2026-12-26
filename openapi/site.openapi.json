@@ -49673,7 +49673,13 @@
       },
       "SiteConnectionDependencies": {
         "type": "object",
-        "required": ["senders", "topicSubscriptions", "adAudiences", "deleteBlockedBy"],
+        "required": [
+          "senders",
+          "topicSubscriptions",
+          "adAudiences",
+          "discardedDeliveries",
+          "deleteBlockedBy"
+        ],
         "properties": {
           "senders": {
             "type": "array",
@@ -49688,6 +49694,11 @@
           "adAudiences": {
             "type": "boolean",
             "description": "Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402)."
+          },
+          "discardedDeliveries": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Business event deliveries waiting or failed, which deleting the Connection discards."
           },
           "deleteBlockedBy": {
             "anyOf": [

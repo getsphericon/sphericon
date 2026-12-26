@@ -8501,6 +8501,7 @@ export const SiteConnectionDependencies = zod.object({
   "senders": zod.array(ConnectionSender),
   "topicSubscriptions": zod.boolean().describe('Topic subscriptions must be released before the Connection can be removed.'),
   "adAudiences": zod.boolean().describe('Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402).'),
+  "discardedDeliveries": zod.int().describe('Business event deliveries waiting or failed, which deleting the Connection discards.'),
   "deleteBlockedBy": zod.union([ConnectionDeleteBlocker,zod.null()]).describe('Null when there is no business blocker.')
 });
 

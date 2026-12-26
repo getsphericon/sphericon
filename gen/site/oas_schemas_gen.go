@@ -75908,6 +75908,8 @@ type SiteConnectionDependencies struct {
 	TopicSubscriptions bool `json:"topicSubscriptions"`
 	// Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402).
 	AdAudiences bool `json:"adAudiences"`
+	// Business event deliveries waiting or failed, which deleting the Connection discards.
+	DiscardedDeliveries int64 `json:"discardedDeliveries"`
 	// Null when there is no business blocker.
 	DeleteBlockedBy NilConnectionDeleteBlocker `json:"deleteBlockedBy"`
 }
@@ -75925,6 +75927,11 @@ func (s *SiteConnectionDependencies) GetTopicSubscriptions() bool {
 // GetAdAudiences returns the value of AdAudiences.
 func (s *SiteConnectionDependencies) GetAdAudiences() bool {
 	return s.AdAudiences
+}
+
+// GetDiscardedDeliveries returns the value of DiscardedDeliveries.
+func (s *SiteConnectionDependencies) GetDiscardedDeliveries() int64 {
+	return s.DiscardedDeliveries
 }
 
 // GetDeleteBlockedBy returns the value of DeleteBlockedBy.
@@ -75945,6 +75952,11 @@ func (s *SiteConnectionDependencies) SetTopicSubscriptions(val bool) {
 // SetAdAudiences sets the value of AdAudiences.
 func (s *SiteConnectionDependencies) SetAdAudiences(val bool) {
 	s.AdAudiences = val
+}
+
+// SetDiscardedDeliveries sets the value of DiscardedDeliveries.
+func (s *SiteConnectionDependencies) SetDiscardedDeliveries(val int64) {
+	s.DiscardedDeliveries = val
 }
 
 // SetDeleteBlockedBy sets the value of DeleteBlockedBy.

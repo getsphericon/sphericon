@@ -136,6 +136,7 @@ test('revoking says what ends, in words true of an ad platform', async () => {
       senders: [],
       topicSubscriptions: false,
       adAudiences: false,
+      discardedDeliveries: 0,
       deleteBlockedBy: null,
     }),
   )

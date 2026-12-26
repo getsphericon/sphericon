@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -51,6 +52,21 @@ func (m *Module) CountWaiting(ctx context.Context, s *ent.Scoped, id int64) (int
 	return waiting(s, id).Count(ctx)
 }
 
+// CountDiscardable counts the deliveries that wait or have failed, which deleting their Connection discards.
+func (m *Module) CountDiscardable(ctx context.Context, s *ent.Scoped, id int64) (int, error) {
+	return s.BusinessEventDelivery().Query().Where(businesseventdelivery.ConnectionID(id), discardable()).Count(ctx)
+}
+
+// discardable matches the deliveries that wait or have failed.
+func discardable() predicate.BusinessEventDelivery {
+	return businesseventdelivery.ProcessingStateIn(businesseventprocessing.Pending, businesseventprocessing.Failed)
+}
+
+// unacknowledged matches the Conflicts nobody acknowledged.
+func unacknowledged() predicate.BusinessEventDelivery {
+	return businesseventdelivery.And(businesseventdelivery.ProcessingStateEQ(businesseventprocessing.Conflict), businesseventdelivery.ConflictAcknowledgedAtIsNil())
+}
+
 // waiting are the Connection's deliveries not processed yet.
 func waiting(s *ent.Scoped, id int64) *ent.BusinessEventDeliveryQuery {
 	return s.BusinessEventDelivery().Query().
@@ -65,7 +81,7 @@ func (m *Module) Unsettled(ctx context.Context, s *ent.Scoped, ids []int64) ([]i
 		businesseventdelivery.ConnectionIDIn(ids...),
 		businesseventdelivery.Or(
 			businesseventdelivery.ProcessingStateEQ(businesseventprocessing.Failed),
-			businesseventdelivery.And(businesseventdelivery.ProcessingStateEQ(businesseventprocessing.Conflict), businesseventdelivery.ConflictAcknowledgedAtIsNil()),
+			unacknowledged(),
 		),
 	).GroupBy(businesseventdelivery.FieldConnectionID).Scan(ctx, &unsettled)
 	return unsettled, err

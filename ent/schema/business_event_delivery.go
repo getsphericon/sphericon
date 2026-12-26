@@ -34,7 +34,8 @@ func (BusinessEventDelivery) Fields() []ent.Field {
 		field.Int64("identified_contact").Optional().Annotations(Sensitive{}),
 		field.Enum("processing_state").GoType(businesseventprocessing.State("")).Annotations(Machine()),
 		// When a Member acknowledged this Conflict, keeping the fact already accepted (ADR 0324), and the
-		// User who did. A Conflict without it keeps its store in Needs attention. The delivery outlives
+		// User who did; the deletion of its Connection sets the moment and names nobody. A Conflict without it
+		// keeps its store in Needs attention. The delivery outlives
 		// the User, so the key clears when they are erased.
 		field.Time("conflict_acknowledged_at").Annotations(Latch()).Optional().Nillable(),
 		field.Int64("conflict_acknowledged_by").Optional().Nillable(),
