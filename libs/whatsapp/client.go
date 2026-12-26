@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -47,6 +48,24 @@ func New(httpClient *http.Client, baseURL string) *Client {
 	return c
 }
 
+// tokenUser is the node Meta resolves to the user the access token was issued to.
+const tokenUser = "me"
+
+// TokenUser reads the id of the user an access token was issued to: it succeeds while Meta accepts
+// the token, whatever the token may reach.
+func (c *Client) TokenUser(ctx context.Context, token string) (string, error) {
+	var answer struct {
+		ID string `json:"id"`
+	}
+	if err := c.do(ctx, call{method: http.MethodGet, token: token, id: tokenUser}, &answer); err != nil {
+		return "", err
+	}
+	if answer.ID == "" {
+		return "", &ResponseError{Status: http.StatusOK, Err: errors.New("the answer names no user")}
+	}
+	return answer.ID, nil
+}
+
 // call is one request to a node of the Graph API (an id), or to an edge of it.
 type call struct {
 	method, token, id, edge string
@@ -58,7 +77,7 @@ type call struct {
 
 // do performs the call and decodes a successful answer into out.
 func (c *Client) do(ctx context.Context, request call, out any) error {
-	if !isID(request.id) {
+	if !isID(request.id) && request.id != tokenUser {
 		return fmt.Errorf("whatsapp: %q is not an object id", request.id)
 	}
 	target := c.base + "/" + request.id
