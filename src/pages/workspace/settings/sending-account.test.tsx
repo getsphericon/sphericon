@@ -932,6 +932,44 @@ test('says the Provider does not report its quota and asks for the limit by hand
   await expect.element(screen.getByText('Quota unread')).not.toBeInTheDocument()
 })
 
+const unread: ConnectionResource = {
+  ...account,
+  standing: standing({
+    quotaCheckedAt: '2026-02-01T00:00:00Z',
+    quotaUnavailableSince: '2026-02-01T00:00:00Z',
+    warnings: ['providerQuotaUnavailable'],
+  }),
+}
+
+// What to grant is the Provider's word, from its manifest: the app knows no permission of its own.
+test('names the permission the Provider needs for an unread quota', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      getSiteConnectionsCatalogMockHandler([
+        siteProvider({ providerId: 'smtp', sendQuotaPermission: 'read-quota' }),
+      ]),
+      getSiteConnectionsCheckMockHandler(available),
+      getSiteIntegrationsListMockHandler([]),
+    ],
+    { record: unread },
+  )
+
+  await expect.element(screen.getByText('Quota unread')).toBeVisible()
+  await expect.element(screen.getByText(/have the read-quota permission/)).toBeVisible()
+})
+
+test('says nothing of a permission when the Provider names none', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [getSiteConnectionsCheckMockHandler(available), getSiteIntegrationsListMockHandler([])],
+    { record: unread },
+  )
+
+  await expect.element(screen.getByText('Quota unread')).toBeVisible()
+  await expect.element(screen.getByText(/permission/)).not.toBeInTheDocument()
+})
+
 // The Provider limit is the Connection's (ADR 0327): its page shows the limit in force beside what
 // the provider reports, and who manages integrations sets it there.
 test('shows the Provider limit of the account and sets it', async () => {

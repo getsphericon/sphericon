@@ -17883,6 +17883,8 @@ export interface SiteProviderCatalogEntry {
   /** The Provider's word for an account, singular. */
   accountNoun: string;
   accountNounPlural: string;
+  /** The permission an account needs for its send quota to be read, named as the Provider names it; absent when the Provider names none. */
+  sendQuotaPermission?: string;
   /** The app implements the Provider itself: it has no account to connect. */
   builtIn: boolean;
   inboundAdapters: SiteProviderInboundAdapter[];

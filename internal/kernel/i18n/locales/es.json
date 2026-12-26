@@ -536,7 +536,6 @@
   "errors.regional_format_malformed": "no es un formato regional: usa una etiqueta de idioma con región, como de-DE",
   "errors.leave_only_owner": "eres el único propietario: primero haz propietario a otro miembro o elimina el espacio de trabajo",
   "errors.integration_kind_mismatch": "kind debe coincidir con el proveedor de la integración",
-  "errors.integration_provider_limit_required": "un servicio compatible con SES necesita su límite del proveedor: introduce lo que permite tu cuenta del proveedor",
   "errors.integration_provider_unsupported": "este proveedor no es compatible",
   "errors.integration_config_invalid": "{{.Detail}}",
   "errors.oauth_redirect_uris_count": "indica entre 1 y {{.Max}} redirect_uris",

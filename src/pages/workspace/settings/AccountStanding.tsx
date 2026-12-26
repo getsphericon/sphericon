@@ -7,7 +7,13 @@ import type { ConnectionResource } from '../../../generated/site-orval/models.ts
 // says (ADR 0327). A stopped account or refused credentials hold
 // every sender through the Connection, the rest are warnings. It is the Connection's, shown once
 // here, and not on each sender.
-export function AccountStanding({ standing }: Pick<ConnectionResource, 'standing'>) {
+export function AccountStanding({
+  standing,
+  sendQuotaPermission,
+}: Pick<ConnectionResource, 'standing'> & {
+  // What the Provider's manifest names; absent when it names none.
+  sendQuotaPermission?: string | undefined
+}) {
   const { t } = useTranslation()
   const words = {
     providerStopped: {
@@ -28,7 +34,12 @@ export function AccountStanding({ standing }: Pick<ConnectionResource, 'standing
     providerQuotaUnavailable: {
       color: 'yellow',
       title: t(($) => $.settings.sendingProviders.account.standing.quotaUnavailable.title),
-      body: t(($) => $.settings.sendingProviders.account.standing.quotaUnavailable.body),
+      body:
+        sendQuotaPermission === undefined
+          ? t(($) => $.settings.sendingProviders.account.standing.quotaUnavailable.body)
+          : t(($) => $.settings.sendingProviders.account.standing.quotaUnavailable.bodyPermission, {
+              permission: sendQuotaPermission,
+            }),
     },
   }
   const refused = {

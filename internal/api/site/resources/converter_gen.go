@@ -6129,6 +6129,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.SendersPerAccount = c.ProviderSendersPerAccountToResource(source.SendersPerAccount)
 	siteapiSiteProviderCatalogEntry.AccountNoun = source.AccountNoun
 	siteapiSiteProviderCatalogEntry.AccountNounPlural = source.AccountNounPlural
+	siteapiSiteProviderCatalogEntry.SendQuotaPermission = optNonZeroString(source.SendQuotaPermission)
 	siteapiSiteProviderCatalogEntry.BuiltIn = source.BuiltIn
 	siteapiSiteProviderCatalogEntry.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
 	for l := 0; l < len(source.InboundAdapters); l++ {

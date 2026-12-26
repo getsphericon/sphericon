@@ -536,7 +536,6 @@
   "errors.regional_format_malformed": "это не региональный формат: используйте языковой тег с регионом, например de-DE",
   "errors.leave_only_owner": "вы единственный владелец: сначала сделайте владельцем другого участника или удалите рабочее пространство",
   "errors.integration_kind_mismatch": "kind должен соответствовать провайдеру интеграции",
-  "errors.integration_provider_limit_required": "SES-совместимому сервису нужен лимит провайдера: укажите, сколько позволяет ваш аккаунт у провайдера",
   "errors.integration_provider_unsupported": "этот провайдер не поддерживается",
   "errors.integration_config_invalid": "{{.Detail}}",
   "errors.oauth_redirect_uris_count": "укажите от 1 до {{.Max}} значений redirect_uris",
