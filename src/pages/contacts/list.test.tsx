@@ -573,7 +573,7 @@ test('Add tag of Select all says how many it reaches and sends the filter of the
 
   await bar.getByRole('button', { name: 'Add tag' }).click()
   await expect
-    .element(screen.getByText('The tag is added to 12 contacts in the background'))
+    .element(screen.getByText('This adds the tag to 12 contacts in the background'))
     .toBeVisible()
   await expectAccessible()
   await screen.getByRole('combobox', { name: 'Tag' }).fill('win-back')
@@ -612,6 +612,13 @@ test('Remove tag of Select all lists the Tags of everything the filter matches',
   await expect.element(screen.getByRole('menuitem', { name: 'vip 12 of 12' })).toBeVisible()
   await expect.element(screen.getByText(/^Showing the 2 most common tags/)).toBeVisible()
   await screen.getByRole('menuitem', { name: 'webinar 5 of 12' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Remove tag' })
+  await expect
+    .element(dialog.getByText(/^This removes the tag from 5 contacts in the background/))
+    .toBeVisible()
+  await expect.element(dialog.getByText('webinar')).toBeVisible()
+  expect(sent).toEqual([])
+  await dialog.getByRole('button', { name: 'Remove tag' }).click()
 
   await expect
     .element(screen.getByText('Removing the tag from 5 contacts in the background'))
@@ -619,6 +626,21 @@ test('Remove tag of Select all lists the Tags of everything the filter matches',
   await expect.element(bar).not.toBeInTheDocument()
   expect(counted[0]).toEqual({ tags: 'vip', pageSize: '100' })
   expect(sent).toEqual([{ query: { tags: 'vip' }, body: { name: 'webinar' } }])
+})
+
+test('Remove tag of Select all says when no selected Contact has the Tag any more', async () => {
+  serveBulkTag(getSiteBulkTagRemovalsCreateUrl(':workspaceId'), 0)
+  worker.use(getSiteContactTagCountsListMockHandler(page([{ name: 'vip', count: 12 }])))
+  const { screen, bar } = await selectAllTwelve()
+
+  await bar.getByRole('button', { name: 'Remove tag' }).click()
+  await screen.getByRole('menuitem', { name: 'vip 12 of 12' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Remove tag' })
+    .getByRole('button', { name: 'Remove tag' })
+    .click()
+
+  await expect.element(screen.getByText('None of the selected contacts has the tag')).toBeVisible()
 })
 
 test('a refused removal from Select all keeps the selection', async () => {
@@ -632,6 +654,10 @@ test('a refused removal from Select all keeps the selection', async () => {
 
   await bar.getByRole('button', { name: 'Remove tag' }).click()
   await screen.getByRole('menuitem', { name: 'vip 12 of 12' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Remove tag' })
+    .getByRole('button', { name: 'Remove tag' })
+    .click()
 
   await expect.element(screen.getByText('still under way')).toBeVisible()
   await expect.element(bar.getByText('12 selected')).toBeVisible()

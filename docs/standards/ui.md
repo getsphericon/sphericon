@@ -210,9 +210,10 @@ costly it is to recreate them, and whether something must be done first.
 An action asks first when the opposite action does not undo what it did, wherever it stands (a page
 header, a row's menu, a settings card): Delete, Erase, Revert (the draft is gone), Cancel of a send,
 Disconnect of a sign-in provider, Deactivate of a Rule or an Automation (what arrives meanwhile is
-not acted on later, and an Automation's Enrollments end) and turning off a Workspace's second-factor
-requirement (who signs in meanwhile keeps the session). An action the opposite one undoes acts at
-once, as Archive does (Restore), and so does a move or a read (an export).
+not acted on later, and an Automation's Enrollments end), turning off a Workspace's second-factor
+requirement (who signs in meanwhile keeps the session) and removing a Tag from everything a list's
+filters match (adding it back also tags the Contacts that never had it). An action the opposite one
+undoes acts at once, as Archive does (Restore), and so does a move or a read (an export).
 
 - **One click, no confirmation:** only an item inside a form being edited (a field row, a header
   of a request), which leaves before Save and which Cancel brings back. Cloudscape keeps this tier
