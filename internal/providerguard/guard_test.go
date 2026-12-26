@@ -48,6 +48,10 @@ func TestProviderGuardReportsHardcodedAdapterBehavior(t *testing.T) {
 		{ProviderId: "meta", DisplayName: "WhatsApp (Meta Cloud API)"},
 		{ProviderId: "segment", DisplayName: "Segment", DataSource: &v1.DataSourceDefinition{}},
 		{ProviderId: "postgres", DisplayName: "PostgreSQL", DataSource: &v1.DataSourceDefinition{}},
+		{
+			ProviderId: "ses", DisplayName: "Amazon SES",
+			MailFromPermission: "ses:GetEmailIdentity", SendQuotaPermission: "ses:GetAccount",
+		},
 	}
 	for _, tc := range []struct{ path, body string }{
 		{"internal/app/startup.go", `package app; import _ "github.com/getsphericon/integrations/providers/telegram"`},
@@ -71,6 +75,10 @@ func TestProviderGuardReportsHardcodedAdapterBehavior(t *testing.T) {
 		{"typespec/site/provider.tsp", "enum ProviderId {\n  telegram,\n}"},
 		{"typespec/site/provider.tsp", `@doc("Open Example Sync and select Integrations")`},
 		{"locales/en/translation.json", `{"setup":"Open Example Sync and select Integrations"}`},
+		{"locales/es/translation.json", `{"sandbox":"En el entorno de pruebas de SES, el correo no llega a todos"}`},
+		{"locales/en/translation.json", `{"quota":"Grant the ses:GetAccount permission to the access key"}`},
+		{"internal/kernel/i18n/locales/en.json", `{"limit":"an SES-compatible service needs its limit"}`},
+		{"internal/doctor/envelope.go", `package doctor; const hint = "allow ses:GetEmailIdentity"`},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			found, err := providerguard.Scan(fstest.MapFS{tc.path: {Data: []byte(tc.body)}}, manifests)
@@ -93,12 +101,15 @@ func use(channel string) bool { return channel == "telegram" }`)},
 		"typespec/site/channels.tsp":              {Data: []byte("enum Channel {\n telegram,\n}")},
 		"internal/db.go":                          {Data: []byte(`package db; const hint = "PostgreSQL is too old: upgrade Postgres"; const driver = "postgres"`)},
 		"internal/credentials.go":                 {Data: []byte(`package credentials; const serviceTag = "smsc"`)},
+		"locales/es/translation.json":             {Data: []byte(`{"relay":"Todos los envíos por SMTP","session":"SESSION"}`)},
 	}, []*v1.ProviderManifest{
 		{ProviderId: "telegram"},
 		{ProviderId: "meta"},
 		{ProviderId: "example-sync"},
 		{ProviderId: "postgres", DisplayName: "PostgreSQL", DataSource: &v1.DataSourceDefinition{}},
 		{ProviderId: "smsc", DisplayName: "SMSC"},
+		{ProviderId: "smtp", DisplayName: "SMTP"},
+		{ProviderId: "ses", DisplayName: "Amazon SES"},
 	})
 	require.NoError(t, err)
 	require.Empty(t, found)

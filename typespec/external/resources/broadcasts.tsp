@@ -10,7 +10,7 @@ namespace Sphericon;
 @example(#{
   code: ProblemCode.unverifiedFrom,
   message: "from email must be on a verified sending domain: news@example.com",
-  field: "/content/fromEmail",
+  field: "/fromEmail",
 })
 model ReviewRefusal {
   /** The code Schedule refuses with */
@@ -141,8 +141,8 @@ model BroadcastSummary {
   stats: BroadcastFigures;
 }
 
-/** A broadcast as `/<channel>-broadcasts/{broadcastId}` reads and writes it: what every Channel has, and its content in the shape of its Channel */
-model BroadcastOf<Content> {
+/** A broadcast as `/<channel>-broadcasts/{broadcastId}` reads and writes it: what every Channel has, and its Variants in the shape of its Channel */
+model BroadcastOf<Variant> {
   /** Unique identifier */
   @key("broadcastId")
   id: EntityId;
@@ -150,8 +150,10 @@ model BroadcastOf<Content> {
   /** Internal broadcast name */
   name: string;
 
-  /** What the broadcast says, in the shape of its Channel */
-  content: Content;
+  /** What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now. */
+  @minItems(1)
+  @maxItems(1)
+  variants: Variant[];
 
   /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
   segmentId: EntityId | null;
@@ -170,7 +172,10 @@ model EmailBroadcastResource {
   /** The Channel the broadcast sends on, fixed when it was created */
   channel: "email";
 
-  ...BroadcastOf<EmailBroadcastContent>;
+  /** Sender email address; null is the integration's default */
+  fromEmail: EmailAddress | null;
+
+  ...BroadcastOf<EmailBroadcastVariant>;
 }
 
 /** An SMS broadcast */
@@ -181,7 +186,7 @@ model SmsBroadcastResource {
   /** The Channel the broadcast sends on, fixed when it was created */
   channel: "sms";
 
-  ...BroadcastOf<SmsBroadcastContent>;
+  ...BroadcastOf<SmsBroadcastVariant>;
 }
 
 /** A Telegram broadcast */
@@ -192,7 +197,7 @@ model TelegramBroadcastResource {
   /** The Channel the broadcast sends on, fixed when it was created */
   channel: "telegram";
 
-  ...BroadcastOf<TelegramBroadcastContent>;
+  ...BroadcastOf<TelegramBroadcastVariant>;
 }
 
 /** The fields every Channel's create takes beside its content */
@@ -214,46 +219,56 @@ model CreateBroadcastFields {
 @example(#{
   name: "Spring sale",
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-  content: #{
-    channel: "email",
-    subject: "Spring sale starts today",
-    doc: EXAMPLE_EMAIL_DOC,
-  },
+  variants: #[
+    #{
+      channel: "email",
+      subject: "Spring sale starts today",
+      doc: EXAMPLE_EMAIL_DOC,
+    }
+  ],
 })
 model CreateEmailBroadcastInput {
   ...CreateBroadcastFields;
 
-  /** What the broadcast says; omitted is an empty subject and body from the integration's default sender */
-  content?: EmailBroadcastContentInput;
+  /** Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration's default. */
+  fromEmail?: EmailAddress | null;
+
+  /** What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender */
+  @minItems(1)
+  @maxItems(1)
+  variants?: EmailBroadcastVariantInput[];
 }
 
 /** Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400. */
 @example(#{
   name: "Spring sale",
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-  content: #{
-    channel: "sms",
-    text: "Spring sale starts today: example.com/sale",
-  },
+  variants: #[
+    #{ channel: "sms", text: "Spring sale starts today: example.com/sale" }
+  ],
 })
 model CreateSmsBroadcastInput {
   ...CreateBroadcastFields;
 
-  /** What the broadcast says; omitted is an empty text with link tracking on */
-  content?: SmsBroadcastContentInput;
+  /** What the broadcast says, one Variant for now; omitted is an empty text with link tracking on */
+  @minItems(1)
+  @maxItems(1)
+  variants?: SmsBroadcastVariantInput[];
 }
 
 /** Request body for creating a Telegram broadcast: an omitted field takes its default */
 @example(#{
   name: "Spring sale",
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-  content: #{ channel: "telegram", text: "Spring sale starts today." },
+  variants: #[#{ channel: "telegram", text: "Spring sale starts today." }],
 })
 model CreateTelegramBroadcastInput {
   ...CreateBroadcastFields;
 
-  /** What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
-  content?: TelegramBroadcastContentInput;
+  /** What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
+  @minItems(1)
+  @maxItems(1)
+  variants?: TelegramBroadcastVariantInput[];
 }
 
 /** The fields every Channel's update takes beside its content: an omitted field keeps its value, null clears it. The broadcast's Revision is the request's `If-Match`, not a field. */
@@ -274,40 +289,48 @@ model UpdateBroadcastFields {
 /** Request body for updating a draft email broadcast */
 @example(#{
   name: "Spring sale",
-  content: #{ channel: "email", subject: "Spring sale starts today" },
+  variants: #[#{ channel: "email", subject: "Spring sale starts today" }],
 })
 model UpdateEmailBroadcastInput {
   ...UpdateBroadcastFields;
 
-  /** What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content. */
-  content?: EmailBroadcastContentInput;
+  /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null goes back to the integration's default, omitted keeps it. */
+  fromEmail?: EmailAddress | null;
+
+  /** What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content. */
+  @minItems(1)
+  @maxItems(1)
+  variants?: UpdateEmailBroadcastVariantInput[];
 }
 
 /** Request body for updating a draft SMS broadcast */
 @example(#{
   name: "Spring sale",
-  content: #{
-    channel: "sms",
-    text: "Spring sale starts today: example.com/sale",
-  },
+  variants: #[
+    #{ channel: "sms", text: "Spring sale starts today: example.com/sale" }
+  ],
 })
 model UpdateSmsBroadcastInput {
   ...UpdateBroadcastFields;
 
-  /** What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content. */
-  content?: SmsBroadcastContentInput;
+  /** What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content. */
+  @minItems(1)
+  @maxItems(1)
+  variants?: UpdateSmsBroadcastVariantInput[];
 }
 
 /** Request body for updating a draft Telegram broadcast */
 @example(#{
   name: "Spring sale",
-  content: #{ channel: "telegram", text: "Spring sale starts today." },
+  variants: #[#{ channel: "telegram", text: "Spring sale starts today." }],
 })
 model UpdateTelegramBroadcastInput {
   ...UpdateBroadcastFields;
 
-  /** What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content. */
-  content?: TelegramBroadcastContentInput;
+  /** What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content. */
+  @minItems(1)
+  @maxItems(1)
+  variants?: UpdateTelegramBroadcastVariantInput[];
 }
 
 /** Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`. */
@@ -523,7 +546,7 @@ interface ChannelBroadcastLifecycle<R extends {}, One extends valueof string> {
     | ETagged<BroadcastSummary>
     | ApiProblem;
 
-  /** Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
+  /** Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @summary("Schedule ${One}")
   @action("schedule")
   @autoRoute
@@ -909,16 +932,19 @@ const EXAMPLE_EMAIL_BROADCAST: EmailBroadcastResource = #{
   channel: "email",
   id: "bc_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   name: "Spring sale",
-  content: #{
-    channel: "email",
-    subject: "Spring sale starts today",
-    previewText: "Twenty percent off everything",
-    style: EXAMPLE_MESSAGE_STYLE,
-    fromName: "Acme",
-    fromEmail: "hello@example.com",
-    body: "<p>Spring sale starts today.</p>",
-    doc: EXAMPLE_EMAIL_DOC,
-  },
+  fromEmail: "hello@example.com",
+  variants: #[
+    #{
+      id: "bv_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+      channel: "email",
+      subject: "Spring sale starts today",
+      previewText: "Twenty percent off everything",
+      style: EXAMPLE_MESSAGE_STYLE,
+      fromName: "Acme",
+      body: "<p>Spring sale starts today.</p>",
+      doc: EXAMPLE_EMAIL_DOC,
+    }
+  ],
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   topicId: null,
   sendState: BroadcastSendState.draft,
@@ -937,11 +963,14 @@ const EXAMPLE_SMS_BROADCAST: SmsBroadcastResource = #{
   channel: "sms",
   id: "bc_01HZX3K8M2Q7V4N9P5R6T1WYAC",
   name: "Spring sale",
-  content: #{
-    channel: "sms",
-    text: "Spring sale starts today: example.com/sale",
-    linkTracking: true,
-  },
+  variants: #[
+    #{
+      id: "bv_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+      channel: "sms",
+      text: "Spring sale starts today: example.com/sale",
+      linkTracking: true,
+    }
+  ],
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   topicId: null,
   sendState: BroadcastSendState.draft,
@@ -960,14 +989,17 @@ const EXAMPLE_TELEGRAM_BROADCAST: TelegramBroadcastResource = #{
   channel: "telegram",
   id: "bc_01HZX3K8M2Q7V4N9P5R6T1WYAC",
   name: "Spring sale",
-  content: #{
-    channel: "telegram",
-    text: "Spring sale starts today.",
-    imageUrl: null,
-    buttons: #[#{ label: "Shop now", url: "https://example.com/sale" }],
-    linkPreview: true,
-    unsubscribeButton: null,
-  },
+  variants: #[
+    #{
+      id: "bv_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+      channel: "telegram",
+      text: "Spring sale starts today.",
+      imageUrl: null,
+      buttons: #[#{ label: "Shop now", url: "https://example.com/sale" }],
+      linkPreview: true,
+      unsubscribeButton: null,
+    }
+  ],
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   topicId: null,
   sendState: BroadcastSendState.draft,

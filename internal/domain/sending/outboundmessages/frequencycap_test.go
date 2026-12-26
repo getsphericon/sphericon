@@ -131,8 +131,9 @@ func TestATestSendToANumberAtItsCapGoesOut(t *testing.T) {
 	account := connectConfirmedTexter(t, env)
 	textTexter(t, env, account, 3)
 	b := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDmTexterSmsID)
+	v := env.VariantOf(t.Context(), b.ID)
 
-	err := testhelper.Module[*outboundmessages.Module](env).SendSMSBroadcastTest(t.Context(), dmTexter(env), outboundmessages.BroadcastTest{Content: outboundmessages.SMSContent{Text: lo.FromPtr(b.Text), NoLinkTracking: !b.LinkTracking}, IntegrationID: b.IntegrationID}, outboundmessages.SMSTestAddress{Phone: fixtures.ContactDomTexterPhone})
+	err := testhelper.Module[*outboundmessages.Module](env).SendSMSBroadcastTest(t.Context(), dmTexter(env), outboundmessages.BroadcastTest{Content: outboundmessages.SMSContent{Text: lo.FromPtr(v.Text), NoLinkTracking: !v.LinkTracking}, IntegrationID: b.IntegrationID}, outboundmessages.SMSTestAddress{Phone: fixtures.ContactDomTexterPhone})
 
 	require.NoError(t, err)
 	texted := lo.Map(env.SMS.Texts(), func(m testhelper.Text, _ int) string { return m.To })

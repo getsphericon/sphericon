@@ -86,20 +86,20 @@ func (w *Workspace) activate(id, segment externalapi.EntityID) {
 // Its audience is chosen later (ADR 0202): activate sets it.
 func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityID {
 	w.t.Helper()
-	email := externalapi.EmailBroadcastContentInput{
-		Channel:     externalapi.EmailBroadcastContentInputChannelEmail,
+	email := externalapi.EmailBroadcastVariantInput{
+		Channel:     externalapi.EmailBroadcastVariantInputChannelEmail,
 		Subject:     externalapi.NewOptString(b.Subject),
 		PreviewText: externalapi.NewOptPreviewText(externalapi.PreviewText(b.PreviewText)),
 		Doc:         emailDocument(w.t, b.Doc),
 	}
+	in := &externalapi.CreateEmailBroadcastInput{
+		Name: externalapi.Name("e2e broadcast " + uniq()),
+	}
 	if !b.WithoutFrom {
 		email.FromName = externalapi.NewOptNilString(w.FromName)
-		email.FromEmail = externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(w.FromEmail))
+		in.FromEmail = externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(w.FromEmail))
 	}
-	in := &externalapi.CreateEmailBroadcastInput{
-		Name:    externalapi.Name("e2e broadcast " + uniq()),
-		Content: externalapi.NewOptEmailBroadcastContentInput(email),
-	}
+	in.Variants = []externalapi.EmailBroadcastVariantInput{email}
 	if b.Topic != "" {
 		in.TopicID = externalapi.NewOptNilEntityID(b.Topic)
 	}

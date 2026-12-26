@@ -1,0 +1,31 @@
+- id: 1
+  workspace_id: 1
+  name: Acme deleted store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: shopify
+  external_account: acme-deleted.myshopify.com
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: ''
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+  discarded_at: '{{daysAgo 5}}'
+- id: 2
+  workspace_id: 1
+  name: Acme kept store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: shopify
+  external_account: acme-kept.myshopify.com
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: ''
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -109,9 +110,13 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	if err != nil {
 		return fmt.Errorf("load contact %d: %w", rec.ContactID, err)
 	}
+	v, err := s.BroadcastVariant().Query().Where(broadcastvariant.BroadcastID(b.ID)).Only(ctx)
+	if err != nil {
+		return fmt.Errorf("load the variant of broadcast %d: %w", b.ID, err)
+	}
 	// A Contact that lost its address (or its last Binding) since the plan is Outbound send's
 	// to decide: it is Skipped no_destination, on every Channel alike.
-	req, err := recipientRequest(b, rec, c)
+	req, err := recipientRequest(b, v, rec, c)
 	if err != nil {
 		return err
 	}

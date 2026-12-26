@@ -81,7 +81,11 @@ func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 // lintEmail is the lint of the email Broadcast b's stored content, as it goes out (Outbound send's
 // LintEmail).
 func (m *Module) lintEmail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (emailrender.Report, error) {
-	return m.out.LintEmail(ctx, s, emailContentOf(b), b.IntegrationID)
+	content, err := emailContentOf(b)
+	if err != nil {
+		return emailrender.Report{}, err
+	}
+	return m.out.LintEmail(ctx, s, content, b.IntegrationID)
 }
 
 // contentWarnings are the findings of the email lint over the Broadcast (lintEmail).

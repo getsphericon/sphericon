@@ -293,6 +293,7 @@ var (
 	ErrorsBroadcastTextTooLong                            = ID{key: "errors.broadcast_text_too_long"}
 	ErrorsBroadcastTopicArchived                          = ID{key: "errors.broadcast_topic_archived"}
 	ErrorsBroadcastTopicNotFound                          = ID{key: "errors.broadcast_topic_not_found"}
+	ErrorsBroadcastVariantNotFound                        = ID{key: "errors.broadcast_variant_not_found"}
 	ErrorsBusinessEventDeliveryNotFailed                  = ID{key: "errors.business_event_delivery_not_failed"}
 	ErrorsBusinessEventDeliverySendLocked                 = ID{key: "errors.business_event_delivery_send_locked"}
 	ErrorsBusinessObjectRequired                          = ID{key: "errors.business_object_required"}
@@ -461,7 +462,6 @@ var (
 	ErrorsIntegrationKindMismatch                         = ID{key: "errors.integration_kind_mismatch"}
 	ErrorsIntegrationNotFound                             = ID{key: "errors.integration_not_found"}
 	ErrorsIntegrationNumberClaimed                        = ID{key: "errors.integration_number_claimed"}
-	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}
 	ErrorsIntegrationProviderUnsupported                  = ID{key: "errors.integration_provider_unsupported"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
 	ErrorsIntegrationSmsCredentialsRefused                = ID{key: "errors.integration_sms_credentials_refused"}

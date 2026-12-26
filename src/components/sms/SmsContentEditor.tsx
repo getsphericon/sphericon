@@ -6,7 +6,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../../forms/useAppForm.ts'
-import type { SiteSmsBroadcastContent } from '../../generated/site-orval/models.ts'
+import type { SiteSmsBroadcastVariant } from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { channelTags, insertTag, NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
@@ -17,7 +17,7 @@ import { SmsPreview } from './SmsPreview.tsx'
 
 // SmsContent is an SMS's Message content: the text, and whether its links go out as short tracked
 // links (ADR 0083).
-export type SmsContent = Omit<SiteSmsBroadcastContent, 'channel'>
+export type SmsContent = Omit<SiteSmsBroadcastVariant, 'channel' | 'id'>
 
 // A blank SMS, the shape the fields are typed by, and what a surface gives them: the tags it binds
 // beyond the Channel's (an Automation's: automationTags).
@@ -25,7 +25,7 @@ const noSms: SmsContent = { text: '', linkTracking: true }
 const noProps: { bound: BoundTags } = { bound: NOTHING_BOUND }
 
 // SmsContentEditor is the fields of an SMS (ADR 0078), for every form that holds one; a form renders
-// them with `fields={{ text: 'content.text', linkTracking: 'content.linkTracking' }}` (a Broadcast)
+// them with `fields={{ text: 'variants[0].text', linkTracking: 'variants[0].linkTracking' }}` (a Broadcast)
 // or at its own top level (an Automation step). One plain text with its actions in a row over it, as
 // an email's editor has them (EmailMessageEditor): the merge-tag picker and the Preview. Then the
 // checkbox that keeps its links as written. Nothing is appended to it, so an opt-out line is the

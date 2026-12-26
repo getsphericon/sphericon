@@ -2,6 +2,9 @@
 status: accepted
 ---
 
+> **Extended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** the same credit serves any Event
+> the Workspace names a Result.
+
 > **Amended by [[0396-an-event-names-its-person-by-any-alias-key-and-claims-someone-new]]:** a live order Event of
 > someone the Workspace does not know creates their Contact, as a claim without consent; an Order of a
 > Backfill still creates none.

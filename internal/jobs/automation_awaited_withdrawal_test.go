@@ -80,7 +80,10 @@ func thanksSent(fs *mailbox) []messaging.EmailMessage {
 // for it, her order's copy and Bob's click's copy stay. A second run of the reach-back changes
 // nothing more.
 func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T) {
-	env, clock := waitUntilEnv(t, time.Now().UTC().Truncate(time.Second))
+	env, clock := waitUntilEnv(t, time.Now())
+	// The deadline of the fixture Wait for the order is an hour after FixturesNow: on the wall clock a
+	// test reached later in the run would record the order past it.
+	clock.Set(env.FixturesNow())
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.JcTrackID)
 	fs := newMailbox()

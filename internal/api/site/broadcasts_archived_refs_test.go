@@ -22,14 +22,14 @@ func TestSiteBroadcastsCreateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 
 	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "retired",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
 		SegmentID: siteapi.NewOptEntityID(idStr(fixtures.SegmentArchivedID)),
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "retired",
-		Content:       testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+		Variants:      testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
 		IntegrationID: siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationAcmeArchivedID)),
 		SegmentID:     siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, workspaceID)

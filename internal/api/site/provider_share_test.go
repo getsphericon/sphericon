@@ -70,7 +70,7 @@ func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) 
 		// test writes: a Broadcast through that sender.
 		created, err := owner.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 			Name: siteapi.Name(name), IntegrationID: sender,
-			Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{
+			Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{
 				Subject: siteapi.NewOptString("Hello"), Doc: testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Hello"),
 			}),
 			SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](segment)),

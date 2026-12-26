@@ -131,6 +131,22 @@
   reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"globex-support-desk-fixture-secret\"}}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Nothing uses this store, so it can be deleted with its deliveries unsettled (connections/delete_test.go).
+- id: 985950 # fixture: ConnectionInitechFormerStore
+  workspace_id: 3
+  name: Initech former store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: shopify
+  external_account: initech-former.myshopify.com
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-former-access\",\"RefreshToken\":\"fixture-former-refresh\"}" }}'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
 # The accounts an edit moves a stored sender onto: each Workspace has a sender without a Connection.
 - id: 985004 # fixture: ConnectionAcmeSmtp
   workspace_id: 1

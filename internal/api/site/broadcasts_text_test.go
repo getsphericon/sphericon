@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A text its Channel cannot send is refused at content.text (ADR 0203), by the review the Send and
+// A text its Channel cannot send is refused at variants[0].text (ADR 0203), by the review the Send and
 // Schedule confirmation shows and by Send and Schedule themselves, so the editor places it on the
 // text input. The refusal keeps what it measured.
 func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
@@ -22,7 +22,7 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 	ctx := t.Context()
 	env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	text := "content.text"
+	text := "variants[0].text"
 	revision := func(id siteapi.EntityID) siteapi.Revision {
 		return siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id)))
 	}
@@ -67,6 +67,6 @@ func TestSiteBroadcastReviewListsTheTextItsChannelCannotSend(t *testing.T) {
 	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceID: acme(), BroadcastID: idStr(fixtures.BroadcastSmsBlankDraftID)})
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"content.text"}, lo.Map(review.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }))
+	assert.Equal(t, []string{"variants[0].text"}, lo.Map(review.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }))
 	assert.Contains(t, review.Refusals[0].Message, "the text is empty")
 }

@@ -96,6 +96,52 @@
   processing_state: failed
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# The former store's deliveries: one waiting, one failed, one Conflict nobody acknowledged, one applied.
+- id: 985040 # fixture: BusinessEventDeliveryFormerWaiting
+  workspace_id: 3
+  connection_id: 985950
+  delivery_key: fixture-delivery-former-waiting
+  normalized_delivery: '\x0a00'
+  person_digests: '["1111111111111111111111111111111111111111111111111111111111111111"]'
+  operations: '[{"Kind":"order","Outcome":"pending"}]'
+  processing_state: pending
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985041 # fixture: BusinessEventDeliveryFormerFailed
+  workspace_id: 3
+  connection_id: 985950
+  delivery_key: fixture-delivery-former-failed
+  normalized_delivery: '\x0a00'
+  person_digests: '["1111111111111111111111111111111111111111111111111111111111111111"]'
+  operations: '[{"Kind":"identify","Outcome":"accepted"},{"Kind":"order","Outcome":"failed"},{"Kind":"track","Outcome":"pending"}]'
+  processing_state: failed
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985042 # fixture: BusinessEventDeliveryFormerConflict
+  workspace_id: 3
+  connection_id: 985950
+  delivery_key: fixture-delivery-former-conflict
+  operations: '[{"Kind":"order","Outcome":"conflict"}]'
+  processing_state: conflict
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985043 # fixture: BusinessEventDeliveryFormerApplied
+  workspace_id: 3
+  connection_id: 985950
+  delivery_key: fixture-delivery-former-applied
+  operations: '[{"Kind":"order","Outcome":"accepted"}]'
+  processing_state: applied
+  settled_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985044 # fixture: BusinessEventDeliveryFormerReference
+  workspace_id: 3
+  connection_id: 985950
+  delivery_key: fixture-delivery-former-reference
+  notification_facts_encrypted: '{{ encryptAt "business_event_deliveries.notification_facts_encrypted:3:985950:fixture-delivery-former-reference" "\"\x05facts" }}'
+  processing_state: failed
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
 # SxCursor's store holds three settled deliveries, read by number by numbered_pages_test.go; the newest is the highest id.
 - id: 944151 # fixture: SxCursorBusinessEventDeliveryA
   workspace_id: 944100

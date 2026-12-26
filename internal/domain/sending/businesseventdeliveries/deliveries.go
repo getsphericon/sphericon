@@ -118,15 +118,7 @@ func (m *Module) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64)
 		if err != nil || event.ProcessingState != businesseventprocessing.Failed {
 			return err
 		}
-		for position, operation := range event.Operations {
-			if operation.Unfinished() {
-				event.Operations[position].Outcome = businesseventprocessing.OperationDiscarded
-			}
-		}
-		if err := ts.BusinessEventDelivery().UpdateOneID(eventID).SetOperations(event.Operations).Exec(ctx); err != nil {
-			return err
-		}
-		if err := m.move(ctx, ts, event, businesseventprocessing.Discarded); err != nil {
+		if err := m.discardIn(ctx, ts, event); err != nil {
 			return err
 		}
 		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryDiscard)
@@ -146,17 +138,7 @@ func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID
 		if err != nil || event.ProcessingState != businesseventprocessing.Conflict {
 			return err
 		}
-		now := m.now()
-		err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-			u := ts.BusinessEventDelivery().Update().
-				Where(businesseventdelivery.ID(eventID), businesseventdelivery.ConflictAcknowledgedAtIsNil()).
-				SetConflictAcknowledgedAt(now).SetSettledAt(now)
-			if userID != 0 {
-				u.SetConflictAcknowledgedBy(userID)
-			}
-			count, err := u.Save(ctx)
-			return count == 1, err
-		})
+		err = m.acknowledgeIn(ctx, ts, eventID, userID)
 		if errors.Is(err, lifecycle.ErrInvalidTransition) {
 			return nil
 		}
@@ -164,6 +146,67 @@ func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID
 			return err
 		}
 		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryAcknowledge)
+	})
+}
+
+// SettleAllIn settles every unsettled delivery of a Connection, in the transaction that deletes it (ADR 0324):
+// nothing else would end them. A waiting or failed one is discarded with its order, and a Conflict nobody
+// acknowledged is settled with nobody named as having acknowledged it. The deliveries are locked in the order
+// of their ids, as the processing and an Erasure take them, and read without their bodies.
+func (m *Module) SettleAllIn(ctx context.Context, ts *ent.Scoped, connectionID int64) error {
+	deliveries, err := ts.BusinessEventDelivery().Query().
+		Where(businesseventdelivery.ConnectionID(connectionID), businesseventdelivery.Or(discardable(), unacknowledged())).
+		Order(ent.Asc(businesseventdelivery.FieldID)).ForUpdate().
+		Select(businesseventdelivery.FieldID, businesseventdelivery.FieldProcessingState, businesseventdelivery.FieldOperations).All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, delivery := range deliveries {
+		switch delivery.ProcessingState {
+		case businesseventprocessing.Pending, businesseventprocessing.Failed:
+			err = m.discardIn(ctx, ts, delivery)
+		case businesseventprocessing.Conflict:
+			err = m.acknowledgeIn(ctx, ts, delivery.ID, 0)
+		case businesseventprocessing.Applied, businesseventprocessing.Invalid, businesseventprocessing.Ignored,
+			businesseventprocessing.Discarded:
+			// Settled already, and not read above.
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// discardIn ends a delivery that waits or has failed without applying what is left of it.
+func (m *Module) discardIn(ctx context.Context, ts *ent.Scoped, delivery *ent.BusinessEventDelivery) error {
+	for position, operation := range delivery.Operations {
+		if operation.Unfinished() {
+			delivery.Operations[position].Outcome = businesseventprocessing.OperationDiscarded
+		}
+	}
+	// A Notification reference not resolved yet has no operation.
+	if len(delivery.Operations) != 0 {
+		if err := ts.BusinessEventDelivery().UpdateOneID(delivery.ID).SetOperations(delivery.Operations).Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return m.move(ctx, ts, delivery, businesseventprocessing.Discarded)
+}
+
+// acknowledgeIn settles a Conflict, by the User userID or, for 0, by nobody. One acknowledged already is
+// lifecycle.ErrInvalidTransition.
+func (m *Module) acknowledgeIn(ctx context.Context, ts *ent.Scoped, deliveryID, userID int64) error {
+	now := m.now()
+	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+		u := ts.BusinessEventDelivery().Update().
+			Where(businesseventdelivery.ID(deliveryID), businesseventdelivery.ConflictAcknowledgedAtIsNil()).
+			SetConflictAcknowledgedAt(now).SetSettledAt(now)
+		if userID != 0 {
+			u.SetConflictAcknowledgedBy(userID)
+		}
+		count, err := u.Save(ctx)
+		return count == 1, err
 	})
 }
 

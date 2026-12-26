@@ -49,6 +49,9 @@ model SiteConnectionDependencies {
   /** Ad audiences keep lists through the Connection, or have one still to be deleted there (ADR 0402). */
   adAudiences: boolean;
 
+  /** Business event deliveries waiting or failed, which deleting the Connection discards. */
+  discardedDeliveries: int64;
+
   /** Null when there is no business blocker. */
   deleteBlockedBy: ConnectionDeleteBlocker | null;
 }
@@ -315,6 +318,9 @@ model SiteProviderCatalogEntry {
   accountNoun: string;
 
   accountNounPlural: string;
+
+  /** The permission an account needs for its send quota to be read, named as the Provider names it; absent when the Provider names none. */
+  sendQuotaPermission?: string;
 
   /** The app implements the Provider itself: it has no account to connect. */
   builtIn: boolean;

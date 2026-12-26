@@ -199,19 +199,7 @@ func authoredBroadcast(before, after *Broadcast) bool {
 		return true
 	}
 	return !reflect.DeepEqual(before.Name, after.Name) ||
-		!reflect.DeepEqual(before.Subject, after.Subject) ||
-		!reflect.DeepEqual(before.PreviewText, after.PreviewText) ||
-		!reflect.DeepEqual(before.Style, after.Style) ||
-		!reflect.DeepEqual(before.FromName, after.FromName) ||
 		!reflect.DeepEqual(before.FromEmail, after.FromEmail) ||
-		!reflect.DeepEqual(before.Text, after.Text) ||
-		!reflect.DeepEqual(before.ImageURL, after.ImageURL) ||
-		!reflect.DeepEqual(before.Buttons, after.Buttons) ||
-		!reflect.DeepEqual(before.LinkPreview, after.LinkPreview) ||
-		!reflect.DeepEqual(before.UnsubscribeButton, after.UnsubscribeButton) ||
-		!reflect.DeepEqual(before.LinkTracking, after.LinkTracking) ||
-		!reflect.DeepEqual(before.Body, after.Body) ||
-		!reflect.DeepEqual(before.Doc, after.Doc) ||
 		!reflect.DeepEqual(before.SegmentID, after.SegmentID) ||
 		!reflect.DeepEqual(before.TopicID, after.TopicID) ||
 		!reflect.DeepEqual(before.IntegrationID, after.IntegrationID)
@@ -221,6 +209,36 @@ func authoredBroadcast(before, after *Broadcast) bool {
 // records.
 func (s *Scoped) authorObjectBroadcast(ctx context.Context, row *Broadcast) (int64, error) {
 	return row.ID, nil
+}
+
+// authoredBroadcastVariant reports whether a write of a BroadcastVariant records its author: it created the row
+// (before is nil), or changed one of its Authored fields. A delete (after is nil) records none.
+func authoredBroadcastVariant(before, after *BroadcastVariant) bool {
+	switch {
+	case after == nil:
+		return false
+	case before == nil:
+		return true
+	}
+	return !reflect.DeepEqual(before.Subject, after.Subject) ||
+		!reflect.DeepEqual(before.PreviewText, after.PreviewText) ||
+		!reflect.DeepEqual(before.Style, after.Style) ||
+		!reflect.DeepEqual(before.FromName, after.FromName) ||
+		!reflect.DeepEqual(before.Body, after.Body) ||
+		!reflect.DeepEqual(before.Doc, after.Doc) ||
+		!reflect.DeepEqual(before.Text, after.Text) ||
+		!reflect.DeepEqual(before.ImageURL, after.ImageURL) ||
+		!reflect.DeepEqual(before.Buttons, after.Buttons) ||
+		!reflect.DeepEqual(before.LinkPreview, after.LinkPreview) ||
+		!reflect.DeepEqual(before.UnsubscribeButton, after.UnsubscribeButton) ||
+		!reflect.DeepEqual(before.LinkTracking, after.LinkTracking)
+}
+
+// authorObjectBroadcastVariant is the id of the Broadcast whose authors a write of the BroadcastVariant row
+// records, reached through BroadcastVariant.broadcast_id.
+func (s *Scoped) authorObjectBroadcastVariant(ctx context.Context, row *BroadcastVariant) (int64, error) {
+	id := row.BroadcastID
+	return id, nil
 }
 
 // authoredEmailTemplate reports whether a write of a EmailTemplate records its author: it created the row

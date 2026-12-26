@@ -24,13 +24,13 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Spring sale",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Big news"), Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.VariableBlocks("Hi ", "first_name"))}),
+		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Subject: siteapi.NewOptString("Big news"), Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.VariableBlocks("Hi ", "first_name"))}),
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	res := created
 	assert.EqualValues(t, "Spring sale", res.Name)
-	assert.Equal(t, "Big news", res.Content.Subject)
+	assert.Equal(t, "Big news", res.Variants[0].Subject)
 	assert.Equal(t, siteapi.BroadcastSendStateDraft, res.SendState)
 	assert.Equal(t, int32(0), res.Stats.RecipientsTotal)
 
@@ -111,19 +111,19 @@ func TestSiteBroadcastsUpdateWritesTheBroadcastWhole(t *testing.T) {
 	got := res
 	assert.Equal(t, testhelper.EID[siteapi.EntityID](1), got.SegmentID.Or(testhelper.EID[siteapi.EntityID](0)))
 	assert.Equal(t, testhelper.EID[siteapi.EntityID](1), got.IntegrationID.Or(testhelper.EID[siteapi.EntityID](0)))
-	assert.Equal(t, "CodeBasics", got.Content.FromName)
-	assert.Equal(t, "hello@codebasics.dev", got.Content.FromEmail)
+	assert.Equal(t, "CodeBasics", got.Variants[0].FromName)
+	assert.Equal(t, "hello@codebasics.dev", got.FromEmail)
 
 	// An empty sender and a null integration clear them.
 	res, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.FromName = ""
-		in.Content.FromEmail = ""
+		in.Variants[0].FromName = ""
+		in.FromEmail = ""
 		in.IntegrationID = siteapi.NilEntityID{Null: true}
 	}), params)
 	require.NoError(t, err)
 	got = res
-	assert.Empty(t, got.Content.FromName)
-	assert.Empty(t, got.Content.FromEmail)
+	assert.Empty(t, got.Variants[0].FromName)
+	assert.Empty(t, got.FromEmail)
 	assert.Equal(t, testhelper.EID[siteapi.EntityID](1), got.SegmentID.Or(testhelper.EID[siteapi.EntityID](0)), "the segment written back is kept")
 	assert.True(t, got.IntegrationID.Null)
 	assert.EqualValues(t, "Summer sale teaser", got.Name, "the name written back is kept")
@@ -139,14 +139,14 @@ func TestSiteBroadcastsCreateRefusesAForeignSegmentOrIntegration(t *testing.T) {
 
 	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "forged",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
 		SegmentID: siteapi.NewOptEntityID(idStr(fixtures.SegmentGlobexID)),
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "forged",
-		Content:       testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+		Variants:      testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
 		IntegrationID: siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationGlobexID)),
 		SegmentID:     siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, workspaceID)

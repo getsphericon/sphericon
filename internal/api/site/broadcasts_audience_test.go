@@ -24,8 +24,8 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:    "Spring news",
-		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+		Name:     "Spring news",
+		Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	require.True(t, created.SegmentID.IsNull(), "a create that leaves segmentId out chooses no audience")

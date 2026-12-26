@@ -26,12 +26,12 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 		path string
 	}{
 		{"at the top", func(body map[string]any) { body["segment_id"] = "x" }, "/segment_id"},
-		{"in the content", func(body map[string]any) {
-			body["content"].(map[string]any)["subjct"] = "Hello"
-		}, "/content/subjct"},
+		{"in the Variant", func(body map[string]any) {
+			body["variants"].([]any)[0].(map[string]any)["subjct"] = "Hello"
+		}, "/variants/0/subjct"},
 		{"a body in the content, which is the render of its document (ADR 0216)", func(body map[string]any) {
-			body["content"].(map[string]any)["body"] = "<p>Hello</p>"
-		}, "/content/body"},
+			body["variants"].([]any)[0].(map[string]any)["body"] = "<p>Hello</p>"
+		}, "/variants/0/body"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -45,7 +45,7 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 			// test writes: the create over /api is the operation under test: the closed body is refused
 			_, err = testhelper.CreateEmailBroadcast(ctx, edited, &externalapi.CreateEmailBroadcastInput{
 				Name:      "Typo",
-				Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
+				Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Subject: externalapi.NewOptString("Hello")}),
 				SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 			})
 

@@ -68,16 +68,19 @@ const DRAFT = {
   segmentId: EVERYONE.id,
   topicId: null,
   integrationId: null,
-  content: {
-    channel: 'email',
-    subject: '',
-    previewText: '',
-    style: DEFAULT_STYLE,
-    fromName: '',
-    fromEmail: '',
-    body: '',
-    doc: null,
-  },
+  fromEmail: '',
+  variants: [
+    {
+      id: testId(9),
+      channel: 'email',
+      subject: '',
+      previewText: '',
+      style: DEFAULT_STYLE,
+      fromName: '',
+      body: '',
+      doc: null,
+    },
+  ],
 }
 
 // A style of a Template's own, unlike the Brand kit's.
@@ -120,7 +123,7 @@ async function pickTemplate(screen: Screen, name: string) {
 // The texts of the documents the saves sent, block by block.
 function savedTexts(bodies: unknown[]) {
   return bodies
-    .flatMap((body) => zSiteUpdateEmailBroadcastInput.parse(body).content.doc ?? [])
+    .flatMap((body) => zSiteUpdateEmailBroadcastInput.parse(body).variants[0]?.doc ?? [])
     .flatMap((block) => (Array.isArray(block.content) ? block.content : []))
     .map((inline: { text?: string }) => inline.text)
 }
@@ -192,12 +195,14 @@ test('picking a template copies its subject, preview text, style and document, a
     .poll(() => bodies)
     .toEqual([
       expect.objectContaining({
-        content: expect.objectContaining({
-          channel: 'email',
-          subject: 'Welcome to CodeBasics',
-          previewText: 'Your first course is one click away',
-          style: SPRING,
-        }),
+        variants: [
+          expect.objectContaining({
+            channel: 'email',
+            subject: 'Welcome to CodeBasics',
+            previewText: 'Your first course is one click away',
+            style: SPRING,
+          }),
+        ],
       }),
     ])
   expect(savedTexts(bodies)).toEqual(['Welcome aboard'])
@@ -209,7 +214,9 @@ test('a template replaces a written message once confirmed, and keeps a typed su
   serve({
     templates: [{ ...WELCOME, subject: '' }],
     overrides: {
-      content: { ...DRAFT.content, subject: 'My subject', doc: paragraphBlocks('Hello there') },
+      variants: [
+        { ...DRAFT.variants[0], subject: 'My subject', doc: paragraphBlocks('Hello there') },
+      ],
     },
   })
   const screen = await openEditor()
@@ -303,7 +310,7 @@ test('editing the subject keeps a saved archived topic and explains its availabi
     .toEqual([
       expect.objectContaining({
         topicId: topic.id,
-        content: expect.objectContaining({ subject: 'Revised subject' }),
+        variants: [expect.objectContaining({ subject: 'Revised subject' })],
       }),
     ])
 })

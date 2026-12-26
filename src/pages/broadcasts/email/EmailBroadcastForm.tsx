@@ -1,7 +1,7 @@
 import { Accordion, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
-import type * as z from 'zod'
+import * as z from 'zod'
 
 import { EmailContentFields, PreviewTextField } from '../../../components/EmailContentFields.tsx'
 import { MarketingEmailNotices } from '../../../components/MarketingEmailNotices.tsx'
@@ -26,22 +26,27 @@ import { useEmailSendingDomains } from './useEmailSendingDomains.ts'
 // is in every read, null while nothing is written, so the form holds it where an update may leave it
 // out.
 export const emailBroadcastUpdate = zSiteUpdateEmailBroadcastInput.extend({
-  content: zSiteUpdateEmailBroadcastInput.shape.content.required({ doc: true }),
+  variants: z
+    .array(zSiteUpdateEmailBroadcastInput.shape.variants.element.required({ doc: true }))
+    .min(1)
+    .max(1),
 })
 export type EmailBroadcastValues = z.input<typeof emailBroadcastUpdate>
 
 // The shape the form's parts are typed by (withForm): a blank email draft.
 const blankEmail: EmailBroadcastValues = {
   name: '',
-  content: {
-    channel: 'email',
-    subject: '',
-    previewText: '',
-    style: BLANK_STYLE,
-    fromName: '',
-    fromEmail: '',
-    doc: null,
-  },
+  variants: [
+    {
+      channel: 'email',
+      subject: '',
+      previewText: '',
+      style: BLANK_STYLE,
+      fromName: '',
+      doc: null,
+    },
+  ],
+  fromEmail: '',
   segmentId: null,
   topicId: null,
   integrationId: null,
@@ -59,9 +64,9 @@ export const EmailBroadcastForm = withForm({
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
     // The From and the subject, not the content: its document changes with every keystroke.
-    const fromName = useSelector(form.store, (state) => state.values.content.fromName)
-    const fromEmail = useSelector(form.store, (state) => state.values.content.fromEmail)
-    const subject = useSelector(form.store, (state) => state.values.content.subject)
+    const fromName = useSelector(form.store, (state) => state.values.variants[0]?.fromName ?? '')
+    const fromEmail = useSelector(form.store, (state) => state.values.fromEmail)
+    const subject = useSelector(form.store, (state) => state.values.variants[0]?.subject ?? '')
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const sender = useBroadcastSender('email', integrationId)
     const config = sender.selected?.config
@@ -93,7 +98,7 @@ export const EmailBroadcastForm = withForm({
               : sender.summary,
           done: sender.done,
           warn: sender.warn || verification.unverified || verification.noDomain,
-          fields: ['content.fromName', 'content.fromEmail', 'integrationId'],
+          fields: ['variants[0].fromName', 'fromEmail', 'integrationId'],
           panel: (
             <Stack gap="sm">
               <form.AppField name="integrationId">
@@ -112,7 +117,7 @@ export const EmailBroadcastForm = withForm({
                   <Accordion.Panel>
                     <Stack gap="xs">
                       <Group grow align="flex-start">
-                        <form.AppField name="content.fromName">
+                        <form.AppField name="variants[0].fromName">
                           {(field) => (
                             <field.TextField label={t(($) => $.broadcasts.fromNameLabel)} />
                           )}
@@ -122,7 +127,7 @@ export const EmailBroadcastForm = withForm({
                             is the address as the contract writes it, which the server trims and
                             checks; a saved From whose domain lost verification stays visible,
                             marked, so the reason for a hold can be seen. */}
-                        <form.AppField name="content.fromEmail">
+                        <form.AppField name="fromEmail">
                           {() => (
                             <FromAddressInputs
                               verifiedDomains={verification.verifiedDomains}
@@ -146,14 +151,14 @@ export const EmailBroadcastForm = withForm({
             summary: subject || t(($) => $.broadcasts.checklist.subjectEmpty),
             done: subject.trim() !== '',
             form,
-            fields: ['content.subject', 'content.previewText'],
+            fields: ['variants[0].subject', 'variants[0].previewText'],
             // The preview text is read after the subject in an inbox, so it is written beside it.
             panel: (
               <Stack gap="sm">
-                <form.AppField name="content.subject">
+                <form.AppField name="variants[0].subject">
                   {(field) => <field.TextField label={t(($) => $.broadcasts.subjectLabel)} />}
                 </form.AppField>
-                <PreviewTextField form={form} fields={{ previewText: 'content.previewText' }} />
+                <PreviewTextField form={form} fields={{ previewText: 'variants[0].previewText' }} />
               </Stack>
             ),
           },
@@ -164,10 +169,10 @@ export const EmailBroadcastForm = withForm({
         <EmailContentFields
           form={form}
           fields={{
-            subject: 'content.subject',
-            previewText: 'content.previewText',
-            style: 'content.style',
-            doc: 'content.doc',
+            subject: 'variants[0].subject',
+            previewText: 'variants[0].previewText',
+            style: 'variants[0].style',
+            doc: 'variants[0].doc',
           }}
           bound={NOTHING_BOUND}
           warnings={warnings}

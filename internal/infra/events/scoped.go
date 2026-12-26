@@ -2,6 +2,7 @@ package events
 
 import (
 	"context"
+	"maps"
 
 	"github.com/getsphericon/sphericon/ent"
 )
@@ -13,6 +14,51 @@ import (
 // entry is published here) instead of opening another one (ADR 0022).
 func (b *Bus) WithinScopedTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped, pub Publisher) error) error {
 	return b.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, pub Publisher, _ Enqueuer) error { return fn(ts, pub) })
+}
+
+// WithinOneEntryTx is WithinScopedTx for one action on an audited row part of whose content lives in
+// rows that are not audited: the entries fn's writes through ts record are held until fn returns, and
+// the change fn returns of that content joins the diff of the entry of the same target, so the action
+// records one. With no such entry (the write changed no audited field) the change is the entry. A nil
+// change adds nothing.
+func (b *Bus) WithinOneEntryTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped, pub Publisher) (*ent.AuditChange, error)) error {
+	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
+		held := &heldAudit{}
+		content, err := fn(s.InTx(tx, held), pub)
+		if err != nil {
+			return err
+		}
+		if content != nil {
+			held.join(s.Actor(), *content)
+		}
+		for i := range held.changes {
+			if err := pub.PublishAudit(ctx, s.WorkspaceID(), held.changes[i]); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// heldAudit keeps the scoped client's audit changes until the action is over (WithinOneEntryTx).
+type heldAudit struct{ changes []ent.AuditChange }
+
+// PublishAudit holds c (ent.AuditPublisher).
+func (h *heldAudit) PublishAudit(_ context.Context, _ int64, c ent.AuditChange) error {
+	h.changes = append(h.changes, c)
+	return nil
+}
+
+// join adds c's diff to the held change of its target, or holds c as actor's change.
+func (h *heldAudit) join(actor Actor, c ent.AuditChange) {
+	for i := range h.changes {
+		if held := &h.changes[i]; held.TargetType == c.TargetType && held.TargetID == c.TargetID {
+			maps.Copy(held.Diff, c.Diff)
+			return
+		}
+	}
+	c.Actor = actor
+	h.changes = append(h.changes, c)
 }
 
 // WithinHandOverTx is WithinScopedTx for a hand-over between two Workspaces (a Join

@@ -26,13 +26,19 @@ import (
 // jobs it writes sit in the test's queue.
 func evaluate(t *testing.T, env *testhelper.TestEnv, contactID int64, action, sourceID string) []int64 {
 	t.Helper()
+	return evaluateRecorded(t, env, contactID, action, sourceID, time.Now())
+}
+
+// evaluateRecorded is evaluate for an Event recorded at recordedAt.
+func evaluateRecorded(t *testing.T, env *testhelper.TestEnv, contactID int64, action, sourceID string, recordedAt time.Time) []int64 {
+	t.Helper()
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 	// test writes: Evaluate is the operation under test: every caller asserts which Rules fired
 	fired, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
 		ContactID:  contactID,
 		Action:     action,
 		SourceID:   sourceID,
-		RecordedAt: time.Now(),
+		RecordedAt: recordedAt,
 	})
 	require.NoError(t, err)
 	return ruleIDsOf(t, env, fired)
@@ -146,19 +152,13 @@ func TestEvaluateIgnoresAnInactiveRuleAndAnEventNoRuleTriggersOn(t *testing.T) {
 func TestEvaluateNeverReplaysAnEventRecordedBeforeActivation(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	// RuleActivatedLater was published an hour from now: an Event recorded now predates it.
-	before := evaluate(t, env, fixtures.ContactAliceID, "rule_later", "evt-before")
-
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
-	after, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
-		ContactID: fixtures.ContactAliceID, Action: "rule_later", SourceID: "evt-after", RecordedAt: time.Now().Add(2 * time.Hour),
-	})
-	require.NoError(t, err)
-
-	afterRules := ruleIDsOf(t, env, after)
+	// RuleActivatedLater was published an hour after FixturesNow: an Event recorded at that instant
+	// predates it. The wall clock passes the hour in a test reached later in the run.
+	before := evaluateRecorded(t, env, fixtures.ContactAliceID, "rule_later", "evt-before", env.FixturesNow())
+	after := evaluateRecorded(t, env, fixtures.ContactAliceID, "rule_later", "evt-after", env.FixturesNow().Add(2*time.Hour))
 
 	assert.Empty(t, before)
-	assert.Equal(t, []int64{fixtures.RuleActivatedLaterID}, afterRules)
+	assert.Equal(t, []int64{fixtures.RuleActivatedLaterID}, after)
 }
 
 func TestEvaluateFiresNothingForAnotherWorkspacesContact(t *testing.T) {

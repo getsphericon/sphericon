@@ -192,7 +192,7 @@ func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 	id := int64(fixtures.BroadcastSmsDraftID)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := c.SiteSMSBroadcastsUpdate(t.Context(), testhelper.SiteSMSEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateSMSBroadcastInput) {
-		in.Content.Text = `Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
+		in.Variants[0].Text = `Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
 			`Yours: https://{{ contact.shop }}/offer`
 	}), siteapi.SiteSMSBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
@@ -213,9 +213,9 @@ func TestATelegramReviewListsItsLinksButtonsAndImage(t *testing.T) {
 	id := int64(fixtures.BroadcastTelegramDraftID)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := c.SiteTelegramBroadcastsUpdate(t.Context(), testhelper.SiteTelegramEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateTelegramBroadcastInput) {
-		in.Content.Text = `The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`
-		in.Content.ImageURL = "https://cdn.shopfront.io/cover.png"
-		in.Content.Buttons = []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}
+		in.Variants[0].Text = `The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`
+		in.Variants[0].ImageURL = "https://cdn.shopfront.io/cover.png"
+		in.Variants[0].Buttons = []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}
 	}), siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 

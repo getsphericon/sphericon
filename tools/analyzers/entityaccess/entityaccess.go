@@ -116,6 +116,7 @@ var owners = map[string]string{
 	"Broadcast":                     broadcastsPath,
 	"BroadcastAuthor":               broadcastsPath,
 	"BroadcastRecipient":            broadcastsPath,
+	"BroadcastVariant":              broadcastsPath,
 	"CapturedMessage":               "internal/domain/sending/capturedmessages",
 	"Confirmation":                  "internal/domain/contacts/confirmations",
 	"ConsentRecord":                 "internal/domain/identity/consentrecords",

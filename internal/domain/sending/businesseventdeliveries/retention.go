@@ -14,7 +14,7 @@ import (
 const settledLifetime = 30 * 24 * time.Hour
 
 // PruneSettled deletes, across Workspaces and in bounded batches, the Business event deliveries that
-// settled more than 30 days ago: applied, invalid, ignored and discarded ones, and a Conflict a Member acknowledged.
+// settled more than 30 days ago: applied, invalid, ignored and discarded ones, and a Conflict a Member acknowledged or the deletion of its Connection settled.
 // A waiting or failed delivery and an unacknowledged Conflict have not settled, and stay whatever their age.
 func (m *Module) PruneSettled(ctx context.Context) (int, error) {
 	settledBefore := businesseventdelivery.SettledAtLTE(m.now().Add(-settledLifetime))

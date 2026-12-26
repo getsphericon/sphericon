@@ -23,11 +23,11 @@ func buttonsOf(b ...siteapi.TelegramButtonInput) []siteapi.TelegramButtonInput {
 
 // createTelegramBroadcast creates a Telegram Broadcast of Acme to every Contact through Telegram's
 // endpoint, with content and through integration when one is named.
-func createTelegramBroadcast(t *testing.T, c *siteapi.Client, content siteapi.TelegramBroadcastContentInput, integration *siteapi.EntityID) (*siteapi.SiteTelegramBroadcastResource, error) {
+func createTelegramBroadcast(t *testing.T, c *siteapi.Client, content siteapi.TelegramBroadcastVariantInput, integration *siteapi.EntityID) (*siteapi.SiteTelegramBroadcastResource, error) {
 	t.Helper()
-	content.Channel = siteapi.TelegramBroadcastContentInputChannelTelegram
+	content.Channel = siteapi.TelegramBroadcastVariantInputChannelTelegram
 	in := &siteapi.SiteCreateTelegramBroadcastInput{
-		Name: "News", Content: siteapi.NewOptTelegramBroadcastContentInput(content),
+		Name: "News", Variants: []siteapi.TelegramBroadcastVariantInput{content},
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}
 	if integration != nil {
@@ -59,13 +59,13 @@ func TestSiteTelegramBroadcastIsCreatedWithItsTextAndReadsOnlyTelegramFields(t *
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	botID := idStr(testhelper.Key(bot.Integration.ID))
 
-	made, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastContentInput{Text: siteapi.NewOptString("Hello <b>{{ first_name }}</b>")}, &botID)
+	made, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastVariantInput{Text: siteapi.NewOptString("Hello <b>{{ first_name }}</b>")}, &botID)
 	require.NoError(t, err)
 	read, err := telegramRead(t, c, made.ID)
 	require.NoError(t, err)
 	resource, stats := testhelper.JSONKeys(t, read), testhelper.JSONKeys(t, &read.Stats)
 
-	assert.Equal(t, "Hello <b>{{ first_name }}</b>", read.Content.Text)
+	assert.Equal(t, "Hello <b>{{ first_name }}</b>", read.Variants[0].Text)
 	assert.Equal(t, siteapi.NewNilEntityID(botID), read.IntegrationID)
 	assert.NotContains(t, resource, "warnings", "email's lint does not apply to a text")
 	assert.NotContains(t, resource, "channel", "the Channel is the endpoint's")
@@ -86,9 +86,9 @@ func TestSiteTelegramBroadcastCreatedWithANameOnlyTakesTelegramsDefaults(t *test
 		siteapi.SiteTelegramBroadcastsCreateParams{WorkspaceID: acme()})
 
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteTelegramBroadcastContent{
-		Channel: siteapi.SiteTelegramBroadcastContentChannelTelegram, Buttons: []siteapi.TelegramButton{}, LinkPreview: true,
-	}, made.Content)
+	assert.Equal(t, siteapi.SiteTelegramBroadcastVariant{
+		ID: made.Variants[0].ID, Channel: siteapi.SiteTelegramBroadcastVariantChannelTelegram, Buttons: []siteapi.TelegramButton{}, LinkPreview: true,
+	}, made.Variants[0])
 	assert.True(t, made.SegmentID.Null, "its audience is chosen later")
 }
 
@@ -140,7 +140,7 @@ func TestSiteTelegramBroadcastRefusesAnEmailIntegration(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	email := idStr(fixtures.IntegrationAcmeDefaultID)
 
-	_, created := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastContentInput{Text: siteapi.NewOptString("Hello")}, &email)
+	_, created := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastVariantInput{Text: siteapi.NewOptString("Hello")}, &email)
 	saved := telegramSave(t, c, idStr(fixtures.BroadcastTelegramDraftID), func(in *siteapi.SiteUpdateTelegramBroadcastInput) {
 		in.IntegrationID = siteapi.NewNilEntityID(email)
 	})
@@ -170,7 +170,7 @@ func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoT
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	botID := idStr(testhelper.Key(bot.Integration.ID))
 	create := func(text string, integration *siteapi.EntityID) siteapi.EntityID {
-		b, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastContentInput{Text: siteapi.NewOptString(text)}, integration)
+		b, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastVariantInput{Text: siteapi.NewOptString(text)}, integration)
 		require.NoError(t, err)
 		return b.ID
 	}
@@ -203,7 +203,7 @@ func TestSiteTelegramBroadcastCarriesTheMessageContentOfAStep(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	botID := idStr(testhelper.Key(bot.Integration.ID))
-	made, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastContentInput{
+	made, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastVariantInput{
 		Text:              siteapi.NewOptString("Hi"),
 		ImageURL:          siteapi.NewOptString("https://cdn.example.com/a.png"),
 		Buttons:           buttonsOf(siteapi.TelegramButtonInput{Label: "Open", URL: "https://example.com/a"}),
@@ -211,13 +211,13 @@ func TestSiteTelegramBroadcastCarriesTheMessageContentOfAStep(t *testing.T) {
 		UnsubscribeButton: siteapi.NewOptString("Stop"),
 	}, &botID)
 	require.NoError(t, err)
-	read := func() siteapi.SiteTelegramBroadcastContent {
+	read := func() siteapi.SiteTelegramBroadcastVariant {
 		b, err := telegramRead(t, c, made.ID)
 		require.NoError(t, err)
-		return b.Content
+		return b.Variants[0]
 	}
-	edit := func(change func(*siteapi.SiteTelegramBroadcastContentInput)) error {
-		return telegramSave(t, c, made.ID, func(in *siteapi.SiteUpdateTelegramBroadcastInput) { change(&in.Content) })
+	edit := func(change func(*siteapi.SiteTelegramBroadcastVariantInput)) error {
+		return telegramSave(t, c, made.ID, func(in *siteapi.SiteUpdateTelegramBroadcastInput) { change(&in.Variants[0]) })
 	}
 
 	stored := read()
@@ -226,14 +226,14 @@ func TestSiteTelegramBroadcastCarriesTheMessageContentOfAStep(t *testing.T) {
 	assert.False(t, stored.LinkPreview)
 	assert.Equal(t, "Stop", stored.UnsubscribeButton)
 
-	require.NoError(t, edit(func(in *siteapi.SiteTelegramBroadcastContentInput) { in.Text = "Hello" }))
+	require.NoError(t, edit(func(in *siteapi.SiteTelegramBroadcastVariantInput) { in.Text = "Hello" }))
 	kept := read()
 	assert.Equal(t, "Hello", kept.Text)
 	assert.Equal(t, stored.ImageURL, kept.ImageURL, "a field written back as read keeps its value")
 	assert.Equal(t, stored.Buttons, kept.Buttons)
 	assert.False(t, kept.LinkPreview)
 
-	require.NoError(t, edit(func(in *siteapi.SiteTelegramBroadcastContentInput) {
+	require.NoError(t, edit(func(in *siteapi.SiteTelegramBroadcastVariantInput) {
 		in.ImageURL, in.Buttons, in.LinkPreview, in.UnsubscribeButton = "", []siteapi.TelegramButtonInput{}, true, " "
 	}))
 	cleared := read()
@@ -242,8 +242,8 @@ func TestSiteTelegramBroadcastCarriesTheMessageContentOfAStep(t *testing.T) {
 	assert.True(t, cleared.LinkPreview)
 	assert.Empty(t, cleared.UnsubscribeButton, "a blank label removes the button")
 
-	badImage := edit(func(in *siteapi.SiteTelegramBroadcastContentInput) { in.ImageURL = "http://example.com/a.png" })
-	badButton := edit(func(in *siteapi.SiteTelegramBroadcastContentInput) {
+	badImage := edit(func(in *siteapi.SiteTelegramBroadcastVariantInput) { in.ImageURL = "http://example.com/a.png" })
+	badButton := edit(func(in *siteapi.SiteTelegramBroadcastVariantInput) {
 		in.Buttons = []siteapi.TelegramButtonInput{{Label: "x", URL: "javascript:1"}}
 	})
 	testhelper.SiteRefusal(t, badImage, http.StatusBadRequest, "an image is an https URL")
@@ -258,7 +258,7 @@ func TestSiteTelegramBroadcastScheduleKnowsTheCaptionLimit(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	botID := idStr(testhelper.Key(bot.Integration.ID))
 	scheduled := func(text, image string) error {
-		in := siteapi.TelegramBroadcastContentInput{Text: siteapi.NewOptString(text)}
+		in := siteapi.TelegramBroadcastVariantInput{Text: siteapi.NewOptString(text)}
 		if image != "" {
 			in.ImageURL = siteapi.NewOptString(image)
 		}

@@ -249,6 +249,18 @@ func (f BroadcastRecipientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastRecipientMutation", m)
 }
 
+// The BroadcastVariantFunc type is an adapter to allow the use of ordinary
+// function as BroadcastVariant mutator.
+type BroadcastVariantFunc func(context.Context, *ent.BroadcastVariantMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BroadcastVariantFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BroadcastVariantMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastVariantMutation", m)
+}
+
 // The BusinessEventDeliveryFunc type is an adapter to allow the use of ordinary
 // function as BusinessEventDelivery mutator.
 type BusinessEventDeliveryFunc func(context.Context, *ent.BusinessEventDeliveryMutation) (ent.Value, error)

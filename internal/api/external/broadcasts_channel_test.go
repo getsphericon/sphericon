@@ -24,14 +24,14 @@ func TestExternalBroadcastIsCreatedOnTheChannelOfItsEndpoint(t *testing.T) {
 	// test writes: the create over /api is the operation under test: the channel rules of the created Broadcast
 	b, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Launch",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
+		Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Subject: externalapi.NewOptString("Hello")}),
 		SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	read, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.EmailBroadcastsGetParams{BroadcastID: b.Response.ID})
 	require.NoError(t, err)
 
-	assert.Equal(t, "Hello", b.Response.Content.Subject)
+	assert.Equal(t, "Hello", b.Response.Variants[0].Subject)
 	assert.Equal(t, externalapi.EmailBroadcastResourceChannelEmail, read.Channel)
 	assert.Equal(t, "Launch", read.Name)
 }

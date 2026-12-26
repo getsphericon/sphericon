@@ -142,14 +142,19 @@ type KeyRotation struct {
 // it. The writes are audited like any other; the keys themselves never reach an entry.
 //
 // A provider the app points at the hook (a Telegram bot that holds its webhook, an SMS sender whose
-// callbacks the app registered) is pointed at the new URL first, as it was before the overlap; its
-// refusal refuses the rotation and the old key stays. A deleted Integration keeps its key: it is
-// ErrNotFound, as an unknown id is.
+// callbacks the app registered) is pointed at the new URL first, before the lock is taken; its
+// refusal refuses the rotation and the old key stays. A sender or an account that changed while the
+// Provider was asked is ErrRevisionChanged, and a rotation that is not saved points the Provider back
+// (undoHook). A deleted Integration keeps its key: it is ErrNotFound, as an unknown id is.
 func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRotation, error) {
 	key := credentials.GenerateIngestKey()
+	asked, err := m.askToRepoint(ctx, s, id, key)
+	if err != nil {
+		return KeyRotation{}, err
+	}
 	var row *ent.Integration
 	var rotation KeyRotation
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			current, err := m.editable(ctx, ts, id)
@@ -157,26 +162,10 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 				return err
 			}
 			now := m.now().Truncate(time.Microsecond)
-			running, err := ts.IntegrationKeyRotation().Query().
-				Where(integrationkeyrotation.IntegrationID(id), integrationkeyrotation.PreviousKeyExpiresAtGT(now)).
-				Exist(ctx)
-			if err != nil {
+			if err := refuseRunningRotation(ctx, ts, id, now); err != nil {
 				return err
 			}
-			if running {
-				return errKeyRotationInProgress
-			}
-			kind, err := m.kindOfRow(ctx, current)
-			if err != nil {
-				return err
-			}
-			var sealed *string
-			if kind.hooked != nil {
-				err = kind.hooked.repoint(ctx, m, ts, current, key)
-			} else {
-				sealed, err = m.repointGeneric(ctx, ts, current, key)
-			}
-			if err != nil {
+			if err := m.requireStillAsked(ctx, ts, asked, current); err != nil {
 				return err
 			}
 			// A completed rotation's record is dropped, as the Event source's expired Key is: the
@@ -196,16 +185,57 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 			}
 			rotation = KeyRotation{ID: started.ID, StartedAt: started.StartedAt, PreviousKeyExpiresAt: started.PreviousKeyExpiresAt}
 			upd := ts.Integration().UpdateOneID(id).Where(integration.DiscardedAtIsNil()).SetIngestKey(key)
-			if sealed != nil {
-				upd.SetConfigEncrypted(*sealed)
+			if asked.sealed != nil {
+				upd.SetConfigEncrypted(*asked.sealed)
 			}
 			row, err = upd.Save(ctx)
 			return err
 		})
 	})
 	if err != nil {
+		m.undoHook(ctx, s, id, asked.hook)
 		return KeyRotation{}, db.NotFoundAs(err, ErrNotFound)
 	}
 	rotation.View, err = m.viewOf(ctx, s, row)
 	return rotation, err
+}
+
+// askToRepoint points the Provider of the Integration id at the hook of key, before the rotation
+// takes the Workspace lock. It names no sender as read for one the app never points a Provider at,
+// which no change meanwhile can refuse.
+func (m *Module) askToRepoint(ctx context.Context, s *ent.Scoped, id int64, key string) (askedEdit, error) {
+	row, err := m.editable(ctx, s, id)
+	if err != nil {
+		return askedEdit{}, err
+	}
+	// A rotation during an overlap asks the Provider nothing.
+	if err := refuseRunningRotation(ctx, s, id, m.now()); err != nil {
+		return askedEdit{}, err
+	}
+	kind, err := m.kindOfRow(ctx, row)
+	if err != nil || (kind.hooked == nil && !row.Channel.SetsUpSMSAccount()) {
+		return askedEdit{}, err
+	}
+	basis, err := m.accountBasis(ctx, s, row.ConnectionID)
+	if err != nil {
+		return askedEdit{}, err
+	}
+	asked := askedEdit{read: row, basis: basis}
+	if kind.hooked != nil {
+		asked.hook, err = kind.hooked.repoint(ctx, m, s, row, key)
+	} else {
+		asked.sealed, asked.hook, err = m.repointGeneric(ctx, s, row, key)
+	}
+	return asked, err
+}
+
+// refuseRunningRotation is errKeyRotationInProgress while the overlap of the last rotation runs.
+func refuseRunningRotation(ctx context.Context, s *ent.Scoped, id int64, now time.Time) error {
+	running, err := s.IntegrationKeyRotation().Query().
+		Where(integrationkeyrotation.IntegrationID(id), integrationkeyrotation.PreviousKeyExpiresAtGT(now)).
+		Exist(ctx)
+	if err == nil && running {
+		return errKeyRotationInProgress
+	}
+	return err
 }

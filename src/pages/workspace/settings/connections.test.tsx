@@ -166,6 +166,7 @@ test('pauses an account and shows senders that block deletion', async () => {
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: false,
       adAudiences: false,
+      discardedDeliveries: 0,
       deleteBlockedBy: 'senders',
       senders: [{ id: testId(13), name: 'Main number' }],
     }),
@@ -202,12 +203,39 @@ async function openReviewUses(screen: Screen) {
   return screen.getByRole('dialog', { name: 'Review uses' })
 }
 
+test('says how many deliveries deleting a connection discards', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  worker.use(
+    getSiteInstanceGetReleaseMockHandler({}),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([reviewedAccount]),
+    getSiteConnectionsDependenciesMockHandler({
+      topicSubscriptions: false,
+      adAudiences: false,
+      discardedDeliveries: 2,
+      deleteBlockedBy: null,
+      senders: [],
+    }),
+  )
+  const { screen } = await renderApp(
+    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
+  )
+  const review = await openReviewUses(screen)
+  await review.getByRole('button', { name: 'Delete connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Delete connection' })
+  await expect
+    .element(dialog.getByText('2 unprocessed deliveries will be discarded.', { exact: false }))
+    .toBeVisible()
+  await expectAccessible()
+})
+
 test('refreshes affected uses when deletion is refused after a sender was attached', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const sender = { id: testId(13), name: 'Newly attached sender' }
   let uses: SiteConnectionDependencies = {
     topicSubscriptions: false,
     adAudiences: false,
+    discardedDeliveries: 0,
     deleteBlockedBy: null,
     senders: [],
   }
@@ -232,6 +260,7 @@ test('refreshes affected uses when deletion is refused after a sender was attach
   uses = {
     topicSubscriptions: false,
     adAudiences: false,
+    discardedDeliveries: 0,
     deleteBlockedBy: 'senders',
     senders: [sender],
   }
@@ -277,6 +306,7 @@ test('lets a read-only Member review a clear account without offering removal', 
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: false,
       adAudiences: false,
+      discardedDeliveries: 0,
       deleteBlockedBy: null,
       senders: [],
     }),
@@ -392,6 +422,7 @@ test('shows operator management and only permits the controls granted to the wor
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: false,
       adAudiences: false,
+      discardedDeliveries: 0,
       deleteBlockedBy: 'managed',
       senders: [],
     }),

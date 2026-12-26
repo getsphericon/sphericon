@@ -27,7 +27,7 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 
 	// test writes: the SMS Broadcast is created and keeps its text
 	made, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSMSBroadcastInput{
-		Name: "Flash sale", Content: testhelper.ExternalSMSContent("Hi {{ first_name }}"),
+		Name: "Flash sale", Variants: testhelper.ExternalSMSVariants("Hi {{ first_name }}"),
 		IntegrationID: externalapi.NewOptNilEntityID(entityIDString(twilio)),
 		SegmentID:     externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
@@ -45,7 +45,7 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 	require.NoError(t, err)
 	deleted := c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(twilio)})
 
-	assert.Equal(t, "Hi {{ first_name }}", made.Response.Content.Text)
+	assert.Equal(t, "Hi {{ first_name }}", made.Response.Variants[0].Text)
 	require.NoError(t, tested)
 	assert.Equal(t, []string{"+14155550199"}, lo.Map(env.SMS.Texts(), func(m testhelper.Text, _ int) string { return m.To }))
 	testhelper.ExternalRefusal(t, badNumber, http.StatusBadRequest)
@@ -69,18 +69,18 @@ func TestExternalSMSBroadcastIsReadAndUpdatedThroughItsOwnEndpoints(t *testing.T
 	ctx := t.Context()
 	c := env.ExternalScoped(t, authorScopes...)
 	id := entityIDString(fixtures.BroadcastSmsDraftID)
-	untracked := externalapi.SMSBroadcastContentInput{Channel: externalapi.SMSBroadcastContentInputChannelSMS, LinkTracking: externalapi.NewOptBool(false)}
+	untracked := externalapi.UpdateSMSBroadcastVariantInput{Channel: externalapi.UpdateSMSBroadcastVariantInputChannelSMS, LinkTracking: externalapi.NewOptBool(false)}
 
 	before, err := testhelper.GetSMSBroadcast(ctx, c, externalapi.SMSBroadcastsGetParams{BroadcastID: id})
 	require.NoError(t, err)
 	// test writes: the link tracking written is set and the text left out is kept
-	updated, err := testhelper.UpdateSMSBroadcast(ctx, c, &externalapi.UpdateSMSBroadcastInput{Content: externalapi.NewOptSMSBroadcastContentInput(untracked)},
+	updated, err := testhelper.UpdateSMSBroadcast(ctx, c, &externalapi.UpdateSMSBroadcastInput{Variants: []externalapi.UpdateSMSBroadcastVariantInput{untracked}},
 		externalapi.SMSBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(before.Revision)), BroadcastID: id})
 	require.NoError(t, err)
-	content := testhelper.JSONKeys(t, &updated.Content)
+	content := testhelper.JSONKeys(t, &updated.Variants[0])
 
-	assert.True(t, before.Content.LinkTracking)
-	assert.False(t, updated.Content.LinkTracking, "the link tracking written is set")
-	assert.Equal(t, "Hello", updated.Content.Text, "the text left out is kept")
-	assert.Equal(t, []string{"channel", "linkTracking", "text"}, content)
+	assert.True(t, before.Variants[0].LinkTracking)
+	assert.False(t, updated.Variants[0].LinkTracking, "the link tracking written is set")
+	assert.Equal(t, "Hello", updated.Variants[0].Text, "the text left out is kept")
+	assert.Equal(t, []string{"channel", "id", "linkTracking", "text"}, content)
 }

@@ -39,12 +39,12 @@ func TestExternalBroadcastsAreCreatedAsDraftsAndEditedWhileDraft(t *testing.T) {
 
 	// test writes: the draft is created with its subject and no Segment
 	b, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
-		Name:    "Spring sale",
-		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news")}),
+		Name:     "Spring sale",
+		Variants: testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Subject: externalapi.NewOptString("Big news")}),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastSendStateDraft, b.Response.SendState)
-	assert.Equal(t, "Big news", b.Response.Content.Subject)
+	assert.Equal(t, "Big news", b.Response.Variants[0].Subject)
 	assert.True(t, b.Response.SegmentID.IsNull(), "no Segment yet")
 
 	_, err = testhelper.GetEmailBroadcast(ctx, c, externalapi.EmailBroadcastsGetParams{BroadcastID: b.Response.ID})
@@ -81,9 +81,9 @@ func TestExternalBroadcastsUpdateClearsANullAndKeepsAnAbsentField(t *testing.T) 
 	var none externalapi.OptNilString
 	none.SetToNull()
 	// test writes: a null clears the From name and the Segment is kept
-	got, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromName: none})}, params)
+	got, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Variants: testhelper.ExternalEmailVariantEdit(externalapi.UpdateEmailBroadcastVariantInput{FromName: none})}, params)
 	require.NoError(t, err)
-	assert.Empty(t, got.Content.FromName.Or(""), "a null clears the From name")
+	assert.Empty(t, got.Variants[0].FromName.Or(""), "a null clears the From name")
 	assert.Equal(t, externalapi.NewNilEntityID(proSegment), got.SegmentID, "an absent Segment is kept")
 }
 

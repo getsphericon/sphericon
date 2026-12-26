@@ -48,12 +48,12 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAtItsOwnAddressAndSc
 	cases := []struct {
 		channel, create, patch, field, want string
 	}{
-		{"email", `{"name":"Spring","segmentId":"` + segment + `","content":{"channel":"email","subject":"Hello"}}`,
-			`{"name":"Spring v2","content":{"channel":"email","subject":"Edited"}}`, "subject", "Edited"},
-		{"sms", `{"name":"Flash","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(sms.ID), 10) + `","content":{"channel":"sms","text":"Hi"}}`,
-			`{"name":"Flash v2","content":{"channel":"sms","text":"Edited"}}`, "text", "Edited"},
-		{"telegram", `{"name":"News","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(bot.Integration.ID), 10) + `","content":{"channel":"telegram","text":"Hi"}}`,
-			`{"name":"News v2","content":{"channel":"telegram","text":"Edited"}}`, "text", "Edited"},
+		{"email", `{"name":"Spring","segmentId":"` + segment + `","variants":[{"channel":"email","subject":"Hello"}]}`,
+			`{"name":"Spring v2","variants":[{"channel":"email","subject":"Edited"}]}`, "subject", "Edited"},
+		{"sms", `{"name":"Flash","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(sms.ID), 10) + `","variants":[{"channel":"sms","text":"Hi"}]}`,
+			`{"name":"Flash v2","variants":[{"channel":"sms","text":"Edited"}]}`, "text", "Edited"},
+		{"telegram", `{"name":"News","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(bot.Integration.ID), 10) + `","variants":[{"channel":"telegram","text":"Hi"}]}`,
+			`{"name":"News v2","variants":[{"channel":"telegram","text":"Edited"}]}`, "text", "Edited"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.channel, func(t *testing.T) {
@@ -76,7 +76,7 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAtItsOwnAddressAndSc
 				map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
 			require.Equal(t, http.StatusOK, patched.Code, patched.Body.String())
 			after := bodyOf(t, patched)
-			assert.Equal(t, tc.want, after["content"].(map[string]any)[tc.field])
+			assert.Equal(t, tc.want, after["variants"].([]any)[0].(map[string]any)[tc.field])
 			assert.NotEqual(t, read.Header().Get("ETag"), patched.Header().Get("ETag"), "a write moves the Revision")
 
 			scheduled := send(t, env, bearer, http.MethodPost, own+"/"+id+"/schedule",
@@ -96,9 +96,9 @@ func TestExternalBroadcastBodyThatDoesNotMatchItsChannelIsRefusedWithAPointer(t 
 	headers := map[string]string{"Content-Type": jsonType}
 
 	// An SMS Broadcast carrying email's content.
-	wrongContent := send(t, env, bearer, http.MethodPost, "/api/sms-broadcasts", `{"name":"x","content":{"channel":"email","subject":"s"}}`, headers)
+	wrongContent := send(t, env, bearer, http.MethodPost, "/api/sms-broadcasts", `{"name":"x","variants":[{"channel":"email","subject":"s"}]}`, headers)
 	// A field that is no field of the Channel's body.
-	unknownField := send(t, env, bearer, http.MethodPost, "/api/email-broadcasts", `{"name":"x","content":{"channel":"email","text":"nope"}}`, headers)
+	unknownField := send(t, env, bearer, http.MethodPost, "/api/email-broadcasts", `{"name":"x","variants":[{"channel":"email","text":"nope"}]}`, headers)
 
 	for name, rec := range map[string]*httptest.ResponseRecorder{"wrong content": wrongContent, "unknown field": unknownField} {
 		assert.Equal(t, http.StatusBadRequest, rec.Code, "%s: %s", name, rec.Body.String())
@@ -106,7 +106,7 @@ func TestExternalBroadcastBodyThatDoesNotMatchItsChannelIsRefusedWithAPointer(t 
 		assert.NotEmpty(t, got, "%s names the field: %s", name, rec.Body.String())
 	}
 	wrongPointers := pointers(t, wrongContent)
-	assert.Contains(t, wrongPointers, "/content/subject", "email's subject is no field of SMS's content")
+	assert.Contains(t, wrongPointers, "/variants/0/subject", "email's subject is no field of SMS's content")
 }
 
 // A Channel's address does not find a Broadcast of another Channel: an update of an email Broadcast

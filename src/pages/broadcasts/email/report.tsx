@@ -11,6 +11,7 @@ import type {
 } from '../../../generated/site-orval/models.ts'
 import { getSiteEmailBroadcastsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
+import { variantOf } from '../../../utils/broadcastVariant.ts'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
 import type { ReportTab } from '../report.tsx'
@@ -20,7 +21,7 @@ import { EmailMessage } from './EmailMessage.tsx'
 // The subject, when it tells more than the name above it: none when it is the name or starts with
 // it, which only repeats the title.
 function subjectLine(broadcast: SiteEmailBroadcastResource): string | null {
-  const subject = broadcast.content.subject.trim()
+  const subject = variantOf(broadcast).subject.trim()
   return subject.toLowerCase().startsWith(broadcast.name.trim().toLowerCase()) ? null : subject
 }
 
@@ -66,7 +67,7 @@ function EmailBroadcastReport() {
   return (
     <BroadcastReportView
       broadcast={broadcast}
-      channel={broadcast.content.channel}
+      channel="email"
       stats={broadcast.stats}
       hardBounces={broadcast.stats.hardBouncedCount}
       figures={useEmailFigures(broadcast.stats)}
@@ -81,7 +82,7 @@ function EmailBroadcastReport() {
       }
       preview={
         <BroadcastPreviewButton>
-          <EmailMessage content={broadcast.content} />
+          <EmailMessage content={variantOf(broadcast)} fromEmail={broadcast.fromEmail} />
         </BroadcastPreviewButton>
       }
     />

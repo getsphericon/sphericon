@@ -28,7 +28,7 @@ func TestRequestConstructorsDeduplicateTheSameLogicalSend(t *testing.T) {
 
 	builders := map[string]func() outboundmessages.Request{
 		"broadcast recipient": func() outboundmessages.Request {
-			return broadcastRequest(bc, rec, contact)
+			return broadcastRequest(bc, env.VariantOf(ctx, bc.ID), rec, contact)
 		},
 		"automation step": func() outboundmessages.Request {
 			return automationStep(automation, run, welcomeFirstEmailStepID, nil, contact, outboundmessages.EmailContent{Subject: "Hi", Body: "<p>Hi</p>"}, outboundmessages.Waited{})

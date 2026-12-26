@@ -204,7 +204,10 @@ function AccountSections({
   const access = usePageAccess({ workspace, connection, senders })
   return (
     <Stack gap="lg">
-      <AccountStanding standing={connection.standing} />
+      <AccountStanding
+        standing={connection.standing}
+        sendQuotaPermission={provider?.sendQuotaPermission}
+      />
       <ConnectionLimit workspaceId={workspace.id} connection={connection} canManage={canManage} />
       {provider && <ProviderAbout provider={provider} />}
       <SendingAccountAccess {...section} access={access} />

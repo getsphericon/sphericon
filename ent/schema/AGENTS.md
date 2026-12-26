@@ -104,8 +104,8 @@
   unique key it references), then each foreign key added `NOT VALID` in a migration that runs in a
   transaction (`check:upgrade` refuses `ADD CONSTRAINT` under `NO TRANSACTION`: the runner bounds the
   lock wait only inside a transaction), then a `NO TRANSACTION` migration that `VALIDATE`s it and
-  drops the indexes it makes redundant last (`firing_owner_key*.sql`; the two-file `message_owner_keys`
-  precedent is not an example: `check:upgrade` lints only the migrations a PR adds, so it never read that one).
+  drops the indexes it makes redundant last (`*_owner_key_indexes.sql`, `*_owner_keys.sql` and
+  `*_owner_keys_validate.sql`, right after `*_init.sql`, show the order).
   The index that serves such an edge leads with `workspace_id`: `index.Fields("workspace_id", "x_id")`, and a unique key over the edge column starts with
   `workspace_id` too; `check:schema` names an edge without one (`fk-without-index`).
   An index costs every write of its table, so an edge goes without one of its own, by an exclusion in

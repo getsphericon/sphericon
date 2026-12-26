@@ -117,7 +117,9 @@ func APITokenActor(token ActorToken) Actor {
 const (
 	// ActionAPITokenBootstrap: the Instance's bootstrap token minted its one API token (ADR 0373); the
 	// actor is the system and the diff names the scopes.
-	ActionAPITokenBootstrap     = "api_token.bootstrap"
+	ActionAPITokenBootstrap = "api_token.bootstrap"
+	// ActionBroadcastUpdate: an edit of only a draft's content, which lives in the unaudited rows of its Variants (ADR 0152).
+	ActionBroadcastUpdate       = "broadcast.update"
 	ActionConnectionConfigure   = "connection.configure"
 	ActionConnectionSetupFailed = "connection.setup_failed"
 	// ActionAdAudienceEnable and the three after it are a Member's operations on an Ad audience (ADR 0402).

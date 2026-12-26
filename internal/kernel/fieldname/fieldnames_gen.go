@@ -481,6 +481,7 @@ const (
 	ValueKind                                     = "valueKind"
 	Values                                        = "values"
 	Variables                                     = "variables"
+	Variants                                      = "variants"
 	Verified                                      = "verified"
 	Version                                       = "version"
 	VersionID                                     = "versionId"

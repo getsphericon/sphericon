@@ -40,6 +40,28 @@ func TestSiteCatalogServesAMadeUpSendingProviderFromItsManifest(t *testing.T) {
 	assert.Contains(t, entry.InboundAdapters[0].SecretSchema, `"secret"`)
 }
 
+// The permission that reads the send quota is the Provider's word for it, from its manifest.
+func TestSiteCatalogNamesTheSendQuotaPermissionOfTheManifest(t *testing.T) {
+	naming := testhelper.FixtureSendingManifest()
+	naming.SendQuotaPermission = "read-quota"
+	silent := proto.CloneOf(naming)
+	silent.ProviderId, silent.SendQuotaPermission = "fixture-quiet", ""
+
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{naming, silent})))
+	catalog, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+	})
+	require.NoError(t, err)
+	permissions := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, siteapi.OptString) {
+		return entry.ProviderID, entry.SendQuotaPermission
+	})
+
+	assert.Equal(t, map[string]siteapi.OptString{
+		testhelper.FixtureSendingProviderID: siteapi.NewOptString("read-quota"),
+		"fixture-quiet":                     {},
+	}, permissions)
+}
+
 // The steps of an account's setup come from the Channel, the Capabilities and the Inbound adapters
 // of its Provider, never from its id (ADR 0319).
 func TestSiteCatalogSetupStepsComeFromChannelsCapabilitiesAndInboundAdapters(t *testing.T) {
