@@ -55,24 +55,23 @@ func TestSiteMessagesListFilters(t *testing.T) {
 func TestSiteMessagesListSaysHowAMessageEnded(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	list := func(address string) siteapi.SiteMessageResource {
+	message := func(address string, id int64) siteapi.SiteMessageResource {
 		res, err := c.SiteMessagesList(t.Context(), siteapi.SiteMessagesListParams{
 			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 			Search:      siteapi.NewOptString(address),
 		})
 		require.NoError(t, err)
-		require.NotEmpty(t, res.Items)
-		return res.Items[0]
+		found, ok := lo.Find(res.Items, func(item siteapi.SiteMessageResource) bool { return testhelper.Key(item.ID) == id })
+		require.True(t, ok)
+		return found
 	}
 
-	skipped := list(fixtures.OutboundMessageSkippedDestination)
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.OutboundMessageSkippedID), skipped.ID)
+	skipped := message(fixtures.OutboundMessageSkippedDestination, fixtures.OutboundMessageSkippedID)
 	assert.Equal(t, siteapi.MessageDeliveryStateSkipped, skipped.DeliveryState)
 	assert.Equal(t, siteapi.NewNilSkippedReason(siteapi.SkippedReasonSuppressed), skipped.SkippedReason)
 	assert.True(t, skipped.Error.Null)
 
-	failed := list("noah.js@")
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.OutboundMessageFailedID), failed.ID)
+	failed := message("noah.js@", fixtures.OutboundMessageFailedID)
 	assert.Equal(t, siteapi.MessageKindTransactional, failed.Kind)
 	assert.Equal(t, siteapi.ChannelStateChannelEmail, failed.Channel)
 	assert.Equal(t, siteapi.NewNilString("provider timeout"), failed.Error)
