@@ -5,8 +5,8 @@ How a maintainer's change reaches `main`. An outside contributor follows "Outsid
 
 ## Straight on `main`
 
-For maintainers, documentation-only changes and simple one-file fixes land directly on `main`. Run
-the checks that cover the change, then push from its worktree:
+For maintainers, documentation-only changes and simple one-file fixes land directly on `main`, pushed
+from their worktree:
 
 ```sh
 git fetch origin && git rebase origin/main && git push origin HEAD:main

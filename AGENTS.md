@@ -93,26 +93,20 @@ Frontend tests: `mise run test:watch`. The TypeSpec contract decorators (`typesp
 
 ### Run only what the change touches
 
-The full `mise run check` and `mise run test` are CI's job, not the machine's: they are heavy, and
-several agents share one. Locally run the part that covers the change, and leave the rest to the
-CI run.
+The full `mise run check` and `mise run test` are CI's job. During the work, run the part that covers the
+change:
 
 - Tests: the packages the change touches and the ones that import them
   (`mise run test -- ./internal/foo/...`, or `-run <name>` for one test); on the frontend the
-  affected test files (`mise run test:frontend:logic`, or vitest on a path). For changes to shared code or the test harness, run focused tests of the affected behavior.
-  Full suites run only in CI. A compile error shows with `mise run check:vet`: go vet of
-  the packages changed against `origin/main` and of those that import them;
-  `mise run test` waits for the heavy queue and the test database.
-- Checks: `mise run check:diff` runs the ones that cover the change against `origin/main`
-  (committed or not; its description in `mise/tasks.toml` names them); `check:fe` and the tests are
-  left to CI. Or the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
-  `mise run check:be -- <packages>` for the Go packages changed, `check:ast`, `check:copies`,
-  `check:generated`, `check:arch`, `check:i18n`, `check:schema` and `check:schema:last-release` when
-  their inputs changed (the task list is in `mise/tasks.toml`).
+  affected test files (`mise run test:frontend:logic`, or vitest on a path). For shared code or the
+  test harness, focused tests of the affected behavior. A compile error shows sooner with
+  `mise run check:vet`, which waits for neither the heavy queue nor the test database.
+- Checks: `mise run check:diff` picks the ones that cover the change against `origin/main`. It leaves
+  out `check:fe` (`src/`), `check:generated`, `check:schema` and `check:schema:last-release`: run each
+  when its inputs changed. `mise run check:be -- <packages>` lints only the Go packages given.
 - CI runs `test:e2e` and `check:arch` after the merge, on `main`: a pull request runs them only when it
-  changes `e2e/` or `easement.yml`. `check:diff` runs `check:arch` when an import changed.
-- Say in the report what was run and that the full suite is left to CI. A red CI check is fixed on
-  the branch; it is not a reason to run the whole suite locally first.
+  changes `e2e/` or `easement.yml`.
+- A red CI check is fixed on the branch, with the test or check that failed.
 
 Rules for writing tests (what to assert, no direct SQL, no manual cleanup) are in `CODING_STANDARDS.md`.
 
