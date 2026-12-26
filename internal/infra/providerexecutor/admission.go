@@ -261,6 +261,9 @@ type call struct {
 	waits bool
 	// timeout bounds the operation, operationTimeout when 0.
 	timeout time.Duration
+	// long says the operation may run far longer than any other, so it is no breaker's test call: every
+	// other call of the Provider would wait for it.
+	long bool
 }
 
 // keyOf retains only the digest of an account, never logs it, and omits sender and message settings
@@ -343,7 +346,7 @@ func (g *guard) admit(ctx context.Context, c call) (pass, func(bool), error) {
 	for {
 		var admitted pass
 		if c.judge != nil {
-			if admitted, err = g.breakers.admit(ctx, identity); err != nil {
+			if admitted, err = g.breakers.admit(ctx, identity, c.long); err != nil {
 				return pass{}, nil, err
 			}
 			admitted.check = c.check
