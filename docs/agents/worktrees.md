@@ -24,9 +24,7 @@ linters and the link check), rather than the one Claude Code picks by default
   `<dir>.sphericon.localhost`), so keep `<name>` short and unique.
 - Cleanup after a merge is in `docs/agents/landing.md`. A session standing in the
   worktree leaves it with `ExitWorktree`: `remove` runs `mise run worktrees:rm <path>` through the
-  `WorktreeRemove` hook, outside the sandbox, and `keep` leaves it. In a sandboxed session the task
-  itself refuses a worktree the session has entered: go back in with `EnterWorktree` and its `name`,
-  then `ExitWorktree` with `remove`. Elsewhere run the task from the primary checkout. A plain `git worktree remove` leaves the worktree's databases behind. `--force` removes
+  `WorktreeRemove` hook, and `keep` leaves it. Elsewhere run the task from the primary checkout. A plain `git worktree remove` leaves the worktree's databases behind. `--force` removes
   a worktree with uncommitted changes.
 - `worktrees:rm` and `worktrees:prune` delete the local branch once it is merged. A pull request is
   squashed, so its commits are not in `origin/main` under their own SHAs: the branch counts as merged
