@@ -1,6 +1,6 @@
 // Package whatsapp is a client of Meta's WhatsApp Cloud API: it sends marketing templates, reads a
-// Messaging account's templates and a business phone number, sets the webhook addresses and reads
-// the webhooks Meta sends. It speaks Meta's terms and holds no state: every call takes its access
+// Messaging account's templates and owning business portfolio and a business phone number, sets the
+// webhook addresses and reads the webhooks Meta sends. It speaks Meta's terms and holds no state: every call takes its access
 // token, and nothing is retried or rate limited.
 package whatsapp
 
@@ -22,6 +22,9 @@ const (
 	// DefaultBaseURL is Meta's production Graph API.
 	DefaultBaseURL = "https://graph.facebook.com"
 )
+
+// fieldsParam names the query parameter that picks the fields of a node.
+const fieldsParam = "fields"
 
 // responseLimit bounds what one answer may hold: a page of templates is the largest.
 const responseLimit = 8 << 20

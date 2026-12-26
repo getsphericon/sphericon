@@ -136,8 +136,8 @@ func Variables(text string) []string {
 // Meta's list to its end.
 func (c *Client) Templates(ctx context.Context, token, businessAccountID string) ([]Template, error) {
 	query := url.Values{
-		"fields": {"name,language,category,status,components,parameter_format"},
-		"limit":  {"100"},
+		fieldsParam: {"name,language,category,status,components,parameter_format"},
+		"limit":     {"100"},
 	}
 	var all []Template
 	for {

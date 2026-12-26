@@ -31,7 +31,7 @@ func (c *Client) NumberWebhook(ctx context.Context, token, phoneNumberID string)
 	}
 	err := c.do(ctx, call{
 		method: http.MethodGet, token: token, id: phoneNumberID,
-		query: url.Values{"fields": {"webhook_configuration"}},
+		query: url.Values{fieldsParam: {"webhook_configuration"}},
 	}, &answer)
 	return answer.Configuration, err
 }

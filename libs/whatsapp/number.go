@@ -60,7 +60,7 @@ func (c *Client) PhoneNumber(ctx context.Context, token, phoneNumberID string) (
 	}
 	err := c.do(ctx, call{
 		method: http.MethodGet, token: token, id: phoneNumberID,
-		query: url.Values{"fields": {"status,throughput,whatsapp_business_manager_messaging_limit"}},
+		query: url.Values{fieldsParam: {"status,throughput,whatsapp_business_manager_messaging_limit"}},
 	}, &answer)
 	if err != nil {
 		return PhoneNumber{}, err
