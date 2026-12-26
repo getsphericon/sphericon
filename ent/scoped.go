@@ -2387,13 +2387,13 @@ func (x *AdAudienceScopedCreate) SetNillableExternalID(v *string) *AdAudienceSco
 
 const RoleOf_AdAudienceScopedCreate_SetNillableExternalID = RoleStep
 
-// SetWanted sets the "wanted" field.
-func (x *AdAudienceScopedCreate) SetWanted(v adaudiencestate.Wanted) *AdAudienceScopedCreate {
-	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetWanted(v) })
+// SetWantedState sets the "wanted_state" field.
+func (x *AdAudienceScopedCreate) SetWantedState(v adaudiencestate.Wanted) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetWantedState(v) })
 	return x
 }
 
-const RoleOf_AdAudienceScopedCreate_SetWanted = RoleStep
+const RoleOf_AdAudienceScopedCreate_SetWantedState = RoleStep
 
 // SetPlatformState sets the "platform_state" field.
 func (x *AdAudienceScopedCreate) SetPlatformState(v adaudiencestate.State) *AdAudienceScopedCreate {
@@ -2446,6 +2446,42 @@ func (x *AdAudienceScopedCreate) SetNillableLastListAt(v *time.Time) *AdAudience
 }
 
 const RoleOf_AdAudienceScopedCreate_SetNillableLastListAt = RoleStep
+
+// SetSentAt sets the "sent_at" field.
+func (x *AdAudienceScopedCreate) SetSentAt(v time.Time) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetSentAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetSentAt = RoleStep
+
+// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableSentAt(v *time.Time) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableSentAt = RoleStep
+
+// SetSentPeople sets the "sent_people" field.
+func (x *AdAudienceScopedCreate) SetSentPeople(v int64) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetSentPeople = RoleStep
+
+// SetNillableSentPeople sets the "sent_people" field if the given value is not nil.
+func (x *AdAudienceScopedCreate) SetNillableSentPeople(v *int64) *AdAudienceScopedCreate {
+	if v != nil {
+		x.SetSentPeople(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedCreate_SetNillableSentPeople = RoleStep
 
 // SetNextSyncAt sets the "next_sync_at" field.
 func (x *AdAudienceScopedCreate) SetNextSyncAt(v time.Time) *AdAudienceScopedCreate {
@@ -2509,13 +2545,13 @@ func (x *AdAudienceScopedCreate) SetRevision(v int64) *AdAudienceScopedCreate {
 
 const RoleOf_AdAudienceScopedCreate_SetRevision = RoleStep
 
-// SetUnanswered sets the "unanswered" field.
-func (x *AdAudienceScopedCreate) SetUnanswered(v bool) *AdAudienceScopedCreate {
-	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetUnanswered(v) })
+// SetCallState sets the "call_state" field.
+func (x *AdAudienceScopedCreate) SetCallState(v adaudiencestate.Call) *AdAudienceScopedCreate {
+	x.set = append(x.set, func(b *AdAudienceCreate) { b.SetCallState(v) })
 	return x
 }
 
-const RoleOf_AdAudienceScopedCreate_SetUnanswered = RoleStep
+const RoleOf_AdAudienceScopedCreate_SetCallState = RoleStep
 
 // SetStatedBy sets the "stated_by" field.
 func (x *AdAudienceScopedCreate) SetStatedBy(v int64) *AdAudienceScopedCreate {
@@ -2759,23 +2795,27 @@ func (x *AdAudienceScopedUpdateOne) ClearExternalID() *AdAudienceScopedUpdateOne
 
 const RoleOf_AdAudienceScopedUpdateOne_ClearExternalID = RoleStep
 
-// SetWanted sets the "wanted" field.
-func (x *AdAudienceScopedUpdateOne) SetWanted(v adaudiencestate.Wanted) *AdAudienceScopedUpdateOne {
-	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetWanted(v) })
+// SetWantedState sets the "wanted_state" field.
+func (x *AdAudienceScopedUpdateOne) SetWantedState(v adaudiencestate.Wanted) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetWantedState(v) })
 	return x
 }
 
-const RoleOf_AdAudienceScopedUpdateOne_SetWanted = RoleStep
+const RoleOf_AdAudienceScopedUpdateOne_SetWantedState = RoleStep
 
-// SetNillableWanted sets the "wanted" field if the given value is not nil.
-func (x *AdAudienceScopedUpdateOne) SetNillableWanted(v *adaudiencestate.Wanted) *AdAudienceScopedUpdateOne {
+const SetsState_AdAudienceScopedUpdateOne_SetWantedState = "WantedState"
+
+// SetNillableWantedState sets the "wanted_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableWantedState(v *adaudiencestate.Wanted) *AdAudienceScopedUpdateOne {
 	if v != nil {
-		x.SetWanted(*v)
+		x.SetWantedState(*v)
 	}
 	return x
 }
 
-const RoleOf_AdAudienceScopedUpdateOne_SetNillableWanted = RoleStep
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableWantedState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetNillableWantedState = "WantedState"
 
 // SetPlatformState sets the "platform_state" field.
 func (x *AdAudienceScopedUpdateOne) SetPlatformState(v adaudiencestate.State) *AdAudienceScopedUpdateOne {
@@ -2784,6 +2824,8 @@ func (x *AdAudienceScopedUpdateOne) SetPlatformState(v adaudiencestate.State) *A
 }
 
 const RoleOf_AdAudienceScopedUpdateOne_SetPlatformState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetPlatformState = "PlatformState"
 
 // SetNillablePlatformState sets the "platform_state" field if the given value is not nil.
 func (x *AdAudienceScopedUpdateOne) SetNillablePlatformState(v *adaudiencestate.State) *AdAudienceScopedUpdateOne {
@@ -2794,6 +2836,8 @@ func (x *AdAudienceScopedUpdateOne) SetNillablePlatformState(v *adaudiencestate.
 }
 
 const RoleOf_AdAudienceScopedUpdateOne_SetNillablePlatformState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetNillablePlatformState = "PlatformState"
 
 // SetIssue sets the "issue" field.
 func (x *AdAudienceScopedUpdateOne) SetIssue(v adaudiencestate.Issue) *AdAudienceScopedUpdateOne {
@@ -2872,6 +2916,66 @@ func (x *AdAudienceScopedUpdateOne) ClearLastListAt() *AdAudienceScopedUpdateOne
 }
 
 const RoleOf_AdAudienceScopedUpdateOne_ClearLastListAt = RoleStep
+
+// SetSentAt sets the "sent_at" field.
+func (x *AdAudienceScopedUpdateOne) SetSentAt(v time.Time) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetSentAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetSentAt = RoleStep
+
+// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableSentAt(v *time.Time) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableSentAt = RoleStep
+
+// ClearSentAt clears the value of the "sent_at" field.
+func (x *AdAudienceScopedUpdateOne) ClearSentAt() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearSentAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearSentAt = RoleStep
+
+// SetSentPeople sets the "sent_people" field.
+func (x *AdAudienceScopedUpdateOne) SetSentPeople(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetSentPeople = RoleStep
+
+// SetNillableSentPeople sets the "sent_people" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableSentPeople(v *int64) *AdAudienceScopedUpdateOne {
+	if v != nil {
+		x.SetSentPeople(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableSentPeople = RoleStep
+
+// AddSentPeople adds value to the "sent_people" field.
+func (x *AdAudienceScopedUpdateOne) AddSentPeople(v int64) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.AddSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_AddSentPeople = RoleStep
+
+// ClearSentPeople clears the value of the "sent_people" field.
+func (x *AdAudienceScopedUpdateOne) ClearSentPeople() *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.ClearSentPeople() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdateOne_ClearSentPeople = RoleStep
 
 // SetNextSyncAt sets the "next_sync_at" field.
 func (x *AdAudienceScopedUpdateOne) SetNextSyncAt(v time.Time) *AdAudienceScopedUpdateOne {
@@ -2977,23 +3081,27 @@ func (x *AdAudienceScopedUpdateOne) AddRevision(v int64) *AdAudienceScopedUpdate
 
 const RoleOf_AdAudienceScopedUpdateOne_AddRevision = RoleStep
 
-// SetUnanswered sets the "unanswered" field.
-func (x *AdAudienceScopedUpdateOne) SetUnanswered(v bool) *AdAudienceScopedUpdateOne {
-	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetUnanswered(v) })
+// SetCallState sets the "call_state" field.
+func (x *AdAudienceScopedUpdateOne) SetCallState(v adaudiencestate.Call) *AdAudienceScopedUpdateOne {
+	x.set = append(x.set, func(b *AdAudienceUpdateOne) { b.SetCallState(v) })
 	return x
 }
 
-const RoleOf_AdAudienceScopedUpdateOne_SetUnanswered = RoleStep
+const RoleOf_AdAudienceScopedUpdateOne_SetCallState = RoleStep
 
-// SetNillableUnanswered sets the "unanswered" field if the given value is not nil.
-func (x *AdAudienceScopedUpdateOne) SetNillableUnanswered(v *bool) *AdAudienceScopedUpdateOne {
+const SetsState_AdAudienceScopedUpdateOne_SetCallState = "CallState"
+
+// SetNillableCallState sets the "call_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdateOne) SetNillableCallState(v *adaudiencestate.Call) *AdAudienceScopedUpdateOne {
 	if v != nil {
-		x.SetUnanswered(*v)
+		x.SetCallState(*v)
 	}
 	return x
 }
 
-const RoleOf_AdAudienceScopedUpdateOne_SetNillableUnanswered = RoleStep
+const RoleOf_AdAudienceScopedUpdateOne_SetNillableCallState = RoleStep
+
+const SetsState_AdAudienceScopedUpdateOne_SetNillableCallState = "CallState"
 
 // SetStatedBy sets the "stated_by" field.
 func (x *AdAudienceScopedUpdateOne) SetStatedBy(v int64) *AdAudienceScopedUpdateOne {
@@ -3223,23 +3331,27 @@ func (x *AdAudienceScopedUpdate) ClearExternalID() *AdAudienceScopedUpdate {
 
 const RoleOf_AdAudienceScopedUpdate_ClearExternalID = RoleStep
 
-// SetWanted sets the "wanted" field.
-func (x *AdAudienceScopedUpdate) SetWanted(v adaudiencestate.Wanted) *AdAudienceScopedUpdate {
-	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetWanted(v) })
+// SetWantedState sets the "wanted_state" field.
+func (x *AdAudienceScopedUpdate) SetWantedState(v adaudiencestate.Wanted) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetWantedState(v) })
 	return x
 }
 
-const RoleOf_AdAudienceScopedUpdate_SetWanted = RoleStep
+const RoleOf_AdAudienceScopedUpdate_SetWantedState = RoleStep
 
-// SetNillableWanted sets the "wanted" field if the given value is not nil.
-func (x *AdAudienceScopedUpdate) SetNillableWanted(v *adaudiencestate.Wanted) *AdAudienceScopedUpdate {
+const SetsState_AdAudienceScopedUpdate_SetWantedState = "WantedState"
+
+// SetNillableWantedState sets the "wanted_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableWantedState(v *adaudiencestate.Wanted) *AdAudienceScopedUpdate {
 	if v != nil {
-		x.SetWanted(*v)
+		x.SetWantedState(*v)
 	}
 	return x
 }
 
-const RoleOf_AdAudienceScopedUpdate_SetNillableWanted = RoleStep
+const RoleOf_AdAudienceScopedUpdate_SetNillableWantedState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetNillableWantedState = "WantedState"
 
 // SetPlatformState sets the "platform_state" field.
 func (x *AdAudienceScopedUpdate) SetPlatformState(v adaudiencestate.State) *AdAudienceScopedUpdate {
@@ -3248,6 +3360,8 @@ func (x *AdAudienceScopedUpdate) SetPlatformState(v adaudiencestate.State) *AdAu
 }
 
 const RoleOf_AdAudienceScopedUpdate_SetPlatformState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetPlatformState = "PlatformState"
 
 // SetNillablePlatformState sets the "platform_state" field if the given value is not nil.
 func (x *AdAudienceScopedUpdate) SetNillablePlatformState(v *adaudiencestate.State) *AdAudienceScopedUpdate {
@@ -3258,6 +3372,8 @@ func (x *AdAudienceScopedUpdate) SetNillablePlatformState(v *adaudiencestate.Sta
 }
 
 const RoleOf_AdAudienceScopedUpdate_SetNillablePlatformState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetNillablePlatformState = "PlatformState"
 
 // SetIssue sets the "issue" field.
 func (x *AdAudienceScopedUpdate) SetIssue(v adaudiencestate.Issue) *AdAudienceScopedUpdate {
@@ -3336,6 +3452,66 @@ func (x *AdAudienceScopedUpdate) ClearLastListAt() *AdAudienceScopedUpdate {
 }
 
 const RoleOf_AdAudienceScopedUpdate_ClearLastListAt = RoleStep
+
+// SetSentAt sets the "sent_at" field.
+func (x *AdAudienceScopedUpdate) SetSentAt(v time.Time) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetSentAt(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetSentAt = RoleStep
+
+// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableSentAt(v *time.Time) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableSentAt = RoleStep
+
+// ClearSentAt clears the value of the "sent_at" field.
+func (x *AdAudienceScopedUpdate) ClearSentAt() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearSentAt() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearSentAt = RoleStep
+
+// SetSentPeople sets the "sent_people" field.
+func (x *AdAudienceScopedUpdate) SetSentPeople(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetSentPeople = RoleStep
+
+// SetNillableSentPeople sets the "sent_people" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableSentPeople(v *int64) *AdAudienceScopedUpdate {
+	if v != nil {
+		x.SetSentPeople(*v)
+	}
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_SetNillableSentPeople = RoleStep
+
+// AddSentPeople adds value to the "sent_people" field.
+func (x *AdAudienceScopedUpdate) AddSentPeople(v int64) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.AddSentPeople(v) })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_AddSentPeople = RoleStep
+
+// ClearSentPeople clears the value of the "sent_people" field.
+func (x *AdAudienceScopedUpdate) ClearSentPeople() *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.ClearSentPeople() })
+	return x
+}
+
+const RoleOf_AdAudienceScopedUpdate_ClearSentPeople = RoleStep
 
 // SetNextSyncAt sets the "next_sync_at" field.
 func (x *AdAudienceScopedUpdate) SetNextSyncAt(v time.Time) *AdAudienceScopedUpdate {
@@ -3441,23 +3617,27 @@ func (x *AdAudienceScopedUpdate) AddRevision(v int64) *AdAudienceScopedUpdate {
 
 const RoleOf_AdAudienceScopedUpdate_AddRevision = RoleStep
 
-// SetUnanswered sets the "unanswered" field.
-func (x *AdAudienceScopedUpdate) SetUnanswered(v bool) *AdAudienceScopedUpdate {
-	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetUnanswered(v) })
+// SetCallState sets the "call_state" field.
+func (x *AdAudienceScopedUpdate) SetCallState(v adaudiencestate.Call) *AdAudienceScopedUpdate {
+	x.set = append(x.set, func(b *AdAudienceUpdate) { b.SetCallState(v) })
 	return x
 }
 
-const RoleOf_AdAudienceScopedUpdate_SetUnanswered = RoleStep
+const RoleOf_AdAudienceScopedUpdate_SetCallState = RoleStep
 
-// SetNillableUnanswered sets the "unanswered" field if the given value is not nil.
-func (x *AdAudienceScopedUpdate) SetNillableUnanswered(v *bool) *AdAudienceScopedUpdate {
+const SetsState_AdAudienceScopedUpdate_SetCallState = "CallState"
+
+// SetNillableCallState sets the "call_state" field if the given value is not nil.
+func (x *AdAudienceScopedUpdate) SetNillableCallState(v *adaudiencestate.Call) *AdAudienceScopedUpdate {
 	if v != nil {
-		x.SetUnanswered(*v)
+		x.SetCallState(*v)
 	}
 	return x
 }
 
-const RoleOf_AdAudienceScopedUpdate_SetNillableUnanswered = RoleStep
+const RoleOf_AdAudienceScopedUpdate_SetNillableCallState = RoleStep
+
+const SetsState_AdAudienceScopedUpdate_SetNillableCallState = "CallState"
 
 // SetStatedBy sets the "stated_by" field.
 func (x *AdAudienceScopedUpdate) SetStatedBy(v int64) *AdAudienceScopedUpdate {

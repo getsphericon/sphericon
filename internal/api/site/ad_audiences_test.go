@@ -30,21 +30,42 @@ type processingPlatform struct {
 	*integrationstest.AdPlatform
 
 	processing bool
-	// during runs once while the platform is taking a list.
-	during func()
+	// during and duringDelete run once while the platform is taking a list, or a deletion. A call whose
+	// context they end gets no answer, as of a worker stopped mid-call: the platform has done it all the
+	// same.
+	during, duringDelete func()
+	lists                int
 }
 
 func (p *processingPlatform) ReplaceAdAudience(ctx context.Context, target *v1.AdAudienceTarget, members integrations.AdAudienceList) (*v1.ReplaceAdAudienceResponse, error) {
+	p.lists++
 	response, err := p.AdPlatform.ReplaceAdAudience(ctx, target, members)
-	if during := p.during; during != nil {
-		p.during = nil
-		during()
+	run(&p.during)
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
 	}
 	if p.processing && err == nil && response.GetExternalId() != "" && response.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
 		response.State = v1.AdAudienceState_AD_AUDIENCE_STATE_PROCESSING
 		p.SetState(response.GetExternalId(), v1.AdAudienceState_AD_AUDIENCE_STATE_PROCESSING)
 	}
 	return response, err
+}
+
+func (p *processingPlatform) DeleteAdAudience(ctx context.Context, req *v1.DeleteAdAudienceRequest) (*v1.DeleteAdAudienceResponse, error) {
+	response, err := p.AdPlatform.DeleteAdAudience(ctx, req)
+	run(&p.duringDelete)
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	return response, err
+}
+
+// run calls the hook, once.
+func run(hook *func()) {
+	if once := *hook; once != nil {
+		*hook = nil
+		once()
+	}
 }
 
 // adPlatformApps is the Instance's OAuth app of the AdPlatform.

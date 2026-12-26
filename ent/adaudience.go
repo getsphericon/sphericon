@@ -39,8 +39,8 @@ type AdAudience struct {
 	Name string `json:"name,omitempty"`
 	// ExternalID holds the value of the "external_id" field.
 	ExternalID string `json:"external_id,omitempty"`
-	// Wanted holds the value of the "wanted" field.
-	Wanted adaudiencestate.Wanted `json:"wanted,omitempty"`
+	// WantedState holds the value of the "wanted_state" field.
+	WantedState adaudiencestate.Wanted `json:"wanted_state,omitempty"`
 	// PlatformState holds the value of the "platform_state" field.
 	PlatformState adaudiencestate.State `json:"platform_state,omitempty"`
 	// Issue holds the value of the "issue" field.
@@ -49,6 +49,10 @@ type AdAudience struct {
 	PeopleSent int64 `json:"people_sent,omitempty"`
 	// LastListAt holds the value of the "last_list_at" field.
 	LastListAt *time.Time `json:"last_list_at,omitempty"`
+	// SentAt holds the value of the "sent_at" field.
+	SentAt *time.Time `json:"sent_at,omitempty"`
+	// SentPeople holds the value of the "sent_people" field.
+	SentPeople *int64 `json:"sent_people,omitempty"`
 	// NextSyncAt holds the value of the "next_sync_at" field.
 	NextSyncAt *time.Time `json:"next_sync_at,omitempty"`
 	// LeaseEndsAt holds the value of the "lease_ends_at" field.
@@ -57,8 +61,8 @@ type AdAudience struct {
 	Operation string `json:"-"`
 	// Revision holds the value of the "revision" field.
 	Revision int64 `json:"revision,omitempty"`
-	// Unanswered holds the value of the "unanswered" field.
-	Unanswered bool `json:"unanswered,omitempty"`
+	// CallState holds the value of the "call_state" field.
+	CallState adaudiencestate.Call `json:"call_state,omitempty"`
 	// StatedBy holds the value of the "stated_by" field.
 	StatedBy *int64 `json:"stated_by,omitempty"`
 	// StatedAt holds the value of the "stated_at" field.
@@ -146,13 +150,11 @@ func (*AdAudience) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case adaudience.FieldUnanswered:
-			values[i] = new(sql.NullBool)
-		case adaudience.FieldID, adaudience.FieldWorkspaceID, adaudience.FieldConnectionID, adaudience.FieldSegmentID, adaudience.FieldSegmentVersionID, adaudience.FieldPeopleSent, adaudience.FieldRevision, adaudience.FieldStatedBy:
+		case adaudience.FieldID, adaudience.FieldWorkspaceID, adaudience.FieldConnectionID, adaudience.FieldSegmentID, adaudience.FieldSegmentVersionID, adaudience.FieldPeopleSent, adaudience.FieldSentPeople, adaudience.FieldRevision, adaudience.FieldStatedBy:
 			values[i] = new(sql.NullInt64)
-		case adaudience.FieldName, adaudience.FieldExternalID, adaudience.FieldWanted, adaudience.FieldPlatformState, adaudience.FieldIssue, adaudience.FieldOperation:
+		case adaudience.FieldName, adaudience.FieldExternalID, adaudience.FieldWantedState, adaudience.FieldPlatformState, adaudience.FieldIssue, adaudience.FieldOperation, adaudience.FieldCallState:
 			values[i] = new(sql.NullString)
-		case adaudience.FieldCreatedAt, adaudience.FieldUpdatedAt, adaudience.FieldLastListAt, adaudience.FieldNextSyncAt, adaudience.FieldLeaseEndsAt, adaudience.FieldStatedAt:
+		case adaudience.FieldCreatedAt, adaudience.FieldUpdatedAt, adaudience.FieldLastListAt, adaudience.FieldSentAt, adaudience.FieldNextSyncAt, adaudience.FieldLeaseEndsAt, adaudience.FieldStatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -223,11 +225,11 @@ func (_m *AdAudience) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ExternalID = value.String
 			}
-		case adaudience.FieldWanted:
+		case adaudience.FieldWantedState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field wanted", values[i])
+				return fmt.Errorf("unexpected type %T for field wanted_state", values[i])
 			} else if value.Valid {
-				_m.Wanted = adaudiencestate.Wanted(value.String)
+				_m.WantedState = adaudiencestate.Wanted(value.String)
 			}
 		case adaudience.FieldPlatformState:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -255,6 +257,20 @@ func (_m *AdAudience) assignValues(columns []string, values []any) error {
 				_m.LastListAt = new(time.Time)
 				*_m.LastListAt = value.Time
 			}
+		case adaudience.FieldSentAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field sent_at", values[i])
+			} else if value.Valid {
+				_m.SentAt = new(time.Time)
+				*_m.SentAt = value.Time
+			}
+		case adaudience.FieldSentPeople:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field sent_people", values[i])
+			} else if value.Valid {
+				_m.SentPeople = new(int64)
+				*_m.SentPeople = value.Int64
+			}
 		case adaudience.FieldNextSyncAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field next_sync_at", values[i])
@@ -281,11 +297,11 @@ func (_m *AdAudience) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Revision = value.Int64
 			}
-		case adaudience.FieldUnanswered:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field unanswered", values[i])
+		case adaudience.FieldCallState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field call_state", values[i])
 			} else if value.Valid {
-				_m.Unanswered = value.Bool
+				_m.CallState = adaudiencestate.Call(value.String)
 			}
 		case adaudience.FieldStatedBy:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -385,8 +401,8 @@ func (_m *AdAudience) String() string {
 	builder.WriteString("external_id=")
 	builder.WriteString(_m.ExternalID)
 	builder.WriteString(", ")
-	builder.WriteString("wanted=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Wanted))
+	builder.WriteString("wanted_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.WantedState))
 	builder.WriteString(", ")
 	builder.WriteString("platform_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.PlatformState))
@@ -404,6 +420,16 @@ func (_m *AdAudience) String() string {
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
+	if v := _m.SentAt; v != nil {
+		builder.WriteString("sent_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SentPeople; v != nil {
+		builder.WriteString("sent_people=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
 	if v := _m.NextSyncAt; v != nil {
 		builder.WriteString("next_sync_at=")
 		builder.WriteString(v.Format(time.ANSIC))
@@ -419,8 +445,8 @@ func (_m *AdAudience) String() string {
 	builder.WriteString("revision=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Revision))
 	builder.WriteString(", ")
-	builder.WriteString("unanswered=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Unanswered))
+	builder.WriteString("call_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CallState))
 	builder.WriteString(", ")
 	if v := _m.StatedBy; v != nil {
 		builder.WriteString("stated_by=")

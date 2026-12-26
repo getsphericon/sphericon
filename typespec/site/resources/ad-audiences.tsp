@@ -79,10 +79,10 @@ model SiteAdAudienceResource {
   issue: SiteAdAudienceIssue | null;
   hold: SiteAdAudienceHold | null;
 
-  /** How many people the last list sent to the platform had. */
+  /** How many people the last list the platform processed had. */
   peopleSent: int64;
 
-  /** When the platform took the last list; null while it keeps none. */
+  /** When the last list the platform processed was sent; null while it keeps none. */
   lastListAt: Timestamp | null;
 
   /** When the next call is due; null while nothing is due. */

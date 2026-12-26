@@ -98,9 +98,9 @@ func (_c *AdAudienceCreate) SetNillableExternalID(v *string) *AdAudienceCreate {
 	return _c
 }
 
-// SetWanted sets the "wanted" field.
-func (_c *AdAudienceCreate) SetWanted(v adaudiencestate.Wanted) *AdAudienceCreate {
-	_c.mutation.SetWanted(v)
+// SetWantedState sets the "wanted_state" field.
+func (_c *AdAudienceCreate) SetWantedState(v adaudiencestate.Wanted) *AdAudienceCreate {
+	_c.mutation.SetWantedState(v)
 	return _c
 }
 
@@ -140,6 +140,34 @@ func (_c *AdAudienceCreate) SetLastListAt(v time.Time) *AdAudienceCreate {
 func (_c *AdAudienceCreate) SetNillableLastListAt(v *time.Time) *AdAudienceCreate {
 	if v != nil {
 		_c.SetLastListAt(*v)
+	}
+	return _c
+}
+
+// SetSentAt sets the "sent_at" field.
+func (_c *AdAudienceCreate) SetSentAt(v time.Time) *AdAudienceCreate {
+	_c.mutation.SetSentAt(v)
+	return _c
+}
+
+// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
+func (_c *AdAudienceCreate) SetNillableSentAt(v *time.Time) *AdAudienceCreate {
+	if v != nil {
+		_c.SetSentAt(*v)
+	}
+	return _c
+}
+
+// SetSentPeople sets the "sent_people" field.
+func (_c *AdAudienceCreate) SetSentPeople(v int64) *AdAudienceCreate {
+	_c.mutation.SetSentPeople(v)
+	return _c
+}
+
+// SetNillableSentPeople sets the "sent_people" field if the given value is not nil.
+func (_c *AdAudienceCreate) SetNillableSentPeople(v *int64) *AdAudienceCreate {
+	if v != nil {
+		_c.SetSentPeople(*v)
 	}
 	return _c
 }
@@ -192,9 +220,9 @@ func (_c *AdAudienceCreate) SetRevision(v int64) *AdAudienceCreate {
 	return _c
 }
 
-// SetUnanswered sets the "unanswered" field.
-func (_c *AdAudienceCreate) SetUnanswered(v bool) *AdAudienceCreate {
-	_c.mutation.SetUnanswered(v)
+// SetCallState sets the "call_state" field.
+func (_c *AdAudienceCreate) SetCallState(v adaudiencestate.Call) *AdAudienceCreate {
+	_c.mutation.SetCallState(v)
 	return _c
 }
 
@@ -336,12 +364,12 @@ func (_c *AdAudienceCreate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "AdAudience.name": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Wanted(); !ok {
-		return &ValidationError{Name: "wanted", err: errors.New(`ent: missing required field "AdAudience.wanted"`)}
+	if _, ok := _c.mutation.WantedState(); !ok {
+		return &ValidationError{Name: "wanted_state", err: errors.New(`ent: missing required field "AdAudience.wanted_state"`)}
 	}
-	if v, ok := _c.mutation.Wanted(); ok {
-		if err := adaudience.WantedValidator(v); err != nil {
-			return &ValidationError{Name: "wanted", err: fmt.Errorf(`ent: validator failed for field "AdAudience.wanted": %w`, err)}
+	if v, ok := _c.mutation.WantedState(); ok {
+		if err := adaudience.WantedStateValidator(v); err != nil {
+			return &ValidationError{Name: "wanted_state", err: fmt.Errorf(`ent: validator failed for field "AdAudience.wanted_state": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.PlatformState(); !ok {
@@ -365,6 +393,11 @@ func (_c *AdAudienceCreate) check() error {
 			return &ValidationError{Name: "people_sent", err: fmt.Errorf(`ent: validator failed for field "AdAudience.people_sent": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.SentPeople(); ok {
+		if err := adaudience.SentPeopleValidator(v); err != nil {
+			return &ValidationError{Name: "sent_people", err: fmt.Errorf(`ent: validator failed for field "AdAudience.sent_people": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		return &ValidationError{Name: "revision", err: errors.New(`ent: missing required field "AdAudience.revision"`)}
 	}
@@ -373,8 +406,13 @@ func (_c *AdAudienceCreate) check() error {
 			return &ValidationError{Name: "revision", err: fmt.Errorf(`ent: validator failed for field "AdAudience.revision": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Unanswered(); !ok {
-		return &ValidationError{Name: "unanswered", err: errors.New(`ent: missing required field "AdAudience.unanswered"`)}
+	if _, ok := _c.mutation.CallState(); !ok {
+		return &ValidationError{Name: "call_state", err: errors.New(`ent: missing required field "AdAudience.call_state"`)}
+	}
+	if v, ok := _c.mutation.CallState(); ok {
+		if err := adaudience.CallStateValidator(v); err != nil {
+			return &ValidationError{Name: "call_state", err: fmt.Errorf(`ent: validator failed for field "AdAudience.call_state": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.StatedAt(); !ok {
 		return &ValidationError{Name: "stated_at", err: errors.New(`ent: missing required field "AdAudience.stated_at"`)}
@@ -439,9 +477,9 @@ func (_c *AdAudienceCreate) createSpec() (*AdAudience, *sqlgraph.CreateSpec) {
 		_spec.SetField(adaudience.FieldExternalID, field.TypeString, value)
 		_node.ExternalID = value
 	}
-	if value, ok := _c.mutation.Wanted(); ok {
-		_spec.SetField(adaudience.FieldWanted, field.TypeEnum, value)
-		_node.Wanted = value
+	if value, ok := _c.mutation.WantedState(); ok {
+		_spec.SetField(adaudience.FieldWantedState, field.TypeEnum, value)
+		_node.WantedState = value
 	}
 	if value, ok := _c.mutation.PlatformState(); ok {
 		_spec.SetField(adaudience.FieldPlatformState, field.TypeEnum, value)
@@ -459,6 +497,14 @@ func (_c *AdAudienceCreate) createSpec() (*AdAudience, *sqlgraph.CreateSpec) {
 		_spec.SetField(adaudience.FieldLastListAt, field.TypeTime, value)
 		_node.LastListAt = &value
 	}
+	if value, ok := _c.mutation.SentAt(); ok {
+		_spec.SetField(adaudience.FieldSentAt, field.TypeTime, value)
+		_node.SentAt = &value
+	}
+	if value, ok := _c.mutation.SentPeople(); ok {
+		_spec.SetField(adaudience.FieldSentPeople, field.TypeInt64, value)
+		_node.SentPeople = &value
+	}
 	if value, ok := _c.mutation.NextSyncAt(); ok {
 		_spec.SetField(adaudience.FieldNextSyncAt, field.TypeTime, value)
 		_node.NextSyncAt = &value
@@ -475,9 +521,9 @@ func (_c *AdAudienceCreate) createSpec() (*AdAudience, *sqlgraph.CreateSpec) {
 		_spec.SetField(adaudience.FieldRevision, field.TypeInt64, value)
 		_node.Revision = value
 	}
-	if value, ok := _c.mutation.Unanswered(); ok {
-		_spec.SetField(adaudience.FieldUnanswered, field.TypeBool, value)
-		_node.Unanswered = value
+	if value, ok := _c.mutation.CallState(); ok {
+		_spec.SetField(adaudience.FieldCallState, field.TypeEnum, value)
+		_node.CallState = value
 	}
 	if value, ok := _c.mutation.StatedAt(); ok {
 		_spec.SetField(adaudience.FieldStatedAt, field.TypeTime, value)

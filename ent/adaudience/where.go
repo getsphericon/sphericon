@@ -106,6 +106,16 @@ func LastListAt(v time.Time) predicate.AdAudience {
 	return predicate.AdAudience(sql.FieldEQ(FieldLastListAt, v))
 }
 
+// SentAt applies equality check predicate on the "sent_at" field. It's identical to SentAtEQ.
+func SentAt(v time.Time) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldEQ(FieldSentAt, v))
+}
+
+// SentPeople applies equality check predicate on the "sent_people" field. It's identical to SentPeopleEQ.
+func SentPeople(v int64) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldEQ(FieldSentPeople, v))
+}
+
 // NextSyncAt applies equality check predicate on the "next_sync_at" field. It's identical to NextSyncAtEQ.
 func NextSyncAt(v time.Time) predicate.AdAudience {
 	return predicate.AdAudience(sql.FieldEQ(FieldNextSyncAt, v))
@@ -124,11 +134,6 @@ func Operation(v string) predicate.AdAudience {
 // Revision applies equality check predicate on the "revision" field. It's identical to RevisionEQ.
 func Revision(v int64) predicate.AdAudience {
 	return predicate.AdAudience(sql.FieldEQ(FieldRevision, v))
-}
-
-// Unanswered applies equality check predicate on the "unanswered" field. It's identical to UnansweredEQ.
-func Unanswered(v bool) predicate.AdAudience {
-	return predicate.AdAudience(sql.FieldEQ(FieldUnanswered, v))
 }
 
 // StatedBy applies equality check predicate on the "stated_by" field. It's identical to StatedByEQ.
@@ -441,34 +446,34 @@ func ExternalIDContainsFold(v string) predicate.AdAudience {
 	return predicate.AdAudience(sql.FieldContainsFold(FieldExternalID, v))
 }
 
-// WantedEQ applies the EQ predicate on the "wanted" field.
-func WantedEQ(v adaudiencestate.Wanted) predicate.AdAudience {
+// WantedStateEQ applies the EQ predicate on the "wanted_state" field.
+func WantedStateEQ(v adaudiencestate.Wanted) predicate.AdAudience {
 	vc := v
-	return predicate.AdAudience(sql.FieldEQ(FieldWanted, vc))
+	return predicate.AdAudience(sql.FieldEQ(FieldWantedState, vc))
 }
 
-// WantedNEQ applies the NEQ predicate on the "wanted" field.
-func WantedNEQ(v adaudiencestate.Wanted) predicate.AdAudience {
+// WantedStateNEQ applies the NEQ predicate on the "wanted_state" field.
+func WantedStateNEQ(v adaudiencestate.Wanted) predicate.AdAudience {
 	vc := v
-	return predicate.AdAudience(sql.FieldNEQ(FieldWanted, vc))
+	return predicate.AdAudience(sql.FieldNEQ(FieldWantedState, vc))
 }
 
-// WantedIn applies the In predicate on the "wanted" field.
-func WantedIn(vs ...adaudiencestate.Wanted) predicate.AdAudience {
+// WantedStateIn applies the In predicate on the "wanted_state" field.
+func WantedStateIn(vs ...adaudiencestate.Wanted) predicate.AdAudience {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.AdAudience(sql.FieldIn(FieldWanted, v...))
+	return predicate.AdAudience(sql.FieldIn(FieldWantedState, v...))
 }
 
-// WantedNotIn applies the NotIn predicate on the "wanted" field.
-func WantedNotIn(vs ...adaudiencestate.Wanted) predicate.AdAudience {
+// WantedStateNotIn applies the NotIn predicate on the "wanted_state" field.
+func WantedStateNotIn(vs ...adaudiencestate.Wanted) predicate.AdAudience {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.AdAudience(sql.FieldNotIn(FieldWanted, v...))
+	return predicate.AdAudience(sql.FieldNotIn(FieldWantedState, v...))
 }
 
 // PlatformStateEQ applies the EQ predicate on the "platform_state" field.
@@ -629,6 +634,106 @@ func LastListAtIsNil() predicate.AdAudience {
 // LastListAtNotNil applies the NotNil predicate on the "last_list_at" field.
 func LastListAtNotNil() predicate.AdAudience {
 	return predicate.AdAudience(sql.FieldNotNull(FieldLastListAt))
+}
+
+// SentAtEQ applies the EQ predicate on the "sent_at" field.
+func SentAtEQ(v time.Time) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldEQ(FieldSentAt, v))
+}
+
+// SentAtNEQ applies the NEQ predicate on the "sent_at" field.
+func SentAtNEQ(v time.Time) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldNEQ(FieldSentAt, v))
+}
+
+// SentAtIn applies the In predicate on the "sent_at" field.
+func SentAtIn(vs ...time.Time) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldIn(FieldSentAt, vs...))
+}
+
+// SentAtNotIn applies the NotIn predicate on the "sent_at" field.
+func SentAtNotIn(vs ...time.Time) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldNotIn(FieldSentAt, vs...))
+}
+
+// SentAtGT applies the GT predicate on the "sent_at" field.
+func SentAtGT(v time.Time) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldGT(FieldSentAt, v))
+}
+
+// SentAtGTE applies the GTE predicate on the "sent_at" field.
+func SentAtGTE(v time.Time) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldGTE(FieldSentAt, v))
+}
+
+// SentAtLT applies the LT predicate on the "sent_at" field.
+func SentAtLT(v time.Time) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldLT(FieldSentAt, v))
+}
+
+// SentAtLTE applies the LTE predicate on the "sent_at" field.
+func SentAtLTE(v time.Time) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldLTE(FieldSentAt, v))
+}
+
+// SentAtIsNil applies the IsNil predicate on the "sent_at" field.
+func SentAtIsNil() predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldIsNull(FieldSentAt))
+}
+
+// SentAtNotNil applies the NotNil predicate on the "sent_at" field.
+func SentAtNotNil() predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldNotNull(FieldSentAt))
+}
+
+// SentPeopleEQ applies the EQ predicate on the "sent_people" field.
+func SentPeopleEQ(v int64) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldEQ(FieldSentPeople, v))
+}
+
+// SentPeopleNEQ applies the NEQ predicate on the "sent_people" field.
+func SentPeopleNEQ(v int64) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldNEQ(FieldSentPeople, v))
+}
+
+// SentPeopleIn applies the In predicate on the "sent_people" field.
+func SentPeopleIn(vs ...int64) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldIn(FieldSentPeople, vs...))
+}
+
+// SentPeopleNotIn applies the NotIn predicate on the "sent_people" field.
+func SentPeopleNotIn(vs ...int64) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldNotIn(FieldSentPeople, vs...))
+}
+
+// SentPeopleGT applies the GT predicate on the "sent_people" field.
+func SentPeopleGT(v int64) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldGT(FieldSentPeople, v))
+}
+
+// SentPeopleGTE applies the GTE predicate on the "sent_people" field.
+func SentPeopleGTE(v int64) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldGTE(FieldSentPeople, v))
+}
+
+// SentPeopleLT applies the LT predicate on the "sent_people" field.
+func SentPeopleLT(v int64) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldLT(FieldSentPeople, v))
+}
+
+// SentPeopleLTE applies the LTE predicate on the "sent_people" field.
+func SentPeopleLTE(v int64) predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldLTE(FieldSentPeople, v))
+}
+
+// SentPeopleIsNil applies the IsNil predicate on the "sent_people" field.
+func SentPeopleIsNil() predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldIsNull(FieldSentPeople))
+}
+
+// SentPeopleNotNil applies the NotNil predicate on the "sent_people" field.
+func SentPeopleNotNil() predicate.AdAudience {
+	return predicate.AdAudience(sql.FieldNotNull(FieldSentPeople))
 }
 
 // NextSyncAtEQ applies the EQ predicate on the "next_sync_at" field.
@@ -846,14 +951,34 @@ func RevisionLTE(v int64) predicate.AdAudience {
 	return predicate.AdAudience(sql.FieldLTE(FieldRevision, v))
 }
 
-// UnansweredEQ applies the EQ predicate on the "unanswered" field.
-func UnansweredEQ(v bool) predicate.AdAudience {
-	return predicate.AdAudience(sql.FieldEQ(FieldUnanswered, v))
+// CallStateEQ applies the EQ predicate on the "call_state" field.
+func CallStateEQ(v adaudiencestate.Call) predicate.AdAudience {
+	vc := v
+	return predicate.AdAudience(sql.FieldEQ(FieldCallState, vc))
 }
 
-// UnansweredNEQ applies the NEQ predicate on the "unanswered" field.
-func UnansweredNEQ(v bool) predicate.AdAudience {
-	return predicate.AdAudience(sql.FieldNEQ(FieldUnanswered, v))
+// CallStateNEQ applies the NEQ predicate on the "call_state" field.
+func CallStateNEQ(v adaudiencestate.Call) predicate.AdAudience {
+	vc := v
+	return predicate.AdAudience(sql.FieldNEQ(FieldCallState, vc))
+}
+
+// CallStateIn applies the In predicate on the "call_state" field.
+func CallStateIn(vs ...adaudiencestate.Call) predicate.AdAudience {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AdAudience(sql.FieldIn(FieldCallState, v...))
+}
+
+// CallStateNotIn applies the NotIn predicate on the "call_state" field.
+func CallStateNotIn(vs ...adaudiencestate.Call) predicate.AdAudience {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AdAudience(sql.FieldNotIn(FieldCallState, v...))
 }
 
 // StatedByEQ applies the EQ predicate on the "stated_by" field.

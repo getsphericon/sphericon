@@ -11,13 +11,16 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/adsync"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -54,40 +57,20 @@ const (
 	membersPage = 500
 )
 
-// step is the call a job makes.
-type step int
-
-const (
-	// stepReplace sends the list.
-	stepReplace step = iota
-	// stepRead reads the state of a list the platform is processing.
-	stepRead
-	// stepDelete deletes the list at the platform.
-	stepDelete
-	// stepFind sends an empty list, which names a list left by a call that was never answered.
-	stepFind
-	// stepForget removes an audience that has no list at the platform.
-	stepForget
-)
-
-func (m *Module) stepOf(row *ent.AdAudience) step {
-	switch {
-	case row.Wanted == adaudiencestate.WantedRemoved && row.ExternalID != "":
-		return stepDelete
-	case row.Wanted == adaudiencestate.WantedRemoved && row.Unanswered:
-		return stepFind
-	case row.Wanted == adaudiencestate.WantedRemoved:
-		return stepForget
-	case row.PlatformState == adaudiencestate.StateProcessing && row.LastListAt != nil && m.now().Before(row.LastListAt.Add(listEvery)):
-		return stepRead
-	}
-	return stepReplace
+func (m *Module) stepOf(row *ent.AdAudience) adsync.Step {
+	return adsync.Audience{
+		Removed:    row.WantedState == adaudiencestate.WantedRemoved,
+		Named:      row.ExternalID != "",
+		Unanswered: row.CallState == adaudiencestate.CallUnanswered,
+		Processing: row.PlatformState == adaudiencestate.StateProcessing,
+		SentAt:     row.SentAt,
+	}.Next(m.now())
 }
 
 // claim is one job's hold on an audience.
 type claim struct {
 	row       *ent.AdAudience
-	step      step
+	step      adsync.Step
 	operation string
 }
 
@@ -98,36 +81,55 @@ type answer struct {
 	externalID *string
 	// answered says the platform answered for the list, so it holds none the app does not know of.
 	answered bool
-	sent     *int64
-	// listedAt is when the platform took the list, and unlisted that it keeps none.
-	listedAt *time.Time
-	unlisted bool
-	state    adaudiencestate.State
-	issue    adaudiencestate.Issue
+	// sent is the list this call sent, processed the last list the platform has processed, and
+	// unlisted that it keeps none.
+	sent, processed *sentList
+	unlisted        bool
+	state           adaudiencestate.State
+	issue           adaudiencestate.Issue
 	// after is when the next call is due, nil for none.
 	after *time.Duration
 	// deleted says the platform has no list of the audience any more.
 	deleted bool
 }
 
+// sentList is one list sent to the platform.
+type sentList struct {
+	at     time.Time
+	people int64
+}
+
 func failed(issue adaudiencestate.Issue, after time.Duration) answer {
 	return answer{issue: issue, after: &after}
 }
 
-// Sync makes the call due for the Ad audience, if one is. A call held back for now is returned as
-// an error the job runner waits out (providerexecutor.Postponed).
+// Sync makes the call due for the Ad audience, if one is. A call that reached no executor is left
+// due: it is returned as an error the job runner waits out (providerexecutor.Postponed) when the
+// router says how long, and is otherwise left to the next sweep.
 func (m *Module) Sync(ctx context.Context, s *ent.Scoped, id int64) error {
 	c, err := m.claim(ctx, s, id)
 	if err != nil || c == nil {
 		return err
 	}
 	result, callErr := m.call(ctx, s, c)
+	// A job whose own context ended, as when its worker stops, heard nothing of the platform.
+	stopped := ctx.Err()
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), recordTimeout)
 	defer cancel()
-	if callErr != nil {
-		return errors.Join(callErr, m.settle(ctx, s, c, nil))
+	switch {
+	case stopped != nil && (callErr != nil || result.issue != ""):
+		return errors.Join(stopped, m.letGo(ctx, s, c))
+	case callErr == nil:
+		return m.settle(ctx, s, c, result)
 	}
-	return m.settle(ctx, s, c, &result)
+	if err := m.putOff(ctx, s, c); err != nil {
+		return errors.Join(callErr, err)
+	}
+	if _, held := providerexecutor.Postponed(callErr); !held && providerexecutor.NotHandedOver(callErr) {
+		slog.WarnContext(ctx, "ad audience: the call reached no executor", "ad_audience", id, "error", callErr)
+		return nil
+	}
+	return callErr
 }
 
 // claim leases the audience for the call due, or answers nil: nothing is due, another job has it,
@@ -153,22 +155,33 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id int64) (*claim, er
 		}
 		c := &claim{step: m.stepOf(row), operation: rand.Text()}
 		update := ts.AdAudience().UpdateOneID(row.ID).SetOperation(c.operation).SetLeaseEndsAt(now.Add(lease))
-		if c.step == stepReplace && row.ExternalID == "" {
-			update.SetUnanswered(true)
-		}
 		if err := update.Exec(ctx); err != nil {
 			return err
 		}
 		c.row = row
+		if c.step == adsync.Replace && row.ExternalID == "" {
+			// The claim keeps the row as it was, which a call that hands nothing over restores.
+			handed := *row
+			if err := moveCall(ctx, ts, &handed, triggerHandOver); err != nil {
+				return err
+			}
+		}
 		out = c
 		return nil
 	})
 	return out, err
 }
 
-// held says whether the calls of the audience wait: its Connection is paused, discarded, refused or
-// unusable, or, for a list to be sent, its Workspace is suspended.
+// held says whether the calls of the audience wait: its Workspace is deleted, its Connection is
+// paused, discarded, refused or unusable, or, for a list to be sent, its Workspace is suspended.
 func (m *Module) held(ctx context.Context, s *ent.Scoped, row *ent.AdAudience) (bool, error) {
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return false, err
+	}
+	if ws.DiscardedAt != nil {
+		return true, nil
+	}
 	account, err := s.Connection().Query().Where(connectionID(row.ConnectionID)).WithProviderState().Only(ctx)
 	if ent.IsNotFound(err) {
 		return true, nil
@@ -179,20 +192,13 @@ func (m *Module) held(ctx context.Context, s *ent.Scoped, row *ent.AdAudience) (
 	if holdOf(account) != "" {
 		return true, nil
 	}
-	if row.Wanted == adaudiencestate.WantedRemoved {
-		return false, nil
-	}
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return false, err
-	}
-	return ws.SuspendedAt != nil, nil
+	return row.WantedState != adaudiencestate.WantedRemoved && suspension.Is(ws), nil
 }
 
 // call makes the claimed call. No transaction is open while it runs.
 func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, error) {
 	row := c.row
-	if c.step == stepForget {
+	if c.step == adsync.Forget {
 		return answer{deleted: true}, nil
 	}
 	executor, ok := m.executor.(providerexec.AdAudienceExecutor)
@@ -208,20 +214,20 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 		return failed(adaudiencestate.IssueConnectionUnavailable, retryAfter), nil
 	}
 	switch c.step {
-	case stepReplace, stepFind:
+	case adsync.Replace, adsync.Find:
 		return m.replace(ctx, s, executor, c, binding)
-	case stepRead:
+	case adsync.Read:
 		return m.read(ctx, executor, row, binding)
-	case stepDelete:
+	case adsync.Delete:
 		return m.delete(ctx, executor, row, binding)
-	case stepForget:
+	case adsync.Forget:
 	}
 	return answer{}, fmt.Errorf("adaudiences: no call for step %d", c.step)
 }
 
 func (m *Module) replace(ctx context.Context, s *ent.Scoped, executor providerexec.AdAudienceExecutor, c *claim, binding connections.AccountBinding) (answer, error) {
 	row := c.row
-	finding := c.step == stepFind
+	finding := c.step == adsync.Find
 	list := providerexec.AdAudienceList(func(func(*v1.AdAudienceMember, error) bool) {})
 	if !finding {
 		members, err := m.members(ctx, s, row)
@@ -245,27 +251,27 @@ func (m *Module) replace(ctx context.Context, s *ent.Scoped, executor providerex
 		return result, err
 	}
 	externalID := response.GetExternalId()
-	sent := response.GetMembersSent()
 	if finding {
 		due := time.Duration(0)
 		return answer{externalID: &externalID, answered: true, after: &due, deleted: externalID == ""}, nil
 	}
-	result := answer{externalID: &externalID, answered: true, sent: &sent, state: stateOf(response.GetState())}
+	sent := &sentList{at: m.now(), people: response.GetMembersSent()}
+	result := answer{externalID: &externalID, answered: true, sent: sent, state: stateOf(response.GetState())}
 	switch result.state {
 	case adaudiencestate.StateMissing:
 		empty := ""
 		result.externalID, result.sent, result.unlisted = &empty, nil, true
-	case adaudiencestate.StateFailed:
+	case adaudiencestate.StateFailed, adaudiencestate.StateProcessing:
 		result.after = new(retryAfter)
-	case adaudiencestate.StateProcessing:
-		result.after = new(retryAfter)
-		result.listedAt = new(m.now())
-	case adaudiencestate.StatePending, adaudiencestate.StateReady, adaudiencestate.StateTooSmall:
-		result.after = new(listEvery)
+	case adaudiencestate.StatePending:
+		result.after = new(adsync.Every)
+		result.unlisted = externalID == ""
+	case adaudiencestate.StateReady, adaudiencestate.StateTooSmall:
+		result.after = new(adsync.Every)
 		if externalID == "" {
 			result.unlisted = true
 		} else {
-			result.listedAt = new(m.now())
+			result.processed = sent
 		}
 	}
 	return result, nil
@@ -281,17 +287,18 @@ func (m *Module) read(ctx context.Context, executor providerexec.AdAudienceExecu
 	}
 	result := answer{state: stateOf(response.GetState())}
 	// The next list is due as it was: the reading sent none.
-	rest := max(0, row.LastListAt.Add(listEvery).Sub(m.now()))
+	rest := max(0, row.SentAt.Add(adsync.Every).Sub(m.now()))
 	switch result.state {
 	case adaudiencestate.StateMissing:
 		empty := ""
 		result.externalID, result.unlisted = &empty, true
-	case adaudiencestate.StateProcessing:
+	case adaudiencestate.StateProcessing, adaudiencestate.StateFailed:
 		result.after = new(retryAfter)
-	case adaudiencestate.StateFailed:
-		result.after = new(retryAfter)
-	case adaudiencestate.StatePending, adaudiencestate.StateReady, adaudiencestate.StateTooSmall:
+	case adaudiencestate.StatePending:
 		result.after = &rest
+	case adaudiencestate.StateReady, adaudiencestate.StateTooSmall:
+		result.after = &rest
+		result.processed = &sentList{at: *row.SentAt, people: lo.FromPtr(row.SentPeople)}
 	}
 	return result, nil
 }
@@ -308,24 +315,20 @@ func (m *Module) delete(ctx context.Context, executor providerexec.AdAudienceExe
 }
 
 // notDone is what a call that did not do what it was made for leaves: done is false for one that
-// did. A call held back for now is returned as its error.
+// did. A call that reached no executor is returned as its error. A throttle the platform answers is
+// a failure as any other: putting it off would read and send the whole list again within a minute.
 func notDone(ctx context.Context, row *ent.AdAudience, issue v1.CheckIssue, err error, retry time.Duration) (answer, bool, error) {
 	if err == nil && issue == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
 		return answer{}, false, nil
 	}
-	if err == nil {
-		err = providerexecutor.Throttle(issue, errRefused)
-	}
-	if _, held := providerexecutor.Postponed(err); held {
+	if providerexecutor.NotHandedOver(err) {
 		return answer{}, true, err
 	}
-	if !errors.Is(err, errRefused) {
+	if err != nil {
 		slog.WarnContext(ctx, "ad audience: call the platform", "ad_audience", row.ID, "error", err)
 	}
 	return failed(issueOf(issue), retry), true, nil
 }
-
-var errRefused = errors.New("adaudiences: the platform refused the call")
 
 func issueOf(issue v1.CheckIssue) adaudiencestate.Issue {
 	issues := map[v1.CheckIssue]adaudiencestate.Issue{
@@ -387,9 +390,9 @@ func (m *Module) members(ctx context.Context, s *ent.Scoped, row *ent.AdAudience
 	}, nil
 }
 
-// settle records what the claimed call answered, nil for a call that was not made, and lets the
-// audience go. A claim another job took over, and a row that is gone, record nothing.
-func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, result *answer) error {
+// claimed runs record on the row the claim leased, under the Workspace lock. A claim another job
+// took over, and a row that is gone, record nothing.
+func (m *Module) claimed(ctx context.Context, s *ent.Scoped, c *claim, record func(context.Context, *ent.Scoped, *ent.AdAudience) error) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		row, err := ts.AdAudience().Query().Where(adaudience.ID(c.row.ID), adaudience.Operation(c.operation)).Only(ctx)
@@ -399,39 +402,77 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, result *an
 		if err != nil {
 			return err
 		}
-		update := ts.AdAudience().UpdateOneID(row.ID).ClearOperation().ClearLeaseEndsAt()
-		if result == nil {
-			// Nothing was handed over, so the platform holds no more than before.
-			return update.SetUnanswered(c.row.Unanswered).Exec(ctx)
-		}
-		if result.deleted {
-			if row.Wanted == adaudiencestate.WantedRemoved {
-				return ts.AdAudience().DeleteOneID(row.ID).Exec(ctx)
+		return record(ctx, ts, row)
+	})
+}
+
+func release(s *ent.Scoped, id int64) *ent.AdAudienceScopedUpdateOne {
+	return s.AdAudience().UpdateOneID(id).ClearOperation().ClearLeaseEndsAt()
+}
+
+// letGo gives the audience up with nothing learnt: it stays due, and a list handed over stays
+// unanswered.
+func (m *Module) letGo(ctx context.Context, s *ent.Scoped, c *claim) error {
+	return m.claimed(ctx, s, c, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) error {
+		return release(ts, row.ID).Exec(ctx)
+	})
+}
+
+// putOff records a call that was not handed over: the audience stays due, the platform holds no more
+// than before, and one overdue for long says so.
+func (m *Module) putOff(ctx context.Context, s *ent.Scoped, c *claim) error {
+	return m.claimed(ctx, s, c, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) error {
+		if c.row.CallState == adaudiencestate.CallAnswered {
+			if err := moveCall(ctx, ts, row, triggerAnswer); err != nil {
+				return err
 			}
+		}
+		update := release(ts, row.ID)
+		if row.Revision == c.row.Revision && m.now().Sub(*c.row.NextSyncAt) >= retryAfter {
+			update.SetIssue(adaudiencestate.IssueUnavailable)
+		}
+		return update.Exec(ctx)
+	})
+}
+
+// settle records what the claimed call answered and lets the audience go.
+func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, result answer) error {
+	return m.claimed(ctx, s, c, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) error {
+		if result.deleted && row.WantedState == adaudiencestate.WantedRemoved {
+			return ts.AdAudience().DeleteOneID(row.ID).Exec(ctx)
+		}
+		if result.answered || result.deleted {
+			if err := moveCall(ctx, ts, row, triggerAnswer); err != nil {
+				return err
+			}
+		}
+		update := release(ts, row.ID)
+		if result.deleted {
 			// A Member turned it on again while the list was deleted: a new one is made.
-			return update.SetExternalID("").SetUnanswered(false).SetPlatformState(adaudiencestate.StatePending).
-				ClearLastListAt().SetPeopleSent(0).Exec(ctx)
+			if err := movePlatform(ctx, ts, row, adaudiencestate.StatePending); err != nil {
+				return err
+			}
+			return update.SetExternalID("").ClearLastListAt().SetPeopleSent(0).ClearSentAt().ClearSentPeople().Exec(ctx)
 		}
 		if result.externalID != nil {
 			update.SetExternalID(*result.externalID)
 		}
-		if result.answered {
-			update.SetUnanswered(false)
-		}
 		if result.sent != nil {
-			update.SetPeopleSent(*result.sent)
+			update.SetSentAt(result.sent.at).SetSentPeople(result.sent.people)
 		}
-		if result.listedAt != nil {
-			update.SetLastListAt(*result.listedAt)
+		if result.processed != nil {
+			update.SetLastListAt(result.processed.at).SetPeopleSent(result.processed.people)
 		}
 		if result.unlisted {
-			update.ClearLastListAt()
+			update.ClearLastListAt().SetPeopleSent(0)
 		}
 		if row.Revision != c.row.Revision {
 			return update.Exec(ctx)
 		}
 		if result.state != "" {
-			update.SetPlatformState(result.state)
+			if err := movePlatform(ctx, ts, row, result.state); err != nil {
+				return err
+			}
 		}
 		if result.issue == "" {
 			update.ClearIssue()

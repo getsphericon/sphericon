@@ -21,18 +21,21 @@ type Mutation struct {
 	updated_at             *time.Time
 	name                   *string
 	external_id            *string
-	wanted                 *adaudiencestate.Wanted
+	wanted_state           *adaudiencestate.Wanted
 	platform_state         *adaudiencestate.State
 	issue                  *adaudiencestate.Issue
 	people_sent            *int64
 	addpeople_sent         *int64
 	last_list_at           *time.Time
+	sent_at                *time.Time
+	sent_people            *int64
+	addsent_people         *int64
 	next_sync_at           *time.Time
 	lease_ends_at          *time.Time
 	operation              *string
 	revision               *int64
 	addrevision            *int64
-	unanswered             *bool
+	call_state             *adaudiencestate.Call
 	stated_at              *time.Time
 	clearedFields          map[string]struct{}
 	workspace              *int64
@@ -227,23 +230,23 @@ func (m *Mutation) ResetExternalID() {
 	delete(m.clearedFields, FieldExternalID)
 }
 
-// SetWanted sets the "wanted" field.
-func (m *Mutation) SetWanted(a adaudiencestate.Wanted) {
-	m.wanted = &a
+// SetWantedState sets the "wanted_state" field.
+func (m *Mutation) SetWantedState(a adaudiencestate.Wanted) {
+	m.wanted_state = &a
 }
 
-// Wanted returns the value of the "wanted" field in the mutation.
-func (m *Mutation) Wanted() (r adaudiencestate.Wanted, exists bool) {
-	v := m.wanted
+// WantedState returns the value of the "wanted_state" field in the mutation.
+func (m *Mutation) WantedState() (r adaudiencestate.Wanted, exists bool) {
+	v := m.wanted_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetWanted resets all changes to the "wanted" field.
-func (m *Mutation) ResetWanted() {
-	m.wanted = nil
+// ResetWantedState resets all changes to the "wanted_state" field.
+func (m *Mutation) ResetWantedState() {
+	m.wanted_state = nil
 }
 
 // SetPlatformState sets the "platform_state" field.
@@ -366,6 +369,91 @@ func (m *Mutation) LastListAtCleared() bool {
 func (m *Mutation) ResetLastListAt() {
 	m.last_list_at = nil
 	delete(m.clearedFields, FieldLastListAt)
+}
+
+// SetSentAt sets the "sent_at" field.
+func (m *Mutation) SetSentAt(t time.Time) {
+	m.sent_at = &t
+}
+
+// SentAt returns the value of the "sent_at" field in the mutation.
+func (m *Mutation) SentAt() (r time.Time, exists bool) {
+	v := m.sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSentAt clears the value of the "sent_at" field.
+func (m *Mutation) ClearSentAt() {
+	m.sent_at = nil
+	m.clearedFields[FieldSentAt] = struct{}{}
+}
+
+// SentAtCleared returns if the "sent_at" field was cleared in this mutation.
+func (m *Mutation) SentAtCleared() bool {
+	_, ok := m.clearedFields[FieldSentAt]
+	return ok
+}
+
+// ResetSentAt resets all changes to the "sent_at" field.
+func (m *Mutation) ResetSentAt() {
+	m.sent_at = nil
+	delete(m.clearedFields, FieldSentAt)
+}
+
+// SetSentPeople sets the "sent_people" field.
+func (m *Mutation) SetSentPeople(i int64) {
+	m.sent_people = &i
+	m.addsent_people = nil
+}
+
+// SentPeople returns the value of the "sent_people" field in the mutation.
+func (m *Mutation) SentPeople() (r int64, exists bool) {
+	v := m.sent_people
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddSentPeople adds i to the "sent_people" field.
+func (m *Mutation) AddSentPeople(i int64) {
+	if m.addsent_people != nil {
+		*m.addsent_people += i
+	} else {
+		m.addsent_people = &i
+	}
+}
+
+// AddedSentPeople returns the value that was added to the "sent_people" field in this mutation.
+func (m *Mutation) AddedSentPeople() (r int64, exists bool) {
+	v := m.addsent_people
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSentPeople clears the value of the "sent_people" field.
+func (m *Mutation) ClearSentPeople() {
+	m.sent_people = nil
+	m.addsent_people = nil
+	m.clearedFields[FieldSentPeople] = struct{}{}
+}
+
+// SentPeopleCleared returns if the "sent_people" field was cleared in this mutation.
+func (m *Mutation) SentPeopleCleared() bool {
+	_, ok := m.clearedFields[FieldSentPeople]
+	return ok
+}
+
+// ResetSentPeople resets all changes to the "sent_people" field.
+func (m *Mutation) ResetSentPeople() {
+	m.sent_people = nil
+	m.addsent_people = nil
+	delete(m.clearedFields, FieldSentPeople)
 }
 
 // SetNextSyncAt sets the "next_sync_at" field.
@@ -503,23 +591,23 @@ func (m *Mutation) ResetRevision() {
 	m.addrevision = nil
 }
 
-// SetUnanswered sets the "unanswered" field.
-func (m *Mutation) SetUnanswered(b bool) {
-	m.unanswered = &b
+// SetCallState sets the "call_state" field.
+func (m *Mutation) SetCallState(a adaudiencestate.Call) {
+	m.call_state = &a
 }
 
-// Unanswered returns the value of the "unanswered" field in the mutation.
-func (m *Mutation) Unanswered() (r bool, exists bool) {
-	v := m.unanswered
+// CallState returns the value of the "call_state" field in the mutation.
+func (m *Mutation) CallState() (r adaudiencestate.Call, exists bool) {
+	v := m.call_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetUnanswered resets all changes to the "unanswered" field.
-func (m *Mutation) ResetUnanswered() {
-	m.unanswered = nil
+// ResetCallState resets all changes to the "call_state" field.
+func (m *Mutation) ResetCallState() {
+	m.call_state = nil
 }
 
 // SetStatedBy sets the "stated_by" field.
@@ -755,7 +843,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -780,8 +868,8 @@ func (m *Mutation) Fields() []string {
 	if m.external_id != nil {
 		fields = append(fields, FieldExternalID)
 	}
-	if m.wanted != nil {
-		fields = append(fields, FieldWanted)
+	if m.wanted_state != nil {
+		fields = append(fields, FieldWantedState)
 	}
 	if m.platform_state != nil {
 		fields = append(fields, FieldPlatformState)
@@ -795,6 +883,12 @@ func (m *Mutation) Fields() []string {
 	if m.last_list_at != nil {
 		fields = append(fields, FieldLastListAt)
 	}
+	if m.sent_at != nil {
+		fields = append(fields, FieldSentAt)
+	}
+	if m.sent_people != nil {
+		fields = append(fields, FieldSentPeople)
+	}
 	if m.next_sync_at != nil {
 		fields = append(fields, FieldNextSyncAt)
 	}
@@ -807,8 +901,8 @@ func (m *Mutation) Fields() []string {
 	if m.revision != nil {
 		fields = append(fields, FieldRevision)
 	}
-	if m.unanswered != nil {
-		fields = append(fields, FieldUnanswered)
+	if m.call_state != nil {
+		fields = append(fields, FieldCallState)
 	}
 	if m.stater != nil {
 		fields = append(fields, FieldStatedBy)
@@ -840,8 +934,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case FieldExternalID:
 		return m.ExternalID()
-	case FieldWanted:
-		return m.Wanted()
+	case FieldWantedState:
+		return m.WantedState()
 	case FieldPlatformState:
 		return m.PlatformState()
 	case FieldIssue:
@@ -850,6 +944,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.PeopleSent()
 	case FieldLastListAt:
 		return m.LastListAt()
+	case FieldSentAt:
+		return m.SentAt()
+	case FieldSentPeople:
+		return m.SentPeople()
 	case FieldNextSyncAt:
 		return m.NextSyncAt()
 	case FieldLeaseEndsAt:
@@ -858,8 +956,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Operation()
 	case FieldRevision:
 		return m.Revision()
-	case FieldUnanswered:
-		return m.Unanswered()
+	case FieldCallState:
+		return m.CallState()
 	case FieldStatedBy:
 		return m.StatedBy()
 	case FieldStatedAt:
@@ -936,12 +1034,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExternalID(v)
 		return nil
-	case FieldWanted:
+	case FieldWantedState:
 		v, ok := value.(adaudiencestate.Wanted)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetWanted(v)
+		m.SetWantedState(v)
 		return nil
 	case FieldPlatformState:
 		v, ok := value.(adaudiencestate.State)
@@ -971,6 +1069,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLastListAt(v)
 		return nil
+	case FieldSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSentAt(v)
+		return nil
+	case FieldSentPeople:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSentPeople(v)
+		return nil
 	case FieldNextSyncAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -999,12 +1111,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRevision(v)
 		return nil
-	case FieldUnanswered:
-		v, ok := value.(bool)
+	case FieldCallState:
+		v, ok := value.(adaudiencestate.Call)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetUnanswered(v)
+		m.SetCallState(v)
 		return nil
 	case FieldStatedBy:
 		v, ok := value.(int64)
@@ -1031,6 +1143,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addpeople_sent != nil {
 		fields = append(fields, FieldPeopleSent)
 	}
+	if m.addsent_people != nil {
+		fields = append(fields, FieldSentPeople)
+	}
 	if m.addrevision != nil {
 		fields = append(fields, FieldRevision)
 	}
@@ -1044,6 +1159,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldPeopleSent:
 		return m.AddedPeopleSent()
+	case FieldSentPeople:
+		return m.AddedSentPeople()
 	case FieldRevision:
 		return m.AddedRevision()
 	}
@@ -1061,6 +1178,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddPeopleSent(v)
+		return nil
+	case FieldSentPeople:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSentPeople(v)
 		return nil
 	case FieldRevision:
 		v, ok := value.(int64)
@@ -1085,6 +1209,12 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldLastListAt) {
 		fields = append(fields, FieldLastListAt)
+	}
+	if m.FieldCleared(FieldSentAt) {
+		fields = append(fields, FieldSentAt)
+	}
+	if m.FieldCleared(FieldSentPeople) {
+		fields = append(fields, FieldSentPeople)
 	}
 	if m.FieldCleared(FieldNextSyncAt) {
 		fields = append(fields, FieldNextSyncAt)
@@ -1120,6 +1250,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldLastListAt:
 		m.ClearLastListAt()
+		return nil
+	case FieldSentAt:
+		m.ClearSentAt()
+		return nil
+	case FieldSentPeople:
+		m.ClearSentPeople()
 		return nil
 	case FieldNextSyncAt:
 		m.ClearNextSyncAt()
@@ -1165,8 +1301,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldExternalID:
 		m.ResetExternalID()
 		return nil
-	case FieldWanted:
-		m.ResetWanted()
+	case FieldWantedState:
+		m.ResetWantedState()
 		return nil
 	case FieldPlatformState:
 		m.ResetPlatformState()
@@ -1180,6 +1316,12 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldLastListAt:
 		m.ResetLastListAt()
 		return nil
+	case FieldSentAt:
+		m.ResetSentAt()
+		return nil
+	case FieldSentPeople:
+		m.ResetSentPeople()
+		return nil
 	case FieldNextSyncAt:
 		m.ResetNextSyncAt()
 		return nil
@@ -1192,8 +1334,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldRevision:
 		m.ResetRevision()
 		return nil
-	case FieldUnanswered:
-		m.ResetUnanswered()
+	case FieldCallState:
+		m.ResetCallState()
 		return nil
 	case FieldStatedBy:
 		m.ResetStatedBy()

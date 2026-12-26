@@ -986,21 +986,21 @@ func (m *AdAudienceMutation) OldExternalID(ctx context.Context) (v string, err e
 	return oldValue.ExternalID, nil
 }
 
-// OldWanted returns the old "wanted" field's value of the AdAudience entity.
+// OldWantedState returns the old "wanted_state" field's value of the AdAudience entity.
 // If the AdAudience object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AdAudienceMutation) OldWanted(ctx context.Context) (v adaudiencestate.Wanted, err error) {
+func (m *AdAudienceMutation) OldWantedState(ctx context.Context) (v adaudiencestate.Wanted, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldWanted is only allowed on UpdateOne operations")
+		return v, errors.New("OldWantedState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldWanted requires an ID field in the mutation")
+		return v, errors.New("OldWantedState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldWanted: %w", err)
+		return v, fmt.Errorf("querying old value for OldWantedState: %w", err)
 	}
-	return oldValue.Wanted, nil
+	return oldValue.WantedState, nil
 }
 
 // OldPlatformState returns the old "platform_state" field's value of the AdAudience entity.
@@ -1071,6 +1071,40 @@ func (m *AdAudienceMutation) OldLastListAt(ctx context.Context) (v *time.Time, e
 	return oldValue.LastListAt, nil
 }
 
+// OldSentAt returns the old "sent_at" field's value of the AdAudience entity.
+// If the AdAudience object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdAudienceMutation) OldSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSentAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSentAt: %w", err)
+	}
+	return oldValue.SentAt, nil
+}
+
+// OldSentPeople returns the old "sent_people" field's value of the AdAudience entity.
+// If the AdAudience object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdAudienceMutation) OldSentPeople(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSentPeople is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSentPeople requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSentPeople: %w", err)
+	}
+	return oldValue.SentPeople, nil
+}
+
 // OldNextSyncAt returns the old "next_sync_at" field's value of the AdAudience entity.
 // If the AdAudience object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -1139,21 +1173,21 @@ func (m *AdAudienceMutation) OldRevision(ctx context.Context) (v int64, err erro
 	return oldValue.Revision, nil
 }
 
-// OldUnanswered returns the old "unanswered" field's value of the AdAudience entity.
+// OldCallState returns the old "call_state" field's value of the AdAudience entity.
 // If the AdAudience object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AdAudienceMutation) OldUnanswered(ctx context.Context) (v bool, err error) {
+func (m *AdAudienceMutation) OldCallState(ctx context.Context) (v adaudiencestate.Call, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldUnanswered is only allowed on UpdateOne operations")
+		return v, errors.New("OldCallState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldUnanswered requires an ID field in the mutation")
+		return v, errors.New("OldCallState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUnanswered: %w", err)
+		return v, fmt.Errorf("querying old value for OldCallState: %w", err)
 	}
-	return oldValue.Unanswered, nil
+	return oldValue.CallState, nil
 }
 
 // OldStatedBy returns the old "stated_by" field's value of the AdAudience entity.
@@ -1211,8 +1245,8 @@ func (m *AdAudienceMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldName(ctx)
 	case adaudience.FieldExternalID:
 		return m.OldExternalID(ctx)
-	case adaudience.FieldWanted:
-		return m.OldWanted(ctx)
+	case adaudience.FieldWantedState:
+		return m.OldWantedState(ctx)
 	case adaudience.FieldPlatformState:
 		return m.OldPlatformState(ctx)
 	case adaudience.FieldIssue:
@@ -1221,6 +1255,10 @@ func (m *AdAudienceMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldPeopleSent(ctx)
 	case adaudience.FieldLastListAt:
 		return m.OldLastListAt(ctx)
+	case adaudience.FieldSentAt:
+		return m.OldSentAt(ctx)
+	case adaudience.FieldSentPeople:
+		return m.OldSentPeople(ctx)
 	case adaudience.FieldNextSyncAt:
 		return m.OldNextSyncAt(ctx)
 	case adaudience.FieldLeaseEndsAt:
@@ -1229,8 +1267,8 @@ func (m *AdAudienceMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldOperation(ctx)
 	case adaudience.FieldRevision:
 		return m.OldRevision(ctx)
-	case adaudience.FieldUnanswered:
-		return m.OldUnanswered(ctx)
+	case adaudience.FieldCallState:
+		return m.OldCallState(ctx)
 	case adaudience.FieldStatedBy:
 		return m.OldStatedBy(ctx)
 	case adaudience.FieldStatedAt:

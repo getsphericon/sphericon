@@ -7498,8 +7498,8 @@ export const SiteAdAudienceResource = zod.object({
   "state": SiteAdAudienceState,
   "issue": zod.union([SiteAdAudienceIssue,zod.null()]),
   "hold": zod.union([SiteAdAudienceHold,zod.null()]),
-  "peopleSent": zod.int().describe('How many people the last list sent to the platform had.'),
-  "lastListAt": zod.union([Timestamp,zod.null()]).describe('When the platform took the last list; null while it keeps none.'),
+  "peopleSent": zod.int().describe('How many people the last list the platform processed had.'),
+  "lastListAt": zod.union([Timestamp,zod.null()]).describe('When the last list the platform processed was sent; null while it keeps none.'),
   "nextSyncAt": zod.union([Timestamp,zod.null()]).describe('When the next call is due; null while nothing is due.'),
   "statedAt": Timestamp.describe('When a Member last stated that these people may be passed on for advertising.'),
   "statedBy": zod.union([zod.string(),zod.null()]).describe('Who stated it; null once that User is deleted.')

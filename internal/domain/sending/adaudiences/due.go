@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 )
@@ -29,7 +29,7 @@ func (m *Module) Due(ctx context.Context, u *ent.Unscoped) ([]Due, error) {
 				connection.Paused(false), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live()),
 				connection.HasProviderStateWith(connectionproviderstate.SettingsStoppedAtIsNil(), connectionproviderstate.ProviderRefusedAtIsNil()),
 			),
-			adaudience.Or(adaudience.WantedEQ(adaudiencestate.WantedRemoved), inWorkspaceNotSuspended()),
+			adaudience.Or(adaudience.WantedStateEQ(adaudiencestate.WantedRemoved), inWorkspaceNotSuspended()),
 		).
 		Order(ent.Asc(adaudience.FieldNextSyncAt), ent.Asc(adaudience.FieldID)).
 		Select(adaudience.FieldID, adaudience.FieldWorkspaceID).
@@ -45,7 +45,7 @@ func (m *Module) Due(ctx context.Context, u *ent.Unscoped) ([]Due, error) {
 }
 
 func inWorkspaceNotSuspended() predicate.AdAudience {
-	return adaudience.HasConnectionWith(connection.HasWorkspaceWith(workspace.SuspendedAtIsNil()))
+	return adaudience.HasConnectionWith(connection.HasWorkspaceWith(suspension.NotSuspended()))
 }
 
 func connectionID(id int64) predicate.Connection { return connection.ID(id) }

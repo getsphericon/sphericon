@@ -20,6 +20,21 @@ var wantedOrder = closedset.Order[Wanted]{WantedOn: 0, WantedRemoved: 1}
 // Values is every Wanted, as an ent enum column takes them.
 func (Wanted) Values() []string { return wantedOrder.Values() }
 
+// Call is whether the platform has answered for the list last handed to it.
+type Call string
+
+const (
+	// CallAnswered leaves no list at the platform that the app does not know the id of.
+	CallAnswered Call = "answered"
+	// CallUnanswered is a list handed over with no answer recorded, which may stand at the platform.
+	CallUnanswered Call = "unanswered"
+)
+
+var callOrder = closedset.Order[Call]{CallAnswered: 0, CallUnanswered: 1}
+
+// Values is every Call, as an ent enum column takes them.
+func (Call) Values() []string { return callOrder.Values() }
+
 // State is what the platform last said of the list.
 type State string
 

@@ -39,20 +39,26 @@ func (AdAudience) Fields() []ent.Field {
 		field.String("name").NotEmpty().Immutable(),
 		// The platform's id of the list, empty while the app knows of none.
 		field.String("external_id").Optional(),
-		field.Enum("wanted").
+		// What the Member last asked for.
+		field.Enum("wanted_state").
 			GoType(adaudiencestate.Wanted("")).
-			Annotations(Attribute("what the Member last asked for")),
+			Annotations(Machine()),
+		// What the platform last said of the list.
 		field.Enum("platform_state").
 			GoType(adaudiencestate.State("")).
-			Annotations(Attribute("what the platform last said of the list")),
+			Annotations(Machine()),
 		field.Enum("issue").
 			GoType(adaudiencestate.Issue("")).
 			Optional().
 			Nillable(),
-		// How many people the last list the platform took had.
+		// How many people the last list the platform processed had.
 		field.Int64("people_sent").NonNegative(),
 		field.Time("last_list_at").Optional().Nillable().
-			Annotations(Attribute("when the platform took the last list")),
+			Annotations(Attribute("when the last list the platform processed was sent")),
+		// The last list sent, processed or not: when the next one is due follows from it.
+		field.Time("sent_at").Optional().Nillable().
+			Annotations(Attribute("when the last list was sent")),
+		field.Int64("sent_people").Optional().Nillable().NonNegative(),
 		// When the next call is due, none for an audience that waits for a Member.
 		field.Time("next_sync_at").Optional().Nillable().
 			Annotations(Attribute("when the next call is due")),
@@ -63,10 +69,11 @@ func (AdAudience) Fields() []ent.Field {
 		field.String("operation").Optional().Sensitive(),
 		// Counts what a Member changed, so that the job in flight keeps the change.
 		field.Int64("revision").NonNegative(),
-		// A list was handed to the platform and no answer of it was recorded, so it may hold one the app
-		// does not know the id of.
-		field.Bool("unanswered").
-			Annotations(Attribute("whether a list may stand at the platform that no answer named")),
+		// Unanswered while a list was handed to the platform and no answer of it was recorded, so it may
+		// hold one the app does not know the id of.
+		field.Enum("call_state").
+			GoType(adaudiencestate.Call("")).
+			Annotations(Machine()),
 		// Who stated that these people may be passed on for advertising, and when. The key sets the User
 		// null with theirs, and the moment stays.
 		field.Int64("stated_by").Optional().Nillable(),

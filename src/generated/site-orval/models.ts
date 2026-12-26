@@ -12456,9 +12456,9 @@ export interface SiteAdAudienceResource {
   state: SiteAdAudienceState;
   issue: SiteAdAudienceIssue | null;
   hold: SiteAdAudienceHold | null;
-  /** How many people the last list sent to the platform had. */
+  /** How many people the last list the platform processed had. */
   peopleSent: number;
-  /** When the platform took the last list; null while it keeps none. */
+  /** When the last list the platform processed was sent; null while it keeps none. */
   lastListAt: Timestamp | null;
   /** When the next call is due; null while nothing is due. */
   nextSyncAt: Timestamp | null;

@@ -69710,9 +69710,9 @@ type SiteAdAudienceResource struct {
 	State          SiteAdAudienceState    `json:"state"`
 	Issue          NilSiteAdAudienceIssue `json:"issue"`
 	Hold           NilSiteAdAudienceHold  `json:"hold"`
-	// How many people the last list sent to the platform had.
+	// How many people the last list the platform processed had.
 	PeopleSent int64 `json:"peopleSent"`
-	// When the platform took the last list; null while it keeps none.
+	// When the last list the platform processed was sent; null while it keeps none.
 	LastListAt NilTimestamp `json:"lastListAt"`
 	// When the next call is due; null while nothing is due.
 	NextSyncAt NilTimestamp `json:"nextSyncAt"`

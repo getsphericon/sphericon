@@ -40,7 +40,7 @@ func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLo
 // holding returns the Ad audiences at work whose pinned Segment version's Condition satisfies holds.
 // One being turned off sends no list.
 func holding(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditiontree.Segment) bool) ([]*ent.AdAudience, error) {
-	rows, err := l.AdAudience().Query().Where(adaudience.WantedEQ(adaudiencestate.WantedOn)).
+	rows, err := l.AdAudience().Query().Where(adaudience.WantedStateEQ(adaudiencestate.WantedOn)).
 		WithSegmentVersion().Order(ent.Asc(adaudience.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err

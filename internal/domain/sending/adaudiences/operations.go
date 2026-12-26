@@ -62,17 +62,25 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Aud
 		case ent.IsNotFound(err):
 			row, err = ts.AdAudience().Create().
 				SetConnectionID(in.ConnectionID).SetSegmentID(in.SegmentID).SetSegmentVersionID(version).
-				SetName(platformName(seg.Name)).SetWanted(adaudiencestate.WantedOn).SetPlatformState(adaudiencestate.StatePending).
-				SetPeopleSent(0).SetRevision(0).SetUnanswered(false).SetNextSyncAt(now).
+				SetName(platformName(seg.Name)).SetWantedState(adaudiencestate.WantedOn).SetPlatformState(adaudiencestate.StatePending).
+				SetPeopleSent(0).SetRevision(0).SetCallState(adaudiencestate.CallAnswered).SetNextSyncAt(now).
 				SetStatedBy(in.UserID).SetStatedAt(now).
 				Save(ctx)
 		case err != nil:
 			return err
-		case row.Wanted == adaudiencestate.WantedOn && row.PlatformState != adaudiencestate.StateMissing:
+		case row.WantedState == adaudiencestate.WantedOn && row.PlatformState != adaudiencestate.StateMissing:
 			return errExists
 		default:
+			if row.WantedState == adaudiencestate.WantedRemoved {
+				if err := moveWanted(ctx, ts, row, triggerTurnOn); err != nil {
+					return err
+				}
+			}
+			if err := movePlatform(ctx, ts, row, adaudiencestate.StatePending); err != nil {
+				return err
+			}
 			row, err = ts.AdAudience().UpdateOneID(row.ID).
-				SetSegmentVersionID(version).SetWanted(adaudiencestate.WantedOn).SetPlatformState(adaudiencestate.StatePending).
+				SetSegmentVersionID(version).
 				ClearIssue().SetNextSyncAt(now).AddRevision(1).SetStatedBy(in.UserID).SetStatedAt(now).
 				Save(ctx)
 		}
@@ -124,9 +132,12 @@ func (m *Module) TakeVersion(ctx context.Context, s *ent.Scoped, key Key, statem
 		if err != nil {
 			return "", err
 		}
+		if err := movePlatform(ctx, ts, row, adaudiencestate.StatePending); err != nil {
+			return "", err
+		}
 		now := m.now()
 		return events.ActionAdAudienceTakeVersion, ts.AdAudience().UpdateOneID(row.ID).
-			SetSegmentVersionID(version).SetPlatformState(adaudiencestate.StatePending).ClearIssue().
+			SetSegmentVersionID(version).ClearIssue().
 			SetStatedBy(statement.UserID).SetStatedAt(now).SetNextSyncAt(now).AddRevision(1).
 			Exec(ctx)
 	})
@@ -135,7 +146,7 @@ func (m *Module) TakeVersion(ctx context.Context, s *ent.Scoped, key Key, statem
 // working refuses an audience no list is sent for any more.
 func working(row *ent.AdAudience) error {
 	switch {
-	case row.Wanted == adaudiencestate.WantedRemoved:
+	case row.WantedState == adaudiencestate.WantedRemoved:
 		return errRemoving
 	case row.PlatformState == adaudiencestate.StateMissing:
 		return errStopped
@@ -146,14 +157,15 @@ func working(row *ent.AdAudience) error {
 // SyncNow sends the list now, or tries the deletion of a turned-off audience now.
 func (m *Module) SyncNow(ctx context.Context, s *ent.Scoped, key Key) (Audience, error) {
 	return m.change(ctx, s, key, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) (string, error) {
-		update := ts.AdAudience().UpdateOneID(row.ID).SetNextSyncAt(m.now()).AddRevision(1)
-		if row.Wanted == adaudiencestate.WantedOn {
+		if row.WantedState == adaudiencestate.WantedOn {
 			if err := working(row); err != nil {
 				return "", err
 			}
-			update.SetPlatformState(adaudiencestate.StatePending)
+			if err := movePlatform(ctx, ts, row, adaudiencestate.StatePending); err != nil {
+				return "", err
+			}
 		}
-		return "", update.Exec(ctx)
+		return "", ts.AdAudience().UpdateOneID(row.ID).SetNextSyncAt(m.now()).AddRevision(1).Exec(ctx)
 	})
 }
 
@@ -196,17 +208,20 @@ func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, key Key) error {
 		if err != nil {
 			return err
 		}
-		if row.Wanted == adaudiencestate.WantedRemoved {
+		if row.WantedState == adaudiencestate.WantedRemoved {
 			return nil
 		}
 		if err := record(ctx, ts, pub, events.ActionAdAudienceTurnOff, row, row.Edges.SegmentVersion.Number); err != nil {
 			return err
 		}
-		if row.ExternalID == "" && !row.Unanswered {
+		if row.ExternalID == "" && row.CallState == adaudiencestate.CallAnswered {
 			return ts.AdAudience().DeleteOneID(row.ID).Exec(ctx)
 		}
+		if err := moveWanted(ctx, ts, row, triggerTurnOff); err != nil {
+			return err
+		}
 		err = ts.AdAudience().UpdateOneID(row.ID).
-			SetWanted(adaudiencestate.WantedRemoved).ClearIssue().SetNextSyncAt(m.now()).AddRevision(1).Exec(ctx)
+			ClearIssue().SetNextSyncAt(m.now()).AddRevision(1).Exec(ctx)
 		if err != nil {
 			return err
 		}

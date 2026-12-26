@@ -82,7 +82,7 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, segmentID int64) ([]Us
 // atWork is the Ad audiences of the Segments that are not being turned off.
 func atWork(s *ent.Scoped, segmentIDs ...int64) *ent.AdAudienceQuery {
 	return s.AdAudience().Query().
-		Where(adaudience.SegmentIDIn(segmentIDs...), adaudience.WantedEQ(adaudiencestate.WantedOn))
+		Where(adaudience.SegmentIDIn(segmentIDs...), adaudience.WantedStateEQ(adaudiencestate.WantedOn))
 }
 
 // armedBroadcasts is the scheduled and sending Broadcasts that pinned a version of the Segments.

@@ -48,9 +48,6 @@ var _ = db.Declare(
 )
 
 const (
-	// listEvery is how long after a list the platform took the next one is due, so that a person who
-	// left is gone from it within 24 hours (ADR 0402).
-	listEvery = 22 * time.Hour
 	// retryAfter is when a call that failed is made again, and when the state of a list the platform
 	// still processes is read again.
 	retryAfter = time.Hour
@@ -180,6 +177,9 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, key Key) (Audience, err
 	if err != nil {
 		return Audience{}, err
 	}
+	if len(items) == 0 {
+		return Audience{}, ErrNotFound
+	}
 	return items[0], nil
 }
 
@@ -223,8 +223,12 @@ func (m *Module) audiences(ctx context.Context, s *ent.Scoped, rows []*ent.AdAud
 	if err != nil {
 		return nil, err
 	}
-	return lo.Map(rows, func(r *ent.AdAudience, _ int) Audience {
-		account := byID[r.ConnectionID]
+	return lo.FilterMap(rows, func(r *ent.AdAudience, _ int) (Audience, bool) {
+		account, ok := byID[r.ConnectionID]
+		if !ok {
+			// The Connection went since the rows were read, and its audiences with it.
+			return Audience{}, false
+		}
 		platform, ok := platforms[account.ProviderID]
 		if !ok {
 			platform = Platform{ProviderID: account.ProviderID, Name: string(account.ProviderID)}
@@ -233,7 +237,7 @@ func (m *Module) audiences(ctx context.Context, s *ent.Scoped, rows []*ent.AdAud
 		if email, ok := staters[lo.FromPtr(r.StatedBy)]; ok {
 			out.StatedBy = &email
 		}
-		return out
+		return out, true
 	}), nil
 }
 

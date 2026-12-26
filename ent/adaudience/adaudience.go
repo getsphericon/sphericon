@@ -32,8 +32,8 @@ const (
 	FieldName = "name"
 	// FieldExternalID holds the string denoting the external_id field in the database.
 	FieldExternalID = "external_id"
-	// FieldWanted holds the string denoting the wanted field in the database.
-	FieldWanted = "wanted"
+	// FieldWantedState holds the string denoting the wanted_state field in the database.
+	FieldWantedState = "wanted_state"
 	// FieldPlatformState holds the string denoting the platform_state field in the database.
 	FieldPlatformState = "platform_state"
 	// FieldIssue holds the string denoting the issue field in the database.
@@ -42,6 +42,10 @@ const (
 	FieldPeopleSent = "people_sent"
 	// FieldLastListAt holds the string denoting the last_list_at field in the database.
 	FieldLastListAt = "last_list_at"
+	// FieldSentAt holds the string denoting the sent_at field in the database.
+	FieldSentAt = "sent_at"
+	// FieldSentPeople holds the string denoting the sent_people field in the database.
+	FieldSentPeople = "sent_people"
 	// FieldNextSyncAt holds the string denoting the next_sync_at field in the database.
 	FieldNextSyncAt = "next_sync_at"
 	// FieldLeaseEndsAt holds the string denoting the lease_ends_at field in the database.
@@ -50,8 +54,8 @@ const (
 	FieldOperation = "operation"
 	// FieldRevision holds the string denoting the revision field in the database.
 	FieldRevision = "revision"
-	// FieldUnanswered holds the string denoting the unanswered field in the database.
-	FieldUnanswered = "unanswered"
+	// FieldCallState holds the string denoting the call_state field in the database.
+	FieldCallState = "call_state"
 	// FieldStatedBy holds the string denoting the stated_by field in the database.
 	FieldStatedBy = "stated_by"
 	// FieldStatedAt holds the string denoting the stated_at field in the database.
@@ -116,16 +120,18 @@ var Columns = []string{
 	FieldSegmentVersionID,
 	FieldName,
 	FieldExternalID,
-	FieldWanted,
+	FieldWantedState,
 	FieldPlatformState,
 	FieldIssue,
 	FieldPeopleSent,
 	FieldLastListAt,
+	FieldSentAt,
+	FieldSentPeople,
 	FieldNextSyncAt,
 	FieldLeaseEndsAt,
 	FieldOperation,
 	FieldRevision,
-	FieldUnanswered,
+	FieldCallState,
 	FieldStatedBy,
 	FieldStatedAt,
 }
@@ -151,17 +157,19 @@ var (
 	NameValidator func(string) error
 	// PeopleSentValidator is a validator for the "people_sent" field. It is called by the builders before save.
 	PeopleSentValidator func(int64) error
+	// SentPeopleValidator is a validator for the "sent_people" field. It is called by the builders before save.
+	SentPeopleValidator func(int64) error
 	// RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	RevisionValidator func(int64) error
 )
 
-// WantedValidator is a validator for the "wanted" field enum values. It is called by the builders before save.
-func WantedValidator(w adaudiencestate.Wanted) error {
-	switch w {
+// WantedStateValidator is a validator for the "wanted_state" field enum values. It is called by the builders before save.
+func WantedStateValidator(ws adaudiencestate.Wanted) error {
+	switch ws {
 	case "on", "removed":
 		return nil
 	default:
-		return fmt.Errorf("adaudience: invalid enum value for wanted field: %q", w)
+		return fmt.Errorf("adaudience: invalid enum value for wanted_state field: %q", ws)
 	}
 }
 
@@ -182,6 +190,16 @@ func IssueValidator(i adaudiencestate.Issue) error {
 		return nil
 	default:
 		return fmt.Errorf("adaudience: invalid enum value for issue field: %q", i)
+	}
+}
+
+// CallStateValidator is a validator for the "call_state" field enum values. It is called by the builders before save.
+func CallStateValidator(cs adaudiencestate.Call) error {
+	switch cs {
+	case "answered", "unanswered":
+		return nil
+	default:
+		return fmt.Errorf("adaudience: invalid enum value for call_state field: %q", cs)
 	}
 }
 
@@ -233,9 +251,9 @@ func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
 }
 
-// ByWanted orders the results by the wanted field.
-func ByWanted(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldWanted, opts...).ToFunc()
+// ByWantedState orders the results by the wanted_state field.
+func ByWantedState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWantedState, opts...).ToFunc()
 }
 
 // ByPlatformState orders the results by the platform_state field.
@@ -258,6 +276,16 @@ func ByLastListAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastListAt, opts...).ToFunc()
 }
 
+// BySentAt orders the results by the sent_at field.
+func BySentAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSentAt, opts...).ToFunc()
+}
+
+// BySentPeople orders the results by the sent_people field.
+func BySentPeople(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSentPeople, opts...).ToFunc()
+}
+
 // ByNextSyncAt orders the results by the next_sync_at field.
 func ByNextSyncAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNextSyncAt, opts...).ToFunc()
@@ -278,9 +306,9 @@ func ByRevision(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRevision, opts...).ToFunc()
 }
 
-// ByUnanswered orders the results by the unanswered field.
-func ByUnanswered(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldUnanswered, opts...).ToFunc()
+// ByCallState orders the results by the call_state field.
+func ByCallState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCallState, opts...).ToFunc()
 }
 
 // ByStatedBy orders the results by the stated_by field.

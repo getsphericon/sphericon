@@ -317,7 +317,7 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.ExternalID).IsZero() {
 					b.SetExternalID(src.ExternalID)
 				}
-				b.SetWanted(src.Wanted)
+				b.SetWantedState(src.WantedState)
 				b.SetPlatformState(src.PlatformState)
 				if src.Issue != nil {
 					b.SetIssue(*src.Issue)
@@ -325,6 +325,12 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetPeopleSent(src.PeopleSent)
 				if src.LastListAt != nil {
 					b.SetLastListAt(*src.LastListAt)
+				}
+				if src.SentAt != nil {
+					b.SetSentAt(*src.SentAt)
+				}
+				if src.SentPeople != nil {
+					b.SetSentPeople(*src.SentPeople)
 				}
 				if src.NextSyncAt != nil {
 					b.SetNextSyncAt(*src.NextSyncAt)
@@ -336,7 +342,7 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetOperation(src.Operation)
 				}
 				b.SetRevision(src.Revision)
-				b.SetUnanswered(src.Unanswered)
+				b.SetCallState(src.CallState)
 				if src.StatedBy != nil {
 					b.SetStatedBy(*src.StatedBy)
 				}

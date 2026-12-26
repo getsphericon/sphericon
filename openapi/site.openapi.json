@@ -46542,7 +46542,7 @@
           "peopleSent": {
             "type": "integer",
             "format": "int64",
-            "description": "How many people the last list sent to the platform had."
+            "description": "How many people the last list the platform processed had."
           },
           "lastListAt": {
             "anyOf": [
@@ -46553,7 +46553,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the platform took the last list; null while it keeps none."
+            "description": "When the last list the platform processed was sent; null while it keeps none."
           },
           "nextSyncAt": {
             "anyOf": [
