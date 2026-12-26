@@ -304,8 +304,8 @@ func (OutboundMessage) Indexes() []ent.Index {
 		index.Fields("workspace_id", "idempotency_key").
 			Unique().
 			StorageKey("outbound_messages_workspace_id_idempotency_key"),
-		// Send-history listing, newest first, per surface.
-		index.Fields("workspace_id", "kind", "created_at"),
+		// The Messages list by period, of one kind or, skipping over the few kinds, of all.
+		index.Fields("workspace_id", "kind", "claimed_at"),
 		// Usage of an Integration over a trailing window (ADR 0023).
 		index.Fields("workspace_id", "integration_id", "sent_at"),
 		// Deliverability windows per Sending domain (ADR 0011).
