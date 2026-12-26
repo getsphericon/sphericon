@@ -5,6 +5,9 @@ build: done
 
 # An OAuth callback is verified before anything is answered about its account
 
+> **Amended by [[0402-an-ad-audience-holds-the-people-of-a-segment-version]]:** a Provider that signs no callback
+> says so in its manifest, and its account is proved by the exchange before anything is answered about it.
+
 Builds on [[0292-a-connection-can-serve-several-sending-integrations]].
 
 ## Context
