@@ -127,6 +127,8 @@ var operationRolesBearerAuth = map[string][]string{
 	ImagesGetOperation:                          []string{},
 	ImagesListOperation:                         []string{},
 	IntegrationKeyRotationsCreateOperation:      []string{},
+	IntegrationWhatsAppListTemplatesOperation:   []string{},
+	IntegrationWhatsAppTestSendOperation:        []string{},
 	IntegrationsCreateOperation:                 []string{},
 	IntegrationsDeleteOperation:                 []string{},
 	IntegrationsGetOperation:                    []string{},

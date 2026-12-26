@@ -287,6 +287,25 @@ namespace SiteIntegrations {
     | TestSendEmailBroadcastResult
     | SiteErrorResponse;
 
+  /** The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400. */
+  @segment("whatsapp-templates")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  op listWhatsAppTemplates(...ResourceParameters<SiteIntegrationResource>):
+    | WhatsAppTemplateList
+    | SiteErrorResponse;
+
+  /** Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility, records nothing on a Contact and leaves no message and no figure. */
+  @action("whatsapp-test-send")
+  @post
+  @autoRoute
+  @requiresPermissions(#[])
+  op testSendWhatsApp(
+    ...ResourceParameters<SiteIntegrationResource>,
+    @body body: TestSendWhatsAppInput,
+  ): NoContentResponse | SiteErrorResponse;
+
   /** Check whether the integration owns its callback endpoint without changing it. */
   @segment("hook")
   @get

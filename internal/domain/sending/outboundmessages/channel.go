@@ -144,7 +144,11 @@ type sentFact struct {
 
 // holdError is a provider adapter's word that the send cannot go now for a reason that clears by
 // itself (a Hold): nothing left, the claim is dropped and the same Request runs again later.
-type holdError struct{ reason holdreason.Reason }
+type holdError struct {
+	reason holdreason.Reason
+	// sender says the provider refused this sender alone, not its account (ADR 0403).
+	sender bool
+}
 
 func (e holdError) Error() string { return "outbound: held: " + string(e.reason) }
 
@@ -154,6 +158,12 @@ func heldBy(err error) holdreason.Reason {
 		return h.reason
 	}
 	return ""
+}
+
+// refusedSenderOnly reports that err holds the send for a refusal of its sender alone.
+func refusedSenderOnly(err error) bool {
+	h, ok := errors.AsType[holdError](err)
+	return ok && h.sender
 }
 
 // deferError is a provider adapter's word that the provider asked for slower calls and said for

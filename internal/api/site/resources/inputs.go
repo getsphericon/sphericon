@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -149,6 +150,8 @@ import (
 // goverter:extend integrationConfigSet
 // goverter:extend optNameIn
 // goverter:extend optTimeZoneNameIn
+// goverter:extend whatsAppVariablePtrIn
+// goverter:extend whatsAppMediaPtrIn
 // goverter:extend int32ToInt
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
@@ -433,6 +436,15 @@ type Inputs interface {
 	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	EmailBroadcastUpdate(source *siteapi.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput
 
+	// A WhatsApp message's content: a template and a Liquid expression for each value it takes.
+	WhatsAppContent(source siteapi.WhatsAppContent) outboundmessages.WhatsAppContent
+	WhatsAppVariable(source siteapi.WhatsAppVariable) outboundmessages.WhatsAppVariable
+	WhatsAppHeaderMedia(source siteapi.WhatsAppHeaderMedia) outboundmessages.WhatsAppMedia
+	// goverter:enum:transform value
+	WhatsAppMediaKind(source siteapi.WhatsAppMediaKind) messaging.WhatsAppMediaKind
+	// Where a WhatsApp Test send goes. EmailOnly is the handler's to set (ADR 0132).
+	// goverter:ignore EmailOnly
+	WhatsAppTestAddress(source *siteapi.TestSendWhatsAppInput) outboundmessages.WhatsAppTestAddress
 	// Where an SMS Broadcast's Test send goes. EmailOnly is an Agent connection's (ADR 0132), which /ui
 	// has none of.
 	// goverter:ignore EmailOnly
@@ -1915,3 +1927,13 @@ func webhookAttemptOutcomePtrIn(c Inputs, o siteapi.OptWebhookAttemptOutcome) *w
 
 // confirmedCountIn is the number a Member typed to confirm.
 func confirmedCountIn(count uint32) int { return int(count) }
+
+// whatsAppVariablePtrIn is the text header's variable, nil when the request names none.
+func whatsAppVariablePtrIn(c Inputs, o siteapi.OptWhatsAppVariable) *outboundmessages.WhatsAppVariable {
+	return convert.PtrVia(o, c.WhatsAppVariable)
+}
+
+// whatsAppMediaPtrIn is the media header's file, nil when the request names none.
+func whatsAppMediaPtrIn(c Inputs, o siteapi.OptWhatsAppHeaderMedia) *outboundmessages.WhatsAppMedia {
+	return convert.PtrVia(o, c.WhatsAppHeaderMedia)
+}

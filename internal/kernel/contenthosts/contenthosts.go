@@ -69,9 +69,10 @@ type Message struct {
 	// HTML is an email's body as written, its merge tags unrendered.
 	HTML string
 	// Text is an SMS's or a Telegram message's text as written, its merge tags unrendered: plain
-	// for an SMS, Telegram's subset of HTML for Telegram.
+	// for an SMS, Telegram's subset of HTML for Telegram, the values of a WhatsApp template's variables
+	// one a line.
 	Text string
-	// ImageURL is a Telegram message's image; blank for none.
+	// ImageURL is a Telegram message's image or a WhatsApp header's media; blank for none.
 	ImageURL string
 	// Buttons are a Telegram message's link buttons, as written.
 	Buttons []telegram.Button
@@ -83,8 +84,11 @@ func Of(m Message) []Ref {
 	switch m.Channel {
 	case channels.Email:
 		return email(m.HTML)
-	case channels.SMS, channels.WhatsApp:
+	case channels.SMS:
 		return read(messagelinks.Links(m.Text), Link)
+	case channels.WhatsApp:
+		// The links its values carry, and the image its media header loads.
+		return append(read(messagelinks.Links(m.Text), Link), read([]string{m.ImageURL}, Image)...)
 	case channels.Telegram:
 		return telegramRefs(m)
 	}

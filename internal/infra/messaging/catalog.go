@@ -149,7 +149,7 @@ func instrumentOf(ch channels.Channel) (func(providers.ID, any) (any, error), bo
 	case channels.SMS:
 		return checked[SMSSender]("an SMSSender"), true
 	case channels.WhatsApp:
-		// No WhatsApp message is sent yet.
+		return checked[WhatsAppSender]("a WhatsAppSender"), true
 	}
 	return nil, false
 }

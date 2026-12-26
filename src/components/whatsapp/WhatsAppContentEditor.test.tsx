@@ -1,0 +1,184 @@
+import { Button } from '@mantine/core'
+import { http } from 'msw'
+import { beforeEach, expect, test } from 'vitest'
+
+import { submitForm } from '../../forms/submitForm.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
+import { SitePreviewWhatsAppInput as zSitePreviewWhatsAppInput } from '../../generated/site-orval/forms.ts'
+import type {
+  SitePreviewWhatsAppInput,
+  WhatsAppContent,
+  WhatsAppTemplate,
+} from '../../generated/site-orval/models.ts'
+import { getSiteIntegrationsListWhatsAppTemplatesMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteWhatsAppPreviewCreateUrl } from '../../generated/site-orval/site-whatsapp-preview/site-whatsapp-preview.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
+import { workspace as workspacePayload } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
+import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
+import { worker } from '../../test/worker.ts'
+import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
+import { WhatsAppContentEditor } from './WhatsAppContentEditor.tsx'
+
+const SPRING_SALE: WhatsAppTemplate = {
+  name: 'spring_sale',
+  language: 'en_US',
+  header: { text: '', variables: [], mediaKind: 'image' },
+  body: {
+    text: 'Hi {{first_name}}, the sale is on.',
+    variables: [{ placeholder: 'first_name', parameterName: 'first_name' }],
+  },
+  footer: 'Reply STOP to opt out',
+  buttons: [
+    {
+      index: 0,
+      kind: 'quick_reply',
+      text: 'Not now',
+      url: '',
+      phoneNumber: '',
+      variables: [],
+    },
+    {
+      index: 1,
+      kind: 'url',
+      text: 'Shop',
+      url: 'https://shop.example.com/{{1}}',
+      phoneNumber: '',
+      variables: [{ placeholder: '1', parameterName: '' }],
+    },
+  ],
+}
+
+const BLANK: WhatsAppContent = { templateName: '', templateLanguage: '', body: [], buttons: [] }
+
+const SAVE = 'Save'
+
+beforeEach(() => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([
+      workspacePayload({
+        id: '1',
+        postalAddress: null,
+        mcpUrl: 'https://mcp.sphericon.test/',
+      }),
+    ]),
+    getSiteIntegrationsListWhatsAppTemplatesMockHandler({ items: [SPRING_SALE] }),
+  )
+})
+
+// The editor in a form of its own, as a surface's holds it: Save hands the content to `saved`.
+function Harness({ initial, saved }: { initial: WhatsAppContent; saved: WhatsAppContent[] }) {
+  const form = useAppForm({
+    defaultValues: initial,
+    onSubmit: ({ value }) => {
+      saved.push(value)
+    },
+  })
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        void submitForm(form)
+      }}
+    >
+      <WhatsAppContentEditor
+        form={form}
+        fields={{
+          templateName: 'templateName',
+          templateLanguage: 'templateLanguage',
+          body: 'body',
+          headerText: 'headerText',
+          headerMedia: 'headerMedia',
+          buttons: 'buttons',
+        }}
+        integrationId="7"
+        bound={NOTHING_BOUND}
+      />
+      <Button type="submit">{SAVE}</Button>
+    </form>
+  )
+}
+
+const render = async (initial: WhatsAppContent, saved: WhatsAppContent[] = []) =>
+  await renderWithRouter(
+    <Harness initial={initial} saved={saved} />,
+    routeMount(workspaceRoute, { workspaceId: '1' }),
+  )
+
+test('a picked template shows its text, takes a value per variable and is saved with them', async () => {
+  const saved: WhatsAppContent[] = []
+  const { screen } = await render(BLANK, saved)
+
+  await screen.getByRole('combobox', { name: 'Template' }).click()
+  await screen.getByRole('option', { name: 'spring_sale (en_US)' }).click()
+
+  await expect.element(screen.getByText('Hi {{first_name}}, the sale is on.')).toBeVisible()
+  await expect.element(screen.getByText('Reply STOP to opt out')).toBeVisible()
+  await expectAccessible()
+
+  const value = screen.getByRole('group', { name: 'Value of first_name' })
+  await value.getByRole('button', { name: /insert/i }).click()
+  await screen.getByRole('menuitem', { name: 'first_name', exact: true }).click()
+  await screen
+    .getByRole('textbox', { name: 'Address of the header’s image' })
+    .fill('https://cdn.example.com/a.png')
+  await screen.getByRole('textbox', { name: 'End of the link of the button “Shop”' }).fill('spring')
+  await screen.getByRole('button', { name: SAVE }).click()
+
+  await expect
+    .poll(() => saved)
+    .toEqual([
+      {
+        templateName: 'spring_sale',
+        templateLanguage: 'en_US',
+        body: [
+          { placeholder: 'first_name', parameterName: 'first_name', value: '{{ first_name }}' },
+        ],
+        headerMedia: { kind: 'image', url: 'https://cdn.example.com/a.png' },
+        buttons: [{ index: 1, parameterName: '', suffix: 'spring' }],
+      },
+    ])
+})
+
+const FILLED: WhatsAppContent = {
+  templateName: 'spring_sale',
+  templateLanguage: 'en_US',
+  body: [{ placeholder: 'first_name', parameterName: 'first_name', value: '{{ first_name }}' }],
+  headerMedia: { kind: 'image', url: 'https://cdn.example.com/a.png' },
+  buttons: [{ index: 1, parameterName: '', suffix: 'spring' }],
+}
+
+test('the Preview writes the values rendered for a sample contact into the template', async () => {
+  const previews: unknown[] = []
+  worker.use(
+    http.post<{ workspaceId: string }, SitePreviewWhatsAppInput>(
+      getSiteWhatsAppPreviewCreateUrl(':workspaceId'),
+      recording(previews, {
+        body: ['Alex'],
+        headerText: '',
+        buttons: ['spring'],
+        headerMediaUrl: 'https://cdn.example.com/a.png',
+      }),
+    ),
+  )
+  const { screen } = await render(FILLED)
+
+  await screen.getByRole('button', { name: 'Preview' }).click()
+
+  const preview = screen.getByRole('dialog', { name: 'Preview for a sample contact' })
+  await expect.element(preview.getByText('Hi Alex, the sale is on.')).toBeVisible()
+  await expect.element(preview.getByText('https://shop.example.com/spring')).toBeVisible()
+  await expect.element(preview.getByText('Reply STOP to opt out')).toBeVisible()
+  expect(previews).toEqual([zSitePreviewWhatsAppInput.parse({ content: FILLED })])
+})
+
+test('a saved template that Meta no longer offers is said to be gone', async () => {
+  const { screen } = await render({ ...FILLED, templateName: 'winter_sale' })
+
+  await expect
+    .element(screen.getByText('The template winter_sale (en_US) is no longer available'))
+    .toBeVisible()
+})

@@ -1554,6 +1554,61 @@ func (c *InputsImpl) WeekdayIn(source external.Weekday) localcalendar.Weekday {
 	}
 	return localcalendarWeekday
 }
+func (c *InputsImpl) WhatsAppContent(source external.WhatsAppContent) outboundmessages.WhatsAppContent {
+	var outboundmessagesWhatsAppContent outboundmessages.WhatsAppContent
+	outboundmessagesWhatsAppContent.TemplateName = source.TemplateName
+	outboundmessagesWhatsAppContent.TemplateLanguage = source.TemplateLanguage
+	if source.Body != nil {
+		outboundmessagesWhatsAppContent.Body = make([]outboundmessages.WhatsAppVariable, len(source.Body))
+		for i := 0; i < len(source.Body); i++ {
+			outboundmessagesWhatsAppContent.Body[i] = c.WhatsAppVariable(source.Body[i])
+		}
+	}
+	outboundmessagesWhatsAppContent.HeaderText = whatsAppVariablePtrIn(c, source.HeaderText)
+	outboundmessagesWhatsAppContent.HeaderMedia = whatsAppMediaPtrIn(c, source.HeaderMedia)
+	if source.Buttons != nil {
+		outboundmessagesWhatsAppContent.Buttons = make([]outboundmessages.WhatsAppButton, len(source.Buttons))
+		for j := 0; j < len(source.Buttons); j++ {
+			outboundmessagesWhatsAppContent.Buttons[j] = c.externalapiWhatsAppButtonValueToOutboundmessagesWhatsAppButton(source.Buttons[j])
+		}
+	}
+	return outboundmessagesWhatsAppContent
+}
+func (c *InputsImpl) WhatsAppHeaderMedia(source external.WhatsAppHeaderMedia) outboundmessages.WhatsAppMedia {
+	var outboundmessagesWhatsAppMedia outboundmessages.WhatsAppMedia
+	outboundmessagesWhatsAppMedia.Kind = c.WhatsAppMediaKind(source.Kind)
+	outboundmessagesWhatsAppMedia.URL = source.URL
+	return outboundmessagesWhatsAppMedia
+}
+func (c *InputsImpl) WhatsAppMediaKind(source external.WhatsAppMediaKind) messaging.WhatsAppMediaKind {
+	var messagingWhatsAppMediaKind messaging.WhatsAppMediaKind
+	switch source {
+	case external.WhatsAppMediaKindDocument:
+		messagingWhatsAppMediaKind = messaging.WhatsAppDocument
+	case external.WhatsAppMediaKindImage:
+		messagingWhatsAppMediaKind = messaging.WhatsAppImage
+	case external.WhatsAppMediaKindVideo:
+		messagingWhatsAppMediaKind = messaging.WhatsAppVideo
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return messagingWhatsAppMediaKind
+}
+func (c *InputsImpl) WhatsAppTestAddress(source *external.TestSendWhatsAppInput) outboundmessages.WhatsAppTestAddress {
+	var outboundmessagesWhatsAppTestAddress outboundmessages.WhatsAppTestAddress
+	if source != nil {
+		outboundmessagesWhatsAppTestAddress.Phone = (*source).Phone
+		// outboundmessagesWhatsAppTestAddress.EmailOnly: ignore
+	}
+	return outboundmessagesWhatsAppTestAddress
+}
+func (c *InputsImpl) WhatsAppVariable(source external.WhatsAppVariable) outboundmessages.WhatsAppVariable {
+	var outboundmessagesWhatsAppVariable outboundmessages.WhatsAppVariable
+	outboundmessagesWhatsAppVariable.Placeholder = source.Placeholder
+	outboundmessagesWhatsAppVariable.ParameterName = source.ParameterName
+	outboundmessagesWhatsAppVariable.Value = source.Value
+	return outboundmessagesWhatsAppVariable
+}
 func (c *InputsImpl) externalapiAutomationHTTPHeaderInputToHttpspecHeader(source external.AutomationHTTPHeaderInput) httpspec.Header {
 	var httpspecHeader httpspec.Header
 	httpspecHeader.Name = source.Name
@@ -1651,4 +1706,11 @@ func (c *InputsImpl) externalapiUpsertContactInputToContactsCore(source external
 	contactsCore.Avatar = nilImageURLPatch(source.Avatar)
 	contactsCore.Birthday = nilDatePatch(source.Birthday)
 	return contactsCore
+}
+func (c *InputsImpl) externalapiWhatsAppButtonValueToOutboundmessagesWhatsAppButton(source external.WhatsAppButtonValue) outboundmessages.WhatsAppButton {
+	var outboundmessagesWhatsAppButton outboundmessages.WhatsAppButton
+	outboundmessagesWhatsAppButton.Index = int32ToInt(source.Index)
+	outboundmessagesWhatsAppButton.ParameterName = source.ParameterName
+	outboundmessagesWhatsAppButton.Suffix = source.Suffix
+	return outboundmessagesWhatsAppButton
 }

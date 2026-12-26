@@ -18,6 +18,10 @@ import (
 // health service counts as serving.
 const remoteServiceConfig = `{"loadBalancingConfig":[{"round_robin":{}}],"healthCheckConfig":{"serviceName":""}}`
 
+// remoteReceiveLimit is the largest answer of a remote executor that is read: a Messaging account's
+// WhatsApp templates come in one answer, far past gRPC's default of 4 MiB.
+const remoteReceiveLimit = 32 << 20
+
 // NewConn is the client connection to a remote executor at target.
 //
 // The caller owns send disposition. The service config of the name is ignored and retries are
@@ -34,6 +38,7 @@ func NewConn(target string, opts ...grpc.DialOption) (*grpc.ClientConn, error) {
 	pings := keepalive.ClientParameters{Time: 10 * time.Second, Timeout: 5 * time.Second}
 	return grpc.NewClient(target, append(opts, grpc.WithKeepaliveParams(pings),
 		grpc.WithDisableServiceConfig(), grpc.WithDisableRetry(), grpc.WithDefaultServiceConfig(remoteServiceConfig),
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(remoteReceiveLimit)),
 		grpc.WithConnectParams(grpc.ConnectParams{Backoff: reconnect, MinConnectTimeout: 20 * time.Second}),
 		grpc.WithChainUnaryInterceptor(noteCall), grpc.WithChainStreamInterceptor(noteStream), grpc.WithStatsHandler(headerWatch{}))...)
 }

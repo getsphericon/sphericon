@@ -382,3 +382,18 @@ func TestATelegramLinkTheRendererSendsIsListed(t *testing.T) {
 		})
 	}
 }
+
+// A WhatsApp message's review lists the host of its header media as an image and those of the links
+// its values carry as links.
+func TestAWhatsAppMessageListsItsMediaAndItsLinks(t *testing.T) {
+	refs := contenthosts.Of(contenthosts.Message{
+		Channel: channels.WhatsApp, Text: "https://shop.example.com/spring", ImageURL: "https://cdn.example.com/a.png",
+	})
+
+	got := contenthosts.List(refs)
+
+	assert.ElementsMatch(t, []contenthosts.Host{
+		host("cdn.example.com", contenthosts.Image),
+		host("shop.example.com", contenthosts.Link),
+	}, got)
+}

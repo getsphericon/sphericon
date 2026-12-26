@@ -1,0 +1,321 @@
+package external_test
+
+import (
+	"net/http"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/libs/whatsapp"
+)
+
+// whatsAppRecipient is the number the WhatsApp sends of these tests go to.
+const whatsAppRecipient = fixtures.ContactTexterPhone
+
+func springSale() outboundmessages.WhatsAppContent {
+	return outboundmessages.WhatsAppContent{
+		TemplateName: "spring_sale", TemplateLanguage: "en_US",
+		HeaderMedia: &outboundmessages.WhatsAppMedia{Kind: messaging.WhatsAppImage, URL: "https://cdn.example.com/{{ first_name }}.png"},
+		Body: []outboundmessages.WhatsAppVariable{
+			{Placeholder: "1", Value: "{{ first_name | default: 'there' }}"},
+			{Placeholder: "2", Value: "20%"},
+		},
+		Buttons: []outboundmessages.WhatsAppButton{{Index: 1, Suffix: "spring"}},
+	}
+}
+
+func TestWhatsAppTestSendBuildsTheTemplateRequest(t *testing.T) {
+	env := connectWhatsApp(t)
+	out := testhelper.Module[*outboundmessages.Module](env.TestEnv)
+	first := testhelper.Key(string(env.first))
+
+	// test writes: the Test send is the operation under test
+	err := out.SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), springSale(), outboundmessages.WhatsAppTestAddress{Phone: whatsAppRecipient}, &first)
+
+	require.NoError(t, err)
+	sent := env.marketingSends()
+	paths := lo.Map(sent, func(s marketingSend, _ int) string { return s.path })
+	require.Equal(t, []string{"/" + firstWhatsAppNumber + "/marketing_messages"}, paths)
+	assert.JSONEq(t, `{"messaging_product":"whatsapp","recipient_type":"individual","to":"`+whatsAppRecipient+`","type":"template","template":{
+		"name":"spring_sale","language":{"code":"en_US"},"components":[
+			{"type":"header","parameters":[{"type":"image","image":{"link":"https://cdn.example.com/Alex.png"}}]},
+			{"type":"body","parameters":[{"type":"text","text":"Alex"},{"type":"text","text":"20%"}]},
+			{"type":"button","sub_type":"url","index":"1","parameters":[{"type":"text","text":"spring"}]}
+		]}}`, sent[0].body)
+}
+
+// marketingSend is one request the fake Graph API took on the marketing messages endpoint: the
+// path after the API version, and the body.
+type marketingSend struct{ path, body string }
+
+func (e whatsAppEnv) marketingSends() []marketingSend {
+	return lo.FilterMap(e.Meta.Requests(), func(r testhelper.MetaRequest, _ int) (marketingSend, bool) {
+		_, path, _ := strings.Cut(strings.TrimPrefix(r.Path, "/"), "/")
+		return marketingSend{path: "/" + path, body: r.Body}, strings.HasSuffix(r.Path, "/marketing_messages")
+	})
+}
+
+// confirmed is an env whose recipient has a WhatsApp Confirmation, which a marketing send needs.
+func confirmedWhatsApp(t *testing.T) whatsAppEnv {
+	t.Helper()
+	env := connectWhatsApp(t)
+	// test writes: no surface writes a WhatsApp Confirmation yet.
+	_, err := env.DB.Scoped(fixtures.AcmeID).Confirmation().Create().
+		SetChannel(channels.WhatsApp).SetDestination(whatsAppRecipient).SetProvenance(provenance.ImportedConfirmation).Save(t.Context())
+	require.NoError(t, err)
+	return env
+}
+
+// send is one marketing send of the content through the Integration, its own logical send by key.
+func (e whatsAppEnv) send(t *testing.T, key string, integrationID externalapi.EntityID, content outboundmessages.WhatsAppContent) outboundmessages.Result {
+	t.Helper()
+	id := testhelper.Key(string(integrationID))
+	// test writes: the send is the operation under test.
+	res, err := testhelper.Module[*outboundmessages.Module](e.TestEnv).Send(t.Context(), e.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
+		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastDraftID},
+		Key: key, Destination: whatsAppRecipient, Content: content, IntegrationID: &id,
+	})
+	require.NoError(t, err)
+	return res
+}
+
+func plainTemplate() outboundmessages.WhatsAppContent {
+	return outboundmessages.WhatsAppContent{TemplateName: "spring_sale", TemplateLanguage: "en_US"}
+}
+
+func TestWhatsAppSendFailsOnlyTheMessageMetaRefuses(t *testing.T) {
+	env := confirmedWhatsApp(t)
+
+	for name, code := range map[string]int{
+		"the portfolio limit": 131049, "a number in an experiment": 130472, "a number that cannot be reached": 131026,
+		"content Meta does not take": 132000, "a template that is paused": 132015,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env.Meta.Refuse(firstWhatsAppNumber, code)
+
+			res := env.send(t, name, env.first, plainTemplate())
+
+			assert.Equal(t, outboundmessages.Failed, res.Outcome)
+			assert.Contains(t, res.Failure, strconv.Itoa(code))
+			assert.True(t, res.MessageOnly(), res.Failure)
+			env.Meta.Accept(firstWhatsAppNumber)
+			// Neither a suppression of the number nor a hold of the sender is left behind.
+			next := env.send(t, name+" again", env.first, plainTemplate())
+			assert.Equal(t, outboundmessages.Sent, next.Outcome, "%+v", next)
+		})
+	}
+}
+
+func TestWhatsAppSendDefersOnARateSignal(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	env.Meta.Refuse(firstWhatsAppNumber, 130429)
+
+	res := env.send(t, "throttled", env.first, plainTemplate())
+
+	assert.Equal(t, outboundmessages.Deferral, res.Outcome, "%+v", res)
+	assert.Positive(t, res.Wait)
+}
+
+func TestWhatsAppSendWithoutAnAnswerIsUnconfirmed(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	env.Meta.Break(firstWhatsAppNumber)
+
+	res := env.send(t, "broken", env.first, plainTemplate())
+
+	assert.Equal(t, outboundmessages.Unconfirmed, res.Outcome, "%+v", res)
+}
+
+func TestWhatsAppSendOfAValueThatDoesNotRenderFails(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	content := plainTemplate()
+	content.Body = []outboundmessages.WhatsAppVariable{{Placeholder: "1", Value: "{{ nobody }}"}}
+
+	res := env.send(t, "unrendered", env.first, content)
+
+	assert.Equal(t, outboundmessages.Failed, res.Outcome, "%+v", res)
+	sent := env.marketingSends()
+	assert.Empty(t, sent)
+}
+
+func TestWhatsAppMarketingStoppedRecordsAnOptOut(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	env.Meta.Refuse(firstWhatsAppNumber, 131050)
+
+	res := env.send(t, "stopped", env.first, plainTemplate())
+
+	assert.Equal(t, outboundmessages.Skipped, res.Outcome, "%+v", res)
+	assert.Equal(t, skipreason.UnsubscribedEverything, res.SkippedReason)
+	env.Meta.Accept(firstWhatsAppNumber)
+	env.PerformEnqueuedJobs(t)
+	next := env.send(t, "after the stop", env.first, plainTemplate())
+	assert.Equal(t, outboundmessages.Skipped, next.Outcome, "%+v", next)
+}
+
+func TestWhatsAppRefusedTokenHoldsTheConnection(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	env.Meta.Refuse(firstWhatsAppNumber, 190)
+
+	res := env.send(t, "token", env.first, plainTemplate())
+
+	assert.Equal(t, outboundmessages.Held, res.Outcome, "%+v", res)
+	assert.Equal(t, holdreason.ProviderRefused, res.Hold)
+	second := env.integration(t, env.second)
+	assert.Equal(t, externalapi.NewNilHoldReason(externalapi.HoldReasonProviderRefused), second.ConnectionHold)
+}
+
+func TestWhatsAppRefusedNumberHoldsItsIntegrationAlone(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	env.Meta.Refuse(firstWhatsAppNumber, 131031)
+
+	res := env.send(t, "locked", env.first, plainTemplate())
+
+	assert.Equal(t, outboundmessages.Held, res.Outcome, "%+v", res)
+	first, second := env.integration(t, env.first), env.integration(t, env.second)
+	assert.Equal(t, externalapi.NewNilHoldReason(externalapi.HoldReasonProviderRefused), first.SenderHold)
+	assert.True(t, first.ConnectionHold.Null)
+	assert.True(t, second.SenderHold.Null)
+}
+
+// marketingTemplate is an approved marketing template of one body variable.
+func marketingTemplate(name string) whatsapp.Template {
+	return whatsapp.Template{
+		Name: name, Language: "en_US", Category: whatsapp.CategoryMarketing, Status: whatsapp.StatusApproved,
+		ParameterFormat: whatsapp.ParameterFormatPositional,
+		Components: []whatsapp.Component{
+			{Type: whatsapp.ComponentBody, Text: "Hi {{1}}, the sale is on."},
+			{Type: whatsapp.ComponentFooter, Text: "Reply STOP to opt out"},
+		},
+	}
+}
+
+func TestExternalWhatsAppTemplatesOffersOnlyWhatCanBeSent(t *testing.T) {
+	env := connectWhatsApp(t)
+	paused, utility, coupon := marketingTemplate("paused_sale"), marketingTemplate("receipt"), marketingTemplate("coupon_sale")
+	paused.Status = whatsapp.StatusPaused
+	utility.Category = whatsapp.CategoryUtility
+	coupon.Components = append(coupon.Components, whatsapp.Component{
+		Type: whatsapp.ComponentButtons, Buttons: []whatsapp.Button{{Type: whatsapp.ButtonCopyCode, Text: "Copy code"}},
+	})
+	env.Meta.SetTemplates("2000000001", paused, utility, coupon, marketingTemplate("spring_sale"))
+
+	list, err := env.c.IntegrationWhatsAppListTemplates(t.Context(), externalapi.IntegrationWhatsAppListTemplatesParams{IntegrationID: env.first})
+
+	require.NoError(t, err)
+	names := lo.Map(list.Items, func(item externalapi.WhatsAppTemplate, _ int) string { return item.Name })
+	assert.Equal(t, []string{"spring_sale"}, names)
+	offered := list.Items[0]
+	assert.Equal(t, "Reply STOP to opt out", offered.Footer)
+	assert.Equal(t, []externalapi.WhatsAppTemplateVariable{{Placeholder: "1"}}, offered.Body.Variables)
+}
+
+func TestExternalWhatsAppTestSend(t *testing.T) {
+	env := connectWhatsApp(t)
+	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
+	params := externalapi.IntegrationWhatsAppTestSendParams{IntegrationID: env.first}
+	input := &externalapi.TestSendWhatsAppInput{Phone: whatsAppRecipient, Content: externalapi.WhatsAppContent{
+		TemplateName: "spring_sale", TemplateLanguage: "en_US",
+		Body:    []externalapi.WhatsAppVariable{{Placeholder: "first_name", ParameterName: "first_name", Value: "{{ first_name }}"}},
+		Buttons: []externalapi.WhatsAppButtonValue{},
+	}}
+
+	// test writes: the Test send is the operation under test.
+	err := c.IntegrationWhatsAppTestSend(t.Context(), input, params)
+
+	require.NoError(t, err)
+	sent := env.marketingSends()
+	bodies := lo.Map(sent, func(s marketingSend, _ int) string { return s.body })
+	assert.Contains(t, strings.Join(bodies, "\n"), `{"type":"text","parameter_name":"first_name","text":"Alex"}`)
+
+	env.Meta.Refuse(firstWhatsAppNumber, 132001)
+	err = c.IntegrationWhatsAppTestSend(t.Context(), input, params)
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	said := testhelper.JSONOf(t, &problem)
+	assert.Contains(t, said, "the template is not available")
+}
+
+func TestExternalWhatsAppTestSendRefusesWhatCannotBeSent(t *testing.T) {
+	env := connectWhatsApp(t)
+	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
+	value := func(source string) []externalapi.WhatsAppVariable {
+		return []externalapi.WhatsAppVariable{{Placeholder: "1", Value: source}}
+	}
+
+	media := func(url string) externalapi.OptWhatsAppHeaderMedia {
+		return externalapi.NewOptWhatsAppHeaderMedia(externalapi.WhatsAppHeaderMedia{Kind: externalapi.WhatsAppMediaKindImage, URL: url})
+	}
+
+	for name, tc := range map[string]struct {
+		body  []externalapi.WhatsAppVariable
+		media externalapi.OptWhatsAppHeaderMedia
+		says  string
+	}{
+		"a value left blank":                {body: value(" "), says: "content"},
+		"a value that renders to nothing":   {body: value("{{ nobody }}"), says: "{{1}} is empty"},
+		"a media address that is not https": {media: media("http://cdn.example.com/a.png"), says: "no https URL"},
+		"a media address that is not a URL": {media: media("a.png"), says: "no https URL"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			content := externalapi.WhatsAppContent{
+				TemplateName: "spring_sale", TemplateLanguage: "en_US",
+				Body: tc.body, HeaderMedia: tc.media, Buttons: []externalapi.WhatsAppButtonValue{},
+			}
+
+			// test writes: the Test send is the operation under test.
+			err := c.IntegrationWhatsAppTestSend(t.Context(), &externalapi.TestSendWhatsAppInput{Phone: whatsAppRecipient, Content: content},
+				externalapi.IntegrationWhatsAppTestSendParams{IntegrationID: env.first})
+
+			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			said := testhelper.JSONOf(t, &problem)
+			assert.Contains(t, said, tc.says)
+			sent := env.marketingSends()
+			assert.Empty(t, sent)
+		})
+	}
+}
+
+func TestExternalWhatsAppTemplatesOfASenderThatCannotBeRead(t *testing.T) {
+	env := connectWhatsApp(t)
+
+	_, err := env.c.IntegrationWhatsAppListTemplates(t.Context(), externalapi.IntegrationWhatsAppListTemplatesParams{
+		IntegrationID: testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeSmsID),
+	})
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+
+	env.Meta.Refuse("2000000001", 190)
+	_, err = env.c.IntegrationWhatsAppListTemplates(t.Context(), externalapi.IntegrationWhatsAppListTemplatesParams{IntegrationID: env.first})
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	said := testhelper.JSONOf(t, &problem)
+	assert.Contains(t, said, "templates could not be read")
+}
+
+// An Agent connection without mcp:send has no phone it may message (ADR 0132).
+func TestExternalAgentConnectionWithoutTheSendScopeHasNoWhatsAppTestSend(t *testing.T) {
+	env := connectWhatsApp(t)
+	c := env.ExternalOverMCP(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
+
+	// test writes: the Test send is the operation under test: the Agent connection may not do it.
+	err := c.IntegrationWhatsAppTestSend(t.Context(), &externalapi.TestSendWhatsAppInput{
+		Phone:   whatsAppRecipient,
+		Content: externalapi.WhatsAppContent{TemplateName: "spring_sale", TemplateLanguage: "en_US", Body: []externalapi.WhatsAppVariable{}, Buttons: []externalapi.WhatsAppButtonValue{}},
+	}, externalapi.IntegrationWhatsAppTestSendParams{IntegrationID: env.first})
+
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	said := testhelper.JSONOf(t, &problem)
+	assert.Contains(t, said, "not to a phone")
+	sent := env.marketingSends()
+	assert.Empty(t, sent)
+}

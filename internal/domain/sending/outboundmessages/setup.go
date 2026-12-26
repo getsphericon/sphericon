@@ -136,7 +136,7 @@ func (m *Module) setupSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 	case channels.Telegram:
 		content = TelegramContent{}
 	case channels.WhatsApp:
-		return sender, nil // No WhatsApp message is sent yet: the sender is unavailable.
+		content = WhatsAppContent{}
 	}
 	g, err := m.setupGate(ctx, s, hold, row, content)
 	if err != nil {

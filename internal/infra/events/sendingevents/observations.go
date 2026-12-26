@@ -9,6 +9,7 @@ const (
 	NameSmsStopObserved           = "sms.stop_observed"
 	NameSmsStartObserved          = "sms.start_observed"
 	NameSmsDestinationUnreachable = "sms.destination_unreachable"
+	NameWhatsAppStopObserved      = "whatsapp.stop_observed"
 	NameTelegramStopObserved      = "telegram.stop_observed"
 	NameTelegramResumeObserved    = "telegram.resume_observed"
 )
@@ -137,3 +138,19 @@ const NameSmsBroadcastContentChanged = "sms.broadcast_content_changed"
 func (*SmsBroadcastContentChanged) EventName() string  { return NameSmsBroadcastContentChanged }
 func (*SmsBroadcastContentChanged) EventVersion() int  { return 1 }
 func (e *SmsBroadcastContentChanged) Workspace() int64 { return e.WorkspaceID }
+
+// WhatsAppStopObserved is a person's stop of the business's marketing on WhatsApp, not a public
+// Event: a send Meta refused because of it observes one.
+type WhatsAppStopObserved struct {
+	WorkspaceID int64     `json:"workspaceId"`
+	Phone       string    `json:"phone"`
+	Via         string    `json:"via"`
+	DedupID     string    `json:"dedupId,omitempty"`
+	ObservedAt  time.Time `json:"observedAt,omitzero"`
+}
+
+func (*WhatsAppStopObserved) EventName() string            { return NameWhatsAppStopObserved }
+func (*WhatsAppStopObserved) EventVersion() int            { return 1 }
+func (e *WhatsAppStopObserved) Workspace() int64           { return e.WorkspaceID }
+func (e *WhatsAppStopObserved) EventID() string            { return e.DedupID }
+func (e *WhatsAppStopObserved) ObservationTime() time.Time { return e.ObservedAt }

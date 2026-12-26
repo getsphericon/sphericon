@@ -760,6 +760,21 @@ type Handler interface {
 	//
 	// POST /integrations/{integrationId}/key-rotations
 	IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams) (*IntegrationKeyRotation, error)
+	// IntegrationWhatsAppListTemplates implements IntegrationWhatsApp_listTemplates operation.
+	//
+	// The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now:
+	// sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+	//
+	// GET /integrations/{integrationId}/whatsapp-templates
+	IntegrationWhatsAppListTemplates(ctx context.Context, params IntegrationWhatsAppListTemplatesParams) (*WhatsAppTemplateList, error)
+	// IntegrationWhatsAppTestSend implements IntegrationWhatsApp_testSend operation.
+	//
+	// Send a WhatsApp template message to the phone number given through this Integration, with sample
+	// merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an
+	// Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
+	//
+	// POST /integrations/{integrationId}/whatsapp-test-send
+	IntegrationWhatsAppTestSend(ctx context.Context, req *TestSendWhatsAppInput, params IntegrationWhatsAppTestSendParams) error
 	// IntegrationsCreate implements Integrations_create operation.
 	//
 	// Create an Integration.

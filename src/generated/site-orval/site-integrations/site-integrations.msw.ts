@@ -24,7 +24,9 @@ import {
   HookOwnership,
   IntegrationChannel,
   SenderWarningCode,
-  TestSendSender
+  TestSendSender,
+  WhatsAppButtonKind,
+  WhatsAppMediaKind
 } from '../models.ts';
 import type {
   EditableGenericSenderSettings,
@@ -37,7 +39,9 @@ import type {
   SiteIntegrationResource,
   SiteSaveIntegrationCredentialsInput,
   SiteUpdateIntegrationInput,
-  TestSendEmailBroadcastResult
+  TestSendEmailBroadcastResult,
+  TestSendWhatsAppInput,
+  WhatsAppTemplateList
 } from '../models.ts';
 
 
@@ -142,6 +146,8 @@ export const getSiteIntegrationsCreateKeyRotationResponseMock = (overrideRespons
       }, secretsSet: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), secretsRetiring: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}})))},null,]), inboundAdapters: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), signingScheme: faker.string.alpha({length: {min: 10, max: 20}}), secretSchema: faker.string.alpha({length: {min: 10, max: 20}})})), hookUrl: faker.string.alpha({length: {min: 10, max: 20}}), lastDeliveryNoticeAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), discardedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}, ...overrideResponse})
 
 export const getSiteIntegrationsTestSendResponseMock = (overrideResponse: Partial<Extract<TestSendEmailBroadcastResult, object>> = {}): TestSendEmailBroadcastResult => ({from: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), sender: faker.helpers.arrayElement(Object.values(TestSendSender)), captured: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSiteIntegrationsListWhatsAppTemplatesResponseMock = (overrideResponse: Partial<Extract<WhatsAppTemplateList, object>> = {}): WhatsAppTemplateList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), language: faker.string.alpha({length: {min: 10, max: 20}}), header: faker.helpers.arrayElement([{text: faker.string.alpha({length: {min: 10, max: 20}}), variables: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({placeholder: faker.string.alpha({length: {min: 10, max: 20}}), parameterName: faker.string.alpha({length: {min: 10, max: 20}})})), mediaKind: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(WhatsAppMediaKind)),null,])},null,]), body: {text: faker.string.alpha({length: {min: 10, max: 20}}), variables: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({placeholder: faker.string.alpha({length: {min: 10, max: 20}}), parameterName: faker.string.alpha({length: {min: 10, max: 20}})}))}, footer: faker.string.alpha({length: {min: 10, max: 20}}), buttons: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({index: faker.number.int(), kind: faker.helpers.arrayElement(Object.values(WhatsAppButtonKind)), text: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.string.alpha({length: {min: 10, max: 20}}), phoneNumber: faker.string.alpha({length: {min: 10, max: 20}}), variables: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({placeholder: faker.string.alpha({length: {min: 10, max: 20}}), parameterName: faker.string.alpha({length: {min: 10, max: 20}})}))}))})), ...overrideResponse})
 
 
 export const getSiteIntegrationsListMockHandler = (overrideResponse?: SiteIntegrationResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteIntegrationResource[]> | SiteIntegrationResource[]), options?: RequestHandlerOptions) => {
@@ -261,6 +267,28 @@ export const getSiteIntegrationsTestSendMockHandler = (overrideResponse?: TestSe
       })
   }, options)
 }
+
+export const getSiteIntegrationsListWhatsAppTemplatesMockHandler = (overrideResponse?: WhatsAppTemplateList | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<WhatsAppTemplateList> | WhatsAppTemplateList), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; integrationId: string }>('*/ui/workspaces/:workspaceId/integrations/:integrationId/whatsapp-templates', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteIntegrationsListWhatsAppTemplatesResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteIntegrationsTestSendWhatsAppMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, TestSendWhatsAppInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; integrationId: string }, TestSendWhatsAppInput>('*/ui/workspaces/:workspaceId/integrations/:integrationId/whatsapp-test-send', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }, TestSendWhatsAppInput>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
 export const getSiteIntegrationsMock = () => [
   getSiteIntegrationsListMockHandler(),
   getSiteIntegrationsCreateMockHandler(),
@@ -271,5 +299,7 @@ export const getSiteIntegrationsMock = () => [
   getSiteIntegrationsInspectHookMockHandler(),
   getSiteIntegrationsConfigureHookMockHandler(),
   getSiteIntegrationsCreateKeyRotationMockHandler(),
-  getSiteIntegrationsTestSendMockHandler()
+  getSiteIntegrationsTestSendMockHandler(),
+  getSiteIntegrationsListWhatsAppTemplatesMockHandler(),
+  getSiteIntegrationsTestSendWhatsAppMockHandler()
 ]

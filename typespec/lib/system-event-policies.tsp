@@ -63,7 +63,7 @@ extern dec systemEvent(
     filterKeys: string[],
     filterChannels?: {
       key: string,
-      channels: ("email" | "sms" | "telegram")[],
+      channels: ("email" | "sms" | "telegram" | "whatsapp")[],
     }[],
     uses?: Record<boolean>,
     channelUses?: {
@@ -114,7 +114,9 @@ const messageClickedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: reactionUses },
     #{ channel: "sms", uses: reactionUses },
-    #{ channel: "telegram", uses: reactionUses }
+    #{ channel: "telegram", uses: reactionUses },
+    // No WhatsApp link is tracked yet: its consumers come with the clicks.
+    #{ channel: "whatsapp", uses: historyOnlyUses }
   ],
 };
 
@@ -134,7 +136,8 @@ const messageSentPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: countUses },
     #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses }
+    #{ channel: "telegram", uses: countUses },
+    #{ channel: "whatsapp", uses: countUses }
   ],
 };
 
@@ -154,7 +157,8 @@ const messageSkippedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: countUses },
     #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses }
+    #{ channel: "telegram", uses: countUses },
+    #{ channel: "whatsapp", uses: countUses }
   ],
 };
 
@@ -174,7 +178,8 @@ const messageFailedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: countUses },
     #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses }
+    #{ channel: "telegram", uses: countUses },
+    #{ channel: "whatsapp", uses: countUses }
   ],
 };
 
@@ -194,7 +199,8 @@ const messageUnconfirmedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: countUses },
     #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses }
+    #{ channel: "telegram", uses: countUses },
+    #{ channel: "whatsapp", uses: countUses }
   ],
 };
 

@@ -678,6 +678,8 @@
   "errors.test_send_no_phone_without_send": "an app connected without permission to send can send a test only to your own email address, not to a phone",
   "errors.test_send_own_address_only": "an app connected without permission to send can send a test only to your own email address",
   "errors.test_send_refused": "the test send was not sent",
+  "errors.whatsapp_sender_not_found": "there is no such WhatsApp integration",
+  "errors.whatsapp_templates_unread": "the templates could not be read from Meta",
   "errors.destination_empty": "destination must not be empty",
   "errors.sending_source_telegram": "sendingSource on telegram must be everything",
   "errors.sending_source_sms": "sendingSource on sms must be everything",

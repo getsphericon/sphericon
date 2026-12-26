@@ -212,6 +212,11 @@ func ImagesList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/images").Link()
 }
 
+// IntegrationWhatsAppListTemplates is the link of GET /api/integrations/{integrationId}/whatsapp-templates (IntegrationWhatsApp_listTemplates).
+func IntegrationWhatsAppListTemplates(integrationId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/integrations/{integrationId}/whatsapp-templates").Link(integrationId)
+}
+
 // IntegrationsGet is the link of GET /api/integrations/{integrationId} (Integrations_get).
 func IntegrationsGet(integrationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/integrations/{integrationId}").Link(integrationId)

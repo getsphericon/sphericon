@@ -1038,6 +1038,27 @@ func (UnimplementedHandler) IntegrationKeyRotationsCreate(ctx context.Context, p
 	return r, ht.ErrNotImplemented
 }
 
+// IntegrationWhatsAppListTemplates implements IntegrationWhatsApp_listTemplates operation.
+//
+// The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now:
+// sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+//
+// GET /integrations/{integrationId}/whatsapp-templates
+func (UnimplementedHandler) IntegrationWhatsAppListTemplates(ctx context.Context, params IntegrationWhatsAppListTemplatesParams) (r *WhatsAppTemplateList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// IntegrationWhatsAppTestSend implements IntegrationWhatsApp_testSend operation.
+//
+// Send a WhatsApp template message to the phone number given through this Integration, with sample
+// merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an
+// Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
+//
+// POST /integrations/{integrationId}/whatsapp-test-send
+func (UnimplementedHandler) IntegrationWhatsAppTestSend(ctx context.Context, req *TestSendWhatsAppInput, params IntegrationWhatsAppTestSendParams) error {
+	return ht.ErrNotImplemented
+}
+
 // IntegrationsCreate implements Integrations_create operation.
 //
 // Create an Integration.

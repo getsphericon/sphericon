@@ -246,6 +246,7 @@ enum MessageSendChannel {
   email,
   sms,
   telegram,
+  whatsapp,
 }
 
 /** Channels whose providers report final delivery. */

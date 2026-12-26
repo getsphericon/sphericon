@@ -5,11 +5,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/getsphericon/integrations/providers/meta"
+	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
 
 // MetaProviderID is the catalog's WhatsApp Provider. A test instance has the real adapter of it,
@@ -45,16 +47,18 @@ type FakeMeta struct {
 	server *httptest.Server
 	start  sync.Once
 
-	mu       sync.Mutex
-	numbers  map[string]MetaNumber
-	refused  map[string]int
-	broken   map[string]bool
-	requests []MetaRequest
+	mu        sync.Mutex
+	templates map[string][]whatsapp.Template
+	sent      int
+	numbers   map[string]MetaNumber
+	refused   map[string]int
+	broken    map[string]bool
+	requests  []MetaRequest
 }
 
 func newFakeMeta(t *testing.T) *FakeMeta {
 	t.Helper()
-	f := &FakeMeta{numbers: make(map[string]MetaNumber), refused: make(map[string]int), broken: make(map[string]bool)}
+	f := &FakeMeta{numbers: make(map[string]MetaNumber), templates: make(map[string][]whatsapp.Template), refused: make(map[string]int), broken: make(map[string]bool)}
 	// It serves from the first Account: an accept loop started inside a synctest bubble would never
 	// block durably, and every other test has no use for it.
 	f.server = httptest.NewUnstartedServer(f)
@@ -77,6 +81,13 @@ func (f *FakeMeta) SetNumber(phoneNumberID string, number MetaNumber) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.numbers[phoneNumberID] = number
+}
+
+// SetTemplates sets the templates the Messaging account holds now.
+func (f *FakeMeta) SetTemplates(messagingAccountID string, templates ...whatsapp.Template) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.templates[messagingAccountID] = templates
 }
 
 // Refuse answers with Meta's error code every request made with the token, or about the object id
@@ -110,7 +121,9 @@ func (f *FakeMeta) Requests() []MetaRequest {
 	return slices.Clone(f.requests)
 }
 
-// ServeHTTP answers GET /{version}/me and GET /{version}/{phone number id}.
+// ServeHTTP answers GET /{version}/me, GET /{version}/{phone number id}, GET
+// /{version}/{Messaging account id}/message_templates and POST
+// /{version}/{phone number id}/marketing_messages.
 func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
@@ -136,6 +149,13 @@ func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	switch {
+	case r.Method == http.MethodGet && edge == "message_templates":
+		writeJSON(w, http.StatusOK, map[string]any{"data": f.templates[id], "paging": map[string]any{}})
+	case r.Method == http.MethodPost && edge == "marketing_messages":
+		f.sent++
+		writeJSON(w, http.StatusOK, map[string]any{
+			"messaging_product": "whatsapp", "messages": []map[string]any{{"id": "wamid.fixture-" + strconv.Itoa(f.sent)}},
+		})
 	case r.Method == http.MethodGet && id == "me" && edge == "":
 		writeJSON(w, http.StatusOK, map[string]any{"id": "3000000001"})
 	case r.Method == http.MethodGet && edge == "":

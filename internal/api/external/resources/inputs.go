@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -118,6 +119,8 @@ import (
 // goverter:extend nilEntityIDPtrIn
 // goverter:extend boolIn
 // goverter:extend boolPtrIn
+// goverter:extend whatsAppVariablePtrIn
+// goverter:extend whatsAppMediaPtrIn
 // goverter:extend int32ToInt
 // goverter:extend entityIDIn
 // goverter:extend integrationCreateConfigIn
@@ -521,6 +524,15 @@ type Inputs interface {
 	// Where an email Broadcast's Test send goes. OnlyTo is the handler's to set (ADR 0132).
 	// goverter:ignore OnlyTo
 	EmailTestAddress(source *externalapi.TestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
+	// A WhatsApp message's content: a template and a Liquid expression for each value it takes.
+	WhatsAppContent(source externalapi.WhatsAppContent) outboundmessages.WhatsAppContent
+	WhatsAppVariable(source externalapi.WhatsAppVariable) outboundmessages.WhatsAppVariable
+	WhatsAppHeaderMedia(source externalapi.WhatsAppHeaderMedia) outboundmessages.WhatsAppMedia
+	// goverter:enum:transform value
+	WhatsAppMediaKind(source externalapi.WhatsAppMediaKind) messaging.WhatsAppMediaKind
+	// Where a WhatsApp Test send goes. EmailOnly is the handler's to set (ADR 0132).
+	// goverter:ignore EmailOnly
+	WhatsAppTestAddress(source *externalapi.TestSendWhatsAppInput) outboundmessages.WhatsAppTestAddress
 	// Where an SMS Broadcast's Test send goes. EmailOnly is the handler's to set (ADR 0132).
 	// goverter:ignore EmailOnly
 	SMSTestAddress(source *externalapi.TestSendSMSBroadcastInput) outboundmessages.SMSTestAddress
@@ -1467,4 +1479,14 @@ func providerIDIn(v string) providers.ID { return providers.ID(v) }
 // webhookAttemptOutcomePtrIn is the outcome a list of attempts is narrowed to: nil for every attempt.
 func webhookAttemptOutcomePtrIn(c Inputs, o externalapi.OptWebhookAttemptOutcome) *webhookattemptoutcome.Outcome {
 	return convert.PtrVia(o, c.WebhookAttemptOutcomeIn)
+}
+
+// whatsAppVariablePtrIn is the text header's variable, nil when the request names none.
+func whatsAppVariablePtrIn(c Inputs, o externalapi.OptWhatsAppVariable) *outboundmessages.WhatsAppVariable {
+	return convert.PtrVia(o, c.WhatsAppVariable)
+}
+
+// whatsAppMediaPtrIn is the media header's file, nil when the request names none.
+func whatsAppMediaPtrIn(c Inputs, o externalapi.OptWhatsAppHeaderMedia) *outboundmessages.WhatsAppMedia {
+	return convert.PtrVia(o, c.WhatsAppHeaderMedia)
 }

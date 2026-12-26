@@ -1889,6 +1889,16 @@ func (UnimplementedHandler) SiteIntegrationsList(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteIntegrationsListWhatsAppTemplates implements SiteIntegrations_listWhatsAppTemplates operation.
+//
+// The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now:
+// sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+//
+// GET /workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-templates
+func (UnimplementedHandler) SiteIntegrationsListWhatsAppTemplates(ctx context.Context, params SiteIntegrationsListWhatsAppTemplatesParams) (r *WhatsAppTemplateList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
 //
 // Save the integration's Connection and sender settings. A provider that refused a send holds the
@@ -1908,6 +1918,17 @@ func (UnimplementedHandler) SiteIntegrationsSaveCredentials(ctx context.Context,
 // POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send
 func (UnimplementedHandler) SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// SiteIntegrationsTestSendWhatsApp implements SiteIntegrations_testSendWhatsApp operation.
+//
+// Send a WhatsApp template message to the phone number given through this Integration, with sample
+// merge data. It skips Send-eligibility, records nothing on a Contact and leaves no message and no
+// figure.
+//
+// POST /workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-test-send
+func (UnimplementedHandler) SiteIntegrationsTestSendWhatsApp(ctx context.Context, req *TestSendWhatsAppInput, params SiteIntegrationsTestSendWhatsAppParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SiteIntegrationsUpdate implements SiteIntegrations_update operation.
@@ -3689,6 +3710,16 @@ func (UnimplementedHandler) SiteWebhooksTest(ctx context.Context, req *TestWebho
 //
 // PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 func (UnimplementedHandler) SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (r *SiteWebhookEndpointResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWhatsAppPreviewCreate implements SiteWhatsAppPreview_create operation.
+//
+// Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a sample
+// Contact. It writes nothing and sends nothing. A value that does not render is a 400.
+//
+// POST /workspaces/{workspaceId}/whatsapp-previews
+func (UnimplementedHandler) SiteWhatsAppPreviewCreate(ctx context.Context, req *SitePreviewWhatsAppInput, params SiteWhatsAppPreviewCreateParams) (r *SitePreviewWhatsAppResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

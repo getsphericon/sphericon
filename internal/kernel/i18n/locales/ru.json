@@ -678,6 +678,8 @@
   "errors.test_send_no_phone_without_send": "приложение, подключённое без права отправки, может отправить тест только на ваш собственный email, но не на телефон",
   "errors.test_send_own_address_only": "приложение, подключённое без права отправки, может отправить тест только на ваш собственный email",
   "errors.test_send_refused": "тестовое сообщение не отправлено",
+  "errors.whatsapp_sender_not_found": "такой интеграции WhatsApp нет",
+  "errors.whatsapp_templates_unread": "не удалось прочитать шаблоны из Meta",
   "errors.destination_empty": "адрес не должен быть пустым",
   "errors.sending_source_telegram": "в Telegram sendingSource может быть только everything",
   "errors.sending_source_sms": "в SMS sendingSource может быть только everything",

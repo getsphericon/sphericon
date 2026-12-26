@@ -324,7 +324,7 @@ func (m *Module) partOf(ch channels.Channel) channel {
 	case channels.SMS:
 		return smsChannel{m: m}
 	case channels.WhatsApp:
-		// No WhatsApp message is sent yet.
+		return whatsAppChannel{m: m}
 	}
 	return nil
 }
@@ -891,7 +891,13 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 // remember it.
 func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err error) (*Result, error) {
 	if reason := heldBy(err); reason != "" {
-		if reason == holdreason.ProviderRefused {
+		if refusedSenderOnly(err) {
+			// The provider refused this sender alone (ADR 0403): its Integration holds until it is
+			// saved again, and the others of its Connection go on.
+			if rerr := call.m.refuseSender(ctx, s, route.Integration); rerr != nil {
+				return nil, rerr
+			}
+		} else if reason == holdreason.ProviderRefused {
 			// The provider refused the credentials: remember it, so every send through the
 			// Connection holds until new credentials are saved, and none asks the provider meanwhile.
 			if rerr := call.m.refuse(ctx, s, route.Integration); rerr != nil {
@@ -944,6 +950,15 @@ func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, 
 func (m *Routing) refuse(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
 	if err := m.standing.RecordRefused(ctx, s, integ); err != nil {
 		return fmt.Errorf("outbound: hold the refused integration: %w", err)
+	}
+	return nil
+}
+
+// refuseSender records that the provider refused the Integration's sender alone, which holds that
+// Integration's Send route (holdreason.ProviderRefused).
+func (m *Routing) refuseSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
+	if err := m.standing.RecordSenderRefused(ctx, s, integ); err != nil {
+		return fmt.Errorf("outbound: hold the refused sender: %w", err)
 	}
 	return nil
 }
