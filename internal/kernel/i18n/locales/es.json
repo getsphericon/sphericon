@@ -392,6 +392,7 @@
   "errors.template_purpose_unknown": "la finalidad debe ser marketing o transaccional",
   "errors.transactional_provider_unavailable": "el proveedor no aceptó el mensaje: no se envió nada, vuelve a enviarlo",
   "errors.transactional_template_marketing": "un envío transaccional solo usa plantillas transaccionales; esta plantilla es de marketing",
+  "errors.transactional_needs_approval": "rechazado: enviar este correo necesita la aprobación de una persona",
   "errors.transactional_tracked_copies": "un correo con cc o bcc no se puede rastrear",
   "errors.attachments_too_large": "los archivos adjuntos superan 2 MiB en total",
   "errors.attachment_name_too_long": "el nombre de un archivo adjunto supera 255 bytes",

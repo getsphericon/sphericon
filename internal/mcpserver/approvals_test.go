@@ -243,6 +243,32 @@ func TestATransactionalEmailWithCopiesAsksInSpiteOfAPersistentApproval(t *testin
 	assert.Contains(t, approver.asked[0], "Copies to: books@example.com\nHidden copies to: audit@example.com\nReplies go to: help@example.com\nFiles: “receipt.pdf”\n")
 }
 
+// An email /api refuses is refused before a person is asked: there is nothing to approve.
+func TestATransactionalEmailThatCannotBeSentAsksNobody(t *testing.T) {
+	for name, c := range map[string]struct {
+		extra map[string]any
+		says  string
+	}{
+		"a file mailbox providers refuse": {says: "setup.exe", extra: map[string]any{"attachments": []map[string]any{{"filename": "setup.exe", "content": "TVo="}}}},
+		"tracking with a copy":            {says: "track", extra: map[string]any{"track": true, "cc": []string{"books@example.com"}}},
+		"a copy to no address":            {says: "cc", extra: map[string]any{"cc": []string{"books"}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			approver := &person{action: "accept"}
+			s := env.MCPClientAsking(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, emailSender...), approver.answer)
+			args := map[string]any{"templateId": testhelper.ID(fixtures.TemplateWithLinkID), "destination": fixtures.ContactAliceEmail}
+			maps.Copy(args, c.extra)
+
+			res := call(t, s, "emails_send", args)
+
+			require.True(t, res.IsError)
+			assert.Contains(t, res.Text, c.says)
+			assert.Empty(t, approver.asked)
+		})
+	}
+}
+
 // The question shows every address and file in full, however long the lists: one left out of it would
 // get the email without the person knowing.
 func TestTheQuestionOfATransactionalEmailCutsNoCopyAndNoFile(t *testing.T) {
@@ -344,6 +370,7 @@ func approvedEmail(t *testing.T, env *testhelper.TestEnv, token string, extra ma
 func TestAnApprovalSendsOnce(t *testing.T) {
 	for name, extra := range map[string]map[string]any{
 		"no key":      {},
+		"its own key": {"idempotencyKey": "receipt-1"},
 		"a null key":  {"idempotencyKey": nil},
 		"a blank key": {"idempotencyKey": " "},
 	} {

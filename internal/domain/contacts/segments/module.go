@@ -267,9 +267,7 @@ func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsLi
 		if err != nil {
 			return err
 		}
-		q := ts.Contact().Query().Where(append(in.Filter.Where(), pred)...).Order(ent.Asc(contact.FieldID)).
-			WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
-		res, err = pagination.List(ctx, in.Page, q)
+		res, err = pagination.List(ctx, in.Page, in.Filter.Query(ts).Where(pred))
 		return err
 	})
 	return res, err

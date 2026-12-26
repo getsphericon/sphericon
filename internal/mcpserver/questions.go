@@ -52,7 +52,7 @@ var approvalRules = map[string]*approvalRule{
 	"TelegramBroadcasts_schedule": {question: scheduleQuestion("Telegram", "/telegram-broadcasts/", pagelinks.WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEdit)},
 	"Automations_publish":         {question: publishAutomationQuestion},
 	"Rules_publish":               {question: publishRuleQuestion},
-	"Emails_send":                 {question: emailQuestion, oneAddress: true, beyondOneAddress: hasCopies},
+	"Emails_send":                 {question: emailQuestion, oneAddress: true, beyondOneAddress: hasCopies, whenHeld: true},
 	"ConfirmationRequests_create": {question: confirmationQuestion, oneAddress: true},
 	"EmailBroadcasts_testSend":    {question: testSendQuestion("email", "/email-broadcasts/", "email", pagelinks.WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit), oneAddress: true, free: toOwnAddress},
 	"SmsBroadcasts_testSend":      {question: testSendQuestion("SMS", "/sms-broadcasts/", "phone", pagelinks.WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEdit), oneAddress: true},

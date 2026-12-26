@@ -13971,6 +13971,8 @@ const (
 	OutboundMessageGlobexUsageDestination = "usage@globex.test"
 	// OutboundMessageGlobexUsageID is from fixtures/outbound_messages.
 	OutboundMessageGlobexUsageID = 901
+	// OutboundMessageGothamAutomatedID is from fixtures/outbound_messages.
+	OutboundMessageGothamAutomatedID = 6100
 	// OutboundMessageGothamGoogleBouncedDestination is from fixtures/outbound_messages.
 	OutboundMessageGothamGoogleBouncedDestination = "bea@hosted-by-google.test"
 	// OutboundMessageGothamGoogleBouncedID is from fixtures/outbound_messages.
@@ -13979,6 +13981,10 @@ const (
 	OutboundMessageGothamGoogleClickedDestination = "ann@hosted-by-google.test"
 	// OutboundMessageGothamGoogleClickedID is from fixtures/outbound_messages.
 	OutboundMessageGothamGoogleClickedID = 18530
+	// OutboundMessageGothamMorningBeforeDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamMorningBeforeDestination = "9031033"
+	// OutboundMessageGothamMorningBeforeID is from fixtures/outbound_messages.
+	OutboundMessageGothamMorningBeforeID = 31033
 	// OutboundMessageGothamNotLookedUpDestination is from fixtures/outbound_messages.
 	OutboundMessageGothamNotLookedUpDestination = "dan@not-looked-up.test"
 	// OutboundMessageGothamNotLookedUpID is from fixtures/outbound_messages.

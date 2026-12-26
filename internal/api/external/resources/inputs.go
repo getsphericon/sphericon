@@ -660,11 +660,7 @@ func nilEntityIDPtrIn(o externalapi.OptNilEntityID) *int64 {
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
 func enrollmentProgressStateIn(c Inputs, o externalapi.OptEnrollmentProgressState) runstate.ProgressState {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.EnrollmentProgressState(v)
+	return convert.Via(o, c.EnrollmentProgressState)
 }
 
 func boolIn(o externalapi.OptBool) bool          { return o.Or(false) }
@@ -686,20 +682,12 @@ func contactTagsIn(o externalapi.OptString) []string {
 
 // messageKindIn is the kind a list of messages is narrowed to: empty for every one.
 func messageKindIn(c Inputs, o externalapi.OptMessageKind) messagekind.Kind {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.MessageKind(v)
+	return convert.Via(o, c.MessageKind)
 }
 
 // messageDeliveryStateIn is the delivery state a list of messages is narrowed to: empty for every one.
 func messageDeliveryStateIn(c Inputs, o externalapi.OptMessageDeliveryState) outboundmessages.DeliveryState {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.MessageDeliveryState(v)
+	return convert.Via(o, c.MessageDeliveryState)
 }
 
 // timeIn is a required time as the module takes it.

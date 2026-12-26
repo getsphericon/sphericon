@@ -895,11 +895,7 @@ func leftTopicsIn(ids []siteapi.EntityID) []int64 {
 
 // anyChannelIn is the Channel the Contacts list's states are asked on, empty for any Channel.
 func anyChannelIn(c Inputs, o siteapi.OptChannelStateChannel) channels.Channel {
-	ch, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.ChannelStateChannelIn(ch)
+	return convert.Via(o, c.ChannelStateChannelIn)
 }
 
 func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
@@ -1655,47 +1651,27 @@ func broadcastChannelPtrIn(c Inputs, o siteapi.OptBroadcastChannel) *channels.Ch
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
 func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) runstate.ProgressState {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.EnrollmentProgressState(v)
+	return convert.Via(o, c.EnrollmentProgressState)
 }
 
 // automationsSortIn is what the Automation list is ordered by: empty for the default.
 func automationsSortIn(c Inputs, o siteapi.OptSiteAutomationsSort) automations.Sort {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.AutomationsSort(v)
+	return convert.Via(o, c.AutomationsSort)
 }
 
 // rulesSortIn is what the Rule list is ordered by: empty for the default.
 func rulesSortIn(c Inputs, o siteapi.OptSiteRulesSort) rules.Sort {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.RulesSort(v)
+	return convert.Via(o, c.RulesSort)
 }
 
 // segmentsSortIn is what the Segment list is ordered by: empty for the default.
 func segmentsSortIn(c Inputs, o siteapi.OptSiteSegmentsSort) segments.Sort {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.SegmentsSort(v)
+	return convert.Via(o, c.SegmentsSort)
 }
 
 // sortDirectionIn is the direction of a list's order: empty for the list's default.
 func sortDirectionIn(c Inputs, o siteapi.OptSortDirection) pagination.Direction {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.SortDirection(v)
+	return convert.Via(o, c.SortDirection)
 }
 
 func createSegmentCondition(g siteapi.SegmentConditionInput) (*conditiontree.Segment, error) {
@@ -1736,11 +1712,7 @@ func trackingSourceIn(o siteapi.OptString) string { return o.Or("") }
 
 // trackingCallIn is the call the live event list is narrowed to: empty for every one.
 func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingcall.Call {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.TrackingCall(v)
+	return convert.Via(o, c.TrackingCall)
 }
 
 func trackingOutcomeIn(o siteapi.OptSiteTrackingOutcome) string { return string(o.Or("")) }

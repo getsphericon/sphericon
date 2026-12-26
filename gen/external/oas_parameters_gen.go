@@ -6258,7 +6258,8 @@ type ContactsListParams struct {
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
-	// Only the Contacts this Segment matches now. An unknown Segment answers 404.
+	// Only the Contacts this Segment matches now, for a token that has `segments:read` too. An unknown
+	// Segment answers 404.
 	SegmentID OptEntityID `json:",omitempty,omitzero"`
 	// Only the Contacts that carry the Tag of this name, whatever its case.
 	Tag OptString `json:",omitempty,omitzero"`

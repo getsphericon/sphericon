@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -27,7 +28,9 @@ func deadlineOf(t *testing.T, limits config.BodyLimits, path string) time.Durati
 	)
 	routes, err := siteapi.NewServer(siteapi.UnimplementedHandler{}, nil, siteapi.WithPathPrefix(paths.Site))
 	require.NoError(t, err)
-	h := server.Timeouts(server.NewUploads(routes, limits), time.Now)(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+	external, err := externalapi.NewServer(externalapi.UnimplementedHandler{}, nil, externalapi.WithPathPrefix(paths.API))
+	require.NoError(t, err)
+	h := server.Timeouts(server.NewUploads(routes, external, limits), time.Now)(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		deadline, ok = r.Context().Deadline()
 	}))
 	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, nil))

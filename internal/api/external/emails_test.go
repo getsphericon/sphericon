@@ -490,10 +490,10 @@ func TestExternalMessagesListIsEveryKindNarrowedByItsFilters(t *testing.T) {
 	assert.NotContains(t, all, int64(fixtures.OutboundMessageWelcomeID), "a message of another Workspace")
 	assert.Equal(t, []int64{fixtures.OutboundMessageGothamNotLookedUpID, fixtures.OutboundMessageGothamYahooComplainedID, fixtures.OutboundMessageGothamGoogleBouncedID, fixtures.OutboundMessageGothamGoogleClickedID}, ofBroadcast)
 	assert.Equal(t, []int64{fixtures.OutboundMessageGothamGoogleBouncedID}, bounced)
-	assert.NotEmpty(t, ofAutomation)
+	assert.Contains(t, ofAutomation, int64(fixtures.OutboundMessageGothamAutomatedID))
 	assert.Equal(t, automated, ofAutomation, "its one Automation sent every automated message")
 	assert.Equal(t, []int64{fixtures.OutboundMessageGothamUndeliveredID}, undelivered)
-	assert.NotEmpty(t, beforeIt)
+	assert.Contains(t, beforeIt, int64(fixtures.OutboundMessageGothamMorningBeforeID))
 	assert.NotContains(t, beforeIt, int64(fixtures.OutboundMessageGothamUndeliveredID))
 }
 

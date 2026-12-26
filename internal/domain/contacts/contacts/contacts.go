@@ -1189,11 +1189,18 @@ func (f Filter) inStates() predicate.Contact {
 	return contact.Or(kept...)
 }
 
-// List returns one page of the Workspace's Contacts, ascending by id, narrowed by f: the one list /ui
-// and /api both read (ADR 0342).
+// Query is the Workspace's Contacts narrowed by f, with their Tags, ascending by id: the one list /ui
+// and /api both read, and the one of a Segment's members (ADR 0342).
+func (f Filter) Query(s *ent.Scoped) *ent.ContactQuery {
+	return s.Contact().Query().
+		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).
+		Where(f.Where()...).
+		Order(ent.Asc(contact.FieldID))
+}
+
+// List returns one page of the Workspace's Contacts, narrowed by f.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[*ent.Contact], error) {
-	q := s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).Where(f.Where()...)
-	return pagination.List(ctx, p, q.Order(ent.Asc(contact.FieldID)))
+	return pagination.List(ctx, p, f.Query(s))
 }
 
 // Listed is a Contact as the console's list shows it: with its State on each Channel (ADR 0213).

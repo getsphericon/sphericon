@@ -259,7 +259,7 @@ func TestAnAppURLThatIsNoOriginFailsTheServer(t *testing.T) {
 	routes, err := server.NewPublicRoutes(cfg, nil, &apisite.Deps{Clock: time.Now},
 		apicollect.NewHandlers(nil, nil, nil, nil, nil, 0), server.Surfaces{
 			Links: http.NotFoundHandler(), Hooks: http.NotFoundHandler(), Sources: http.NotFoundHandler(), Media: http.NotFoundHandler(),
-			External: http.NotFoundHandler(), MCP: http.NotFoundHandler(),
+			External: &server.ExternalAPI{Handler: http.NotFoundHandler()}, MCP: http.NotFoundHandler(),
 		}, oauth.New(nil, nil, cfg.AppURL, ""))
 	require.NoError(t, err)
 

@@ -377,9 +377,6 @@ type consentBus struct {
 // same connections to a host.
 type DeliveryClient struct{ webhook.Doer }
 
-// externalAPI is the external (/api) ogen server; the MCP surface dispatches through it.
-type externalAPI struct{ http.Handler }
-
 // JobsUI is the job queue's UI (River UI) the Staff console links to; Shutdown stops its
 // background queries.
 type JobsUI struct {
@@ -1689,12 +1686,9 @@ var surfacesPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*apiauth.ExternalSecurityHandler, error) {
 		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[apiexternal.Deps](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*externalAPI, error) {
-		h, err := server.NewExternalAPI(do.MustInvoke[apiexternal.Deps](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i))
-		if err != nil {
-			return nil, err
-		}
-		return &externalAPI{h}, nil
+	// The external (/api) ogen server; the MCP surface dispatches through it.
+	do.Lazy(func(i do.Injector) (*server.ExternalAPI, error) {
+		return server.NewExternalAPI(do.MustInvoke[apiexternal.Deps](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i))
 	}),
 	// The job queue's UI (River UI) for the Staff console, running its background queries until
 	// shutdown.
@@ -1745,7 +1739,7 @@ var surfacesPackage = do.Package(
 				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i), cfg.IngestOrigin(), cfg.AppURL),
 				Sources:    eventSourcesSurface(i),
 				Media:      apimedia.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*workspaces.Module](i)),
-				External:   do.MustInvoke[*externalAPI](i).Handler,
+				External:   do.MustInvoke[*server.ExternalAPI](i),
 				MCP:        mcp,
 				Staff:      staff,
 				Frontend:   do.MustInvoke[EditionParts](i).Frontend,
@@ -1783,7 +1777,7 @@ func mcpSurface(i do.Injector) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	return mcpserver.New(tools, do.MustInvoke[*externalAPI](i).Handler, do.MustInvoke[*apiauth.ExternalSecurityHandler](i),
+	return mcpserver.New(tools, do.MustInvoke[*server.ExternalAPI](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i),
 		oauth.ResourceMetadataURL(cfg.MCPOrigin()),
 		mcpserver.Approvals{Sealer: do.MustInvoke[*secrets.Cipher](i), Hosts: do.MustInvoke[*knownhosts.Module](i), AppURL: cfg.AppURL, Now: do.MustInvoke[Clock](i)})
 }

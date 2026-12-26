@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/approval"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -55,6 +56,9 @@ var (
 	// that names a cause of the message's own (a relay's 4xx, a dropped connection). Nothing was
 	// sent and a Transactional send never defers (ADR 0023): the caller sends again.
 	ErrTransactionalProviderUnavailable = validation.Unavailable("transactional: the provider did not take the message", i18n.ErrorsTransactionalProviderUnavailable)
+	// ErrTransactionalNeedsApproval is a held send (kernel/approval) that nothing else refuses: it
+	// needs a person's Approval (ADR 0365). Nothing was sent.
+	ErrTransactionalNeedsApproval = validation.Denied("transactional: sending the email needs a person's approval", i18n.ErrorsTransactionalNeedsApproval)
 )
 
 // TransactionalRequest is one Transactional send (GLOSSARY, ADR 0005). Variables are raw JSON
@@ -112,6 +116,11 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 	contactID, err := m.contacts.ResolveID(ctx, s, contacts.AliasKeys{Email: &dest})
 	if err != nil {
 		return nil, err
+	}
+
+	if approval.Need(ctx) {
+		// Not kept under an Idempotency-Key, so the approved call sends (ADR 0245).
+		return nil, retryable.Mark(ErrTransactionalNeedsApproval)
 	}
 
 	// A request under an Idempotency-Key is that key row's one message, found again by a retry (ADR

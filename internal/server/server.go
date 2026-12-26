@@ -69,7 +69,7 @@ type Surfaces struct {
 	// Media serves the pictures of the Workspaces' image libraries (`/media/`, internal/api/media).
 	Media http.Handler
 	// External is the external API (`/api`, NewExternalAPI).
-	External http.Handler
+	External *ExternalAPI
 	// MCP is the MCP surface (`/mcp`).
 	MCP http.Handler
 	// Staff is the Staff member API (`/ui-staff`, NewStaffAPI); nil without the Staff sign-in.
@@ -203,7 +203,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	// specific pattern wins, so this never shadows the API prefixes above.
 	mux.Handle("/", spaHandler(surfaces.Frontend, spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification, SentryDSN: cfg.SentryDSN}))
 
-	return &PublicRoutes{mux: mux, files: NewUploads(siteSrv, cfg.BodyLimits), now: site.Clock, links: surfaces.Links}, nil
+	return &PublicRoutes{mux: mux, files: NewUploads(siteSrv, surfaces.External.routes, cfg.BodyLimits), now: site.Clock, links: surfaces.Links}, nil
 }
 
 // New wraps the public routes with the public listener's middleware. Schema answers the
@@ -253,10 +253,17 @@ func ExternalSecurity(unscoped *ent.Unscoped, deps apiexternal.Deps) *apiauth.Ex
 	return apiauth.NewExternalSecurityHandler(apiauth.ExternalSecurityDeps{Ent: unscoped, Bus: deps.Bus, Tokens: deps.Tokens})
 }
 
+// ExternalAPI is the external API's handler and the router of its operations.
+type ExternalAPI struct {
+	http.Handler
+
+	routes externalRoutes
+}
+
 // NewExternalAPI builds the external API (/api) ogen server: Bearer API-token
 // auth through security (ExternalSecurity, which /mcp shares), RFC 7807 errors, the Deprecation and
 // Sunset headers of a deprecated operation, mounted under the /api prefix.
-func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandler) (http.Handler, error) {
+func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandler) (*ExternalAPI, error) {
 	security := apiexternal.Security{Tokens: tokens}
 	observer := intakeObserver{now: deps.Clock}
 	srv, err := externalapi.NewServer(
@@ -272,7 +279,10 @@ func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandl
 	// The Idempotency-Key is answered before the server runs the operation, and inside the
 	// deprecation headers and the version header so a replay carries them too.
 	keyed := apiexternal.Idempotency{Server: srv, Security: security, Keys: deps.Idempotency}
-	return DeprecationHeaders(srv, externalDeprecations, response.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(httptelemetry.APIRoute(paths.API, srv))))), nil
+	return &ExternalAPI{
+		Handler: DeprecationHeaders(srv, externalDeprecations, response.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(httptelemetry.APIRoute(paths.API, srv))))),
+		routes:  srv,
+	}, nil
 }
 
 // StaffSections is an Edition's part of the Staff member API, served under the same prefix behind the
@@ -439,13 +449,10 @@ func isFormHostPath(path string) bool {
 	return path == trackerScriptPath || strings.HasPrefix(path, paths.Forms+"/")
 }
 
-// apiEmails is the Transactional send of the external API.
-const apiEmails = paths.API + "/emails"
-
 // bodyLimit caps every request body before a handler or the ogen decoder reads it:
 // collect gets its own (smaller) caps (a batch of events, or a single event), the uploads their own
-// (uploads), a Transactional send its own for the files it carries, everything else the default. An oversized body surfaces as *http.MaxBytesError, which
-// problem.ErrorHandler renders as 413 with the cap.
+// (Uploads), a Transactional send its own for the files it carries, everything else the default. An
+// oversized body surfaces as *http.MaxBytesError, which problem.ErrorHandler renders as 413 with the cap.
 func bodyLimit(limits config.BodyLimits, files Uploads) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -454,7 +461,7 @@ func bodyLimit(limits config.BodyLimits, files Uploads) func(http.Handler) http.
 			switch {
 			case isUpload:
 				limit = upload.limit
-			case r.URL.Path == apiEmails:
+			case files.isEmail(r):
 				limit = limits.Email // a message with its files
 			case r.URL.Path == paths.Collect+"/events":
 				limit = limits.Collect // a batch
@@ -473,6 +480,11 @@ type siteRoutes interface {
 	FindPath(method string, u *url.URL) (siteapi.Route, bool)
 }
 
+// externalRoutes finds the /api operation a request is for, as siteRoutes does the /ui one.
+type externalRoutes interface {
+	FindPath(method string, u *url.URL) (externalapi.Route, bool)
+}
+
 // fileBody is what an operation whose body is a file does differently from the rest: the cap of its
 // body, read from the limits. noNUL leaves such a body unread.
 type fileBody struct {
@@ -487,22 +499,24 @@ var fileBodies = map[siteapi.OperationName]fileBody{
 	siteapi.SiteImagesCreateOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }},
 }
 
-// apiImages is the one upload of the external API: a picture to the image library (ADR 0078), under
-// the same cap as the console's.
-const apiImages = paths.API + "/images"
-
-// Uploads tells which operation of fileBodies a request is, through the site router, or that it is
-// the external API's upload (apiImages), and what its cap and timeout are under the Instance's
-// limits. The zero value knows none: a listener that serves neither surface (the internal one) has
-// no upload.
-type Uploads struct {
-	routes siteRoutes
-	limits config.BodyLimits
+// externalFileBodies are the /api ones: the upload of a picture to the image library (ADR 0078),
+// under the same cap as the console's.
+var externalFileBodies = map[externalapi.OperationName]fileBody{
+	externalapi.ImagesCreateOperation: {limit: func(l config.BodyLimits) int64 { return l.Image }},
 }
 
-// NewUploads is the uploads of the operations routes finds, under limits.
-func NewUploads(routes siteRoutes, limits config.BodyLimits) Uploads {
-	return Uploads{routes: routes, limits: limits}
+// Uploads tells which operation of fileBodies or externalFileBodies a request is, through the router
+// of its surface, and what its cap and timeout are under the Instance's limits. The zero value knows
+// none: a listener that serves neither surface (the internal one) has no upload.
+type Uploads struct {
+	site     siteRoutes
+	external externalRoutes
+	limits   config.BodyLimits
+}
+
+// NewUploads is the uploads of the operations site and external find, under limits.
+func NewUploads(site siteRoutes, external externalRoutes, limits config.BodyLimits) Uploads {
+	return Uploads{site: site, external: external, limits: limits}
 }
 
 // upload is a request whose body is a file: its cap and its timeout.
@@ -513,25 +527,34 @@ type upload struct {
 
 // of is the upload r is, if it is one.
 func (u Uploads) of(r *http.Request) (upload, bool) {
-	if u.routes == nil {
-		return upload{}, false
+	body, ok := externalFileBodies[u.externalOperation(r)]
+	if !ok && u.site != nil {
+		if route, found := u.site.FindPath(r.Method, r.URL); found {
+			body, ok = fileBodies[route.Name()]
+		}
 	}
-	if r.Method == http.MethodPost && r.URL.Path == apiImages {
-		return uploadOf(u.limits.Image), true
-	}
-	route, ok := u.routes.FindPath(r.Method, r.URL)
 	if !ok {
 		return upload{}, false
 	}
-	body, ok := fileBodies[route.Name()]
-	if !ok {
-		return upload{}, false
-	}
-	return uploadOf(body.limit(u.limits)), true
+	limit := body.limit(u.limits)
+	return upload{limit: limit, timeout: uploadTimeout(limit)}, true
 }
 
-func uploadOf(limit int64) upload {
-	return upload{limit: limit, timeout: uploadTimeout(limit)}
+// isEmail reports the external API's Transactional send, whose JSON body carries files.
+func (u Uploads) isEmail(r *http.Request) bool {
+	return u.externalOperation(r) == externalapi.EmailsSendOperation
+}
+
+// externalOperation is the /api operation r is for, empty when it is none.
+func (u Uploads) externalOperation(r *http.Request) externalapi.OperationName {
+	if u.external == nil {
+		return ""
+	}
+	route, ok := u.external.FindPath(r.Method, r.URL)
+	if !ok {
+		return ""
+	}
+	return route.Name()
 }
 
 // requestID names every request with an id of the server's own, whatever X-Request-ID the client

@@ -99,7 +99,7 @@ model ContactPage is NumberedPage<ContactResource>;
  * list; the `contact.erased` Event of a Webhook endpoint reports it.
  */
 model ContactsListFilter {
-  /** Only the Contacts this Segment matches now. An unknown Segment answers 404 */
+  /** Only the Contacts this Segment matches now, for a token that has `segments:read` too. An unknown Segment answers 404 */
   @query segmentId?: EntityId;
 
   /** Only the Contacts that carry the Tag of this name, whatever its case */
