@@ -1,7 +1,10 @@
 import { Alert, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { ConnectionResource } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionResource,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site-orval/models.ts'
 
 // What holds the account or warns of it: settings the app cannot use (ADR 0349) and what its provider
 // says (ADR 0327). A stopped account or refused credentials hold
@@ -11,8 +14,7 @@ export function AccountStanding({
   standing,
   sendQuotaPermission,
 }: Pick<ConnectionResource, 'standing'> & {
-  // What the Provider's manifest names; absent when it names none.
-  sendQuotaPermission?: string | undefined
+  sendQuotaPermission: SiteProviderCatalogEntry['sendQuotaPermission'] | undefined
 }) {
   const { t } = useTranslation()
   const words = {

@@ -51,8 +51,8 @@ type matcher struct {
 	ids     map[string]bool
 	sources map[string]bool
 	brands  *regexp.Regexp
-	// terms are the Provider's own words that only their exact spelling tells from an ordinary word.
-	terms *regexp.Regexp
+	// exactTerms are the Provider's own words that only their exact spelling tells from an ordinary word.
+	exactTerms *regexp.Regexp
 }
 
 // Scan reports handwritten app sources that hardcode external Provider behavior.
@@ -145,7 +145,7 @@ func skipDirectory(base string) bool {
 
 func newMatcher(manifests []*v1.ProviderManifest) matcher {
 	m := matcher{ids: make(map[string]bool), sources: make(map[string]bool)}
-	var brands, terms []string
+	var brands, exactTerms []string
 	for _, manifest := range manifests {
 		id := strings.ToLower(manifest.GetProviderId())
 		if id == "" {
@@ -157,11 +157,11 @@ func newMatcher(manifests []*v1.ProviderManifest) matcher {
 			brands = append(brands, regexp.QuoteMeta(id))
 		} else if acronym := strings.ToUpper(id); strings.HasSuffix(manifest.GetDisplayName(), " "+acronym) {
 			// "Amazon SES" shortened to "SES". A name that is the acronym alone, as "SMTP", is a protocol's too.
-			terms = append(terms, regexp.QuoteMeta(acronym))
+			exactTerms = append(exactTerms, regexp.QuoteMeta(acronym))
 		}
 		for _, permission := range []string{manifest.GetMailFromPermission(), manifest.GetSendQuotaPermission()} {
 			if permission != "" {
-				terms = append(terms, regexp.QuoteMeta(permission))
+				exactTerms = append(exactTerms, regexp.QuoteMeta(permission))
 			}
 		}
 		if name := manifest.GetDisplayName(); name != "" && !strings.EqualFold(name, id) && !ambiguous(strings.ToLower(name)) {
@@ -171,8 +171,8 @@ func newMatcher(manifests []*v1.ProviderManifest) matcher {
 	if len(brands) > 0 {
 		m.brands = regexp.MustCompile(`(?i)\b(?:` + strings.Join(brands, "|") + `)\b`)
 	}
-	if len(terms) > 0 {
-		m.terms = regexp.MustCompile(`\b(?:` + strings.Join(terms, "|") + `)\b`)
+	if len(exactTerms) > 0 {
+		m.exactTerms = regexp.MustCompile(`\b(?:` + strings.Join(exactTerms, "|") + `)\b`)
 	}
 	return m
 }
@@ -188,7 +188,7 @@ func (m matcher) valueIsProvider(value string, inProviderContext, inSourceContex
 	if m.brands != nil && m.brands.MatchString(value) {
 		return true
 	}
-	if m.terms != nil && m.terms.MatchString(value) {
+	if m.exactTerms != nil && m.exactTerms.MatchString(value) {
 		return true
 	}
 	for _, env := range envName.FindAllString(value, -1) {

@@ -4911,7 +4911,7 @@
             "title": "En revisión"
           },
           "quotaUnavailable": {
-            "body": "Sin la cuota del proveedor, solo se aplica el límite que definas (o ninguno). La cuota se vuelve a leer cada hora y al guardar el proveedor. El envío no se ve afectado.",
+            "body": "Sin la cuota del proveedor, solo se aplica el límite que definas (o ninguno). Comprueba que las credenciales de la cuenta permitan leer la cuota; se vuelve a leer cada hora y al guardar el proveedor. El envío no se ve afectado.",
             "bodyPermission": "Sin la cuota del proveedor, solo se aplica el límite que definas (o ninguno). Comprueba que las credenciales de la cuenta tengan el permiso {{permission}}; la cuota se vuelve a leer cada hora y al guardar el proveedor. El envío no se ve afectado.",
             "title": "Cuota sin leer"
           },

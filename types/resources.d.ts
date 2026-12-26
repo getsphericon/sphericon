@@ -4711,7 +4711,7 @@ export default interface Resources {
               "title": "Under review"
             },
             "quotaUnavailable": {
-              "body": "Without the provider quota, only the limit you set applies (or none). The quota is read again hourly and when you save the provider. Sending is not affected.",
+              "body": "Without the provider quota, only the limit you set applies (or none). Check that the account’s credentials may read the quota; it is read again hourly and when you save the provider. Sending is not affected.",
               "bodyPermission": "Without the provider quota, only the limit you set applies (or none). Check that the account’s credentials have the {{permission}} permission; the quota is read again hourly and when you save the provider. Sending is not affected.",
               "title": "Quota unread"
             },

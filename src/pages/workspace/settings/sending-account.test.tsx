@@ -956,17 +956,17 @@ test('names the permission the Provider needs for an unread quota', async () => 
   )
 
   await expect.element(screen.getByText('Quota unread')).toBeVisible()
-  await expect.element(screen.getByText(/have the read-quota permission/)).toBeVisible()
+  await expect.element(screen.getByText(/read-quota/)).toBeVisible()
 })
 
-test('says nothing of a permission when the Provider names none', async () => {
+test('advises on an unread quota without a permission when the Provider names none', async () => {
   const { screen } = await mount(
     ['integrations:manage'],
     [getSiteConnectionsCheckMockHandler(available), getSiteIntegrationsListMockHandler([])],
     { record: unread },
   )
 
-  await expect.element(screen.getByText('Quota unread')).toBeVisible()
+  await expect.element(screen.getByText(/credentials may read the quota/)).toBeVisible()
   await expect.element(screen.getByText(/permission/)).not.toBeInTheDocument()
 })
 
