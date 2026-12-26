@@ -57,3 +57,5 @@ Dezember = "Dezember"
 vor = "vor"
 # arbitre, the GitHub Actions linter (formerly jactionlint), is the tool's name.
 arbitre = "arbitre"
+# Tilda, the site builder whose guide internal/kernel/docslinks/links.json links to.
+tilda = "tilda"

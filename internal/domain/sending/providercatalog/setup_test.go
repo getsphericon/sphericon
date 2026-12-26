@@ -11,6 +11,7 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/ses"
+	"github.com/getsphericon/integrations/providers/vkads"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -174,6 +175,7 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 		manifest *integrationv1.ProviderManifest
 		status   providercatalog.SetupStatus
 	}{
+		"VK Ads":        {vkads.New(nil).Manifest(), providercatalog.SetupAccountSchema},
 		"a Data source": {manifest(func(*integrationv1.ProviderManifest) {}), providercatalog.SetupAccountSchema},
 		"a Provider that sends": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}

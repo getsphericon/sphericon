@@ -29,8 +29,8 @@ within hours.
 - **A token the Provider refuses before it expires is replaced, once an hour at most.** Its owner may have
   ended every token of the account to make room, as the next rule asks of them. The hour keeps an account
   whose every token is refused from reaching the limit.
-- **The app never revokes a token by itself.** At the limit it says so, and the Member revokes the ones
-  nobody uses. A service may only be able to revoke all of them, which would stop the customer's other
+- **The app never revokes a token by itself.** At the limit it says so, and the Member removes the ones
+  nobody uses, or waits until they expire. A service may only be able to revoke all of them, which would stop the customer's other
   programs.
 - **New keys are checked with a token of theirs, and that token is saved with them.** Keys that an edit
   leaves as they are keep the token they have. A token whose check then fails is lost, and ends by itself.

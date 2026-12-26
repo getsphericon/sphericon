@@ -303,7 +303,7 @@ test('says what an account that needs setup at the provider may lack', async () 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Test connection' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Test connection' })
-  await expect.element(dialog.getByText(/revoke the ones you do not use/)).toBeVisible()
+  await expect.element(dialog.getByText(/remove the ones you do not use/)).toBeVisible()
 })
 
 test('shows account access separately from a feature that needs setup', async () => {
