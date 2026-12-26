@@ -245,3 +245,6 @@ type issueError struct {
 func (e *issueError) Error() string { return e.refusal.Error() }
 
 func (e *issueError) Unwrap() error { return e.refusal }
+
+// DiagnosticSecond is part of a cache measurement that is never merged.
+const DiagnosticSecond = "diagnostic_second"
