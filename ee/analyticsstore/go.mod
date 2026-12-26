@@ -41,6 +41,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.16 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.20 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.15 // indirect
+	github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.45.2 // indirect
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.83.2 // indirect
 	github.com/aws/aws-sdk-go-v2/service/signin v1.16.3 // indirect
@@ -78,7 +79,7 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/gaissmai/bart v0.31.4 // indirect
 	github.com/getkin/kin-openapi v0.154.0 // indirect
-	github.com/getsphericon/integrations v0.3.1-0.20261225015012-15a71f435e31 // indirect
+	github.com/getsphericon/integrations v0.3.1-0.20261225213749-adace2fbc077 // indirect
 	github.com/go-chi/chi/v5 v5.5.0 // indirect
 	github.com/go-chi/httprate v0.16.1 // indirect
 	github.com/go-crypt/crypt v0.14.15 // indirect

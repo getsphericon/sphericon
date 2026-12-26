@@ -297,7 +297,10 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 
 func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 	for provider, adapters := range map[string][]string{
-		"smtp": {"sns", "eventPublishing", "postmark", "mailgun", "sendgrid", "resend", "brevo"}, "mailgun": {"mailgun"}, "postmark": {"postmark"},
+		"smtp": {
+			"sns", "eventPublishing", "postmark", "mailgun", "sendgrid", "resend", "brevo", "mailjet", "smtp2go", "socketlabs", "unisender-go",
+		},
+		"mailgun": {"mailgun"}, "postmark": {"postmark"},
 	} {
 		t.Run(provider, func(t *testing.T) {
 			env := testhelper.Setup(t)

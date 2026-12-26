@@ -96,6 +96,8 @@ github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.20 h1:7ya0SOTn
 github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.20/go.mod h1:4+JapOiTvYoBtJDnrPU/mQQZ8D/5udc5Ck5d+3VkimE=
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.15 h1:5w2E7ndu7XOt62yvu2vGm/Rv7WDn1oQjrJ7Dt1NTVTM=
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.15/go.mod h1:1WgfBCsJYL6E7T2QkkE8kQvo7uG+5+z2LpaQ9L6pjZs=
+github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.45.2 h1:5wEc7/jex3iX85le2/ZX1irKWHvnVuG4bmLNCKgrdos=
+github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.45.2/go.mod h1:IAmjXEy97mdNJNE30sOzdd2lvpA8HOwjZI30ootUpS0=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1 h1:fOeEIKMlgwKbMFSNMM+pLo2NPRJ1dSKbaAuZYGXUVR0=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1/go.mod h1:xHaAZkbYuIc9UtLZxdoeyhzmx06g1paDjPkHgljJU/I=
 github.com/aws/aws-sdk-go-v2/service/sesv2 v1.83.2 h1:7X58Do3rmIzEkFX2DUMMxJwwZXt9h6shbKq6pmqDngo=
@@ -191,8 +193,8 @@ github.com/getkin/kin-openapi v0.154.0 h1:hO4Dp5xrMktSYxqHuXNcG0DDiRvYD/yjDa7v4v
 github.com/getkin/kin-openapi v0.154.0/go.mod h1:gsgcqzr7KS9yu2SGRe3RAN/GILJGckDIpqZ8LZsCOzY=
 github.com/getsphericon/ent v0.14.7-0.20261214014930-7bed5d8f115c h1:kIlJMjPArjX7fuQgmT6lF3IovE02qAZWyNoLOms4Sdc=
 github.com/getsphericon/ent v0.14.7-0.20261214014930-7bed5d8f115c/go.mod h1:xe3q6rFAL/v9KX8WaS5zKwKn359eokoI3qtGMzVJzWI=
-github.com/getsphericon/integrations v0.3.1-0.20261225015012-15a71f435e31 h1:xK/tEmpPZun3+0YZLa9U6uONOnvCY7QB8UH+RaHPk0Q=
-github.com/getsphericon/integrations v0.3.1-0.20261225015012-15a71f435e31/go.mod h1:X8bAe5hy1yE4jAUG8m7Ru9hX0OERkBndFAWDDNEA/4c=
+github.com/getsphericon/integrations v0.3.1-0.20261225213749-adace2fbc077 h1:afXWsQOj2tTJEtWATmILxwhpApvKtklMFONGcjuhRUk=
+github.com/getsphericon/integrations v0.3.1-0.20261225213749-adace2fbc077/go.mod h1:tg0F/7bXUoQNyJfe+T5zXpxCdM0VEcgyspMo+gv4eRM=
 github.com/ghodss/yaml v1.0.0 h1:wQHKEahhL6wmXdzwWG11gIVCkOv05bNOh+Rxn0yngAk=
 github.com/ghodss/yaml v1.0.0/go.mod h1:4dBDuWmgqj2HViK6kFavaiC9ZROes6MMH2rRYeMEF04=
 github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=
