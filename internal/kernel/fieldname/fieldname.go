@@ -12,3 +12,6 @@ const (
 	Reason     = "reason"
 	ReasonCode = "reasonCode"
 )
+
+// DiagnosticFirst is part of a cache measurement that is never merged.
+const DiagnosticFirst = "diagnostic_first"
