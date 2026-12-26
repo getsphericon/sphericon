@@ -2630,33 +2630,9 @@ var (
 				Columns: []*schema.Column{EventsColumns[30], EventsColumns[9], EventsColumns[11]},
 			},
 			{
-				Name:    "event_workspace_id_email_action_email_run_at",
+				Name:    "event_workspace_id_email_action",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[30], EventsColumns[7], EventsColumns[9], EventsColumns[12]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "email_run_at IS NOT NULL",
-				},
-			},
-			{
-				Name:    "event_workspace_id_email",
-				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[30], EventsColumns[7]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "action IN ('email.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
-				},
-			},
-			{
-				Name:    "event_workspace_id_phone",
-				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[30], EventsColumns[8]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "action IN ('email.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
-				},
-			},
-			{
-				Name:    "event_workspace_id_email_erasure",
-				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[30], EventsColumns[7]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[7], EventsColumns[9]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email IS NOT NULL",
 				},

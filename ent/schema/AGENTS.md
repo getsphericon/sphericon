@@ -147,8 +147,8 @@
   migrations) needs a `db:reset`: the guard refuses it, since its Major is older than the first of
   `db.Majors` (ADR 0033). The project is greenfield, so the next collapse is the same: one
   `History-Collapse:` line, the init diffed again by `mise run db:generate init` from the river
-  files alone, the hand-written parts of the old init carried over (the `events` storage
-  parameters, the `schema_state` row, the partial-index predicates ent's diff reads back), the owner
+  files alone, the hand-written parts of the old init carried over (the storage
+  parameters of `events` and `outbound_messages`, the `schema_state` row, the partial-index predicates ent's diff reads back), the owner
   keys and their unique indexes moved out of the init into migrations after it (`*_owner_key*.sql`:
   Postgres checks a row's foreign keys in the order they were made, and the Workspace key has to refuse
   first), every Go

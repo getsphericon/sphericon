@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 type Event struct {
@@ -232,19 +231,12 @@ func (Event) Indexes() []ent.Index {
 		// subscriptions by day): a Workspace's Events of an action in [since, until), so a report
 		// reads its window, not the Workspace's whole history.
 		index.Fields("workspace_id", "action", "occurred_at"),
-		// Counts a Destination's qualifying soft bounces after its latest delivery or lift.
-		index.Fields("workspace_id", "email", "action", "email_run_at").
-			Annotations(entsql.IndexWhere("email_run_at IS NOT NULL")),
-		// Back the Consent history of a Contact's Destinations (ADR 0141): every consent Event that
-		// names one of its addresses or phones, whoever's it was, read on each load of its page.
-		// Partial: the consent Events are few beside the opens and clicks that carry an email too.
-		index.Fields("workspace_id", "email").
-			Annotations(entsql.IndexWhere(systemevent.ConsentFactPredicate)),
-		index.Fields("workspace_id", "phone").
-			Annotations(entsql.IndexWhere(systemevent.ConsentFactPredicate)),
-		// Back the Erasure of an address and of a phone (ADR 0021), which finds every Event that
-		// carries it, whatever its action, once per Contact of an erased Segment.
-		index.Fields("workspace_id", "email").StorageKey("event_workspace_id_email_erasure").
+		// Back the reads of an address's and a phone's Events: the Erasure (ADR 0021), which finds
+		// every one that carries it, whatever its action, once per Contact of an erased Segment; the
+		// Consent history of a Contact's Destinations (ADR 0141), read on each load of its page; and
+		// the run of an address's soft bounces after its latest delivery. An address has few Events,
+		// so the send time of a run is sorted, not indexed. An Event of a phone is rarer still.
+		index.Fields("workspace_id", "email", "action").
 			Annotations(entsql.IndexWhere("email IS NOT NULL")),
 		index.Fields("workspace_id", "phone").StorageKey("event_workspace_id_phone_erasure").
 			Annotations(entsql.IndexWhere("phone IS NOT NULL")),

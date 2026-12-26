@@ -299,6 +299,9 @@ func (OutboundMessage) Edges() []ent.Edge {
 	}
 }
 
+// Indexes are the message's. No index holds a stamp of what happens after the send (delivered_at,
+// opened_at and the like), and the table's fillfactor of 85 leaves room on a page, so that writing one
+// mostly stays on the page and touches no index (a HOT update).
 func (OutboundMessage) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "idempotency_key").
