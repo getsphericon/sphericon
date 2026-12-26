@@ -543,19 +543,21 @@ var TransportOnly = slices.Concat(transportReads, pageNumberReads, broadcastVari
 // oneVariant is why a Broadcast's count of Variants is the transport's alone.
 const oneVariant = "is one Variant until the Split test (ADR 0152): the domain write takes one Variant's content, so no write meets a second."
 
+const variantsProperty = "variants"
+
 var broadcastVariants = []TransportBound{
-	{Spec: external, Schema: "CreateEmailBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: external, Schema: "CreateSmsBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: external, Schema: "CreateTelegramBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: external, Schema: "UpdateEmailBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: external, Schema: "UpdateSmsBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: external, Schema: "UpdateTelegramBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: site, Schema: "SiteCreateEmailBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: site, Schema: "SiteCreateSmsBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: site, Schema: "SiteCreateTelegramBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: site, Schema: "SiteUpdateEmailBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: site, Schema: "SiteUpdateSmsBroadcastInput", Property: "variants", Doc: oneVariant},
-	{Spec: site, Schema: "SiteUpdateTelegramBroadcastInput", Property: "variants", Doc: oneVariant},
+	{Spec: external, Schema: "CreateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: external, Schema: "CreateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: external, Schema: "CreateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: external, Schema: "UpdateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: external, Schema: "UpdateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: external, Schema: "UpdateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: site, Schema: "SiteCreateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: site, Schema: "SiteCreateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: site, Schema: "SiteCreateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: site, Schema: "SiteUpdateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: site, Schema: "SiteUpdateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: site, Schema: "SiteUpdateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 }
 
 var transportReads = []TransportBound{
