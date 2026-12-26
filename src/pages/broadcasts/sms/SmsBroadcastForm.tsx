@@ -19,7 +19,7 @@ export type SmsBroadcastValues = z.input<typeof zSiteUpdateSmsBroadcastInput>
 // The shape the form's parts are typed by (withForm): a blank SMS draft.
 const blankSms: SmsBroadcastValues = {
   name: '',
-  content: { channel: 'sms', text: '', linkTracking: true },
+  variants: [{ channel: 'sms', text: '', linkTracking: true }],
   segmentId: null,
   topicId: null,
   integrationId: null,
@@ -58,7 +58,7 @@ export const SmsBroadcastForm = withForm({
       >
         <SmsContentEditor
           form={form}
-          fields={{ text: 'content.text', linkTracking: 'content.linkTracking' }}
+          fields={{ text: 'variants[0].text', linkTracking: 'variants[0].linkTracking' }}
           bound={NOTHING_BOUND}
         />
       </BroadcastShell>

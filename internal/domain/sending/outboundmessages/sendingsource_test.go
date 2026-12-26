@@ -23,7 +23,7 @@ func TestAClaimAndAnEarlyFailureRecordTheSameSendingSource(t *testing.T) {
 	alice := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedAliceID)
 	carol := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedCarolID)
 	bc := env.Unscoped.Broadcast.GetX(ctx, alice.BroadcastID)
-	req := broadcastRequest(bc, alice, env.Unscoped.Contact.GetX(ctx, alice.ContactID))
+	req := broadcastRequest(bc, env.VariantOf(ctx, bc.ID), alice, env.Unscoped.Contact.GetX(ctx, alice.ContactID))
 
 	claimed, err := m.Send(ctx, s, req)
 	require.NoError(t, err)

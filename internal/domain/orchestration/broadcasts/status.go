@@ -213,7 +213,7 @@ func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c cha
 
 // load reads the Broadcast id a move starts from: ErrNotFound when the Workspace has none.
 func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
-	b, err := s.Broadcast().Get(ctx, id)
+	b, err := getWithVariants(ctx, s, id)
 	return b, db.NotFoundAs(err, ErrNotFound)
 }
 

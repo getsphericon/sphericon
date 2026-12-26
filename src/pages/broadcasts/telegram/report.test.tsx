@@ -121,14 +121,16 @@ test('a sent Telegram broadcast previews its message and buttons', async () => {
     telegramBroadcast({
       ...NO_AUDIENCE,
       sendState: 'sent',
-      content: {
-        channel: 'telegram',
-        text: 'Hello <b>there</b>',
-        imageUrl: '',
-        buttons: [{ label: 'Open the course', url: 'https://example.com/c' }],
-        linkPreview: true,
-        unsubscribeButton: '',
-      },
+      variants: [
+        {
+          channel: 'telegram',
+          text: 'Hello <b>there</b>',
+          imageUrl: '',
+          buttons: [{ label: 'Open the course', url: 'https://example.com/c' }],
+          linkPreview: true,
+          unsubscribeButton: '',
+        },
+      ],
     }),
   )
 

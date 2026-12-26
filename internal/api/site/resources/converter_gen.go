@@ -3546,30 +3546,6 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	siteapiSiteAutomationResource.Ended = noEnded()
 	return siteapiSiteAutomationResource, nil
 }
-func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) site.SiteEmailBroadcastContent {
-	var siteapiSiteEmailBroadcastContent site.SiteEmailBroadcastContent
-	if source != nil {
-		siteapiSiteEmailBroadcastContent.Channel = emailContentChannel((*source).Channel)
-		if (*source).Subject != nil {
-			siteapiSiteEmailBroadcastContent.Subject = *(*source).Subject
-		}
-		if (*source).PreviewText != nil {
-			siteapiSiteEmailBroadcastContent.PreviewText = *(*source).PreviewText
-		}
-		siteapiSiteEmailBroadcastContent.Style = broadcastStyle(c, (*source).Style)
-		if (*source).FromName != nil {
-			siteapiSiteEmailBroadcastContent.FromName = *(*source).FromName
-		}
-		if (*source).FromEmail != nil {
-			siteapiSiteEmailBroadcastContent.FromEmail = addressString(*(*source).FromEmail)
-		}
-		if (*source).Body != nil {
-			siteapiSiteEmailBroadcastContent.Body = *(*source).Body
-		}
-		siteapiSiteEmailBroadcastContent.Doc = emailBlocks((*source).Doc)
-	}
-	return siteapiSiteEmailBroadcastContent
-}
 func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.DetailFigures) site.SiteEmailBroadcastFigures {
 	var siteapiSiteEmailBroadcastFigures site.SiteEmailBroadcastFigures
 	siteapiSiteEmailBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
@@ -3709,9 +3685,47 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 		pInt646 = source.Broadcast.IntegrationID
 	}
 	siteapiSiteEmailBroadcastResource.IntegrationID = nilEntityID(pInt646)
-	siteapiSiteEmailBroadcastResource.Content = c.EmailBroadcastContentToResource(source.Broadcast)
+	var pPEntBroadcastVariantList *[]*ent.BroadcastVariant
+	if source.Broadcast != nil {
+		pPEntBroadcastVariantList = &source.Broadcast.Edges.Variants
+	}
+	if pPEntBroadcastVariantList != nil {
+		siteapiSiteEmailBroadcastResource.Variants = make([]site.SiteEmailBroadcastVariant, len((*pPEntBroadcastVariantList)))
+		for i := 0; i < len((*pPEntBroadcastVariantList)); i++ {
+			siteapiSiteEmailBroadcastResource.Variants[i] = c.EmailBroadcastVariantToResource((*pPEntBroadcastVariantList)[i])
+		}
+	}
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Broadcast != nil {
+		pEmailaddressAddress = source.Broadcast.FromEmail
+	}
+	if pEmailaddressAddress != nil {
+		siteapiSiteEmailBroadcastResource.FromEmail = addressString(*pEmailaddressAddress)
+	}
 	siteapiSiteEmailBroadcastResource.Warnings = c.LintFindingsToResource(source.Warnings)
 	return siteapiSiteEmailBroadcastResource
+}
+func (c *ConverterImpl) EmailBroadcastVariantToResource(source *ent.BroadcastVariant) site.SiteEmailBroadcastVariant {
+	var siteapiSiteEmailBroadcastVariant site.SiteEmailBroadcastVariant
+	if source != nil {
+		siteapiSiteEmailBroadcastVariant.ID = EntityID((*source).ID)
+		siteapiSiteEmailBroadcastVariant.Channel = emailVariantChannel(source)
+		if (*source).Subject != nil {
+			siteapiSiteEmailBroadcastVariant.Subject = *(*source).Subject
+		}
+		if (*source).PreviewText != nil {
+			siteapiSiteEmailBroadcastVariant.PreviewText = *(*source).PreviewText
+		}
+		siteapiSiteEmailBroadcastVariant.Style = broadcastStyle(c, (*source).Style)
+		if (*source).FromName != nil {
+			siteapiSiteEmailBroadcastVariant.FromName = *(*source).FromName
+		}
+		if (*source).Body != nil {
+			siteapiSiteEmailBroadcastVariant.Body = *(*source).Body
+		}
+		siteapiSiteEmailBroadcastVariant.Doc = emailBlocks((*source).Doc)
+	}
+	return siteapiSiteEmailBroadcastVariant
 }
 func (c *ConverterImpl) EmailPreviewToResult(source EmailPreview) site.SitePreviewEmailResult {
 	var siteapiSitePreviewEmailResult site.SitePreviewEmailResult
@@ -7595,17 +7609,6 @@ func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) site.S
 	}
 	return siteapiSkippedReason
 }
-func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) site.SiteSMSBroadcastContent {
-	var siteapiSiteSMSBroadcastContent site.SiteSMSBroadcastContent
-	if source != nil {
-		siteapiSiteSMSBroadcastContent.Channel = smsContentChannel((*source).Channel)
-		if (*source).Text != nil {
-			siteapiSiteSMSBroadcastContent.Text = *(*source).Text
-		}
-		siteapiSiteSMSBroadcastContent.LinkTracking = (*source).LinkTracking
-	}
-	return siteapiSiteSMSBroadcastContent
-}
 func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) site.SiteSMSBroadcastFigures {
 	var siteapiSiteSMSBroadcastFigures site.SiteSMSBroadcastFigures
 	siteapiSiteSMSBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
@@ -7734,13 +7737,34 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 		pInt646 = source.Broadcast.IntegrationID
 	}
 	siteapiSiteSMSBroadcastResource.IntegrationID = nilEntityID(pInt646)
-	siteapiSiteSMSBroadcastResource.Content = c.SmsBroadcastContentToResource(source.Broadcast)
+	var pPEntBroadcastVariantList *[]*ent.BroadcastVariant
+	if source.Broadcast != nil {
+		pPEntBroadcastVariantList = &source.Broadcast.Edges.Variants
+	}
+	if pPEntBroadcastVariantList != nil {
+		siteapiSiteSMSBroadcastResource.Variants = make([]site.SiteSMSBroadcastVariant, len((*pPEntBroadcastVariantList)))
+		for i := 0; i < len((*pPEntBroadcastVariantList)); i++ {
+			siteapiSiteSMSBroadcastResource.Variants[i] = c.SmsBroadcastVariantToResource((*pPEntBroadcastVariantList)[i])
+		}
+	}
 	var pTimeTime6 *time.Time
 	if source.Broadcast != nil {
 		pTimeTime6 = source.Broadcast.ContentHeldAt
 	}
 	siteapiSiteSMSBroadcastResource.ContentHeldAt = optTimestamp(pTimeTime6)
 	return siteapiSiteSMSBroadcastResource
+}
+func (c *ConverterImpl) SmsBroadcastVariantToResource(source *ent.BroadcastVariant) site.SiteSMSBroadcastVariant {
+	var siteapiSiteSMSBroadcastVariant site.SiteSMSBroadcastVariant
+	if source != nil {
+		siteapiSiteSMSBroadcastVariant.ID = EntityID((*source).ID)
+		siteapiSiteSMSBroadcastVariant.Channel = smsVariantChannel(source)
+		if (*source).Text != nil {
+			siteapiSiteSMSBroadcastVariant.Text = *(*source).Text
+		}
+		siteapiSiteSMSBroadcastVariant.LinkTracking = (*source).LinkTracking
+	}
+	return siteapiSiteSMSBroadcastVariant
 }
 func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) site.SMSConfirmation {
 	var siteapiSMSConfirmation site.SMSConfirmation
@@ -8221,27 +8245,6 @@ func (c *ConverterImpl) TagsToResources(source []*ent.Tag) []site.SiteTagResourc
 	}
 	return siteapiSiteTagResourceList
 }
-func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast) site.SiteTelegramBroadcastContent {
-	var siteapiSiteTelegramBroadcastContent site.SiteTelegramBroadcastContent
-	if source != nil {
-		siteapiSiteTelegramBroadcastContent.Channel = telegramContentChannel((*source).Channel)
-		if (*source).Text != nil {
-			siteapiSiteTelegramBroadcastContent.Text = *(*source).Text
-		}
-		if (*source).ImageURL != nil {
-			siteapiSiteTelegramBroadcastContent.ImageURL = *(*source).ImageURL
-		}
-		siteapiSiteTelegramBroadcastContent.Buttons = make([]site.TelegramButton, len((*source).Buttons))
-		for i := 0; i < len((*source).Buttons); i++ {
-			siteapiSiteTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource((*source).Buttons[i])
-		}
-		siteapiSiteTelegramBroadcastContent.LinkPreview = (*source).LinkPreview
-		if (*source).UnsubscribeButton != nil {
-			siteapiSiteTelegramBroadcastContent.UnsubscribeButton = *(*source).UnsubscribeButton
-		}
-	}
-	return siteapiSiteTelegramBroadcastContent
-}
 func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.DetailFigures) site.SiteTelegramBroadcastFigures {
 	var siteapiSiteTelegramBroadcastFigures site.SiteTelegramBroadcastFigures
 	siteapiSiteTelegramBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
@@ -8355,8 +8358,39 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 		pInt646 = source.Broadcast.IntegrationID
 	}
 	siteapiSiteTelegramBroadcastResource.IntegrationID = nilEntityID(pInt646)
-	siteapiSiteTelegramBroadcastResource.Content = c.TelegramBroadcastContentToResource(source.Broadcast)
+	var pPEntBroadcastVariantList *[]*ent.BroadcastVariant
+	if source.Broadcast != nil {
+		pPEntBroadcastVariantList = &source.Broadcast.Edges.Variants
+	}
+	if pPEntBroadcastVariantList != nil {
+		siteapiSiteTelegramBroadcastResource.Variants = make([]site.SiteTelegramBroadcastVariant, len((*pPEntBroadcastVariantList)))
+		for i := 0; i < len((*pPEntBroadcastVariantList)); i++ {
+			siteapiSiteTelegramBroadcastResource.Variants[i] = c.TelegramBroadcastVariantToResource((*pPEntBroadcastVariantList)[i])
+		}
+	}
 	return siteapiSiteTelegramBroadcastResource
+}
+func (c *ConverterImpl) TelegramBroadcastVariantToResource(source *ent.BroadcastVariant) site.SiteTelegramBroadcastVariant {
+	var siteapiSiteTelegramBroadcastVariant site.SiteTelegramBroadcastVariant
+	if source != nil {
+		siteapiSiteTelegramBroadcastVariant.ID = EntityID((*source).ID)
+		siteapiSiteTelegramBroadcastVariant.Channel = telegramVariantChannel(source)
+		if (*source).Text != nil {
+			siteapiSiteTelegramBroadcastVariant.Text = *(*source).Text
+		}
+		if (*source).ImageURL != nil {
+			siteapiSiteTelegramBroadcastVariant.ImageURL = *(*source).ImageURL
+		}
+		siteapiSiteTelegramBroadcastVariant.Buttons = make([]site.TelegramButton, len((*source).Buttons))
+		for i := 0; i < len((*source).Buttons); i++ {
+			siteapiSiteTelegramBroadcastVariant.Buttons[i] = c.TelegramButtonToResource((*source).Buttons[i])
+		}
+		siteapiSiteTelegramBroadcastVariant.LinkPreview = (*source).LinkPreview
+		if (*source).UnsubscribeButton != nil {
+			siteapiSiteTelegramBroadcastVariant.UnsubscribeButton = *(*source).UnsubscribeButton
+		}
+	}
+	return siteapiSiteTelegramBroadcastVariant
 }
 func (c *ConverterImpl) TelegramButtonToResource(source telegram.Button) site.TelegramButton {
 	var siteapiTelegramButton site.TelegramButton

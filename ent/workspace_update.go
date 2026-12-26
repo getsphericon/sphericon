@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -1757,6 +1758,21 @@ func (_u *WorkspaceUpdate) AddBroadcastAuthors(v ...*BroadcastAuthor) *Workspace
 		ids[i] = v[i].ID
 	}
 	return _u.AddBroadcastAuthorIDs(ids...)
+}
+
+// AddBroadcastVariantIDs adds the "broadcast_variants" edge to the BroadcastVariant entity by IDs.
+func (_u *WorkspaceUpdate) AddBroadcastVariantIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddBroadcastVariantIDs(ids...)
+	return _u
+}
+
+// AddBroadcastVariants adds the "broadcast_variants" edges to the BroadcastVariant entity.
+func (_u *WorkspaceUpdate) AddBroadcastVariants(v ...*BroadcastVariant) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastVariantIDs(ids...)
 }
 
 // AddAutomationAuthorIDs adds the "automation_authors" edge to the AutomationAuthor entity by IDs.
@@ -3699,6 +3715,27 @@ func (_u *WorkspaceUpdate) RemoveBroadcastAuthors(v ...*BroadcastAuthor) *Worksp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBroadcastAuthorIDs(ids...)
+}
+
+// ClearBroadcastVariants clears all "broadcast_variants" edges to the BroadcastVariant entity.
+func (_u *WorkspaceUpdate) ClearBroadcastVariants() *WorkspaceUpdate {
+	_u.mutation.ClearBroadcastVariants()
+	return _u
+}
+
+// RemoveBroadcastVariantIDs removes the "broadcast_variants" edge to BroadcastVariant entities by IDs.
+func (_u *WorkspaceUpdate) RemoveBroadcastVariantIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveBroadcastVariantIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastVariants removes "broadcast_variants" edges to BroadcastVariant entities.
+func (_u *WorkspaceUpdate) RemoveBroadcastVariants(v ...*BroadcastVariant) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastVariantIDs(ids...)
 }
 
 // ClearAutomationAuthors clears all "automation_authors" edges to the AutomationAuthor entity.
@@ -7621,6 +7658,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastVariantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastVariantsTable,
+			Columns: []string{workspace.BroadcastVariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastVariantsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastVariantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastVariantsTable,
+			Columns: []string{workspace.BroadcastVariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastVariantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastVariantsTable,
+			Columns: []string{workspace.BroadcastVariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -11666,6 +11748,21 @@ func (_u *WorkspaceUpdateOne) AddBroadcastAuthors(v ...*BroadcastAuthor) *Worksp
 	return _u.AddBroadcastAuthorIDs(ids...)
 }
 
+// AddBroadcastVariantIDs adds the "broadcast_variants" edge to the BroadcastVariant entity by IDs.
+func (_u *WorkspaceUpdateOne) AddBroadcastVariantIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddBroadcastVariantIDs(ids...)
+	return _u
+}
+
+// AddBroadcastVariants adds the "broadcast_variants" edges to the BroadcastVariant entity.
+func (_u *WorkspaceUpdateOne) AddBroadcastVariants(v ...*BroadcastVariant) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastVariantIDs(ids...)
+}
+
 // AddAutomationAuthorIDs adds the "automation_authors" edge to the AutomationAuthor entity by IDs.
 func (_u *WorkspaceUpdateOne) AddAutomationAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddAutomationAuthorIDs(ids...)
@@ -13606,6 +13703,27 @@ func (_u *WorkspaceUpdateOne) RemoveBroadcastAuthors(v ...*BroadcastAuthor) *Wor
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBroadcastAuthorIDs(ids...)
+}
+
+// ClearBroadcastVariants clears all "broadcast_variants" edges to the BroadcastVariant entity.
+func (_u *WorkspaceUpdateOne) ClearBroadcastVariants() *WorkspaceUpdateOne {
+	_u.mutation.ClearBroadcastVariants()
+	return _u
+}
+
+// RemoveBroadcastVariantIDs removes the "broadcast_variants" edge to BroadcastVariant entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastVariantIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveBroadcastVariantIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastVariants removes "broadcast_variants" edges to BroadcastVariant entities.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastVariants(v ...*BroadcastVariant) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastVariantIDs(ids...)
 }
 
 // ClearAutomationAuthors clears all "automation_authors" edges to the AutomationAuthor entity.
@@ -17558,6 +17676,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastVariantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastVariantsTable,
+			Columns: []string{workspace.BroadcastVariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastVariantsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastVariantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastVariantsTable,
+			Columns: []string{workspace.BroadcastVariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastVariantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastVariantsTable,
+			Columns: []string{workspace.BroadcastVariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

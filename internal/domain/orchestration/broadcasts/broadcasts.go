@@ -390,7 +390,11 @@ func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *en
 	case channels.Email, channels.Telegram:
 		return nil
 	case channels.SMS:
-		err := m.out.CheckSMSUnsubscribe(ctx, s, b.IntegrationID, lo.FromPtr(b.Text))
+		v, err := variantOf(b)
+		if err != nil {
+			return err
+		}
+		err = m.out.CheckSMSUnsubscribe(ctx, s, b.IntegrationID, lo.FromPtr(v.Text))
 		if refusal, ok := errors.AsType[*validation.RefusalError](err); ok {
 			return refusal.On(textField)
 		}
@@ -434,7 +438,7 @@ func (m *Module) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (*ent.
 	if err != nil {
 		return nil, err
 	}
-	return s.Broadcast().Get(ctx, id)
+	return load(ctx, s, id)
 }
 
 // Cancelled is what Cancel did: the cancelled Broadcast and how many of its Recipients it left
@@ -500,7 +504,7 @@ func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, che
 		}
 		ts := wl.Scope()
 		var err error
-		if claimed, err = ts.Broadcast().Get(ctx, c.id); err != nil {
+		if claimed, err = getWithVariants(ctx, ts, c.id); err != nil {
 			return err
 		}
 		if check != nil {
@@ -594,12 +598,12 @@ var (
 	// fixed at creation: a Broadcast is never converted to another Channel (ADR 0080).
 	ErrChannelFixed = validation.Refuse("broadcasts: the channel of a broadcast cannot change", i18n.ErrorsBroadcastChannelFixed)
 	// ErrTextTooLong: the text of a Telegram Broadcast is over what Telegram takes, so it is not
-	// scheduled (ADR 0078). The refusal names the Broadcast's content.text even where the request carries none
+	// scheduled (ADR 0078). The refusal names the Variant's text even where the request carries none
 	// (Send, Schedule, the review), so the editor places it on the text, as ErrAudienceNotChosen
 	// (ADR 0203).
 	ErrTextTooLong = validation.RefuseField(textField, "broadcasts: the text is too long for Telegram", i18n.ErrorsBroadcastTextTooLong)
 	// ErrTextBlank: a Broadcast has nothing to send (a blank text, and on Telegram no image), so it is
-	// not scheduled: every recipient's message would fail. It names content.text as ErrTextTooLong.
+	// not scheduled: every recipient's message would fail. It names the text as ErrTextTooLong.
 	ErrTextBlank = validation.RefuseField(textField, "broadcasts: the text is blank", i18n.ErrorsBroadcastTextBlank)
 	// ErrChannelNoIntegration: an SMS Broadcast is created in a Workspace with no SMS Integration,
 	// which nothing could send it through (ADR 0080). An email draft needs none (the System sender
@@ -631,6 +635,9 @@ type CreateInput struct {
 // (ADR 0202), and a cleared IntegrationID is the Channel's default. A nil Content keeps the
 // content; one of another Channel is ErrChannelFixed.
 type UpdateInput struct {
+	// VariantID is the Variant the client read and sends back with its content; nil is the one
+	// Variant. Another is ErrVariantNotFound.
+	VariantID *int64
 	// Revision is the Broadcast's revision the edit was made on (ADR 0119); nil names none, and
 	// the last write wins (ADR 0205).
 	Revision *int64
@@ -643,11 +650,14 @@ type UpdateInput struct {
 	IntegrationID patch.Field[int64]
 }
 
-// fromEmailField is the request field of a Broadcast's From email, within its content.
-var fromEmailField = validation.Nested(fieldname.Content, fieldname.FromEmail)
+// fromEmailField is the request field of a Broadcast's From email.
+const fromEmailField = fieldname.FromEmail
 
-// textField is the request field of an SMS or a Telegram Broadcast's text, within its content.
-var textField = validation.Nested(fieldname.Content, fieldname.Text)
+// textField is the request field of an SMS or a Telegram Broadcast's text, within its Variant.
+var textField = variantField(fieldname.Text)
+
+// ErrVariantNotFound refuses an edit that names a Variant the Broadcast does not have.
+var ErrVariantNotFound = validation.RefuseField(variantField(fieldname.ID), "broadcasts: the broadcast has no such variant", i18n.ErrorsBroadcastVariantNotFound)
 
 // checkFrom refuses a From email that is no single bare address, or one whose domain is not a verified Sending domain of the Workspace,
 // by the same check the send gate uses (ADR 0010); the refusal names the domain. The caller asks
@@ -704,37 +714,40 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		return nil, err
 	}
 	var created *ent.Broadcast
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) (*ent.AuditChange, error) {
 		q := ts.Broadcast().Create().
 			SetChannel(channel).
 			SetName(name).
 			SetSendState(sendstate.Draft).
-			// Both link settings start on; the content of the one Channel that reads each sets it.
-			SetLinkPreview(true).
-			SetLinkTracking(true).
 			SetNillableTopicID(f.TopicID).
 			SetNillableSegmentID(f.SegmentID).
 			SetNillableIntegrationID(f.IntegrationID)
-		if err := f.Content.create(ctx, m, ts, q); err != nil {
-			return err
+		// The one Variant, at the first position; both link settings start on as they did.
+		v := ts.BroadcastVariant().Create().SetPosition(0).SetLinkPreview(true).SetLinkTracking(true)
+		if err := f.Content.create(ctx, m, ts, newDraft{broadcast: q, variant: v}); err != nil {
+			return nil, err
 		}
 		var err error
 		created, err = q.Save(ctx)
 		if err != nil {
-			return err
+			return nil, err
+		}
+		variant, err := v.SetBroadcastID(created.ID).Save(ctx)
+		if err != nil {
+			return nil, err
 		}
 		userID, err := events.UserOf(ts.Actor())
 		if err != nil {
-			return err
+			return nil, err
 		}
-		return m.bus.PublishIn(ctx, ts, &orchestrationevents.BroadcastCreated{
+		return contentChange(created, nil, variant), m.bus.PublishIn(ctx, ts, &orchestrationevents.BroadcastCreated{
 			WorkspaceID: created.WorkspaceID, BroadcastID: created.ID, UserID: userID, OccurredAt: created.CreatedAt,
 		})
 	})
 	if err != nil {
 		return nil, err
 	}
-	return created, nil
+	return load(ctx, s, created.ID)
 }
 
 // refs are the rows a write points a Broadcast at, each nil when the write sets none (or keeps the one
@@ -850,7 +863,7 @@ type OnChannel struct {
 // pages and contract read it so (ADR 0210). ErrNotFound for an unknown id, and for a Broadcast of
 // another Channel, which is not found through this one's.
 func (m *Module) GetOn(ctx context.Context, s *ent.Scoped, on OnChannel) (*ent.Broadcast, error) {
-	b, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(on.ID), broadcast.ChannelEQ(on.Channel)).Only(ctx)
+	b, err := withVariants(s, s.Broadcast().QueryWithArchived().Where(broadcast.ID(on.ID), broadcast.ChannelEQ(on.Channel))).Only(ctx)
 	return b, db.NotFoundAs(err, ErrNotFound)
 }
 
@@ -1000,17 +1013,58 @@ func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, 
 	}); err != nil {
 		return nil, err
 	}
-	u := editOfDraft(s, id, f.Revision)
-	if f.Content != nil {
-		if err := f.Content.update(ctx, m, s, cur, u); err != nil {
+	if err := m.writeDraft(ctx, s, id, f); err != nil {
+		return nil, err
+	}
+	return m.Get(ctx, s, id)
+}
+
+// writeDraft writes the patch of the draft id: its row and its Variant's, in one transaction. The
+// row is locked first, so two edits of one revision cannot both write the content.
+func (m *Module) writeDraft(ctx context.Context, s *ent.Scoped, id int64, f UpdateInput) error {
+	return m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) (*ent.AuditChange, error) {
+		cur, err := withVariants(ts, ts.Broadcast().QueryWithArchived().Where(broadcast.ID(id))).ForUpdate().Only(ctx)
+		if err != nil {
+			return nil, db.NotFoundAs(err, ErrNotFound)
+		}
+		variant, err := variantOf(cur)
+		if err != nil {
 			return nil, err
 		}
-	}
-	f.Name.ApplySet(u.SetName)
-	f.TopicID.Apply(u.SetTopicID, u.ClearTopicID)
-	f.SegmentID.Apply(u.SetSegmentID, u.ClearSegmentID)
-	f.IntegrationID.Apply(u.SetIntegrationID, u.ClearIntegrationID)
-	return m.editDraft(ctx, s, id, u)
+		if f.VariantID != nil && *f.VariantID != variant.ID {
+			return nil, ErrVariantNotFound
+		}
+		to := draftEdit{cur: cur, variant: variant, broadcast: editOfDraft(ts, id, f.Revision), content: ts.BroadcastVariant().UpdateOneID(variant.ID)}
+		if f.Content != nil {
+			if err := f.Content.update(ctx, m, ts, to); err != nil {
+				return nil, err
+			}
+		}
+		f.Name.ApplySet(to.broadcast.SetName)
+		f.TopicID.Apply(to.broadcast.SetTopicID, to.broadcast.ClearTopicID)
+		f.SegmentID.Apply(to.broadcast.SetSegmentID, to.broadcast.ClearSegmentID)
+		f.IntegrationID.Apply(to.broadcast.SetIntegrationID, to.broadcast.ClearIntegrationID)
+		saved, err := to.broadcast.Save(ctx)
+		if err != nil {
+			return nil, err
+		}
+		after, err := to.content.Save(ctx)
+		if err != nil {
+			return nil, err
+		}
+		edited := editedVariant{before: variant, after: after}
+		if !edited.changed() {
+			return nil, nil
+		}
+		// A change of the content moves the Broadcast's revision (ADR 0119), which the edit of its
+		// row did not when it changed nothing of it.
+		if saved.Revision == cur.Revision {
+			if err := ts.Broadcast().UpdateOneID(id).SetUpdatedAt(m.now()).Exec(ctx); err != nil {
+				return nil, err
+			}
+		}
+		return contentChange(saved, edited.before, edited.after), nil
+	})
 }
 
 // changedRef is the reference an edit sets in place of the stored one, for checkRefs: nil when it

@@ -283,9 +283,6 @@ import (
 // goverter:extend optWebhookDisabledReason
 // goverter:extend optConsentDecision
 // goverter:extend durationSeconds
-// goverter:extend emailContentChannel
-// goverter:extend telegramContentChannel
-// goverter:extend smsContentChannel
 // goverter:extend attentionBroadcastType
 // goverter:extend attentionSendingDomainType
 // goverter:extend attentionSendingDomainEnvelopeType
@@ -659,13 +656,14 @@ type Converter interface {
 	BroadcastToSummary(source broadcasts.View) siteapi.SiteBroadcastSummary
 	// A Segment as a use names it (ADR 0316): live, with its latest version.
 	SegmentRefToResource(source segments.Ref) siteapi.SegmentRef
-	// The email content of an email Broadcast, which its resource carries: its document of Email
-	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
-	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastContent
-	// The Telegram content of a Telegram Broadcast, which its resource carries.
-	TelegramBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteTelegramBroadcastContent
-	// The SMS content of an SMS Broadcast, which its resource carries.
-	SmsBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteSMSBroadcastContent
+	// The Variants of a Broadcast, which its resource carries (ADR 0152): on email with its document of
+	// Email blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
+	// goverter:map . Channel | emailVariantChannel
+	EmailBroadcastVariantToResource(source *ent.BroadcastVariant) siteapi.SiteEmailBroadcastVariant
+	// goverter:map . Channel | telegramVariantChannel
+	TelegramBroadcastVariantToResource(source *ent.BroadcastVariant) siteapi.SiteTelegramBroadcastVariant
+	// goverter:map . Channel | smsVariantChannel
+	SmsBroadcastVariantToResource(source *ent.BroadcastVariant) siteapi.SiteSMSBroadcastVariant
 
 	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
 	// goverter:map Recipients RecipientsTotal
@@ -684,7 +682,7 @@ type Converter interface {
 	// it the View's figures, its progress while it is sending (ADR 0023) and the lint warnings of a
 	// draft (ADR 0040).
 	// goverter:autoMap Broadcast
-	// goverter:map Broadcast Content
+	// goverter:map Broadcast.Edges.Variants Variants
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | emailBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
@@ -698,7 +696,7 @@ type Converter interface {
 	// An SMS Broadcast as SMS's own endpoints answer it (ADR 0210): the row by name, and beside it
 	// the View's figures and its progress while it is sending (ADR 0023).
 	// goverter:autoMap Broadcast
-	// goverter:map Broadcast Content
+	// goverter:map Broadcast.Edges.Variants Variants
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | smsBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
@@ -727,7 +725,7 @@ type Converter interface {
 	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSMSBroadcastFigures
 	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), as SMS's.
 	// goverter:autoMap Broadcast
-	// goverter:map Broadcast Content
+	// goverter:map Broadcast.Edges.Variants Variants
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | telegramBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
@@ -2193,19 +2191,19 @@ func broadcastLimit(c Converter, v broadcasts.Limit) siteapi.NilSiteBroadcastLim
 	return convert.NilVia[siteapi.NilSiteBroadcastLimit](lo.EmptyableToPtr(v), c.BroadcastLimitToResource)
 }
 
-// smsContentChannel is the Channel SMS's content names.
-func smsContentChannel(channels.Channel) siteapi.SiteSMSBroadcastContentChannel {
-	return siteapi.SiteSMSBroadcastContentChannelSMS
+// smsVariantChannel is the Channel sms's Variant names.
+func smsVariantChannel(*ent.BroadcastVariant) siteapi.SiteSMSBroadcastVariantChannel {
+	return siteapi.SiteSMSBroadcastVariantChannelSMS
 }
 
-// telegramContentChannel is the Channel Telegram's content names.
-func telegramContentChannel(channels.Channel) siteapi.SiteTelegramBroadcastContentChannel {
-	return siteapi.SiteTelegramBroadcastContentChannelTelegram
+// telegramVariantChannel is the Channel telegram's Variant names.
+func telegramVariantChannel(*ent.BroadcastVariant) siteapi.SiteTelegramBroadcastVariantChannel {
+	return siteapi.SiteTelegramBroadcastVariantChannelTelegram
 }
 
-// emailContentChannel is the Channel email's content names.
-func emailContentChannel(channels.Channel) siteapi.SiteEmailBroadcastContentChannel {
-	return siteapi.SiteEmailBroadcastContentChannelEmail
+// emailVariantChannel is the Channel email's Variant names.
+func emailVariantChannel(*ent.BroadcastVariant) siteapi.SiteEmailBroadcastVariantChannel {
+	return siteapi.SiteEmailBroadcastVariantChannelEmail
 }
 
 // eventChannel is the Channel a recorded System event applies to.

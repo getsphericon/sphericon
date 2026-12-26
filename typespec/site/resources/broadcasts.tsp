@@ -81,10 +81,13 @@ model SiteBroadcastProgress {
 }
 
 /**
- * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
+ * Email's content, a Variant of a broadcast, as its editor holds it (ADR 0203): read with the broadcast and
  * written whole by an update. A text with no value is an empty string.
  */
-model SiteEmailBroadcastContent {
+model SiteEmailBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+
   /** The Channel the content is for: the broadcast's own, which an update cannot change */
   channel: "email";
 
@@ -103,10 +106,6 @@ model SiteEmailBroadcastContent {
   @untrusted
   fromName: string;
 
-  /** Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable. */
-  @maxLength(320)
-  fromEmail: string;
-
   /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
   @untrusted
   body: string;
@@ -117,11 +116,14 @@ model SiteEmailBroadcastContent {
 }
 
 /**
- * Email's content of a broadcast as its editor writes it whole (ADR 0203): the server renders the
+ * Email's content, a Variant of a broadcast, as its editor writes it whole (ADR 0203): the server renders the
  * body from it, and the read's `body` is taken and ignored (ADR 0206).
  */
-@takesTheRead(SiteEmailBroadcastContent)
-model SiteEmailBroadcastContentInput {
+@takesTheRead(SiteEmailBroadcastVariant)
+model SiteEmailBroadcastVariantInput {
+  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  id?: EntityId;
+
   /** The Channel the content is for: the broadcast's own, which an update cannot change */
   channel: "email";
 
@@ -137,16 +139,12 @@ model SiteEmailBroadcastContentInput {
   /** Sender display name; empty for the integration's default */
   fromName: string;
 
-  /** Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable. */
-  @maxLength(320)
-  fromEmail: string;
-
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
   doc?: EmailBlock[] | null;
 }
 
-/** Telegram's content of a broadcast as its editor holds it (ADR 0203) */
-model SiteTelegramBroadcastContentOf<Button> {
+/** Telegram's content, a Variant of a broadcast, as its editor holds it (ADR 0203) */
+model SiteTelegramBroadcastVariantOf<Button> {
   /** The Channel the content is for: the broadcast's own, which an update cannot change */
   channel: "telegram";
 
@@ -171,13 +169,22 @@ model SiteTelegramBroadcastContentOf<Button> {
   unsubscribeButton: string;
 }
 
-model SiteTelegramBroadcastContent
-  is SiteTelegramBroadcastContentOf<TelegramButton>;
-model SiteTelegramBroadcastContentInput
-  is SiteTelegramBroadcastContentOf<TelegramButtonInput>;
+model SiteTelegramBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
 
-/** SMS's content of a broadcast as its editor holds it (ADR 0203) */
-model SiteSmsBroadcastContent {
+  ...SiteTelegramBroadcastVariantOf<TelegramButton>;
+}
+
+model SiteTelegramBroadcastVariantInput {
+  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  id?: EntityId;
+
+  ...SiteTelegramBroadcastVariantOf<TelegramButtonInput>;
+}
+
+/** SMS's content, a Variant of a broadcast, as its editor holds it (ADR 0203) */
+model SiteSmsBroadcastVariantFields {
   /** The Channel the content is for: the broadcast's own, which an update cannot change */
   channel: "sms";
 
@@ -189,7 +196,19 @@ model SiteSmsBroadcastContent {
   linkTracking: boolean;
 }
 
-model SiteSmsBroadcastContentInput is SiteSmsBroadcastContent;
+model SiteSmsBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+
+  ...SiteSmsBroadcastVariantFields;
+}
+
+model SiteSmsBroadcastVariantInput {
+  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  id?: EntityId;
+
+  ...SiteSmsBroadcastVariantFields;
+}
 
 /** The fields every Channel's editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210) */
 model SiteBroadcastFields {
@@ -212,11 +231,13 @@ model SiteBroadcastFields {
 }
 
 /** The fields of a broadcast its editor writes: those every Channel's has and its content, read with the broadcast as they are, and written whole by an update (ADR 0203) */
-model SiteBroadcastFieldsOf<Content> {
+model SiteBroadcastFieldsOf<Variant> {
   ...SiteBroadcastFields;
 
-  /** What the broadcast says, in the shape of its Channel */
-  content: Content;
+  /** What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now. */
+  @minItems(1)
+  @maxItems(1)
+  variants: Variant[];
 }
 
 /** What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it */
@@ -481,7 +502,7 @@ interface SiteBroadcasts {
     | SiteBroadcastSummary
     | SiteErrorResponse;
 
-  /** Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit). */
+  /** Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit). */
   @action("send")
   @autoRoute
   @requiresPermissions(#[])
@@ -489,7 +510,7 @@ interface SiteBroadcasts {
     | SiteBroadcastSummary
     | SiteErrorResponse;
 
-  /** Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). */
+  /** Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). */
   @action("schedule")
   @autoRoute
   @requiresPermissions(#[])
@@ -543,7 +564,7 @@ interface SiteBroadcasts {
    * change to it since it was last scheduled or sent, and the revision that was read on, the
    * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
    * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
-   * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+   * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
    * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
    */
   @action("review")

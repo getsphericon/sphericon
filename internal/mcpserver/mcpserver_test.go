@@ -1032,8 +1032,8 @@ func TestMCPRefusesAPropertyNestedInAnObjectArgument(t *testing.T) {
 	require.NoError(t, err)
 
 	res := call(t, s, "email_broadcasts_create", map[string]any{
-		"name":    "Typo",
-		"content": map[string]any{"channel": "email", "subjct": "Hello"},
+		"name":     "Typo",
+		"variants": []any{map[string]any{"channel": "email", "subjct": "Hello"}},
 	})
 	after, err := api.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
@@ -1041,7 +1041,7 @@ func TestMCPRefusesAPropertyNestedInAnObjectArgument(t *testing.T) {
 
 	require.True(t, res.IsError, answer)
 	assert.Contains(t, answer, "HTTP 400")
-	assert.Contains(t, answer, "/content/subjct")
+	assert.Contains(t, answer, "/variants/0/subjct")
 	assert.Equal(t, before.Items, after.Items, "a refused create stores nothing")
 }
 

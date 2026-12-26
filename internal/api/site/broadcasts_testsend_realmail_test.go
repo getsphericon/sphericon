@@ -126,7 +126,7 @@ func TestSiteEmailPreviewIsWhatATestSendOfTheSameContentCaptured(t *testing.T) {
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "Compared",
 		IntegrationID: siteapi.NewOptNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.IntegrationGlobexInboxID)),
-		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{
+		Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{
 			Subject: siteapi.NewOptString("Hi"),
 			Doc:     testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
 		}),

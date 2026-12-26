@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -1428,6 +1429,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
 				b.SetChannel(src.Channel)
+				if src.FromEmail != nil {
+					b.SetFromEmail(*src.FromEmail)
+				}
 				if src.Subject != nil {
 					b.SetSubject(*src.Subject)
 				}
@@ -1440,9 +1444,6 @@ func ScopedEntities() []*ScopedEntity {
 				if src.FromName != nil {
 					b.SetFromName(*src.FromName)
 				}
-				if src.FromEmail != nil {
-					b.SetFromEmail(*src.FromEmail)
-				}
 				if src.Text != nil {
 					b.SetText(*src.Text)
 				}
@@ -1452,11 +1453,15 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.Buttons).IsZero() {
 					b.SetButtons(src.Buttons)
 				}
-				b.SetLinkPreview(src.LinkPreview)
+				if !reflect.ValueOf(src.LinkPreview).IsZero() {
+					b.SetLinkPreview(src.LinkPreview)
+				}
 				if src.UnsubscribeButton != nil {
 					b.SetUnsubscribeButton(*src.UnsubscribeButton)
 				}
-				b.SetLinkTracking(src.LinkTracking)
+				if !reflect.ValueOf(src.LinkTracking).IsZero() {
+					b.SetLinkTracking(src.LinkTracking)
+				}
 				if src.Body != nil {
 					b.SetBody(*src.Body)
 				}
@@ -1569,6 +1574,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "recipients", Target: "BroadcastRecipient", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Broadcast().UpdateOneID(id).AddRecipientIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "variants", Target: "BroadcastVariant", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Broadcast().UpdateOneID(id).AddVariantIDs(target).Exec(ctx)
 					},
 				},
 				{
@@ -1771,6 +1782,89 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 			},
+		},
+		{
+			Kind:           Kinds["BroadcastVariant"],
+			Name:           "BroadcastVariant",
+			Wrapper:        reflect.TypeFor[*BroadcastVariantScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BroadcastVariantUpdate](), reflect.TypeFor[*BroadcastVariantUpdateOne](), reflect.TypeFor[*BroadcastVariantScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.BroadcastVariant.Query().Where(broadcastvariant.WorkspaceID(ws)).Order(Asc(broadcastvariant.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BroadcastVariant().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastVariant().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastVariant().Update().Where(broadcastvariant.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastVariant().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastVariant().Delete().Where(broadcastvariant.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.BroadcastVariant.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BroadcastVariant().Create()
+				b.SetBroadcastID(remap("broadcast", "Broadcast", src.BroadcastID))
+				b.SetPosition(src.Position)
+				if src.Subject != nil {
+					b.SetSubject(*src.Subject)
+				}
+				if src.PreviewText != nil {
+					b.SetPreviewText(*src.PreviewText)
+				}
+				if !reflect.ValueOf(src.Style).IsZero() {
+					b.SetStyle(src.Style)
+				}
+				if src.FromName != nil {
+					b.SetFromName(*src.FromName)
+				}
+				if src.Body != nil {
+					b.SetBody(*src.Body)
+				}
+				if !reflect.ValueOf(src.Doc).IsZero() {
+					b.SetDoc(src.Doc)
+				}
+				if src.Text != nil {
+					b.SetText(*src.Text)
+				}
+				if src.ImageURL != nil {
+					b.SetImageURL(*src.ImageURL)
+				}
+				if !reflect.ValueOf(src.Buttons).IsZero() {
+					b.SetButtons(src.Buttons)
+				}
+				b.SetLinkPreview(src.LinkPreview)
+				if src.UnsubscribeButton != nil {
+					b.SetUnsubscribeButton(*src.UnsubscribeButton)
+				}
+				b.SetLinkTracking(src.LinkTracking)
+				switch via {
+				case ReplantBulk:
+					created, err := s.BroadcastVariant().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
 		},
 		{
 			Kind:           Kinds["BusinessEventDelivery"],

@@ -3249,266 +3249,178 @@ const (
 	BroadcastArchivedID = 107
 	// BroadcastArchivedName is from fixtures/broadcasts.
 	BroadcastArchivedName = "Old product tour"
-	// BroadcastArchivedSubject is from fixtures/broadcasts.
-	BroadcastArchivedSubject = "A tour of the product"
 	// BroadcastArchivingDigestID is from fixtures/broadcasts.
 	BroadcastArchivingDigestID = 947951
 	// BroadcastArchivingDigestName is from fixtures/broadcasts.
 	BroadcastArchivingDigestName = "Archiving digest"
-	// BroadcastArchivingDigestSubject is from fixtures/broadcasts.
-	BroadcastArchivingDigestSubject = "Hello from Archiving digest"
 	// BroadcastAuthoredID is from fixtures/broadcasts.
 	BroadcastAuthoredID = 106
 	// BroadcastAuthoredName is from fixtures/broadcasts.
 	BroadcastAuthoredName = "Product update announcement"
-	// BroadcastAuthoredSubject is from fixtures/broadcasts.
-	BroadcastAuthoredSubject = "What is new at CodeBasics"
 	// BroadcastBazaarID is from fixtures/broadcasts.
 	BroadcastBazaarID = 7200
 	// BroadcastBazaarName is from fixtures/broadcasts.
 	BroadcastBazaarName = "Bazaar sale"
-	// BroadcastBazaarSubject is from fixtures/broadcasts.
-	BroadcastBazaarSubject = "Bazaar sale"
 	// BroadcastBcCap100Slow1PastID is from fixtures/broadcasts.
 	BroadcastBcCap100Slow1PastID = 920482
 	// BroadcastBcCap100Slow1PastName is from fixtures/broadcasts.
 	BroadcastBcCap100Slow1PastName = "BcCap100 slow past"
-	// BroadcastBcCap100Slow1PastSubject is from fixtures/broadcasts.
-	BroadcastBcCap100Slow1PastSubject = "Hello from BcCap100"
 	// BroadcastBcCap1Pending3ID is from fixtures/broadcasts.
 	BroadcastBcCap1Pending3ID = 920401
 	// BroadcastBcCap1Pending3Name is from fixtures/broadcasts.
 	BroadcastBcCap1Pending3Name = "BcCap1 pending three"
-	// BroadcastBcCap1Pending3Subject is from fixtures/broadcasts.
-	BroadcastBcCap1Pending3Subject = "Hello from BcCap1"
 	// BroadcastBcCap2FutureID is from fixtures/broadcasts.
 	BroadcastBcCap2FutureID = 920423
 	// BroadcastBcCap2FutureName is from fixtures/broadcasts.
 	BroadcastBcCap2FutureName = "BcCap2 future"
-	// BroadcastBcCap2FutureSubject is from fixtures/broadcasts.
-	BroadcastBcCap2FutureSubject = "Hello from BcCap2"
 	// BroadcastBcCap2PlainID is from fixtures/broadcasts.
 	BroadcastBcCap2PlainID = 920421
 	// BroadcastBcCap2PlainName is from fixtures/broadcasts.
 	BroadcastBcCap2PlainName = "BcCap2 plain"
-	// BroadcastBcCap2PlainSubject is from fixtures/broadcasts.
-	BroadcastBcCap2PlainSubject = "Hello from BcCap2"
 	// BroadcastBcCap2Slow1PastID is from fixtures/broadcasts.
 	BroadcastBcCap2Slow1PastID = 920422
 	// BroadcastBcCap2Slow1PastName is from fixtures/broadcasts.
 	BroadcastBcCap2Slow1PastName = "BcCap2 slow past"
-	// BroadcastBcCap2Slow1PastSubject is from fixtures/broadcasts.
-	BroadcastBcCap2Slow1PastSubject = "Hello from BcCap2"
 	// BroadcastBcCap2SpentDraftAliceID is from fixtures/broadcasts.
 	BroadcastBcCap2SpentDraftAliceID = 920442
 	// BroadcastBcCap2SpentDraftAliceName is from fixtures/broadcasts.
 	BroadcastBcCap2SpentDraftAliceName = "BcCap2Spent draft to Alice"
-	// BroadcastBcCap2SpentDraftAliceSubject is from fixtures/broadcasts.
-	BroadcastBcCap2SpentDraftAliceSubject = "Hello from BcCap2Spent"
 	// BroadcastBcCap2SpentDraftAllID is from fixtures/broadcasts.
 	BroadcastBcCap2SpentDraftAllID = 920443
 	// BroadcastBcCap2SpentDraftAllName is from fixtures/broadcasts.
 	BroadcastBcCap2SpentDraftAllName = "BcCap2Spent draft to all"
-	// BroadcastBcCap2SpentDraftAllSubject is from fixtures/broadcasts.
-	BroadcastBcCap2SpentDraftAllSubject = "Hello from BcCap2Spent"
 	// BroadcastBcCap2SpentPending3ID is from fixtures/broadcasts.
 	BroadcastBcCap2SpentPending3ID = 920441
 	// BroadcastBcCap2SpentPending3Name is from fixtures/broadcasts.
 	BroadcastBcCap2SpentPending3Name = "BcCap2Spent pending three"
-	// BroadcastBcCap2SpentPending3Subject is from fixtures/broadcasts.
-	BroadcastBcCap2SpentPending3Subject = "Hello from BcCap2Spent"
 	// BroadcastBcCap3FutureID is from fixtures/broadcasts.
 	BroadcastBcCap3FutureID = 920461
 	// BroadcastBcCap3FutureName is from fixtures/broadcasts.
 	BroadcastBcCap3FutureName = "BcCap3 future"
-	// BroadcastBcCap3FutureSubject is from fixtures/broadcasts.
-	BroadcastBcCap3FutureSubject = "Hello from BcCap3"
 	// BroadcastBcPacerDraftID is from fixtures/broadcasts.
 	BroadcastBcPacerDraftID = 920301
 	// BroadcastBcPacerDraftName is from fixtures/broadcasts.
 	BroadcastBcPacerDraftName = "BcPacer draft"
-	// BroadcastBcPacerDraftSubject is from fixtures/broadcasts.
-	BroadcastBcPacerDraftSubject = "Hello from BcPacer"
 	// BroadcastBcPacerSendingID is from fixtures/broadcasts.
 	BroadcastBcPacerSendingID = 920302
 	// BroadcastBcPacerSendingName is from fixtures/broadcasts.
 	BroadcastBcPacerSendingName = "BcPacer sending"
-	// BroadcastBcPacerSendingSubject is from fixtures/broadcasts.
-	BroadcastBcPacerSendingSubject = "Hello from BcPacer"
 	// BroadcastBcRelayCeilBothID is from fixtures/broadcasts.
 	BroadcastBcRelayCeilBothID = 920113
 	// BroadcastBcRelayCeilBothName is from fixtures/broadcasts.
 	BroadcastBcRelayCeilBothName = "BcRelay ceiling both"
-	// BroadcastBcRelayCeilBothSubject is from fixtures/broadcasts.
-	BroadcastBcRelayCeilBothSubject = "Hello from BcRelay"
 	// BroadcastBcRelayCeilManualID is from fixtures/broadcasts.
 	BroadcastBcRelayCeilManualID = 920111
 	// BroadcastBcRelayCeilManualName is from fixtures/broadcasts.
 	BroadcastBcRelayCeilManualName = "BcRelay ceiling manual"
-	// BroadcastBcRelayCeilManualSubject is from fixtures/broadcasts.
-	BroadcastBcRelayCeilManualSubject = "Hello from BcRelay"
 	// BroadcastBcRelayCeilProviderID is from fixtures/broadcasts.
 	BroadcastBcRelayCeilProviderID = 920112
 	// BroadcastBcRelayCeilProviderName is from fixtures/broadcasts.
 	BroadcastBcRelayCeilProviderName = "BcRelay ceiling provider"
-	// BroadcastBcRelayCeilProviderSubject is from fixtures/broadcasts.
-	BroadcastBcRelayCeilProviderSubject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftBrokenID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftBrokenID = 920003
 	// BroadcastBcRelayDraftBrokenName is from fixtures/broadcasts.
 	BroadcastBcRelayDraftBrokenName = "BcRelay draft broken"
-	// BroadcastBcRelayDraftBrokenSubject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftBrokenSubject = "{% if %}broken"
 	// BroadcastBcRelayDraftDailyID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftDailyID = 920007
 	// BroadcastBcRelayDraftDailyName is from fixtures/broadcasts.
 	BroadcastBcRelayDraftDailyName = "BcRelay draft daily"
-	// BroadcastBcRelayDraftDailySubject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftDailySubject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftFastID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftFastID = 920006
 	// BroadcastBcRelayDraftFastName is from fixtures/broadcasts.
 	BroadcastBcRelayDraftFastName = "BcRelay draft fast"
-	// BroadcastBcRelayDraftFastSubject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftFastSubject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftID = 920001
 	// BroadcastBcRelayDraftLintID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftLintID = 920010
 	// BroadcastBcRelayDraftLintName is from fixtures/broadcasts.
 	BroadcastBcRelayDraftLintName = "BcRelay draft lint"
-	// BroadcastBcRelayDraftLintSubject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftLintSubject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftName is from fixtures/broadcasts.
 	BroadcastBcRelayDraftName = "BcRelay draft"
 	// BroadcastBcRelayDraftNewsID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftNewsID = 920002
 	// BroadcastBcRelayDraftNewsName is from fixtures/broadcasts.
 	BroadcastBcRelayDraftNewsName = "BcRelay draft from news"
-	// BroadcastBcRelayDraftNewsSubject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftNewsSubject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftOffID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftOffID = 920005
 	// BroadcastBcRelayDraftOffName is from fixtures/broadcasts.
 	BroadcastBcRelayDraftOffName = "BcRelay draft stopped"
-	// BroadcastBcRelayDraftOffSubject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftOffSubject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftRate1000ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate1000ID = 938113
 	// BroadcastBcRelayDraftRate1000Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate1000Name = "BcRelay DraftRate1000"
-	// BroadcastBcRelayDraftRate1000Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftRate1000Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftRate13ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate13ID = 933571
 	// BroadcastBcRelayDraftRate13Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate13Name = "BcRelay DraftRate13"
-	// BroadcastBcRelayDraftRate13Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftRate13Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftRate250ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate250ID = 933573
 	// BroadcastBcRelayDraftRate250Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate250Name = "BcRelay DraftRate250"
-	// BroadcastBcRelayDraftRate250Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftRate250Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftRate3ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate3ID = 938111
 	// BroadcastBcRelayDraftRate3Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate3Name = "BcRelay DraftRate3"
-	// BroadcastBcRelayDraftRate3Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftRate3Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftRate6ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate6ID = 933570
 	// BroadcastBcRelayDraftRate6Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate6Name = "BcRelay DraftRate6"
-	// BroadcastBcRelayDraftRate6Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftRate6Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftRate7ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate7ID = 938112
 	// BroadcastBcRelayDraftRate7Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate7Name = "BcRelay DraftRate7"
-	// BroadcastBcRelayDraftRate7Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftRate7Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftRate999ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate999ID = 933574
 	// BroadcastBcRelayDraftRate999Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate999Name = "BcRelay DraftRate999"
-	// BroadcastBcRelayDraftRate999Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftRate999Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftRate99ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate99ID = 933572
 	// BroadcastBcRelayDraftRate99Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftRate99Name = "BcRelay DraftRate99"
-	// BroadcastBcRelayDraftRate99Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftRate99Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftScheduled1000ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftScheduled1000ID = 938115
 	// BroadcastBcRelayDraftScheduled1000Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftScheduled1000Name = "BcRelay DraftScheduled1000"
-	// BroadcastBcRelayDraftScheduled1000Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftScheduled1000Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftScheduled3ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftScheduled3ID = 938114
 	// BroadcastBcRelayDraftScheduled3Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftScheduled3Name = "BcRelay DraftScheduled3"
-	// BroadcastBcRelayDraftScheduled3Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftScheduled3Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftSlow1ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftSlow1ID = 920008
 	// BroadcastBcRelayDraftSlow1Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftSlow1Name = "BcRelay draft slow 1"
-	// BroadcastBcRelayDraftSlow1Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftSlow1Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftSlow2ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftSlow2ID = 920004
 	// BroadcastBcRelayDraftSlow2Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftSlow2Name = "BcRelay draft slow 2"
-	// BroadcastBcRelayDraftSlow2Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftSlow2Subject = "Hello from BcRelay"
 	// BroadcastBcRelayDraftSlow40ID is from fixtures/broadcasts.
 	BroadcastBcRelayDraftSlow40ID = 920009
 	// BroadcastBcRelayDraftSlow40Name is from fixtures/broadcasts.
 	BroadcastBcRelayDraftSlow40Name = "BcRelay draft slow 40"
-	// BroadcastBcRelayDraftSlow40Subject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftSlow40Subject = "Hello from BcRelay"
-	// BroadcastBcRelayDraftSubject is from fixtures/broadcasts.
-	BroadcastBcRelayDraftSubject = "Hello from BcRelay"
 	// BroadcastBcRelayHeldID is from fixtures/broadcasts.
 	BroadcastBcRelayHeldID = 920101
 	// BroadcastBcRelayHeldName is from fixtures/broadcasts.
 	BroadcastBcRelayHeldName = "BcRelay held"
-	// BroadcastBcRelayHeldSubject is from fixtures/broadcasts.
-	BroadcastBcRelayHeldSubject = "Hello from BcRelay"
 	// BroadcastBcRelayLoweredID is from fixtures/broadcasts.
 	BroadcastBcRelayLoweredID = 1100000
 	// BroadcastBcRelayLoweredName is from fixtures/broadcasts.
 	BroadcastBcRelayLoweredName = "BcRelay lowered"
-	// BroadcastBcRelayLoweredSubject is from fixtures/broadcasts.
-	BroadcastBcRelayLoweredSubject = "Hello from BcRelay"
 	// BroadcastBcRelayMailgunID is from fixtures/broadcasts.
 	BroadcastBcRelayMailgunID = 920104
 	// BroadcastBcRelayMailgunName is from fixtures/broadcasts.
 	BroadcastBcRelayMailgunName = "BcRelay through Mailgun"
-	// BroadcastBcRelayMailgunSubject is from fixtures/broadcasts.
-	BroadcastBcRelayMailgunSubject = "Hello from BcRelay"
 	// BroadcastBcRelayNoEmailID is from fixtures/broadcasts.
 	BroadcastBcRelayNoEmailID = 920102
 	// BroadcastBcRelayNoEmailName is from fixtures/broadcasts.
 	BroadcastBcRelayNoEmailName = "BcRelay no email"
-	// BroadcastBcRelayNoEmailSubject is from fixtures/broadcasts.
-	BroadcastBcRelayNoEmailSubject = "Hello from BcRelay"
 	// BroadcastBcRelayOffID is from fixtures/broadcasts.
 	BroadcastBcRelayOffID = 920105
 	// BroadcastBcRelayOffName is from fixtures/broadcasts.
 	BroadcastBcRelayOffName = "BcRelay through stopped"
-	// BroadcastBcRelayOffSubject is from fixtures/broadcasts.
-	BroadcastBcRelayOffSubject = "Hello from BcRelay"
 	// BroadcastBcRelayPending3ID is from fixtures/broadcasts.
 	BroadcastBcRelayPending3ID = 920110
 	// BroadcastBcRelayPending3Name is from fixtures/broadcasts.
 	BroadcastBcRelayPending3Name = "BcRelay pending three"
-	// BroadcastBcRelayPending3Subject is from fixtures/broadcasts.
-	BroadcastBcRelayPending3Subject = "Hello from BcRelay"
 	// BroadcastBcRelayScheduledID is from fixtures/broadcasts.
 	BroadcastBcRelayScheduledID = 920012
 	// BroadcastBcRelayScheduledName is from fixtures/broadcasts.
@@ -3517,334 +3429,222 @@ const (
 	BroadcastBcRelayScheduledNewsID = 920011
 	// BroadcastBcRelayScheduledNewsName is from fixtures/broadcasts.
 	BroadcastBcRelayScheduledNewsName = "BcRelay scheduled from news"
-	// BroadcastBcRelayScheduledNewsSubject is from fixtures/broadcasts.
-	BroadcastBcRelayScheduledNewsSubject = "Hello from BcRelay"
 	// BroadcastBcRelayScheduledSendingID is from fixtures/broadcasts.
 	BroadcastBcRelayScheduledSendingID = 920013
 	// BroadcastBcRelayScheduledSendingName is from fixtures/broadcasts.
 	BroadcastBcRelayScheduledSendingName = "BcRelay scheduled sending"
-	// BroadcastBcRelayScheduledSendingSubject is from fixtures/broadcasts.
-	BroadcastBcRelayScheduledSendingSubject = "Hello from BcRelay"
-	// BroadcastBcRelayScheduledSubject is from fixtures/broadcasts.
-	BroadcastBcRelayScheduledSubject = "Hello from BcRelay"
 	// BroadcastBcRelaySendingBrokenID is from fixtures/broadcasts.
 	BroadcastBcRelaySendingBrokenID = 920103
 	// BroadcastBcRelaySendingBrokenName is from fixtures/broadcasts.
 	BroadcastBcRelaySendingBrokenName = "BcRelay sending broken"
-	// BroadcastBcRelaySendingBrokenSubject is from fixtures/broadcasts.
-	BroadcastBcRelaySendingBrokenSubject = "{% if %}broken"
 	// BroadcastBcRelaySendingNoConditionID is from fixtures/broadcasts.
 	BroadcastBcRelaySendingNoConditionID = 920015
 	// BroadcastBcRelaySendingNoConditionName is from fixtures/broadcasts.
 	BroadcastBcRelaySendingNoConditionName = "BcRelay sending no condition"
-	// BroadcastBcRelaySendingNoConditionSubject is from fixtures/broadcasts.
-	BroadcastBcRelaySendingNoConditionSubject = "Hello from BcRelay"
 	// BroadcastBcRelaySendingNowID is from fixtures/broadcasts.
 	BroadcastBcRelaySendingNowID = 920014
 	// BroadcastBcRelaySendingNowName is from fixtures/broadcasts.
 	BroadcastBcRelaySendingNowName = "BcRelay sending now"
-	// BroadcastBcRelaySendingNowSubject is from fixtures/broadcasts.
-	BroadcastBcRelaySendingNowSubject = "Hello from BcRelay"
 	// BroadcastBcRelaySentID is from fixtures/broadcasts.
 	BroadcastBcRelaySentID = 920016
 	// BroadcastBcRelaySentName is from fixtures/broadcasts.
 	BroadcastBcRelaySentName = "BcRelay sent"
-	// BroadcastBcRelaySentSubject is from fixtures/broadcasts.
-	BroadcastBcRelaySentSubject = "Hello from BcRelay"
 	// BroadcastBcRelaySlow1ID is from fixtures/broadcasts.
 	BroadcastBcRelaySlow1ID = 920106
 	// BroadcastBcRelaySlow1Name is from fixtures/broadcasts.
 	BroadcastBcRelaySlow1Name = "BcRelay through slow 1"
-	// BroadcastBcRelaySlow1Subject is from fixtures/broadcasts.
-	BroadcastBcRelaySlow1Subject = "Hello from BcRelay"
 	// BroadcastBcRelaySlow2ID is from fixtures/broadcasts.
 	BroadcastBcRelaySlow2ID = 920107
 	// BroadcastBcRelaySlow2Name is from fixtures/broadcasts.
 	BroadcastBcRelaySlow2Name = "BcRelay through slow 2"
-	// BroadcastBcRelaySlow2Subject is from fixtures/broadcasts.
-	BroadcastBcRelaySlow2Subject = "Hello from BcRelay"
 	// BroadcastBcSendcapHeldLaterID is from fixtures/broadcasts.
 	BroadcastBcSendcapHeldLaterID = 920522
 	// BroadcastBcSendcapHeldLaterName is from fixtures/broadcasts.
 	BroadcastBcSendcapHeldLaterName = "Held evening sale"
-	// BroadcastBcSendcapHeldLaterSubject is from fixtures/broadcasts.
-	BroadcastBcSendcapHeldLaterSubject = "Held evening sale"
 	// BroadcastBcSendcapHeldSoonerID is from fixtures/broadcasts.
 	BroadcastBcSendcapHeldSoonerID = 920521
 	// BroadcastBcSendcapHeldSoonerName is from fixtures/broadcasts.
 	BroadcastBcSendcapHeldSoonerName = "Held morning sale"
-	// BroadcastBcSendcapHeldSoonerSubject is from fixtures/broadcasts.
-	BroadcastBcSendcapHeldSoonerSubject = "Held morning sale"
 	// BroadcastBcSendcapOpenLaterID is from fixtures/broadcasts.
 	BroadcastBcSendcapOpenLaterID = 920502
 	// BroadcastBcSendcapOpenLaterName is from fixtures/broadcasts.
 	BroadcastBcSendcapOpenLaterName = "Open evening sale"
-	// BroadcastBcSendcapOpenLaterSubject is from fixtures/broadcasts.
-	BroadcastBcSendcapOpenLaterSubject = "Open evening sale"
 	// BroadcastBcSendcapOpenSendingID is from fixtures/broadcasts.
 	BroadcastBcSendcapOpenSendingID = 920503
 	// BroadcastBcSendcapOpenSendingName is from fixtures/broadcasts.
 	BroadcastBcSendcapOpenSendingName = "Open clearance"
-	// BroadcastBcSendcapOpenSendingSubject is from fixtures/broadcasts.
-	BroadcastBcSendcapOpenSendingSubject = "Open clearance"
 	// BroadcastBcSendcapOpenSoonerID is from fixtures/broadcasts.
 	BroadcastBcSendcapOpenSoonerID = 920501
 	// BroadcastBcSendcapOpenSoonerName is from fixtures/broadcasts.
 	BroadcastBcSendcapOpenSoonerName = "Open morning sale"
-	// BroadcastBcSendcapOpenSoonerSubject is from fixtures/broadcasts.
-	BroadcastBcSendcapOpenSoonerSubject = "Open morning sale"
 	// BroadcastBcThrottleDraftID is from fixtures/broadcasts.
 	BroadcastBcThrottleDraftID = 920201
 	// BroadcastBcThrottleDraftName is from fixtures/broadcasts.
 	BroadcastBcThrottleDraftName = "BcThrottle draft"
-	// BroadcastBcThrottleDraftSubject is from fixtures/broadcasts.
-	BroadcastBcThrottleDraftSubject = "Hello from BcThrottle"
 	// BroadcastBcThrottleSendingID is from fixtures/broadcasts.
 	BroadcastBcThrottleSendingID = 920202
 	// BroadcastBcThrottleSendingName is from fixtures/broadcasts.
 	BroadcastBcThrottleSendingName = "BcThrottle sending"
-	// BroadcastBcThrottleSendingSubject is from fixtures/broadcasts.
-	BroadcastBcThrottleSendingSubject = "Hello from BcThrottle"
 	// BroadcastBcThrottleSpentID is from fixtures/broadcasts.
 	BroadcastBcThrottleSpentID = 995060
 	// BroadcastBcThrottleSpentName is from fixtures/broadcasts.
 	BroadcastBcThrottleSpentName = "BcThrottle spent"
-	// BroadcastBcThrottleSpentSubject is from fixtures/broadcasts.
-	BroadcastBcThrottleSpentSubject = "Hello from BcThrottle"
 	// BroadcastBcTopicDraftArchivedTopicID is from fixtures/broadcasts.
 	BroadcastBcTopicDraftArchivedTopicID = 971004
 	// BroadcastBcTopicDraftArchivedTopicName is from fixtures/broadcasts.
 	BroadcastBcTopicDraftArchivedTopicName = "BcTopic draft in an archived Topic"
-	// BroadcastBcTopicDraftArchivedTopicSubject is from fixtures/broadcasts.
-	BroadcastBcTopicDraftArchivedTopicSubject = "Hello from BcTopic"
 	// BroadcastBcTopicDraftInTopicID is from fixtures/broadcasts.
 	BroadcastBcTopicDraftInTopicID = 971001
 	// BroadcastBcTopicDraftInTopicName is from fixtures/broadcasts.
 	BroadcastBcTopicDraftInTopicName = "BcTopic draft in the Topic"
-	// BroadcastBcTopicDraftInTopicSubject is from fixtures/broadcasts.
-	BroadcastBcTopicDraftInTopicSubject = "Hello from BcTopic"
 	// BroadcastBcTopicDraftNoTopicID is from fixtures/broadcasts.
 	BroadcastBcTopicDraftNoTopicID = 971003
 	// BroadcastBcTopicDraftNoTopicName is from fixtures/broadcasts.
 	BroadcastBcTopicDraftNoTopicName = "BcTopic draft in no Topic"
-	// BroadcastBcTopicDraftNoTopicSubject is from fixtures/broadcasts.
-	BroadcastBcTopicDraftNoTopicSubject = "Hello from BcTopic"
 	// BroadcastBcTopicDraftOtherTopicID is from fixtures/broadcasts.
 	BroadcastBcTopicDraftOtherTopicID = 971002
 	// BroadcastBcTopicDraftOtherTopicName is from fixtures/broadcasts.
 	BroadcastBcTopicDraftOtherTopicName = "BcTopic draft in another Topic"
-	// BroadcastBcTopicDraftOtherTopicSubject is from fixtures/broadcasts.
-	BroadcastBcTopicDraftOtherTopicSubject = "Hello from BcTopic"
 	// BroadcastBcTopicScheduledInTopicID is from fixtures/broadcasts.
 	BroadcastBcTopicScheduledInTopicID = 971005
 	// BroadcastBcTopicScheduledInTopicName is from fixtures/broadcasts.
 	BroadcastBcTopicScheduledInTopicName = "BcTopic scheduled in the Topic"
-	// BroadcastBcTopicScheduledInTopicSubject is from fixtures/broadcasts.
-	BroadcastBcTopicScheduledInTopicSubject = "Hello from BcTopic"
 	// BroadcastBcTopicSendingInTopicID is from fixtures/broadcasts.
 	BroadcastBcTopicSendingInTopicID = 971006
 	// BroadcastBcTopicSendingInTopicName is from fixtures/broadcasts.
 	BroadcastBcTopicSendingInTopicName = "BcTopic sending in the Topic"
-	// BroadcastBcTopicSendingInTopicSubject is from fixtures/broadcasts.
-	BroadcastBcTopicSendingInTopicSubject = "Hello from BcTopic"
 	// BroadcastBcTopicSendingNoTopicID is from fixtures/broadcasts.
 	BroadcastBcTopicSendingNoTopicID = 971007
 	// BroadcastBcTopicSendingNoTopicName is from fixtures/broadcasts.
 	BroadcastBcTopicSendingNoTopicName = "BcTopic sending in no Topic"
-	// BroadcastBcTopicSendingNoTopicSubject is from fixtures/broadcasts.
-	BroadcastBcTopicSendingNoTopicSubject = "Hello from BcTopic"
 	// BroadcastBcZonedBacklogID is from fixtures/broadcasts.
 	BroadcastBcZonedBacklogID = 920704
 	// BroadcastBcZonedBacklogName is from fixtures/broadcasts.
 	BroadcastBcZonedBacklogName = "BcZoned Backlog"
-	// BroadcastBcZonedBacklogSubject is from fixtures/broadcasts.
-	BroadcastBcZonedBacklogSubject = "Hello from BcZoned"
 	// BroadcastBcZonedCapBacklogID is from fixtures/broadcasts.
 	BroadcastBcZonedCapBacklogID = 920730
 	// BroadcastBcZonedCapBacklogName is from fixtures/broadcasts.
 	BroadcastBcZonedCapBacklogName = "BcZonedCap Backlog"
-	// BroadcastBcZonedCapBacklogSubject is from fixtures/broadcasts.
-	BroadcastBcZonedCapBacklogSubject = "Hello from BcZonedCap"
 	// BroadcastBcZonedFallID is from fixtures/broadcasts.
 	BroadcastBcZonedFallID = 920702
 	// BroadcastBcZonedFallName is from fixtures/broadcasts.
 	BroadcastBcZonedFallName = "BcZoned Fall"
-	// BroadcastBcZonedFallSubject is from fixtures/broadcasts.
-	BroadcastBcZonedFallSubject = "Hello from BcZoned"
 	// BroadcastBcZonedLocalID is from fixtures/broadcasts.
 	BroadcastBcZonedLocalID = 920700
 	// BroadcastBcZonedLocalName is from fixtures/broadcasts.
 	BroadcastBcZonedLocalName = "BcZoned Local"
-	// BroadcastBcZonedLocalSubject is from fixtures/broadcasts.
-	BroadcastBcZonedLocalSubject = "Hello from BcZoned"
 	// BroadcastBcZonedPacedID is from fixtures/broadcasts.
 	BroadcastBcZonedPacedID = 920703
 	// BroadcastBcZonedPacedName is from fixtures/broadcasts.
 	BroadcastBcZonedPacedName = "BcZoned Paced"
-	// BroadcastBcZonedPacedSubject is from fixtures/broadcasts.
-	BroadcastBcZonedPacedSubject = "Hello from BcZoned"
 	// BroadcastBcZonedSpringID is from fixtures/broadcasts.
 	BroadcastBcZonedSpringID = 920701
 	// BroadcastBcZonedSpringName is from fixtures/broadcasts.
 	BroadcastBcZonedSpringName = "BcZoned Spring"
-	// BroadcastBcZonedSpringSubject is from fixtures/broadcasts.
-	BroadcastBcZonedSpringSubject = "Hello from BcZoned"
 	// BroadcastBouncedLargeID is from fixtures/broadcasts.
 	BroadcastBouncedLargeID = 903501
 	// BroadcastBouncedLargeName is from fixtures/broadcasts.
 	BroadcastBouncedLargeName = "Bounced large"
-	// BroadcastBouncedLargeSubject is from fixtures/broadcasts.
-	BroadcastBouncedLargeSubject = "Hello from Bounced"
 	// BroadcastBouncedSmallID is from fixtures/broadcasts.
 	BroadcastBouncedSmallID = 903500
 	// BroadcastBouncedSmallName is from fixtures/broadcasts.
 	BroadcastBouncedSmallName = "Bounced small"
-	// BroadcastBouncedSmallSubject is from fixtures/broadcasts.
-	BroadcastBouncedSmallSubject = "Hello from Bounced"
 	// BroadcastBrightpathWelcomeID is from fixtures/broadcasts.
 	BroadcastBrightpathWelcomeID = 20001
 	// BroadcastBrightpathWelcomeName is from fixtures/broadcasts.
 	BroadcastBrightpathWelcomeName = "Welcome to Brightpath"
-	// BroadcastBrightpathWelcomeSubject is from fixtures/broadcasts.
-	BroadcastBrightpathWelcomeSubject = "Welcome to Brightpath, here is where to start"
 	// BroadcastCancelledID is from fixtures/broadcasts.
 	BroadcastCancelledID = 113
 	// BroadcastCancelledName is from fixtures/broadcasts.
 	BroadcastCancelledName = "Spring promo (stopped)"
-	// BroadcastCancelledSubject is from fixtures/broadcasts.
-	BroadcastCancelledSubject = "Spring promo"
 	// BroadcastCapEmail1ID is from fixtures/broadcasts.
 	BroadcastCapEmail1ID = 998000
 	// BroadcastCapEmail1Name is from fixtures/broadcasts.
 	BroadcastCapEmail1Name = "CapEmail1 news"
-	// BroadcastCapEmail1Subject is from fixtures/broadcasts.
-	BroadcastCapEmail1Subject = "Hello from CapEmail1"
 	// BroadcastCapEmail3ID is from fixtures/broadcasts.
 	BroadcastCapEmail3ID = 998010
 	// BroadcastCapEmail3Name is from fixtures/broadcasts.
 	BroadcastCapEmail3Name = "CapEmail3 news"
-	// BroadcastCapEmail3Subject is from fixtures/broadcasts.
-	BroadcastCapEmail3Subject = "Hello from CapEmail3"
 	// BroadcastCapProbeID is from fixtures/broadcasts.
 	BroadcastCapProbeID = 1110022
 	// BroadcastCapProbeName is from fixtures/broadcasts.
 	BroadcastCapProbeName = "CapProbe news"
-	// BroadcastCapProbeSubject is from fixtures/broadcasts.
-	BroadcastCapProbeSubject = "Hello from CapProbe"
 	// BroadcastCappedFailedID is from fixtures/broadcasts.
 	BroadcastCappedFailedID = 910201
 	// BroadcastCappedFailedName is from fixtures/broadcasts.
 	BroadcastCappedFailedName = "Capped failed"
-	// BroadcastCappedFailedSubject is from fixtures/broadcasts.
-	BroadcastCappedFailedSubject = "Oops"
 	// BroadcastCappedHelloID is from fixtures/broadcasts.
 	BroadcastCappedHelloID = 910200
 	// BroadcastCappedHelloName is from fixtures/broadcasts.
 	BroadcastCappedHelloName = "Capped Hello"
-	// BroadcastCappedHelloSubject is from fixtures/broadcasts.
-	BroadcastCappedHelloSubject = "Hello from Capped"
 	// BroadcastCaptonLaterID is from fixtures/broadcasts.
 	BroadcastCaptonLaterID = 21101
 	// BroadcastCaptonLaterName is from fixtures/broadcasts.
 	BroadcastCaptonLaterName = "Capton evening sale"
-	// BroadcastCaptonLaterSubject is from fixtures/broadcasts.
-	BroadcastCaptonLaterSubject = "Evening sale"
 	// BroadcastCaptonSendingID is from fixtures/broadcasts.
 	BroadcastCaptonSendingID = 21102
 	// BroadcastCaptonSendingName is from fixtures/broadcasts.
 	BroadcastCaptonSendingName = "Capton clearance"
-	// BroadcastCaptonSendingSubject is from fixtures/broadcasts.
-	BroadcastCaptonSendingSubject = "Clearance"
 	// BroadcastCaptonSoonerID is from fixtures/broadcasts.
 	BroadcastCaptonSoonerID = 21100
 	// BroadcastCaptonSoonerName is from fixtures/broadcasts.
 	BroadcastCaptonSoonerName = "Capton morning sale"
-	// BroadcastCaptonSoonerSubject is from fixtures/broadcasts.
-	BroadcastCaptonSoonerSubject = "Morning sale"
 	// BroadcastCeilingACID is from fixtures/broadcasts.
 	BroadcastCeilingACID = 946101
 	// BroadcastCeilingACName is from fixtures/broadcasts.
 	BroadcastCeilingACName = "Ceiling AC"
-	// BroadcastCeilingACSubject is from fixtures/broadcasts.
-	BroadcastCeilingACSubject = "Hello from Ceiling AC"
 	// BroadcastCeilingCID is from fixtures/broadcasts.
 	BroadcastCeilingCID = 946102
 	// BroadcastCeilingCName is from fixtures/broadcasts.
 	BroadcastCeilingCName = "Ceiling C"
-	// BroadcastCeilingCSubject is from fixtures/broadcasts.
-	BroadcastCeilingCSubject = "Hello from Ceiling C"
 	// BroadcastControlledSendingID is from fixtures/broadcasts.
 	BroadcastControlledSendingID = 904100
 	// BroadcastControlledSendingName is from fixtures/broadcasts.
 	BroadcastControlledSendingName = "Weekly digest"
-	// BroadcastControlledSendingSubject is from fixtures/broadcasts.
-	BroadcastControlledSendingSubject = "Your weekly learning digest"
 	// BroadcastCrackedDraftID is from fixtures/broadcasts.
 	BroadcastCrackedDraftID = 947101
 	// BroadcastCrackedDraftName is from fixtures/broadcasts.
 	BroadcastCrackedDraftName = "Cracked draft"
-	// BroadcastCrackedDraftSubject is from fixtures/broadcasts.
-	BroadcastCrackedDraftSubject = "Hello from Cracked draft"
 	// BroadcastDispatchABCID is from fixtures/broadcasts.
 	BroadcastDispatchABCID = 903107
 	// BroadcastDispatchABCName is from fixtures/broadcasts.
 	BroadcastDispatchABCName = "Dispatch ABC"
-	// BroadcastDispatchABCSubject is from fixtures/broadcasts.
-	BroadcastDispatchABCSubject = "Hello from Dispatch"
 	// BroadcastDispatchABID is from fixtures/broadcasts.
 	BroadcastDispatchABID = 903105
 	// BroadcastDispatchABName is from fixtures/broadcasts.
 	BroadcastDispatchABName = "Dispatch AB"
-	// BroadcastDispatchABSubject is from fixtures/broadcasts.
-	BroadcastDispatchABSubject = "Hello from Dispatch"
 	// BroadcastDispatchACID is from fixtures/broadcasts.
 	BroadcastDispatchACID = 903106
 	// BroadcastDispatchACName is from fixtures/broadcasts.
 	BroadcastDispatchACName = "Dispatch AC"
-	// BroadcastDispatchACSubject is from fixtures/broadcasts.
-	BroadcastDispatchACSubject = "Hello from Dispatch"
 	// BroadcastDispatchAID is from fixtures/broadcasts.
 	BroadcastDispatchAID = 903102
 	// BroadcastDispatchAName is from fixtures/broadcasts.
 	BroadcastDispatchAName = "Dispatch A"
-	// BroadcastDispatchASubject is from fixtures/broadcasts.
-	BroadcastDispatchASubject = "Hello from Dispatch"
 	// BroadcastDispatchBID is from fixtures/broadcasts.
 	BroadcastDispatchBID = 903103
 	// BroadcastDispatchBName is from fixtures/broadcasts.
 	BroadcastDispatchBName = "Dispatch B"
-	// BroadcastDispatchBSubject is from fixtures/broadcasts.
-	BroadcastDispatchBSubject = "Hello from Dispatch"
 	// BroadcastDispatchBobSentID is from fixtures/broadcasts.
 	BroadcastDispatchBobSentID = 903108
 	// BroadcastDispatchBobSentName is from fixtures/broadcasts.
 	BroadcastDispatchBobSentName = "Dispatch BobSent"
-	// BroadcastDispatchBobSentSubject is from fixtures/broadcasts.
-	BroadcastDispatchBobSentSubject = "Hello from Dispatch"
 	// BroadcastDispatchCID is from fixtures/broadcasts.
 	BroadcastDispatchCID = 903104
 	// BroadcastDispatchCName is from fixtures/broadcasts.
 	BroadcastDispatchCName = "Dispatch C"
-	// BroadcastDispatchCSubject is from fixtures/broadcasts.
-	BroadcastDispatchCSubject = "Hello from Dispatch"
 	// BroadcastDispatchDID is from fixtures/broadcasts.
 	BroadcastDispatchDID = 903101
 	// BroadcastDispatchDName is from fixtures/broadcasts.
 	BroadcastDispatchDName = "Dispatch D"
-	// BroadcastDispatchDSubject is from fixtures/broadcasts.
-	BroadcastDispatchDSubject = "Hello from Dispatch"
 	// BroadcastDispatchDraftID is from fixtures/broadcasts.
 	BroadcastDispatchDraftID = 903100
 	// BroadcastDispatchDraftName is from fixtures/broadcasts.
 	BroadcastDispatchDraftName = "Dispatch draft"
-	// BroadcastDispatchDraftSubject is from fixtures/broadcasts.
-	BroadcastDispatchDraftSubject = "Hello from Dispatch"
 	// BroadcastDmSuspendedID is from fixtures/broadcasts.
 	BroadcastDmSuspendedID = 955200
 	// BroadcastDmSuspendedName is from fixtures/broadcasts.
 	BroadcastDmSuspendedName = "DmSuspended news"
-	// BroadcastDmSuspendedSubject is from fixtures/broadcasts.
-	BroadcastDmSuspendedSubject = "Hello from Dispatch"
 	// BroadcastDmTexterSmsID is from fixtures/broadcasts.
 	BroadcastDmTexterSmsID = 955100
 	// BroadcastDmTexterSmsName is from fixtures/broadcasts.
@@ -3853,8 +3653,6 @@ const (
 	BroadcastDomCap1Day2ID = 950064
 	// BroadcastDomCap1Day2Name is from fixtures/broadcasts.
 	BroadcastDomCap1Day2Name = "DomCap1Day2 news"
-	// BroadcastDomCap1Day2Subject is from fixtures/broadcasts.
-	BroadcastDomCap1Day2Subject = "Hello from Dispatch"
 	// BroadcastDomCap1ID is from fixtures/broadcasts.
 	BroadcastDomCap1ID = 950062
 	// BroadcastDomCap1Name is from fixtures/broadcasts.
@@ -3863,8 +3661,6 @@ const (
 	BroadcastDomCap1SmsID = 950080
 	// BroadcastDomCap1SmsName is from fixtures/broadcasts.
 	BroadcastDomCap1SmsName = "Spring sale"
-	// BroadcastDomCap1Subject is from fixtures/broadcasts.
-	BroadcastDomCap1Subject = "Hello from Dispatch"
 	// BroadcastDomCap2ID is from fixtures/broadcasts.
 	BroadcastDomCap2ID = 950063
 	// BroadcastDomCap2Name is from fixtures/broadcasts.
@@ -3873,46 +3669,30 @@ const (
 	BroadcastDomCap2Sec1ID = 950065
 	// BroadcastDomCap2Sec1Name is from fixtures/broadcasts.
 	BroadcastDomCap2Sec1Name = "DomCap2Sec1 news"
-	// BroadcastDomCap2Sec1Subject is from fixtures/broadcasts.
-	BroadcastDomCap2Sec1Subject = "Hello from Dispatch"
-	// BroadcastDomCap2Subject is from fixtures/broadcasts.
-	BroadcastDomCap2Subject = "Hello from Dispatch"
 	// BroadcastDomDeferredID is from fixtures/broadcasts.
 	BroadcastDomDeferredID = 950061
 	// BroadcastDomDeferredName is from fixtures/broadcasts.
 	BroadcastDomDeferredName = "DomDeferred news"
-	// BroadcastDomDeferredSubject is from fixtures/broadcasts.
-	BroadcastDomDeferredSubject = "Hello from Dispatch"
 	// BroadcastDomInboxCapID is from fixtures/broadcasts.
 	BroadcastDomInboxCapID = 950067
 	// BroadcastDomInboxCapName is from fixtures/broadcasts.
 	BroadcastDomInboxCapName = "DomInboxCap news"
-	// BroadcastDomInboxCapSubject is from fixtures/broadcasts.
-	BroadcastDomInboxCapSubject = "Hello from Dispatch"
 	// BroadcastDomInboxLimitID is from fixtures/broadcasts.
 	BroadcastDomInboxLimitID = 950068
 	// BroadcastDomInboxLimitName is from fixtures/broadcasts.
 	BroadcastDomInboxLimitName = "DomInboxLimit news"
-	// BroadcastDomInboxLimitSubject is from fixtures/broadcasts.
-	BroadcastDomInboxLimitSubject = "Hello from Dispatch"
 	// BroadcastDomNoCapID is from fixtures/broadcasts.
 	BroadcastDomNoCapID = 950066
 	// BroadcastDomNoCapName is from fixtures/broadcasts.
 	BroadcastDomNoCapName = "DomNoCap news"
-	// BroadcastDomNoCapSubject is from fixtures/broadcasts.
-	BroadcastDomNoCapSubject = "Hello from Dispatch"
 	// BroadcastDomOptInID is from fixtures/broadcasts.
 	BroadcastDomOptInID = 950060
 	// BroadcastDomOptInName is from fixtures/broadcasts.
 	BroadcastDomOptInName = "DomOptIn news"
-	// BroadcastDomOptInSubject is from fixtures/broadcasts.
-	BroadcastDomOptInSubject = "Hello from Dispatch"
 	// BroadcastDomRouteID is from fixtures/broadcasts.
 	BroadcastDomRouteID = 950069
 	// BroadcastDomRouteName is from fixtures/broadcasts.
 	BroadcastDomRouteName = "DomRoute news"
-	// BroadcastDomRouteSubject is from fixtures/broadcasts.
-	BroadcastDomRouteSubject = "Hello from Dispatch"
 	// BroadcastDomTelegramHelloID is from fixtures/broadcasts.
 	BroadcastDomTelegramHelloID = 950110
 	// BroadcastDomTelegramHelloName is from fixtures/broadcasts.
@@ -3921,8 +3701,6 @@ const (
 	BroadcastDomTelegramID = 950093
 	// BroadcastDomTelegramName is from fixtures/broadcasts.
 	BroadcastDomTelegramName = "DomTelegram news"
-	// BroadcastDomTelegramSubject is from fixtures/broadcasts.
-	BroadcastDomTelegramSubject = "Hello from Dispatch"
 	// BroadcastDomWindow820ID is from fixtures/broadcasts.
 	BroadcastDomWindow820ID = 950091
 	// BroadcastDomWindow820Name is from fixtures/broadcasts.
@@ -3931,8 +3709,6 @@ const (
 	BroadcastDomWindow820SmsID = 950101
 	// BroadcastDomWindow820SmsName is from fixtures/broadcasts.
 	BroadcastDomWindow820SmsName = "DomWindow820 SMS news"
-	// BroadcastDomWindow820Subject is from fixtures/broadcasts.
-	BroadcastDomWindow820Subject = "Hello from Dispatch"
 	// BroadcastDomWindowLateID is from fixtures/broadcasts.
 	BroadcastDomWindowLateID = 950092
 	// BroadcastDomWindowLateName is from fixtures/broadcasts.
@@ -3941,20 +3717,14 @@ const (
 	BroadcastDomWindowLateSmsID = 950102
 	// BroadcastDomWindowLateSmsName is from fixtures/broadcasts.
 	BroadcastDomWindowLateSmsName = "DomWindowLate SMS news"
-	// BroadcastDomWindowLateSubject is from fixtures/broadcasts.
-	BroadcastDomWindowLateSubject = "Hello from Dispatch"
 	// BroadcastDoomedDraftID is from fixtures/broadcasts.
 	BroadcastDoomedDraftID = 902100
 	// BroadcastDoomedDraftName is from fixtures/broadcasts.
 	BroadcastDoomedDraftName = "Doomed draft"
-	// BroadcastDoomedDraftSubject is from fixtures/broadcasts.
-	BroadcastDoomedDraftSubject = "Hello from Doomed"
 	// BroadcastDraftFromLostDomainID is from fixtures/broadcasts.
 	BroadcastDraftFromLostDomainID = 111
 	// BroadcastDraftFromLostDomainName is from fixtures/broadcasts.
 	BroadcastDraftFromLostDomainName = "Lapsed domain draft"
-	// BroadcastDraftFromLostDomainSubject is from fixtures/broadcasts.
-	BroadcastDraftFromLostDomainSubject = "Still a draft"
 	// BroadcastDraftID is from fixtures/broadcasts.
 	BroadcastDraftID = 100
 	// BroadcastDraftName is from fixtures/broadcasts.
@@ -3963,94 +3733,62 @@ const (
 	BroadcastDraftOnDisabledSesID = 946603
 	// BroadcastDraftOnDisabledSesName is from fixtures/broadcasts.
 	BroadcastDraftOnDisabledSesName = "Draft on disabled SES"
-	// BroadcastDraftOnDisabledSesSubject is from fixtures/broadcasts.
-	BroadcastDraftOnDisabledSesSubject = "Draft on disabled SES"
 	// BroadcastDraftOnPostmarkID is from fixtures/broadcasts.
 	BroadcastDraftOnPostmarkID = 946602
 	// BroadcastDraftOnPostmarkName is from fixtures/broadcasts.
 	BroadcastDraftOnPostmarkName = "Draft on Postmark"
-	// BroadcastDraftOnPostmarkSubject is from fixtures/broadcasts.
-	BroadcastDraftOnPostmarkSubject = "Draft on Postmark"
 	// BroadcastDraftOnSesID is from fixtures/broadcasts.
 	BroadcastDraftOnSesID = 946601
 	// BroadcastDraftOnSesName is from fixtures/broadcasts.
 	BroadcastDraftOnSesName = "Draft on SES"
-	// BroadcastDraftOnSesSubject is from fixtures/broadcasts.
-	BroadcastDraftOnSesSubject = "Draft on SES"
-	// BroadcastDraftSubject is from fixtures/broadcasts.
-	BroadcastDraftSubject = "A summer treat is coming 🌞"
 	// BroadcastDunderArchivedID is from fixtures/broadcasts.
 	BroadcastDunderArchivedID = 7962
 	// BroadcastDunderArchivedName is from fixtures/broadcasts.
 	BroadcastDunderArchivedName = "Dunder last month"
-	// BroadcastDunderArchivedSubject is from fixtures/broadcasts.
-	BroadcastDunderArchivedSubject = "Last month"
 	// BroadcastDunderNewsletterID is from fixtures/broadcasts.
 	BroadcastDunderNewsletterID = 7960
 	// BroadcastDunderNewsletterName is from fixtures/broadcasts.
 	BroadcastDunderNewsletterName = "Dunder newsletter"
-	// BroadcastDunderNewsletterSubject is from fixtures/broadcasts.
-	BroadcastDunderNewsletterSubject = "News"
 	// BroadcastDunderPromoID is from fixtures/broadcasts.
 	BroadcastDunderPromoID = 7961
 	// BroadcastDunderPromoName is from fixtures/broadcasts.
 	BroadcastDunderPromoName = "Dunder promo"
-	// BroadcastDunderPromoSubject is from fixtures/broadcasts.
-	BroadcastDunderPromoSubject = "Promo"
 	// BroadcastEmporiumID is from fixtures/broadcasts.
 	BroadcastEmporiumID = 7201
 	// BroadcastEmporiumName is from fixtures/broadcasts.
 	BroadcastEmporiumName = "Emporium sale"
-	// BroadcastEmporiumSubject is from fixtures/broadcasts.
-	BroadcastEmporiumSubject = "Emporium sale"
 	// BroadcastEmporiumWithdrawnID is from fixtures/broadcasts.
 	BroadcastEmporiumWithdrawnID = 1040000
 	// BroadcastEmporiumWithdrawnName is from fixtures/broadcasts.
 	BroadcastEmporiumWithdrawnName = "Emporium sale"
-	// BroadcastEmporiumWithdrawnSubject is from fixtures/broadcasts.
-	BroadcastEmporiumWithdrawnSubject = "Emporium sale"
 	// BroadcastEmptyAudienceID is from fixtures/broadcasts.
 	BroadcastEmptyAudienceID = 104
 	// BroadcastEmptyAudienceName is from fixtures/broadcasts.
 	BroadcastEmptyAudienceName = "Empty audience send"
-	// BroadcastEmptyAudienceSubject is from fixtures/broadcasts.
-	BroadcastEmptyAudienceSubject = "Nobody home"
 	// BroadcastEventideID is from fixtures/broadcasts.
 	BroadcastEventideID = 970003
 	// BroadcastEventideName is from fixtures/broadcasts.
 	BroadcastEventideName = "Eventide sale"
-	// BroadcastEventideSubject is from fixtures/broadcasts.
-	BroadcastEventideSubject = "Eventide sale"
 	// BroadcastFailedID is from fixtures/broadcasts.
 	BroadcastFailedID = 103
 	// BroadcastFailedName is from fixtures/broadcasts.
 	BroadcastFailedName = "Broken send (provider error)"
-	// BroadcastFailedSubject is from fixtures/broadcasts.
-	BroadcastFailedSubject = "Oops"
 	// BroadcastFrozenDraftID is from fixtures/broadcasts.
 	BroadcastFrozenDraftID = 902000
 	// BroadcastFrozenDraftName is from fixtures/broadcasts.
 	BroadcastFrozenDraftName = "Frozen draft"
-	// BroadcastFrozenDraftSubject is from fixtures/broadcasts.
-	BroadcastFrozenDraftSubject = "Hello from Frozen"
 	// BroadcastFrozenScheduledID is from fixtures/broadcasts.
 	BroadcastFrozenScheduledID = 902002
 	// BroadcastFrozenScheduledName is from fixtures/broadcasts.
 	BroadcastFrozenScheduledName = "Frozen launch"
-	// BroadcastFrozenScheduledSubject is from fixtures/broadcasts.
-	BroadcastFrozenScheduledSubject = "Frozen launch"
 	// BroadcastFrozenSendingID is from fixtures/broadcasts.
 	BroadcastFrozenSendingID = 902001
 	// BroadcastFrozenSendingName is from fixtures/broadcasts.
 	BroadcastFrozenSendingName = "Frozen digest"
-	// BroadcastFrozenSendingSubject is from fixtures/broadcasts.
-	BroadcastFrozenSendingSubject = "Frozen digest"
 	// BroadcastFrozenSentHeldID is from fixtures/broadcasts.
 	BroadcastFrozenSentHeldID = 902003
 	// BroadcastFrozenSentHeldName is from fixtures/broadcasts.
 	BroadcastFrozenSentHeldName = "Frozen sent"
-	// BroadcastFrozenSentHeldSubject is from fixtures/broadcasts.
-	BroadcastFrozenSentHeldSubject = "Frozen sent"
 	// BroadcastGlobexID is from fixtures/broadcasts.
 	BroadcastGlobexID = 900
 	// BroadcastGlobexName is from fixtures/broadcasts.
@@ -4059,46 +3797,30 @@ const (
 	BroadcastGlobexOnInboxID = 946604
 	// BroadcastGlobexOnInboxName is from fixtures/broadcasts.
 	BroadcastGlobexOnInboxName = "Globex on its inbox"
-	// BroadcastGlobexOnInboxSubject is from fixtures/broadcasts.
-	BroadcastGlobexOnInboxSubject = "Globex on its inbox"
 	// BroadcastGlobexPinnedInboxID is from fixtures/broadcasts.
 	BroadcastGlobexPinnedInboxID = 1110025
 	// BroadcastGlobexPinnedInboxName is from fixtures/broadcasts.
 	BroadcastGlobexPinnedInboxName = "Globex only"
-	// BroadcastGlobexPinnedInboxSubject is from fixtures/broadcasts.
-	BroadcastGlobexPinnedInboxSubject = "Globex only"
 	// BroadcastGlobexPinnedSmtpID is from fixtures/broadcasts.
 	BroadcastGlobexPinnedSmtpID = 1110026
 	// BroadcastGlobexPinnedSmtpName is from fixtures/broadcasts.
 	BroadcastGlobexPinnedSmtpName = "Globex only"
-	// BroadcastGlobexPinnedSmtpSubject is from fixtures/broadcasts.
-	BroadcastGlobexPinnedSmtpSubject = "Globex only"
 	// BroadcastGlobexReaderLinkID is from fixtures/broadcasts.
 	BroadcastGlobexReaderLinkID = 1030001
 	// BroadcastGlobexReaderLinkName is from fixtures/broadcasts.
 	BroadcastGlobexReaderLinkName = "Globex reader link"
-	// BroadcastGlobexReaderLinkSubject is from fixtures/broadcasts.
-	BroadcastGlobexReaderLinkSubject = "Globex reader link"
 	// BroadcastGlobexRecentSendsID is from fixtures/broadcasts.
 	BroadcastGlobexRecentSendsID = 7344
 	// BroadcastGlobexRecentSendsName is from fixtures/broadcasts.
 	BroadcastGlobexRecentSendsName = "Globex news"
-	// BroadcastGlobexRecentSendsSubject is from fixtures/broadcasts.
-	BroadcastGlobexRecentSendsSubject = "Globex news"
-	// BroadcastGlobexSubject is from fixtures/broadcasts.
-	BroadcastGlobexSubject = "Globex only"
 	// BroadcastGothamDaylightSavingID is from fixtures/broadcasts.
 	BroadcastGothamDaylightSavingID = 20009
 	// BroadcastGothamDaylightSavingName is from fixtures/broadcasts.
 	BroadcastGothamDaylightSavingName = "Daylight saving edges"
-	// BroadcastGothamDaylightSavingSubject is from fixtures/broadcasts.
-	BroadcastGothamDaylightSavingSubject = "Daylight saving edges"
 	// BroadcastGothamProviderMixID is from fixtures/broadcasts.
 	BroadcastGothamProviderMixID = 18520
 	// BroadcastGothamProviderMixName is from fixtures/broadcasts.
 	BroadcastGothamProviderMixName = "Gotham provider mix"
-	// BroadcastGothamProviderMixSubject is from fixtures/broadcasts.
-	BroadcastGothamProviderMixSubject = "Gotham provider mix"
 	// BroadcastGrantingAllButTiaOtherTelegramID is from fixtures/broadcasts.
 	BroadcastGrantingAllButTiaOtherTelegramID = 1050002
 	// BroadcastGrantingAllButTiaOtherTelegramName is from fixtures/broadcasts.
@@ -4119,26 +3841,18 @@ const (
 	BroadcastHistoricDigestID = 947901
 	// BroadcastHistoricDigestName is from fixtures/broadcasts.
 	BroadcastHistoricDigestName = "Historic digest"
-	// BroadcastHistoricDigestSubject is from fixtures/broadcasts.
-	BroadcastHistoricDigestSubject = "Hello from Historic digest"
 	// BroadcastHistoricRelayedID is from fixtures/broadcasts.
 	BroadcastHistoricRelayedID = 947902
 	// BroadcastHistoricRelayedName is from fixtures/broadcasts.
 	BroadcastHistoricRelayedName = "Historic relayed"
-	// BroadcastHistoricRelayedSubject is from fixtures/broadcasts.
-	BroadcastHistoricRelayedSubject = "Hello from Historic relayed"
 	// BroadcastHooliID is from fixtures/broadcasts.
 	BroadcastHooliID = 910
 	// BroadcastHooliName is from fixtures/broadcasts.
 	BroadcastHooliName = "Hooli only"
-	// BroadcastHooliSubject is from fixtures/broadcasts.
-	BroadcastHooliSubject = "Hooli only"
 	// BroadcastInEventideArchivedID is from fixtures/broadcasts.
 	BroadcastInEventideArchivedID = 988000
 	// BroadcastInEventideArchivedName is from fixtures/broadcasts.
 	BroadcastInEventideArchivedName = "Eventide sale"
-	// BroadcastInEventideArchivedSubject is from fixtures/broadcasts.
-	BroadcastInEventideArchivedSubject = "Eventide sale"
 	// BroadcastInitechID is from fixtures/broadcasts.
 	BroadcastInitechID = 300
 	// BroadcastInitechName is from fixtures/broadcasts.
@@ -4151,12 +3865,6 @@ const (
 	BroadcastInitechSendingSoloID = 302
 	// BroadcastInitechSendingSoloName is from fixtures/broadcasts.
 	BroadcastInitechSendingSoloName = "Initech reminder"
-	// BroadcastInitechSendingSoloSubject is from fixtures/broadcasts.
-	BroadcastInitechSendingSoloSubject = "Initech reminder"
-	// BroadcastInitechSendingSubject is from fixtures/broadcasts.
-	BroadcastInitechSendingSubject = "Initech launch"
-	// BroadcastInitechSubject is from fixtures/broadcasts.
-	BroadcastInitechSubject = "Initech news"
 	// BroadcastJcCapGreetingID is from fixtures/broadcasts.
 	BroadcastJcCapGreetingID = 919700
 	// BroadcastJcCapGreetingName is from fixtures/broadcasts.
@@ -4169,8 +3877,6 @@ const (
 	BroadcastJcNoTrackID = 928210
 	// BroadcastJcNoTrackName is from fixtures/broadcasts.
 	BroadcastJcNoTrackName = "JcNoTrack news"
-	// BroadcastJcNoTrackSubject is from fixtures/broadcasts.
-	BroadcastJcNoTrackSubject = "Hello from JcNoTrack"
 	// BroadcastJcSmsNewsID is from fixtures/broadcasts.
 	BroadcastJcSmsNewsID = 928020
 	// BroadcastJcSmsNewsName is from fixtures/broadcasts.
@@ -4191,8 +3897,6 @@ const (
 	BroadcastJtAttnHeldID = 919100
 	// BroadcastJtAttnHeldName is from fixtures/broadcasts.
 	BroadcastJtAttnHeldName = "JtAttnHeld news"
-	// BroadcastJtAttnHeldSubject is from fixtures/broadcasts.
-	BroadcastJtAttnHeldSubject = "Hello from JtAttnHeld"
 	// BroadcastJtTelegramSentID is from fixtures/broadcasts.
 	BroadcastJtTelegramSentID = 919800
 	// BroadcastJtTelegramSentName is from fixtures/broadcasts.
@@ -4201,8 +3905,6 @@ const (
 	BroadcastKantoInboxID = 1150000
 	// BroadcastKantoInboxName is from fixtures/broadcasts.
 	BroadcastKantoInboxName = "Kanto only"
-	// BroadcastKantoInboxSubject is from fixtures/broadcasts.
-	BroadcastKantoInboxSubject = "Kanto only"
 	// BroadcastKrustySmsSentID is from fixtures/broadcasts.
 	BroadcastKrustySmsSentID = 1070003
 	// BroadcastKrustySmsSentName is from fixtures/broadcasts.
@@ -4275,14 +3977,10 @@ const (
 	BroadcastLapsedDraftID = 900400
 	// BroadcastLapsedDraftName is from fixtures/broadcasts.
 	BroadcastLapsedDraftName = "Lapsed draft"
-	// BroadcastLapsedDraftSubject is from fixtures/broadcasts.
-	BroadcastLapsedDraftSubject = "Hello from Lapsed"
 	// BroadcastLedgerID is from fixtures/broadcasts.
 	BroadcastLedgerID = 15560
 	// BroadcastLedgerName is from fixtures/broadcasts.
 	BroadcastLedgerName = "Ledger sale"
-	// BroadcastLedgerSubject is from fixtures/broadcasts.
-	BroadcastLedgerSubject = "Ledger sale"
 	// BroadcastLumenSmsFollowedID is from fixtures/broadcasts.
 	BroadcastLumenSmsFollowedID = 996200
 	// BroadcastLumenSmsFollowedName is from fixtures/broadcasts.
@@ -4307,56 +4005,38 @@ const (
 	BroadcastMailMixID = 1000410
 	// BroadcastMailMixName is from fixtures/broadcasts.
 	BroadcastMailMixName = "MailMix news"
-	// BroadcastMailMixSubject is from fixtures/broadcasts.
-	BroadcastMailMixSubject = "MailMix news"
 	// BroadcastMailUntrackedID is from fixtures/broadcasts.
 	BroadcastMailUntrackedID = 1000420
 	// BroadcastMailUntrackedName is from fixtures/broadcasts.
 	BroadcastMailUntrackedName = "MailUntracked news"
-	// BroadcastMailUntrackedSubject is from fixtures/broadcasts.
-	BroadcastMailUntrackedSubject = "MailUntracked news"
 	// BroadcastMailroomID is from fixtures/broadcasts.
 	BroadcastMailroomID = 970001
 	// BroadcastMailroomName is from fixtures/broadcasts.
 	BroadcastMailroomName = "Mailroom sale"
-	// BroadcastMailroomSubject is from fixtures/broadcasts.
-	BroadcastMailroomSubject = "Mailroom sale"
 	// BroadcastMercadoID is from fixtures/broadcasts.
 	BroadcastMercadoID = 7202
 	// BroadcastMercadoName is from fixtures/broadcasts.
 	BroadcastMercadoName = "Mercado sale"
-	// BroadcastMercadoSubject is from fixtures/broadcasts.
-	BroadcastMercadoSubject = "Mercado sale"
 	// BroadcastMeridianFailedFromMailID is from fixtures/broadcasts.
 	BroadcastMeridianFailedFromMailID = 7404
 	// BroadcastMeridianFailedFromMailName is from fixtures/broadcasts.
 	BroadcastMeridianFailedFromMailName = "Meridian failed send"
-	// BroadcastMeridianFailedFromMailSubject is from fixtures/broadcasts.
-	BroadcastMeridianFailedFromMailSubject = "Meridian failed send"
 	// BroadcastMeridianFromNewsID is from fixtures/broadcasts.
 	BroadcastMeridianFromNewsID = 7403
 	// BroadcastMeridianFromNewsName is from fixtures/broadcasts.
 	BroadcastMeridianFromNewsName = "Meridian newsletter"
-	// BroadcastMeridianFromNewsSubject is from fixtures/broadcasts.
-	BroadcastMeridianFromNewsSubject = "Meridian newsletter"
 	// BroadcastMeridianNamedID is from fixtures/broadcasts.
 	BroadcastMeridianNamedID = 7402
 	// BroadcastMeridianNamedName is from fixtures/broadcasts.
 	BroadcastMeridianNamedName = "Meridian relayed"
-	// BroadcastMeridianNamedSubject is from fixtures/broadcasts.
-	BroadcastMeridianNamedSubject = "Meridian relayed"
 	// BroadcastMeridianScheduledID is from fixtures/broadcasts.
 	BroadcastMeridianScheduledID = 7400
 	// BroadcastMeridianScheduledName is from fixtures/broadcasts.
 	BroadcastMeridianScheduledName = "Meridian launch"
-	// BroadcastMeridianScheduledSubject is from fixtures/broadcasts.
-	BroadcastMeridianScheduledSubject = "Meridian launch"
 	// BroadcastMeridianSendingID is from fixtures/broadcasts.
 	BroadcastMeridianSendingID = 7401
 	// BroadcastMeridianSendingName is from fixtures/broadcasts.
 	BroadcastMeridianSendingName = "Meridian digest"
-	// BroadcastMeridianSendingSubject is from fixtures/broadcasts.
-	BroadcastMeridianSendingSubject = "Meridian digest"
 	// BroadcastMeridianTelegramID is from fixtures/broadcasts.
 	BroadcastMeridianTelegramID = 7406
 	// BroadcastMeridianTelegramName is from fixtures/broadcasts.
@@ -4365,38 +4045,26 @@ const (
 	BroadcastMeridianViaRelayID = 7405
 	// BroadcastMeridianViaRelayName is from fixtures/broadcasts.
 	BroadcastMeridianViaRelayName = "Meridian via relay"
-	// BroadcastMeridianViaRelaySubject is from fixtures/broadcasts.
-	BroadcastMeridianViaRelaySubject = "Meridian via relay"
 	// BroadcastMutedACID is from fixtures/broadcasts.
 	BroadcastMutedACID = 903202
 	// BroadcastMutedACName is from fixtures/broadcasts.
 	BroadcastMutedACName = "Muted AC"
-	// BroadcastMutedACSubject is from fixtures/broadcasts.
-	BroadcastMutedACSubject = "Hello from Muted"
 	// BroadcastMutedAID is from fixtures/broadcasts.
 	BroadcastMutedAID = 903201
 	// BroadcastMutedAName is from fixtures/broadcasts.
 	BroadcastMutedAName = "Muted A"
-	// BroadcastMutedASubject is from fixtures/broadcasts.
-	BroadcastMutedASubject = "Hello from Muted"
 	// BroadcastMutedDraftID is from fixtures/broadcasts.
 	BroadcastMutedDraftID = 903200
 	// BroadcastMutedDraftName is from fixtures/broadcasts.
 	BroadcastMutedDraftName = "Muted draft"
-	// BroadcastMutedDraftSubject is from fixtures/broadcasts.
-	BroadcastMutedDraftSubject = "Hello from Muted"
 	// BroadcastMutedUID is from fixtures/broadcasts.
 	BroadcastMutedUID = 903203
 	// BroadcastMutedUName is from fixtures/broadcasts.
 	BroadcastMutedUName = "Muted U"
-	// BroadcastMutedUSubject is from fixtures/broadcasts.
-	BroadcastMutedUSubject = "Hello from Muted"
 	// BroadcastNobotDraftID is from fixtures/broadcasts.
 	BroadcastNobotDraftID = 901000
 	// BroadcastNobotDraftName is from fixtures/broadcasts.
 	BroadcastNobotDraftName = "Nobot draft"
-	// BroadcastNobotDraftSubject is from fixtures/broadcasts.
-	BroadcastNobotDraftSubject = "Hello from Nobot"
 	// BroadcastNobotTelegramDraftID is from fixtures/broadcasts.
 	BroadcastNobotTelegramDraftID = 901001
 	// BroadcastNobotTelegramDraftName is from fixtures/broadcasts.
@@ -4407,72 +4075,48 @@ const (
 	BroadcastNoticingFailedLongAgoID = 980061
 	// BroadcastNoticingFailedLongAgoName is from fixtures/broadcasts.
 	BroadcastNoticingFailedLongAgoName = "Failed long ago"
-	// BroadcastNoticingFailedLongAgoSubject is from fixtures/broadcasts.
-	BroadcastNoticingFailedLongAgoSubject = "Failed long ago"
 	// BroadcastNoticingFailedName is from fixtures/broadcasts.
 	BroadcastNoticingFailedName = "Failed yesterday"
-	// BroadcastNoticingFailedSubject is from fixtures/broadcasts.
-	BroadcastNoticingFailedSubject = "Failed yesterday"
 	// BroadcastOddregionDraftID is from fixtures/broadcasts.
 	BroadcastOddregionDraftID = 946901
 	// BroadcastOddregionDraftName is from fixtures/broadcasts.
 	BroadcastOddregionDraftName = "Oddregion draft"
-	// BroadcastOddregionDraftSubject is from fixtures/broadcasts.
-	BroadcastOddregionDraftSubject = "Hello from Oddregion draft"
 	// BroadcastOrRelayFrozenDraftID is from fixtures/broadcasts.
 	BroadcastOrRelayFrozenDraftID = 938060
 	// BroadcastOrRelayFrozenDraftName is from fixtures/broadcasts.
 	BroadcastOrRelayFrozenDraftName = "OrRelayFrozen draft"
-	// BroadcastOrRelayFrozenDraftSubject is from fixtures/broadcasts.
-	BroadcastOrRelayFrozenDraftSubject = "Hello from OrRelayFrozen"
 	// BroadcastOvercapLaterID is from fixtures/broadcasts.
 	BroadcastOvercapLaterID = 946302
 	// BroadcastOvercapLaterName is from fixtures/broadcasts.
 	BroadcastOvercapLaterName = "Overcap later"
-	// BroadcastOvercapLaterSubject is from fixtures/broadcasts.
-	BroadcastOvercapLaterSubject = "Hello from Overcap later"
 	// BroadcastOvercapSoonerID is from fixtures/broadcasts.
 	BroadcastOvercapSoonerID = 946301
 	// BroadcastOvercapSoonerName is from fixtures/broadcasts.
 	BroadcastOvercapSoonerName = "Overcap sooner"
-	// BroadcastOvercapSoonerSubject is from fixtures/broadcasts.
-	BroadcastOvercapSoonerSubject = "Hello from Overcap sooner"
 	// BroadcastPacedEmptyID is from fixtures/broadcasts.
 	BroadcastPacedEmptyID = 910104
 	// BroadcastPacedEmptyName is from fixtures/broadcasts.
 	BroadcastPacedEmptyName = "Paced Empty"
-	// BroadcastPacedEmptySubject is from fixtures/broadcasts.
-	BroadcastPacedEmptySubject = "Hello from Paced"
 	// BroadcastPacedFastID is from fixtures/broadcasts.
 	BroadcastPacedFastID = 910102
 	// BroadcastPacedFastName is from fixtures/broadcasts.
 	BroadcastPacedFastName = "Paced Fast"
-	// BroadcastPacedFastSubject is from fixtures/broadcasts.
-	BroadcastPacedFastSubject = "Hello from Paced"
 	// BroadcastPacedOneID is from fixtures/broadcasts.
 	BroadcastPacedOneID = 910101
 	// BroadcastPacedOneName is from fixtures/broadcasts.
 	BroadcastPacedOneName = "Paced One"
-	// BroadcastPacedOneSubject is from fixtures/broadcasts.
-	BroadcastPacedOneSubject = "Hello from Paced"
 	// BroadcastPacedPlainID is from fixtures/broadcasts.
 	BroadcastPacedPlainID = 910103
 	// BroadcastPacedPlainName is from fixtures/broadcasts.
 	BroadcastPacedPlainName = "Paced Plain"
-	// BroadcastPacedPlainSubject is from fixtures/broadcasts.
-	BroadcastPacedPlainSubject = "Hello from Paced"
 	// BroadcastPacedSecondID is from fixtures/broadcasts.
 	BroadcastPacedSecondID = 910105
 	// BroadcastPacedSecondName is from fixtures/broadcasts.
 	BroadcastPacedSecondName = "Paced Second"
-	// BroadcastPacedSecondSubject is from fixtures/broadcasts.
-	BroadcastPacedSecondSubject = "Hello from Paced"
 	// BroadcastPacedTwoID is from fixtures/broadcasts.
 	BroadcastPacedTwoID = 910100
 	// BroadcastPacedTwoName is from fixtures/broadcasts.
 	BroadcastPacedTwoName = "Paced Two"
-	// BroadcastPacedTwoSubject is from fixtures/broadcasts.
-	BroadcastPacedTwoSubject = "Hello from Paced"
 	// BroadcastPacerFreeLongCaptionID is from fixtures/broadcasts.
 	BroadcastPacerFreeLongCaptionID = 910304
 	// BroadcastPacerFreeLongCaptionName is from fixtures/broadcasts.
@@ -4501,14 +4145,10 @@ const (
 	BroadcastPatientDraftID = 903400
 	// BroadcastPatientDraftName is from fixtures/broadcasts.
 	BroadcastPatientDraftName = "Patient draft"
-	// BroadcastPatientDraftSubject is from fixtures/broadcasts.
-	BroadcastPatientDraftSubject = "Hello from Patient"
 	// BroadcastPatientWaitingID is from fixtures/broadcasts.
 	BroadcastPatientWaitingID = 903401
 	// BroadcastPatientWaitingName is from fixtures/broadcasts.
 	BroadcastPatientWaitingName = "Patient waiting"
-	// BroadcastPatientWaitingSubject is from fixtures/broadcasts.
-	BroadcastPatientWaitingSubject = "Hello from Patient"
 	// BroadcastPennantBareOfferID is from fixtures/broadcasts.
 	BroadcastPennantBareOfferID = 996005
 	// BroadcastPennantBareOfferName is from fixtures/broadcasts.
@@ -4537,20 +4177,14 @@ const (
 	BroadcastPinewoodTestSendsID = 7346
 	// BroadcastPinewoodTestSendsName is from fixtures/broadcasts.
 	BroadcastPinewoodTestSendsName = "Pinewood test sends"
-	// BroadcastPinewoodTestSendsSubject is from fixtures/broadcasts.
-	BroadcastPinewoodTestSendsSubject = "News"
 	// BroadcastPostlessBareDraftID is from fixtures/broadcasts.
 	BroadcastPostlessBareDraftID = 900200
 	// BroadcastPostlessBareDraftName is from fixtures/broadcasts.
 	BroadcastPostlessBareDraftName = "PostlessBare draft"
-	// BroadcastPostlessBareDraftSubject is from fixtures/broadcasts.
-	BroadcastPostlessBareDraftSubject = "Hello from PostlessBare"
 	// BroadcastPostlessDraftID is from fixtures/broadcasts.
 	BroadcastPostlessDraftID = 900100
 	// BroadcastPostlessDraftName is from fixtures/broadcasts.
 	BroadcastPostlessDraftName = "Postless draft"
-	// BroadcastPostlessDraftSubject is from fixtures/broadcasts.
-	BroadcastPostlessDraftSubject = "Hello from Postless"
 	// BroadcastPostlessSmsDraftID is from fixtures/broadcasts.
 	BroadcastPostlessSmsDraftID = 900300
 	// BroadcastPostlessSmsDraftName is from fixtures/broadcasts.
@@ -4559,62 +4193,42 @@ const (
 	BroadcastPostlessUnreadyDraftID = 900101
 	// BroadcastPostlessUnreadyDraftName is from fixtures/broadcasts.
 	BroadcastPostlessUnreadyDraftName = "Postless unready draft"
-	// BroadcastPostlessUnreadyDraftSubject is from fixtures/broadcasts.
-	BroadcastPostlessUnreadyDraftSubject = "Hello from Postless"
 	// BroadcastPostmasterID is from fixtures/broadcasts.
 	BroadcastPostmasterID = 980020
 	// BroadcastPostmasterName is from fixtures/broadcasts.
 	BroadcastPostmasterName = "Postmaster only"
-	// BroadcastPostmasterSubject is from fixtures/broadcasts.
-	BroadcastPostmasterSubject = "Postmaster only"
 	// BroadcastProSegmentID is from fixtures/broadcasts.
 	BroadcastProSegmentID = 105
 	// BroadcastProSegmentName is from fixtures/broadcasts.
 	BroadcastProSegmentName = "Pro plan perks"
-	// BroadcastProSegmentSubject is from fixtures/broadcasts.
-	BroadcastProSegmentSubject = "Your pro perks"
 	// BroadcastQuietID is from fixtures/broadcasts.
 	BroadcastQuietID = 970002
 	// BroadcastQuietName is from fixtures/broadcasts.
 	BroadcastQuietName = "Quiet sale"
-	// BroadcastQuietSubject is from fixtures/broadcasts.
-	BroadcastQuietSubject = "Quiet sale"
 	// BroadcastRazedDraftID is from fixtures/broadcasts.
 	BroadcastRazedDraftID = 902200
 	// BroadcastRazedDraftName is from fixtures/broadcasts.
 	BroadcastRazedDraftName = "Razed draft"
-	// BroadcastRazedDraftSubject is from fixtures/broadcasts.
-	BroadcastRazedDraftSubject = "Hello from Razed"
 	// BroadcastRazedSentID is from fixtures/broadcasts.
 	BroadcastRazedSentID = 902201
 	// BroadcastRazedSentName is from fixtures/broadcasts.
 	BroadcastRazedSentName = "Razed sent"
-	// BroadcastRazedSentSubject is from fixtures/broadcasts.
-	BroadcastRazedSentSubject = "Razed sent"
 	// BroadcastReachProDraftID is from fixtures/broadcasts.
 	BroadcastReachProDraftID = 904000
 	// BroadcastReachProDraftName is from fixtures/broadcasts.
 	BroadcastReachProDraftName = "Pro plan perks"
-	// BroadcastReachProDraftSubject is from fixtures/broadcasts.
-	BroadcastReachProDraftSubject = "Your pro perks"
 	// BroadcastReachbackID is from fixtures/broadcasts.
 	BroadcastReachbackID = 1010001
 	// BroadcastReachbackName is from fixtures/broadcasts.
 	BroadcastReachbackName = "Reachback sale"
-	// BroadcastReachbackSubject is from fixtures/broadcasts.
-	BroadcastReachbackSubject = "Reachback sale"
 	// BroadcastReaderMailID is from fixtures/broadcasts.
 	BroadcastReaderMailID = 1000400
 	// BroadcastReaderMailName is from fixtures/broadcasts.
 	BroadcastReaderMailName = "ReaderMail news"
-	// BroadcastReaderMailSubject is from fixtures/broadcasts.
-	BroadcastReaderMailSubject = "ReaderMail news"
 	// BroadcastRecentSendsID is from fixtures/broadcasts.
 	BroadcastRecentSendsID = 7343
 	// BroadcastRecentSendsName is from fixtures/broadcasts.
 	BroadcastRecentSendsName = "This week's news"
-	// BroadcastRecentSendsSubject is from fixtures/broadcasts.
-	BroadcastRecentSendsSubject = "This week"
 	// BroadcastRecipientBcRelayUnsubscribedID is from fixtures/broadcast_recipients.
 	BroadcastRecipientBcRelayUnsubscribedID = 920900
 	// BroadcastRecipientBcTopicSendingInTopicAliceID is from fixtures/broadcast_recipients.
@@ -4699,104 +4313,70 @@ const (
 	BroadcastReviewAgentID = 947966
 	// BroadcastReviewAgentName is from fixtures/broadcasts.
 	BroadcastReviewAgentName = "Review hosts agent"
-	// BroadcastReviewAgentSubject is from fixtures/broadcasts.
-	BroadcastReviewAgentSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewCrmShopID is from fixtures/broadcasts.
 	BroadcastReviewCrmShopID = 947969
 	// BroadcastReviewCrmShopName is from fixtures/broadcasts.
 	BroadcastReviewCrmShopName = "Review hosts crm and shop"
-	// BroadcastReviewCrmShopSubject is from fixtures/broadcasts.
-	BroadcastReviewCrmShopSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewDomainsID is from fixtures/broadcasts.
 	BroadcastReviewDomainsID = 947962
 	// BroadcastReviewDomainsName is from fixtures/broadcasts.
 	BroadcastReviewDomainsName = "Review hosts domains"
-	// BroadcastReviewDomainsSubject is from fixtures/broadcasts.
-	BroadcastReviewDomainsSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewListID is from fixtures/broadcasts.
 	BroadcastReviewListID = 947961
 	// BroadcastReviewListName is from fixtures/broadcasts.
 	BroadcastReviewListName = "Review hosts list"
-	// BroadcastReviewListSubject is from fixtures/broadcasts.
-	BroadcastReviewListSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewMediaID is from fixtures/broadcasts.
 	BroadcastReviewMediaID = 947965
 	// BroadcastReviewMediaName is from fixtures/broadcasts.
 	BroadcastReviewMediaName = "Review hosts media"
-	// BroadcastReviewMediaSubject is from fixtures/broadcasts.
-	BroadcastReviewMediaSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewNewsApiID is from fixtures/broadcasts.
 	BroadcastReviewNewsApiID = 947967
 	// BroadcastReviewNewsApiName is from fixtures/broadcasts.
 	BroadcastReviewNewsApiName = "Review hosts news and api"
-	// BroadcastReviewNewsApiSubject is from fixtures/broadcasts.
-	BroadcastReviewNewsApiSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewNewsID is from fixtures/broadcasts.
 	BroadcastReviewNewsID = 947964
 	// BroadcastReviewNewsName is from fixtures/broadcasts.
 	BroadcastReviewNewsName = "Review hosts news"
-	// BroadcastReviewNewsSubject is from fixtures/broadcasts.
-	BroadcastReviewNewsSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewScheduleAgainID is from fixtures/broadcasts.
 	BroadcastReviewScheduleAgainID = 1030000
 	// BroadcastReviewScheduleAgainName is from fixtures/broadcasts.
 	BroadcastReviewScheduleAgainName = "Review hosts schedule again"
-	// BroadcastReviewScheduleAgainSubject is from fixtures/broadcasts.
-	BroadcastReviewScheduleAgainSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewScheduleID is from fixtures/broadcasts.
 	BroadcastReviewScheduleID = 947963
 	// BroadcastReviewScheduleName is from fixtures/broadcasts.
 	BroadcastReviewScheduleName = "Review hosts schedule"
-	// BroadcastReviewScheduleSubject is from fixtures/broadcasts.
-	BroadcastReviewScheduleSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewSlackApiID is from fixtures/broadcasts.
 	BroadcastReviewSlackApiID = 947968
 	// BroadcastReviewSlackApiName is from fixtures/broadcasts.
 	BroadcastReviewSlackApiName = "Review hosts slack and api"
-	// BroadcastReviewSlackApiSubject is from fixtures/broadcasts.
-	BroadcastReviewSlackApiSubject = "A summer treat is coming 🌞"
 	// BroadcastScheduledFromLaunchDomainID is from fixtures/broadcasts.
 	BroadcastScheduledFromLaunchDomainID = 110
 	// BroadcastScheduledFromLaunchDomainName is from fixtures/broadcasts.
 	BroadcastScheduledFromLaunchDomainName = "Launch announcement"
-	// BroadcastScheduledFromLaunchDomainSubject is from fixtures/broadcasts.
-	BroadcastScheduledFromLaunchDomainSubject = "We are launching"
 	// BroadcastScheduledID is from fixtures/broadcasts.
 	BroadcastScheduledID = 101
 	// BroadcastScheduledLaterID is from fixtures/broadcasts.
 	BroadcastScheduledLaterID = 980071
 	// BroadcastScheduledLaterName is from fixtures/broadcasts.
 	BroadcastScheduledLaterName = "Scheduled evening sale"
-	// BroadcastScheduledLaterSubject is from fixtures/broadcasts.
-	BroadcastScheduledLaterSubject = "Scheduled evening sale"
 	// BroadcastScheduledName is from fixtures/broadcasts.
 	BroadcastScheduledName = "New SQL course launch"
 	// BroadcastScheduledRenewalID is from fixtures/broadcasts.
 	BroadcastScheduledRenewalID = 109
 	// BroadcastScheduledRenewalName is from fixtures/broadcasts.
 	BroadcastScheduledRenewalName = "Renewal reminder"
-	// BroadcastScheduledRenewalSubject is from fixtures/broadcasts.
-	BroadcastScheduledRenewalSubject = "Your renewal is coming up"
 	// BroadcastScheduledSoonerID is from fixtures/broadcasts.
 	BroadcastScheduledSoonerID = 980070
 	// BroadcastScheduledSoonerName is from fixtures/broadcasts.
 	BroadcastScheduledSoonerName = "Scheduled morning sale"
-	// BroadcastScheduledSoonerSubject is from fixtures/broadcasts.
-	BroadcastScheduledSoonerSubject = "Scheduled morning sale"
-	// BroadcastScheduledSubject is from fixtures/broadcasts.
-	BroadcastScheduledSubject = "The SQL course is live 🚀"
 	// BroadcastSendRaceDraftID is from fixtures/broadcasts.
 	BroadcastSendRaceDraftID = 1040002
 	// BroadcastSendRaceDraftName is from fixtures/broadcasts.
 	BroadcastSendRaceDraftName = "Summer sale teaser"
-	// BroadcastSendRaceDraftSubject is from fixtures/broadcasts.
-	BroadcastSendRaceDraftSubject = "A summer treat is coming 🌞"
 	// BroadcastSendingID is from fixtures/broadcasts.
 	BroadcastSendingID = 102
 	// BroadcastSendingName is from fixtures/broadcasts.
 	BroadcastSendingName = "Weekly digest"
-	// BroadcastSendingSubject is from fixtures/broadcasts.
-	BroadcastSendingSubject = "Your weekly learning digest"
 	// BroadcastSentID is from fixtures/broadcasts.
 	BroadcastSentID = 200
 	// BroadcastSentName is from fixtures/broadcasts.
@@ -4805,22 +4385,14 @@ const (
 	BroadcastSentNineDaysAgoID = 201
 	// BroadcastSentNineDaysAgoName is from fixtures/broadcasts.
 	BroadcastSentNineDaysAgoName = "Top 5 SQL mistakes to avoid"
-	// BroadcastSentNineDaysAgoSubject is from fixtures/broadcasts.
-	BroadcastSentNineDaysAgoSubject = "Top 5 SQL mistakes to avoid"
-	// BroadcastSentSubject is from fixtures/broadcasts.
-	BroadcastSentSubject = "Python crash course is here"
 	// BroadcastSentUntrackedID is from fixtures/broadcasts.
 	BroadcastSentUntrackedID = 5700
 	// BroadcastSentUntrackedName is from fixtures/broadcasts.
 	BroadcastSentUntrackedName = "Tracking sample"
-	// BroadcastSentUntrackedSubject is from fixtures/broadcasts.
-	BroadcastSentUntrackedSubject = "Tracking sample"
 	// BroadcastSentViaArchivedIntegrationID is from fixtures/broadcasts.
 	BroadcastSentViaArchivedIntegrationID = 108
 	// BroadcastSentViaArchivedIntegrationName is from fixtures/broadcasts.
 	BroadcastSentViaArchivedIntegrationName = "Spring digest"
-	// BroadcastSentViaArchivedIntegrationSubject is from fixtures/broadcasts.
-	BroadcastSentViaArchivedIntegrationSubject = "Your spring digest"
 	// BroadcastSmsBlankDraftID is from fixtures/broadcasts.
 	BroadcastSmsBlankDraftID = 7341
 	// BroadcastSmsBlankDraftName is from fixtures/broadcasts.
@@ -4849,44 +4421,30 @@ const (
 	BroadcastSoukID = 7203
 	// BroadcastSoukName is from fixtures/broadcasts.
 	BroadcastSoukName = "Souk sale"
-	// BroadcastSoukSubject is from fixtures/broadcasts.
-	BroadcastSoukSubject = "Souk sale"
 	// BroadcastSqConsentDeniedReaderLinkID is from fixtures/broadcasts.
 	BroadcastSqConsentDeniedReaderLinkID = 1060030
 	// BroadcastSqConsentDeniedReaderLinkName is from fixtures/broadcasts.
 	BroadcastSqConsentDeniedReaderLinkName = "Globex reader link"
-	// BroadcastSqConsentDeniedReaderLinkSubject is from fixtures/broadcasts.
-	BroadcastSqConsentDeniedReaderLinkSubject = "Globex reader link"
 	// BroadcastSqConsentDontTrackReaderLinkID is from fixtures/broadcasts.
 	BroadcastSqConsentDontTrackReaderLinkID = 1060031
 	// BroadcastSqConsentDontTrackReaderLinkName is from fixtures/broadcasts.
 	BroadcastSqConsentDontTrackReaderLinkName = "Globex reader link"
-	// BroadcastSqConsentDontTrackReaderLinkSubject is from fixtures/broadcasts.
-	BroadcastSqConsentDontTrackReaderLinkSubject = "Globex reader link"
 	// BroadcastSqConsentGrantedReaderLinkID is from fixtures/broadcasts.
 	BroadcastSqConsentGrantedReaderLinkID = 1060032
 	// BroadcastSqConsentGrantedReaderLinkName is from fixtures/broadcasts.
 	BroadcastSqConsentGrantedReaderLinkName = "Globex reader link"
-	// BroadcastSqConsentGrantedReaderLinkSubject is from fixtures/broadcasts.
-	BroadcastSqConsentGrantedReaderLinkSubject = "Globex reader link"
 	// BroadcastSqIdnDraftID is from fixtures/broadcasts.
 	BroadcastSqIdnDraftID = 1060000
 	// BroadcastSqIdnDraftName is from fixtures/broadcasts.
 	BroadcastSqIdnDraftName = "Sq idn draft"
-	// BroadcastSqIdnDraftSubject is from fixtures/broadcasts.
-	BroadcastSqIdnDraftSubject = "A summer treat is coming"
 	// BroadcastSqListsEmailOneID is from fixtures/broadcasts.
 	BroadcastSqListsEmailOneID = 974040
 	// BroadcastSqListsEmailOneName is from fixtures/broadcasts.
 	BroadcastSqListsEmailOneName = "Sq email one"
-	// BroadcastSqListsEmailOneSubject is from fixtures/broadcasts.
-	BroadcastSqListsEmailOneSubject = "A summer treat is coming"
 	// BroadcastSqListsEmailTwoID is from fixtures/broadcasts.
 	BroadcastSqListsEmailTwoID = 974041
 	// BroadcastSqListsEmailTwoName is from fixtures/broadcasts.
 	BroadcastSqListsEmailTwoName = "Sq email two"
-	// BroadcastSqListsEmailTwoSubject is from fixtures/broadcasts.
-	BroadcastSqListsEmailTwoSubject = "A summer treat is coming"
 	// BroadcastSqListsSmsOneID is from fixtures/broadcasts.
 	BroadcastSqListsSmsOneID = 974043
 	// BroadcastSqListsSmsOneName is from fixtures/broadcasts.
@@ -4907,68 +4465,46 @@ const (
 	BroadcastSqWithdrawReaderLinkID = 1090000
 	// BroadcastSqWithdrawReaderLinkName is from fixtures/broadcasts.
 	BroadcastSqWithdrawReaderLinkName = "Globex reader link"
-	// BroadcastSqWithdrawReaderLinkSubject is from fixtures/broadcasts.
-	BroadcastSqWithdrawReaderLinkSubject = "Globex reader link"
 	// BroadcastSqWithdrawUsageID is from fixtures/broadcasts.
 	BroadcastSqWithdrawUsageID = 1090001
 	// BroadcastSqWithdrawUsageName is from fixtures/broadcasts.
 	BroadcastSqWithdrawUsageName = "Withdraw news"
-	// BroadcastSqWithdrawUsageSubject is from fixtures/broadcasts.
-	BroadcastSqWithdrawUsageSubject = "Withdraw news"
 	// BroadcastSurgeFast1001ID is from fixtures/broadcasts.
 	BroadcastSurgeFast1001ID = 903807
 	// BroadcastSurgeFast1001Name is from fixtures/broadcasts.
 	BroadcastSurgeFast1001Name = "Surge large fast"
-	// BroadcastSurgeFast1001Subject is from fixtures/broadcasts.
-	BroadcastSurgeFast1001Subject = "Hello from Surge"
 	// BroadcastSurgeFresh1000ID is from fixtures/broadcasts.
 	BroadcastSurgeFresh1000ID = 903802
 	// BroadcastSurgeFresh1000Name is from fixtures/broadcasts.
 	BroadcastSurgeFresh1000Name = "Surge 1000"
-	// BroadcastSurgeFresh1000Subject is from fixtures/broadcasts.
-	BroadcastSurgeFresh1000Subject = "Hello from Surge"
 	// BroadcastSurgeFresh1001ID is from fixtures/broadcasts.
 	BroadcastSurgeFresh1001ID = 903803
 	// BroadcastSurgeFresh1001Name is from fixtures/broadcasts.
 	BroadcastSurgeFresh1001Name = "Surge 1001"
-	// BroadcastSurgeFresh1001Subject is from fixtures/broadcasts.
-	BroadcastSurgeFresh1001Subject = "Hello from Surge"
 	// BroadcastSurgeHistory1200ID is from fixtures/broadcasts.
 	BroadcastSurgeHistory1200ID = 903800
 	// BroadcastSurgeHistory1200Name is from fixtures/broadcasts.
 	BroadcastSurgeHistory1200Name = "Surge 1200"
-	// BroadcastSurgeHistory1200Subject is from fixtures/broadcasts.
-	BroadcastSurgeHistory1200Subject = "Hello from Surge"
 	// BroadcastSurgeHistory1201ID is from fixtures/broadcasts.
 	BroadcastSurgeHistory1201ID = 903801
 	// BroadcastSurgeHistory1201Name is from fixtures/broadcasts.
 	BroadcastSurgeHistory1201Name = "Surge 1201"
-	// BroadcastSurgeHistory1201Subject is from fixtures/broadcasts.
-	BroadcastSurgeHistory1201Subject = "Hello from Surge"
 	// BroadcastSurgeQueueDailyID is from fixtures/broadcasts.
 	BroadcastSurgeQueueDailyID = 903808
 	// BroadcastSurgeQueueDailyName is from fixtures/broadcasts.
 	BroadcastSurgeQueueDailyName = "Surge queue daily"
-	// BroadcastSurgeQueueDailySubject is from fixtures/broadcasts.
-	BroadcastSurgeQueueDailySubject = "Hello from Surge"
 	// BroadcastSurgeQueueID is from fixtures/broadcasts.
 	BroadcastSurgeQueueID = 903804
 	// BroadcastSurgeQueueName is from fixtures/broadcasts.
 	BroadcastSurgeQueueName = "Surge queue"
-	// BroadcastSurgeQueueSubject is from fixtures/broadcasts.
-	BroadcastSurgeQueueSubject = "Hello from Surge"
 	// BroadcastSurgeShortFastID is from fixtures/broadcasts.
 	BroadcastSurgeShortFastID = 903806
 	// BroadcastSurgeShortFastName is from fixtures/broadcasts.
 	BroadcastSurgeShortFastName = "Surge short fast"
-	// BroadcastSurgeShortFastSubject is from fixtures/broadcasts.
-	BroadcastSurgeShortFastSubject = "Hello from Surge"
 	// BroadcastSurgeShortID is from fixtures/broadcasts.
 	BroadcastSurgeShortID = 903805
 	// BroadcastSurgeShortName is from fixtures/broadcasts.
 	BroadcastSurgeShortName = "Surge short"
-	// BroadcastSurgeShortSubject is from fixtures/broadcasts.
-	BroadcastSurgeShortSubject = "Hello from Surge"
 	// BroadcastTelegramArchivedID is from fixtures/broadcasts.
 	BroadcastTelegramArchivedID = 114
 	// BroadcastTelegramArchivedName is from fixtures/broadcasts.
@@ -4985,8 +4521,6 @@ const (
 	BroadcastTelegramInviteID = 7411
 	// BroadcastTelegramInviteName is from fixtures/broadcasts.
 	BroadcastTelegramInviteName = "Join us on Telegram"
-	// BroadcastTelegramInviteSubject is from fixtures/broadcasts.
-	BroadcastTelegramInviteSubject = "Join us on Telegram"
 	// BroadcastTelegramTooLongDraftID is from fixtures/broadcasts.
 	BroadcastTelegramTooLongDraftID = 7348
 	// BroadcastTelegramTooLongDraftName is from fixtures/broadcasts.
@@ -4995,14 +4529,10 @@ const (
 	BroadcastTestInboxDraftID = 1000000
 	// BroadcastTestInboxDraftName is from fixtures/broadcasts.
 	BroadcastTestInboxDraftName = "TestInboxDraft draft"
-	// BroadcastTestInboxDraftSubject is from fixtures/broadcasts.
-	BroadcastTestInboxDraftSubject = "TestInboxDraft draft"
 	// BroadcastTestSendFrozenDraftID is from fixtures/broadcasts.
 	BroadcastTestSendFrozenDraftID = 992010
 	// BroadcastTestSendFrozenDraftName is from fixtures/broadcasts.
 	BroadcastTestSendFrozenDraftName = "TestSendFrozen draft"
-	// BroadcastTestSendFrozenDraftSubject is from fixtures/broadcasts.
-	BroadcastTestSendFrozenDraftSubject = "TestSendFrozen draft"
 	// BroadcastTextScheduledSmsID is from fixtures/broadcasts.
 	BroadcastTextScheduledSmsID = 1020004
 	// BroadcastTextScheduledSmsName is from fixtures/broadcasts.
@@ -5011,14 +4541,10 @@ const (
 	BroadcastThrottledBobSentID = 946201
 	// BroadcastThrottledBobSentName is from fixtures/broadcasts.
 	BroadcastThrottledBobSentName = "Throttled BobSent"
-	// BroadcastThrottledBobSentSubject is from fixtures/broadcasts.
-	BroadcastThrottledBobSentSubject = "Hello from Throttled BobSent"
 	// BroadcastThrottledHeldID is from fixtures/broadcasts.
 	BroadcastThrottledHeldID = 946202
 	// BroadcastThrottledHeldName is from fixtures/broadcasts.
 	BroadcastThrottledHeldName = "Throttled Held"
-	// BroadcastThrottledHeldSubject is from fixtures/broadcasts.
-	BroadcastThrottledHeldSubject = "Hello from Throttled Held"
 	// BroadcastTrackChannelsSmsLinksID is from fixtures/broadcasts.
 	BroadcastTrackChannelsSmsLinksID = 1020000
 	// BroadcastTrackChannelsSmsLinksName is from fixtures/broadcasts.
@@ -5039,20 +4565,14 @@ const (
 	BroadcastUmbrellaTestSendsID = 7345
 	// BroadcastUmbrellaTestSendsName is from fixtures/broadcasts.
 	BroadcastUmbrellaTestSendsName = "Umbrella test sends"
-	// BroadcastUmbrellaTestSendsSubject is from fixtures/broadcasts.
-	BroadcastUmbrellaTestSendsSubject = "News"
 	// BroadcastUmbrellaTrackingMixID is from fixtures/broadcasts.
 	BroadcastUmbrellaTrackingMixID = 7347
 	// BroadcastUmbrellaTrackingMixName is from fixtures/broadcasts.
 	BroadcastUmbrellaTrackingMixName = "Umbrella tracking mix"
-	// BroadcastUmbrellaTrackingMixSubject is from fixtures/broadcasts.
-	BroadcastUmbrellaTrackingMixSubject = "News"
 	// BroadcastUnroutedNewsletterID is from fixtures/broadcasts.
 	BroadcastUnroutedNewsletterID = 946001
 	// BroadcastUnroutedNewsletterName is from fixtures/broadcasts.
 	BroadcastUnroutedNewsletterName = "Unrouted newsletter"
-	// BroadcastUnroutedNewsletterSubject is from fixtures/broadcasts.
-	BroadcastUnroutedNewsletterSubject = "Hello from Unrouted newsletter"
 	// BroadcastUnroutedTelegramID is from fixtures/broadcasts.
 	BroadcastUnroutedTelegramID = 946002
 	// BroadcastUnroutedTelegramName is from fixtures/broadcasts.
@@ -5065,26 +4585,18 @@ const (
 	BroadcastUnstatedConfirmingDraftID = 900600
 	// BroadcastUnstatedConfirmingDraftName is from fixtures/broadcasts.
 	BroadcastUnstatedConfirmingDraftName = "UnstatedConfirming draft"
-	// BroadcastUnstatedConfirmingDraftSubject is from fixtures/broadcasts.
-	BroadcastUnstatedConfirmingDraftSubject = "Hello from UnstatedConfirming"
 	// BroadcastUnstatedDraftID is from fixtures/broadcasts.
 	BroadcastUnstatedDraftID = 900500
 	// BroadcastUnstatedDraftName is from fixtures/broadcasts.
 	BroadcastUnstatedDraftName = "Unstated draft"
-	// BroadcastUnstatedDraftSubject is from fixtures/broadcasts.
-	BroadcastUnstatedDraftSubject = "Hello from Unstated"
 	// BroadcastVandelayContinuedID is from fixtures/broadcasts.
 	BroadcastVandelayContinuedID = 7350
 	// BroadcastVandelayContinuedName is from fixtures/broadcasts.
 	BroadcastVandelayContinuedName = "Vandelay continued"
-	// BroadcastVandelayContinuedSubject is from fixtures/broadcasts.
-	BroadcastVandelayContinuedSubject = "Vandelay continued"
 	// BroadcastWithoutTelegramID is from fixtures/broadcasts.
 	BroadcastWithoutTelegramID = 7410
 	// BroadcastWithoutTelegramName is from fixtures/broadcasts.
 	BroadcastWithoutTelegramName = "News for email readers"
-	// BroadcastWithoutTelegramSubject is from fixtures/broadcasts.
-	BroadcastWithoutTelegramSubject = "News by email"
 	// BrokenOptOutContactEmail is from fixtures/contacts.
 	BrokenOptOutContactEmail = "contact@brokenoptout.test"
 	// BrokenOptOutContactID is from fixtures/contacts.
@@ -17565,14 +17077,10 @@ const (
 	SxCursorBroadcastAID = 944101
 	// SxCursorBroadcastAName is from fixtures/broadcasts.
 	SxCursorBroadcastAName = "SxCursor broadcast A"
-	// SxCursorBroadcastASubject is from fixtures/broadcasts.
-	SxCursorBroadcastASubject = "Globex only"
 	// SxCursorBroadcastBID is from fixtures/broadcasts.
 	SxCursorBroadcastBID = 944102
 	// SxCursorBroadcastBName is from fixtures/broadcasts.
 	SxCursorBroadcastBName = "SxCursor broadcast B"
-	// SxCursorBroadcastBSubject is from fixtures/broadcasts.
-	SxCursorBroadcastBSubject = "Globex only"
 	// SxCursorBusinessEventDeliveryAID is from fixtures/business_event_deliveries.
 	SxCursorBusinessEventDeliveryAID = 944151
 	// SxCursorBusinessEventDeliveryBID is from fixtures/business_event_deliveries.

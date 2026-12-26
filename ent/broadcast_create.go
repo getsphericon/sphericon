@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/topic"
@@ -107,6 +108,20 @@ func (_c *BroadcastCreate) SetChannel(v channels.Channel) *BroadcastCreate {
 	return _c
 }
 
+// SetFromEmail sets the "from_email" field.
+func (_c *BroadcastCreate) SetFromEmail(v emailaddress.Address) *BroadcastCreate {
+	_c.mutation.SetFromEmail(v)
+	return _c
+}
+
+// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastCreate {
+	if v != nil {
+		_c.SetFromEmail(*v)
+	}
+	return _c
+}
+
 // SetSubject sets the "subject" field.
 func (_c *BroadcastCreate) SetSubject(v string) *BroadcastCreate {
 	_c.mutation.SetSubject(v)
@@ -155,20 +170,6 @@ func (_c *BroadcastCreate) SetNillableFromName(v *string) *BroadcastCreate {
 	return _c
 }
 
-// SetFromEmail sets the "from_email" field.
-func (_c *BroadcastCreate) SetFromEmail(v emailaddress.Address) *BroadcastCreate {
-	_c.mutation.SetFromEmail(v)
-	return _c
-}
-
-// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastCreate {
-	if v != nil {
-		_c.SetFromEmail(*v)
-	}
-	return _c
-}
-
 // SetText sets the "text" field.
 func (_c *BroadcastCreate) SetText(v string) *BroadcastCreate {
 	_c.mutation.SetText(v)
@@ -209,6 +210,14 @@ func (_c *BroadcastCreate) SetLinkPreview(v bool) *BroadcastCreate {
 	return _c
 }
 
+// SetNillableLinkPreview sets the "link_preview" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableLinkPreview(v *bool) *BroadcastCreate {
+	if v != nil {
+		_c.SetLinkPreview(*v)
+	}
+	return _c
+}
+
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (_c *BroadcastCreate) SetUnsubscribeButton(v string) *BroadcastCreate {
 	_c.mutation.SetUnsubscribeButton(v)
@@ -226,6 +235,14 @@ func (_c *BroadcastCreate) SetNillableUnsubscribeButton(v *string) *BroadcastCre
 // SetLinkTracking sets the "link_tracking" field.
 func (_c *BroadcastCreate) SetLinkTracking(v bool) *BroadcastCreate {
 	_c.mutation.SetLinkTracking(v)
+	return _c
+}
+
+// SetNillableLinkTracking sets the "link_tracking" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableLinkTracking(v *bool) *BroadcastCreate {
+	if v != nil {
+		_c.SetLinkTracking(*v)
+	}
 	return _c
 }
 
@@ -589,6 +606,21 @@ func (_c *BroadcastCreate) AddRecipients(v ...*BroadcastRecipient) *BroadcastCre
 	return _c.AddRecipientIDs(ids...)
 }
 
+// AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
+func (_c *BroadcastCreate) AddVariantIDs(ids ...int64) *BroadcastCreate {
+	_c.mutation.AddVariantIDs(ids...)
+	return _c
+}
+
+// AddVariants adds the "variants" edges to the BroadcastVariant entity.
+func (_c *BroadcastCreate) AddVariants(v ...*BroadcastVariant) *BroadcastCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddVariantIDs(ids...)
+}
+
 // SetSegment sets the "segment" edge to the Segment entity.
 func (_c *BroadcastCreate) SetSegment(v *Segment) *BroadcastCreate {
 	return _c.SetSegmentID(v.ID)
@@ -707,12 +739,6 @@ func (_c *BroadcastCreate) check() error {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "Broadcast.channel": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.LinkPreview(); !ok {
-		return &ValidationError{Name: "link_preview", err: errors.New(`ent: missing required field "Broadcast.link_preview"`)}
-	}
-	if _, ok := _c.mutation.LinkTracking(); !ok {
-		return &ValidationError{Name: "link_tracking", err: errors.New(`ent: missing required field "Broadcast.link_tracking"`)}
-	}
 	if _, ok := _c.mutation.SendState(); !ok {
 		return &ValidationError{Name: "send_state", err: errors.New(`ent: missing required field "Broadcast.send_state"`)}
 	}
@@ -790,6 +816,10 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 		_spec.SetField(broadcast.FieldChannel, field.TypeEnum, value)
 		_node.Channel = value
 	}
+	if value, ok := _c.mutation.FromEmail(); ok {
+		_spec.SetField(broadcast.FieldFromEmail, field.TypeString, value)
+		_node.FromEmail = &value
+	}
 	if value, ok := _c.mutation.Subject(); ok {
 		_spec.SetField(broadcast.FieldSubject, field.TypeString, value)
 		_node.Subject = &value
@@ -805,10 +835,6 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.FromName(); ok {
 		_spec.SetField(broadcast.FieldFromName, field.TypeString, value)
 		_node.FromName = &value
-	}
-	if value, ok := _c.mutation.FromEmail(); ok {
-		_spec.SetField(broadcast.FieldFromEmail, field.TypeString, value)
-		_node.FromEmail = &value
 	}
 	if value, ok := _c.mutation.Text(); ok {
 		_spec.SetField(broadcast.FieldText, field.TypeString, value)
@@ -944,6 +970,22 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.VariantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.VariantsTable,
+			Columns: []string{broadcast.VariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

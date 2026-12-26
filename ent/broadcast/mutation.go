@@ -30,11 +30,11 @@ type Mutation struct {
 	addrevision             *int64
 	name                    *string
 	channel                 *channels.Channel
+	from_email              *emailaddress.Address
 	subject                 *string
 	preview_text            *string
 	style                   **emailblocks.Style
 	from_name               *string
-	from_email              *emailaddress.Address
 	text                    *string
 	image_url               *string
 	buttons                 *[]telegram.Button
@@ -72,6 +72,9 @@ type Mutation struct {
 	recipients              map[int64]struct{}
 	removedrecipients       map[int64]struct{}
 	clearedrecipients       bool
+	variants                map[int64]struct{}
+	removedvariants         map[int64]struct{}
+	clearedvariants         bool
 	segment                 *int64
 	clearedsegment          bool
 	integration             *int64
@@ -263,6 +266,38 @@ func (m *Mutation) ResetChannel() {
 	m.channel = nil
 }
 
+// SetFromEmail sets the "from_email" field.
+func (m *Mutation) SetFromEmail(e emailaddress.Address) {
+	m.from_email = &e
+}
+
+// FromEmail returns the value of the "from_email" field in the mutation.
+func (m *Mutation) FromEmail() (r emailaddress.Address, exists bool) {
+	v := m.from_email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFromEmail clears the value of the "from_email" field.
+func (m *Mutation) ClearFromEmail() {
+	m.from_email = nil
+	m.clearedFields[FieldFromEmail] = struct{}{}
+}
+
+// FromEmailCleared returns if the "from_email" field was cleared in this mutation.
+func (m *Mutation) FromEmailCleared() bool {
+	_, ok := m.clearedFields[FieldFromEmail]
+	return ok
+}
+
+// ResetFromEmail resets all changes to the "from_email" field.
+func (m *Mutation) ResetFromEmail() {
+	m.from_email = nil
+	delete(m.clearedFields, FieldFromEmail)
+}
+
 // SetSubject sets the "subject" field.
 func (m *Mutation) SetSubject(s string) {
 	m.subject = &s
@@ -391,38 +426,6 @@ func (m *Mutation) ResetFromName() {
 	delete(m.clearedFields, FieldFromName)
 }
 
-// SetFromEmail sets the "from_email" field.
-func (m *Mutation) SetFromEmail(e emailaddress.Address) {
-	m.from_email = &e
-}
-
-// FromEmail returns the value of the "from_email" field in the mutation.
-func (m *Mutation) FromEmail() (r emailaddress.Address, exists bool) {
-	v := m.from_email
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearFromEmail clears the value of the "from_email" field.
-func (m *Mutation) ClearFromEmail() {
-	m.from_email = nil
-	m.clearedFields[FieldFromEmail] = struct{}{}
-}
-
-// FromEmailCleared returns if the "from_email" field was cleared in this mutation.
-func (m *Mutation) FromEmailCleared() bool {
-	_, ok := m.clearedFields[FieldFromEmail]
-	return ok
-}
-
-// ResetFromEmail resets all changes to the "from_email" field.
-func (m *Mutation) ResetFromEmail() {
-	m.from_email = nil
-	delete(m.clearedFields, FieldFromEmail)
-}
-
 // SetText sets the "text" field.
 func (m *Mutation) SetText(s string) {
 	m.text = &s
@@ -549,9 +552,22 @@ func (m *Mutation) LinkPreview() (r bool, exists bool) {
 	return *v, true
 }
 
+// ClearLinkPreview clears the value of the "link_preview" field.
+func (m *Mutation) ClearLinkPreview() {
+	m.link_preview = nil
+	m.clearedFields[FieldLinkPreview] = struct{}{}
+}
+
+// LinkPreviewCleared returns if the "link_preview" field was cleared in this mutation.
+func (m *Mutation) LinkPreviewCleared() bool {
+	_, ok := m.clearedFields[FieldLinkPreview]
+	return ok
+}
+
 // ResetLinkPreview resets all changes to the "link_preview" field.
 func (m *Mutation) ResetLinkPreview() {
 	m.link_preview = nil
+	delete(m.clearedFields, FieldLinkPreview)
 }
 
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
@@ -600,9 +616,22 @@ func (m *Mutation) LinkTracking() (r bool, exists bool) {
 	return *v, true
 }
 
+// ClearLinkTracking clears the value of the "link_tracking" field.
+func (m *Mutation) ClearLinkTracking() {
+	m.link_tracking = nil
+	m.clearedFields[FieldLinkTracking] = struct{}{}
+}
+
+// LinkTrackingCleared returns if the "link_tracking" field was cleared in this mutation.
+func (m *Mutation) LinkTrackingCleared() bool {
+	_, ok := m.clearedFields[FieldLinkTracking]
+	return ok
+}
+
 // ResetLinkTracking resets all changes to the "link_tracking" field.
 func (m *Mutation) ResetLinkTracking() {
 	m.link_tracking = nil
+	delete(m.clearedFields, FieldLinkTracking)
 }
 
 // SetBody sets the "body" field.
@@ -1531,6 +1560,60 @@ func (m *Mutation) ResetRecipients() {
 	m.removedrecipients = nil
 }
 
+// AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by ids.
+func (m *Mutation) AddVariantIDs(ids ...int64) {
+	if m.variants == nil {
+		m.variants = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.variants[ids[i]] = struct{}{}
+	}
+}
+
+// ClearVariants clears the "variants" edge to the BroadcastVariant entity.
+func (m *Mutation) ClearVariants() {
+	m.clearedvariants = true
+}
+
+// VariantsCleared reports if the "variants" edge to the BroadcastVariant entity was cleared.
+func (m *Mutation) VariantsCleared() bool {
+	return m.clearedvariants
+}
+
+// RemoveVariantIDs removes the "variants" edge to the BroadcastVariant entity by IDs.
+func (m *Mutation) RemoveVariantIDs(ids ...int64) {
+	if m.removedvariants == nil {
+		m.removedvariants = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.variants, ids[i])
+		m.removedvariants[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedVariants returns the removed IDs of the "variants" edge to the BroadcastVariant entity.
+func (m *Mutation) RemovedVariantsIDs() (ids []int64) {
+	for id := range m.removedvariants {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// VariantsIDs returns the "variants" edge IDs in the mutation.
+func (m *Mutation) VariantsIDs() (ids []int64) {
+	for id := range m.variants {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetVariants resets all changes to the "variants" edge.
+func (m *Mutation) ResetVariants() {
+	m.variants = nil
+	m.clearedvariants = false
+	m.removedvariants = nil
+}
+
 // ClearSegment clears the "segment" edge to the Segment entity.
 func (m *Mutation) ClearSegment() {
 	m.clearedsegment = true
@@ -1708,6 +1791,9 @@ func (m *Mutation) Fields() []string {
 	if m.channel != nil {
 		fields = append(fields, FieldChannel)
 	}
+	if m.from_email != nil {
+		fields = append(fields, FieldFromEmail)
+	}
 	if m.subject != nil {
 		fields = append(fields, FieldSubject)
 	}
@@ -1719,9 +1805,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.from_name != nil {
 		fields = append(fields, FieldFromName)
-	}
-	if m.from_email != nil {
-		fields = append(fields, FieldFromEmail)
 	}
 	if m.text != nil {
 		fields = append(fields, FieldText)
@@ -1838,6 +1921,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case FieldChannel:
 		return m.Channel()
+	case FieldFromEmail:
+		return m.FromEmail()
 	case FieldSubject:
 		return m.Subject()
 	case FieldPreviewText:
@@ -1846,8 +1931,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Style()
 	case FieldFromName:
 		return m.FromName()
-	case FieldFromEmail:
-		return m.FromEmail()
 	case FieldText:
 		return m.Text()
 	case FieldImageURL:
@@ -1975,6 +2058,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetChannel(v)
 		return nil
+	case FieldFromEmail:
+		v, ok := value.(emailaddress.Address)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFromEmail(v)
+		return nil
 	case FieldSubject:
 		v, ok := value.(string)
 		if !ok {
@@ -2002,13 +2092,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetFromName(v)
-		return nil
-	case FieldFromEmail:
-		v, ok := value.(emailaddress.Address)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFromEmail(v)
 		return nil
 	case FieldText:
 		v, ok := value.(string)
@@ -2299,6 +2382,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldArchivedAt) {
 		fields = append(fields, FieldArchivedAt)
 	}
+	if m.FieldCleared(FieldFromEmail) {
+		fields = append(fields, FieldFromEmail)
+	}
 	if m.FieldCleared(FieldSubject) {
 		fields = append(fields, FieldSubject)
 	}
@@ -2311,9 +2397,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldFromName) {
 		fields = append(fields, FieldFromName)
 	}
-	if m.FieldCleared(FieldFromEmail) {
-		fields = append(fields, FieldFromEmail)
-	}
 	if m.FieldCleared(FieldText) {
 		fields = append(fields, FieldText)
 	}
@@ -2323,8 +2406,14 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldButtons) {
 		fields = append(fields, FieldButtons)
 	}
+	if m.FieldCleared(FieldLinkPreview) {
+		fields = append(fields, FieldLinkPreview)
+	}
 	if m.FieldCleared(FieldUnsubscribeButton) {
 		fields = append(fields, FieldUnsubscribeButton)
+	}
+	if m.FieldCleared(FieldLinkTracking) {
+		fields = append(fields, FieldLinkTracking)
 	}
 	if m.FieldCleared(FieldBody) {
 		fields = append(fields, FieldBody)
@@ -2415,6 +2504,9 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldArchivedAt:
 		m.ClearArchivedAt()
 		return nil
+	case FieldFromEmail:
+		m.ClearFromEmail()
+		return nil
 	case FieldSubject:
 		m.ClearSubject()
 		return nil
@@ -2427,9 +2519,6 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldFromName:
 		m.ClearFromName()
 		return nil
-	case FieldFromEmail:
-		m.ClearFromEmail()
-		return nil
 	case FieldText:
 		m.ClearText()
 		return nil
@@ -2439,8 +2528,14 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldButtons:
 		m.ClearButtons()
 		return nil
+	case FieldLinkPreview:
+		m.ClearLinkPreview()
+		return nil
 	case FieldUnsubscribeButton:
 		m.ClearUnsubscribeButton()
+		return nil
+	case FieldLinkTracking:
+		m.ClearLinkTracking()
 		return nil
 	case FieldBody:
 		m.ClearBody()
@@ -2543,6 +2638,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldChannel:
 		m.ResetChannel()
 		return nil
+	case FieldFromEmail:
+		m.ResetFromEmail()
+		return nil
 	case FieldSubject:
 		m.ResetSubject()
 		return nil
@@ -2554,9 +2652,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldFromName:
 		m.ResetFromName()
-		return nil
-	case FieldFromEmail:
-		m.ResetFromEmail()
 		return nil
 	case FieldText:
 		m.ResetText()
@@ -2657,12 +2752,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.recipients != nil {
 		edges = append(edges, EdgeRecipients)
+	}
+	if m.variants != nil {
+		edges = append(edges, EdgeVariants)
 	}
 	if m.segment != nil {
 		edges = append(edges, EdgeSegment)
@@ -2693,6 +2791,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeVariants:
+		ids := make([]ent.Value, 0, len(m.variants))
+		for id := range m.variants {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSegment:
 		if id := m.segment; id != nil {
 			return []ent.Value{*id}
@@ -2715,9 +2819,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.removedrecipients != nil {
 		edges = append(edges, EdgeRecipients)
+	}
+	if m.removedvariants != nil {
+		edges = append(edges, EdgeVariants)
 	}
 	return edges
 }
@@ -2732,18 +2839,27 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeVariants:
+		ids := make([]ent.Value, 0, len(m.removedvariants))
+		for id := range m.removedvariants {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedrecipients {
 		edges = append(edges, EdgeRecipients)
+	}
+	if m.clearedvariants {
+		edges = append(edges, EdgeVariants)
 	}
 	if m.clearedsegment {
 		edges = append(edges, EdgeSegment)
@@ -2768,6 +2884,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeRecipients:
 		return m.clearedrecipients
+	case EdgeVariants:
+		return m.clearedvariants
 	case EdgeSegment:
 		return m.clearedsegment
 	case EdgeIntegration:
@@ -2812,6 +2930,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeRecipients:
 		m.ResetRecipients()
+		return nil
+	case EdgeVariants:
+		m.ResetVariants()
 		return nil
 	case EdgeSegment:
 		m.ResetSegment()

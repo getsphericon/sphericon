@@ -23332,8 +23332,12 @@ type CreateEmailBroadcastInput struct {
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says; omitted is an empty subject and body from the integration's default sender.
-	Content OptEmailBroadcastContentInput `json:"content"`
+	// Sender email address: it must be on a verified Sending domain of the workspace, or the create is a
+	// 400. Null or omitted means the integration's default.
+	FromEmail OptNilEmailAddress `json:"fromEmail"`
+	// What the broadcast says, one Variant for now; omitted is an empty subject and body from the
+	// integration's default sender.
+	Variants []EmailBroadcastVariantInput `json:"variants"`
 }
 
 // GetName returns the value of Name.
@@ -23356,9 +23360,14 @@ func (s *CreateEmailBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
 }
 
-// GetContent returns the value of Content.
-func (s *CreateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
-	return s.Content
+// GetFromEmail returns the value of FromEmail.
+func (s *CreateEmailBroadcastInput) GetFromEmail() OptNilEmailAddress {
+	return s.FromEmail
+}
+
+// GetVariants returns the value of Variants.
+func (s *CreateEmailBroadcastInput) GetVariants() []EmailBroadcastVariantInput {
+	return s.Variants
 }
 
 // SetName sets the value of Name.
@@ -23381,9 +23390,14 @@ func (s *CreateEmailBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
 }
 
-// SetContent sets the value of Content.
-func (s *CreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput) {
-	s.Content = val
+// SetFromEmail sets the value of FromEmail.
+func (s *CreateEmailBroadcastInput) SetFromEmail(val OptNilEmailAddress) {
+	s.FromEmail = val
+}
+
+// SetVariants sets the value of Variants.
+func (s *CreateEmailBroadcastInput) SetVariants(val []EmailBroadcastVariantInput) {
+	s.Variants = val
 }
 
 // Sender settings submitted on creation, discriminated by `kind`.
@@ -23595,8 +23609,8 @@ type CreateSMSBroadcastInput struct {
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says; omitted is an empty text with link tracking on.
-	Content OptSMSBroadcastContentInput `json:"content"`
+	// What the broadcast says, one Variant for now; omitted is an empty text with link tracking on.
+	Variants []SMSBroadcastVariantInput `json:"variants"`
 }
 
 // GetName returns the value of Name.
@@ -23619,9 +23633,9 @@ func (s *CreateSMSBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
 }
 
-// GetContent returns the value of Content.
-func (s *CreateSMSBroadcastInput) GetContent() OptSMSBroadcastContentInput {
-	return s.Content
+// GetVariants returns the value of Variants.
+func (s *CreateSMSBroadcastInput) GetVariants() []SMSBroadcastVariantInput {
+	return s.Variants
 }
 
 // SetName sets the value of Name.
@@ -23644,9 +23658,9 @@ func (s *CreateSMSBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
 }
 
-// SetContent sets the value of Content.
-func (s *CreateSMSBroadcastInput) SetContent(val OptSMSBroadcastContentInput) {
-	s.Content = val
+// SetVariants sets the value of Variants.
+func (s *CreateSMSBroadcastInput) SetVariants(val []SMSBroadcastVariantInput) {
+	s.Variants = val
 }
 
 // Request body for creating a segment.
@@ -23766,9 +23780,9 @@ type CreateTelegramBroadcastInput struct {
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and
-	// no unsubscribe button.
-	Content OptTelegramBroadcastContentInput `json:"content"`
+	// What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons,
+	// the link preview on and no unsubscribe button.
+	Variants []TelegramBroadcastVariantInput `json:"variants"`
 }
 
 // GetName returns the value of Name.
@@ -23791,9 +23805,9 @@ func (s *CreateTelegramBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
 }
 
-// GetContent returns the value of Content.
-func (s *CreateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentInput {
-	return s.Content
+// GetVariants returns the value of Variants.
+func (s *CreateTelegramBroadcastInput) GetVariants() []TelegramBroadcastVariantInput {
+	return s.Variants
 }
 
 // SetName sets the value of Name.
@@ -23816,9 +23830,9 @@ func (s *CreateTelegramBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
 }
 
-// SetContent sets the value of Content.
-func (s *CreateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastContentInput) {
-	s.Content = val
+// SetVariants sets the value of Variants.
+func (s *CreateTelegramBroadcastInput) SetVariants(val []TelegramBroadcastVariantInput) {
+	s.Variants = val
 }
 
 // Request body for creating a template.
@@ -26710,287 +26724,19 @@ func (s *EmailBlock) init() EmailBlock {
 	return m
 }
 
-// Email's content of a Broadcast as stored.
-// Ref: #/components/schemas/EmailBroadcastContent
-type EmailBroadcastContent struct {
-	// The Channel the content is for.
-	Channel EmailBroadcastContentChannel `json:"channel"`
-	// Email subject line.
-	Subject string `json:"subject"`
-	// The line an inbox shows after the subject; empty for none.
-	PreviewText string `json:"previewText"`
-	// The message's style, copied from the Brand kit when the broadcast was made.
-	Style MessageStyle `json:"style"`
-	// Sender display name (defaults to the integration's).
-	FromName NilString `json:"fromName"`
-	// Sender email address (defaults to the integration's).
-	FromEmail NilEmailAddress `json:"fromEmail"`
-	// HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its
-	// preheader, empty while `doc` is null.
-	Body string `json:"body"`
-	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
-	// written.
-	Doc []EmailBlock `json:"doc"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *EmailBroadcastContent) GetChannel() EmailBroadcastContentChannel {
-	return s.Channel
-}
-
-// GetSubject returns the value of Subject.
-func (s *EmailBroadcastContent) GetSubject() string {
-	return s.Subject
-}
-
-// GetPreviewText returns the value of PreviewText.
-func (s *EmailBroadcastContent) GetPreviewText() string {
-	return s.PreviewText
-}
-
-// GetStyle returns the value of Style.
-func (s *EmailBroadcastContent) GetStyle() MessageStyle {
-	return s.Style
-}
-
-// GetFromName returns the value of FromName.
-func (s *EmailBroadcastContent) GetFromName() NilString {
-	return s.FromName
-}
-
-// GetFromEmail returns the value of FromEmail.
-func (s *EmailBroadcastContent) GetFromEmail() NilEmailAddress {
-	return s.FromEmail
-}
-
-// GetBody returns the value of Body.
-func (s *EmailBroadcastContent) GetBody() string {
-	return s.Body
-}
-
-// GetDoc returns the value of Doc.
-func (s *EmailBroadcastContent) GetDoc() []EmailBlock {
-	return s.Doc
-}
-
-// SetChannel sets the value of Channel.
-func (s *EmailBroadcastContent) SetChannel(val EmailBroadcastContentChannel) {
-	s.Channel = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *EmailBroadcastContent) SetSubject(val string) {
-	s.Subject = val
-}
-
-// SetPreviewText sets the value of PreviewText.
-func (s *EmailBroadcastContent) SetPreviewText(val string) {
-	s.PreviewText = val
-}
-
-// SetStyle sets the value of Style.
-func (s *EmailBroadcastContent) SetStyle(val MessageStyle) {
-	s.Style = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *EmailBroadcastContent) SetFromName(val NilString) {
-	s.FromName = val
-}
-
-// SetFromEmail sets the value of FromEmail.
-func (s *EmailBroadcastContent) SetFromEmail(val NilEmailAddress) {
-	s.FromEmail = val
-}
-
-// SetBody sets the value of Body.
-func (s *EmailBroadcastContent) SetBody(val string) {
-	s.Body = val
-}
-
-// SetDoc sets the value of Doc.
-func (s *EmailBroadcastContent) SetDoc(val []EmailBlock) {
-	s.Doc = val
-}
-
-// The Channel the content is for.
-type EmailBroadcastContentChannel string
-
-const (
-	EmailBroadcastContentChannelEmail EmailBroadcastContentChannel = "email"
-)
-
-// AllValues returns all EmailBroadcastContentChannel values.
-func (EmailBroadcastContentChannel) AllValues() []EmailBroadcastContentChannel {
-	return []EmailBroadcastContentChannel{
-		EmailBroadcastContentChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EmailBroadcastContentChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case EmailBroadcastContentChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EmailBroadcastContentChannel) UnmarshalText(data []byte) error {
-	switch EmailBroadcastContentChannel(data) {
-	case EmailBroadcastContentChannelEmail:
-		*s = EmailBroadcastContentChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on update
-// an omitted field keeps its value and null clears it.
-// Ref: #/components/schemas/EmailBroadcastContentInput
-type EmailBroadcastContentInput struct {
-	// The Channel the content is for: the Broadcast's own, which an update cannot change.
-	Channel EmailBroadcastContentInputChannel `json:"channel"`
-	// Email subject line.
-	Subject OptString `json:"subject"`
-	// The line an inbox shows after the subject; empty for none. Omitted on create is none, on update
-	// keeps the stored one.
-	PreviewText OptPreviewText `json:"previewText"`
-	// The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored
-	// one.
-	Style OptMessageStyleInput `json:"style"`
-	// Sender display name; null or omitted on create means the integration's default, null on update goes
-	// back to it.
-	FromName OptNilString `json:"fromName"`
-	// Sender email address: a new value must be on a verified Sending domain of the workspace, or the
-	// write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays
-	// editable. Null or omitted on create means the integration's default, null on update goes back to it.
-	FromEmail OptNilEmailAddress `json:"fromEmail"`
-	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
-	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
-	Doc []EmailBlock `json:"doc"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *EmailBroadcastContentInput) GetChannel() EmailBroadcastContentInputChannel {
-	return s.Channel
-}
-
-// GetSubject returns the value of Subject.
-func (s *EmailBroadcastContentInput) GetSubject() OptString {
-	return s.Subject
-}
-
-// GetPreviewText returns the value of PreviewText.
-func (s *EmailBroadcastContentInput) GetPreviewText() OptPreviewText {
-	return s.PreviewText
-}
-
-// GetStyle returns the value of Style.
-func (s *EmailBroadcastContentInput) GetStyle() OptMessageStyleInput {
-	return s.Style
-}
-
-// GetFromName returns the value of FromName.
-func (s *EmailBroadcastContentInput) GetFromName() OptNilString {
-	return s.FromName
-}
-
-// GetFromEmail returns the value of FromEmail.
-func (s *EmailBroadcastContentInput) GetFromEmail() OptNilEmailAddress {
-	return s.FromEmail
-}
-
-// GetDoc returns the value of Doc.
-func (s *EmailBroadcastContentInput) GetDoc() []EmailBlock {
-	return s.Doc
-}
-
-// SetChannel sets the value of Channel.
-func (s *EmailBroadcastContentInput) SetChannel(val EmailBroadcastContentInputChannel) {
-	s.Channel = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *EmailBroadcastContentInput) SetSubject(val OptString) {
-	s.Subject = val
-}
-
-// SetPreviewText sets the value of PreviewText.
-func (s *EmailBroadcastContentInput) SetPreviewText(val OptPreviewText) {
-	s.PreviewText = val
-}
-
-// SetStyle sets the value of Style.
-func (s *EmailBroadcastContentInput) SetStyle(val OptMessageStyleInput) {
-	s.Style = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *EmailBroadcastContentInput) SetFromName(val OptNilString) {
-	s.FromName = val
-}
-
-// SetFromEmail sets the value of FromEmail.
-func (s *EmailBroadcastContentInput) SetFromEmail(val OptNilEmailAddress) {
-	s.FromEmail = val
-}
-
-// SetDoc sets the value of Doc.
-func (s *EmailBroadcastContentInput) SetDoc(val []EmailBlock) {
-	s.Doc = val
-}
-
-// The Channel the content is for: the Broadcast's own, which an update cannot change.
-type EmailBroadcastContentInputChannel string
-
-const (
-	EmailBroadcastContentInputChannelEmail EmailBroadcastContentInputChannel = "email"
-)
-
-// AllValues returns all EmailBroadcastContentInputChannel values.
-func (EmailBroadcastContentInputChannel) AllValues() []EmailBroadcastContentInputChannel {
-	return []EmailBroadcastContentInputChannel{
-		EmailBroadcastContentInputChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EmailBroadcastContentInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case EmailBroadcastContentInputChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EmailBroadcastContentInputChannel) UnmarshalText(data []byte) error {
-	switch EmailBroadcastContentInputChannel(data) {
-	case EmailBroadcastContentInputChannelEmail:
-		*s = EmailBroadcastContentInputChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // An email broadcast.
 // Ref: #/components/schemas/EmailBroadcastResource
 type EmailBroadcastResource struct {
 	// The Channel the broadcast sends on, fixed when it was created.
 	Channel EmailBroadcastResourceChannel `json:"channel"`
+	// Sender email address; null is the integration's default.
+	FromEmail NilEmailAddress `json:"fromEmail"`
 	// Unique identifier.
 	ID EntityID `json:"id"`
 	// Internal broadcast name.
 	Name string `json:"name"`
-	// What the broadcast says, in the shape of its Channel.
-	Content EmailBroadcastContent `json:"content"`
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	Variants []EmailBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
 	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
 	// the segment's latest version (`segmentVersion`), which its recipients are resolved from.
@@ -27029,6 +26775,11 @@ func (s *EmailBroadcastResource) GetChannel() EmailBroadcastResourceChannel {
 	return s.Channel
 }
 
+// GetFromEmail returns the value of FromEmail.
+func (s *EmailBroadcastResource) GetFromEmail() NilEmailAddress {
+	return s.FromEmail
+}
+
 // GetID returns the value of ID.
 func (s *EmailBroadcastResource) GetID() EntityID {
 	return s.ID
@@ -27039,9 +26790,9 @@ func (s *EmailBroadcastResource) GetName() string {
 	return s.Name
 }
 
-// GetContent returns the value of Content.
-func (s *EmailBroadcastResource) GetContent() EmailBroadcastContent {
-	return s.Content
+// GetVariants returns the value of Variants.
+func (s *EmailBroadcastResource) GetVariants() []EmailBroadcastVariant {
+	return s.Variants
 }
 
 // GetSegmentID returns the value of SegmentID.
@@ -27104,6 +26855,11 @@ func (s *EmailBroadcastResource) SetChannel(val EmailBroadcastResourceChannel) {
 	s.Channel = val
 }
 
+// SetFromEmail sets the value of FromEmail.
+func (s *EmailBroadcastResource) SetFromEmail(val NilEmailAddress) {
+	s.FromEmail = val
+}
+
 // SetID sets the value of ID.
 func (s *EmailBroadcastResource) SetID(val EntityID) {
 	s.ID = val
@@ -27114,9 +26870,9 @@ func (s *EmailBroadcastResource) SetName(val string) {
 	s.Name = val
 }
 
-// SetContent sets the value of Content.
-func (s *EmailBroadcastResource) SetContent(val EmailBroadcastContent) {
-	s.Content = val
+// SetVariants sets the value of Variants.
+func (s *EmailBroadcastResource) SetVariants(val []EmailBroadcastVariant) {
+	s.Variants = val
 }
 
 // SetSegmentID sets the value of SegmentID.
@@ -27244,6 +27000,262 @@ func (s *EmailBroadcastResourceHeaders) SetLocation(val string) {
 // SetResponse sets the value of Response.
 func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) {
 	s.Response = val
+}
+
+// A Variant of an Email Broadcast as stored: Email's content (ADR 0152).
+// Ref: #/components/schemas/EmailBroadcastVariant
+type EmailBroadcastVariant struct {
+	// The Variant's id, which an update may send back.
+	ID EntityID `json:"id"`
+	// The Channel the content is for.
+	Channel EmailBroadcastVariantChannel `json:"channel"`
+	// Email subject line.
+	Subject string `json:"subject"`
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText string `json:"previewText"`
+	// The message's style, copied from the Brand kit when the broadcast was made.
+	Style MessageStyle `json:"style"`
+	// Sender display name (defaults to the integration's).
+	FromName NilString `json:"fromName"`
+	// HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its
+	// preheader, empty while `doc` is null.
+	Body string `json:"body"`
+	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
+	// written.
+	Doc []EmailBlock `json:"doc"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailBroadcastVariant) GetID() EntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailBroadcastVariant) GetChannel() EmailBroadcastVariantChannel {
+	return s.Channel
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailBroadcastVariant) GetSubject() string {
+	return s.Subject
+}
+
+// GetPreviewText returns the value of PreviewText.
+func (s *EmailBroadcastVariant) GetPreviewText() string {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *EmailBroadcastVariant) GetStyle() MessageStyle {
+	return s.Style
+}
+
+// GetFromName returns the value of FromName.
+func (s *EmailBroadcastVariant) GetFromName() NilString {
+	return s.FromName
+}
+
+// GetBody returns the value of Body.
+func (s *EmailBroadcastVariant) GetBody() string {
+	return s.Body
+}
+
+// GetDoc returns the value of Doc.
+func (s *EmailBroadcastVariant) GetDoc() []EmailBlock {
+	return s.Doc
+}
+
+// SetID sets the value of ID.
+func (s *EmailBroadcastVariant) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailBroadcastVariant) SetChannel(val EmailBroadcastVariantChannel) {
+	s.Channel = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailBroadcastVariant) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetPreviewText sets the value of PreviewText.
+func (s *EmailBroadcastVariant) SetPreviewText(val string) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *EmailBroadcastVariant) SetStyle(val MessageStyle) {
+	s.Style = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *EmailBroadcastVariant) SetFromName(val NilString) {
+	s.FromName = val
+}
+
+// SetBody sets the value of Body.
+func (s *EmailBroadcastVariant) SetBody(val string) {
+	s.Body = val
+}
+
+// SetDoc sets the value of Doc.
+func (s *EmailBroadcastVariant) SetDoc(val []EmailBlock) {
+	s.Doc = val
+}
+
+// The Channel the content is for.
+type EmailBroadcastVariantChannel string
+
+const (
+	EmailBroadcastVariantChannelEmail EmailBroadcastVariantChannel = "email"
+)
+
+// AllValues returns all EmailBroadcastVariantChannel values.
+func (EmailBroadcastVariantChannel) AllValues() []EmailBroadcastVariantChannel {
+	return []EmailBroadcastVariantChannel{
+		EmailBroadcastVariantChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailBroadcastVariantChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailBroadcastVariantChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailBroadcastVariantChannel) UnmarshalText(data []byte) error {
+	switch EmailBroadcastVariantChannel(data) {
+	case EmailBroadcastVariantChannelEmail:
+		*s = EmailBroadcastVariantChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The content of an Email Broadcast's Variant (ADR 0078, ADR 0152). On create an omitted field takes
+// its default; on update an omitted field keeps its value and null clears it.
+// Ref: #/components/schemas/EmailBroadcastVariantInput
+type EmailBroadcastVariantInput struct {
+	// The Channel the content is for: the Broadcast's own, which an update cannot change.
+	Channel EmailBroadcastVariantInputChannel `json:"channel"`
+	// Email subject line.
+	Subject OptString `json:"subject"`
+	// The line an inbox shows after the subject; empty for none. Omitted on create is none, on update
+	// keeps the stored one.
+	PreviewText OptPreviewText `json:"previewText"`
+	// The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored
+	// one.
+	Style OptMessageStyleInput `json:"style"`
+	// Sender display name; null or omitted on create means the integration's default, null on update goes
+	// back to it.
+	FromName OptNilString `json:"fromName"`
+	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
+	// the body from them, the subject and the preview text in the same save; an invalid document or style
+	// is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
+	Doc []EmailBlock `json:"doc"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailBroadcastVariantInput) GetChannel() EmailBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailBroadcastVariantInput) GetSubject() OptString {
+	return s.Subject
+}
+
+// GetPreviewText returns the value of PreviewText.
+func (s *EmailBroadcastVariantInput) GetPreviewText() OptPreviewText {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *EmailBroadcastVariantInput) GetStyle() OptMessageStyleInput {
+	return s.Style
+}
+
+// GetFromName returns the value of FromName.
+func (s *EmailBroadcastVariantInput) GetFromName() OptNilString {
+	return s.FromName
+}
+
+// GetDoc returns the value of Doc.
+func (s *EmailBroadcastVariantInput) GetDoc() []EmailBlock {
+	return s.Doc
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailBroadcastVariantInput) SetChannel(val EmailBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailBroadcastVariantInput) SetSubject(val OptString) {
+	s.Subject = val
+}
+
+// SetPreviewText sets the value of PreviewText.
+func (s *EmailBroadcastVariantInput) SetPreviewText(val OptPreviewText) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *EmailBroadcastVariantInput) SetStyle(val OptMessageStyleInput) {
+	s.Style = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *EmailBroadcastVariantInput) SetFromName(val OptNilString) {
+	s.FromName = val
+}
+
+// SetDoc sets the value of Doc.
+func (s *EmailBroadcastVariantInput) SetDoc(val []EmailBlock) {
+	s.Doc = val
+}
+
+// The Channel the content is for: the Broadcast's own, which an update cannot change.
+type EmailBroadcastVariantInputChannel string
+
+const (
+	EmailBroadcastVariantInputChannelEmail EmailBroadcastVariantInputChannel = "email"
+)
+
+// AllValues returns all EmailBroadcastVariantInputChannel values.
+func (EmailBroadcastVariantInputChannel) AllValues() []EmailBroadcastVariantInputChannel {
+	return []EmailBroadcastVariantInputChannel{
+		EmailBroadcastVariantInputChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailBroadcastVariantInputChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch EmailBroadcastVariantInputChannel(data) {
+	case EmailBroadcastVariantInputChannelEmail:
+		*s = EmailBroadcastVariantInputChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // EmailBroadcastsDeleteSegmentNoContent is response for EmailBroadcastsDeleteSegment operation.
@@ -44882,71 +44894,6 @@ func (o OptEmailAddress) Ptr() *EmailAddress {
 	return &v
 }
 
-// NewOptEmailBroadcastContentInput returns new OptEmailBroadcastContentInput with value set to v.
-func NewOptEmailBroadcastContentInput(v EmailBroadcastContentInput) OptEmailBroadcastContentInput {
-	return OptEmailBroadcastContentInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptEmailBroadcastContentInput is optional EmailBroadcastContentInput.
-type OptEmailBroadcastContentInput struct {
-	Value EmailBroadcastContentInput
-	Set   bool
-}
-
-// IsSet returns true if OptEmailBroadcastContentInput was set.
-func (o OptEmailBroadcastContentInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptEmailBroadcastContentInput) Reset() {
-	var v EmailBroadcastContentInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptEmailBroadcastContentInput) SetTo(v EmailBroadcastContentInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptEmailBroadcastContentInput) Get() (v EmailBroadcastContentInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptEmailBroadcastContentInput) Or(d EmailBroadcastContentInput) EmailBroadcastContentInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptEmailBroadcastContentInputFromPtr returns new OptEmailBroadcastContentInput with value set to *v.
-//
-// A nil v is not set.
-func NewOptEmailBroadcastContentInputFromPtr(v *EmailBroadcastContentInput) OptEmailBroadcastContentInput {
-	if v == nil {
-		return OptEmailBroadcastContentInput{}
-	}
-	return NewOptEmailBroadcastContentInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptEmailBroadcastContentInput) Ptr() *EmailBroadcastContentInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptEngagementTrackingObservationInput returns new OptEngagementTrackingObservationInput with value set to v.
 func NewOptEngagementTrackingObservationInput(v EngagementTrackingObservationInput) OptEngagementTrackingObservationInput {
 	return OptEngagementTrackingObservationInput{
@@ -49289,71 +49236,6 @@ func (o OptRuleConditionInput) Ptr() *RuleConditionInput {
 	return &v
 }
 
-// NewOptSMSBroadcastContentInput returns new OptSMSBroadcastContentInput with value set to v.
-func NewOptSMSBroadcastContentInput(v SMSBroadcastContentInput) OptSMSBroadcastContentInput {
-	return OptSMSBroadcastContentInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSMSBroadcastContentInput is optional SMSBroadcastContentInput.
-type OptSMSBroadcastContentInput struct {
-	Value SMSBroadcastContentInput
-	Set   bool
-}
-
-// IsSet returns true if OptSMSBroadcastContentInput was set.
-func (o OptSMSBroadcastContentInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSMSBroadcastContentInput) Reset() {
-	var v SMSBroadcastContentInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSMSBroadcastContentInput) SetTo(v SMSBroadcastContentInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSMSBroadcastContentInput) Get() (v SMSBroadcastContentInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSMSBroadcastContentInput) Or(d SMSBroadcastContentInput) SMSBroadcastContentInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSMSBroadcastContentInputFromPtr returns new OptSMSBroadcastContentInput with value set to *v.
-//
-// A nil v is not set.
-func NewOptSMSBroadcastContentInputFromPtr(v *SMSBroadcastContentInput) OptSMSBroadcastContentInput {
-	if v == nil {
-		return OptSMSBroadcastContentInput{}
-	}
-	return NewOptSMSBroadcastContentInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSMSBroadcastContentInput) Ptr() *SMSBroadcastContentInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptSegmentConditionInput returns new OptSegmentConditionInput with value set to v.
 func NewOptSegmentConditionInput(v SegmentConditionInput) OptSegmentConditionInput {
 	return OptSegmentConditionInput{
@@ -50127,71 +50009,6 @@ func NewOptSyncRunSkippedRecordFromPtr(v *SyncRunSkippedRecord) OptSyncRunSkippe
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSyncRunSkippedRecord) Ptr() *SyncRunSkippedRecord {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptTelegramBroadcastContentInput returns new OptTelegramBroadcastContentInput with value set to v.
-func NewOptTelegramBroadcastContentInput(v TelegramBroadcastContentInput) OptTelegramBroadcastContentInput {
-	return OptTelegramBroadcastContentInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptTelegramBroadcastContentInput is optional TelegramBroadcastContentInput.
-type OptTelegramBroadcastContentInput struct {
-	Value TelegramBroadcastContentInput
-	Set   bool
-}
-
-// IsSet returns true if OptTelegramBroadcastContentInput was set.
-func (o OptTelegramBroadcastContentInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptTelegramBroadcastContentInput) Reset() {
-	var v TelegramBroadcastContentInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptTelegramBroadcastContentInput) SetTo(v TelegramBroadcastContentInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptTelegramBroadcastContentInput) Get() (v TelegramBroadcastContentInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptTelegramBroadcastContentInput) Or(d TelegramBroadcastContentInput) TelegramBroadcastContentInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptTelegramBroadcastContentInputFromPtr returns new OptTelegramBroadcastContentInput with value set to *v.
-//
-// A nil v is not set.
-func NewOptTelegramBroadcastContentInputFromPtr(v *TelegramBroadcastContentInput) OptTelegramBroadcastContentInput {
-	if v == nil {
-		return OptTelegramBroadcastContentInput{}
-	}
-	return NewOptTelegramBroadcastContentInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptTelegramBroadcastContentInput) Ptr() *TelegramBroadcastContentInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -59939,162 +59756,6 @@ func (s *RulesGetOKHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
 
-// SMS's content of a Broadcast as stored.
-// Ref: #/components/schemas/SmsBroadcastContent
-type SMSBroadcastContent struct {
-	// The Channel the content is for.
-	Channel SMSBroadcastContentChannel `json:"channel"`
-	// The text, plain, with Liquid merge tags.
-	Text string `json:"text"`
-	// Whether each link of the text goes out as a short tracked link.
-	LinkTracking bool `json:"linkTracking"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *SMSBroadcastContent) GetChannel() SMSBroadcastContentChannel {
-	return s.Channel
-}
-
-// GetText returns the value of Text.
-func (s *SMSBroadcastContent) GetText() string {
-	return s.Text
-}
-
-// GetLinkTracking returns the value of LinkTracking.
-func (s *SMSBroadcastContent) GetLinkTracking() bool {
-	return s.LinkTracking
-}
-
-// SetChannel sets the value of Channel.
-func (s *SMSBroadcastContent) SetChannel(val SMSBroadcastContentChannel) {
-	s.Channel = val
-}
-
-// SetText sets the value of Text.
-func (s *SMSBroadcastContent) SetText(val string) {
-	s.Text = val
-}
-
-// SetLinkTracking sets the value of LinkTracking.
-func (s *SMSBroadcastContent) SetLinkTracking(val bool) {
-	s.LinkTracking = val
-}
-
-// The Channel the content is for.
-type SMSBroadcastContentChannel string
-
-const (
-	SMSBroadcastContentChannelSMS SMSBroadcastContentChannel = "sms"
-)
-
-// AllValues returns all SMSBroadcastContentChannel values.
-func (SMSBroadcastContentChannel) AllValues() []SMSBroadcastContentChannel {
-	return []SMSBroadcastContentChannel{
-		SMSBroadcastContentChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SMSBroadcastContentChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SMSBroadcastContentChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SMSBroadcastContentChannel) UnmarshalText(data []byte) error {
-	switch SMSBroadcastContentChannel(data) {
-	case SMSBroadcastContentChannelSMS:
-		*s = SMSBroadcastContentChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an
-// omitted field takes its default (an empty text, link tracking on); on update an omitted field keeps
-// its value.
-// Ref: #/components/schemas/SmsBroadcastContentInput
-type SMSBroadcastContentInput struct {
-	// The Channel the content is for: the Broadcast's own, which an update cannot change.
-	Channel SMSBroadcastContentInputChannel `json:"channel"`
-	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
-	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
-	Text OptString `json:"text"`
-	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
-	// clicks record `message.clicked` (ADR 0083). On when omitted.
-	LinkTracking OptBool `json:"linkTracking"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *SMSBroadcastContentInput) GetChannel() SMSBroadcastContentInputChannel {
-	return s.Channel
-}
-
-// GetText returns the value of Text.
-func (s *SMSBroadcastContentInput) GetText() OptString {
-	return s.Text
-}
-
-// GetLinkTracking returns the value of LinkTracking.
-func (s *SMSBroadcastContentInput) GetLinkTracking() OptBool {
-	return s.LinkTracking
-}
-
-// SetChannel sets the value of Channel.
-func (s *SMSBroadcastContentInput) SetChannel(val SMSBroadcastContentInputChannel) {
-	s.Channel = val
-}
-
-// SetText sets the value of Text.
-func (s *SMSBroadcastContentInput) SetText(val OptString) {
-	s.Text = val
-}
-
-// SetLinkTracking sets the value of LinkTracking.
-func (s *SMSBroadcastContentInput) SetLinkTracking(val OptBool) {
-	s.LinkTracking = val
-}
-
-// The Channel the content is for: the Broadcast's own, which an update cannot change.
-type SMSBroadcastContentInputChannel string
-
-const (
-	SMSBroadcastContentInputChannelSMS SMSBroadcastContentInputChannel = "sms"
-)
-
-// AllValues returns all SMSBroadcastContentInputChannel values.
-func (SMSBroadcastContentInputChannel) AllValues() []SMSBroadcastContentInputChannel {
-	return []SMSBroadcastContentInputChannel{
-		SMSBroadcastContentInputChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SMSBroadcastContentInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SMSBroadcastContentInputChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SMSBroadcastContentInputChannel) UnmarshalText(data []byte) error {
-	switch SMSBroadcastContentInputChannel(data) {
-	case SMSBroadcastContentInputChannelSMS:
-		*s = SMSBroadcastContentInputChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // An SMS broadcast.
 // Ref: #/components/schemas/SmsBroadcastResource
 type SMSBroadcastResource struct {
@@ -60104,8 +59765,8 @@ type SMSBroadcastResource struct {
 	ID EntityID `json:"id"`
 	// Internal broadcast name.
 	Name string `json:"name"`
-	// What the broadcast says, in the shape of its Channel.
-	Content SMSBroadcastContent `json:"content"`
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	Variants []SMSBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
 	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
 	// the segment's latest version (`segmentVersion`), which its recipients are resolved from.
@@ -60154,9 +59815,9 @@ func (s *SMSBroadcastResource) GetName() string {
 	return s.Name
 }
 
-// GetContent returns the value of Content.
-func (s *SMSBroadcastResource) GetContent() SMSBroadcastContent {
-	return s.Content
+// GetVariants returns the value of Variants.
+func (s *SMSBroadcastResource) GetVariants() []SMSBroadcastVariant {
+	return s.Variants
 }
 
 // GetSegmentID returns the value of SegmentID.
@@ -60229,9 +59890,9 @@ func (s *SMSBroadcastResource) SetName(val string) {
 	s.Name = val
 }
 
-// SetContent sets the value of Content.
-func (s *SMSBroadcastResource) SetContent(val SMSBroadcastContent) {
-	s.Content = val
+// SetVariants sets the value of Variants.
+func (s *SMSBroadcastResource) SetVariants(val []SMSBroadcastVariant) {
+	s.Variants = val
 }
 
 // SetSegmentID sets the value of SegmentID.
@@ -60359,6 +60020,174 @@ func (s *SMSBroadcastResourceHeaders) SetLocation(val string) {
 // SetResponse sets the value of Response.
 func (s *SMSBroadcastResourceHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
+}
+
+// A Variant of an SMS Broadcast as stored: SMS's content (ADR 0152).
+// Ref: #/components/schemas/SmsBroadcastVariant
+type SMSBroadcastVariant struct {
+	// The Variant's id, which an update may send back.
+	ID EntityID `json:"id"`
+	// The Channel the content is for.
+	Channel SMSBroadcastVariantChannel `json:"channel"`
+	// The text, plain, with Liquid merge tags.
+	Text string `json:"text"`
+	// Whether each link of the text goes out as a short tracked link.
+	LinkTracking bool `json:"linkTracking"`
+}
+
+// GetID returns the value of ID.
+func (s *SMSBroadcastVariant) GetID() EntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSBroadcastVariant) GetChannel() SMSBroadcastVariantChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SMSBroadcastVariant) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SMSBroadcastVariant) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// SetID sets the value of ID.
+func (s *SMSBroadcastVariant) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSBroadcastVariant) SetChannel(val SMSBroadcastVariantChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SMSBroadcastVariant) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SMSBroadcastVariant) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// The Channel the content is for.
+type SMSBroadcastVariantChannel string
+
+const (
+	SMSBroadcastVariantChannelSMS SMSBroadcastVariantChannel = "sms"
+)
+
+// AllValues returns all SMSBroadcastVariantChannel values.
+func (SMSBroadcastVariantChannel) AllValues() []SMSBroadcastVariantChannel {
+	return []SMSBroadcastVariantChannel{
+		SMSBroadcastVariantChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSBroadcastVariantChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSBroadcastVariantChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSBroadcastVariantChannel) UnmarshalText(data []byte) error {
+	switch SMSBroadcastVariantChannel(data) {
+	case SMSBroadcastVariantChannelSMS:
+		*s = SMSBroadcastVariantChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The content of an SMS Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as an SMS
+// step. On create an omitted field takes its default (an empty text, link tracking on); on update an
+// omitted field keeps its value.
+// Ref: #/components/schemas/SmsBroadcastVariantInput
+type SMSBroadcastVariantInput struct {
+	// The Channel the content is for: the Broadcast's own, which an update cannot change.
+	Channel SMSBroadcastVariantInputChannel `json:"channel"`
+	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
+	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
+	Text OptString `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
+	// clicks record `message.clicked` (ADR 0083). On when omitted.
+	LinkTracking OptBool `json:"linkTracking"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSBroadcastVariantInput) GetChannel() SMSBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SMSBroadcastVariantInput) GetText() OptString {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SMSBroadcastVariantInput) GetLinkTracking() OptBool {
+	return s.LinkTracking
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSBroadcastVariantInput) SetChannel(val SMSBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SMSBroadcastVariantInput) SetText(val OptString) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SMSBroadcastVariantInput) SetLinkTracking(val OptBool) {
+	s.LinkTracking = val
+}
+
+// The Channel the content is for: the Broadcast's own, which an update cannot change.
+type SMSBroadcastVariantInputChannel string
+
+const (
+	SMSBroadcastVariantInputChannelSMS SMSBroadcastVariantInputChannel = "sms"
+)
+
+// AllValues returns all SMSBroadcastVariantInputChannel values.
+func (SMSBroadcastVariantInputChannel) AllValues() []SMSBroadcastVariantInputChannel {
+	return []SMSBroadcastVariantInputChannel{
+		SMSBroadcastVariantInputChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSBroadcastVariantInputChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch SMSBroadcastVariantInputChannel(data) {
+	case SMSBroadcastVariantInputChannelSMS:
+		*s = SMSBroadcastVariantInputChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // SMSBroadcastsDeleteSegmentNoContent is response for SMSBroadcastsDeleteSegment operation.
@@ -68616,236 +68445,6 @@ type TagsDeleteNoContent struct{}
 // TagsRemoveNoContent is response for TagsRemove operation.
 type TagsRemoveNoContent struct{}
 
-// Telegram's content of a Broadcast as stored.
-// Ref: #/components/schemas/TelegramBroadcastContent
-type TelegramBroadcastContent struct {
-	// The Channel the content is for.
-	Channel TelegramBroadcastContentChannel `json:"channel"`
-	// The message text in Telegram's HTML subset, with Liquid merge tags.
-	Text string `json:"text"`
-	// The https image sent with the message, its caption being the text; null for a text message.
-	ImageURL NilString `json:"imageUrl"`
-	// The link buttons under the message, one per row, in order.
-	Buttons []TelegramButton `json:"buttons"`
-	// Whether a link in the text unfolds a preview.
-	LinkPreview bool `json:"linkPreview"`
-	// The label of the unsubscribe button under the message; null for none.
-	UnsubscribeButton NilString `json:"unsubscribeButton"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *TelegramBroadcastContent) GetChannel() TelegramBroadcastContentChannel {
-	return s.Channel
-}
-
-// GetText returns the value of Text.
-func (s *TelegramBroadcastContent) GetText() string {
-	return s.Text
-}
-
-// GetImageURL returns the value of ImageURL.
-func (s *TelegramBroadcastContent) GetImageURL() NilString {
-	return s.ImageURL
-}
-
-// GetButtons returns the value of Buttons.
-func (s *TelegramBroadcastContent) GetButtons() []TelegramButton {
-	return s.Buttons
-}
-
-// GetLinkPreview returns the value of LinkPreview.
-func (s *TelegramBroadcastContent) GetLinkPreview() bool {
-	return s.LinkPreview
-}
-
-// GetUnsubscribeButton returns the value of UnsubscribeButton.
-func (s *TelegramBroadcastContent) GetUnsubscribeButton() NilString {
-	return s.UnsubscribeButton
-}
-
-// SetChannel sets the value of Channel.
-func (s *TelegramBroadcastContent) SetChannel(val TelegramBroadcastContentChannel) {
-	s.Channel = val
-}
-
-// SetText sets the value of Text.
-func (s *TelegramBroadcastContent) SetText(val string) {
-	s.Text = val
-}
-
-// SetImageURL sets the value of ImageURL.
-func (s *TelegramBroadcastContent) SetImageURL(val NilString) {
-	s.ImageURL = val
-}
-
-// SetButtons sets the value of Buttons.
-func (s *TelegramBroadcastContent) SetButtons(val []TelegramButton) {
-	s.Buttons = val
-}
-
-// SetLinkPreview sets the value of LinkPreview.
-func (s *TelegramBroadcastContent) SetLinkPreview(val bool) {
-	s.LinkPreview = val
-}
-
-// SetUnsubscribeButton sets the value of UnsubscribeButton.
-func (s *TelegramBroadcastContent) SetUnsubscribeButton(val NilString) {
-	s.UnsubscribeButton = val
-}
-
-// The Channel the content is for.
-type TelegramBroadcastContentChannel string
-
-const (
-	TelegramBroadcastContentChannelTelegram TelegramBroadcastContentChannel = "telegram"
-)
-
-// AllValues returns all TelegramBroadcastContentChannel values.
-func (TelegramBroadcastContentChannel) AllValues() []TelegramBroadcastContentChannel {
-	return []TelegramBroadcastContentChannel{
-		TelegramBroadcastContentChannelTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramBroadcastContentChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramBroadcastContentChannelTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramBroadcastContentChannel) UnmarshalText(data []byte) error {
-	switch TelegramBroadcastContentChannel(data) {
-	case TelegramBroadcastContentChannelTelegram:
-		*s = TelegramBroadcastContentChannelTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Telegram's content of a Broadcast (ADR 0078), the same Message content as a Telegram step. On create
-// an omitted field takes its default (an empty text, no image, no buttons, the link preview on, no
-// unsubscribe button); on update an omitted field keeps its value.
-// Ref: #/components/schemas/TelegramBroadcastContentInput
-type TelegramBroadcastContentInput struct {
-	// The Channel the content is for: the Broadcast's own, which an update cannot change.
-	Channel TelegramBroadcastContentInputChannel `json:"channel"`
-	// The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with
-	// Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is
-	// appended to it.
-	Text OptString `json:"text"`
-	// An https image sent with the message; the text becomes its caption, of at most 1024 characters as
-	// written. An empty string removes the image.
-	ImageURL OptString `json:"imageUrl"`
-	// Up to 8 link buttons under the message, one per row, in order. An empty list removes them.
-	Buttons []TelegramButtonInput `json:"buttons"`
-	// Whether a link in the text unfolds a preview. On when omitted; no effect with an image.
-	LinkPreview OptBool `json:"linkPreview"`
-	// The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the
-	// person's Channel-wide Telegram opt-out. An empty string removes the button.
-	UnsubscribeButton OptString `json:"unsubscribeButton"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *TelegramBroadcastContentInput) GetChannel() TelegramBroadcastContentInputChannel {
-	return s.Channel
-}
-
-// GetText returns the value of Text.
-func (s *TelegramBroadcastContentInput) GetText() OptString {
-	return s.Text
-}
-
-// GetImageURL returns the value of ImageURL.
-func (s *TelegramBroadcastContentInput) GetImageURL() OptString {
-	return s.ImageURL
-}
-
-// GetButtons returns the value of Buttons.
-func (s *TelegramBroadcastContentInput) GetButtons() []TelegramButtonInput {
-	return s.Buttons
-}
-
-// GetLinkPreview returns the value of LinkPreview.
-func (s *TelegramBroadcastContentInput) GetLinkPreview() OptBool {
-	return s.LinkPreview
-}
-
-// GetUnsubscribeButton returns the value of UnsubscribeButton.
-func (s *TelegramBroadcastContentInput) GetUnsubscribeButton() OptString {
-	return s.UnsubscribeButton
-}
-
-// SetChannel sets the value of Channel.
-func (s *TelegramBroadcastContentInput) SetChannel(val TelegramBroadcastContentInputChannel) {
-	s.Channel = val
-}
-
-// SetText sets the value of Text.
-func (s *TelegramBroadcastContentInput) SetText(val OptString) {
-	s.Text = val
-}
-
-// SetImageURL sets the value of ImageURL.
-func (s *TelegramBroadcastContentInput) SetImageURL(val OptString) {
-	s.ImageURL = val
-}
-
-// SetButtons sets the value of Buttons.
-func (s *TelegramBroadcastContentInput) SetButtons(val []TelegramButtonInput) {
-	s.Buttons = val
-}
-
-// SetLinkPreview sets the value of LinkPreview.
-func (s *TelegramBroadcastContentInput) SetLinkPreview(val OptBool) {
-	s.LinkPreview = val
-}
-
-// SetUnsubscribeButton sets the value of UnsubscribeButton.
-func (s *TelegramBroadcastContentInput) SetUnsubscribeButton(val OptString) {
-	s.UnsubscribeButton = val
-}
-
-// The Channel the content is for: the Broadcast's own, which an update cannot change.
-type TelegramBroadcastContentInputChannel string
-
-const (
-	TelegramBroadcastContentInputChannelTelegram TelegramBroadcastContentInputChannel = "telegram"
-)
-
-// AllValues returns all TelegramBroadcastContentInputChannel values.
-func (TelegramBroadcastContentInputChannel) AllValues() []TelegramBroadcastContentInputChannel {
-	return []TelegramBroadcastContentInputChannel{
-		TelegramBroadcastContentInputChannelTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramBroadcastContentInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramBroadcastContentInputChannelTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramBroadcastContentInputChannel) UnmarshalText(data []byte) error {
-	switch TelegramBroadcastContentInputChannel(data) {
-	case TelegramBroadcastContentInputChannelTelegram:
-		*s = TelegramBroadcastContentInputChannelTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A Telegram broadcast.
 // Ref: #/components/schemas/TelegramBroadcastResource
 type TelegramBroadcastResource struct {
@@ -68855,8 +68454,8 @@ type TelegramBroadcastResource struct {
 	ID EntityID `json:"id"`
 	// Internal broadcast name.
 	Name string `json:"name"`
-	// What the broadcast says, in the shape of its Channel.
-	Content TelegramBroadcastContent `json:"content"`
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	Variants []TelegramBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
 	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
 	// the segment's latest version (`segmentVersion`), which its recipients are resolved from.
@@ -68905,9 +68504,9 @@ func (s *TelegramBroadcastResource) GetName() string {
 	return s.Name
 }
 
-// GetContent returns the value of Content.
-func (s *TelegramBroadcastResource) GetContent() TelegramBroadcastContent {
-	return s.Content
+// GetVariants returns the value of Variants.
+func (s *TelegramBroadcastResource) GetVariants() []TelegramBroadcastVariant {
+	return s.Variants
 }
 
 // GetSegmentID returns the value of SegmentID.
@@ -68980,9 +68579,9 @@ func (s *TelegramBroadcastResource) SetName(val string) {
 	s.Name = val
 }
 
-// SetContent sets the value of Content.
-func (s *TelegramBroadcastResource) SetContent(val TelegramBroadcastContent) {
-	s.Content = val
+// SetVariants sets the value of Variants.
+func (s *TelegramBroadcastResource) SetVariants(val []TelegramBroadcastVariant) {
+	s.Variants = val
 }
 
 // SetSegmentID sets the value of SegmentID.
@@ -69110,6 +68709,248 @@ func (s *TelegramBroadcastResourceHeaders) SetLocation(val string) {
 // SetResponse sets the value of Response.
 func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastResource) {
 	s.Response = val
+}
+
+// A Variant of a Telegram Broadcast as stored: Telegram's content (ADR 0152).
+// Ref: #/components/schemas/TelegramBroadcastVariant
+type TelegramBroadcastVariant struct {
+	// The Variant's id, which an update may send back.
+	ID EntityID `json:"id"`
+	// The Channel the content is for.
+	Channel TelegramBroadcastVariantChannel `json:"channel"`
+	// The message text in Telegram's HTML subset, with Liquid merge tags.
+	Text string `json:"text"`
+	// The https image sent with the message, its caption being the text; null for a text message.
+	ImageURL NilString `json:"imageUrl"`
+	// The link buttons under the message, one per row, in order.
+	Buttons []TelegramButton `json:"buttons"`
+	// Whether a link in the text unfolds a preview.
+	LinkPreview bool `json:"linkPreview"`
+	// The label of the unsubscribe button under the message; null for none.
+	UnsubscribeButton NilString `json:"unsubscribeButton"`
+}
+
+// GetID returns the value of ID.
+func (s *TelegramBroadcastVariant) GetID() EntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramBroadcastVariant) GetChannel() TelegramBroadcastVariantChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *TelegramBroadcastVariant) GetText() string {
+	return s.Text
+}
+
+// GetImageURL returns the value of ImageURL.
+func (s *TelegramBroadcastVariant) GetImageURL() NilString {
+	return s.ImageURL
+}
+
+// GetButtons returns the value of Buttons.
+func (s *TelegramBroadcastVariant) GetButtons() []TelegramButton {
+	return s.Buttons
+}
+
+// GetLinkPreview returns the value of LinkPreview.
+func (s *TelegramBroadcastVariant) GetLinkPreview() bool {
+	return s.LinkPreview
+}
+
+// GetUnsubscribeButton returns the value of UnsubscribeButton.
+func (s *TelegramBroadcastVariant) GetUnsubscribeButton() NilString {
+	return s.UnsubscribeButton
+}
+
+// SetID sets the value of ID.
+func (s *TelegramBroadcastVariant) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramBroadcastVariant) SetChannel(val TelegramBroadcastVariantChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *TelegramBroadcastVariant) SetText(val string) {
+	s.Text = val
+}
+
+// SetImageURL sets the value of ImageURL.
+func (s *TelegramBroadcastVariant) SetImageURL(val NilString) {
+	s.ImageURL = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *TelegramBroadcastVariant) SetButtons(val []TelegramButton) {
+	s.Buttons = val
+}
+
+// SetLinkPreview sets the value of LinkPreview.
+func (s *TelegramBroadcastVariant) SetLinkPreview(val bool) {
+	s.LinkPreview = val
+}
+
+// SetUnsubscribeButton sets the value of UnsubscribeButton.
+func (s *TelegramBroadcastVariant) SetUnsubscribeButton(val NilString) {
+	s.UnsubscribeButton = val
+}
+
+// The Channel the content is for.
+type TelegramBroadcastVariantChannel string
+
+const (
+	TelegramBroadcastVariantChannelTelegram TelegramBroadcastVariantChannel = "telegram"
+)
+
+// AllValues returns all TelegramBroadcastVariantChannel values.
+func (TelegramBroadcastVariantChannel) AllValues() []TelegramBroadcastVariantChannel {
+	return []TelegramBroadcastVariantChannel{
+		TelegramBroadcastVariantChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramBroadcastVariantChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramBroadcastVariantChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramBroadcastVariantChannel) UnmarshalText(data []byte) error {
+	switch TelegramBroadcastVariantChannel(data) {
+	case TelegramBroadcastVariantChannelTelegram:
+		*s = TelegramBroadcastVariantChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The content of a Telegram Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as a
+// Telegram step. On create an omitted field takes its default (an empty text, no image, no buttons,
+// the link preview on, no unsubscribe button); on update an omitted field keeps its value.
+// Ref: #/components/schemas/TelegramBroadcastVariantInput
+type TelegramBroadcastVariantInput struct {
+	// The Channel the content is for: the Broadcast's own, which an update cannot change.
+	Channel TelegramBroadcastVariantInputChannel `json:"channel"`
+	// The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with
+	// Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is
+	// appended to it.
+	Text OptString `json:"text"`
+	// An https image sent with the message; the text becomes its caption, of at most 1024 characters as
+	// written. An empty string removes the image.
+	ImageURL OptString `json:"imageUrl"`
+	// Up to 8 link buttons under the message, one per row, in order. An empty list removes them.
+	Buttons []TelegramButtonInput `json:"buttons"`
+	// Whether a link in the text unfolds a preview. On when omitted; no effect with an image.
+	LinkPreview OptBool `json:"linkPreview"`
+	// The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the
+	// person's Channel-wide Telegram opt-out. An empty string removes the button.
+	UnsubscribeButton OptString `json:"unsubscribeButton"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramBroadcastVariantInput) GetChannel() TelegramBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *TelegramBroadcastVariantInput) GetText() OptString {
+	return s.Text
+}
+
+// GetImageURL returns the value of ImageURL.
+func (s *TelegramBroadcastVariantInput) GetImageURL() OptString {
+	return s.ImageURL
+}
+
+// GetButtons returns the value of Buttons.
+func (s *TelegramBroadcastVariantInput) GetButtons() []TelegramButtonInput {
+	return s.Buttons
+}
+
+// GetLinkPreview returns the value of LinkPreview.
+func (s *TelegramBroadcastVariantInput) GetLinkPreview() OptBool {
+	return s.LinkPreview
+}
+
+// GetUnsubscribeButton returns the value of UnsubscribeButton.
+func (s *TelegramBroadcastVariantInput) GetUnsubscribeButton() OptString {
+	return s.UnsubscribeButton
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramBroadcastVariantInput) SetChannel(val TelegramBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *TelegramBroadcastVariantInput) SetText(val OptString) {
+	s.Text = val
+}
+
+// SetImageURL sets the value of ImageURL.
+func (s *TelegramBroadcastVariantInput) SetImageURL(val OptString) {
+	s.ImageURL = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *TelegramBroadcastVariantInput) SetButtons(val []TelegramButtonInput) {
+	s.Buttons = val
+}
+
+// SetLinkPreview sets the value of LinkPreview.
+func (s *TelegramBroadcastVariantInput) SetLinkPreview(val OptBool) {
+	s.LinkPreview = val
+}
+
+// SetUnsubscribeButton sets the value of UnsubscribeButton.
+func (s *TelegramBroadcastVariantInput) SetUnsubscribeButton(val OptString) {
+	s.UnsubscribeButton = val
+}
+
+// The Channel the content is for: the Broadcast's own, which an update cannot change.
+type TelegramBroadcastVariantInputChannel string
+
+const (
+	TelegramBroadcastVariantInputChannelTelegram TelegramBroadcastVariantInputChannel = "telegram"
+)
+
+// AllValues returns all TelegramBroadcastVariantInputChannel values.
+func (TelegramBroadcastVariantInputChannel) AllValues() []TelegramBroadcastVariantInputChannel {
+	return []TelegramBroadcastVariantInputChannel{
+		TelegramBroadcastVariantInputChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramBroadcastVariantInputChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch TelegramBroadcastVariantInputChannel(data) {
+	case TelegramBroadcastVariantInputChannelTelegram:
+		*s = TelegramBroadcastVariantInputChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // TelegramBroadcastsDeleteSegmentNoContent is response for TelegramBroadcastsDeleteSegment operation.
@@ -71621,8 +71462,13 @@ type UpdateEmailBroadcastInput struct {
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
-	Content OptEmailBroadcastContentInput `json:"content"`
+	// Sender email address: a new value must be on a verified Sending domain of the workspace, or the
+	// write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays
+	// editable. Null goes back to the integration's default, omitted keeps it.
+	FromEmail OptNilEmailAddress `json:"fromEmail"`
+	// What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps
+	// the content.
+	Variants []UpdateEmailBroadcastVariantInput `json:"variants"`
 }
 
 // GetName returns the value of Name.
@@ -71645,9 +71491,14 @@ func (s *UpdateEmailBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
 }
 
-// GetContent returns the value of Content.
-func (s *UpdateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
-	return s.Content
+// GetFromEmail returns the value of FromEmail.
+func (s *UpdateEmailBroadcastInput) GetFromEmail() OptNilEmailAddress {
+	return s.FromEmail
+}
+
+// GetVariants returns the value of Variants.
+func (s *UpdateEmailBroadcastInput) GetVariants() []UpdateEmailBroadcastVariantInput {
+	return s.Variants
 }
 
 // SetName sets the value of Name.
@@ -71670,9 +71521,144 @@ func (s *UpdateEmailBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
 }
 
-// SetContent sets the value of Content.
-func (s *UpdateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput) {
-	s.Content = val
+// SetFromEmail sets the value of FromEmail.
+func (s *UpdateEmailBroadcastInput) SetFromEmail(val OptNilEmailAddress) {
+	s.FromEmail = val
+}
+
+// SetVariants sets the value of Variants.
+func (s *UpdateEmailBroadcastInput) SetVariants(val []UpdateEmailBroadcastVariantInput) {
+	s.Variants = val
+}
+
+// The Variant of an email Broadcast as an update writes it: an omitted field keeps its value.
+// Ref: #/components/schemas/UpdateEmailBroadcastVariantInput
+type UpdateEmailBroadcastVariantInput struct {
+	// The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no
+	// Variant of is refused with 400.
+	ID OptEntityID `json:"id"`
+	// The Channel the content is for: the Broadcast's own, which an update cannot change.
+	Channel UpdateEmailBroadcastVariantInputChannel `json:"channel"`
+	// Email subject line.
+	Subject OptString `json:"subject"`
+	// The line an inbox shows after the subject; empty for none. Omitted on create is none, on update
+	// keeps the stored one.
+	PreviewText OptPreviewText `json:"previewText"`
+	// The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored
+	// one.
+	Style OptMessageStyleInput `json:"style"`
+	// Sender display name; null or omitted on create means the integration's default, null on update goes
+	// back to it.
+	FromName OptNilString `json:"fromName"`
+	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
+	// the body from them, the subject and the preview text in the same save; an invalid document or style
+	// is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
+	Doc []EmailBlock `json:"doc"`
+}
+
+// GetID returns the value of ID.
+func (s *UpdateEmailBroadcastVariantInput) GetID() OptEntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *UpdateEmailBroadcastVariantInput) GetChannel() UpdateEmailBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetSubject returns the value of Subject.
+func (s *UpdateEmailBroadcastVariantInput) GetSubject() OptString {
+	return s.Subject
+}
+
+// GetPreviewText returns the value of PreviewText.
+func (s *UpdateEmailBroadcastVariantInput) GetPreviewText() OptPreviewText {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *UpdateEmailBroadcastVariantInput) GetStyle() OptMessageStyleInput {
+	return s.Style
+}
+
+// GetFromName returns the value of FromName.
+func (s *UpdateEmailBroadcastVariantInput) GetFromName() OptNilString {
+	return s.FromName
+}
+
+// GetDoc returns the value of Doc.
+func (s *UpdateEmailBroadcastVariantInput) GetDoc() []EmailBlock {
+	return s.Doc
+}
+
+// SetID sets the value of ID.
+func (s *UpdateEmailBroadcastVariantInput) SetID(val OptEntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *UpdateEmailBroadcastVariantInput) SetChannel(val UpdateEmailBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *UpdateEmailBroadcastVariantInput) SetSubject(val OptString) {
+	s.Subject = val
+}
+
+// SetPreviewText sets the value of PreviewText.
+func (s *UpdateEmailBroadcastVariantInput) SetPreviewText(val OptPreviewText) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *UpdateEmailBroadcastVariantInput) SetStyle(val OptMessageStyleInput) {
+	s.Style = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *UpdateEmailBroadcastVariantInput) SetFromName(val OptNilString) {
+	s.FromName = val
+}
+
+// SetDoc sets the value of Doc.
+func (s *UpdateEmailBroadcastVariantInput) SetDoc(val []EmailBlock) {
+	s.Doc = val
+}
+
+// The Channel the content is for: the Broadcast's own, which an update cannot change.
+type UpdateEmailBroadcastVariantInputChannel string
+
+const (
+	UpdateEmailBroadcastVariantInputChannelEmail UpdateEmailBroadcastVariantInputChannel = "email"
+)
+
+// AllValues returns all UpdateEmailBroadcastVariantInputChannel values.
+func (UpdateEmailBroadcastVariantInputChannel) AllValues() []UpdateEmailBroadcastVariantInputChannel {
+	return []UpdateEmailBroadcastVariantInputChannel{
+		UpdateEmailBroadcastVariantInputChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UpdateEmailBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case UpdateEmailBroadcastVariantInputChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UpdateEmailBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch UpdateEmailBroadcastVariantInputChannel(data) {
+	case UpdateEmailBroadcastVariantInputChannelEmail:
+		*s = UpdateEmailBroadcastVariantInputChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep
@@ -71818,8 +71804,9 @@ type UpdateSMSBroadcastInput struct {
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
-	Content OptSMSBroadcastContentInput `json:"content"`
+	// What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps
+	// the content.
+	Variants []UpdateSMSBroadcastVariantInput `json:"variants"`
 }
 
 // GetName returns the value of Name.
@@ -71842,9 +71829,9 @@ func (s *UpdateSMSBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
 }
 
-// GetContent returns the value of Content.
-func (s *UpdateSMSBroadcastInput) GetContent() OptSMSBroadcastContentInput {
-	return s.Content
+// GetVariants returns the value of Variants.
+func (s *UpdateSMSBroadcastInput) GetVariants() []UpdateSMSBroadcastVariantInput {
+	return s.Variants
 }
 
 // SetName sets the value of Name.
@@ -71867,9 +71854,100 @@ func (s *UpdateSMSBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
 }
 
-// SetContent sets the value of Content.
-func (s *UpdateSMSBroadcastInput) SetContent(val OptSMSBroadcastContentInput) {
-	s.Content = val
+// SetVariants sets the value of Variants.
+func (s *UpdateSMSBroadcastInput) SetVariants(val []UpdateSMSBroadcastVariantInput) {
+	s.Variants = val
+}
+
+// The Variant of an SMS Broadcast as an update writes it: an omitted field keeps its value.
+// Ref: #/components/schemas/UpdateSmsBroadcastVariantInput
+type UpdateSMSBroadcastVariantInput struct {
+	// The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no
+	// Variant of is refused with 400.
+	ID OptEntityID `json:"id"`
+	// The Channel the content is for: the Broadcast's own, which an update cannot change.
+	Channel UpdateSMSBroadcastVariantInputChannel `json:"channel"`
+	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
+	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
+	Text OptString `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
+	// clicks record `message.clicked` (ADR 0083). On when omitted.
+	LinkTracking OptBool `json:"linkTracking"`
+}
+
+// GetID returns the value of ID.
+func (s *UpdateSMSBroadcastVariantInput) GetID() OptEntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *UpdateSMSBroadcastVariantInput) GetChannel() UpdateSMSBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *UpdateSMSBroadcastVariantInput) GetText() OptString {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *UpdateSMSBroadcastVariantInput) GetLinkTracking() OptBool {
+	return s.LinkTracking
+}
+
+// SetID sets the value of ID.
+func (s *UpdateSMSBroadcastVariantInput) SetID(val OptEntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *UpdateSMSBroadcastVariantInput) SetChannel(val UpdateSMSBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *UpdateSMSBroadcastVariantInput) SetText(val OptString) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *UpdateSMSBroadcastVariantInput) SetLinkTracking(val OptBool) {
+	s.LinkTracking = val
+}
+
+// The Channel the content is for: the Broadcast's own, which an update cannot change.
+type UpdateSMSBroadcastVariantInputChannel string
+
+const (
+	UpdateSMSBroadcastVariantInputChannelSMS UpdateSMSBroadcastVariantInputChannel = "sms"
+)
+
+// AllValues returns all UpdateSMSBroadcastVariantInputChannel values.
+func (UpdateSMSBroadcastVariantInputChannel) AllValues() []UpdateSMSBroadcastVariantInputChannel {
+	return []UpdateSMSBroadcastVariantInputChannel{
+		UpdateSMSBroadcastVariantInputChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UpdateSMSBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case UpdateSMSBroadcastVariantInputChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UpdateSMSBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch UpdateSMSBroadcastVariantInputChannel(data) {
+	case UpdateSMSBroadcastVariantInputChannelSMS:
+		*s = UpdateSMSBroadcastVariantInputChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request body for updating a segment.
@@ -71948,8 +72026,9 @@ type UpdateTelegramBroadcastInput struct {
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
-	Content OptTelegramBroadcastContentInput `json:"content"`
+	// What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps
+	// the content.
+	Variants []UpdateTelegramBroadcastVariantInput `json:"variants"`
 }
 
 // GetName returns the value of Name.
@@ -71972,9 +72051,9 @@ func (s *UpdateTelegramBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
 }
 
-// GetContent returns the value of Content.
-func (s *UpdateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentInput {
-	return s.Content
+// GetVariants returns the value of Variants.
+func (s *UpdateTelegramBroadcastInput) GetVariants() []UpdateTelegramBroadcastVariantInput {
+	return s.Variants
 }
 
 // SetName sets the value of Name.
@@ -71997,9 +72076,138 @@ func (s *UpdateTelegramBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
 }
 
-// SetContent sets the value of Content.
-func (s *UpdateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastContentInput) {
-	s.Content = val
+// SetVariants sets the value of Variants.
+func (s *UpdateTelegramBroadcastInput) SetVariants(val []UpdateTelegramBroadcastVariantInput) {
+	s.Variants = val
+}
+
+// The Variant of a Telegram Broadcast as an update writes it: an omitted field keeps its value.
+// Ref: #/components/schemas/UpdateTelegramBroadcastVariantInput
+type UpdateTelegramBroadcastVariantInput struct {
+	// The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no
+	// Variant of is refused with 400.
+	ID OptEntityID `json:"id"`
+	// The Channel the content is for: the Broadcast's own, which an update cannot change.
+	Channel UpdateTelegramBroadcastVariantInputChannel `json:"channel"`
+	// The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with
+	// Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is
+	// appended to it.
+	Text OptString `json:"text"`
+	// An https image sent with the message; the text becomes its caption, of at most 1024 characters as
+	// written. An empty string removes the image.
+	ImageURL OptString `json:"imageUrl"`
+	// Up to 8 link buttons under the message, one per row, in order. An empty list removes them.
+	Buttons []TelegramButtonInput `json:"buttons"`
+	// Whether a link in the text unfolds a preview. On when omitted; no effect with an image.
+	LinkPreview OptBool `json:"linkPreview"`
+	// The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the
+	// person's Channel-wide Telegram opt-out. An empty string removes the button.
+	UnsubscribeButton OptString `json:"unsubscribeButton"`
+}
+
+// GetID returns the value of ID.
+func (s *UpdateTelegramBroadcastVariantInput) GetID() OptEntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *UpdateTelegramBroadcastVariantInput) GetChannel() UpdateTelegramBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *UpdateTelegramBroadcastVariantInput) GetText() OptString {
+	return s.Text
+}
+
+// GetImageURL returns the value of ImageURL.
+func (s *UpdateTelegramBroadcastVariantInput) GetImageURL() OptString {
+	return s.ImageURL
+}
+
+// GetButtons returns the value of Buttons.
+func (s *UpdateTelegramBroadcastVariantInput) GetButtons() []TelegramButtonInput {
+	return s.Buttons
+}
+
+// GetLinkPreview returns the value of LinkPreview.
+func (s *UpdateTelegramBroadcastVariantInput) GetLinkPreview() OptBool {
+	return s.LinkPreview
+}
+
+// GetUnsubscribeButton returns the value of UnsubscribeButton.
+func (s *UpdateTelegramBroadcastVariantInput) GetUnsubscribeButton() OptString {
+	return s.UnsubscribeButton
+}
+
+// SetID sets the value of ID.
+func (s *UpdateTelegramBroadcastVariantInput) SetID(val OptEntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *UpdateTelegramBroadcastVariantInput) SetChannel(val UpdateTelegramBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *UpdateTelegramBroadcastVariantInput) SetText(val OptString) {
+	s.Text = val
+}
+
+// SetImageURL sets the value of ImageURL.
+func (s *UpdateTelegramBroadcastVariantInput) SetImageURL(val OptString) {
+	s.ImageURL = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *UpdateTelegramBroadcastVariantInput) SetButtons(val []TelegramButtonInput) {
+	s.Buttons = val
+}
+
+// SetLinkPreview sets the value of LinkPreview.
+func (s *UpdateTelegramBroadcastVariantInput) SetLinkPreview(val OptBool) {
+	s.LinkPreview = val
+}
+
+// SetUnsubscribeButton sets the value of UnsubscribeButton.
+func (s *UpdateTelegramBroadcastVariantInput) SetUnsubscribeButton(val OptString) {
+	s.UnsubscribeButton = val
+}
+
+// The Channel the content is for: the Broadcast's own, which an update cannot change.
+type UpdateTelegramBroadcastVariantInputChannel string
+
+const (
+	UpdateTelegramBroadcastVariantInputChannelTelegram UpdateTelegramBroadcastVariantInputChannel = "telegram"
+)
+
+// AllValues returns all UpdateTelegramBroadcastVariantInputChannel values.
+func (UpdateTelegramBroadcastVariantInputChannel) AllValues() []UpdateTelegramBroadcastVariantInputChannel {
+	return []UpdateTelegramBroadcastVariantInputChannel{
+		UpdateTelegramBroadcastVariantInputChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UpdateTelegramBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case UpdateTelegramBroadcastVariantInputChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UpdateTelegramBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch UpdateTelegramBroadcastVariantInputChannel(data) {
+	case UpdateTelegramBroadcastVariantInputChannelTelegram:
+		*s = UpdateTelegramBroadcastVariantInputChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request body for updating a template.

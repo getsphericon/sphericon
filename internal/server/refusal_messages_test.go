@@ -90,13 +90,13 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			name: "blank name", want: "name must not be empty",
 			site: func(c *siteapi.Client) error {
 				// test writes: the site create of a broadcast with a blank name is refused with "name must not be empty"
-				_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{Name: " ", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))},
+				_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{Name: " ", Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))},
 					siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: ws})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API create of a broadcast with a blank name is refused with "name must not be empty"
-				_, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{Name: " ", Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentID: externalapi.NewOptEntityID(testhelper.EID[externalapi.EntityID](fixtures.SegmentAllContactsAcmeID))})
+				_, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{Name: " ", Variants: testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{}), SegmentID: externalapi.NewOptEntityID(testhelper.EID[externalapi.EntityID](fixtures.SegmentAllContactsAcmeID))})
 				return err
 			},
 		},
@@ -106,7 +106,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				// test writes: the site create of a broadcast with an unknown segment is refused with "segment not found"
 				_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 					Name:      "x",
-					Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+					Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
 					SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](missing)),
 				}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: ws})
 				return err
@@ -138,7 +138,7 @@ func TestBroadcastUnknownIntegrationReadsWithoutAPrefix(t *testing.T) {
 	// test writes: the create of a broadcast with an unknown integration is refused with "integration not found"
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "x",
-		Content:       testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+		Variants:      testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
 		IntegrationID: siteapi.NewOptNilEntityID(testhelper.EID[siteapi.EntityID](99999)),
 		SegmentID:     siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
@@ -263,21 +263,21 @@ func testInvalidBroadcastContentReadsTheSameOnBothSurfaces(t *testing.T) {
 	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	const bad = `[{"type":"heading","props":{"level":4}}]`
 
-	// test writes: the site create of a broadcast with a level-4 heading is refused with the error at /content/doc/0/props/level
+	// test writes: the site create of a broadcast with a level-4 heading is refused with the error at /variants/0/doc/0/props/level
 	_, err1 := site.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "x",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, bad)}),
+		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, bad)}),
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: ws})
-	// test writes: the API create of a broadcast with a level-4 heading is refused with the error at /content/doc/0/props/level, as on the site
+	// test writes: the API create of a broadcast with a level-4 heading is refused with the error at /variants/0/doc/0/props/level, as on the site
 	_, err2 := testhelper.CreateEmailBroadcast(t.Context(), ext, &externalapi.CreateEmailBroadcastInput{
 		Name:      "x",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad)}),
+		Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad)}),
 		SegmentID: externalapi.NewOptEntityID(testhelper.EID[externalapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	})
 
 	want, wantDetail := problemErrors(t, err1), problemDetail(t, err1)
-	assert.Contains(t, want, "/content/doc/0/props/level")
+	assert.Contains(t, want, "/variants/0/doc/0/props/level")
 	extErrors, extDetail := problemErrors(t, err2), problemDetail(t, err2)
 	assert.Equal(t, wantDetail, extDetail)
 	assert.Equal(t, want, extErrors)

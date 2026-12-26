@@ -19,14 +19,16 @@ export type TelegramBroadcastValues = z.input<typeof zSiteUpdateTelegramBroadcas
 // The shape the form's parts are typed by (withForm): a blank Telegram draft.
 const blankTelegram: TelegramBroadcastValues = {
   name: '',
-  content: {
-    channel: 'telegram',
-    text: '',
-    imageUrl: '',
-    buttons: [],
-    linkPreview: true,
-    unsubscribeButton: '',
-  },
+  variants: [
+    {
+      channel: 'telegram',
+      text: '',
+      imageUrl: '',
+      buttons: [],
+      linkPreview: true,
+      unsubscribeButton: '',
+    },
+  ],
   segmentId: null,
   topicId: null,
   integrationId: null,
@@ -70,11 +72,11 @@ export const TelegramBroadcastForm = withForm({
         <TelegramContentEditor
           form={form}
           fields={{
-            text: 'content.text',
-            imageUrl: 'content.imageUrl',
-            buttons: 'content.buttons',
-            linkPreview: 'content.linkPreview',
-            unsubscribeButton: 'content.unsubscribeButton',
+            text: 'variants[0].text',
+            imageUrl: 'variants[0].imageUrl',
+            buttons: 'variants[0].buttons',
+            linkPreview: 'variants[0].linkPreview',
+            unsubscribeButton: 'variants[0].unsubscribeButton',
           }}
           bound={NOTHING_BOUND}
         />

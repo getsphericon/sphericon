@@ -29,14 +29,14 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Broken",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.LinkBlocks("https://example.com/{% if %}"))}),
+		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.LinkBlocks("https://example.com/{% if %}"))}),
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
 	refusedBroadcast := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.SiteMessage(refusedBroadcast), "render body")
 
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Subject = "{% if %}"
+		in.Variants[0].Subject = "{% if %}"
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
@@ -66,7 +66,7 @@ func TestSiteRefusesLiquidTypedIntoAText(t *testing.T) {
 
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Typed",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, typed)}),
+		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, typed)}),
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
 	refusedBroadcast := testhelper.SiteRefusal(t, err, http.StatusBadRequest)

@@ -20,15 +20,13 @@ import (
 )
 
 // Broadcast is a workspace-scoped one-off send on one Channel, fixed when it is created (ADR
-// 0080). Its lifecycle is draft -> scheduled -> sending -> sent (or failed). Its content is the
-// Channel's (ADR 0078), exactly that Channel's columns set: on email
-// a subject, a preview text, a style and a document of Email blocks with the body rendered from
-// them (ADR 0218), whose plain-text part is derived from the final HTML of
-// each send and never stored (ADR 0056). Its Topic (ADR 0276) is the one named by topic_id, or none. Its Segment is the one named by
-// segment_id, or all contacts in the workspace when it is unset; leaving draft takes a copy of the
-// Segment's Condition, which the plan resolves (ADR 0065).
+// 0080). Its lifecycle is draft -> scheduled -> sending -> sent (or failed). Its content is its
+// Variants (ADR 0152, BroadcastVariant), and on email its From address is its own. Its Topic (ADR
+// 0276) is the one named by topic_id, or none. Its Segment is the one named by segment_id, or all
+// contacts in the workspace when it is unset; leaving draft takes a copy of the Segment's Condition,
+// which the plan resolves (ADR 0065).
 // Its figures are read from its recipients and their Outbound messages (ADR 0015), at any age (ADR
-// 0215). Its content, name, Segment, Topic and
+// 0215). Its From address, name, Segment, Topic and
 // Integration are Authored: who changes them is kept in BroadcastAuthor until a Schedule or Send
 // approves it (ADR 0132); its lifecycle fields (send state, schedule, the pinned Segment version, archive) are
 // not.
@@ -57,69 +55,60 @@ func (Broadcast) Fields() []ent.Field {
 		field.Enum("channel").
 			GoType(channels.Channel("")).
 			Immutable(),
-		// Email's content: set on an email Broadcast, unset on any other.
-		field.String("subject").
-			Annotations(Authored{}).
-			Optional().
-			Nillable(),
-		// The line an inbox shows after the subject, rendered into body as its preheader (ADR 0218).
-		field.String("preview_text").
-			Annotations(Authored{}).
-			Optional().
-			Nillable(),
-		// The message's style (ADR 0218), copied from the Brand kit when the Broadcast is made.
-		field.JSON("style", &emailblocks.Style{}).
-			Annotations(Authored{}).
-			Optional(),
-		field.String("from_name").
-			Annotations(Authored{}).
-			Optional().
-			Nillable(),
+		// The sender's address belongs to the Sending domain and is the Broadcast's, whatever its
+		// Variants say (ADR 0152).
 		field.String("from_email").
 			GoType(emailaddress.Address("")).
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
-		// Telegram's content, the same Message content as a Telegram step (ADR 0078), set on a
-		// Telegram Broadcast and unset on any other: the text in Telegram's HTML
-		// subset with Liquid merge tags, an optional image (the text is then its caption), the link
-		// buttons, whether a link unfolds a preview and the label of an optional unsubscribe button.
-		// An SMS Broadcast's content is the text alone: plain, with Liquid merge tags.
+		// The content the Broadcast held before its Variants did: nothing reads or writes these
+		// columns, which stay for one release (ADR 0368).
+		field.String("subject").
+			Optional().
+			Nillable().
+			Deprecated("moved to BroadcastVariant"),
+		field.String("preview_text").
+			Optional().
+			Nillable().
+			Deprecated("moved to BroadcastVariant"),
+		field.JSON("style", &emailblocks.Style{}).
+			Optional().
+			Deprecated("moved to BroadcastVariant"),
+		field.String("from_name").
+			Optional().
+			Nillable().
+			Deprecated("moved to BroadcastVariant"),
 		field.String("text").
-			Annotations(Authored{}).
 			Optional().
-			Nillable(),
+			Nillable().
+			Deprecated("moved to BroadcastVariant"),
 		field.String("image_url").
-			Annotations(Authored{}).
 			Optional().
-			Nillable(),
+			Nillable().
+			Deprecated("moved to BroadcastVariant"),
 		field.JSON("buttons", []telegram.Button{}).
-			Annotations(Authored{}).
-			Optional(),
-		// Only a Telegram Broadcast reads it; any other stores it on.
+			Optional().
+			Deprecated("moved to BroadcastVariant"),
 		field.Bool("link_preview").
-			Annotations(Authored{}).
-			Annotations(Attribute(reasonSetting)),
+			Optional().
+			Annotations(Attribute(reasonSetting)).
+			Deprecated("moved to BroadcastVariant"),
 		field.String("unsubscribe_button").
-			Annotations(Authored{}).
 			Optional().
-			Nillable(),
-		// Whether the links of an SMS Broadcast's text go out as short tracked links (ADR 0083). Only
-		// an SMS Broadcast reads it; any other stores it on.
+			Nillable().
+			Deprecated("moved to BroadcastVariant"),
 		field.Bool("link_tracking").
-			Annotations(Authored{}).
-			Annotations(Attribute(reasonSetting)),
-		// Email-ready HTML with Liquid merge tags: the render of doc, style and preview_text, made in
-		// the save that writes them (ADR 0218); empty while doc is unset.
-		field.String("body").
-			Annotations(Authored{}).
 			Optional().
-			Nillable(),
-		// The message's document of Email blocks, BlockNote's Block[] (ADR 0218); unset while nothing
-		// is written.
+			Annotations(Attribute(reasonSetting)).
+			Deprecated("moved to BroadcastVariant"),
+		field.String("body").
+			Optional().
+			Nillable().
+			Deprecated("moved to BroadcastVariant"),
 		field.JSON("doc", json.RawMessage{}).
-			Annotations(Authored{}).
-			Optional(),
+			Optional().
+			Deprecated("moved to BroadcastVariant"),
 		// The Segment the Broadcast goes to; nil while its audience is not chosen (ADR 0202), which
 		// only a draft may be. All contacts is a Segment like any other, whose Condition is empty.
 		field.Int64("segment_id").
@@ -259,6 +248,9 @@ func (Broadcast) Fields() []ent.Field {
 func (Broadcast) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("recipients", BroadcastRecipient.Type),
+		// The Broadcast's content (ADR 0152); a Variant goes with its Broadcast.
+		edge.To("variants", BroadcastVariant.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		// A Segment is archived and an Integration discarded, never deleted (ADR 0100), so a
 		// Broadcast's reference to one always resolves, as history too. Only Workspace erasure purges them,
 		// after the Broadcasts.

@@ -231,6 +231,9 @@ type Mutation struct {
 	broadcast_authors                        map[int64]struct{}
 	removedbroadcast_authors                 map[int64]struct{}
 	clearedbroadcast_authors                 bool
+	broadcast_variants                       map[int64]struct{}
+	removedbroadcast_variants                map[int64]struct{}
+	clearedbroadcast_variants                bool
 	automation_authors                       map[int64]struct{}
 	removedautomation_authors                map[int64]struct{}
 	clearedautomation_authors                bool
@@ -4668,6 +4671,60 @@ func (m *Mutation) ResetBroadcastAuthors() {
 	m.removedbroadcast_authors = nil
 }
 
+// AddBroadcastVariantIDs adds the "broadcast_variants" edge to the BroadcastVariant entity by ids.
+func (m *Mutation) AddBroadcastVariantIDs(ids ...int64) {
+	if m.broadcast_variants == nil {
+		m.broadcast_variants = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.broadcast_variants[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBroadcastVariants clears the "broadcast_variants" edge to the BroadcastVariant entity.
+func (m *Mutation) ClearBroadcastVariants() {
+	m.clearedbroadcast_variants = true
+}
+
+// BroadcastVariantsCleared reports if the "broadcast_variants" edge to the BroadcastVariant entity was cleared.
+func (m *Mutation) BroadcastVariantsCleared() bool {
+	return m.clearedbroadcast_variants
+}
+
+// RemoveBroadcastVariantIDs removes the "broadcast_variants" edge to the BroadcastVariant entity by IDs.
+func (m *Mutation) RemoveBroadcastVariantIDs(ids ...int64) {
+	if m.removedbroadcast_variants == nil {
+		m.removedbroadcast_variants = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.broadcast_variants, ids[i])
+		m.removedbroadcast_variants[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBroadcastVariants returns the removed IDs of the "broadcast_variants" edge to the BroadcastVariant entity.
+func (m *Mutation) RemovedBroadcastVariantsIDs() (ids []int64) {
+	for id := range m.removedbroadcast_variants {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BroadcastVariantsIDs returns the "broadcast_variants" edge IDs in the mutation.
+func (m *Mutation) BroadcastVariantsIDs() (ids []int64) {
+	for id := range m.broadcast_variants {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBroadcastVariants resets all changes to the "broadcast_variants" edge.
+func (m *Mutation) ResetBroadcastVariants() {
+	m.broadcast_variants = nil
+	m.clearedbroadcast_variants = false
+	m.removedbroadcast_variants = nil
+}
+
 // AddAutomationAuthorIDs adds the "automation_authors" edge to the AutomationAuthor entity by ids.
 func (m *Mutation) AddAutomationAuthorIDs(ids ...int64) {
 	if m.automation_authors == nil {
@@ -8584,7 +8641,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 108)
+	edges := make([]string, 0, 109)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8746,6 +8803,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.broadcast_authors != nil {
 		edges = append(edges, EdgeBroadcastAuthors)
+	}
+	if m.broadcast_variants != nil {
+		edges = append(edges, EdgeBroadcastVariants)
 	}
 	if m.automation_authors != nil {
 		edges = append(edges, EdgeAutomationAuthors)
@@ -9238,6 +9298,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeBroadcastVariants:
+		ids := make([]ent.Value, 0, len(m.broadcast_variants))
+		for id := range m.broadcast_variants {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeAutomationAuthors:
 		ids := make([]ent.Value, 0, len(m.automation_authors))
 		for id := range m.automation_authors {
@@ -9564,7 +9630,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 108)
+	edges := make([]string, 0, 109)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9723,6 +9789,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedbroadcast_authors != nil {
 		edges = append(edges, EdgeBroadcastAuthors)
+	}
+	if m.removedbroadcast_variants != nil {
+		edges = append(edges, EdgeBroadcastVariants)
 	}
 	if m.removedautomation_authors != nil {
 		edges = append(edges, EdgeAutomationAuthors)
@@ -10205,6 +10274,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeBroadcastVariants:
+		ids := make([]ent.Value, 0, len(m.removedbroadcast_variants))
+		for id := range m.removedbroadcast_variants {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeAutomationAuthors:
 		ids := make([]ent.Value, 0, len(m.removedautomation_authors))
 		for id := range m.removedautomation_authors {
@@ -10523,7 +10598,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 108)
+	edges := make([]string, 0, 109)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10685,6 +10760,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedbroadcast_authors {
 		edges = append(edges, EdgeBroadcastAuthors)
+	}
+	if m.clearedbroadcast_variants {
+		edges = append(edges, EdgeBroadcastVariants)
 	}
 	if m.clearedautomation_authors {
 		edges = append(edges, EdgeAutomationAuthors)
@@ -10963,6 +11041,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcasts
 	case EdgeBroadcastAuthors:
 		return m.clearedbroadcast_authors
+	case EdgeBroadcastVariants:
+		return m.clearedbroadcast_variants
 	case EdgeAutomationAuthors:
 		return m.clearedautomation_authors
 	case EdgeRuleAuthors:
@@ -11257,6 +11337,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeBroadcastAuthors:
 		m.ResetBroadcastAuthors()
+		return nil
+	case EdgeBroadcastVariants:
+		m.ResetBroadcastVariants()
 		return nil
 	case EdgeAutomationAuthors:
 		m.ResetAutomationAuthors()

@@ -12082,7 +12082,7 @@
       "post": {
         "operationId": "EmailBroadcasts_schedule",
         "summary": "Schedule an email Broadcast",
-        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
+        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -23785,7 +23785,7 @@
       "post": {
         "operationId": "SmsBroadcasts_schedule",
         "summary": "Schedule an SMS Broadcast",
-        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
+        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -26876,7 +26876,7 @@
       "post": {
         "operationId": "TelegramBroadcasts_schedule",
         "summary": "Schedule a Telegram Broadcast",
-        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
+        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -47744,9 +47744,25 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400."
           },
-          "content": {
-            "$ref": "#/components/schemas/EmailBroadcastContentInput",
-            "description": "What the broadcast says; omitted is an empty subject and body from the integration's default sender"
+          "fromEmail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration's default."
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBroadcastVariantInput"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender"
           }
         },
         "description": "Request body for creating an email broadcast: an omitted field takes its default",
@@ -47754,25 +47770,27 @@
           {
             "name": "Spring sale",
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-            "content": {
-              "channel": "email",
-              "subject": "Spring sale starts today",
-              "doc": [
-                {
-                  "id": "blk-1",
-                  "type": "paragraph",
-                  "props": {},
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Spring sale starts today.",
-                      "styles": {}
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            }
+            "variants": [
+              {
+                "channel": "email",
+                "subject": "Spring sale starts today",
+                "doc": [
+                  {
+                    "id": "blk-1",
+                    "type": "paragraph",
+                    "props": {},
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Spring sale starts today.",
+                        "styles": {}
+                      }
+                    ],
+                    "children": []
+                  }
+                ]
+              }
+            ]
           }
         ],
         "additionalProperties": false
@@ -48007,9 +48025,14 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400."
           },
-          "content": {
-            "$ref": "#/components/schemas/SmsBroadcastContentInput",
-            "description": "What the broadcast says; omitted is an empty text with link tracking on"
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SmsBroadcastVariantInput"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says, one Variant for now; omitted is an empty text with link tracking on"
           }
         },
         "description": "Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.",
@@ -48017,10 +48040,12 @@
           {
             "name": "Spring sale",
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-            "content": {
-              "channel": "sms",
-              "text": "Spring sale starts today: example.com/sale"
-            }
+            "variants": [
+              {
+                "channel": "sms",
+                "text": "Spring sale starts today: example.com/sale"
+              }
+            ]
           }
         ],
         "additionalProperties": false
@@ -48083,9 +48108,14 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400."
           },
-          "content": {
-            "$ref": "#/components/schemas/TelegramBroadcastContentInput",
-            "description": "What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button"
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelegramBroadcastVariantInput"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button"
           }
         },
         "description": "Request body for creating a Telegram broadcast: an omitted field takes its default",
@@ -48093,10 +48123,12 @@
           {
             "name": "Spring sale",
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-            "content": {
-              "channel": "telegram",
-              "text": "Spring sale starts today."
-            }
+            "variants": [
+              {
+                "channel": "telegram",
+                "text": "Spring sale starts today."
+              }
+            ]
           }
         ],
         "additionalProperties": false
@@ -49533,145 +49565,14 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
-      "EmailBroadcastContent": {
-        "type": "object",
-        "required": [
-          "channel",
-          "subject",
-          "previewText",
-          "style",
-          "fromName",
-          "fromEmail",
-          "body",
-          "doc"
-        ],
-        "properties": {
-          "channel": {
-            "type": "string",
-            "enum": ["email"],
-            "description": "The Channel the content is for"
-          },
-          "subject": {
-            "type": "string",
-            "description": "Email subject line",
-            "x-untrusted": true
-          },
-          "previewText": {
-            "type": "string",
-            "description": "The line an inbox shows after the subject; empty for none",
-            "x-untrusted": true
-          },
-          "style": {
-            "$ref": "#/components/schemas/MessageStyle",
-            "description": "The message's style, copied from the Brand kit when the broadcast was made"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Sender display name (defaults to the integration's)",
-            "x-untrusted": true
-          },
-          "fromEmail": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EmailAddress"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Sender email address (defaults to the integration's)"
-          },
-          "body": {
-            "type": "string",
-            "description": "HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null",
-            "x-untrusted": true
-          },
-          "doc": {
-            "anyOf": [
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/EmailBlock"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
-            "x-untrusted": true
-          }
-        },
-        "description": "Email's content of a Broadcast as stored"
-      },
-      "EmailBroadcastContentInput": {
-        "type": "object",
-        "required": ["channel"],
-        "properties": {
-          "channel": {
-            "type": "string",
-            "enum": ["email"],
-            "description": "The Channel the content is for: the Broadcast's own, which an update cannot change"
-          },
-          "subject": {
-            "type": "string",
-            "description": "Email subject line"
-          },
-          "previewText": {
-            "$ref": "#/components/schemas/PreviewText",
-            "description": "The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one."
-          },
-          "style": {
-            "$ref": "#/components/schemas/MessageStyleInput",
-            "description": "The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Sender display name; null or omitted on create means the integration's default, null on update goes back to it"
-          },
-          "fromEmail": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EmailAddress"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it."
-          },
-          "doc": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EmailBlock"
-            },
-            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one."
-          }
-        },
-        "description": "Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on\nupdate an omitted field keeps its value and null clears it.",
-        "additionalProperties": false
-      },
       "EmailBroadcastResource": {
         "type": "object",
         "required": [
           "channel",
+          "fromEmail",
           "id",
           "name",
-          "content",
+          "variants",
           "segmentId",
           "topicId",
           "sendState",
@@ -49690,6 +49591,17 @@
             "enum": ["email"],
             "description": "The Channel the broadcast sends on, fixed when it was created"
           },
+          "fromEmail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sender email address; null is the integration's default"
+          },
           "id": {
             "$ref": "#/components/schemas/EntityId",
             "description": "Unique identifier"
@@ -49698,9 +49610,14 @@
             "type": "string",
             "description": "Internal broadcast name"
           },
-          "content": {
-            "$ref": "#/components/schemas/EmailBroadcastContent",
-            "description": "What the broadcast says, in the shape of its Channel"
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBroadcastVariant"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
           },
           "segmentId": {
             "anyOf": [
@@ -49802,38 +49719,41 @@
             "channel": "email",
             "id": "bc_01HZX3K8M2Q7V4N9P5R6T1WYAB",
             "name": "Spring sale",
-            "content": {
-              "channel": "email",
-              "subject": "Spring sale starts today",
-              "previewText": "Twenty percent off everything",
-              "style": {
-                "backgroundColor": "#f4f4f5",
-                "textColor": "#18181b",
-                "accentColor": "#2563eb",
-                "buttonTextColor": "#ffffff",
-                "headingFont": "Georgia, serif",
-                "bodyFont": "Arial, Helvetica, sans-serif",
-                "buttonRadius": 6
-              },
-              "fromName": "Acme",
-              "fromEmail": "hello@example.com",
-              "body": "<p>Spring sale starts today.</p>",
-              "doc": [
-                {
-                  "id": "blk-1",
-                  "type": "paragraph",
-                  "props": {},
-                  "content": [
-                    {
-                      "type": "text",
-                      "text": "Spring sale starts today.",
-                      "styles": {}
-                    }
-                  ],
-                  "children": []
-                }
-              ]
-            },
+            "fromEmail": "hello@example.com",
+            "variants": [
+              {
+                "id": "bv_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+                "channel": "email",
+                "subject": "Spring sale starts today",
+                "previewText": "Twenty percent off everything",
+                "style": {
+                  "backgroundColor": "#f4f4f5",
+                  "textColor": "#18181b",
+                  "accentColor": "#2563eb",
+                  "buttonTextColor": "#ffffff",
+                  "headingFont": "Georgia, serif",
+                  "bodyFont": "Arial, Helvetica, sans-serif",
+                  "buttonRadius": 6
+                },
+                "fromName": "Acme",
+                "body": "<p>Spring sale starts today.</p>",
+                "doc": [
+                  {
+                    "id": "blk-1",
+                    "type": "paragraph",
+                    "props": {},
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Spring sale starts today.",
+                        "styles": {}
+                      }
+                    ],
+                    "children": []
+                  }
+                ]
+              }
+            ],
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
             "topicId": null,
             "sendState": "draft",
@@ -49847,6 +49767,111 @@
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
+      },
+      "EmailBroadcastVariant": {
+        "type": "object",
+        "required": ["id", "channel", "subject", "previewText", "style", "fromName", "body", "doc"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Variant's id, which an update may send back"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"],
+            "description": "The Channel the content is for"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line",
+            "x-untrusted": true
+          },
+          "previewText": {
+            "type": "string",
+            "description": "The line an inbox shows after the subject; empty for none",
+            "x-untrusted": true
+          },
+          "style": {
+            "$ref": "#/components/schemas/MessageStyle",
+            "description": "The message's style, copied from the Brand kit when the broadcast was made"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sender display name (defaults to the integration's)",
+            "x-untrusted": true
+          },
+          "body": {
+            "type": "string",
+            "description": "HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null",
+            "x-untrusted": true
+          },
+          "doc": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EmailBlock"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
+            "x-untrusted": true
+          }
+        },
+        "description": "A Variant of an Email Broadcast as stored: Email's content (ADR 0152)"
+      },
+      "EmailBroadcastVariantInput": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["email"],
+            "description": "The Channel the content is for: the Broadcast's own, which an update cannot change"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line"
+          },
+          "previewText": {
+            "$ref": "#/components/schemas/PreviewText",
+            "description": "The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one."
+          },
+          "style": {
+            "$ref": "#/components/schemas/MessageStyleInput",
+            "description": "The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sender display name; null or omitted on create means the integration's default, null on update goes back to it"
+          },
+          "doc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one."
+          }
+        },
+        "description": "The content of an Email Broadcast's Variant (ADR 0078, ADR 0152). On create an omitted field takes its default; on\nupdate an omitted field keeps its value and null clears it.",
+        "additionalProperties": false
       },
       "EmailComplainedHistoryEvent": {
         "type": "object",
@@ -60715,7 +60740,7 @@
           {
             "code": "unverified_from",
             "message": "from email must be on a verified sending domain: news@example.com",
-            "field": "/content/fromEmail"
+            "field": "/fromEmail"
           }
         ]
       },
@@ -63626,55 +63651,13 @@
         },
         "description": "How many sends were Skipped for one reason"
       },
-      "SmsBroadcastContent": {
-        "type": "object",
-        "required": ["channel", "text", "linkTracking"],
-        "properties": {
-          "channel": {
-            "type": "string",
-            "enum": ["sms"],
-            "description": "The Channel the content is for"
-          },
-          "text": {
-            "type": "string",
-            "description": "The text, plain, with Liquid merge tags",
-            "x-untrusted": true
-          },
-          "linkTracking": {
-            "type": "boolean",
-            "description": "Whether each link of the text goes out as a short tracked link"
-          }
-        },
-        "description": "SMS's content of a Broadcast as stored"
-      },
-      "SmsBroadcastContentInput": {
-        "type": "object",
-        "required": ["channel"],
-        "properties": {
-          "channel": {
-            "type": "string",
-            "enum": ["sms"],
-            "description": "The Channel the content is for: the Broadcast's own, which an update cannot change"
-          },
-          "text": {
-            "type": "string",
-            "description": "The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on."
-          },
-          "linkTracking": {
-            "type": "boolean",
-            "description": "Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted."
-          }
-        },
-        "description": "SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an\nomitted field takes its default (an empty text, link tracking on); on update an omitted field\nkeeps its value.",
-        "additionalProperties": false
-      },
       "SmsBroadcastResource": {
         "type": "object",
         "required": [
           "channel",
           "id",
           "name",
-          "content",
+          "variants",
           "segmentId",
           "topicId",
           "sendState",
@@ -63701,9 +63684,14 @@
             "type": "string",
             "description": "Internal broadcast name"
           },
-          "content": {
-            "$ref": "#/components/schemas/SmsBroadcastContent",
-            "description": "What the broadcast says, in the shape of its Channel"
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SmsBroadcastVariant"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
           },
           "segmentId": {
             "anyOf": [
@@ -63805,11 +63793,14 @@
             "channel": "sms",
             "id": "bc_01HZX3K8M2Q7V4N9P5R6T1WYAC",
             "name": "Spring sale",
-            "content": {
-              "channel": "sms",
-              "text": "Spring sale starts today: example.com/sale",
-              "linkTracking": true
-            },
+            "variants": [
+              {
+                "id": "bv_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+                "channel": "sms",
+                "text": "Spring sale starts today: example.com/sale",
+                "linkTracking": true
+              }
+            ],
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
             "topicId": null,
             "sendState": "draft",
@@ -63823,6 +63814,52 @@
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
+      },
+      "SmsBroadcastVariant": {
+        "type": "object",
+        "required": ["id", "channel", "text", "linkTracking"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Variant's id, which an update may send back"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"],
+            "description": "The Channel the content is for"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text, plain, with Liquid merge tags",
+            "x-untrusted": true
+          },
+          "linkTracking": {
+            "type": "boolean",
+            "description": "Whether each link of the text goes out as a short tracked link"
+          }
+        },
+        "description": "A Variant of an SMS Broadcast as stored: SMS's content (ADR 0152)"
+      },
+      "SmsBroadcastVariantInput": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["sms"],
+            "description": "The Channel the content is for: the Broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on."
+          },
+          "linkTracking": {
+            "type": "boolean",
+            "description": "Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted."
+          }
+        },
+        "description": "The content of an SMS Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as an SMS step. On create an\nomitted field takes its default (an empty text, link tracking on); on update an omitted field\nkeeps its value.",
+        "additionalProperties": false
       },
       "SmsConfirmationEventProperties": {
         "type": "object",
@@ -66042,103 +66079,13 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
-      "TelegramBroadcastContent": {
-        "type": "object",
-        "required": ["channel", "text", "imageUrl", "buttons", "linkPreview", "unsubscribeButton"],
-        "properties": {
-          "channel": {
-            "type": "string",
-            "enum": ["telegram"],
-            "description": "The Channel the content is for"
-          },
-          "text": {
-            "type": "string",
-            "description": "The message text in Telegram's HTML subset, with Liquid merge tags",
-            "x-untrusted": true
-          },
-          "imageUrl": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The https image sent with the message, its caption being the text; null for a text message",
-            "x-untrusted": true
-          },
-          "buttons": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TelegramButton"
-            },
-            "description": "The link buttons under the message, one per row, in order"
-          },
-          "linkPreview": {
-            "type": "boolean",
-            "description": "Whether a link in the text unfolds a preview"
-          },
-          "unsubscribeButton": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The label of the unsubscribe button under the message; null for none",
-            "x-untrusted": true
-          }
-        },
-        "description": "Telegram's content of a Broadcast as stored"
-      },
-      "TelegramBroadcastContentInput": {
-        "type": "object",
-        "required": ["channel"],
-        "properties": {
-          "channel": {
-            "type": "string",
-            "enum": ["telegram"],
-            "description": "The Channel the content is for: the Broadcast's own, which an update cannot change"
-          },
-          "text": {
-            "type": "string",
-            "description": "The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is appended to it."
-          },
-          "imageUrl": {
-            "type": "string",
-            "description": "An https image sent with the message; the text becomes its caption, of at most 1024 characters as written. An empty string removes the image."
-          },
-          "buttons": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TelegramButtonInput"
-            },
-            "maxItems": 8,
-            "description": "Up to 8 link buttons under the message, one per row, in order. An empty list removes them."
-          },
-          "linkPreview": {
-            "type": "boolean",
-            "description": "Whether a link in the text unfolds a preview. On when omitted; no effect with an image."
-          },
-          "unsubscribeButton": {
-            "type": "string",
-            "maxLength": 64,
-            "description": "The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the person's Channel-wide Telegram opt-out. An empty string removes the button."
-          }
-        },
-        "description": "Telegram's content of a Broadcast (ADR 0078), the same Message content as a Telegram step. On\ncreate an omitted field takes its default (an empty text, no image, no buttons, the link preview\non, no unsubscribe button); on update an omitted field keeps its value.",
-        "additionalProperties": false
-      },
       "TelegramBroadcastResource": {
         "type": "object",
         "required": [
           "channel",
           "id",
           "name",
-          "content",
+          "variants",
           "segmentId",
           "topicId",
           "sendState",
@@ -66165,9 +66112,14 @@
             "type": "string",
             "description": "Internal broadcast name"
           },
-          "content": {
-            "$ref": "#/components/schemas/TelegramBroadcastContent",
-            "description": "What the broadcast says, in the shape of its Channel"
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelegramBroadcastVariant"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
           },
           "segmentId": {
             "anyOf": [
@@ -66269,19 +66221,22 @@
             "channel": "telegram",
             "id": "bc_01HZX3K8M2Q7V4N9P5R6T1WYAC",
             "name": "Spring sale",
-            "content": {
-              "channel": "telegram",
-              "text": "Spring sale starts today.",
-              "imageUrl": null,
-              "buttons": [
-                {
-                  "label": "Shop now",
-                  "url": "https://example.com/sale"
-                }
-              ],
-              "linkPreview": true,
-              "unsubscribeButton": null
-            },
+            "variants": [
+              {
+                "id": "bv_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+                "channel": "telegram",
+                "text": "Spring sale starts today.",
+                "imageUrl": null,
+                "buttons": [
+                  {
+                    "label": "Shop now",
+                    "url": "https://example.com/sale"
+                  }
+                ],
+                "linkPreview": true,
+                "unsubscribeButton": null
+              }
+            ],
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
             "topicId": null,
             "sendState": "draft",
@@ -66295,6 +66250,108 @@
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
+      },
+      "TelegramBroadcastVariant": {
+        "type": "object",
+        "required": [
+          "id",
+          "channel",
+          "text",
+          "imageUrl",
+          "buttons",
+          "linkPreview",
+          "unsubscribeButton"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Variant's id, which an update may send back"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"],
+            "description": "The Channel the content is for"
+          },
+          "text": {
+            "type": "string",
+            "description": "The message text in Telegram's HTML subset, with Liquid merge tags",
+            "x-untrusted": true
+          },
+          "imageUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The https image sent with the message, its caption being the text; null for a text message",
+            "x-untrusted": true
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelegramButton"
+            },
+            "description": "The link buttons under the message, one per row, in order"
+          },
+          "linkPreview": {
+            "type": "boolean",
+            "description": "Whether a link in the text unfolds a preview"
+          },
+          "unsubscribeButton": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The label of the unsubscribe button under the message; null for none",
+            "x-untrusted": true
+          }
+        },
+        "description": "A Variant of a Telegram Broadcast as stored: Telegram's content (ADR 0152)"
+      },
+      "TelegramBroadcastVariantInput": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"],
+            "description": "The Channel the content is for: the Broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is appended to it."
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "An https image sent with the message; the text becomes its caption, of at most 1024 characters as written. An empty string removes the image."
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelegramButtonInput"
+            },
+            "maxItems": 8,
+            "description": "Up to 8 link buttons under the message, one per row, in order. An empty list removes them."
+          },
+          "linkPreview": {
+            "type": "boolean",
+            "description": "Whether a link in the text unfolds a preview. On when omitted; no effect with an image."
+          },
+          "unsubscribeButton": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the person's Channel-wide Telegram opt-out. An empty string removes the button."
+          }
+        },
+        "description": "The content of a Telegram Broadcast's Variant (ADR 0078, ADR 0152), the same Message content as a Telegram step. On\ncreate an omitted field takes its default (an empty text, no image, no buttons, the link preview\non, no unsubscribe button); on update an omitted field keeps its value.",
+        "additionalProperties": false
       },
       "TelegramButton": {
         "type": "object",
@@ -68612,21 +68669,86 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
-          "content": {
-            "$ref": "#/components/schemas/EmailBroadcastContentInput",
-            "description": "What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content."
+          "fromEmail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null goes back to the integration's default, omitted keeps it."
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateEmailBroadcastVariantInput"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content."
           }
         },
         "description": "Request body for updating a draft email broadcast",
         "examples": [
           {
             "name": "Spring sale",
-            "content": {
-              "channel": "email",
-              "subject": "Spring sale starts today"
-            }
+            "variants": [
+              {
+                "channel": "email",
+                "subject": "Spring sale starts today"
+              }
+            ]
           }
         ],
+        "additionalProperties": false
+      },
+      "UpdateEmailBroadcastVariantInput": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400."
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"],
+            "description": "The Channel the content is for: the Broadcast's own, which an update cannot change"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line"
+          },
+          "previewText": {
+            "$ref": "#/components/schemas/PreviewText",
+            "description": "The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one."
+          },
+          "style": {
+            "$ref": "#/components/schemas/MessageStyleInput",
+            "description": "The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sender display name; null or omitted on create means the integration's default, null on update goes back to it"
+          },
+          "doc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one."
+          }
+        },
+        "description": "The Variant of an email Broadcast as an update writes it: an omitted field keeps its value",
         "additionalProperties": false
       },
       "UpdateIntegrationInput": {
@@ -68781,21 +68903,53 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
-          "content": {
-            "$ref": "#/components/schemas/SmsBroadcastContentInput",
-            "description": "What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content."
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateSmsBroadcastVariantInput"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content."
           }
         },
         "description": "Request body for updating a draft SMS broadcast",
         "examples": [
           {
             "name": "Spring sale",
-            "content": {
-              "channel": "sms",
-              "text": "Spring sale starts today: example.com/sale"
-            }
+            "variants": [
+              {
+                "channel": "sms",
+                "text": "Spring sale starts today: example.com/sale"
+              }
+            ]
           }
         ],
+        "additionalProperties": false
+      },
+      "UpdateSmsBroadcastVariantInput": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400."
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"],
+            "description": "The Channel the content is for: the Broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on."
+          },
+          "linkTracking": {
+            "type": "boolean",
+            "description": "Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted."
+          }
+        },
+        "description": "The Variant of an SMS Broadcast as an update writes it: an omitted field keeps its value",
         "additionalProperties": false
       },
       "UpdateTelegramBroadcastInput": {
@@ -68831,21 +68985,70 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
-          "content": {
-            "$ref": "#/components/schemas/TelegramBroadcastContentInput",
-            "description": "What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content."
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateTelegramBroadcastVariantInput"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content."
           }
         },
         "description": "Request body for updating a draft Telegram broadcast",
         "examples": [
           {
             "name": "Spring sale",
-            "content": {
-              "channel": "telegram",
-              "text": "Spring sale starts today."
-            }
+            "variants": [
+              {
+                "channel": "telegram",
+                "text": "Spring sale starts today."
+              }
+            ]
           }
         ],
+        "additionalProperties": false
+      },
+      "UpdateTelegramBroadcastVariantInput": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400."
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"],
+            "description": "The Channel the content is for: the Broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one). Nothing is appended to it."
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "An https image sent with the message; the text becomes its caption, of at most 1024 characters as written. An empty string removes the image."
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelegramButtonInput"
+            },
+            "maxItems": 8,
+            "description": "Up to 8 link buttons under the message, one per row, in order. An empty list removes them."
+          },
+          "linkPreview": {
+            "type": "boolean",
+            "description": "Whether a link in the text unfolds a preview. On when omitted; no effect with an image."
+          },
+          "unsubscribeButton": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The label of an unsubscribe button under the message, up to 64 characters. Pressing it is the person's Channel-wide Telegram opt-out. An empty string removes the button."
+          }
+        },
+        "description": "The Variant of a Telegram Broadcast as an update writes it: an omitted field keeps its value",
         "additionalProperties": false
       },
       "UpdateTemplateInput": {

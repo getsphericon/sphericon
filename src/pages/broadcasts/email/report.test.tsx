@@ -84,7 +84,8 @@ const BROADCAST = {
   name: 'Big news',
   segmentId: null,
   segmentVersion: null,
-  content: { channel: 'email', subject: 'Read this', body: '<p></p>' },
+  fromEmail: '',
+  variants: [{ channel: 'email', subject: 'Read this', body: '<p></p>' }],
   sendState: 'sent',
   stats: STATS,
 }
@@ -167,7 +168,7 @@ test('links its unsubscribe count to its email unsubscribes on the Activity page
 test('leaves out a subject that starts with the name', async () => {
   serve({
     ...BROADCAST,
-    content: { ...BROADCAST.content, subject: 'Big news: read this' },
+    variants: [{ ...BROADCAST.variants[0], subject: 'Big news: read this' }],
   })
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
@@ -191,14 +192,16 @@ test('a draft links to its edit page and offers no preview', async () => {
 test('a sent email broadcast previews its sender, subject and body', async () => {
   serve({
     ...BROADCAST,
-    content: {
-      channel: 'email',
-      subject: 'Read this',
-      fromName: 'Team',
-      fromEmail: 'team@example.com',
-      body: '<p>Hello</p>',
-      doc: null,
-    },
+    fromEmail: 'team@example.com',
+    variants: [
+      {
+        channel: 'email',
+        subject: 'Read this',
+        fromName: 'Team',
+        body: '<p>Hello</p>',
+        doc: null,
+      },
+    ],
   })
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)

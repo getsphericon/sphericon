@@ -381,6 +381,7 @@
   "errors.broadcast_integration_other_channel": "the integration is of another channel than the broadcast",
   "errors.broadcast_no_channel": "a broadcast needs a channel",
   "errors.broadcast_channel_fixed": "the channel of a broadcast cannot be changed",
+  "errors.broadcast_variant_not_found": "the broadcast has no such variant",
   "errors.broadcast_no_test_send": "this channel has no test send",
   "errors.broadcast_text_too_long": "the text is too long for Telegram",
   "errors.broadcast_text_blank": "the text is empty: write what the message says first",

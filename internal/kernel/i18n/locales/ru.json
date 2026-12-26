@@ -381,6 +381,7 @@
   "errors.broadcast_integration_other_channel": "канал интеграции не совпадает с каналом рассылки",
   "errors.broadcast_no_channel": "рассылке нужен канал",
   "errors.broadcast_channel_fixed": "канал рассылки изменить нельзя",
+  "errors.broadcast_variant_not_found": "у рассылки нет такого варианта",
   "errors.broadcast_no_test_send": "в этом канале нет тестовой отправки",
   "errors.broadcast_text_too_long": "текст слишком длинный для Telegram",
   "errors.broadcast_text_blank": "текст пуст: сначала напишите, о чём сообщение",

@@ -56,6 +56,8 @@ type Unscoped struct {
 	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
+	// BroadcastVariant is the client for interacting with the BroadcastVariant builders.
+	BroadcastVariant *BroadcastVariantClient
 	// BusinessEventDelivery is the client for interacting with the BusinessEventDelivery builders.
 	BusinessEventDelivery *BusinessEventDeliveryClient
 	// CapturedMessage is the client for interacting with the CapturedMessage builders.
@@ -321,6 +323,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		Broadcast:                     c.Broadcast,
 		BroadcastAuthor:               c.BroadcastAuthor,
 		BroadcastRecipient:            c.BroadcastRecipient,
+		BroadcastVariant:              c.BroadcastVariant,
 		BusinessEventDelivery:         c.BusinessEventDelivery,
 		CapturedMessage:               c.CapturedMessage,
 		Confirmation:                  c.Confirmation,

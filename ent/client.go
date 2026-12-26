@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -203,6 +204,8 @@ type Client struct {
 	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
+	// BroadcastVariant is the client for interacting with the BroadcastVariant builders.
+	BroadcastVariant *BroadcastVariantClient
 	// BusinessEventDelivery is the client for interacting with the BusinessEventDelivery builders.
 	BusinessEventDelivery *BusinessEventDeliveryClient
 	// CapturedMessage is the client for interacting with the CapturedMessage builders.
@@ -472,6 +475,7 @@ func (c *Client) init() {
 	c.Broadcast = NewBroadcastClient(c.config)
 	c.BroadcastAuthor = NewBroadcastAuthorClient(c.config)
 	c.BroadcastRecipient = NewBroadcastRecipientClient(c.config)
+	c.BroadcastVariant = NewBroadcastVariantClient(c.config)
 	c.BusinessEventDelivery = NewBusinessEventDeliveryClient(c.config)
 	c.CapturedMessage = NewCapturedMessageClient(c.config)
 	c.Confirmation = NewConfirmationClient(c.config)
@@ -703,6 +707,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
+		BroadcastVariant:              NewBroadcastVariantClient(cfg),
 		BusinessEventDelivery:         NewBusinessEventDeliveryClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
@@ -861,6 +866,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
+		BroadcastVariant:              NewBroadcastVariantClient(cfg),
 		BusinessEventDelivery:         NewBusinessEventDeliveryClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
@@ -1014,13 +1020,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
 		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
-		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
-		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.BroadcastVariant, c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation,
+		c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
+		c.ConnectionProviderState, c.ConnectionSyncRun, c.ConnectionSystemState,
+		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1058,13 +1064,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
 		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
-		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
-		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.BroadcastVariant, c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation,
+		c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
+		c.ConnectionProviderState, c.ConnectionSyncRun, c.ConnectionSystemState,
+		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1136,6 +1142,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.BroadcastAuthor.mutate(ctx, m)
 	case *BroadcastRecipientMutation:
 		return c.BroadcastRecipient.mutate(ctx, m)
+	case *BroadcastVariantMutation:
+		return c.BroadcastVariant.mutate(ctx, m)
 	case *BusinessEventDeliveryMutation:
 		return c.BusinessEventDelivery.mutate(ctx, m)
 	case *CapturedMessageMutation:
@@ -4500,6 +4508,22 @@ func (c *BroadcastClient) QueryRecipients(_m *Broadcast) *BroadcastRecipientQuer
 	return query
 }
 
+// QueryVariants queries the variants edge of a Broadcast.
+func (c *BroadcastClient) QueryVariants(_m *Broadcast) *BroadcastVariantQuery {
+	query := (&BroadcastVariantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcast.Table, broadcast.FieldID, id),
+			sqlgraph.To(broadcastvariant.Table, broadcastvariant.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, broadcast.VariantsTable, broadcast.VariantsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySegment queries the segment edge of a Broadcast.
 func (c *BroadcastClient) QuerySegment(_m *Broadcast) *SegmentQuery {
 	query := (&SegmentClient{config: c.config}).Query()
@@ -4964,6 +4988,171 @@ func (c *BroadcastRecipientClient) mutate(ctx context.Context, m *BroadcastRecip
 		return (&BroadcastRecipientDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown BroadcastRecipient mutation op: %q", m.Op())
+	}
+}
+
+// BroadcastVariantClient is a client for the BroadcastVariant schema.
+type BroadcastVariantClient struct {
+	config
+}
+
+// NewBroadcastVariantClient returns a client for the BroadcastVariant from the given config.
+func NewBroadcastVariantClient(c config) *BroadcastVariantClient {
+	return &BroadcastVariantClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `broadcastvariant.Hooks(f(g(h())))`.
+func (c *BroadcastVariantClient) Use(hooks ...Hook) {
+	c.hooks.BroadcastVariant = append(c.hooks.BroadcastVariant, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `broadcastvariant.Intercept(f(g(h())))`.
+func (c *BroadcastVariantClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BroadcastVariant = append(c.inters.BroadcastVariant, interceptors...)
+}
+
+// Create returns a builder for creating a BroadcastVariant entity.
+func (c *BroadcastVariantClient) Create() *BroadcastVariantCreate {
+	mutation := newBroadcastVariantMutation(c.config, OpCreate)
+	return &BroadcastVariantCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BroadcastVariant entities.
+func (c *BroadcastVariantClient) CreateBulk(builders ...*BroadcastVariantCreate) *BroadcastVariantCreateBulk {
+	return &BroadcastVariantCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BroadcastVariantClient) MapCreateBulk(slice any, setFunc func(*BroadcastVariantCreate, int)) *BroadcastVariantCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BroadcastVariantCreateBulk{err: fmt.Errorf("calling to BroadcastVariantClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BroadcastVariantCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BroadcastVariantCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BroadcastVariant.
+func (c *BroadcastVariantClient) Update() *BroadcastVariantUpdate {
+	mutation := newBroadcastVariantMutation(c.config, OpUpdate)
+	return &BroadcastVariantUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BroadcastVariantClient) UpdateOne(_m *BroadcastVariant) *BroadcastVariantUpdateOne {
+	mutation := newBroadcastVariantMutation(c.config, OpUpdateOne, withBroadcastVariant(_m))
+	return &BroadcastVariantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BroadcastVariantClient) UpdateOneID(id int64) *BroadcastVariantUpdateOne {
+	mutation := newBroadcastVariantMutation(c.config, OpUpdateOne, withBroadcastVariantID(id))
+	return &BroadcastVariantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BroadcastVariant.
+func (c *BroadcastVariantClient) Delete() *BroadcastVariantDelete {
+	mutation := newBroadcastVariantMutation(c.config, OpDelete)
+	return &BroadcastVariantDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BroadcastVariantClient) DeleteOne(_m *BroadcastVariant) *BroadcastVariantDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BroadcastVariantClient) DeleteOneID(id int64) *BroadcastVariantDeleteOne {
+	builder := c.Delete().Where(broadcastvariant.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &BroadcastVariantDeleteOne{builder}
+}
+
+// Query returns a query builder for BroadcastVariant.
+func (c *BroadcastVariantClient) Query() *BroadcastVariantQuery {
+	return &BroadcastVariantQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBroadcastVariant},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BroadcastVariant entity by its id.
+func (c *BroadcastVariantClient) Get(ctx context.Context, id int64) (*BroadcastVariant, error) {
+	return c.Query().Where(broadcastvariant.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BroadcastVariantClient) GetX(ctx context.Context, id int64) *BroadcastVariant {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a BroadcastVariant.
+func (c *BroadcastVariantClient) QueryWorkspace(_m *BroadcastVariant) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastvariant.Table, broadcastvariant.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastvariant.WorkspaceTable, broadcastvariant.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcast queries the broadcast edge of a BroadcastVariant.
+func (c *BroadcastVariantClient) QueryBroadcast(_m *BroadcastVariant) *BroadcastQuery {
+	query := (&BroadcastClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastvariant.Table, broadcastvariant.FieldID, id),
+			sqlgraph.To(broadcast.Table, broadcast.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastvariant.BroadcastTable, broadcastvariant.BroadcastColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BroadcastVariantClient) Hooks() []Hook {
+	return c.hooks.BroadcastVariant
+}
+
+// Interceptors returns the client interceptors.
+func (c *BroadcastVariantClient) Interceptors() []Interceptor {
+	return c.inters.BroadcastVariant
+}
+
+func (c *BroadcastVariantClient) mutate(ctx context.Context, m *BroadcastVariantMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BroadcastVariantCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BroadcastVariantUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BroadcastVariantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BroadcastVariantDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BroadcastVariant mutation op: %q", m.Op())
 	}
 }
 
@@ -26082,6 +26271,22 @@ func (c *WorkspaceClient) QueryBroadcastAuthors(_m *Workspace) *BroadcastAuthorQ
 	return query
 }
 
+// QueryBroadcastVariants queries the broadcast_variants edge of a Workspace.
+func (c *WorkspaceClient) QueryBroadcastVariants(_m *Workspace) *BroadcastVariantQuery {
+	query := (&BroadcastVariantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(broadcastvariant.Table, broadcastvariant.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastVariantsTable, workspace.BroadcastVariantsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryAutomationAuthors queries the automation_authors edge of a Workspace.
 func (c *WorkspaceClient) QueryAutomationAuthors(_m *Workspace) *AutomationAuthorQuery {
 	query := (&AutomationAuthorClient{config: c.config}).Query()
@@ -27127,13 +27332,13 @@ type (
 		AuditEntry, AuthAttempt, Automation, AutomationAuthor,
 		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
 		AutomationStepRecord, AutomationVersion, Binding, BootstrapSpend, BrandKit,
-		Broadcast, BroadcastAuthor, BroadcastRecipient, BusinessEventDelivery,
-		CapturedMessage, Confirmation, Connection, ConnectionImportStream,
-		ConnectionLimiter, ConnectionProviderState, ConnectionSyncRun,
-		ConnectionSystemState, ConnectionTopicSubscription, ConsentRecord,
-		ConsentStamp, Contact, ContactDate, ContactImport, ContactImportChunk,
-		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
-		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		Broadcast, BroadcastAuthor, BroadcastRecipient, BroadcastVariant,
+		BusinessEventDelivery, CapturedMessage, Confirmation, Connection,
+		ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
+		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
+		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
@@ -27160,13 +27365,13 @@ type (
 		AuditEntry, AuthAttempt, Automation, AutomationAuthor,
 		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
 		AutomationStepRecord, AutomationVersion, Binding, BootstrapSpend, BrandKit,
-		Broadcast, BroadcastAuthor, BroadcastRecipient, BusinessEventDelivery,
-		CapturedMessage, Confirmation, Connection, ConnectionImportStream,
-		ConnectionLimiter, ConnectionProviderState, ConnectionSyncRun,
-		ConnectionSystemState, ConnectionTopicSubscription, ConsentRecord,
-		ConsentStamp, Contact, ContactDate, ContactImport, ContactImportChunk,
-		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
-		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		Broadcast, BroadcastAuthor, BroadcastRecipient, BroadcastVariant,
+		BusinessEventDelivery, CapturedMessage, Confirmation, Connection,
+		ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
+		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
+		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,

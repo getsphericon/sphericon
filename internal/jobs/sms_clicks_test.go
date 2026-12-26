@@ -164,7 +164,8 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	s := env.DB.Scoped(fixtures.LacunaID)
 	id := int64(fixtures.BroadcastLacunaSmsOfferID)
 	stored := env.Unscoped.Broadcast.GetX(ctx, id)
-	b := outboundmessages.BroadcastTest{Content: outboundmessages.SMSContent{Text: lo.FromPtr(stored.Text), NoLinkTracking: !stored.LinkTracking}, IntegrationID: stored.IntegrationID}
+	content := env.VariantOf(ctx, id)
+	b := outboundmessages.BroadcastTest{Content: outboundmessages.SMSContent{Text: lo.FromPtr(content.Text), NoLinkTracking: !content.LinkTracking}, IntegrationID: stored.IntegrationID}
 	mod := testhelper.Module[*outboundmessages.Module](env)
 
 	// test writes: the first test send is the operation under test: it must show the short links without recording any click

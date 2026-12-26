@@ -26,9 +26,9 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 		path string
 	}{
 		{"at the top", func(body map[string]any) { body["segment_id"] = "x" }, "segment_id"},
-		{"in the content", func(body map[string]any) {
-			body["content"].(map[string]any)["subjct"] = "Hello"
-		}, "content.subjct"},
+		{"in the Variant", func(body map[string]any) {
+			body["variants"].([]any)[0].(map[string]any)["subjct"] = "Hello"
+		}, "variants[0].subjct"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -38,7 +38,7 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 
 			_, err := edited.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 				Name:      "Typo",
-				Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
+				Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Subject: siteapi.NewOptString("Hello")}),
 				SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 			}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 			stored, existsErr := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Typo")).Exist(ctx)
@@ -57,17 +57,17 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		body["content"].(map[string]any)["subject"] = 3
+		body["variants"].([]any)[0].(map[string]any)["subject"] = 3
 	})))
 
 	_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Wrong type",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
+		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Subject: siteapi.NewOptString("Hello")}),
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, "invalid value type", refused.Fields["content.subject"])
+	assert.Equal(t, "invalid value type", refused.Fields["variants[0].subject"])
 }
 
 // A property nested in a Condition's leaf, an item of its entries, is refused by its path, and no

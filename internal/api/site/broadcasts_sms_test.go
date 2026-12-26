@@ -38,7 +38,7 @@ func createSMSBroadcast(t *testing.T, c *siteapi.Client, account testhelper.SMSS
 func createSMSBroadcastIn(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID, account testhelper.SMSSender, text string, segment siteapi.EntityID) *siteapi.SiteSMSBroadcastResource {
 	t.Helper()
 	in := &siteapi.SiteCreateSMSBroadcastInput{
-		Name: "Flash sale", Content: testhelper.SiteSMSContent(text),
+		Name: "Flash sale", Variants: testhelper.SiteSMSVariants(text),
 		IntegrationID: siteapi.NewOptNilEntityID(idStr(testhelper.Key(account.ID))),
 		SegmentID:     siteapi.NewOptEntityID(segment),
 	}
@@ -63,7 +63,7 @@ func TestSiteSMSBroadcastReadHoldsOnlySMSFields(t *testing.T) {
 
 	read, err := smsRead(t, c, fixtures.BroadcastSmsDraftID)
 	require.NoError(t, err)
-	resource, stats, content := testhelper.JSONKeys(t, read), testhelper.JSONKeys(t, &read.Stats), testhelper.JSONKeys(t, &read.Content)
+	resource, stats, content := testhelper.JSONKeys(t, read), testhelper.JSONKeys(t, &read.Stats), testhelper.JSONKeys(t, &read.Variants[0])
 
 	// What only an email Broadcast's read holds; the whole list is not pinned, as its name and
 	// createdAt would repeat the enum of the Automations sort (rule 6).
@@ -75,8 +75,8 @@ func TestSiteSMSBroadcastReadHoldsOnlySMSFields(t *testing.T) {
 	assert.Subset(t, stats, []string{
 		"deliveredCount", "undeliveredCount", "deliveryRate", "singleZoneCount", "revenue", "revenuePerRecipient",
 	})
-	assert.Equal(t, []string{"channel", "linkTracking", "text"}, content)
-	assert.Equal(t, "Hello", read.Content.Text)
+	assert.Equal(t, []string{"channel", "id", "linkTracking", "text"}, content)
+	assert.Equal(t, "Hello", read.Variants[0].Text)
 }
 
 // A Broadcast of another Channel is not found through SMS's endpoints: Acme's email draft and its
@@ -146,7 +146,7 @@ func TestSiteSMSBroadcastToASegmentTextsTheConfirmedNumbersAndReportsItsFigures(
 	read, err := c.SiteSMSBroadcastsGet(ctx, siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.KrustyID), BroadcastID: made.ID})
 	require.NoError(t, err)
 
-	assert.Equal(t, "Hi {{ first_name }}, 20% off today", made.Content.Text)
+	assert.Equal(t, "Hi {{ first_name }}, 20% off today", made.Variants[0].Text)
 	texts := env.SMS.Texts()
 	textedTo := lo.Map(texts, func(m testhelper.Text, _ int) string { return m.To })
 	require.Equal(t, []string{fixtures.ContactKrustyBayConfirmedPhone}, textedTo, "the Segment's other phone has no Confirmation")
@@ -167,7 +167,7 @@ func TestSiteSMSBroadcastIsRefusedWithoutAnSMSIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
-	_, err := c.SiteSMSBroadcastsCreate(t.Context(), &siteapi.SiteCreateSMSBroadcastInput{Name: "Flash sale", Content: testhelper.SiteSMSContent("Hi")},
+	_, err := c.SiteSMSBroadcastsCreate(t.Context(), &siteapi.SiteCreateSMSBroadcastInput{Name: "Flash sale", Variants: testhelper.SiteSMSVariants("Hi")},
 		siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -237,10 +237,10 @@ func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	draft := siteapi.SiteSMSBroadcastsUpdateParams{WorkspaceID: acme(), BroadcastID: idStr(fixtures.BroadcastSmsDraftID)}
 
-	_, created := c.SiteSMSBroadcastsCreate(ctx, &siteapi.SiteCreateSMSBroadcastInput{Name: "Long", Content: testhelper.SiteSMSContent(strings.Repeat("a", 1601))},
+	_, created := c.SiteSMSBroadcastsCreate(ctx, &siteapi.SiteCreateSMSBroadcastInput{Name: "Long", Variants: testhelper.SiteSMSVariants(strings.Repeat("a", 1601))},
 		siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: acme()})
 	text := func(text string) *siteapi.SiteUpdateSMSBroadcastInput {
-		return testhelper.SiteSMSEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(draft.BroadcastID), func(in *siteapi.SiteUpdateSMSBroadcastInput) { in.Content.Text = text })
+		return testhelper.SiteSMSEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(draft.BroadcastID), func(in *siteapi.SiteUpdateSMSBroadcastInput) { in.Variants[0].Text = text })
 	}
 	_, fits := c.SiteSMSBroadcastsUpdate(ctx, text(strings.Repeat("я", 700)), draft)
 	_, edited := c.SiteSMSBroadcastsUpdate(ctx, text(strings.Repeat("я", 701)), draft)
@@ -268,7 +268,7 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 
 	b := createSMSBroadcast(t, c, account, text)
 	_, err = c.SiteSMSBroadcastsUpdate(ctx, testhelper.SiteSMSEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(b.ID), func(in *siteapi.SiteUpdateSMSBroadcastInput) {
-		in.Content.LinkTracking = false
+		in.Variants[0].LinkTracking = false
 	}), siteapi.SiteSMSBroadcastsUpdateParams{WorkspaceID: acme(), BroadcastID: b.ID})
 
 	acme, found := lo.Find(spaces, func(w siteapi.SiteWorkspaceResource) bool {
@@ -278,7 +278,7 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 	assert.EqualValues(t, linkLength, acme.ShortLinkLength)
 	assert.Equal(t, siteapi.SiteSMSLengthLimit{Gsm7: 1600, Ucs2: 700}, acme.SMSMaxLength, "the limit, for the counter")
 	assert.Greater(t, linkLength, 22, "longer than https://x/c/ and a token of ten")
-	assert.True(t, b.Content.LinkTracking, "tracking is on by default")
+	assert.True(t, b.Variants[0].LinkTracking, "tracking is on by default")
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.SiteMessage(refused), "1622 characters in GSM-7", "as written")
 }

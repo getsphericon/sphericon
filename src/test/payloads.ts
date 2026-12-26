@@ -754,7 +754,7 @@ export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): Si
 }
 
 // A Broadcast as its Channel's endpoint reads it (ADR 0210): the fields every Channel's has, its
-// Channel's figures and content, and what a test overrides.
+// Channel's figures and Variant, and what a test overrides.
 function broadcastRead(stats: object, content: object, fields: Record<string, unknown>) {
   return {
     id: testId(7),
@@ -770,7 +770,7 @@ function broadcastRead(stats: object, content: object, fields: Record<string, un
     archivedAt: null,
     revision: 1,
     ...TIMESTAMPS,
-    content,
+    variants: [{ id: testId(9), ...content }],
     segmentId: testId(8),
     topicId: null,
     integrationId: null,

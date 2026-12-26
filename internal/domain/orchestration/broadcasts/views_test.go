@@ -59,7 +59,7 @@ func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
 	assert.Contains(t, codes, emailrender.CodeHiddenCharacters)
-	assert.Contains(t, *got.Broadcast.Body, "Fr\u200bee gift", "the render of the document")
+	assert.Contains(t, *got.Broadcast.Edges.Variants[0].Body, "Fr\u200bee gift", "the render of the document")
 }
 
 // A draft's read lints its stored body (ADR 0040); a font outside the Brand kit is not warned of

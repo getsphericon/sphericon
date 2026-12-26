@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -1517,6 +1518,21 @@ func (_c *WorkspaceCreate) AddBroadcastAuthors(v ...*BroadcastAuthor) *Workspace
 		ids[i] = v[i].ID
 	}
 	return _c.AddBroadcastAuthorIDs(ids...)
+}
+
+// AddBroadcastVariantIDs adds the "broadcast_variants" edge to the BroadcastVariant entity by IDs.
+func (_c *WorkspaceCreate) AddBroadcastVariantIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddBroadcastVariantIDs(ids...)
+	return _c
+}
+
+// AddBroadcastVariants adds the "broadcast_variants" edges to the BroadcastVariant entity.
+func (_c *WorkspaceCreate) AddBroadcastVariants(v ...*BroadcastVariant) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBroadcastVariantIDs(ids...)
 }
 
 // AddAutomationAuthorIDs adds the "automation_authors" edge to the AutomationAuthor entity by IDs.
@@ -3635,6 +3651,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BroadcastVariantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastVariantsTable,
+			Columns: []string{workspace.BroadcastVariantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

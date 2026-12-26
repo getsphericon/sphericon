@@ -381,6 +381,7 @@
   "errors.broadcast_integration_other_channel": "la integración es de un canal distinto al de la campaña",
   "errors.broadcast_no_channel": "una campaña necesita un canal",
   "errors.broadcast_channel_fixed": "no se puede cambiar el canal de una campaña",
+  "errors.broadcast_variant_not_found": "la campaña no tiene esa variante",
   "errors.broadcast_no_test_send": "este canal no tiene envío de prueba",
   "errors.broadcast_text_too_long": "el texto es demasiado largo para Telegram",
   "errors.broadcast_text_blank": "el texto está vacío: escribe primero lo que dice el mensaje",

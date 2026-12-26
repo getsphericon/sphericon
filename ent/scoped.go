@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -338,6 +339,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcast_recipients", "broadcast_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcast_recipients", "broadcast_id"}]["Broadcast"] = edgeRef{edge: "recipients", entity: "BroadcastRecipient"}
+	if serves[column{"broadcast_variants", "broadcast_id"}] == nil {
+		serves[column{"broadcast_variants", "broadcast_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_variants", "broadcast_id"}]["Broadcast"] = edgeRef{edge: "variants", entity: "BroadcastVariant"}
 	if serves[column{"broadcasts", "segment_id"}] == nil {
 		serves[column{"broadcasts", "segment_id"}] = map[string]edgeRef{}
 	}
@@ -366,6 +371,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcast_recipients", "contact_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcast_recipients", "contact_id"}]["BroadcastRecipient"] = edgeRef{edge: "contact", entity: "Contact"}
+	if serves[column{"broadcast_variants", "broadcast_id"}] == nil {
+		serves[column{"broadcast_variants", "broadcast_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_variants", "broadcast_id"}]["BroadcastVariant"] = edgeRef{edge: "broadcast", entity: "Broadcast"}
 	if serves[column{"business_event_deliveries", "connection_id"}] == nil {
 		serves[column{"business_event_deliveries", "connection_id"}] = map[string]edgeRef{}
 	}
@@ -18057,6 +18066,19 @@ func (s *Scoped) refusedParentsBroadcast(ctx context.Context, err error, ms ...*
 			}
 		}
 	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.VariantsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.BroadcastVariant.Query().Where(broadcastvariant.IDIn(ids...), broadcastvariant.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("variants: BroadcastVariant: %w", ErrNotInWorkspace)
+			}
+		}
+	}
 	return err
 }
 
@@ -18348,6 +18370,24 @@ func (x *BroadcastScopedCreate) SetChannel(v channels.Channel) *BroadcastScopedC
 
 const RoleOf_BroadcastScopedCreate_SetChannel = RoleStep
 
+// SetFromEmail sets the "from_email" field.
+func (x *BroadcastScopedCreate) SetFromEmail(v emailaddress.Address) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetFromEmail(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetFromEmail = RoleStep
+
+// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetFromEmail(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableFromEmail = RoleStep
+
 // SetSubject sets the "subject" field.
 func (x *BroadcastScopedCreate) SetSubject(v string) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSubject(v) })
@@ -18410,24 +18450,6 @@ func (x *BroadcastScopedCreate) SetNillableFromName(v *string) *BroadcastScopedC
 
 const RoleOf_BroadcastScopedCreate_SetNillableFromName = RoleStep
 
-// SetFromEmail sets the "from_email" field.
-func (x *BroadcastScopedCreate) SetFromEmail(v emailaddress.Address) *BroadcastScopedCreate {
-	x.set = append(x.set, func(b *BroadcastCreate) { b.SetFromEmail(v) })
-	return x
-}
-
-const RoleOf_BroadcastScopedCreate_SetFromEmail = RoleStep
-
-// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (x *BroadcastScopedCreate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedCreate {
-	if v != nil {
-		x.SetFromEmail(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastScopedCreate_SetNillableFromEmail = RoleStep
-
 // SetText sets the "text" field.
 func (x *BroadcastScopedCreate) SetText(v string) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetText(v) })
@@ -18480,6 +18502,16 @@ func (x *BroadcastScopedCreate) SetLinkPreview(v bool) *BroadcastScopedCreate {
 
 const RoleOf_BroadcastScopedCreate_SetLinkPreview = RoleStep
 
+// SetNillableLinkPreview sets the "link_preview" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableLinkPreview(v *bool) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetLinkPreview(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableLinkPreview = RoleStep
+
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (x *BroadcastScopedCreate) SetUnsubscribeButton(v string) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetUnsubscribeButton(v) })
@@ -18505,6 +18537,16 @@ func (x *BroadcastScopedCreate) SetLinkTracking(v bool) *BroadcastScopedCreate {
 }
 
 const RoleOf_BroadcastScopedCreate_SetLinkTracking = RoleStep
+
+// SetNillableLinkTracking sets the "link_tracking" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableLinkTracking(v *bool) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetLinkTracking(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableLinkTracking = RoleStep
 
 // SetBody sets the "body" field.
 func (x *BroadcastScopedCreate) SetBody(v string) *BroadcastScopedCreate {
@@ -18952,6 +18994,22 @@ func (x *BroadcastScopedCreate) AddRecipients(v ...*BroadcastRecipient) *Broadca
 
 const RoleOf_BroadcastScopedCreate_AddRecipients = RoleStep
 
+// AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
+func (x *BroadcastScopedCreate) AddVariantIDs(ids ...int64) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.AddVariantIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_AddVariantIDs = RoleStep
+
+// AddVariants adds the "variants" edges to the BroadcastVariant entity.
+func (x *BroadcastScopedCreate) AddVariants(v ...*BroadcastVariant) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.AddVariants(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_AddVariants = RoleStep
+
 // SetSegment sets the "segment" edge to the Segment entity.
 func (x *BroadcastScopedCreate) SetSegment(v *Segment) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSegment(v) })
@@ -19281,6 +19339,32 @@ func (x *BroadcastScopedUpdateOne) SetNillableName(v *string) *BroadcastScopedUp
 
 const RoleOf_BroadcastScopedUpdateOne_SetNillableName = RoleStep
 
+// SetFromEmail sets the "from_email" field.
+func (x *BroadcastScopedUpdateOne) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetFromEmail(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetFromEmail = RoleStep
+
+// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetFromEmail(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableFromEmail = RoleStep
+
+// ClearFromEmail clears the value of the "from_email" field.
+func (x *BroadcastScopedUpdateOne) ClearFromEmail() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearFromEmail() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearFromEmail = RoleStep
+
 // SetSubject sets the "subject" field.
 func (x *BroadcastScopedUpdateOne) SetSubject(v string) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetSubject(v) })
@@ -19374,32 +19458,6 @@ func (x *BroadcastScopedUpdateOne) ClearFromName() *BroadcastScopedUpdateOne {
 }
 
 const RoleOf_BroadcastScopedUpdateOne_ClearFromName = RoleStep
-
-// SetFromEmail sets the "from_email" field.
-func (x *BroadcastScopedUpdateOne) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpdateOne {
-	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetFromEmail(v) })
-	return x
-}
-
-const RoleOf_BroadcastScopedUpdateOne_SetFromEmail = RoleStep
-
-// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (x *BroadcastScopedUpdateOne) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedUpdateOne {
-	if v != nil {
-		x.SetFromEmail(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastScopedUpdateOne_SetNillableFromEmail = RoleStep
-
-// ClearFromEmail clears the value of the "from_email" field.
-func (x *BroadcastScopedUpdateOne) ClearFromEmail() *BroadcastScopedUpdateOne {
-	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearFromEmail() })
-	return x
-}
-
-const RoleOf_BroadcastScopedUpdateOne_ClearFromEmail = RoleStep
 
 // SetText sets the "text" field.
 func (x *BroadcastScopedUpdateOne) SetText(v string) *BroadcastScopedUpdateOne {
@@ -19495,6 +19553,14 @@ func (x *BroadcastScopedUpdateOne) SetNillableLinkPreview(v *bool) *BroadcastSco
 
 const RoleOf_BroadcastScopedUpdateOne_SetNillableLinkPreview = RoleStep
 
+// ClearLinkPreview clears the value of the "link_preview" field.
+func (x *BroadcastScopedUpdateOne) ClearLinkPreview() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearLinkPreview() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearLinkPreview = RoleStep
+
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (x *BroadcastScopedUpdateOne) SetUnsubscribeButton(v string) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetUnsubscribeButton(v) })
@@ -19538,6 +19604,14 @@ func (x *BroadcastScopedUpdateOne) SetNillableLinkTracking(v *bool) *BroadcastSc
 }
 
 const RoleOf_BroadcastScopedUpdateOne_SetNillableLinkTracking = RoleStep
+
+// ClearLinkTracking clears the value of the "link_tracking" field.
+func (x *BroadcastScopedUpdateOne) ClearLinkTracking() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearLinkTracking() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearLinkTracking = RoleStep
 
 // SetBody sets the "body" field.
 func (x *BroadcastScopedUpdateOne) SetBody(v string) *BroadcastScopedUpdateOne {
@@ -20257,6 +20331,46 @@ func (x *BroadcastScopedUpdateOne) RemoveRecipients(v ...*BroadcastRecipient) *B
 
 const RoleOf_BroadcastScopedUpdateOne_RemoveRecipients = RoleStep
 
+// AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
+func (x *BroadcastScopedUpdateOne) AddVariantIDs(ids ...int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddVariantIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddVariantIDs = RoleStep
+
+// AddVariants adds the "variants" edges to the BroadcastVariant entity.
+func (x *BroadcastScopedUpdateOne) AddVariants(v ...*BroadcastVariant) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddVariants(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddVariants = RoleStep
+
+// ClearVariants clears the "variants" edges to the BroadcastVariant entity.
+func (x *BroadcastScopedUpdateOne) ClearVariants() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearVariants() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearVariants = RoleStep
+
+// RemoveVariantIDs removes the "variants" edge to BroadcastVariant entities by IDs.
+func (x *BroadcastScopedUpdateOne) RemoveVariantIDs(ids ...int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.RemoveVariantIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_RemoveVariantIDs = RoleStep
+
+// RemoveVariants removes "variants" edges to BroadcastVariant entities.
+func (x *BroadcastScopedUpdateOne) RemoveVariants(v ...*BroadcastVariant) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.RemoveVariants(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_RemoveVariants = RoleStep
+
 // SetSegment sets the "segment" edge to the Segment entity.
 func (x *BroadcastScopedUpdateOne) SetSegment(v *Segment) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetSegment(v) })
@@ -20488,6 +20602,32 @@ func (x *BroadcastScopedUpdate) SetNillableName(v *string) *BroadcastScopedUpdat
 
 const RoleOf_BroadcastScopedUpdate_SetNillableName = RoleStep
 
+// SetFromEmail sets the "from_email" field.
+func (x *BroadcastScopedUpdate) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetFromEmail(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetFromEmail = RoleStep
+
+// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetFromEmail(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableFromEmail = RoleStep
+
+// ClearFromEmail clears the value of the "from_email" field.
+func (x *BroadcastScopedUpdate) ClearFromEmail() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearFromEmail() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearFromEmail = RoleStep
+
 // SetSubject sets the "subject" field.
 func (x *BroadcastScopedUpdate) SetSubject(v string) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetSubject(v) })
@@ -20581,32 +20721,6 @@ func (x *BroadcastScopedUpdate) ClearFromName() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearFromName = RoleStep
-
-// SetFromEmail sets the "from_email" field.
-func (x *BroadcastScopedUpdate) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpdate {
-	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetFromEmail(v) })
-	return x
-}
-
-const RoleOf_BroadcastScopedUpdate_SetFromEmail = RoleStep
-
-// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (x *BroadcastScopedUpdate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedUpdate {
-	if v != nil {
-		x.SetFromEmail(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastScopedUpdate_SetNillableFromEmail = RoleStep
-
-// ClearFromEmail clears the value of the "from_email" field.
-func (x *BroadcastScopedUpdate) ClearFromEmail() *BroadcastScopedUpdate {
-	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearFromEmail() })
-	return x
-}
-
-const RoleOf_BroadcastScopedUpdate_ClearFromEmail = RoleStep
 
 // SetText sets the "text" field.
 func (x *BroadcastScopedUpdate) SetText(v string) *BroadcastScopedUpdate {
@@ -20702,6 +20816,14 @@ func (x *BroadcastScopedUpdate) SetNillableLinkPreview(v *bool) *BroadcastScoped
 
 const RoleOf_BroadcastScopedUpdate_SetNillableLinkPreview = RoleStep
 
+// ClearLinkPreview clears the value of the "link_preview" field.
+func (x *BroadcastScopedUpdate) ClearLinkPreview() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearLinkPreview() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearLinkPreview = RoleStep
+
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (x *BroadcastScopedUpdate) SetUnsubscribeButton(v string) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetUnsubscribeButton(v) })
@@ -20745,6 +20867,14 @@ func (x *BroadcastScopedUpdate) SetNillableLinkTracking(v *bool) *BroadcastScope
 }
 
 const RoleOf_BroadcastScopedUpdate_SetNillableLinkTracking = RoleStep
+
+// ClearLinkTracking clears the value of the "link_tracking" field.
+func (x *BroadcastScopedUpdate) ClearLinkTracking() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearLinkTracking() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearLinkTracking = RoleStep
 
 // SetBody sets the "body" field.
 func (x *BroadcastScopedUpdate) SetBody(v string) *BroadcastScopedUpdate {
@@ -21463,6 +21593,46 @@ func (x *BroadcastScopedUpdate) RemoveRecipients(v ...*BroadcastRecipient) *Broa
 }
 
 const RoleOf_BroadcastScopedUpdate_RemoveRecipients = RoleStep
+
+// AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
+func (x *BroadcastScopedUpdate) AddVariantIDs(ids ...int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddVariantIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddVariantIDs = RoleStep
+
+// AddVariants adds the "variants" edges to the BroadcastVariant entity.
+func (x *BroadcastScopedUpdate) AddVariants(v ...*BroadcastVariant) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddVariants(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddVariants = RoleStep
+
+// ClearVariants clears the "variants" edges to the BroadcastVariant entity.
+func (x *BroadcastScopedUpdate) ClearVariants() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearVariants() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearVariants = RoleStep
+
+// RemoveVariantIDs removes the "variants" edge to BroadcastVariant entities by IDs.
+func (x *BroadcastScopedUpdate) RemoveVariantIDs(ids ...int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.RemoveVariantIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_RemoveVariantIDs = RoleStep
+
+// RemoveVariants removes "variants" edges to BroadcastVariant entities.
+func (x *BroadcastScopedUpdate) RemoveVariants(v ...*BroadcastVariant) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.RemoveVariants(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_RemoveVariants = RoleStep
 
 // SetSegment sets the "segment" edge to the Segment entity.
 func (x *BroadcastScopedUpdate) SetSegment(v *Segment) *BroadcastScopedUpdate {
@@ -24410,6 +24580,1279 @@ const (
 	RoleOf_BroadcastRecipientScopedUpdate_Modify = RoleStep
 	RoleOf_BroadcastRecipientScopedUpdate_Save   = RoleStep
 	RoleOf_BroadcastRecipientScopedUpdate_Exec   = RoleStep
+)
+
+// BroadcastVariantScoped reaches BroadcastVariant entities of one Workspace.
+type BroadcastVariantScoped struct{ s *Scoped }
+
+// BroadcastVariant returns the BroadcastVariant entities of the Workspace.
+func (s *Scoped) BroadcastVariant() *BroadcastVariantScoped { return &BroadcastVariantScoped{s: s} }
+
+const (
+	TypeOf_BroadcastVariantScoped             = TypeWrapper
+	EntityOf_BroadcastVariantScoped           = "BroadcastVariant"
+	RoleOf_Scoped_BroadcastVariant            = RoleNone
+	RoleOf_BroadcastVariantScoped_Query       = RoleRead
+	RoleOf_BroadcastVariantScoped_Get         = RoleRead
+	RoleOf_BroadcastVariantScoped_DeleteOneID = RoleStart
+	RoleOf_BroadcastVariantScoped_UpdateOneID = RoleStart
+	RoleOf_BroadcastVariantScoped_Delete      = RoleStart
+	RoleOf_BroadcastVariantScoped_Create      = RoleStart
+	RoleOf_BroadcastVariantScoped_CreateBulk  = RoleStart
+	RoleOf_BroadcastVariantScoped_Update      = RoleStart
+)
+
+// inBroadcastVariant confines predicates of BroadcastVariant rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastVariant(ps ...predicate.BroadcastVariant) []predicate.BroadcastVariant {
+	return append([]predicate.BroadcastVariant{broadcastvariant.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastVariant query already confined to the Workspace.
+func (t *BroadcastVariantScoped) Query() *BroadcastVariantQuery {
+	return t.s.c.BroadcastVariant.Query().Where(t.s.inBroadcastVariant()...)
+}
+
+// Get returns the BroadcastVariant with the id; a row of another Workspace is not found.
+func (t *BroadcastVariantScoped) Get(ctx context.Context, id int64) (*BroadcastVariant, error) {
+	return t.Query().Where(broadcastvariant.ID(id)).Only(ctx)
+}
+
+// writeBroadcastVariant runs a write of BroadcastVariant rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the BroadcastAuthor rows
+// of its Broadcast, in the same transaction (ADR 0132).
+func (s *Scoped) writeBroadcastVariant(ctx context.Context, verb string, where []predicate.BroadcastVariant, unchanged unchangedRows, run func(s *Scoped) (wrote[BroadcastVariant], error)) error {
+	return refusedReference(s.unrefusedWriteBroadcastVariant(ctx, verb, where, unchanged, run), "BroadcastVariant")
+}
+
+// refusedParentsBroadcastVariant is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// BroadcastVariant rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsBroadcastVariant(ctx context.Context, err error, ms ...*BroadcastVariantMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteBroadcastVariant is writeBroadcastVariant before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteBroadcastVariant(ctx context.Context, verb string, where []predicate.BroadcastVariant, unchanged unchangedRows, run func(s *Scoped) (wrote[BroadcastVariant], error)) error {
+	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*BroadcastVariant
+			if where != nil {
+				var err error
+				if before, err = ts.c.BroadcastVariant.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*BroadcastVariant, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*BroadcastVariant, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.BroadcastVariant.Query().Where(broadcastvariant.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if author.Kind != "" && authoredBroadcastVariant(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObjectBroadcastVariant(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorBroadcast(ctx, author, object); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	_, err := run(s)
+	return err
+}
+
+// BroadcastVariantScopedDeleteOne deletes one BroadcastVariant: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastVariantScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastVariant
+}
+
+// DeleteOneID deletes the BroadcastVariant with the id; a row of another Workspace is not found.
+func (t *BroadcastVariantScoped) DeleteOneID(id int64) *BroadcastVariantScopedDeleteOne {
+	return &BroadcastVariantScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastVariantScopedDeleteOne) Where(ps ...predicate.BroadcastVariant) *BroadcastVariantScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastVariantScopedDeleteOne       = TypeScopedDelete
+	EntityOf_BroadcastVariantScopedDeleteOne     = "BroadcastVariant"
+	RoleOf_BroadcastVariantScopedDeleteOne_Where = RoleStep
+	RoleOf_BroadcastVariantScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastVariantScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastVariant(x.where...)
+	return x.s.writeBroadcastVariant(ctx, "delete", append([]predicate.BroadcastVariant{broadcastvariant.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[BroadcastVariant], error) {
+		return wrote[BroadcastVariant]{gone: true}, s.c.BroadcastVariant.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastVariantScopedDelete deletes the BroadcastVariant rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastVariantScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastVariant
+}
+
+// Delete deletes the BroadcastVariant entities of the Workspace that match the predicates.
+func (t *BroadcastVariantScoped) Delete() *BroadcastVariantScopedDelete {
+	return &BroadcastVariantScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastVariantScopedDelete) Where(ps ...predicate.BroadcastVariant) *BroadcastVariantScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastVariantScopedDelete       = TypeScopedDelete
+	EntityOf_BroadcastVariantScopedDelete     = "BroadcastVariant"
+	RoleOf_BroadcastVariantScopedDelete_Where = RoleStep
+	RoleOf_BroadcastVariantScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastVariantScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastVariant(x.where...)
+	var n int
+	err := x.s.writeBroadcastVariant(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastVariant], error) {
+		var err error
+		n, err = s.c.BroadcastVariant.Delete().Where(where...).Exec(ctx)
+		return wrote[BroadcastVariant]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastVariantScopedCreate creates a BroadcastVariant of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastVariantScopedCreate struct {
+	s   *Scoped
+	set []func(*BroadcastVariantCreate)
+}
+
+// Create starts a BroadcastVariant in the Workspace.
+func (t *BroadcastVariantScoped) Create() *BroadcastVariantScopedCreate {
+	return &BroadcastVariantScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *BroadcastVariantScopedCreate) raw(s *Scoped) *BroadcastVariantCreate {
+	b := s.c.BroadcastVariant.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *BroadcastVariantScopedCreate) build(s *Scoped) *BroadcastVariantCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastVariantScopedCreate) SetCreatedAt(v time.Time) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillableCreatedAt(v *time.Time) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastVariantScopedCreate) SetUpdatedAt(v time.Time) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillableUpdatedAt(v *time.Time) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *BroadcastVariantScopedCreate) SetBroadcastID(v int64) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetBroadcastID = RoleStep
+
+// SetPosition sets the "position" field.
+func (x *BroadcastVariantScopedCreate) SetPosition(v int) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetPosition(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetPosition = RoleStep
+
+// SetSubject sets the "subject" field.
+func (x *BroadcastVariantScopedCreate) SetSubject(v string) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetSubject(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetSubject = RoleStep
+
+// SetNillableSubject sets the "subject" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillableSubject(v *string) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetSubject(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillableSubject = RoleStep
+
+// SetPreviewText sets the "preview_text" field.
+func (x *BroadcastVariantScopedCreate) SetPreviewText(v string) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetPreviewText(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetPreviewText = RoleStep
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillablePreviewText(v *string) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetPreviewText(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillablePreviewText = RoleStep
+
+// SetStyle sets the "style" field.
+func (x *BroadcastVariantScopedCreate) SetStyle(v *emailblocks.Style) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetStyle(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetStyle = RoleStep
+
+// SetFromName sets the "from_name" field.
+func (x *BroadcastVariantScopedCreate) SetFromName(v string) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetFromName(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetFromName = RoleStep
+
+// SetNillableFromName sets the "from_name" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillableFromName(v *string) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetFromName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillableFromName = RoleStep
+
+// SetBody sets the "body" field.
+func (x *BroadcastVariantScopedCreate) SetBody(v string) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetBody(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetBody = RoleStep
+
+// SetNillableBody sets the "body" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillableBody(v *string) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetBody(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillableBody = RoleStep
+
+// SetDoc sets the "doc" field.
+func (x *BroadcastVariantScopedCreate) SetDoc(v json.RawMessage) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetDoc(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetDoc = RoleStep
+
+// SetText sets the "text" field.
+func (x *BroadcastVariantScopedCreate) SetText(v string) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetText(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetText = RoleStep
+
+// SetNillableText sets the "text" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillableText(v *string) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetText(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillableText = RoleStep
+
+// SetImageURL sets the "image_url" field.
+func (x *BroadcastVariantScopedCreate) SetImageURL(v string) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetImageURL(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetImageURL = RoleStep
+
+// SetNillableImageURL sets the "image_url" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillableImageURL(v *string) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetImageURL(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillableImageURL = RoleStep
+
+// SetButtons sets the "buttons" field.
+func (x *BroadcastVariantScopedCreate) SetButtons(v []telegram.Button) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetButtons(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetButtons = RoleStep
+
+// SetLinkPreview sets the "link_preview" field.
+func (x *BroadcastVariantScopedCreate) SetLinkPreview(v bool) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetLinkPreview(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetLinkPreview = RoleStep
+
+// SetUnsubscribeButton sets the "unsubscribe_button" field.
+func (x *BroadcastVariantScopedCreate) SetUnsubscribeButton(v string) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetUnsubscribeButton(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetUnsubscribeButton = RoleStep
+
+// SetNillableUnsubscribeButton sets the "unsubscribe_button" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillableUnsubscribeButton(v *string) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetUnsubscribeButton(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillableUnsubscribeButton = RoleStep
+
+// SetLinkTracking sets the "link_tracking" field.
+func (x *BroadcastVariantScopedCreate) SetLinkTracking(v bool) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetLinkTracking(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetLinkTracking = RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *BroadcastVariantScopedCreate) SetBroadcast(v *Broadcast) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetBroadcast = RoleStep
+
+const (
+	TypeOf_BroadcastVariantScopedCreate      = TypeScopedCreate
+	EntityOf_BroadcastVariantScopedCreate    = "BroadcastVariant"
+	RoleOf_BroadcastVariantScopedCreate_Save = RoleStep
+	RoleOf_BroadcastVariantScopedCreate_Exec = RoleStep
+)
+
+// Save creates the BroadcastVariant.
+func (x *BroadcastVariantScopedCreate) Save(ctx context.Context) (*BroadcastVariant, error) {
+	var created *BroadcastVariant
+	err := x.s.writeBroadcastVariant(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastVariant], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastVariant(ctx, err, b.Mutation())
+			return wrote[BroadcastVariant]{}, err
+		}
+		return wrote[BroadcastVariant]{created: []int64{created.ID}}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastVariantScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastVariantScopedCreateBulk creates several BroadcastVariant entities of one Workspace at once.
+type BroadcastVariantScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastVariantScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastVariantScoped) CreateBulk(xs ...*BroadcastVariantScopedCreate) *BroadcastVariantScopedCreateBulk {
+	return &BroadcastVariantScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastVariantScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastVariant: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *BroadcastVariantScopedCreateBulk) build(s *Scoped) *BroadcastVariantCreateBulk {
+	builders := make([]*BroadcastVariantCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.BroadcastVariant.CreateBulk(builders...)
+}
+
+// Save creates the BroadcastVariant entities.
+func (b *BroadcastVariantScopedCreateBulk) Save(ctx context.Context) ([]*BroadcastVariant, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*BroadcastVariant
+	err := b.s.writeBroadcastVariant(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastVariant], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastVariant(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[BroadcastVariant]{}, err
+		}
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[BroadcastVariant]{created: ids}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastVariantScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastVariantScopedCreateBulk      = TypeScopedCreate
+	EntityOf_BroadcastVariantScopedCreateBulk    = "BroadcastVariant"
+	RoleOf_BroadcastVariantScopedCreateBulk_Save = RoleStep
+	RoleOf_BroadcastVariantScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// BroadcastVariantScopedUpdateOne updates one BroadcastVariant. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastVariantScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastVariant
+	set   []func(*BroadcastVariantUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastVariant with the id; a row of another Workspace is not found.
+func (t *BroadcastVariantScoped) UpdateOneID(id int64) *BroadcastVariantScopedUpdateOne {
+	return &BroadcastVariantScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastVariantScopedUpdateOne) Where(ps ...predicate.BroadcastVariant) *BroadcastVariantScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastVariantScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetSubject sets the "subject" field.
+func (x *BroadcastVariantScopedUpdateOne) SetSubject(v string) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetSubject(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetSubject = RoleStep
+
+// SetNillableSubject sets the "subject" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillableSubject(v *string) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetSubject(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableSubject = RoleStep
+
+// ClearSubject clears the value of the "subject" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearSubject() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearSubject() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearSubject = RoleStep
+
+// SetPreviewText sets the "preview_text" field.
+func (x *BroadcastVariantScopedUpdateOne) SetPreviewText(v string) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetPreviewText(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetPreviewText = RoleStep
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillablePreviewText(v *string) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetPreviewText(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillablePreviewText = RoleStep
+
+// ClearPreviewText clears the value of the "preview_text" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearPreviewText() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearPreviewText() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearPreviewText = RoleStep
+
+// SetStyle sets the "style" field.
+func (x *BroadcastVariantScopedUpdateOne) SetStyle(v *emailblocks.Style) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetStyle(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetStyle = RoleStep
+
+// ClearStyle clears the value of the "style" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearStyle() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearStyle() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearStyle = RoleStep
+
+// SetFromName sets the "from_name" field.
+func (x *BroadcastVariantScopedUpdateOne) SetFromName(v string) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetFromName(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetFromName = RoleStep
+
+// SetNillableFromName sets the "from_name" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillableFromName(v *string) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetFromName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableFromName = RoleStep
+
+// ClearFromName clears the value of the "from_name" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearFromName() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearFromName() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearFromName = RoleStep
+
+// SetBody sets the "body" field.
+func (x *BroadcastVariantScopedUpdateOne) SetBody(v string) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetBody(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetBody = RoleStep
+
+// SetNillableBody sets the "body" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillableBody(v *string) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetBody(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableBody = RoleStep
+
+// ClearBody clears the value of the "body" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearBody() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearBody() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearBody = RoleStep
+
+// SetDoc sets the "doc" field.
+func (x *BroadcastVariantScopedUpdateOne) SetDoc(v json.RawMessage) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetDoc(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetDoc = RoleStep
+
+// AppendDoc appends value to the "doc" field.
+func (x *BroadcastVariantScopedUpdateOne) AppendDoc(v json.RawMessage) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.AppendDoc(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_AppendDoc = RoleStep
+
+// ClearDoc clears the value of the "doc" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearDoc() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearDoc() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearDoc = RoleStep
+
+// SetText sets the "text" field.
+func (x *BroadcastVariantScopedUpdateOne) SetText(v string) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetText(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetText = RoleStep
+
+// SetNillableText sets the "text" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillableText(v *string) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetText(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableText = RoleStep
+
+// ClearText clears the value of the "text" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearText() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearText() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearText = RoleStep
+
+// SetImageURL sets the "image_url" field.
+func (x *BroadcastVariantScopedUpdateOne) SetImageURL(v string) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetImageURL(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetImageURL = RoleStep
+
+// SetNillableImageURL sets the "image_url" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillableImageURL(v *string) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetImageURL(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableImageURL = RoleStep
+
+// ClearImageURL clears the value of the "image_url" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearImageURL() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearImageURL() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearImageURL = RoleStep
+
+// SetButtons sets the "buttons" field.
+func (x *BroadcastVariantScopedUpdateOne) SetButtons(v []telegram.Button) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetButtons(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetButtons = RoleStep
+
+// AppendButtons appends value to the "buttons" field.
+func (x *BroadcastVariantScopedUpdateOne) AppendButtons(v []telegram.Button) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.AppendButtons(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_AppendButtons = RoleStep
+
+// ClearButtons clears the value of the "buttons" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearButtons() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearButtons() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearButtons = RoleStep
+
+// SetLinkPreview sets the "link_preview" field.
+func (x *BroadcastVariantScopedUpdateOne) SetLinkPreview(v bool) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetLinkPreview(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetLinkPreview = RoleStep
+
+// SetNillableLinkPreview sets the "link_preview" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillableLinkPreview(v *bool) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetLinkPreview(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableLinkPreview = RoleStep
+
+// SetUnsubscribeButton sets the "unsubscribe_button" field.
+func (x *BroadcastVariantScopedUpdateOne) SetUnsubscribeButton(v string) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetUnsubscribeButton(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetUnsubscribeButton = RoleStep
+
+// SetNillableUnsubscribeButton sets the "unsubscribe_button" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillableUnsubscribeButton(v *string) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetUnsubscribeButton(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableUnsubscribeButton = RoleStep
+
+// ClearUnsubscribeButton clears the value of the "unsubscribe_button" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearUnsubscribeButton() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearUnsubscribeButton() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearUnsubscribeButton = RoleStep
+
+// SetLinkTracking sets the "link_tracking" field.
+func (x *BroadcastVariantScopedUpdateOne) SetLinkTracking(v bool) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetLinkTracking(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetLinkTracking = RoleStep
+
+// SetNillableLinkTracking sets the "link_tracking" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillableLinkTracking(v *bool) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetLinkTracking(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableLinkTracking = RoleStep
+
+// Save updates the BroadcastVariant.
+func (x *BroadcastVariantScopedUpdateOne) Save(ctx context.Context) (*BroadcastVariant, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *BroadcastVariantScopedUpdateOne) build(s *Scoped) *BroadcastVariantUpdateOne {
+	b := s.c.BroadcastVariant.UpdateOneID(x.id).Where(s.inBroadcastVariant(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastVariantScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*BroadcastVariant, error) {
+	where := x.s.inBroadcastVariant(x.where...)
+	var updated *BroadcastVariant
+	err := x.s.writeBroadcastVariant(ctx, verb, append([]predicate.BroadcastVariant{broadcastvariant.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[BroadcastVariant], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastVariant(ctx, err, b.Mutation())
+		return wrote[BroadcastVariant]{rows: []*BroadcastVariant{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastVariantScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastVariantScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_BroadcastVariantScopedUpdateOne     = "BroadcastVariant"
+	RoleOf_BroadcastVariantScopedUpdateOne_Where = RoleStep
+	RoleOf_BroadcastVariantScopedUpdateOne_Save  = RoleStep
+	RoleOf_BroadcastVariantScopedUpdateOne_Exec  = RoleStep
+)
+
+// BroadcastVariantScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastVariantScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastVariant
+	set   []func(*BroadcastVariantUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastVariant entities of the Workspace that match the predicates.
+func (t *BroadcastVariantScoped) Update() *BroadcastVariantScopedUpdate {
+	return &BroadcastVariantScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastVariantScopedUpdate) Where(ps ...predicate.BroadcastVariant) *BroadcastVariantScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastVariantScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastVariantScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastvariant.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *BroadcastVariantUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastVariantScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetSubject sets the "subject" field.
+func (x *BroadcastVariantScopedUpdate) SetSubject(v string) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetSubject(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetSubject = RoleStep
+
+// SetNillableSubject sets the "subject" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillableSubject(v *string) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetSubject(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillableSubject = RoleStep
+
+// ClearSubject clears the value of the "subject" field.
+func (x *BroadcastVariantScopedUpdate) ClearSubject() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearSubject() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearSubject = RoleStep
+
+// SetPreviewText sets the "preview_text" field.
+func (x *BroadcastVariantScopedUpdate) SetPreviewText(v string) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetPreviewText(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetPreviewText = RoleStep
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillablePreviewText(v *string) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetPreviewText(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillablePreviewText = RoleStep
+
+// ClearPreviewText clears the value of the "preview_text" field.
+func (x *BroadcastVariantScopedUpdate) ClearPreviewText() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearPreviewText() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearPreviewText = RoleStep
+
+// SetStyle sets the "style" field.
+func (x *BroadcastVariantScopedUpdate) SetStyle(v *emailblocks.Style) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetStyle(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetStyle = RoleStep
+
+// ClearStyle clears the value of the "style" field.
+func (x *BroadcastVariantScopedUpdate) ClearStyle() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearStyle() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearStyle = RoleStep
+
+// SetFromName sets the "from_name" field.
+func (x *BroadcastVariantScopedUpdate) SetFromName(v string) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetFromName(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetFromName = RoleStep
+
+// SetNillableFromName sets the "from_name" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillableFromName(v *string) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetFromName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillableFromName = RoleStep
+
+// ClearFromName clears the value of the "from_name" field.
+func (x *BroadcastVariantScopedUpdate) ClearFromName() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearFromName() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearFromName = RoleStep
+
+// SetBody sets the "body" field.
+func (x *BroadcastVariantScopedUpdate) SetBody(v string) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetBody(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetBody = RoleStep
+
+// SetNillableBody sets the "body" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillableBody(v *string) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetBody(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillableBody = RoleStep
+
+// ClearBody clears the value of the "body" field.
+func (x *BroadcastVariantScopedUpdate) ClearBody() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearBody() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearBody = RoleStep
+
+// SetDoc sets the "doc" field.
+func (x *BroadcastVariantScopedUpdate) SetDoc(v json.RawMessage) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetDoc(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetDoc = RoleStep
+
+// AppendDoc appends value to the "doc" field.
+func (x *BroadcastVariantScopedUpdate) AppendDoc(v json.RawMessage) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.AppendDoc(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_AppendDoc = RoleStep
+
+// ClearDoc clears the value of the "doc" field.
+func (x *BroadcastVariantScopedUpdate) ClearDoc() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearDoc() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearDoc = RoleStep
+
+// SetText sets the "text" field.
+func (x *BroadcastVariantScopedUpdate) SetText(v string) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetText(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetText = RoleStep
+
+// SetNillableText sets the "text" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillableText(v *string) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetText(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillableText = RoleStep
+
+// ClearText clears the value of the "text" field.
+func (x *BroadcastVariantScopedUpdate) ClearText() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearText() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearText = RoleStep
+
+// SetImageURL sets the "image_url" field.
+func (x *BroadcastVariantScopedUpdate) SetImageURL(v string) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetImageURL(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetImageURL = RoleStep
+
+// SetNillableImageURL sets the "image_url" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillableImageURL(v *string) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetImageURL(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillableImageURL = RoleStep
+
+// ClearImageURL clears the value of the "image_url" field.
+func (x *BroadcastVariantScopedUpdate) ClearImageURL() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearImageURL() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearImageURL = RoleStep
+
+// SetButtons sets the "buttons" field.
+func (x *BroadcastVariantScopedUpdate) SetButtons(v []telegram.Button) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetButtons(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetButtons = RoleStep
+
+// AppendButtons appends value to the "buttons" field.
+func (x *BroadcastVariantScopedUpdate) AppendButtons(v []telegram.Button) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.AppendButtons(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_AppendButtons = RoleStep
+
+// ClearButtons clears the value of the "buttons" field.
+func (x *BroadcastVariantScopedUpdate) ClearButtons() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearButtons() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearButtons = RoleStep
+
+// SetLinkPreview sets the "link_preview" field.
+func (x *BroadcastVariantScopedUpdate) SetLinkPreview(v bool) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetLinkPreview(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetLinkPreview = RoleStep
+
+// SetNillableLinkPreview sets the "link_preview" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillableLinkPreview(v *bool) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetLinkPreview(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillableLinkPreview = RoleStep
+
+// SetUnsubscribeButton sets the "unsubscribe_button" field.
+func (x *BroadcastVariantScopedUpdate) SetUnsubscribeButton(v string) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetUnsubscribeButton(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetUnsubscribeButton = RoleStep
+
+// SetNillableUnsubscribeButton sets the "unsubscribe_button" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillableUnsubscribeButton(v *string) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetUnsubscribeButton(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillableUnsubscribeButton = RoleStep
+
+// ClearUnsubscribeButton clears the value of the "unsubscribe_button" field.
+func (x *BroadcastVariantScopedUpdate) ClearUnsubscribeButton() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearUnsubscribeButton() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearUnsubscribeButton = RoleStep
+
+// SetLinkTracking sets the "link_tracking" field.
+func (x *BroadcastVariantScopedUpdate) SetLinkTracking(v bool) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetLinkTracking(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetLinkTracking = RoleStep
+
+// SetNillableLinkTracking sets the "link_tracking" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillableLinkTracking(v *bool) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetLinkTracking(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillableLinkTracking = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *BroadcastVariantScopedUpdate) build(s *Scoped) *BroadcastVariantUpdate {
+	b := s.c.BroadcastVariant.Update().Where(s.inBroadcastVariant(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *BroadcastVariantScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastVariant(x.where...)
+	var n int
+	err := x.s.writeBroadcastVariant(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastVariant], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastVariant(ctx, err, b.Mutation())
+		return wrote[BroadcastVariant]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastVariantScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastVariantScopedUpdate        = TypeScopedUpdate
+	EntityOf_BroadcastVariantScopedUpdate      = "BroadcastVariant"
+	RoleOf_BroadcastVariantScopedUpdate_Where  = RoleStep
+	RoleOf_BroadcastVariantScopedUpdate_Modify = RoleStep
+	RoleOf_BroadcastVariantScopedUpdate_Save   = RoleStep
+	RoleOf_BroadcastVariantScopedUpdate_Exec   = RoleStep
 )
 
 // BusinessEventDeliveryScoped reaches BusinessEventDelivery entities of one Workspace.

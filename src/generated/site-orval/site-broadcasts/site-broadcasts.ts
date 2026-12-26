@@ -1142,7 +1142,7 @@ export const getSiteBroadcastsReviewUrl = (workspaceId: string,
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1218,7 +1218,7 @@ export type SiteBroadcastsReviewQueryError = globalThis.Error & { info?: SiteErr
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1240,7 +1240,7 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1262,7 +1262,7 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1278,7 +1278,7 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1330,7 +1330,7 @@ export type SiteBroadcastsReviewSuspenseQueryError = globalThis.Error & { info?:
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1346,7 +1346,7 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1362,7 +1362,7 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1378,7 +1378,7 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1412,7 +1412,7 @@ export const getSiteBroadcastsScheduleUrl = (workspaceId: string,
 }
 
 /**
- * Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).
+ * Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param broadcastId Unique identifier
@@ -1492,7 +1492,7 @@ workspaceId: string;
 /** Unique identifier */
 broadcastId: string;data: SiteScheduleBroadcastInput}
 
-    /** Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). */
+    /** Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). */
 export const useSiteBroadcastsSchedule = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastsSchedule>>, TError,SiteBroadcastsScheduleMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1513,7 +1513,7 @@ export const useSiteBroadcastsSchedule = <TError = globalThis.Error & { info?: S
 }
 
 /**
- * Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
+ * Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param broadcastId Unique identifier
@@ -1593,7 +1593,7 @@ workspaceId: string;
 /** Unique identifier */
 broadcastId: string;data: RevisionInput}
 
-    /** Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit). */
+    /** Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit). */
 export const useSiteBroadcastsSend = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastsSend>>, TError,SiteBroadcastsSendMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<

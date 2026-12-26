@@ -421,12 +421,13 @@ type Inputs interface {
 	EmailTestAddress(source *siteapi.SiteTestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
 	// A new email Broadcast (ADR 0210): its content is email's, an omitted one an empty subject and
 	// body from the Integration's From.
-	// goverter:map Content | emailCreateContent
+	// goverter:map . Content | emailCreateContent
 	EmailBroadcastCreate(source *siteapi.SiteCreateEmailBroadcastInput) broadcasts.CreateInput
 	// An email Broadcast's update writes it whole (ADR 0203): every field is set, and null clears a
 	// reference.
 	// goverter:map Name | nameSet
-	// goverter:map Content | emailContentPatch
+	// goverter:map . Content | emailContentPatch
+	// goverter:map . VariantID | emailVariantID
 	// goverter:map SegmentID SegmentID | nilEntityIDSet
 	// goverter:map TopicID TopicID | nilEntityIDSet
 	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
@@ -438,53 +439,58 @@ type Inputs interface {
 	SMSTestAddress(source *siteapi.SiteTestSendSMSBroadcastInput) outboundmessages.SMSTestAddress
 	// A new SMS Broadcast (ADR 0210): its content is SMS's, an omitted one an empty text with link
 	// tracking on.
-	// goverter:map Content | smsCreateContent
+	// goverter:map . Content | smsCreateContent
 	SmsBroadcastCreate(source *siteapi.SiteCreateSMSBroadcastInput) broadcasts.CreateInput
 	// An SMS Broadcast's update writes it whole (ADR 0203), as email's.
 	// goverter:map Name | nameSet
-	// goverter:map Content | smsContentPatch
+	// goverter:map . Content | smsContentPatch
+	// goverter:map . VariantID | smsVariantID
 	// goverter:map SegmentID SegmentID | nilEntityIDSet
 	// goverter:map TopicID TopicID | nilEntityIDSet
 	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	SmsBroadcastUpdate(source *siteapi.SiteUpdateSMSBroadcastInput) broadcasts.UpdateInput
 	// A new Telegram Broadcast (ADR 0210): its content is Telegram's, an omitted one an empty text
 	// with no image, no buttons, the link preview on and no unsubscribe button.
-	// goverter:map Content | telegramCreateContent
+	// goverter:map . Content | telegramCreateContent
 	TelegramBroadcastCreate(source *siteapi.SiteCreateTelegramBroadcastInput) broadcasts.CreateInput
 	// A Telegram Broadcast's update writes it whole (ADR 0203), as email's.
 	// goverter:map Name | nameSet
-	// goverter:map Content | telegramContentPatch
+	// goverter:map . Content | telegramContentPatch
+	// goverter:map . VariantID | telegramVariantID
 	// goverter:map SegmentID SegmentID | nilEntityIDSet
 	// goverter:map TopicID TopicID | nilEntityIDSet
 	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	TelegramBroadcastUpdate(source *siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput
 
-	// The content of each Channel's update, written whole: each field is set, an empty sender clears
-	// it, and the document, its style and its preview text are written, from which the server renders
+	// The From address is the Broadcast's, beside its Variants: the functions that call these set it.
+	//
+	// The content of each Channel's Variant on update, written whole: each field is set, an empty
+	// sender name clears it, and the document, its style and its preview text are written, from which the server renders
 	// the body (ADR 0218); the body the content takes with the read is not read.
 	// goverter:map Subject | stringSet
 	// goverter:map PreviewText | previewTextSet
 	// goverter:map Style | styleSet
 	// goverter:map Doc | blocksPatch
 	// goverter:map FromName | emptyClears
-	// goverter:map FromEmail | emptyClears
-	SiteEmailBroadcastContentPatch(source siteapi.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch
+	// goverter:ignore FromEmail
+	SiteEmailBroadcastVariantPatch(source siteapi.SiteEmailBroadcastVariantInput) broadcasts.EmailContentPatch
 	// goverter:map Text | stringSet
 	// goverter:map ImageURL ImageURL | stringSet
 	// goverter:map Buttons | buttonsSet
 	// goverter:map LinkPreview | boolSet
 	// goverter:map UnsubscribeButton | stringSet
-	SiteTelegramBroadcastContentPatch(source siteapi.SiteTelegramBroadcastContentInput) broadcasts.TelegramContentPatch
+	SiteTelegramBroadcastVariantPatch(source siteapi.SiteTelegramBroadcastVariantInput) broadcasts.TelegramContentPatch
 	// goverter:map Text | stringSet
 	// goverter:map LinkTracking | boolSet
-	SiteSmsBroadcastContentPatch(source siteapi.SiteSMSBroadcastContentInput) broadcasts.SMSContentPatch
-	// The content of each Channel's create; an email one without a style takes the Brand kit's.
+	SiteSmsBroadcastVariantPatch(source siteapi.SiteSMSBroadcastVariantInput) broadcasts.SMSContentPatch
+	// The content of each Channel's Variant on create; an email one without a style takes the Brand kit's.
+	// goverter:ignore FromEmail
 	// goverter:map Doc | emailBlocksIn
 	// goverter:map Style | styleIn
 	// goverter:map PreviewText | previewTextIn
-	EmailBroadcastContentIn(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
-	TelegramBroadcastContentIn(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
-	SmsBroadcastContentIn(source siteapi.SMSBroadcastContentInput) broadcasts.SMSContentInput
+	EmailBroadcastVariantIn(source siteapi.EmailBroadcastVariantInput) broadcasts.EmailContentInput
+	TelegramBroadcastVariantIn(source siteapi.TelegramBroadcastVariantInput) broadcasts.TelegramContentInput
+	SmsBroadcastVariantIn(source siteapi.SMSBroadcastVariantInput) broadcasts.SMSContentInput
 	// The list's filter; the send states go member by member (BroadcastSendStates), the order by BroadcastsOrder
 	// (the contract declares its default).
 	// goverter:map SendState SendStates
@@ -1527,37 +1533,69 @@ func optNameIn(o siteapi.OptName) string { return string(o.Or("")) }
 // optTimeZoneNameIn is the time zone a Workspace update names, empty when it names none: the zone stays.
 func optTimeZoneNameIn(o siteapi.OptTimeZoneName) string { return string(o.Or("")) }
 
-// emailCreateContent is the content of a new email Broadcast (ADR 0210): an omitted one takes
-// email's defaults.
-func emailCreateContent(c Inputs, o siteapi.OptEmailBroadcastContentInput) broadcasts.ContentInput {
-	return c.EmailBroadcastContentIn(o.Or(siteapi.EmailBroadcastContentInput{}))
+// emailCreateContent is the content of a new email Broadcast (ADR 0210): its one Variant, an
+// omitted one taking email's defaults, with the From address.
+func emailCreateContent(c Inputs, in siteapi.SiteCreateEmailBroadcastInput) broadcasts.ContentInput {
+	var variant siteapi.EmailBroadcastVariantInput
+	if len(in.Variants) > 0 {
+		variant = in.Variants[0]
+	}
+	content := c.EmailBroadcastVariantIn(variant)
+	content.FromEmail = nilEmailPtrIn(in.FromEmail)
+	return content
 }
 
-// emailContentPatch is the content of an email Broadcast's update, written whole (ADR 0203).
-func emailContentPatch(c Inputs, in siteapi.SiteEmailBroadcastContentInput) broadcasts.ContentPatch {
-	return c.SiteEmailBroadcastContentPatch(in)
+// emailContentPatch is the content of an email Broadcast's update, written whole (ADR 0203): the
+// contract holds it to one Variant.
+func emailContentPatch(c Inputs, in siteapi.SiteUpdateEmailBroadcastInput) broadcasts.ContentPatch {
+	content := c.SiteEmailBroadcastVariantPatch(in.Variants[0])
+	content.FromEmail = emptyClears(in.FromEmail)
+	return content
 }
 
-// smsCreateContent is the content of a new SMS Broadcast (ADR 0210): an omitted one takes SMS's
-// defaults.
-func smsCreateContent(c Inputs, o siteapi.OptSMSBroadcastContentInput) broadcasts.ContentInput {
-	return c.SmsBroadcastContentIn(o.Or(siteapi.SMSBroadcastContentInput{}))
+// emailVariantID is the Variant an update names, nil for none.
+func emailVariantID(in siteapi.SiteUpdateEmailBroadcastInput) *int64 {
+	return entityIDPtrIn(in.Variants[0].ID)
 }
 
-// smsContentPatch is the content of an SMS Broadcast's update, written whole (ADR 0203).
-func smsContentPatch(c Inputs, in siteapi.SiteSMSBroadcastContentInput) broadcasts.ContentPatch {
-	return c.SiteSmsBroadcastContentPatch(in)
+// smsCreateContent is the content of a new SMS Broadcast (ADR 0210): its one Variant, an omitted
+// one taking SMS's defaults.
+func smsCreateContent(c Inputs, in siteapi.SiteCreateSMSBroadcastInput) broadcasts.ContentInput {
+	var variant siteapi.SMSBroadcastVariantInput
+	if len(in.Variants) > 0 {
+		variant = in.Variants[0]
+	}
+	return c.SmsBroadcastVariantIn(variant)
 }
 
-// telegramCreateContent is the content of a new Telegram Broadcast (ADR 0210): an omitted one takes
-// Telegram's defaults.
-func telegramCreateContent(c Inputs, o siteapi.OptTelegramBroadcastContentInput) broadcasts.ContentInput {
-	return c.TelegramBroadcastContentIn(o.Or(siteapi.TelegramBroadcastContentInput{}))
+// smsContentPatch is the content of an SMS Broadcast's update, written whole.
+func smsContentPatch(c Inputs, in siteapi.SiteUpdateSMSBroadcastInput) broadcasts.ContentPatch {
+	return c.SiteSmsBroadcastVariantPatch(in.Variants[0])
 }
 
-// telegramContentPatch is the content of a Telegram Broadcast's update, written whole (ADR 0203).
-func telegramContentPatch(c Inputs, in siteapi.SiteTelegramBroadcastContentInput) broadcasts.ContentPatch {
-	return c.SiteTelegramBroadcastContentPatch(in)
+// smsVariantID is the Variant an update names, nil for none.
+func smsVariantID(in siteapi.SiteUpdateSMSBroadcastInput) *int64 {
+	return entityIDPtrIn(in.Variants[0].ID)
+}
+
+// telegramCreateContent is the content of a new Telegram Broadcast (ADR 0210): its one Variant, an omitted
+// one taking Telegram's defaults.
+func telegramCreateContent(c Inputs, in siteapi.SiteCreateTelegramBroadcastInput) broadcasts.ContentInput {
+	var variant siteapi.TelegramBroadcastVariantInput
+	if len(in.Variants) > 0 {
+		variant = in.Variants[0]
+	}
+	return c.TelegramBroadcastVariantIn(variant)
+}
+
+// telegramContentPatch is the content of a Telegram Broadcast's update, written whole.
+func telegramContentPatch(c Inputs, in siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.ContentPatch {
+	return c.SiteTelegramBroadcastVariantPatch(in.Variants[0])
+}
+
+// telegramVariantID is the Variant an update names, nil for none.
+func telegramVariantID(in siteapi.SiteUpdateTelegramBroadcastInput) *int64 {
+	return entityIDPtrIn(in.Variants[0].ID)
 }
 
 // stringSet and boolSet are a field of a write that takes it whole.

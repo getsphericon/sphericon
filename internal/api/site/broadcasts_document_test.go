@@ -26,7 +26,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name: "Authored",
-		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{
+		Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{
 			Subject:     siteapi.NewOptString("Hi {{ first_name }}"),
 			PreviewText: siteapi.NewOptPreviewText("Our spring sale starts today"),
 			Style:       siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle)),
@@ -36,39 +36,39 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
-	assert.Equal(t, "Our spring sale starts today", created.Content.PreviewText)
-	assert.Equal(t, springStyle, created.Content.Style)
-	assert.Contains(t, created.Content.Body, "Hello {{ first_name }}</h2>")
-	assert.Contains(t, created.Content.Body, "font-family:Georgia, serif")
-	assert.Contains(t, created.Content.Body, `href="https://shop.example/?ref={{ email }}"`)
-	assert.Contains(t, created.Content.Body, "Our spring sale starts today")
+	assert.Equal(t, "Our spring sale starts today", created.Variants[0].PreviewText)
+	assert.Equal(t, springStyle, created.Variants[0].Style)
+	assert.Contains(t, created.Variants[0].Body, "Hello {{ first_name }}</h2>")
+	assert.Contains(t, created.Variants[0].Body, "font-family:Georgia, serif")
+	assert.Contains(t, created.Variants[0].Body, `href="https://shop.example/?ref={{ email }}"`)
+	assert.Contains(t, created.Variants[0].Body, "Our spring sale starts today")
 	read, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: workspaceID, BroadcastID: created.ID})
 	require.NoError(t, err)
-	assert.Equal(t, created.Content.Body, read.Content.Body)
-	written, err := json.Marshal(read.Content.Doc)
+	assert.Equal(t, created.Variants[0].Body, read.Variants[0].Body)
+	written, err := json.Marshal(read.Variants[0].Doc)
 	require.NoError(t, err)
 	assert.JSONEq(t, doc, string(written))
 
 	// Another document renders the body again, in the style and with the preview text stored.
 	updated, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Doc = testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Second"))
+		in.Variants[0].Doc = testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Second"))
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: created.ID})
 	require.NoError(t, err)
-	assert.Contains(t, updated.Content.Body, "Second")
-	assert.NotContains(t, updated.Content.Body, "Shop the sale")
-	assert.Contains(t, updated.Content.Body, "Our spring sale starts today")
-	assert.Contains(t, updated.Content.Body, "font-family:Verdana, sans-serif")
+	assert.Contains(t, updated.Variants[0].Body, "Second")
+	assert.NotContains(t, updated.Variants[0].Body, "Shop the sale")
+	assert.Contains(t, updated.Variants[0].Body, "Our spring sale starts today")
+	assert.Contains(t, updated.Variants[0].Body, "font-family:Verdana, sans-serif")
 
 	// A null document keeps the stored one and the body rendered from it; the body the content
 	// takes with the read is not read (ADR 0206).
 	kept, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Body = []byte(`"<p>Stale</p>"`)
-		in.Content.Doc = siteapi.OptNilEmailBlockArray{Set: true, Null: true}
+		in.Variants[0].Body = []byte(`"<p>Stale</p>"`)
+		in.Variants[0].Doc = siteapi.OptNilEmailBlockArray{Set: true, Null: true}
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: created.ID})
 	require.NoError(t, err)
-	assert.NotNil(t, kept.Content.Doc, "the response carries the document")
-	assert.Equal(t, updated.Content.Body, kept.Content.Body)
-	assert.NotContains(t, kept.Content.Body, "Stale")
+	assert.NotNil(t, kept.Variants[0].Doc, "the response carries the document")
+	assert.Equal(t, updated.Variants[0].Body, kept.Variants[0].Body)
+	assert.NotContains(t, kept.Variants[0].Body, "Stale")
 }
 
 // The read sent back as it is changes nothing: the revision and the body stay (ADR 0119).
@@ -85,7 +85,7 @@ func TestSiteBroadcastsSavedAgainIsNoChange(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, read.Revision, saved.Revision)
-	assert.Equal(t, read.Content.Body, saved.Content.Body)
+	assert.Equal(t, read.Variants[0].Body, saved.Variants[0].Body)
 }
 
 // A Broadcast made without a style takes the Workspace's Brand kit, which the console's create
@@ -100,9 +100,9 @@ func TestSiteBroadcastsWithoutAStyleTakeTheBrandKits(t *testing.T) {
 	require.NoError(t, err)
 
 	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.InitechID))
-	assert.Equal(t, testhelper.SiteKitStyle(kit), created.Content.Style)
-	assert.Empty(t, created.Content.Body, "nothing is written yet")
-	assert.Nil(t, created.Content.Doc)
+	assert.Equal(t, testhelper.SiteKitStyle(kit), created.Variants[0].Style)
+	assert.Empty(t, created.Variants[0].Body, "nothing is written yet")
+	assert.Nil(t, created.Variants[0].Doc)
 }
 
 // An invalid document or style is refused with every reason, each under its path in the write
@@ -113,37 +113,38 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	draft := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	content := env.VariantOf(ctx, fixtures.BroadcastDraftID)
 
 	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name: "Bad",
-		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{
+		Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{
 			Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 		}),
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "content.doc[0].props.level")
-	assert.Contains(t, map[string]string(refused.Fields), "content.doc[1].props.url")
+	assert.Contains(t, map[string]string(refused.Fields), "variants[0].doc[0].props.level")
+	assert.Contains(t, map[string]string(refused.Fields), "variants[0].doc[1].props.url")
 	assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("Bad")).IDsX(ctx), "nothing is stored")
 
 	teal := springStyle
 	teal.AccentColor = "teal"
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
-		in.Content.Doc = testhelper.SiteBlocks(t, `[{"type":"table"}]`)
+		in.Variants[0].Doc = testhelper.SiteBlocks(t, `[{"type":"table"}]`)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: idStr(fixtures.BroadcastDraftID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "content.doc[0].type")
+	assert.Contains(t, map[string]string(refused.Fields), "variants[0].doc[0].type")
 	// A style is held to the contract's rules, as the Brand kit's.
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
-		in.Content.Style = siteapi.MessageStyleInput(teal)
+		in.Variants[0].Style = siteapi.MessageStyleInput(teal)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: idStr(fixtures.BroadcastDraftID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "content.style.accentColor")
+	assert.Contains(t, map[string]string(refused.Fields), "variants[0].style.accentColor")
 	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, draft.Name, after.Name, "nothing is stored")
-	assert.Equal(t, draft.Body, after.Body)
+	assert.Equal(t, content.Body, env.VariantOf(ctx, fixtures.BroadcastDraftID).Body)
 }
 
 // A Broadcast written in the editor is tried out from the body the server built: the test send

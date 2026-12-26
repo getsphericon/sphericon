@@ -43,31 +43,55 @@ type Broadcast struct {
 	Name string `json:"name,omitempty"`
 	// Channel holds the value of the "channel" field.
 	Channel channels.Channel `json:"channel,omitempty"`
-	// Subject holds the value of the "subject" field.
-	Subject *string `json:"subject,omitempty"`
-	// PreviewText holds the value of the "preview_text" field.
-	PreviewText *string `json:"preview_text,omitempty"`
-	// Style holds the value of the "style" field.
-	Style *emailblocks.Style `json:"style,omitempty"`
-	// FromName holds the value of the "from_name" field.
-	FromName *string `json:"from_name,omitempty"`
 	// FromEmail holds the value of the "from_email" field.
 	FromEmail *emailaddress.Address `json:"from_email,omitempty"`
+	// Subject holds the value of the "subject" field.
+	//
+	// Deprecated: moved to BroadcastVariant
+	Subject *string `json:"subject,omitempty"`
+	// PreviewText holds the value of the "preview_text" field.
+	//
+	// Deprecated: moved to BroadcastVariant
+	PreviewText *string `json:"preview_text,omitempty"`
+	// Style holds the value of the "style" field.
+	//
+	// Deprecated: Field "style" was marked as deprecated in the schema.
+	Style *emailblocks.Style `json:"style,omitempty"`
+	// FromName holds the value of the "from_name" field.
+	//
+	// Deprecated: moved to BroadcastVariant
+	FromName *string `json:"from_name,omitempty"`
 	// Text holds the value of the "text" field.
+	//
+	// Deprecated: moved to BroadcastVariant
 	Text *string `json:"text,omitempty"`
 	// ImageURL holds the value of the "image_url" field.
+	//
+	// Deprecated: moved to BroadcastVariant
 	ImageURL *string `json:"image_url,omitempty"`
 	// Buttons holds the value of the "buttons" field.
+	//
+	// Deprecated: Field "buttons" was marked as deprecated in the schema.
 	Buttons []telegram.Button `json:"buttons,omitempty"`
 	// LinkPreview holds the value of the "link_preview" field.
+	//
+	// Deprecated: moved to BroadcastVariant
 	LinkPreview bool `json:"link_preview,omitempty"`
 	// UnsubscribeButton holds the value of the "unsubscribe_button" field.
+	//
+	// Deprecated: moved to BroadcastVariant
 	UnsubscribeButton *string `json:"unsubscribe_button,omitempty"`
 	// LinkTracking holds the value of the "link_tracking" field.
+	//
+	// Deprecated: moved to BroadcastVariant
 	LinkTracking bool `json:"link_tracking,omitempty"`
 	// Body holds the value of the "body" field.
+	//
+	// Deprecated: moved to BroadcastVariant
 	Body *string `json:"body,omitempty"`
 	// Doc holds the value of the "doc" field.
+	//
+	// Deprecated: Field "doc" was marked as deprecated in the schema.
 	Doc json.RawMessage `json:"doc,omitempty"`
 	// SegmentID holds the value of the "segment_id" field.
 	SegmentID *int64 `json:"segment_id,omitempty"`
@@ -127,6 +151,8 @@ type BroadcastEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Recipients holds the value of the recipients edge.
 	Recipients []*BroadcastRecipient `json:"recipients,omitempty"`
+	// Variants holds the value of the variants edge.
+	Variants []*BroadcastVariant `json:"variants,omitempty"`
 	// Segment holds the value of the segment edge.
 	Segment *Segment `json:"segment,omitempty"`
 	// Integration holds the value of the integration edge.
@@ -137,7 +163,7 @@ type BroadcastEdges struct {
 	BouncesAccepter *User `json:"bounces_accepter,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -160,12 +186,21 @@ func (e BroadcastEdges) RecipientsOrErr() ([]*BroadcastRecipient, error) {
 	return nil, &NotLoadedError{edge: "recipients"}
 }
 
+// VariantsOrErr returns the Variants value or an error if the edge
+// was not loaded in eager-loading.
+func (e BroadcastEdges) VariantsOrErr() ([]*BroadcastVariant, error) {
+	if e.loadedTypes[2] {
+		return e.Variants, nil
+	}
+	return nil, &NotLoadedError{edge: "variants"}
+}
+
 // SegmentOrErr returns the Segment value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e BroadcastEdges) SegmentOrErr() (*Segment, error) {
 	if e.Segment != nil {
 		return e.Segment, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: segment.Label}
 	}
 	return nil, &NotLoadedError{edge: "segment"}
@@ -176,7 +211,7 @@ func (e BroadcastEdges) SegmentOrErr() (*Segment, error) {
 func (e BroadcastEdges) IntegrationOrErr() (*Integration, error) {
 	if e.Integration != nil {
 		return e.Integration, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: integration.Label}
 	}
 	return nil, &NotLoadedError{edge: "integration"}
@@ -187,7 +222,7 @@ func (e BroadcastEdges) IntegrationOrErr() (*Integration, error) {
 func (e BroadcastEdges) TopicOrErr() (*Topic, error) {
 	if e.Topic != nil {
 		return e.Topic, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[5] {
 		return nil, &NotFoundError{label: topic.Label}
 	}
 	return nil, &NotLoadedError{edge: "topic"}
@@ -198,7 +233,7 @@ func (e BroadcastEdges) TopicOrErr() (*Topic, error) {
 func (e BroadcastEdges) BouncesAccepterOrErr() (*User, error) {
 	if e.BouncesAccepter != nil {
 		return e.BouncesAccepter, nil
-	} else if e.loadedTypes[5] {
+	} else if e.loadedTypes[6] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "bounces_accepter"}
@@ -215,7 +250,7 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldSegmentVersion, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy, broadcast.FieldPacedCalls:
 			values[i] = new(sql.NullInt64)
-		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
+		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFromEmail, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
 		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldBounceHeldAt, broadcast.FieldBouncesAcceptedAt, broadcast.FieldContentHeldAt, broadcast.FieldContentAcceptedAt, broadcast.FieldLastScheduledAt, broadcast.FieldPacedAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
 			values[i] = new(sql.NullTime)
@@ -283,6 +318,13 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Channel = channels.Channel(value.String)
 			}
+		case broadcast.FieldFromEmail:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field from_email", values[i])
+			} else if value.Valid {
+				_m.FromEmail = new(emailaddress.Address)
+				*_m.FromEmail = emailaddress.Address(value.String)
+			}
 		case broadcast.FieldSubject:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field subject", values[i])
@@ -311,13 +353,6 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.FromName = new(string)
 				*_m.FromName = value.String
-			}
-		case broadcast.FieldFromEmail:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field from_email", values[i])
-			} else if value.Valid {
-				_m.FromEmail = new(emailaddress.Address)
-				*_m.FromEmail = emailaddress.Address(value.String)
 			}
 		case broadcast.FieldText:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -558,6 +593,11 @@ func (_m *Broadcast) QueryRecipients() *BroadcastRecipientQuery {
 	return NewBroadcastClient(_m.config).QueryRecipients(_m)
 }
 
+// QueryVariants queries the "variants" edge of the Broadcast entity.
+func (_m *Broadcast) QueryVariants() *BroadcastVariantQuery {
+	return NewBroadcastClient(_m.config).QueryVariants(_m)
+}
+
 // QuerySegment queries the "segment" edge of the Broadcast entity.
 func (_m *Broadcast) QuerySegment() *SegmentQuery {
 	return NewBroadcastClient(_m.config).QuerySegment(_m)
@@ -624,6 +664,11 @@ func (_m *Broadcast) String() string {
 	builder.WriteString("channel=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Channel))
 	builder.WriteString(", ")
+	if v := _m.FromEmail; v != nil {
+		builder.WriteString("from_email=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
 	if v := _m.Subject; v != nil {
 		builder.WriteString("subject=")
 		builder.WriteString(*v)
@@ -640,11 +685,6 @@ func (_m *Broadcast) String() string {
 	if v := _m.FromName; v != nil {
 		builder.WriteString("from_name=")
 		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.FromEmail; v != nil {
-		builder.WriteString("from_email=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.Text; v != nil {

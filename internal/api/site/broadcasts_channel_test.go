@@ -23,7 +23,7 @@ func TestSiteBroadcastHasTheChannelItIsCreatedOn(t *testing.T) {
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Launch",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
+		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Subject: siteapi.NewOptString("Hello")}),
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
@@ -33,7 +33,7 @@ func TestSiteBroadcastHasTheChannelItIsCreatedOn(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.BroadcastChannelEmail, summary.Channel)
-	assert.Equal(t, "Hello", read.Content.Subject)
+	assert.Equal(t, "Hello", read.Variants[0].Subject)
 }
 
 // A Broadcast's content names the Channel of its endpoint: a create whose content names none, or
@@ -42,18 +42,19 @@ func TestSiteBroadcastHasTheChannelItIsCreatedOn(t *testing.T) {
 func TestSiteBroadcastContentOfAnotherChannelIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	in := &siteapi.SiteCreateEmailBroadcastInput{Name: "No channel", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))}
+	in := &siteapi.SiteCreateEmailBroadcastInput{Name: "No channel", Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))}
 	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	subject := env.Unscoped.BroadcastVariant.GetX(ctx, fixtures.BroadcastDraftID).Subject
 
 	noChannel := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		delete(body["content"].(map[string]any), "channel")
+		delete(body["variants"].([]any)[0].(map[string]any), "channel")
 	})))
 	_, unnamed := noChannel.SiteEmailBroadcastsCreate(ctx, in, params)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	update := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)
 	elsewhere := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		body["content"].(map[string]any)["channel"] = "telegram"
+		body["variants"].([]any)[0].(map[string]any)["channel"] = "telegram"
 	})))
 	_, converted := elsewhere.SiteEmailBroadcastsUpdate(ctx, update, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
 	stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("No channel")).IDsX(ctx)
@@ -63,7 +64,7 @@ func TestSiteBroadcastContentOfAnotherChannelIsRefused(t *testing.T) {
 	testhelper.SiteRefusal(t, converted, http.StatusBadRequest)
 	assert.Empty(t, stored, "a refused create stores nothing")
 	assert.Equal(t, before.Channel, after.Channel)
-	assert.Equal(t, before.Subject, after.Subject)
+	assert.Equal(t, subject, env.Unscoped.BroadcastVariant.GetX(ctx, fixtures.BroadcastDraftID).Subject)
 }
 
 // A Broadcast sends only through an Integration of its Channel (ADR 0074): one of another Channel
@@ -77,7 +78,7 @@ func TestSiteBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 
 	_, created := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "Through SMS",
-		Content:       testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+		Variants:      testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
 		IntegrationID: sms,
 		SegmentID:     siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})

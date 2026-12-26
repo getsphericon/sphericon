@@ -45,7 +45,7 @@ func TestBroadcastAndAutomationSendsKeepTheirRenderedSubject(t *testing.T) {
 	automation := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
 	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
 
-	broadcastReq := broadcastRequest(bc, rec, contact)
+	broadcastReq := broadcastRequest(bc, env.VariantOf(ctx, bc.ID), rec, contact)
 	stepReq := automationStep(automation, run, welcomeFirstEmailStepID, nil, contact,
 		outboundmessages.EmailContent{Subject: "Hi {{ first_name }}, from a step", Body: htmlBody}, outboundmessages.Waited{})
 

@@ -94,7 +94,9 @@ function review(overrides: Partial<SiteBroadcastReview>) {
 }
 
 test('an SMS broadcast is written as a plain text and saved through its own endpoint', async () => {
-  const saved = serve(smsBroadcast({ content: { channel: 'sms', text: '', linkTracking: true } }))
+  const saved = serve(
+    smsBroadcast({ variants: [{ channel: 'sms', text: '', linkTracking: true }] }),
+  )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
   await openRow(screen, 'From')
@@ -112,14 +114,16 @@ test('an SMS broadcast is written as a plain text and saved through its own endp
       {
         segmentId: EVERYONE.id,
         integrationId: testId(3),
-        content: { channel: 'sms', text: 'Hi {{ first_name }}, 20% off', linkTracking: true },
+        variants: [{ channel: 'sms', text: 'Hi {{ first_name }}, 20% off', linkTracking: true }],
       },
     ])
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
 })
 
 test('an SMS broadcast counts its links as short links and may keep them as written', async () => {
-  const saved = serve(smsBroadcast({ content: { channel: 'sms', text: '', linkTracking: true } }))
+  const saved = serve(
+    smsBroadcast({ variants: [{ channel: 'sms', text: '', linkTracking: true }] }),
+  )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
   const text = `Sale https://shop.example/${'p'.repeat(100)}`
 
@@ -133,7 +137,7 @@ test('an SMS broadcast counts its links as short links and may keep them as writ
 
   await expect
     .poll(() => saved)
-    .toMatchObject([{ content: { channel: 'sms', text, linkTracking: false } }])
+    .toMatchObject([{ variants: [{ channel: 'sms', text, linkTracking: false }] }])
 })
 
 // An SMS Broadcast is tested on a phone number the author types (ADR 0080), through SMS's Test
@@ -279,7 +283,7 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
 test('Send now on an SMS broadcast whose review refuses its text lists it and shows it at the text', async () => {
   const message = 'the text is empty: write what the message says first'
   serve()
-  worker.use(review({ refusals: [{ message, field: 'content.text' }] }))
+  worker.use(review({ refusals: [{ message, field: 'variants[0].text' }] }))
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('button', { name: 'Send now…' }).click()
