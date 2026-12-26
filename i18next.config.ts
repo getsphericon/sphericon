@@ -15,6 +15,8 @@ export default defineConfig({
     preservePatterns: [
       'guides.*',
       'pageConcepts.*',
+      'adAudiences.explanation.*',
+      'adAudiences.status.*',
       'analytics.range.*',
       'attention.kinds.*',
       'auditActions.*',

@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 
 import type { SiteCompleteConnectionOAuthInput } from '../../generated/site-orval/models.ts'
+import { getSiteConnectionsCatalogMockHandler } from '../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteConnectionsCreateOAuthAttemptCompletionUrl } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { Route } from '../../routes/oauth/provider.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -9,6 +10,7 @@ import { testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { clearStoreOAuth, rememberStoreOAuth } from '../../utils/storeOAuth.ts'
 import { ProviderOAuthPage } from './provider.tsx'
 
 test('an interrupted authorization can return to Data sources and restart setup', async () => {
@@ -28,6 +30,7 @@ test('an interrupted authorization can return to Data sources and restart setup'
 
 test('a successful authorization returns the member to the Data source', async () => {
   const id = testId(45)
+  worker.use(getSiteConnectionsCatalogMockHandler([]))
   const callbackQuery = 'state=101.attempt&code=provider%2fcode&note=one+two'
   worker.use(
     http.post<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>(
@@ -58,4 +61,20 @@ test('a successful authorization returns the member to the Data source', async (
     .element(screen.getByRole('link', { name: 'Open store connections' }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/store-provider')
   await expectAccessible()
+})
+
+test('an authorization started from Ad platforms returns there', async () => {
+  rememberStoreOAuth('101', 'https://ads.example.com/authorize?state=101.attempt', {
+    providerId: 'fixture-ad-platform',
+    page: 'adPlatforms',
+  })
+  onTestFinished(() => clearStoreOAuth('101'))
+  const { screen } = await renderWithRouter(
+    <ProviderOAuthPage />,
+    withSearch(routeMount(Route), { state: '101.attempt', error: 'access_denied' }),
+  )
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Open ad platforms' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/ad-platforms')
 })

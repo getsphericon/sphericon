@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type {
   ConnectionCheck,
+  ConnectionDetails,
   ConnectionResource,
   ProviderCapability,
   SiteIntegrationResource,
@@ -32,6 +33,14 @@ export function importStreamUnavailable(report: ConnectionCheck | undefined, str
       ({ id, availability }) => id === streamId && availability === 'unavailable',
     ) === true
   )
+}
+
+// Whether there is an account for a check or an authorization to speak of.
+export function hasConnectionAccount(
+  connection: Pick<ConnectionDetails, 'oauthMetadata' | 'canChangeAuthorization'>,
+  oauth: boolean,
+) {
+  return oauth || Boolean(connection.oauthMetadata) || connection.canChangeAuthorization
 }
 
 export function useConnectionCheck(workspaceId: string, connectionId: string) {

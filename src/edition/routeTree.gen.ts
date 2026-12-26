@@ -87,6 +87,7 @@ import { Route as WorkspacesWorkspaceIdRulesNewRouteImport } from './../routes/w
 import { Route as WorkspacesWorkspaceIdSegmentsIndexRouteImport } from './../routes/workspaces/$workspaceId/segments/index.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsNewRouteImport } from './../routes/workspaces/$workspaceId/segments/new.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsIndexRouteImport } from './../routes/workspaces/$workspaceId/settings/index.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsAdPlatformsRouteImport } from './../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsAiAgentsRouteImport } from './../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsApiKeysRouteImport } from './../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsAuditLogRouteImport } from './../routes/workspaces/$workspaceId/settings/audit-log.tsx'
@@ -124,6 +125,8 @@ import { Route as WorkspacesWorkspaceIdRulesRuleIdEditRouteImport } from './../r
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdIndexRouteImport } from './../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRouteImport } from './../routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport } from './../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsAdPlatformsNewRouteImport } from './../routes/workspaces/$workspaceId/settings/ad-platforms/new.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRouteImport } from './../routes/workspaces/$workspaceId/settings/ad-platforms_/$connectionId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesNewRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesBackendRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/backend.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
@@ -143,6 +146,7 @@ import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRouteImp
 import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRouteImport } from './../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport } from './../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRouteImport } from './../routes/workspaces/$workspaceId/settings/ad-platforms/new_.$providerId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRouteImport } from './../routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRouteImport } from './../routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteImport } from './../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
@@ -810,6 +814,16 @@ const WorkspacesWorkspaceIdSettingsIndexRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsAdPlatformsRoute =
+  WorkspacesWorkspaceIdSettingsAdPlatformsRouteImport.update({
+    id: '/ad-platforms',
+    path: '/ad-platforms',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/settings/ad-platforms.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsAiAgentsRoute =
   WorkspacesWorkspaceIdSettingsAiAgentsRouteImport.update({
     id: '/ai-agents',
@@ -1180,6 +1194,26 @@ const WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsAdPlatformsNewRoute =
+  WorkspacesWorkspaceIdSettingsAdPlatformsNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsAdPlatformsRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/settings/ad-platforms/new.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRoute =
+  WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRouteImport.update({
+    id: '/ad-platforms_/$connectionId',
+    path: '/ad-platforms/$connectionId',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/settings/ad-platforms_/$connectionId.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsDataSourcesNewRoute =
   WorkspacesWorkspaceIdSettingsDataSourcesNewRouteImport.update({
     id: '/new',
@@ -1369,6 +1403,16 @@ const WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute =
     } as any,
   ).lazy(() =>
     import('./../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRoute =
+  WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRouteImport.update({
+    id: '/new_/$providerId',
+    path: '/new/$providerId',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsAdPlatformsRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/settings/ad-platforms/new_.$providerId.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1592,6 +1636,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/onsite-forms/new': typeof WorkspacesWorkspaceIdOnsiteFormsNewRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
+  '/workspaces/$workspaceId/settings/ad-platforms': typeof WorkspacesWorkspaceIdSettingsAdPlatformsRouteWithChildren
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRouteWithChildren
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
@@ -1630,6 +1675,8 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/duplicate': typeof WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/ad-platforms/new': typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewRoute
+  '/workspaces/$workspaceId/settings/ad-platforms/$connectionId': typeof WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRoute
   '/workspaces/$workspaceId/settings/data-sources/new': typeof WorkspacesWorkspaceIdSettingsDataSourcesNewRoute
   '/workspaces/$workspaceId/settings/data-sources/backend': typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
@@ -1655,6 +1702,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/team/': typeof WorkspacesWorkspaceIdSettingsTeamIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
+  '/workspaces/$workspaceId/settings/ad-platforms/new/$providerId': typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRoute
   '/workspaces/$workspaceId/settings/api-keys/api-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRoute
   '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteWithChildren
@@ -1733,6 +1781,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/onsite-forms/new': typeof WorkspacesWorkspaceIdOnsiteFormsNewRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
+  '/workspaces/$workspaceId/settings/ad-platforms': typeof WorkspacesWorkspaceIdSettingsAdPlatformsRouteWithChildren
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRouteWithChildren
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
@@ -1770,6 +1819,8 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/duplicate': typeof WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/ad-platforms/new': typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewRoute
+  '/workspaces/$workspaceId/settings/ad-platforms/$connectionId': typeof WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRoute
   '/workspaces/$workspaceId/settings/data-sources/new': typeof WorkspacesWorkspaceIdSettingsDataSourcesNewRoute
   '/workspaces/$workspaceId/settings/data-sources/backend': typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
@@ -1795,6 +1846,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/segments/$segmentId': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/team': typeof WorkspacesWorkspaceIdSettingsTeamIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
+  '/workspaces/$workspaceId/settings/ad-platforms/new/$providerId': typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRoute
   '/workspaces/$workspaceId/settings/api-keys/api-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRoute
   '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRoute
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteWithChildren
@@ -1882,6 +1934,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/onsite-forms/new': typeof WorkspacesWorkspaceIdOnsiteFormsNewRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
+  '/workspaces/$workspaceId/settings/ad-platforms': typeof WorkspacesWorkspaceIdSettingsAdPlatformsRouteWithChildren
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRouteWithChildren
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
@@ -1920,6 +1973,8 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/duplicate': typeof WorkspacesWorkspaceIdSegmentsSegmentIdDuplicateRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/ad-platforms/new': typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewRoute
+  '/workspaces/$workspaceId/settings/ad-platforms_/$connectionId': typeof WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRoute
   '/workspaces/$workspaceId/settings/data-sources/new': typeof WorkspacesWorkspaceIdSettingsDataSourcesNewRoute
   '/workspaces/$workspaceId/settings/data-sources_/backend': typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
   '/workspaces/$workspaceId/settings/data-sources_/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
@@ -1945,6 +2000,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/team/': typeof WorkspacesWorkspaceIdSettingsTeamIndexRoute
   '/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
+  '/workspaces/$workspaceId/settings/ad-platforms/new_/$providerId': typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRoute
   '/workspaces/$workspaceId/settings/api-keys/api-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRoute
   '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRoute
   '/workspaces/$workspaceId/settings/data-sources_/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteWithChildren
@@ -2032,6 +2088,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/onsite-forms/new'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
+    | '/workspaces/$workspaceId/settings/ad-platforms'
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
     | '/workspaces/$workspaceId/settings/audit-log'
@@ -2070,6 +2127,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/duplicate'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/ad-platforms/new'
+    | '/workspaces/$workspaceId/settings/ad-platforms/$connectionId'
     | '/workspaces/$workspaceId/settings/data-sources/new'
     | '/workspaces/$workspaceId/settings/data-sources/backend'
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
@@ -2095,6 +2154,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/team/'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
+    | '/workspaces/$workspaceId/settings/ad-platforms/new/$providerId'
     | '/workspaces/$workspaceId/settings/api-keys/api-tokens/new'
     | '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
@@ -2173,6 +2233,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/onsite-forms/new'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
+    | '/workspaces/$workspaceId/settings/ad-platforms'
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
     | '/workspaces/$workspaceId/settings/audit-log'
@@ -2210,6 +2271,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/duplicate'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/ad-platforms/new'
+    | '/workspaces/$workspaceId/settings/ad-platforms/$connectionId'
     | '/workspaces/$workspaceId/settings/data-sources/new'
     | '/workspaces/$workspaceId/settings/data-sources/backend'
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
@@ -2235,6 +2298,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/$segmentId'
     | '/workspaces/$workspaceId/settings/team'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
+    | '/workspaces/$workspaceId/settings/ad-platforms/new/$providerId'
     | '/workspaces/$workspaceId/settings/api-keys/api-tokens/new'
     | '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new'
     | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
@@ -2321,6 +2385,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/onsite-forms/new'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
+    | '/workspaces/$workspaceId/settings/ad-platforms'
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
     | '/workspaces/$workspaceId/settings/audit-log'
@@ -2359,6 +2424,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/duplicate'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/ad-platforms/new'
+    | '/workspaces/$workspaceId/settings/ad-platforms_/$connectionId'
     | '/workspaces/$workspaceId/settings/data-sources/new'
     | '/workspaces/$workspaceId/settings/data-sources_/backend'
     | '/workspaces/$workspaceId/settings/data-sources_/http-api'
@@ -2384,6 +2451,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/team/'
     | '/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId'
+    | '/workspaces/$workspaceId/settings/ad-platforms/new_/$providerId'
     | '/workspaces/$workspaceId/settings/api-keys/api-tokens/new'
     | '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new'
     | '/workspaces/$workspaceId/settings/data-sources_/platforms/$platform'
@@ -2975,6 +3043,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsIndexRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
+    '/workspaces/$workspaceId/settings/ad-platforms': {
+      id: '/workspaces/$workspaceId/settings/ad-platforms'
+      path: '/ad-platforms'
+      fullPath: '/workspaces/$workspaceId/settings/ad-platforms'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
     '/workspaces/$workspaceId/settings/ai-agents': {
       id: '/workspaces/$workspaceId/settings/ai-agents'
       path: '/ai-agents'
@@ -3234,6 +3309,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/settings/ad-platforms/new': {
+      id: '/workspaces/$workspaceId/settings/ad-platforms/new'
+      path: '/new'
+      fullPath: '/workspaces/$workspaceId/settings/ad-platforms/new'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsRoute
+    }
+    '/workspaces/$workspaceId/settings/ad-platforms_/$connectionId': {
+      id: '/workspaces/$workspaceId/settings/ad-platforms_/$connectionId'
+      path: '/ad-platforms/$connectionId'
+      fullPath: '/workspaces/$workspaceId/settings/ad-platforms/$connectionId'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
     '/workspaces/$workspaceId/settings/data-sources/new': {
       id: '/workspaces/$workspaceId/settings/data-sources/new'
       path: '/new'
@@ -3366,6 +3455,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
       preLoaderRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/settings/ad-platforms/new_/$providerId': {
+      id: '/workspaces/$workspaceId/settings/ad-platforms/new_/$providerId'
+      path: '/new/$providerId'
+      fullPath: '/workspaces/$workspaceId/settings/ad-platforms/new/$providerId'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsRoute
     }
     '/workspaces/$workspaceId/settings/api-keys/api-tokens/new': {
       id: '/workspaces/$workspaceId/settings/api-keys/api-tokens/new'
@@ -3607,6 +3703,24 @@ const WorkspacesWorkspaceIdAnalyticsRouteRouteWithChildren =
     WorkspacesWorkspaceIdAnalyticsRouteRouteChildren,
   )
 
+interface WorkspacesWorkspaceIdSettingsAdPlatformsRouteChildren {
+  WorkspacesWorkspaceIdSettingsAdPlatformsNewRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewRoute
+  WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRoute
+}
+
+const WorkspacesWorkspaceIdSettingsAdPlatformsRouteChildren: WorkspacesWorkspaceIdSettingsAdPlatformsRouteChildren =
+  {
+    WorkspacesWorkspaceIdSettingsAdPlatformsNewRoute:
+      WorkspacesWorkspaceIdSettingsAdPlatformsNewRoute,
+    WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRoute:
+      WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRoute,
+  }
+
+const WorkspacesWorkspaceIdSettingsAdPlatformsRouteWithChildren =
+  WorkspacesWorkspaceIdSettingsAdPlatformsRoute._addFileChildren(
+    WorkspacesWorkspaceIdSettingsAdPlatformsRouteChildren,
+  )
+
 interface WorkspacesWorkspaceIdSettingsApiKeysRouteChildren {
   WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRoute: typeof WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRoute
   WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRoute: typeof WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRoute
@@ -3776,6 +3890,7 @@ const WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountIdRo
   )
 
 interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
+  WorkspacesWorkspaceIdSettingsAdPlatformsRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsRouteWithChildren
   WorkspacesWorkspaceIdSettingsAiAgentsRoute: typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   WorkspacesWorkspaceIdSettingsApiKeysRoute: typeof WorkspacesWorkspaceIdSettingsApiKeysRouteWithChildren
   WorkspacesWorkspaceIdSettingsAuditLogRoute: typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
@@ -3787,6 +3902,7 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsTeamRoute: typeof WorkspacesWorkspaceIdSettingsTeamRouteWithChildren
   WorkspacesWorkspaceIdSettingsWebhooksRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksRouteWithChildren
   WorkspacesWorkspaceIdSettingsIndexRoute: typeof WorkspacesWorkspaceIdSettingsIndexRoute
+  WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRoute: typeof WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRoute
   WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute
   WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
   WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesMobileRoute
@@ -3801,6 +3917,8 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
 
 const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSettingsRouteRouteChildren =
   {
+    WorkspacesWorkspaceIdSettingsAdPlatformsRoute:
+      WorkspacesWorkspaceIdSettingsAdPlatformsRouteWithChildren,
     WorkspacesWorkspaceIdSettingsAiAgentsRoute:
       WorkspacesWorkspaceIdSettingsAiAgentsRoute,
     WorkspacesWorkspaceIdSettingsApiKeysRoute:
@@ -3823,6 +3941,8 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsWebhooksRouteWithChildren,
     WorkspacesWorkspaceIdSettingsIndexRoute:
       WorkspacesWorkspaceIdSettingsIndexRoute,
+    WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRoute:
+      WorkspacesWorkspaceIdSettingsAdPlatformsConnectionIdRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesBackendRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute:

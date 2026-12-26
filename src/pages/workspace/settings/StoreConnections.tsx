@@ -14,7 +14,6 @@ import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
-import { ProviderSetup } from '../../../generated/site-orval/models.ts'
 import type {
   ConnectionResource,
   SiteProviderCatalogEntry,
@@ -29,10 +28,8 @@ import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/
 import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
 import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
-import { readStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
-import { DataSourceConnectionForm } from './DataSourceConnectionForm.tsx'
-import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
+import { NewAccountConnection } from './NewAccountConnection.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { StoreConnectionDetails } from './StoreConnectionDetails.tsx'
 
@@ -81,7 +78,6 @@ function NewStoreConnection({
     getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
   )
   const provider = dataSourceEntry(catalog, platform)
-  const attempt = readStoreOAuth(workspaceId)
 
   if (!provider?.canAuthorizeAccount && !provider?.canCreateConnection) {
     // Neither kind of setup has a notice of its own: it says nothing about a store.
@@ -91,24 +87,8 @@ function NewStoreConnection({
       <ProviderSetupNotice entry={provider} />
     )
   }
-  if (provider.setup === ProviderSetup.oauth) {
-    return (
-      <OAuthConnectionForm
-        key={platform}
-        onCancel={onCancel}
-        workspaceId={workspaceId}
-        providerId={platform}
-        accountSchema={provider.accountSchema}
-        draft={attempt?.providerId === platform ? attempt.draft : undefined}
-        onRedirect={(url, draft) =>
-          rememberStoreOAuth(workspaceId, url, { providerId: platform, draft })
-        }
-      />
-    )
-  }
   return (
-    <DataSourceConnectionForm
-      key={platform}
+    <NewAccountConnection
       workspaceId={workspaceId}
       provider={provider}
       onCancel={onCancel}

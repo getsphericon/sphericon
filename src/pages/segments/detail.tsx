@@ -42,6 +42,7 @@ import { segmentContactsListParams } from '../../utils/listParams.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { SegmentAds } from './SegmentAds.tsx'
 import { SegmentErasure, SegmentErasureMenuItem } from './SegmentErasure.tsx'
 import { SegmentOverview } from './SegmentOverview.tsx'
 import { SegmentUses } from './SegmentUses.tsx'
@@ -173,8 +174,8 @@ function SegmentDetail() {
         </QueryBoundary>
       )}
 
-      {/* What the Segment is first, then its three lists, one at a time: whom it matches, what uses
-          it and its versions. */}
+      {/* What the Segment is first, then its lists, one at a time: whom it matches, what uses it,
+          its versions and its Ad audiences. */}
       <Tabs
         value={tab}
         // A new tab leaves the other tabs' search and pages out of the URL.
@@ -190,6 +191,7 @@ function SegmentDetail() {
           <Tabs.Tab value="contacts">{t(($) => $.segments.matchingContacts)}</Tabs.Tab>
           <Tabs.Tab value="uses">{t(($) => $.segments.uses.title)}</Tabs.Tab>
           <Tabs.Tab value="versions">{t(($) => $.segments.versions.title)}</Tabs.Tab>
+          <Tabs.Tab value="ads">{t(($) => $.adAudiences.tab)}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="overview" pt="md">
           <SegmentOverview workspaceId={workspaceId} segment={segment} />
@@ -223,6 +225,22 @@ function SegmentDetail() {
               workspaceId={workspaceId}
               segmentId={segmentId}
               latest={segment.version}
+            />
+          </QueryBoundary>
+        </Tabs.Panel>
+        <Tabs.Panel value="ads" pt="md">
+          <QueryBoundary
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.alerts.loadErrorTitle)}
+          >
+            <SegmentAds
+              workspace={workspace}
+              segment={{
+                workspaceId,
+                segmentId,
+                version: segment.version,
+                archived: Boolean(segment.archivedAt),
+              }}
             />
           </QueryBoundary>
         </Tabs.Panel>

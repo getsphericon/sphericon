@@ -7,9 +7,12 @@ import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/mod
 export function ProviderSetupNotice({
   entry,
   eventSource = false,
+  adPlatform = false,
 }: {
   entry: SiteProviderCatalogEntry | undefined
   eventSource?: boolean
+  // An Ad platform is no store: what the store's notices say is said without one.
+  adPlatform?: boolean
 }) {
   const { t } = useTranslation()
   const unsupported = useUnsupportedMessage()
@@ -27,11 +30,14 @@ export function ProviderSetupNotice({
   if (setup === 'oauthNotConfigured') {
     return <Alert>{t(($) => $.settings.store.oauthNotConfigured)}</Alert>
   }
-  if (setup === 'executorUnavailable' && !eventSource) {
+  if (setup === 'executorUnavailable' && !eventSource && !adPlatform) {
     return <Alert>{t(($) => $.settings.store.executorUnavailable)}</Alert>
   }
   if (setup === 'upgradeRequired') {
     return <Alert>{t(($) => $.settings.providerCatalog.upgradeRequired)}</Alert>
+  }
+  if (adPlatform) {
+    return <Alert>{t(($) => $.settings.adPlatforms.setupUnavailable)}</Alert>
   }
   return (
     <Alert>
