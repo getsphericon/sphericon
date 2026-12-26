@@ -49,7 +49,7 @@ func (m *Module) TagMatching(ctx context.Context, s *ent.Scoped, f Filter, name 
 		if err != nil {
 			return err
 		}
-		change := TagBatchArgs{Workspace: jobkind.Workspace{WorkspaceID: ts.WorkspaceID()}, TagID: t.ID}
+		change := TagBatchArgs{WorkspaceID: ts.WorkspaceID(), TagID: t.ID}
 		if err := refuseActiveTagChange(ctx, queue, change); err != nil {
 			return err
 		}
@@ -72,7 +72,7 @@ func (m *Module) UntagMatching(ctx context.Context, s *ent.Scoped, f Filter, nam
 		if err != nil {
 			return err
 		}
-		change := TagBatchArgs{Workspace: jobkind.Workspace{WorkspaceID: ts.WorkspaceID()}, TagID: t.ID, Remove: true}
+		change := TagBatchArgs{WorkspaceID: ts.WorkspaceID(), TagID: t.ID, Remove: true}
 		if err := refuseActiveTagChange(ctx, queue, change); err != nil {
 			return err
 		}
