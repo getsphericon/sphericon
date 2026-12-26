@@ -11,12 +11,17 @@ import (
 )
 
 // RecordAuditCallSites are the files under dirs of the repository at root that record an explicit Audit
-// entry (events.RecordAudit, Bus.RecordAuditIn), so a test that lists them notices a new one.
+// entry (events.RecordAudit, Bus.RecordAuditIn), so a test that lists them notices a new one. A Go module
+// below them is not read: it is another one's.
 func RecordAuditCallSites(t *testing.T, root string, dirs ...string) []string {
 	t.Helper()
 	var sites []string
 	for _, dir := range dirs {
-		require.NoError(t, filepath.WalkDir(filepath.Join(root, dir), func(path string, d os.DirEntry, err error) error {
+		top := filepath.Join(root, dir)
+		require.NoError(t, filepath.WalkDir(top, func(path string, d os.DirEntry, err error) error {
+			if _, serr := os.Stat(filepath.Join(path, "go.mod")); err == nil && d.IsDir() && path != top && serr == nil {
+				return filepath.SkipDir
+			}
 			if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 				return err
 			}

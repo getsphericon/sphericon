@@ -1445,6 +1445,7 @@ unowned:
   - commitlint.config.ts
   - i18next.config.ts
   - knip.ts
+  - orval-browser.ts
   - orval-packages.ts
   - orval.config.ts
   - oxfmt.config.ts
