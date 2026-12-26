@@ -153,9 +153,11 @@ or `AGENTS.md`.
 11. **A test asserts the result on a real database.** A stateless package (rule 23) is the exception:
     it is tested on values, without the database (ADR 0312). The operation around it keeps a test on
     the database for each outcome it applies, and a rule's combinations are tested in the stateless
-    package, not again through the operation. Calls to mocks are not asserted: no test checks
-    what was called, how often or with which arguments. An outside boundary (mail, a provider's HTTP)
-    may be replaced by a stub, as long as the test looks at what was left behind and not at the calls.
+    package, not again through the operation. How the app's own modules call each other is not a
+    result: no test checks which of them was called, how often or with which arguments. What the app
+    asks of an outside party (mail, a provider's HTTP, DNS, the person who approves an agent's call)
+    is a result: a stub stands in for the party, and a test may compare the requests the stub
+    received, or show that it received none. It compares the requests themselves, never their number.
     The facts asserted are business facts, not accidents: no row counts of a whole table or raw ids,
     and a figure or a list counts only the rows of the test's own fixture scope (a Workspace no other
     test adds to, or the rows the test names), never a total over the instance or a Workspace other
