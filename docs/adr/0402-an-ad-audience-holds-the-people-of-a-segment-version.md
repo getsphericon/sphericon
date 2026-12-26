@@ -24,8 +24,7 @@ ground, which the app cannot know.
 - **An Ad audience is a use of a Segment.** It names a Connection to an Ad platform and a Segment version, and
   the app keeps the list at the platform in step with it. A Segment has one Ad audience in a Connection.
 - **It pins the version**, as every armed use does. An edit of the Segment changes nobody's ads until a Member
-  with the permission takes the newer version. Archiving the Segment leaves the Ad audience at work, and a
-  version with a Score leaf is refused.
+  with the permission takes the newer version. Archiving the Segment leaves the Ad audience at work.
 - **Every sync sends the whole list, which takes the place of the one before.** The app keeps no record of who
   was sent. Whoever left the Segment, unsubscribed or was erased is absent from the next list, and that is how
   they leave the platform.
@@ -36,8 +35,9 @@ ground, which the app cannot know.
 - **Only hashes leave the Instance.** The adapter writes an address the way its platform does, hashes it and
   sends the hash. No other field of a Contact is sent.
 - **A list is replaced once a day**, so a person is gone from it within 24 hours of leaving. The platform's own
-  processing comes on top. A sync that failed is tried again each hour, and the console shows when the last list
-  was taken, so that an old one is seen.
+  processing comes on top. A sync that failed is tried again each hour, and the console shows the age of the last list
+  the platform took and processed, so that an old one is seen. A list still being processed, or one the platform
+  failed to process, does not count: the people of the one before may still be there.
 - **Someone answers for the ground.** Turning an Ad audience on takes a statement that the people of the Segment
   may be passed on to the platform for advertising. The Ad audience keeps who stated it and when, and the Audit
   log has an entry. Taking a newer version takes the statement again, since it is about other people.
