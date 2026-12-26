@@ -1,6 +1,7 @@
 package whatsapp_test
 
 import (
+	"errors"
 	"net/url"
 	"os"
 	"testing"
@@ -240,11 +241,17 @@ func TestParseWebhookOfAnotherObject(t *testing.T) {
 	assert.Equal(t, whatsapp.Webhook{Object: "page"}, webhook)
 }
 
+func TestParseWebhookWithoutEntries(t *testing.T) {
+	webhook, err := whatsapp.ParseWebhook([]byte(`{"object": "whatsapp_business_account"}`))
+
+	require.NoError(t, err)
+	assert.Equal(t, whatsapp.Webhook{Object: whatsapp.ObjectBusinessAccount}, webhook)
+}
+
 func TestParseWebhookMalformed(t *testing.T) {
 	cases := map[string]string{
-		"not JSON":        `{`,
-		"a wrong shape":   `{"object": "whatsapp_business_account", "entry": [{"changes": [{"field": "messages", "value": []}]}]}`,
-		"a bad timestamp": `{"object": "whatsapp_business_account", "entry": [{"changes": [{"field": "messages", "value": {"statuses": [{"timestamp": "soon"}]}}]}]}`,
+		"not JSON":              `{`,
+		"entries that are none": `{"object": "whatsapp_business_account", "entry": {}}`,
 	}
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -253,4 +260,41 @@ func TestParseWebhookMalformed(t *testing.T) {
 			require.ErrorContains(t, err, "whatsapp: webhook")
 		})
 	}
+}
+
+// What cannot be read is reported on its change, and costs neither its neighbours nor other changes.
+func TestParseWebhookKeepsWhatItCanRead(t *testing.T) {
+	body := `{"object": "whatsapp_business_account", "entry": [{"id": "1", "changes": [
+	  {"field": "messages", "value": []},
+	  {"field": "messages", "value": {"metadata": {"phone_number_id": "11"}, "statuses": [
+	    {"id": "wamid.1", "status": "sent", "timestamp": "soon"},
+	    {"id": "wamid.2", "status": "read", "timestamp": "1750030073"}]}},
+	  {"field": "user_preferences", "value": {"metadata": [], "user_preferences": [
+	    {"user_id": "US.1", "value": "stop", "timestamp": 1750030074}]}}
+	]}]}`
+
+	webhook, err := whatsapp.ParseWebhook([]byte(body))
+
+	require.NoError(t, err)
+	var unread error
+	for i := range webhook.Changes {
+		unread = errors.Join(unread, webhook.Changes[i].Err)
+		webhook.Changes[i].Err = nil
+	}
+	require.ErrorContains(t, unread, "field messages")
+	require.ErrorContains(t, unread, "statuses[0]")
+	require.ErrorContains(t, unread, "metadata")
+	assert.Equal(t, []whatsapp.Change{
+		{BusinessAccountID: "1", Field: whatsapp.FieldMessages},
+		{
+			BusinessAccountID: "1", Field: whatsapp.FieldMessages, Number: whatsapp.Metadata{PhoneNumberID: "11"},
+			Statuses: []whatsapp.Status{{ID: "wamid.2", Status: whatsapp.MessageRead, Timestamp: at(1750030073)}},
+		},
+		{
+			BusinessAccountID: "1", Field: whatsapp.FieldUserPreferences,
+			Preferences: []whatsapp.UserPreference{{
+				UserID: "US.1", Value: whatsapp.PreferenceStop, Timestamp: at(1750030074),
+			}},
+		},
+	}, webhook.Changes)
 }
