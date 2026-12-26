@@ -79,11 +79,14 @@ func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) 
 		return created.ID
 	}
 
-	// Five accounts, two calls at once each, are what it takes to hold all ten Broadcast workers.
+	// Five accounts, two calls at once each, are what it takes to hold all ten Broadcast workers. Their
+	// Segment is a small one, still several recipients for each worker: every send the full share turns
+	// away comes back about a second later, ahead of the healthy one, so the healthy Broadcast waits for
+	// as long as the backlog takes to be tried, which is not what is under test (ADR 0351).
 	hanging := make([]siteapi.EntityID, 5)
 	for i := range hanging {
 		mailbox := fmt.Sprintf("news%d@mail.acme.com", i)
-		hanging[i] = draft(mailbox, siteapi.NewOptNilEntityID(connect(providerID, mailbox, false)), fixtures.SegmentAllContactsAcmeID)
+		hanging[i] = draft(mailbox, siteapi.NewOptNilEntityID(connect(providerID, mailbox, false)), fixtures.SegmentProPlanID)
 	}
 
 	connect(healthyID, "healthy@mail.acme.com", true)
