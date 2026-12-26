@@ -49,8 +49,8 @@ func (d *Delivery) failPlan(ctx context.Context, s *ent.Scoped, id int64, cause 
 	return fmt.Errorf("%w: %w", ErrPlanFailed, cause)
 }
 
-// Run is the whole delivery sequence of a Broadcast: plan the audience, pace the recipients
-// and hand each send to the Delivery's scheduler. It returns *HeldError when the Broadcast is held (it
+// Run is the whole delivery sequence of a Broadcast: plan the audience, record when the last
+// send is expected and fill the places of its sending account (ADR 0397). It returns *HeldError when the Broadcast is held (it
 // keeps its status and records why, to be run again), lifecycle.ErrInvalidTransition when it
 // is past its plan (a stale job), and a plain error on a fault. A plan that failed the
 // Broadcast (see ErrPlanFailed) is recorded and returns nil. An empty audience
@@ -75,10 +75,10 @@ func (d *Delivery) run(ctx context.Context, s *ent.Scoped, id int64, c change) e
 // schedule records when the last of the recipients is expected to go, holding a route that cannot
 // send, and queues what the account has places for (ADR 0397).
 func (d *Delivery) schedule(ctx context.Context, s *ent.Scoped, id int64, ids []int64) error {
-	if _, err := d.Pace(ctx, s, id, ids); err != nil {
+	if err := d.Pace(ctx, s, id, ids); err != nil {
 		return err
 	}
-	return d.fill(ctx, s, id)
+	return d.Fill(ctx, s, id)
 }
 
 // The unique constraint of the Broadcast's recipients (ADR 0106): no client can break it.
@@ -229,15 +229,28 @@ func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current 
 		return err
 	}
 
-	// Create one pending row per recipient, batched. OnConflict-ignore makes a
-	// re-planned (retried) job converge instead of tripping the unique index: a row that exists
-	// keeps the due moment it was frozen with, which is never computed again.
-	// Each row waits in the backlog for its job, from its due moment or from now (ADR 0397).
-	now := d.now()
+	// The rows are committed together. A job ending on the account or the top-up queues a row as soon
+	// as it is seen, and a Broadcast whose queued rows are all decided ends as sent: a plan that died
+	// with part of them committed would leave the rest of the audience out.
+	if _, ok := s.Underlying(); ok {
+		return d.writeRecipients(ctx, s, current, planned)
+	}
+	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return d.writeRecipients(ctx, ts, current, planned)
+	})
+}
+
+// writeRecipients creates one pending row per recipient, batched. OnConflict-ignore makes a
+// re-planned (retried) job converge instead of tripping the unique index: a row that exists keeps the
+// due moment it was frozen with, which is never computed again. Each new row waits in the backlog
+// for its job (ADR 0397), from its due moment, else from the start: now, or the Broadcast's
+// scheduled time when that is later.
+func (d *Delivery) writeRecipients(ctx context.Context, s *ent.Scoped, current *ent.Broadcast, planned []plannedRecipient) error {
+	start := lo.Latest(d.now(), lo.FromPtr(current.ScheduledAt))
 	for chunk := range slices.Chunk(planned, recipientInsertChunk) {
 		builders := lo.Map(chunk, func(r plannedRecipient, _ int) *ent.BroadcastRecipientScopedCreate {
 			create := s.BroadcastRecipient().Create().SetBroadcastID(current.ID).SetContactID(r.contactID)
-			create.SetQueueAt(lo.FromPtrOr(r.dueAt, now))
+			create.SetQueueAt(lo.FromPtrOr(r.dueAt, start))
 			if r.dueAt != nil {
 				create.SetDueAt(*r.dueAt)
 			}
@@ -461,9 +474,9 @@ func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.
 	return d.out.CallsPerContact(ctx, s, outboundmessages.CallsPerContactInput{Channel: b.Channel, Route: route, ContactIDs: contactIDs})
 }
 
-// Pace spreads the sends to the recipients over time at the Provider limit of the Broadcast's Send
-// route (ADR 0023), which the estimate of its end reads; their jobs are paced as they are queued
-// (ADR 0397). Each send has an earliest moment: its due moment under a Local-time schedule (ADR
+// Pace records when the last send to the recipients is expected to go at the Provider limit of the
+// Broadcast's Send route (ADR 0023), which the estimate of its end reads; their jobs are paced as they
+// are queued (ADR 0397). Each send has an earliest moment: its due moment under a Local-time schedule (ADR
 // 0157), else the start, never before now; a send goes at its earliest or one step after the one
 // before it, whichever is later, so the Provider limit holds across the earliest moments. A
 // Local-time schedule is given its due moments even when nothing limits the route.
@@ -472,44 +485,44 @@ func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.
 // the effective rate, so the limiter is a guard and a Deferral the rare case. The start is now on
 // the Instance clock, the one its Deferrals of the same recipients read, or the Broadcast's
 // scheduled time when that is later. It records the last scheduled time on the
-// Broadcast, from which the progress estimate is derived, and returns nil (every send at once)
+// Broadcast, from which the progress estimate is derived, and records none
 // when nothing limits the route and the schedule is a moment. A route that cannot send is not paced: the Broadcast is held
 // (*HeldError, its reason recorded), as Send would hold each of its messages, so the pace and the
 // hold never disagree. Pacing decides only when a send runs: eligibility is still checked per
 // message at send time.
-func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientIDs []int64) ([]time.Time, error) {
+func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientIDs []int64) error {
 	b, err := s.Broadcast().Get(ctx, id)
 	if err != nil {
-		return nil, fmt.Errorf("load broadcast %d: %w", id, err)
+		return fmt.Errorf("load broadcast %d: %w", id, err)
 	}
 	channel := b.Channel
 	route, err := d.out.Route(ctx, s, channel, b.IntegrationID)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if route.Held() {
 		if err := setHold(ctx, s, b.ID, route.Hold); err != nil {
-			return nil, err
+			return err
 		}
-		return nil, &HeldError{Reason: route.Hold}
+		return &HeldError{Reason: route.Hold}
 	}
 	step := route.Interval()
 	n := len(recipientIDs)
 	local := b.LocalDate != nil
 	if n == 0 || step <= 0 && !local {
-		return nil, s.Broadcast().UpdateOneID(b.ID).ClearLastScheduledAt().Exec(ctx)
+		return s.Broadcast().UpdateOneID(b.ID).ClearLastScheduledAt().Exec(ctx)
 	}
 	now := d.now()
 	start := lo.Latest(now, lo.FromPtr(b.ScheduledAt))
 	earliest, err := earliestOf(ctx, s, b, recipientIDs, start, now)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	var times []time.Time
 	if step > 0 {
 		calls, err := d.callsPerRecipient(ctx, s, b, route, recipientIDs)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		times = pacing.Spread(earliest, step, calls)
 	} else {
@@ -517,7 +530,7 @@ func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientI
 		times = earliest
 	}
 	last := slices.MaxFunc(times, time.Time.Compare)
-	return times, s.Broadcast().UpdateOneID(b.ID).SetLastScheduledAt(last).Exec(ctx)
+	return s.Broadcast().UpdateOneID(b.ID).SetLastScheduledAt(last).Exec(ctx)
 }
 
 // earliestOf is the earliest moment each of the recipients may be sent at: its due moment under a

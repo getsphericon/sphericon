@@ -507,6 +507,34 @@ func (_c *BroadcastCreate) SetNillableLastScheduledAt(v *time.Time) *BroadcastCr
 	return _c
 }
 
+// SetPacedAt sets the "paced_at" field.
+func (_c *BroadcastCreate) SetPacedAt(v time.Time) *BroadcastCreate {
+	_c.mutation.SetPacedAt(v)
+	return _c
+}
+
+// SetNillablePacedAt sets the "paced_at" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillablePacedAt(v *time.Time) *BroadcastCreate {
+	if v != nil {
+		_c.SetPacedAt(*v)
+	}
+	return _c
+}
+
+// SetPacedCalls sets the "paced_calls" field.
+func (_c *BroadcastCreate) SetPacedCalls(v int) *BroadcastCreate {
+	_c.mutation.SetPacedCalls(v)
+	return _c
+}
+
+// SetNillablePacedCalls sets the "paced_calls" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillablePacedCalls(v *int) *BroadcastCreate {
+	if v != nil {
+		_c.SetPacedCalls(*v)
+	}
+	return _c
+}
+
 // SetFirstDueAt sets the "first_due_at" field.
 func (_c *BroadcastCreate) SetFirstDueAt(v time.Time) *BroadcastCreate {
 	_c.mutation.SetFirstDueAt(v)
@@ -873,6 +901,14 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LastScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldLastScheduledAt, field.TypeTime, value)
 		_node.LastScheduledAt = &value
+	}
+	if value, ok := _c.mutation.PacedAt(); ok {
+		_spec.SetField(broadcast.FieldPacedAt, field.TypeTime, value)
+		_node.PacedAt = &value
+	}
+	if value, ok := _c.mutation.PacedCalls(); ok {
+		_spec.SetField(broadcast.FieldPacedCalls, field.TypeInt, value)
+		_node.PacedCalls = &value
 	}
 	if value, ok := _c.mutation.FirstDueAt(); ok {
 		_spec.SetField(broadcast.FieldFirstDueAt, field.TypeTime, value)

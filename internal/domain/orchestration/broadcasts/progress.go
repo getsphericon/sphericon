@@ -94,7 +94,7 @@ func (m *Module) Detail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (D
 }
 
 // progressOf computes the progress of a sending Broadcast from its figures. The estimate is the
-// later of two: the Provider limit's, which is the last scheduled recipient job while that is still
+// later of two: the Provider limit's, which is the last send the plan expects while that is still
 // ahead and otherwise (jobs were deferred, or the limit was lowered mid-send) the remaining
 // recipients at the current rate of its Send route; and the Send cap's, the remaining recipients
 // beyond the Workspace bucket's current tokens at the Send cap per 24 hours (the planner paces by

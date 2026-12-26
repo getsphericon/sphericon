@@ -3163,7 +3163,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Bounced: the Recipients of its two Broadcasts, the contact of each as its id.
-# {{range $i := seq 903600 903624}}
+# {{range $i := seq 903600 903619}}
 - id: '{{$i}}'
   broadcast_id: 903500
   contact_id: '{{$i}}'
@@ -3171,7 +3171,17 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # {{end}}
-# {{range $i := seq 903700 903905}}
+# The last five of BroadcastBouncedSmall are not sent to and stand in its backlog.
+# {{range $i := seq 903620 903624}}
+- id: '{{$i}}'
+  broadcast_id: 903500
+  contact_id: '{{$i}}'
+  workspace_id: 903500
+  queue_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# {{end}}
+# {{range $i := seq 903700 903904}}
 - id: '{{$i}}'
   broadcast_id: 903501
   contact_id: '{{$i}}'
@@ -3179,6 +3189,14 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # {{end}}
+# BroadcastBouncedLarge's last Recipient is under a Local-time schedule and not due yet.
+- id: 903905
+  broadcast_id: 903501
+  contact_id: 903905
+  workspace_id: 903500
+  due_at: '2100-01-01 00:00:00+00'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 
 - id: 1312000
   broadcast_id: 1310000

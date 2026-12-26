@@ -45,7 +45,7 @@ func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, args Sen
 	if out.Yield {
 		return out
 	}
-	if err := d.fill(ctx, s, args.BroadcastID); err != nil {
+	if err := d.Fill(ctx, s, args.BroadcastID); err != nil {
 		slog.WarnContext(ctx, "broadcast places not filled", "error", err, "broadcast_id", args.BroadcastID)
 	}
 	return out

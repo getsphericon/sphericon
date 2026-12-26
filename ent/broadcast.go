@@ -107,6 +107,10 @@ type Broadcast struct {
 	ContentAcceptedAt *time.Time `json:"content_accepted_at,omitempty"`
 	// LastScheduledAt holds the value of the "last_scheduled_at" field.
 	LastScheduledAt *time.Time `json:"last_scheduled_at,omitempty"`
+	// PacedAt holds the value of the "paced_at" field.
+	PacedAt *time.Time `json:"paced_at,omitempty"`
+	// PacedCalls holds the value of the "paced_calls" field.
+	PacedCalls *int `json:"paced_calls,omitempty"`
 	// FirstDueAt holds the value of the "first_due_at" field.
 	FirstDueAt *time.Time `json:"first_due_at,omitempty"`
 	// LastDueAt holds the value of the "last_due_at" field.
@@ -209,11 +213,11 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case broadcast.FieldLinkPreview, broadcast.FieldLinkTracking:
 			values[i] = new(sql.NullBool)
-		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldSegmentVersion, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy:
+		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldSegmentVersion, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy, broadcast.FieldPacedCalls:
 			values[i] = new(sql.NullInt64)
 		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
-		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldBounceHeldAt, broadcast.FieldBouncesAcceptedAt, broadcast.FieldContentHeldAt, broadcast.FieldContentAcceptedAt, broadcast.FieldLastScheduledAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
+		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldBounceHeldAt, broadcast.FieldBouncesAcceptedAt, broadcast.FieldContentHeldAt, broadcast.FieldContentAcceptedAt, broadcast.FieldLastScheduledAt, broadcast.FieldPacedAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -503,6 +507,20 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				_m.LastScheduledAt = new(time.Time)
 				*_m.LastScheduledAt = value.Time
 			}
+		case broadcast.FieldPacedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field paced_at", values[i])
+			} else if value.Valid {
+				_m.PacedAt = new(time.Time)
+				*_m.PacedAt = value.Time
+			}
+		case broadcast.FieldPacedCalls:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field paced_calls", values[i])
+			} else if value.Valid {
+				_m.PacedCalls = new(int)
+				*_m.PacedCalls = int(value.Int64)
+			}
 		case broadcast.FieldFirstDueAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field first_due_at", values[i])
@@ -752,6 +770,16 @@ func (_m *Broadcast) String() string {
 	if v := _m.LastScheduledAt; v != nil {
 		builder.WriteString("last_scheduled_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.PacedAt; v != nil {
+		builder.WriteString("paced_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.PacedCalls; v != nil {
+		builder.WriteString("paced_calls=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.FirstDueAt; v != nil {

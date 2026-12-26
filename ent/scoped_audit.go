@@ -379,6 +379,8 @@ func (e *Broadcast) auditFields() map[string]any {
 		"content_held_at":     derefAudit(e.ContentHeldAt),
 		"content_accepted_at": derefAudit(e.ContentAcceptedAt),
 		"last_scheduled_at":   derefAudit(e.LastScheduledAt),
+		"paced_at":            derefAudit(e.PacedAt),
+		"paced_calls":         derefAudit(e.PacedCalls),
 		"first_due_at":        derefAudit(e.FirstDueAt),
 		"last_due_at":         derefAudit(e.LastDueAt),
 	}

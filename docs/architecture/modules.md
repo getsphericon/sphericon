@@ -332,10 +332,8 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   (`*events.Bus`), the clock, the modules it reads through, the adapter of a seam. An operation takes
   the context, the scope and values. A client that exists for one transaction or one job is no
   argument either: the type takes the long-lived client it comes from in its constructor, and what
-  belongs to the call reaches that client through the call. A delivery that hands its sends to a
-  scheduler takes the scheduler in its constructor, and what the adapter knew of one job (its
-  Workspace, the queue's client of the job) reaches it through the arguments and the context of
-  its method.
+  belongs to the call reaches that client through the call. What an adapter knew of one job (its
+  Workspace) reaches a delivery through the arguments and the context of its method.
 - **State of one call** (ADR 0338). A long operation can give its steps an unexported receiver
   holding the module and the facts they share. Outbound `Send` builds one after the gate with
   the request, Workspace, Channel, gate result, Destination and any existing claim. Steps pass

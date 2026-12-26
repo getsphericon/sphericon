@@ -225,6 +225,16 @@ func LastScheduledAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldLastScheduledAt, v))
 }
 
+// PacedAt applies equality check predicate on the "paced_at" field. It's identical to PacedAtEQ.
+func PacedAt(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldPacedAt, v))
+}
+
+// PacedCalls applies equality check predicate on the "paced_calls" field. It's identical to PacedCallsEQ.
+func PacedCalls(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldPacedCalls, v))
+}
+
 // FirstDueAt applies equality check predicate on the "first_due_at" field. It's identical to FirstDueAtEQ.
 func FirstDueAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldFirstDueAt, v))
@@ -2052,6 +2062,106 @@ func LastScheduledAtIsNil() predicate.Broadcast {
 // LastScheduledAtNotNil applies the NotNil predicate on the "last_scheduled_at" field.
 func LastScheduledAtNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldLastScheduledAt))
+}
+
+// PacedAtEQ applies the EQ predicate on the "paced_at" field.
+func PacedAtEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldPacedAt, v))
+}
+
+// PacedAtNEQ applies the NEQ predicate on the "paced_at" field.
+func PacedAtNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldPacedAt, v))
+}
+
+// PacedAtIn applies the In predicate on the "paced_at" field.
+func PacedAtIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldPacedAt, vs...))
+}
+
+// PacedAtNotIn applies the NotIn predicate on the "paced_at" field.
+func PacedAtNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldPacedAt, vs...))
+}
+
+// PacedAtGT applies the GT predicate on the "paced_at" field.
+func PacedAtGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldPacedAt, v))
+}
+
+// PacedAtGTE applies the GTE predicate on the "paced_at" field.
+func PacedAtGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldPacedAt, v))
+}
+
+// PacedAtLT applies the LT predicate on the "paced_at" field.
+func PacedAtLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldPacedAt, v))
+}
+
+// PacedAtLTE applies the LTE predicate on the "paced_at" field.
+func PacedAtLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldPacedAt, v))
+}
+
+// PacedAtIsNil applies the IsNil predicate on the "paced_at" field.
+func PacedAtIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldPacedAt))
+}
+
+// PacedAtNotNil applies the NotNil predicate on the "paced_at" field.
+func PacedAtNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldPacedAt))
+}
+
+// PacedCallsEQ applies the EQ predicate on the "paced_calls" field.
+func PacedCallsEQ(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldPacedCalls, v))
+}
+
+// PacedCallsNEQ applies the NEQ predicate on the "paced_calls" field.
+func PacedCallsNEQ(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldPacedCalls, v))
+}
+
+// PacedCallsIn applies the In predicate on the "paced_calls" field.
+func PacedCallsIn(vs ...int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldPacedCalls, vs...))
+}
+
+// PacedCallsNotIn applies the NotIn predicate on the "paced_calls" field.
+func PacedCallsNotIn(vs ...int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldPacedCalls, vs...))
+}
+
+// PacedCallsGT applies the GT predicate on the "paced_calls" field.
+func PacedCallsGT(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldPacedCalls, v))
+}
+
+// PacedCallsGTE applies the GTE predicate on the "paced_calls" field.
+func PacedCallsGTE(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldPacedCalls, v))
+}
+
+// PacedCallsLT applies the LT predicate on the "paced_calls" field.
+func PacedCallsLT(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldPacedCalls, v))
+}
+
+// PacedCallsLTE applies the LTE predicate on the "paced_calls" field.
+func PacedCallsLTE(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldPacedCalls, v))
+}
+
+// PacedCallsIsNil applies the IsNil predicate on the "paced_calls" field.
+func PacedCallsIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldPacedCalls))
+}
+
+// PacedCallsNotNil applies the NotNil predicate on the "paced_calls" field.
+func PacedCallsNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldPacedCalls))
 }
 
 // FirstDueAtEQ applies the EQ predicate on the "first_due_at" field.

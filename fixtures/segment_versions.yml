@@ -837,6 +837,18 @@
   condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}}]}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- segment_id: 903804
+  workspace_id: 903800
+  number: 1
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"c-904100"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"c-904101"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"c-904102"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 903805
+  workspace_id: 903800
+  number: 1
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@four.surge.test"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - segment_id: 920448
   workspace_id: 920440
   number: 1

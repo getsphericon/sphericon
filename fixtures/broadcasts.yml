@@ -5942,6 +5942,97 @@
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
   link_tracking: true
+# Surge: the drafts whose plans fill the places of an account (broadcast_queue_test.go): 29 Recipients and one through the
+# default Integration, one and 1,001 through the Integration of 50 a second,
+# and the 29 through the Integration of 1,000 a day.
+- id: 903804 # fixture: BroadcastSurgeQueue
+  channel: email
+  revision: 1
+  name: Surge queue
+  subject: Hello from Surge
+  from_name: Surge
+  from_email: hello@mail.surge.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 903800
+  segment_id: 903804
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 903808 # fixture: BroadcastSurgeQueueDaily
+  channel: email
+  revision: 1
+  name: Surge queue daily
+  subject: Hello from Surge
+  from_name: Surge
+  from_email: hello@mail.surge.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 903800
+  segment_id: 903804
+  integration_id: 903802
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 903805 # fixture: BroadcastSurgeShort
+  channel: email
+  revision: 1
+  name: Surge short
+  subject: Hello from Surge
+  from_name: Surge
+  from_email: hello@mail.surge.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 903800
+  segment_id: 903805
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 903806 # fixture: BroadcastSurgeShortFast
+  channel: email
+  revision: 1
+  name: Surge short fast
+  subject: Hello from Surge
+  from_name: Surge
+  from_email: hello@mail.surge.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  integration_id: 903801
+  workspace_id: 903800
+  segment_id: 903805
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 903807 # fixture: BroadcastSurgeFast1001
+  channel: email
+  revision: 1
+  name: Surge large fast
+  subject: Hello from Surge
+  from_name: Surge
+  from_email: hello@mail.surge.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  integration_id: 903801
+  workspace_id: 903800
+  segment_id: 903800
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # SMS content Hold thresholds with three pending Recipients.
 - id: 1310000 # fixture: BroadcastSmsContentHoldBelowCount

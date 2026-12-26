@@ -66,7 +66,7 @@ func (BroadcastRecipient) Fields() []ent.Field {
 		// for it, to the moment it may be queued from (the plan's, its due moment, the end of a wait of
 		// its own), and cleared when its job is inserted.
 		field.Time("queue_at").
-			Annotations(Attribute("written under the account's lock as the recipient's job is queued")).
+			Annotations(Attribute("the recipient's place in the backlog: set by the plan, a Deferral and a Continue, cleared as its job is queued")).
 			Optional().
 			Nillable(),
 		// When this recipient unsubscribed from the Broadcast's email: set once, so the

@@ -17140,6 +17140,42 @@ func (x *BroadcastScopedCreate) SetNillableLastScheduledAt(v *time.Time) *Broadc
 
 const RoleOf_BroadcastScopedCreate_SetNillableLastScheduledAt = RoleStep
 
+// SetPacedAt sets the "paced_at" field.
+func (x *BroadcastScopedCreate) SetPacedAt(v time.Time) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetPacedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetPacedAt = RoleStep
+
+// SetNillablePacedAt sets the "paced_at" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillablePacedAt(v *time.Time) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetPacedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillablePacedAt = RoleStep
+
+// SetPacedCalls sets the "paced_calls" field.
+func (x *BroadcastScopedCreate) SetPacedCalls(v int) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetPacedCalls(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetPacedCalls = RoleStep
+
+// SetNillablePacedCalls sets the "paced_calls" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillablePacedCalls(v *int) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetPacedCalls(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillablePacedCalls = RoleStep
+
 // SetFirstDueAt sets the "first_due_at" field.
 func (x *BroadcastScopedCreate) SetFirstDueAt(v time.Time) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetFirstDueAt(v) })
@@ -18345,6 +18381,66 @@ func (x *BroadcastScopedUpdateOne) ClearLastScheduledAt() *BroadcastScopedUpdate
 
 const RoleOf_BroadcastScopedUpdateOne_ClearLastScheduledAt = RoleStep
 
+// SetPacedAt sets the "paced_at" field.
+func (x *BroadcastScopedUpdateOne) SetPacedAt(v time.Time) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetPacedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetPacedAt = RoleStep
+
+// SetNillablePacedAt sets the "paced_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillablePacedAt(v *time.Time) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetPacedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillablePacedAt = RoleStep
+
+// ClearPacedAt clears the value of the "paced_at" field.
+func (x *BroadcastScopedUpdateOne) ClearPacedAt() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearPacedAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearPacedAt = RoleStep
+
+// SetPacedCalls sets the "paced_calls" field.
+func (x *BroadcastScopedUpdateOne) SetPacedCalls(v int) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetPacedCalls(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetPacedCalls = RoleStep
+
+// SetNillablePacedCalls sets the "paced_calls" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillablePacedCalls(v *int) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetPacedCalls(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillablePacedCalls = RoleStep
+
+// AddPacedCalls adds value to the "paced_calls" field.
+func (x *BroadcastScopedUpdateOne) AddPacedCalls(v int) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddPacedCalls(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddPacedCalls = RoleStep
+
+// ClearPacedCalls clears the value of the "paced_calls" field.
+func (x *BroadcastScopedUpdateOne) ClearPacedCalls() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearPacedCalls() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearPacedCalls = RoleStep
+
 // SetFirstDueAt sets the "first_due_at" field.
 func (x *BroadcastScopedUpdateOne) SetFirstDueAt(v time.Time) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetFirstDueAt(v) })
@@ -19491,6 +19587,66 @@ func (x *BroadcastScopedUpdate) ClearLastScheduledAt() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearLastScheduledAt = RoleStep
+
+// SetPacedAt sets the "paced_at" field.
+func (x *BroadcastScopedUpdate) SetPacedAt(v time.Time) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetPacedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetPacedAt = RoleStep
+
+// SetNillablePacedAt sets the "paced_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillablePacedAt(v *time.Time) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetPacedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillablePacedAt = RoleStep
+
+// ClearPacedAt clears the value of the "paced_at" field.
+func (x *BroadcastScopedUpdate) ClearPacedAt() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearPacedAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearPacedAt = RoleStep
+
+// SetPacedCalls sets the "paced_calls" field.
+func (x *BroadcastScopedUpdate) SetPacedCalls(v int) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetPacedCalls(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetPacedCalls = RoleStep
+
+// SetNillablePacedCalls sets the "paced_calls" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillablePacedCalls(v *int) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetPacedCalls(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillablePacedCalls = RoleStep
+
+// AddPacedCalls adds value to the "paced_calls" field.
+func (x *BroadcastScopedUpdate) AddPacedCalls(v int) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddPacedCalls(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddPacedCalls = RoleStep
+
+// ClearPacedCalls clears the value of the "paced_calls" field.
+func (x *BroadcastScopedUpdate) ClearPacedCalls() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearPacedCalls() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearPacedCalls = RoleStep
 
 // SetFirstDueAt sets the "first_due_at" field.
 func (x *BroadcastScopedUpdate) SetFirstDueAt(v time.Time) *BroadcastScopedUpdate {

@@ -108,9 +108,9 @@ type delivery struct {
 }
 
 // newDelivery builds the delivery over an Outbound send module on a clock of the test's.
-func newDelivery(t *testing.T, now func() time.Time) *delivery {
+func newDelivery(t *testing.T, now func() time.Time, opts ...testhelper.Option) *delivery {
 	t.Helper()
-	return newDeliveryOf(t, now, fixtures.AcmeID, fixtures.BroadcastSendingID)
+	return newDeliveryWith(t, now, fixtures.AcmeID, fixtures.BroadcastSendingID, outboundmessages.Config{}, opts...)
 }
 
 // newDispatchDelivery is newDelivery for a sending Broadcast of the Dispatch Workspace, whose recipients
@@ -145,9 +145,9 @@ func newDeliveryOf(t *testing.T, now func() time.Time, workspaceID, broadcastID 
 
 // newDeliveryWith is newDeliveryOf over an Outbound send configured as cfg: with SendCaps, a Workspace's
 // Send cap is enforced.
-func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastID int64, cfg outboundmessages.Config) *delivery {
+func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastID int64, cfg outboundmessages.Config, opts ...testhelper.Option) *delivery {
 	t.Helper()
-	env := testhelper.Setup(t, testhelper.WithClock(now))
+	env := testhelper.Setup(t, append(opts, testhelper.WithClock(now))...)
 	from, ok := providerFrom[workspaceID]
 	if !ok {
 		from = "hello@codebasics.dev"

@@ -3556,6 +3556,30 @@
   workspace_id: 903800
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 903801 # fixture: IntegrationSurgeFast
+  revision: 1
+  ingest_key: omik_test_integrationsurgefast
+  name: Surge SES fast
+  channel: email
+  connection_id: 31000504
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.surge.test\"},\"address\":\"hello@mail.surge.test\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903802 # fixture: IntegrationSurgeDaily
+  revision: 1
+  ingest_key: omik_test_integrationsurgedaily
+  name: Surge SES daily
+  channel: email
+  connection_id: 31000505
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.surge.test\"},\"address\":\"hello@mail.surge.test\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 
 - id: 1310000 # fixture: IntegrationSmsContentHold
   revision: 1

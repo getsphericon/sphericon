@@ -73,8 +73,9 @@ func TestThePlanStartsAtOutboundSendsClock(t *testing.T) {
 	assert.WithinDuration(t, at.Add(500*time.Millisecond), times[1], time.Millisecond, "the second send is due one step after the clock's time")
 }
 
-// The river adapter inserts each recipient job at the time the module computed for it.
-func TestRiverAdapterSchedulesRecipientJobsAtTheModulesTimes(t *testing.T) {
+// Each recipient job a plan queues through a limited route is scheduled one step after the one
+// before it.
+func TestRecipientJobsAreQueuedAStepApart(t *testing.T) {
 	e := newRiverEnv(t)
 
 	e.planBroadcast(t, fixtures.BroadcastPacedTwoID)
@@ -90,8 +91,8 @@ func TestRiverAdapterSchedulesRecipientJobsAtTheModulesTimes(t *testing.T) {
 	}
 }
 
-// A plan job that fails after inserting some recipient jobs is retried, and the retry plans the
-// same recipients again: river refuses the second job of a recipient, so each has exactly one.
+// A plan job that runs again after it queued recipient jobs plans the same recipients: a queued
+// Recipient's row says it has its job, so each has exactly one.
 func TestARetriedPlanLeavesOneJobPerRecipient(t *testing.T) {
 	e := newRiverEnv(t)
 

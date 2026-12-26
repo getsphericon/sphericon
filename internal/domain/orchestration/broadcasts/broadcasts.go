@@ -74,8 +74,8 @@ var (
 	ErrNotScheduled = validation.Conflict("broadcasts: broadcast is not scheduled", i18n.ErrorsBroadcastNotScheduled)
 )
 
-// Queue is the river queue of the send jobs. A single blast fans out into one job per recipient;
-// keeping them off the default queue stops a large broadcast from starving automation steps and
+// Queue is the river queue of the send jobs. A single blast queues a job for each recipient, a few at a
+// time (ADR 0397); keeping them off the default queue stops a large broadcast from starving automation steps and
 // welcome emails (the same isolation jobkind.QueueWebhooks gives outbound webhooks).
 const Queue = "broadcasts"
 
@@ -86,7 +86,7 @@ const Queue = "broadcasts"
 const RecipientAttempts = 3
 
 // SendArgs is the fan-out (plan) job payload: which Broadcast to dispatch. The worker plans
-// the audience and queues one job per recipient, so no single job carries the whole send.
+// the audience and queues the first of its recipient jobs, so no single job carries the whole send.
 type SendArgs struct {
 	jobkind.Workspace
 

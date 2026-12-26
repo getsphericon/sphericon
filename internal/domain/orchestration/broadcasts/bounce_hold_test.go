@@ -204,8 +204,6 @@ func recipientsWokenWithin(t *testing.T, env *testhelper.TestEnv, after int64, d
 func TestContinueSendsTheRecipientsItAlreadyHadAtOnceAndPlansNoOne(t *testing.T) {
 	r := newBounceRun(t, fixtures.BroadcastBouncedSmallID)
 	pending := r.recipients[r.sentTo():]
-	// test writes: the fixture's pending Recipients stand in the backlog, as a plan leaves them, for the top-up to queue
-	require.NoError(t, r.env.Unscoped.BroadcastRecipient.Update().Where(broadcastrecipient.IDIn(pending...)).SetQueueAt(time.Now()).Exec(t.Context()))
 	require.NoError(t, r.del.TopUp(t.Context(), r.env.Unscoped))
 	original := r.queued(r.broadcastID)
 	require.NotEmpty(t, original.sends)
@@ -234,6 +232,25 @@ func TestContinueSendsTheRecipientsItAlreadyHadAtOnceAndPlansNoOne(t *testing.T)
 		Where(broadcastrecipient.BroadcastID(r.broadcastID), broadcastrecipient.ContactID(fixtures.ContactBouncedLateID)).ExistX(t.Context())
 	assert.False(t, added,
 		"a Contact that matches the Segment only since is no Recipient")
+}
+
+// A Recipient not due yet (ADR 0157) goes back to the backlog from its due moment, not from the
+// Continue.
+func TestContinuePutsARecipientNotYetDueBackFromItsDueMoment(t *testing.T) {
+	r := newBounceRun(t, fixtures.BroadcastBouncedLargeID)
+	// Over 5% of 201 Recipients.
+	for i := range 11 {
+		r.hard(i)
+	}
+	require.NotNil(t, r.held())
+	_, err := r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision())
+	require.NoError(t, err)
+
+	r.env.PlanQueuedBroadcastsThrough(t, r.out)
+
+	early := r.env.Unscoped.BroadcastRecipient.GetX(t.Context(), r.recipients[len(r.recipients)-1])
+	require.NotNil(t, early.QueueAt)
+	assert.True(t, early.DueAt.Equal(*early.QueueAt))
 }
 
 func TestContinueIsRefusedWithAStaleRevisionAndOnABroadcastNotHeldForItsBounces(t *testing.T) {

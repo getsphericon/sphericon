@@ -327,16 +327,16 @@ func TestPaceByTheProviderDiscoveredRate(t *testing.T) {
 
 // A Broadcast scheduled for later starts pacing at its scheduled time, not at now.
 func TestPaceStartsAtTheScheduledTimeWhenLater(t *testing.T) {
-	d := newRelayDelivery(t, time.Now) // Relay's draft is scheduled for 12:00 on 2030-03-04, through the Integration limited to 86400 a day
 	start := fixedNow.Add(2 * time.Hour)
+	// Relay's draft is scheduled for 12:00 on 2030-03-04, through the Integration limited to 86400 a
+	// day, and is planned a moment early, so that its sends are within the queue's horizon.
+	d := newRelayDelivery(t, func() time.Time { return start.Add(-5 * time.Second) })
 
 	sched, err := d.run(fixtures.BroadcastBcRelayDraftDailyID)
 	require.NoError(t, err)
 
 	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftDailyID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
-	// test writes: Pace is the operation under test: the times it assigns are what the estimate reads
-	times, err := d.del.Pace(t.Context(), d.s, fixtures.BroadcastBcRelayDraftDailyID, sched.recipientIDs())
-	require.NoError(t, err)
+	times := sched.times()
 	assert.True(t, start.Equal(times[0]))
 	assert.Equal(t, time.Second, times[1].Sub(times[0]), "86400 a day is one a second")
 }
@@ -361,10 +361,10 @@ func TestPaceLeavesAnUnlimitedBroadcastUnpaced(t *testing.T) {
 func TestAnotherWorkspacesLimitDoesNotPaceThisBroadcast(t *testing.T) {
 	d := newRelayDelivery(t, time.Now)
 
-	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftID, make([]int64, 50))
+	err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftID, make([]int64, 50))
 
 	require.NoError(t, err)
-	assert.Nil(t, times)
+	assert.Nil(t, d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftID).LastScheduledAt)
 }
 
 // The progress estimate and the planner pace by the same interval: with the planned jobs
@@ -548,21 +548,15 @@ func TestPaceStartsAScheduledBroadcastAtItsMoment(t *testing.T) {
 	step := time.Second / 3
 	const n = 5
 
-	// test writes: Pace is the operation under test: it assigns the times and stores the last one
-	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftScheduled3ID, make([]int64, n))
+	// test writes: Pace is the operation under test: it stores the last of the times it assigns
+	err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftScheduled3ID, make([]int64, n))
 
 	require.NoError(t, err)
-	require.Equal(t, lo.Times(n, func(i int) time.Duration { return time.Duration(i) * step }), sinceStart(times, scheduledStart))
 	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftScheduled3ID).LastScheduledAt
 	require.NotNil(t, last)
-	assert.WithinDuration(t, times[n-1], *last, time.Microsecond)
+	assert.WithinDuration(t, scheduledStart.Add((n-1)*step), *last, time.Microsecond)
 }
 
 // scheduledStart is the moment the scheduled drafts of BcRelay start at (scheduled_at in broadcasts.yml), a
 // day and two hours after fixedNow.
 var scheduledStart = time.Date(2030, time.March, 5, 12, 0, 0, 0, time.UTC)
-
-// sinceStart is how long after start each time is.
-func sinceStart(times []time.Time, start time.Time) []time.Duration {
-	return lo.Map(times, func(at time.Time, _ int) time.Duration { return at.Sub(start) })
-}

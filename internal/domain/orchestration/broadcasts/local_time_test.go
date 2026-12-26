@@ -193,19 +193,14 @@ func TestTheProviderLimitHoldsAcrossDueMoments(t *testing.T) {
 	ids := d.recipientIDs(fixtures.BroadcastBcZonedPacedID)
 	slices.Sort(ids) // the plan hands them over in the order they fall due: by id among those due together, as the fixtures place them
 
-	// test writes: Pace is the operation under test: the test asserts the times it assigns and the last scheduled time it stores
-	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcZonedPacedID, ids)
+	// test writes: Pace is the operation under test: the test asserts the last scheduled time it stores
+	err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcZonedPacedID, ids)
 
 	require.NoError(t, err)
 	due := utc(2030, time.March, 4, 11, 0)
-	expected := make([]time.Duration, 11)
-	for i := range expected {
-		expected[i] = time.Duration(i) * time.Second
-	}
-	require.Equal(t, expected, sinceStart(times, due), "the eleventh, due at +1s, goes one step after the tenth (+9s)")
 	last := d.broadcastRow().LastScheduledAt
 	require.NotNil(t, last)
-	assert.True(t, times[10].Equal(*last))
+	assert.Equal(t, 10*time.Second, last.Sub(due), "the eleventh, due at +1s, goes one step after the tenth (+9s)")
 }
 
 // A Recipient deferred by the Provider limit waits behind only the Recipients that are awake and due:
