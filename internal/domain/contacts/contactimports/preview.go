@@ -101,7 +101,9 @@ func (m *Module) judge(ctx context.Context, s *ent.Scoped, rows []PreviewRow, re
 	}
 	for j, i := range at {
 		item := verdicts.Items[j]
-		rows[i].Warnings = item.Value
+		// The console's preview has no typo warning yet (ADR 0238, #2497): its contract names only
+		// the flags of ADR 0117.
+		rows[i].Warnings = lo.Without(item.Value.Warnings, contacts.WarningEmailTypo)
 		if item.Err == nil {
 			continue
 		}

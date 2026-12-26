@@ -259,6 +259,25 @@ func TestAContactImportPreviewShowsDroppedValuesAndRefusedRows(t *testing.T) {
 	assert.Equal(t, int32(2), preview.DistinctTags, "vip and the Tag for every row")
 }
 
+// A previewed row whose address looks like a typo (ADR 0238) is previewed as a row to be written,
+// without that warning until the console's contract names it (#2497); gmial.com is on the
+// disposable list, and that warning is shown.
+func TestAContactImportPreviewTakesARowWithALikelyTypo(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, owner, "email\nann@gmial.com\n")
+	_, err := saveMapping(t, owner, imp, mappingInput(t, imp))
+	require.NoError(t, err)
+
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
+	require.NoError(t, err)
+
+	rowNumbers := previewRowNumbers(preview.Rows)
+	require.Equal(t, []int32{1}, rowNumbers)
+	assert.True(t, preview.Rows[0].Refusal.Null)
+	assert.Equal(t, []siteapi.ContactImportWarning{siteapi.ContactImportWarningDisposableEmail}, preview.Rows[0].Warnings)
+}
+
 // A date column whose sample reads in two formats gets none: its mapping cannot be saved, so the
 // import cannot run, until the Member chooses one.
 func TestAnAmbiguousDateColumnBlocksTheRunUntilAFormatIsChosen(t *testing.T) {
