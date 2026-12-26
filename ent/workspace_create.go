@@ -65,6 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -1337,6 +1338,21 @@ func (_c *WorkspaceCreate) AddConnectionLimiters(v ...*ConnectionLimiter) *Works
 		ids[i] = v[i].ID
 	}
 	return _c.AddConnectionLimiterIDs(ids...)
+}
+
+// AddIntegrationLimiterIDs adds the "integration_limiters" edge to the IntegrationLimiter entity by IDs.
+func (_c *WorkspaceCreate) AddIntegrationLimiterIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddIntegrationLimiterIDs(ids...)
+	return _c
+}
+
+// AddIntegrationLimiters adds the "integration_limiters" edges to the IntegrationLimiter entity.
+func (_c *WorkspaceCreate) AddIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddIntegrationLimiterIDs(ids...)
 }
 
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by IDs.
@@ -3443,6 +3459,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.IntegrationLimitersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

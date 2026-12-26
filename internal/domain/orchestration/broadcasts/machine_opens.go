@@ -25,7 +25,7 @@ type MachineOpens struct {
 func (m *Module) machineOpens(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (MachineOpens, error) {
 	var out MachineOpens
 	switch b.Channel {
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return out, nil
 	case channels.Email:
 		// The email report has a pixel to count.

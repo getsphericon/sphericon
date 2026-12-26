@@ -329,7 +329,7 @@ func (v *Views) linted(ctx context.Context, s *ent.Scoped, view View) (View, err
 			return View{}, err
 		}
 		view.Warnings = report.Warnings
-	case channels.SMS, channels.Telegram: // Only email content has lint warnings.
+	case channels.SMS, channels.WhatsApp, channels.Telegram: // Only email content has lint warnings.
 	}
 	return view, nil
 }

@@ -512,6 +512,8 @@ type Converter interface {
 	// goverter:map Issue | optCheckIssue
 	ConnectionCheckReport(source connections.CheckReport) *externalapi.ConnectionCheck
 	// goverter:map Issue | optCheckIssue
+	ConnectionSenderCheckToResource(source connections.SenderCheck) externalapi.ConnectionSenderCheck
+	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) externalapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
@@ -1198,6 +1200,8 @@ type Converter interface {
 	// goverter:map Inbound | inboundResource
 	// goverter:map InboundAdapters | inboundAdapterNames
 	// goverter:map ConnectionHold | connectionHold
+	// goverter:map SenderHold | connectionHold
+	// goverter:map PerSecond ThroughputPerSecond
 	IntegrationToResource(source integrations.View) (externalapi.IntegrationResource, error)
 
 	// A Message is the delivery record of one send: its delivery state folds in what the provider reported.

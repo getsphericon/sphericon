@@ -193,6 +193,8 @@ const (
 	EdgeKnownHosts = "known_hosts"
 	// EdgeConnectionLimiters holds the string denoting the connection_limiters edge name in mutations.
 	EdgeConnectionLimiters = "connection_limiters"
+	// EdgeIntegrationLimiters holds the string denoting the integration_limiters edge name in mutations.
+	EdgeIntegrationLimiters = "integration_limiters"
 	// EdgeSendCapLimiters holds the string denoting the send_cap_limiters edge name in mutations.
 	EdgeSendCapLimiters = "send_cap_limiters"
 	// EdgeHolds holds the string denoting the holds edge name in mutations.
@@ -628,6 +630,13 @@ const (
 	ConnectionLimitersInverseTable = "connection_limiters"
 	// ConnectionLimitersColumn is the table column denoting the connection_limiters relation/edge.
 	ConnectionLimitersColumn = "workspace_id"
+	// IntegrationLimitersTable is the table that holds the integration_limiters relation/edge.
+	IntegrationLimitersTable = "integration_limiters"
+	// IntegrationLimitersInverseTable is the table name for the IntegrationLimiter entity.
+	// It exists in this package in order to avoid circular dependency with the "integrationlimiter" package.
+	IntegrationLimitersInverseTable = "integration_limiters"
+	// IntegrationLimitersColumn is the table column denoting the integration_limiters relation/edge.
+	IntegrationLimitersColumn = "workspace_id"
 	// SendCapLimitersTable is the table that holds the send_cap_limiters relation/edge.
 	SendCapLimitersTable = "send_cap_limiters"
 	// SendCapLimitersInverseTable is the table name for the SendCapLimiter entity.
@@ -2057,6 +2066,20 @@ func ByConnectionLimiters(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOptio
 	}
 }
 
+// ByIntegrationLimitersCount orders the results by integration_limiters count.
+func ByIntegrationLimitersCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newIntegrationLimitersStep(), opts...)
+	}
+}
+
+// ByIntegrationLimiters orders the results by integration_limiters terms.
+func ByIntegrationLimiters(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIntegrationLimitersStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendCapLimitersCount orders the results by send_cap_limiters count.
 func BySendCapLimitersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3267,6 +3290,13 @@ func newConnectionLimitersStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionLimitersTable, ConnectionLimitersColumn),
 	)
 }
+func newIntegrationLimitersStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(IntegrationLimitersInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, IntegrationLimitersTable, IntegrationLimitersColumn),
+	)
+}
 func newSendCapLimitersStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3904,6 +3934,10 @@ const (
 	ReadsOf_HasConnectionLimitersWith             = "ConnectionLimiter"
 	ReadsOf_ByConnectionLimitersCount             = "ConnectionLimiter"
 	ReadsOf_ByConnectionLimiters                  = "ConnectionLimiter"
+	ReadsOf_HasIntegrationLimiters                = "IntegrationLimiter"
+	ReadsOf_HasIntegrationLimitersWith            = "IntegrationLimiter"
+	ReadsOf_ByIntegrationLimitersCount            = "IntegrationLimiter"
+	ReadsOf_ByIntegrationLimiters                 = "IntegrationLimiter"
 	ReadsOf_HasSendCapLimiters                    = "SendCapLimiter"
 	ReadsOf_HasSendCapLimitersWith                = "SendCapLimiter"
 	ReadsOf_BySendCapLimitersCount                = "SendCapLimiter"

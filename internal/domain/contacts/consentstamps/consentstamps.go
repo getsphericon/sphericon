@@ -181,7 +181,7 @@ func OccurredAt(st *ent.ConsentStamp, fact Fact, recorded time.Time) time.Time {
 // other Channels the Destination, as its opt-out is kept.
 func Stored(k Key) Key {
 	switch k.Channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		k.Destination = phone.Hash(k.Destination)
 	case channels.Email, channels.Telegram: // Keep the destination as the stamp key.
 	}

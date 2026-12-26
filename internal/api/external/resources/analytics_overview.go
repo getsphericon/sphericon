@@ -16,6 +16,8 @@ func analyticsChannel(c Converter, row *analyticsreport.ChannelResults) external
 		sum = externalapi.NewAnalyticsSMSRowAnalyticsChannelSum(c.AnalyticsSMSRowToResource(*row))
 	case channels.Telegram:
 		sum = externalapi.NewAnalyticsTelegramRowAnalyticsChannelSum(c.AnalyticsTelegramRowToResource(*row))
+	case channels.WhatsApp:
+		// No report counts WhatsApp yet.
 	}
 	return externalapi.AnalyticsChannel{OneOf: sum}
 }

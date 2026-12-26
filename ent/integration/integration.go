@@ -52,6 +52,8 @@ const (
 	EdgeTestSendReceipts = "test_send_receipts"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
 	EdgeProviderState = "provider_state"
+	// EdgeLimiter holds the string denoting the limiter edge name in mutations.
+	EdgeLimiter = "limiter"
 	// EdgeCapturedMessages holds the string denoting the captured_messages edge name in mutations.
 	EdgeCapturedMessages = "captured_messages"
 	// EdgeBindings holds the string denoting the bindings edge name in mutations.
@@ -92,6 +94,13 @@ const (
 	ProviderStateInverseTable = "integration_provider_state"
 	// ProviderStateColumn is the table column denoting the provider_state relation/edge.
 	ProviderStateColumn = "integration_id"
+	// LimiterTable is the table that holds the limiter relation/edge.
+	LimiterTable = "integration_limiters"
+	// LimiterInverseTable is the table name for the IntegrationLimiter entity.
+	// It exists in this package in order to avoid circular dependency with the "integrationlimiter" package.
+	LimiterInverseTable = "integration_limiters"
+	// LimiterColumn is the table column denoting the limiter relation/edge.
+	LimiterColumn = "integration_id"
 	// CapturedMessagesTable is the table that holds the captured_messages relation/edge.
 	CapturedMessagesTable = "captured_messages"
 	// CapturedMessagesInverseTable is the table name for the CapturedMessage entity.
@@ -180,7 +189,7 @@ var (
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
 func ChannelValidator(c channels.Channel) error {
 	switch c {
-	case "email", "telegram", "sms":
+	case "email", "telegram", "sms", "whatsapp":
 		return nil
 	default:
 		return fmt.Errorf("integration: invalid enum value for channel field: %q", c)
@@ -300,6 +309,13 @@ func ByProviderStateField(field string, opts ...sql.OrderTermOption) OrderOption
 	}
 }
 
+// ByLimiterField orders the results by limiter field.
+func ByLimiterField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newLimiterStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByCapturedMessagesCount orders the results by captured_messages count.
 func ByCapturedMessagesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -397,6 +413,13 @@ func newProviderStateStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, false, ProviderStateTable, ProviderStateColumn),
 	)
 }
+func newLimiterStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(LimiterInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, LimiterTable, LimiterColumn),
+	)
+}
 func newCapturedMessagesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -449,6 +472,9 @@ const (
 	ReadsOf_HasProviderState        = "IntegrationProviderState"
 	ReadsOf_HasProviderStateWith    = "IntegrationProviderState"
 	ReadsOf_ByProviderStateField    = "IntegrationProviderState"
+	ReadsOf_HasLimiter              = "IntegrationLimiter"
+	ReadsOf_HasLimiterWith          = "IntegrationLimiter"
+	ReadsOf_ByLimiterField          = "IntegrationLimiter"
 	ReadsOf_HasCapturedMessages     = "CapturedMessage"
 	ReadsOf_HasCapturedMessagesWith = "CapturedMessage"
 	ReadsOf_ByCapturedMessagesCount = "CapturedMessage"

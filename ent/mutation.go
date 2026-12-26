@@ -76,6 +76,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -296,6 +297,7 @@ const (
 	TypeInstanceState                 = "InstanceState"
 	TypeIntegration                   = "Integration"
 	TypeIntegrationKeyRotation        = "IntegrationKeyRotation"
+	TypeIntegrationLimiter            = "IntegrationLimiter"
 	TypeIntegrationProviderState      = "IntegrationProviderState"
 	TypeInvitation                    = "Invitation"
 	TypeInvitationIssue               = "InvitationIssue"
@@ -22258,6 +22260,240 @@ func (m *IntegrationKeyRotationMutation) OldField(ctx context.Context, name stri
 	return nil, fmt.Errorf("unknown IntegrationKeyRotation field %s", name)
 }
 
+// IntegrationLimiterMutation represents an operation that mutates the IntegrationLimiter nodes in the graph.
+type IntegrationLimiterMutation struct {
+	integrationlimiter.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*IntegrationLimiter, error)
+}
+
+var _ ent.Mutation = (*IntegrationLimiterMutation)(nil)
+
+// integrationlimiterOption allows management of the mutation configuration using functional options.
+type integrationlimiterOption func(*IntegrationLimiterMutation)
+
+// newIntegrationLimiterMutation creates new mutation for the IntegrationLimiter entity.
+func newIntegrationLimiterMutation(c config, op Op, opts ...integrationlimiterOption) *IntegrationLimiterMutation {
+	m := &IntegrationLimiterMutation{
+		Mutation: *integrationlimiter.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of IntegrationLimiter entities.
+func (m *IntegrationLimiterMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *IntegrationLimiterMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withIntegrationLimiterID sets the ID field of the mutation.
+func withIntegrationLimiterID(id int64) integrationlimiterOption {
+	return func(m *IntegrationLimiterMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *IntegrationLimiter
+		)
+		m.oldValue = func(ctx context.Context) (*IntegrationLimiter, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().IntegrationLimiter.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withIntegrationLimiter sets the old IntegrationLimiter of the mutation.
+func withIntegrationLimiter(node *IntegrationLimiter) integrationlimiterOption {
+	return func(m *IntegrationLimiterMutation) {
+		m.oldValue = func(context.Context) (*IntegrationLimiter, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m IntegrationLimiterMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m IntegrationLimiterMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *IntegrationLimiterMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().IntegrationLimiter.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldIntegrationID returns the old "integration_id" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldIntegrationID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldIntegrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationID: %w", err)
+	}
+	return oldValue.IntegrationID, nil
+}
+
+// OldSecondTokens returns the old "second_tokens" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldSecondTokens(ctx context.Context) (v *float64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSecondTokens is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSecondTokens requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecondTokens: %w", err)
+	}
+	return oldValue.SecondTokens, nil
+}
+
+// OldRefilledAt returns the old "refilled_at" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldRefilledAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRefilledAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRefilledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefilledAt: %w", err)
+	}
+	return oldValue.RefilledAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *IntegrationLimiterMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case integrationlimiter.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case integrationlimiter.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case integrationlimiter.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case integrationlimiter.FieldIntegrationID:
+		return m.OldIntegrationID(ctx)
+	case integrationlimiter.FieldSecondTokens:
+		return m.OldSecondTokens(ctx)
+	case integrationlimiter.FieldRefilledAt:
+		return m.OldRefilledAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown IntegrationLimiter field %s", name)
+}
+
 // IntegrationProviderStateMutation represents an operation that mutates the IntegrationProviderState nodes in the graph.
 type IntegrationProviderStateMutation struct {
 	integrationproviderstate.Mutation
@@ -22454,6 +22690,57 @@ func (m *IntegrationProviderStateMutation) OldLastDeliveryNoticeAt(ctx context.C
 	return oldValue.LastDeliveryNoticeAt, nil
 }
 
+// OldProviderMaxPerSecond returns the old "provider_max_per_second" field's value of the IntegrationProviderState entity.
+// If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationProviderStateMutation) OldProviderMaxPerSecond(ctx context.Context) (v *int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProviderMaxPerSecond is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProviderMaxPerSecond requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderMaxPerSecond: %w", err)
+	}
+	return oldValue.ProviderMaxPerSecond, nil
+}
+
+// OldProviderMaxPerDay returns the old "provider_max_per_day" field's value of the IntegrationProviderState entity.
+// If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationProviderStateMutation) OldProviderMaxPerDay(ctx context.Context) (v *int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProviderMaxPerDay is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProviderMaxPerDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderMaxPerDay: %w", err)
+	}
+	return oldValue.ProviderMaxPerDay, nil
+}
+
+// OldProviderRefusedAt returns the old "provider_refused_at" field's value of the IntegrationProviderState entity.
+// If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationProviderStateMutation) OldProviderRefusedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProviderRefusedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProviderRefusedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderRefusedAt: %w", err)
+	}
+	return oldValue.ProviderRefusedAt, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -22469,6 +22756,12 @@ func (m *IntegrationProviderStateMutation) OldField(ctx context.Context, name st
 		return m.OldIntegrationID(ctx)
 	case integrationproviderstate.FieldLastDeliveryNoticeAt:
 		return m.OldLastDeliveryNoticeAt(ctx)
+	case integrationproviderstate.FieldProviderMaxPerSecond:
+		return m.OldProviderMaxPerSecond(ctx)
+	case integrationproviderstate.FieldProviderMaxPerDay:
+		return m.OldProviderMaxPerDay(ctx)
+	case integrationproviderstate.FieldProviderRefusedAt:
+		return m.OldProviderRefusedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown IntegrationProviderState field %s", name)
 }

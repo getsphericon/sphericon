@@ -50,6 +50,8 @@ func (m *Telemetry) buildReport(ctx context.Context, now time.Time) (telemetryap
 			sending = append(sending, telemetryapi.TelemetrySendingChannelSMS)
 		case channels.Telegram:
 			sending = append(sending, telemetryapi.TelemetrySendingChannelTelegram)
+		case channels.WhatsApp:
+			sending = append(sending, telemetryapi.TelemetrySendingChannelWhatsapp)
 		}
 	}
 	slices.Sort(sending)

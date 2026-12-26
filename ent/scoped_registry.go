@@ -61,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -4487,6 +4488,12 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
+					Name: "limiter", Target: "IntegrationLimiter", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Integration().UpdateOneID(id).SetLimiterID(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "captured_messages", Target: "CapturedMessage", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).AddCapturedMessageIDs(target).Exec(ctx)
@@ -4572,6 +4579,64 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
+			Kind:           Kinds["IntegrationLimiter"],
+			Name:           "IntegrationLimiter",
+			Wrapper:        reflect.TypeFor[*IntegrationLimiterScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IntegrationLimiterUpdate](), reflect.TypeFor[*IntegrationLimiterUpdateOne](), reflect.TypeFor[*IntegrationLimiterScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.IntegrationLimiter.Query().Where(integrationlimiter.WorkspaceID(ws)).Order(Asc(integrationlimiter.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.IntegrationLimiter().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.IntegrationLimiter().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.IntegrationLimiter().Update().Where(integrationlimiter.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.IntegrationLimiter().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.IntegrationLimiter().Delete().Where(integrationlimiter.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.IntegrationLimiter.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.IntegrationLimiter().Create()
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
+				if src.SecondTokens != nil {
+					b.SetSecondTokens(*src.SecondTokens)
+				}
+				b.SetRefilledAt(src.RefilledAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.IntegrationLimiter().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(integrationlimiter.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:           Kinds["IntegrationProviderState"],
 			Name:           "IntegrationProviderState",
 			Wrapper:        reflect.TypeFor[*IntegrationProviderStateScoped](),
@@ -4605,6 +4670,15 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
 				if src.LastDeliveryNoticeAt != nil {
 					b.SetLastDeliveryNoticeAt(*src.LastDeliveryNoticeAt)
+				}
+				if src.ProviderMaxPerSecond != nil {
+					b.SetProviderMaxPerSecond(*src.ProviderMaxPerSecond)
+				}
+				if src.ProviderMaxPerDay != nil {
+					b.SetProviderMaxPerDay(*src.ProviderMaxPerDay)
+				}
+				if src.ProviderRefusedAt != nil {
+					b.SetProviderRefusedAt(*src.ProviderRefusedAt)
 				}
 				switch via {
 				case ReplantBulk:

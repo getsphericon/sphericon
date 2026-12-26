@@ -230,7 +230,7 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 		switch s.Channel {
 		case channels.SMS:
 			sms = true
-		case channels.Email, channels.Telegram:
+		case channels.Email, channels.Telegram, channels.WhatsApp:
 		}
 		if sms {
 			e.Channel, e.Destination, e.IntegrationID, e.SendingDomain = channels.SMS, events.SamplePhone, events.SampleIntegrationID, ""

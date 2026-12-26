@@ -67,6 +67,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -1577,6 +1578,21 @@ func (_u *WorkspaceUpdate) AddConnectionLimiters(v ...*ConnectionLimiter) *Works
 		ids[i] = v[i].ID
 	}
 	return _u.AddConnectionLimiterIDs(ids...)
+}
+
+// AddIntegrationLimiterIDs adds the "integration_limiters" edge to the IntegrationLimiter entity by IDs.
+func (_u *WorkspaceUpdate) AddIntegrationLimiterIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddIntegrationLimiterIDs(ids...)
+	return _u
+}
+
+// AddIntegrationLimiters adds the "integration_limiters" edges to the IntegrationLimiter entity.
+func (_u *WorkspaceUpdate) AddIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddIntegrationLimiterIDs(ids...)
 }
 
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by IDs.
@@ -3447,6 +3463,27 @@ func (_u *WorkspaceUpdate) RemoveConnectionLimiters(v ...*ConnectionLimiter) *Wo
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionLimiterIDs(ids...)
+}
+
+// ClearIntegrationLimiters clears all "integration_limiters" edges to the IntegrationLimiter entity.
+func (_u *WorkspaceUpdate) ClearIntegrationLimiters() *WorkspaceUpdate {
+	_u.mutation.ClearIntegrationLimiters()
+	return _u
+}
+
+// RemoveIntegrationLimiterIDs removes the "integration_limiters" edge to IntegrationLimiter entities by IDs.
+func (_u *WorkspaceUpdate) RemoveIntegrationLimiterIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveIntegrationLimiterIDs(ids...)
+	return _u
+}
+
+// RemoveIntegrationLimiters removes "integration_limiters" edges to IntegrationLimiter entities.
+func (_u *WorkspaceUpdate) RemoveIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveIntegrationLimiterIDs(ids...)
 }
 
 // ClearSendCapLimiters clears all "send_cap_limiters" edges to the SendCapLimiter entity.
@@ -7081,6 +7118,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.IntegrationLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedIntegrationLimitersIDs(); len(nodes) > 0 && !_u.mutation.IntegrationLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IntegrationLimitersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -11486,6 +11568,21 @@ func (_u *WorkspaceUpdateOne) AddConnectionLimiters(v ...*ConnectionLimiter) *Wo
 	return _u.AddConnectionLimiterIDs(ids...)
 }
 
+// AddIntegrationLimiterIDs adds the "integration_limiters" edge to the IntegrationLimiter entity by IDs.
+func (_u *WorkspaceUpdateOne) AddIntegrationLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddIntegrationLimiterIDs(ids...)
+	return _u
+}
+
+// AddIntegrationLimiters adds the "integration_limiters" edges to the IntegrationLimiter entity.
+func (_u *WorkspaceUpdateOne) AddIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddIntegrationLimiterIDs(ids...)
+}
+
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by IDs.
 func (_u *WorkspaceUpdateOne) AddSendCapLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddSendCapLimiterIDs(ids...)
@@ -13354,6 +13451,27 @@ func (_u *WorkspaceUpdateOne) RemoveConnectionLimiters(v ...*ConnectionLimiter) 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionLimiterIDs(ids...)
+}
+
+// ClearIntegrationLimiters clears all "integration_limiters" edges to the IntegrationLimiter entity.
+func (_u *WorkspaceUpdateOne) ClearIntegrationLimiters() *WorkspaceUpdateOne {
+	_u.mutation.ClearIntegrationLimiters()
+	return _u
+}
+
+// RemoveIntegrationLimiterIDs removes the "integration_limiters" edge to IntegrationLimiter entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveIntegrationLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveIntegrationLimiterIDs(ids...)
+	return _u
+}
+
+// RemoveIntegrationLimiters removes "integration_limiters" edges to IntegrationLimiter entities.
+func (_u *WorkspaceUpdateOne) RemoveIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveIntegrationLimiterIDs(ids...)
 }
 
 // ClearSendCapLimiters clears all "send_cap_limiters" edges to the SendCapLimiter entity.
@@ -17018,6 +17136,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.IntegrationLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedIntegrationLimitersIDs(); len(nodes) > 0 && !_u.mutation.IntegrationLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IntegrationLimitersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

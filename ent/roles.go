@@ -3987,6 +3987,9 @@ const (
 	RoleOf_IntegrationClient_QueryProviderState    = RoleRead
 	RoleOf_Integration_QueryProviderState          = RoleRead
 	RoleOf_IntegrationQuery_QueryProviderState     = RoleRead
+	RoleOf_IntegrationClient_QueryLimiter          = RoleRead
+	RoleOf_Integration_QueryLimiter                = RoleRead
+	RoleOf_IntegrationQuery_QueryLimiter           = RoleRead
 	RoleOf_IntegrationClient_QueryCapturedMessages = RoleRead
 	RoleOf_Integration_QueryCapturedMessages       = RoleRead
 	RoleOf_IntegrationQuery_QueryCapturedMessages  = RoleRead
@@ -4058,6 +4061,71 @@ const (
 	RoleOf_IntegrationKeyRotation_QueryIntegration       = RoleRead
 	RoleOf_IntegrationKeyRotationQuery_QueryIntegration  = RoleRead
 	RoleOf_IntegrationKeyRotation_Update                 = RoleStart
+)
+
+// The types ent generates for IntegrationLimiter.
+const (
+	TypeOf_IntegrationLimiter             = TypeEntity
+	TypeOf_IntegrationLimiters            = TypeOther
+	TypeOf_IntegrationLimiterEdges        = TypeOther
+	EntityOf_IntegrationLimiterEdges      = "IntegrationLimiter"
+	TypeOf_IntegrationLimiterMutation     = TypeOther
+	TypeOf_IntegrationLimiterClient       = TypeClient
+	TypeOf_IntegrationLimiterQuery        = TypeQuery
+	TypeOf_IntegrationLimiterSelect       = TypeQuery
+	TypeOf_IntegrationLimiterGroupBy      = TypeQuery
+	TypeOf_IntegrationLimiterCreate       = TypeCreate
+	TypeOf_IntegrationLimiterCreateBulk   = TypeCreate
+	TypeOf_IntegrationLimiterUpdate       = TypeUpdate
+	TypeOf_IntegrationLimiterUpdateOne    = TypeUpdate
+	TypeOf_IntegrationLimiterDelete       = TypeDelete
+	TypeOf_IntegrationLimiterDeleteOne    = TypeDelete
+	TypeOf_IntegrationLimiterUpsert       = TypeUpsert
+	TypeOf_IntegrationLimiterUpsertOne    = TypeUpsert
+	TypeOf_IntegrationLimiterUpsertBulk   = TypeUpsert
+	EntityOf_IntegrationLimiters          = "IntegrationLimiter"
+	EntityOf_IntegrationLimiter           = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterMutation   = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterClient     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterQuery      = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterSelect     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterGroupBy    = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterCreate     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterCreateBulk = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpdate     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpdateOne  = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterDelete     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterDeleteOne  = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpsert     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpsertOne  = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpsertBulk = "IntegrationLimiter"
+)
+
+// The reads and the writes ent's methods for IntegrationLimiter start.
+const (
+	RoleOf_IntegrationLimiterClient_Create                = RoleStart
+	RoleOf_IntegrationLimiterClient_CreateBulk            = RoleStart
+	RoleOf_IntegrationLimiterClient_MapCreateBulk         = RoleStart
+	RoleOf_IntegrationLimiterClient_Update                = RoleStart
+	RoleOf_IntegrationLimiterClient_UpdateOne             = RoleStart
+	RoleOf_IntegrationLimiterClient_Delete                = RoleStart
+	RoleOf_IntegrationLimiterClient_Query                 = RoleRead
+	RoleOf_IntegrationLimiterClient_UpdateOneID           = RoleStart
+	RoleOf_IntegrationLimiterClient_DeleteOne             = RoleStart
+	RoleOf_IntegrationLimiterClient_DeleteOneID           = RoleStart
+	RoleOf_IntegrationLimiterClient_Get                   = RoleRead
+	RoleOf_IntegrationLimiterClient_GetX                  = RoleRead
+	RoleOf_IntegrationLimiterClient_QueryWorkspace        = RoleRead
+	RoleOf_IntegrationLimiter_QueryWorkspace              = RoleRead
+	RoleOf_IntegrationLimiterQuery_QueryWorkspace         = RoleRead
+	RoleOf_IntegrationLimiterClient_QueryIntegration      = RoleRead
+	RoleOf_IntegrationLimiter_QueryIntegration            = RoleRead
+	RoleOf_IntegrationLimiterQuery_QueryIntegration       = RoleRead
+	RoleOf_IntegrationLimiter_Update                      = RoleStart
+	RoleOf_IntegrationLimiterCreate_OnConflict            = RoleStart
+	RoleOf_IntegrationLimiterCreate_OnConflictColumns     = RoleStart
+	RoleOf_IntegrationLimiterCreateBulk_OnConflict        = RoleStart
+	RoleOf_IntegrationLimiterCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for IntegrationProviderState.
@@ -8556,6 +8624,9 @@ const (
 	RoleOf_WorkspaceClient_QueryConnectionLimiters             = RoleRead
 	RoleOf_Workspace_QueryConnectionLimiters                   = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnectionLimiters              = RoleRead
+	RoleOf_WorkspaceClient_QueryIntegrationLimiters            = RoleRead
+	RoleOf_Workspace_QueryIntegrationLimiters                  = RoleRead
+	RoleOf_WorkspaceQuery_QueryIntegrationLimiters             = RoleRead
 	RoleOf_WorkspaceClient_QuerySendCapLimiters                = RoleRead
 	RoleOf_Workspace_QuerySendCapLimiters                      = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendCapLimiters                 = RoleRead

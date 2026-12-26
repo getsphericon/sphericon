@@ -80,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -293,6 +294,8 @@ type Client struct {
 	Integration *IntegrationClient
 	// IntegrationKeyRotation is the client for interacting with the IntegrationKeyRotation builders.
 	IntegrationKeyRotation *IntegrationKeyRotationClient
+	// IntegrationLimiter is the client for interacting with the IntegrationLimiter builders.
+	IntegrationLimiter *IntegrationLimiterClient
 	// IntegrationProviderState is the client for interacting with the IntegrationProviderState builders.
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
@@ -517,6 +520,7 @@ func (c *Client) init() {
 	c.InstanceState = NewInstanceStateClient(c.config)
 	c.Integration = NewIntegrationClient(c.config)
 	c.IntegrationKeyRotation = NewIntegrationKeyRotationClient(c.config)
+	c.IntegrationLimiter = NewIntegrationLimiterClient(c.config)
 	c.IntegrationProviderState = NewIntegrationProviderStateClient(c.config)
 	c.Invitation = NewInvitationClient(c.config)
 	c.InvitationIssue = NewInvitationIssueClient(c.config)
@@ -748,6 +752,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		InstanceState:                 NewInstanceStateClient(cfg),
 		Integration:                   NewIntegrationClient(cfg),
 		IntegrationKeyRotation:        NewIntegrationKeyRotationClient(cfg),
+		IntegrationLimiter:            NewIntegrationLimiterClient(cfg),
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
 		InvitationIssue:               NewInvitationIssueClient(cfg),
@@ -906,6 +911,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		InstanceState:                 NewInstanceStateClient(cfg),
 		Integration:                   NewIntegrationClient(cfg),
 		IntegrationKeyRotation:        NewIntegrationKeyRotationClient(cfg),
+		IntegrationLimiter:            NewIntegrationLimiterClient(cfg),
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
 		InvitationIssue:               NewInvitationIssueClient(cfg),
@@ -1026,16 +1032,16 @@ func (c *Client) Use(hooks ...Hook) {
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
-		c.IntegrationProviderState, c.Invitation, c.InvitationIssue, c.JoinDomain,
-		c.JoinLink, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
-		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
-		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
-		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
-		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
-		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
-		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
+		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.LegalDocumentDraft,
+		c.LegalDocumentVersion, c.Membership, c.Notify, c.OAuthClient, c.OAuthCode,
+		c.OAuthRefreshToken, c.OnsiteForm, c.OnsiteFormAuthor,
+		c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion,
+		c.Order, c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OrderReport,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
+		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
+		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
 		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
@@ -1070,16 +1076,16 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
-		c.IntegrationProviderState, c.Invitation, c.InvitationIssue, c.JoinDomain,
-		c.JoinLink, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
-		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
-		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
-		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
-		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
-		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
-		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
+		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.LegalDocumentDraft,
+		c.LegalDocumentVersion, c.Membership, c.Notify, c.OAuthClient, c.OAuthCode,
+		c.OAuthRefreshToken, c.OnsiteForm, c.OnsiteFormAuthor,
+		c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion,
+		c.Order, c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OrderReport,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
+		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
+		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
 		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
@@ -1226,6 +1232,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Integration.mutate(ctx, m)
 	case *IntegrationKeyRotationMutation:
 		return c.IntegrationKeyRotation.mutate(ctx, m)
+	case *IntegrationLimiterMutation:
+		return c.IntegrationLimiter.mutate(ctx, m)
 	case *IntegrationProviderStateMutation:
 		return c.IntegrationProviderState.mutate(ctx, m)
 	case *InvitationMutation:
@@ -12480,6 +12488,22 @@ func (c *IntegrationClient) QueryProviderState(_m *Integration) *IntegrationProv
 	return query
 }
 
+// QueryLimiter queries the limiter edge of a Integration.
+func (c *IntegrationClient) QueryLimiter(_m *Integration) *IntegrationLimiterQuery {
+	query := (&IntegrationLimiterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integration.Table, integration.FieldID, id),
+			sqlgraph.To(integrationlimiter.Table, integrationlimiter.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, integration.LimiterTable, integration.LimiterColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryCapturedMessages queries the captured_messages edge of a Integration.
 func (c *IntegrationClient) QueryCapturedMessages(_m *Integration) *CapturedMessageQuery {
 	query := (&CapturedMessageClient{config: c.config}).Query()
@@ -12747,6 +12771,171 @@ func (c *IntegrationKeyRotationClient) mutate(ctx context.Context, m *Integratio
 		return (&IntegrationKeyRotationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown IntegrationKeyRotation mutation op: %q", m.Op())
+	}
+}
+
+// IntegrationLimiterClient is a client for the IntegrationLimiter schema.
+type IntegrationLimiterClient struct {
+	config
+}
+
+// NewIntegrationLimiterClient returns a client for the IntegrationLimiter from the given config.
+func NewIntegrationLimiterClient(c config) *IntegrationLimiterClient {
+	return &IntegrationLimiterClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `integrationlimiter.Hooks(f(g(h())))`.
+func (c *IntegrationLimiterClient) Use(hooks ...Hook) {
+	c.hooks.IntegrationLimiter = append(c.hooks.IntegrationLimiter, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `integrationlimiter.Intercept(f(g(h())))`.
+func (c *IntegrationLimiterClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IntegrationLimiter = append(c.inters.IntegrationLimiter, interceptors...)
+}
+
+// Create returns a builder for creating a IntegrationLimiter entity.
+func (c *IntegrationLimiterClient) Create() *IntegrationLimiterCreate {
+	mutation := newIntegrationLimiterMutation(c.config, OpCreate)
+	return &IntegrationLimiterCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of IntegrationLimiter entities.
+func (c *IntegrationLimiterClient) CreateBulk(builders ...*IntegrationLimiterCreate) *IntegrationLimiterCreateBulk {
+	return &IntegrationLimiterCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *IntegrationLimiterClient) MapCreateBulk(slice any, setFunc func(*IntegrationLimiterCreate, int)) *IntegrationLimiterCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &IntegrationLimiterCreateBulk{err: fmt.Errorf("calling to IntegrationLimiterClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*IntegrationLimiterCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &IntegrationLimiterCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for IntegrationLimiter.
+func (c *IntegrationLimiterClient) Update() *IntegrationLimiterUpdate {
+	mutation := newIntegrationLimiterMutation(c.config, OpUpdate)
+	return &IntegrationLimiterUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *IntegrationLimiterClient) UpdateOne(_m *IntegrationLimiter) *IntegrationLimiterUpdateOne {
+	mutation := newIntegrationLimiterMutation(c.config, OpUpdateOne, withIntegrationLimiter(_m))
+	return &IntegrationLimiterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *IntegrationLimiterClient) UpdateOneID(id int64) *IntegrationLimiterUpdateOne {
+	mutation := newIntegrationLimiterMutation(c.config, OpUpdateOne, withIntegrationLimiterID(id))
+	return &IntegrationLimiterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for IntegrationLimiter.
+func (c *IntegrationLimiterClient) Delete() *IntegrationLimiterDelete {
+	mutation := newIntegrationLimiterMutation(c.config, OpDelete)
+	return &IntegrationLimiterDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *IntegrationLimiterClient) DeleteOne(_m *IntegrationLimiter) *IntegrationLimiterDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *IntegrationLimiterClient) DeleteOneID(id int64) *IntegrationLimiterDeleteOne {
+	builder := c.Delete().Where(integrationlimiter.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &IntegrationLimiterDeleteOne{builder}
+}
+
+// Query returns a query builder for IntegrationLimiter.
+func (c *IntegrationLimiterClient) Query() *IntegrationLimiterQuery {
+	return &IntegrationLimiterQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeIntegrationLimiter},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a IntegrationLimiter entity by its id.
+func (c *IntegrationLimiterClient) Get(ctx context.Context, id int64) (*IntegrationLimiter, error) {
+	return c.Query().Where(integrationlimiter.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *IntegrationLimiterClient) GetX(ctx context.Context, id int64) *IntegrationLimiter {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a IntegrationLimiter.
+func (c *IntegrationLimiterClient) QueryWorkspace(_m *IntegrationLimiter) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integrationlimiter.Table, integrationlimiter.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, integrationlimiter.WorkspaceTable, integrationlimiter.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIntegration queries the integration edge of a IntegrationLimiter.
+func (c *IntegrationLimiterClient) QueryIntegration(_m *IntegrationLimiter) *IntegrationQuery {
+	query := (&IntegrationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integrationlimiter.Table, integrationlimiter.FieldID, id),
+			sqlgraph.To(integration.Table, integration.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, integrationlimiter.IntegrationTable, integrationlimiter.IntegrationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *IntegrationLimiterClient) Hooks() []Hook {
+	return c.hooks.IntegrationLimiter
+}
+
+// Interceptors returns the client interceptors.
+func (c *IntegrationLimiterClient) Interceptors() []Interceptor {
+	return c.inters.IntegrationLimiter
+}
+
+func (c *IntegrationLimiterClient) mutate(ctx context.Context, m *IntegrationLimiterMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&IntegrationLimiterCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&IntegrationLimiterUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&IntegrationLimiterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&IntegrationLimiterDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown IntegrationLimiter mutation op: %q", m.Op())
 	}
 }
 
@@ -25890,6 +26079,22 @@ func (c *WorkspaceClient) QueryConnectionLimiters(_m *Workspace) *ConnectionLimi
 	return query
 }
 
+// QueryIntegrationLimiters queries the integration_limiters edge of a Workspace.
+func (c *WorkspaceClient) QueryIntegrationLimiters(_m *Workspace) *IntegrationLimiterQuery {
+	query := (&IntegrationLimiterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(integrationlimiter.Table, integrationlimiter.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.IntegrationLimitersTable, workspace.IntegrationLimitersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySendCapLimiters queries the send_cap_limiters edge of a Workspace.
 func (c *WorkspaceClient) QuerySendCapLimiters(_m *Workspace) *SendCapLimiterQuery {
 	query := (&SendCapLimiterClient{config: c.config}).Query()
@@ -27138,22 +27343,23 @@ type (
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,
-		InvitationIssue, JoinDomain, JoinLink, KnownHost, LegalDocumentDraft,
-		LegalDocumentVersion, Membership, Notify, OAuthClient, OAuthCode,
-		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
-		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
-		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SegmentErasure, SegmentErasureCandidate, SegmentVersion, SendCapLimiter,
-		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
-		StartToken, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		Integration, IntegrationKeyRotation, IntegrationLimiter,
+		IntegrationProviderState, Invitation, InvitationIssue, JoinDomain, JoinLink,
+		KnownHost, LegalDocumentDraft, LegalDocumentVersion, Membership, Notify,
+		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
+		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
+		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage,
+		Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
+		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
+		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
+		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
+		Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
@@ -27171,23 +27377,23 @@ type (
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,
-		InvitationIssue, JoinDomain, JoinLink, KnownHost, LegalDocumentDraft,
-		LegalDocumentVersion, Membership, Notify, OAuthClient, OAuthCode,
-		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
-		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
-		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SegmentErasure, SegmentErasureCandidate, SegmentVersion, SendCapLimiter,
-		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
-		StartToken, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		Integration, IntegrationKeyRotation, IntegrationLimiter,
+		IntegrationProviderState, Invitation, InvitationIssue, JoinDomain, JoinLink,
+		KnownHost, LegalDocumentDraft, LegalDocumentVersion, Membership, Notify,
+		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
+		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
+		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage,
+		Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
+		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
+		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
+		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
+		Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

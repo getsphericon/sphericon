@@ -166,15 +166,17 @@ type TrackingChannel string
 // The values of the contract's EngagementTrackingChannel enum, in its order.
 const (
 	TrackingEmail    TrackingChannel = "email"
-	TrackingSms      TrackingChannel = "sms"
 	TrackingTelegram TrackingChannel = "telegram"
+	TrackingSms      TrackingChannel = "sms"
+	TrackingWhatsapp TrackingChannel = "whatsapp"
 )
 
 // TrackingChannels is every TrackingChannel, in the contract's order.
 var TrackingChannels = []TrackingChannel{
 	TrackingEmail,
-	TrackingSms,
 	TrackingTelegram,
+	TrackingSms,
+	TrackingWhatsapp,
 }
 
 // StateChannel is the Channel whose Channel state a channelState leaf tests.
@@ -183,15 +185,17 @@ type StateChannel string
 // The values of the contract's ChannelStateChannel enum, in its order.
 const (
 	StateEmail    StateChannel = "email"
-	StateSms      StateChannel = "sms"
 	StateTelegram StateChannel = "telegram"
+	StateSms      StateChannel = "sms"
+	StateWhatsapp StateChannel = "whatsapp"
 )
 
 // StateChannels is every StateChannel, in the contract's order.
 var StateChannels = []StateChannel{
 	StateEmail,
-	StateSms,
 	StateTelegram,
+	StateSms,
+	StateWhatsapp,
 }
 
 // ChannelState is a Destination's standing on its Channel as a Broadcast meets it, which a channelState leaf compares with.

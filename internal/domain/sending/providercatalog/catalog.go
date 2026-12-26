@@ -159,7 +159,7 @@ func setupSteps(manifest *integrationv1.ProviderManifest) []SetupStep {
 	if manifest.GetBuiltIn() {
 		return []SetupStep{}
 	}
-	capabilities := manifest.GetCapabilities()
+	capabilities := capabilitiesOf(manifest)
 	email := slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_EMAIL_SEND)
 	steps := []SetupStep{}
 	if email {
@@ -178,7 +178,7 @@ func setupSteps(manifest *integrationv1.ProviderManifest) []SetupStep {
 // Callbacks an Inbound adapter reads are set up on each sender, not on the account (ADR 0254), so
 // the check of a Provider that lists adapters says nothing of its delivery callbacks.
 func AccountCapabilities(manifest *integrationv1.ProviderManifest) []integrationv1.Capability {
-	capabilities := slices.Clone(manifest.GetCapabilities())
+	capabilities := capabilitiesOf(manifest)
 	if len(manifest.GetInboundAdapters()) == 0 {
 		return capabilities
 	}
@@ -219,12 +219,13 @@ var sendingCapabilities = []integrationv1.Capability{
 	integrationv1.Capability_CAPABILITY_EMAIL_SEND,
 	integrationv1.Capability_CAPABILITY_SMS_SEND,
 	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT,
+	integrationv1.Capability_CAPABILITY_WHATSAPP_SEND,
 }
 
 func useSchemas(manifest *integrationv1.ProviderManifest) map[Capability]string {
 	schemas := make(map[Capability]string)
 	for _, capability := range sendingCapabilities {
-		if !slices.Contains(manifest.GetCapabilities(), capability) {
+		if !slices.Contains(capabilitiesOf(manifest), capability) {
 			continue
 		}
 		if schema := manifest.GetUseSchemasJson()[capability.String()]; schema != "" {
@@ -442,7 +443,7 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		DataSource:        manifest.GetDataSource(),
 		AdAudiences:       adAudiencesOf(manifest),
 		SetupSections:     setupSections(manifest),
-		Capabilities:      knownNames(manifest.GetCapabilities(), capabilityNames),
+		Capabilities:      knownNames(capabilitiesOf(manifest), capabilityNames),
 		Setup:             status,
 		Unsupported:       unsupported,
 		AccountSchema:     accountJSON,
@@ -618,6 +619,7 @@ const (
 	CapabilityHookSetup         Capability = "hookSetup"
 	CapabilityTelegramBot       Capability = "telegramBot"
 	CapabilityEmailSend         Capability = "emailSend"
+	CapabilityWhatsAppSend      Capability = "whatsappSend"
 )
 
 var capabilityNames = map[integrationv1.Capability]Capability{
@@ -626,6 +628,7 @@ var capabilityNames = map[integrationv1.Capability]Capability{
 	integrationv1.Capability_CAPABILITY_HOOK_SETUP:        CapabilityHookSetup,
 	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:      CapabilityTelegramBot,
 	integrationv1.Capability_CAPABILITY_EMAIL_SEND:        CapabilityEmailSend,
+	integrationv1.Capability_CAPABILITY_WHATSAPP_SEND:     CapabilityWhatsAppSend,
 }
 
 // CapabilityName is the public name of a Capability the app understands.
@@ -685,12 +688,12 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		SMS:                 sms,
 		Version:             manifest.GetSettingsVersion(),
 		VersionsRead:        manifest.GetSettingsVersionsRead(),
-		DeliveryCallbacks:   slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
+		DeliveryCallbacks:   slices.Contains(capabilitiesOf(manifest), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		AccountCapabilities: AccountCapabilities(manifest),
 		DisplayName:         manifest.GetDisplayName(),
 		SendersPerAccount:   sendersPerAccountOf(manifest),
 		RequestHeaders:      manifest.GetRequestHeaders(),
-		HookSetup:           slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_HOOK_SETUP),
+		HookSetup:           slices.Contains(capabilitiesOf(manifest), integrationv1.Capability_CAPABILITY_HOOK_SETUP),
 	}
 	status := setupStatus(manifest)
 	// The options of a field are read by the credentials of the account, and the keys of a keyed one are
@@ -739,7 +742,7 @@ func oauthAccountField(schema *Schema) string {
 
 func manifestStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	for _, capability := range manifest.GetRequiredCapabilities() {
-		if capabilityNames[capability] == "" || !slices.Contains(manifest.GetCapabilities(), capability) {
+		if capabilityNames[capability] == "" || !slices.Contains(capabilitiesOf(manifest), capability) {
 			return SetupUpgradeRequired
 		}
 	}
@@ -854,7 +857,7 @@ func connectionDataSource(manifest *integrationv1.ProviderManifest) bool {
 // sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.
 func sends(manifest *integrationv1.ProviderManifest) bool {
 	return slices.ContainsFunc(sendingCapabilities, func(capability integrationv1.Capability) bool {
-		return slices.Contains(manifest.GetCapabilities(), capability)
+		return slices.Contains(capabilitiesOf(manifest), capability)
 	})
 }
 

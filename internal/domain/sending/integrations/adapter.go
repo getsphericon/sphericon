@@ -121,7 +121,7 @@ func inboundReporting(cipher *secrets.Cipher, row *ent.Integration) (inbound.Rep
 	switch row.Channel {
 	case channels.Email:
 		return inbound.Reporting{Deliveries: true, Complaints: true}, nil
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return inbound.Reporting{}, nil
 	}
 	return inbound.Reporting{}, nil

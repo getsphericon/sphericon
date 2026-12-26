@@ -55,7 +55,7 @@ func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, p reportd
 }
 
 func subscribedPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*SubscribedPeople, error) {
-	all := channels.All()
+	all := reportedChannels()
 	out := &SubscribedPeople{Channels: make([]ChannelSubscribers, 0, len(all))}
 	for _, ch := range all {
 		dest, err := subscribersDestination(ctx, s, ch)
@@ -93,7 +93,7 @@ func subscribersDestination(ctx context.Context, s *ent.Scoped, ch channels.Chan
 	switch ch {
 	case channels.Email:
 		return eligibility.EmailDestination(), nil
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return eligibility.PhoneDestination(), nil
 	case channels.Telegram:
 		bots, err := s.Integration().Query().Where(integration.ChannelEQ(ch), integrations.Live()).IDs(ctx)
@@ -117,6 +117,8 @@ func subscriptionActions(ch channels.Channel) (subscribed []string, unsubscribed
 		subscribed = []string{systemevent.SmsConfirmed}
 	case channels.Telegram:
 		subscribed = []string{systemevent.TelegramBound, systemevent.TelegramResubscribed}
+	case channels.WhatsApp:
+		// WhatsApp is not reported (reportedChannels).
 	}
 	return subscribed, systemevent.UnsubscribedActions[ch]
 }

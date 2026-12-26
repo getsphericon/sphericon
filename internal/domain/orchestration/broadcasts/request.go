@@ -35,6 +35,8 @@ func contentOf(b *ent.Broadcast) (outboundmessages.Content, error) {
 		}, nil
 	case channels.SMS:
 		return outboundmessages.SMSContent{Text: lo.FromPtr(b.Text), NoLinkTracking: !b.LinkTracking}, nil
+	case channels.WhatsApp:
+		// No Broadcast content is of WhatsApp yet: refused below.
 	}
 	return nil, fmt.Errorf("broadcast %d is on channel %q, which has no content", b.ID, b.Channel)
 }

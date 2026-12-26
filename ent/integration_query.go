@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -37,6 +38,7 @@ type IntegrationQuery struct {
 	withConnection       *ConnectionQuery
 	withTestSendReceipts *TestSendReceiptQuery
 	withProviderState    *IntegrationProviderStateQuery
+	withLimiter          *IntegrationLimiterQuery
 	withCapturedMessages *CapturedMessageQuery
 	withBindings         *BindingQuery
 	withStartTokens      *StartTokenQuery
@@ -160,6 +162,28 @@ func (_q *IntegrationQuery) QueryProviderState() *IntegrationProviderStateQuery 
 			sqlgraph.From(integration.Table, integration.FieldID, selector),
 			sqlgraph.To(integrationproviderstate.Table, integrationproviderstate.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, integration.ProviderStateTable, integration.ProviderStateColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryLimiter chains the current query on the "limiter" edge.
+func (_q *IntegrationQuery) QueryLimiter() *IntegrationLimiterQuery {
+	query := (&IntegrationLimiterClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integration.Table, integration.FieldID, selector),
+			sqlgraph.To(integrationlimiter.Table, integrationlimiter.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, integration.LimiterTable, integration.LimiterColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -473,6 +497,7 @@ func (_q *IntegrationQuery) Clone() *IntegrationQuery {
 		withConnection:       _q.withConnection.Clone(),
 		withTestSendReceipts: _q.withTestSendReceipts.Clone(),
 		withProviderState:    _q.withProviderState.Clone(),
+		withLimiter:          _q.withLimiter.Clone(),
 		withCapturedMessages: _q.withCapturedMessages.Clone(),
 		withBindings:         _q.withBindings.Clone(),
 		withStartTokens:      _q.withStartTokens.Clone(),
@@ -526,6 +551,17 @@ func (_q *IntegrationQuery) WithProviderState(opts ...func(*IntegrationProviderS
 		opt(query)
 	}
 	_q.withProviderState = query
+	return _q
+}
+
+// WithLimiter tells the query-builder to eager-load the nodes that are connected to
+// the "limiter" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *IntegrationQuery) WithLimiter(opts ...func(*IntegrationLimiterQuery)) *IntegrationQuery {
+	query := (&IntegrationLimiterClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withLimiter = query
 	return _q
 }
 
@@ -662,11 +698,12 @@ func (_q *IntegrationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	var (
 		nodes       = []*Integration{}
 		_spec       = _q.querySpec()
-		loadedTypes = [9]bool{
+		loadedTypes = [10]bool{
 			_q.withWorkspace != nil,
 			_q.withConnection != nil,
 			_q.withTestSendReceipts != nil,
 			_q.withProviderState != nil,
+			_q.withLimiter != nil,
 			_q.withCapturedMessages != nil,
 			_q.withBindings != nil,
 			_q.withStartTokens != nil,
@@ -719,6 +756,12 @@ func (_q *IntegrationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	if query := _q.withProviderState; query != nil {
 		if err := _q.loadProviderState(ctx, query, nodes, nil,
 			func(n *Integration, e *IntegrationProviderState) { n.Edges.ProviderState = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withLimiter; query != nil {
+		if err := _q.loadLimiter(ctx, query, nodes, nil,
+			func(n *Integration, e *IntegrationLimiter) { n.Edges.Limiter = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -867,6 +910,33 @@ func (_q *IntegrationQuery) loadProviderState(ctx context.Context, query *Integr
 	}
 	query.Where(predicate.IntegrationProviderState(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(integration.ProviderStateColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.IntegrationID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "integration_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *IntegrationQuery) loadLimiter(ctx context.Context, query *IntegrationLimiterQuery, nodes []*Integration, init func(*Integration), assign func(*Integration, *IntegrationLimiter)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Integration)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(integrationlimiter.FieldIntegrationID)
+	}
+	query.Where(predicate.IntegrationLimiter(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(integration.LimiterColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -10,9 +10,10 @@ import (
 )
 
 // IntegrationProviderState is what the provider last said about one Integration (ADR 0168): the
-// time of its last Delivery notice, which is about the route. What the provider says about the
-// account is its Connection's (ConnectionProviderState, ADR 0327). Callbacks write it, so it lives
-// beside the Integration and moves no revision of it; one row per Integration, made with it.
+// time of its last Delivery notice, and what it reports of that route alone (ADR 0403). What the
+// provider says about the account is its Connection's (ConnectionProviderState, ADR 0327).
+// Callbacks, quota reads and sends write it, so it lives beside the Integration and moves no
+// revision of it; one row per Integration, made with it.
 type IntegrationProviderState struct {
 	ent.Schema
 }
@@ -35,6 +36,23 @@ func (IntegrationProviderState) Fields() []ent.Field {
 		// Receipt time of the most recent accepted Delivery notice for this Integration (ADR 0284).
 		field.Time("last_delivery_notice_at").
 			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
+		// What the Provider reports for this route alone (ADR 0403), a WhatsApp number's readings:
+		// the messages a second it takes, which is the Integration's own limit under its
+		// Connection's, and the recipients a day, of which the Connection keeps the lowest among its
+		// Integrations. Nil where the Provider reports none. Nobody sets them by hand.
+		field.Int("provider_max_per_second").
+			Optional().
+			Nillable(),
+		field.Int("provider_max_per_day").
+			Optional().
+			Nillable(),
+		// When a check or a send found the Provider refusing this route alone (a locked number, its
+		// payment, a number not connected): the Integration is held (provider_refused) until it is
+		// saved again, which clears it. Nil is not refused.
+		field.Time("provider_refused_at").
+			Annotations(Machine()).
 			Optional().
 			Nillable(),
 	}

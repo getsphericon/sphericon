@@ -63,11 +63,11 @@ extern dec systemEvent(
     filterKeys: string[],
     filterChannels?: {
       key: string,
-      channels: ("email" | "sms" | "telegram")[],
+      channels: ("email" | "sms" | "telegram" | "whatsapp")[],
     }[],
     uses?: Record<boolean>,
     channelUses?: {
-      channel: "email" | "sms" | "telegram",
+      channel: "email" | "sms" | "telegram" | "whatsapp",
       uses: Record<boolean>,
     }[],
   }
@@ -114,7 +114,9 @@ const messageClickedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: reactionUses },
     #{ channel: "sms", uses: reactionUses },
-    #{ channel: "telegram", uses: reactionUses }
+    #{ channel: "telegram", uses: reactionUses },
+    // No WhatsApp message is sent yet: its consumers come with sending.
+    #{ channel: "whatsapp", uses: historyOnlyUses }
   ],
 };
 
@@ -134,7 +136,9 @@ const messageSentPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: countUses },
     #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses }
+    #{ channel: "telegram", uses: countUses },
+    // No WhatsApp message is sent yet: its consumers come with sending.
+    #{ channel: "whatsapp", uses: historyOnlyUses }
   ],
 };
 
@@ -154,7 +158,9 @@ const messageSkippedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: countUses },
     #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses }
+    #{ channel: "telegram", uses: countUses },
+    // No WhatsApp message is sent yet: its consumers come with sending.
+    #{ channel: "whatsapp", uses: historyOnlyUses }
   ],
 };
 
@@ -174,7 +180,9 @@ const messageFailedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: countUses },
     #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses }
+    #{ channel: "telegram", uses: countUses },
+    // No WhatsApp message is sent yet: its consumers come with sending.
+    #{ channel: "whatsapp", uses: historyOnlyUses }
   ],
 };
 
@@ -194,7 +202,9 @@ const messageUnconfirmedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: countUses },
     #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses }
+    #{ channel: "telegram", uses: countUses },
+    // No WhatsApp message is sent yet: its consumers come with sending.
+    #{ channel: "whatsapp", uses: historyOnlyUses }
   ],
 };
 
@@ -574,7 +584,8 @@ const contactConsentSupersededPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: historyOnlyUses },
     #{ channel: "sms", uses: historyOnlyUses },
-    #{ channel: "telegram", uses: historyOnlyUses }
+    #{ channel: "telegram", uses: historyOnlyUses },
+    #{ channel: "whatsapp", uses: historyOnlyUses }
   ],
 };
 

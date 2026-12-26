@@ -200,7 +200,7 @@ func Default(ch channels.Channel) *Setting {
 	switch ch {
 	case channels.SMS:
 		return &Setting{Channel: ch, Hours: everyDay(sendingwindowbounds.OpensDefault, sendingwindowbounds.ClosesDefault)}
-	case channels.Email, channels.Telegram:
+	case channels.Email, channels.Telegram, channels.WhatsApp:
 		return nil
 	}
 	return nil

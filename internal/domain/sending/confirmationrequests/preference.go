@@ -30,7 +30,7 @@ func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, in Prefer
 	target, proof := in.Target, in.Proof
 	switch target.Channel {
 	case channels.Email:
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return nil
 	}
 	if proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
@@ -69,7 +69,7 @@ func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, target
 	switch target.Channel {
 	case channels.Email:
 		return m.confirmations.ReturnFromEverything(ctx, s, target.Destination, proof)
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	return errPreferenceReturnUnavailable
 }

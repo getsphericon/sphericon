@@ -63,6 +63,8 @@ func stateOf(s *sql.Selector, channel channels.Channel) func(*sql.Builder) {
 			bestBinding(s)(b)
 			b.WriteString(", ").Arg(string(StateNone)).WriteString(")")
 		}
+	case channels.WhatsApp:
+		return destinationState(s, contact.FieldPhone, channels.WhatsApp)
 	}
 	return func(b *sql.Builder) { b.Arg(string(StateNone)) }
 }

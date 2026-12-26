@@ -1346,6 +1346,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindConnectionProviderStopped
 	case AttentionKindConnectionProviderRefused:
 		*s = AttentionKindConnectionProviderRefused
+	case AttentionKindIntegrationProviderRefused:
+		*s = AttentionKindIntegrationProviderRefused
 	case AttentionKindConnectionSettingsUnusable:
 		*s = AttentionKindConnectionSettingsUnusable
 	case AttentionKindConnectionImportStreamNotOffered:
@@ -20788,6 +20790,8 @@ func (s *BroadcastChannel) Decode(d *jx.Decoder) error {
 		*s = BroadcastChannelTelegram
 	case BroadcastChannelSMS:
 		*s = BroadcastChannelSMS
+	case BroadcastChannelWhatsapp:
+		*s = BroadcastChannelWhatsapp
 	default:
 		*s = BroadcastChannel(v)
 	}
@@ -22536,10 +22540,12 @@ func (s *ChannelStateChannel) Decode(d *jx.Decoder) error {
 	switch ChannelStateChannel(v) {
 	case ChannelStateChannelEmail:
 		*s = ChannelStateChannelEmail
-	case ChannelStateChannelSMS:
-		*s = ChannelStateChannelSMS
 	case ChannelStateChannelTelegram:
 		*s = ChannelStateChannelTelegram
+	case ChannelStateChannelSMS:
+		*s = ChannelStateChannelSMS
+	case ChannelStateChannelWhatsapp:
+		*s = ChannelStateChannelWhatsapp
 	default:
 		*s = ChannelStateChannel(v)
 	}
@@ -23857,9 +23863,19 @@ func (s *ConnectionCheck) encodeFields(e *jx.Encoder) {
 			s.AccountBalance.Encode(e)
 		}
 	}
+	{
+		if s.Senders != nil {
+			e.FieldStart("senders")
+			e.ArrStart()
+			for _, elem := range s.Senders {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfConnectionCheck = [8]string{
+var jsonFieldsNameOfConnectionCheck = [9]string{
 	0: "access",
 	1: "issue",
 	2: "permissions",
@@ -23868,6 +23884,7 @@ var jsonFieldsNameOfConnectionCheck = [8]string{
 	5: "subscriptionTopics",
 	6: "warnings",
 	7: "accountBalance",
+	8: "senders",
 }
 
 // Decode decodes ConnectionCheck from json.
@@ -23875,7 +23892,7 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ConnectionCheck to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -23997,6 +24014,23 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountBalance\"")
 			}
+		case "senders":
+			if err := func() error {
+				s.Senders = make([]ConnectionSenderCheck, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ConnectionSenderCheck
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Senders = append(s.Senders, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senders\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -24006,8 +24040,9 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b01001101,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -25931,6 +25966,179 @@ func (s *ConnectionSender) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectionSender) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ConnectionSenderCheck) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ConnectionSenderCheck) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("integrationId")
+		s.IntegrationID.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("availability")
+		s.Availability.Encode(e)
+	}
+	{
+		if s.Issue.Set {
+			e.FieldStart("issue")
+			s.Issue.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("perSecond")
+		s.PerSecond.Encode(e)
+	}
+	{
+		e.FieldStart("perDay")
+		s.PerDay.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfConnectionSenderCheck = [6]string{
+	0: "integrationId",
+	1: "name",
+	2: "availability",
+	3: "issue",
+	4: "perSecond",
+	5: "perDay",
+}
+
+// Decode decodes ConnectionSenderCheck from json.
+func (s *ConnectionSenderCheck) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionSenderCheck to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "integrationId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.IntegrationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "name":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "availability":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Availability.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"availability\"")
+			}
+		case "issue":
+			if err := func() error {
+				s.Issue.Reset()
+				if err := s.Issue.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"issue\"")
+			}
+		case "perSecond":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.PerSecond.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"perSecond\"")
+			}
+		case "perDay":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.PerDay.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"perDay\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ConnectionSenderCheck")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00110111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfConnectionSenderCheck) {
+					name = jsonFieldsNameOfConnectionSenderCheck[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ConnectionSenderCheck) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionSenderCheck) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -32470,6 +32678,8 @@ func (s *ContactImportConsentChannel) Decode(d *jx.Decoder) error {
 		*s = ContactImportConsentChannelEmail
 	case ContactImportConsentChannelSMS:
 		*s = ContactImportConsentChannelSMS
+	case ContactImportConsentChannelWhatsapp:
+		*s = ContactImportConsentChannelWhatsapp
 	default:
 		*s = ContactImportConsentChannel(v)
 	}
@@ -36160,10 +36370,12 @@ func (s *ContactImportRefusalChannel) Decode(d *jx.Decoder) error {
 	switch ContactImportRefusalChannel(v) {
 	case ContactImportRefusalChannelEmail:
 		*s = ContactImportRefusalChannelEmail
-	case ContactImportRefusalChannelSMS:
-		*s = ContactImportRefusalChannelSMS
 	case ContactImportRefusalChannelTelegram:
 		*s = ContactImportRefusalChannelTelegram
+	case ContactImportRefusalChannelSMS:
+		*s = ContactImportRefusalChannelSMS
+	case ContactImportRefusalChannelWhatsapp:
+		*s = ContactImportRefusalChannelWhatsapp
 	default:
 		*s = ContactImportRefusalChannel(v)
 	}
@@ -50307,10 +50519,12 @@ func (s *EngagementTrackingChannel) Decode(d *jx.Decoder) error {
 	switch EngagementTrackingChannel(v) {
 	case EngagementTrackingChannelEmail:
 		*s = EngagementTrackingChannelEmail
-	case EngagementTrackingChannelSMS:
-		*s = EngagementTrackingChannelSMS
 	case EngagementTrackingChannelTelegram:
 		*s = EngagementTrackingChannelTelegram
+	case EngagementTrackingChannelSMS:
+		*s = EngagementTrackingChannelSMS
+	case EngagementTrackingChannelWhatsapp:
+		*s = EngagementTrackingChannelWhatsapp
 	default:
 		*s = EngagementTrackingChannel(v)
 	}
@@ -58683,10 +58897,12 @@ func (s *FrequencyCapChannel) Decode(d *jx.Decoder) error {
 	switch FrequencyCapChannel(v) {
 	case FrequencyCapChannelEmail:
 		*s = FrequencyCapChannelEmail
-	case FrequencyCapChannelSMS:
-		*s = FrequencyCapChannelSMS
 	case FrequencyCapChannelTelegram:
 		*s = FrequencyCapChannelTelegram
+	case FrequencyCapChannelSMS:
+		*s = FrequencyCapChannelSMS
+	case FrequencyCapChannelWhatsapp:
+		*s = FrequencyCapChannelWhatsapp
 	default:
 		*s = FrequencyCapChannel(v)
 	}
@@ -61600,10 +61816,12 @@ func (s *IntegrationChannel) Decode(d *jx.Decoder) error {
 	switch IntegrationChannel(v) {
 	case IntegrationChannelEmail:
 		*s = IntegrationChannelEmail
-	case IntegrationChannelSMS:
-		*s = IntegrationChannelSMS
 	case IntegrationChannelTelegram:
 		*s = IntegrationChannelTelegram
+	case IntegrationChannelSMS:
+		*s = IntegrationChannelSMS
+	case IntegrationChannelWhatsapp:
+		*s = IntegrationChannelWhatsapp
 	default:
 		*s = IntegrationChannel(v)
 	}
@@ -88974,6 +89192,8 @@ func (s *ProviderCapability) Decode(d *jx.Decoder) error {
 		*s = ProviderCapabilityTelegramBot
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
+	case ProviderCapabilityWhatsappSend:
+		*s = ProviderCapabilityWhatsappSend
 	default:
 		*s = ProviderCapability(v)
 	}
@@ -100537,6 +100757,8 @@ func (s *SendingWindowChannel) Decode(d *jx.Decoder) error {
 	switch SendingWindowChannel(v) {
 	case SendingWindowChannelSMS:
 		*s = SendingWindowChannelSMS
+	case SendingWindowChannelWhatsapp:
+		*s = SendingWindowChannelWhatsapp
 	default:
 		*s = SendingWindowChannel(v)
 	}
@@ -106168,6 +106390,8 @@ func (s *SiteAnalyticsChannel) Decode(d *jx.Decoder) error {
 		*s = SiteAnalyticsChannelTelegram
 	case SiteAnalyticsChannelSMS:
 		*s = SiteAnalyticsChannelSMS
+	case SiteAnalyticsChannelWhatsapp:
+		*s = SiteAnalyticsChannelWhatsapp
 	default:
 		*s = SiteAnalyticsChannel(v)
 	}
@@ -134271,6 +134495,14 @@ func (s *SiteIntegrationResource) encodeFields(e *jx.Encoder) {
 		s.ConnectionHold.Encode(e)
 	}
 	{
+		e.FieldStart("senderHold")
+		s.SenderHold.Encode(e)
+	}
+	{
+		e.FieldStart("throughputPerSecond")
+		s.ThroughputPerSecond.Encode(e)
+	}
+	{
 		e.FieldStart("builtIn")
 		e.Bool(s.BuiltIn)
 	}
@@ -134340,7 +134572,7 @@ func (s *SiteIntegrationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteIntegrationResource = [21]string{
+var jsonFieldsNameOfSiteIntegrationResource = [23]string{
 	0:  "id",
 	1:  "name",
 	2:  "channel",
@@ -134348,20 +134580,22 @@ var jsonFieldsNameOfSiteIntegrationResource = [21]string{
 	4:  "enabled",
 	5:  "isDefault",
 	6:  "connectionHold",
-	7:  "builtIn",
-	8:  "needsAttention",
-	9:  "config",
-	10: "warnings",
-	11: "editableSettings",
-	12: "attachmentSettings",
-	13: "inbound",
-	14: "inboundAdapters",
-	15: "hookUrl",
-	16: "lastDeliveryNoticeAt",
-	17: "discardedAt",
-	18: "revision",
-	19: "createdAt",
-	20: "updatedAt",
+	7:  "senderHold",
+	8:  "throughputPerSecond",
+	9:  "builtIn",
+	10: "needsAttention",
+	11: "config",
+	12: "warnings",
+	13: "editableSettings",
+	14: "attachmentSettings",
+	15: "inbound",
+	16: "inboundAdapters",
+	17: "hookUrl",
+	18: "lastDeliveryNoticeAt",
+	19: "discardedAt",
+	20: "revision",
+	21: "createdAt",
+	22: "updatedAt",
 }
 
 // Decode decodes SiteIntegrationResource from json.
@@ -134451,8 +134685,28 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"connectionHold\"")
 			}
-		case "builtIn":
+		case "senderHold":
 			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.SenderHold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderHold\"")
+			}
+		case "throughputPerSecond":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.ThroughputPerSecond.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"throughputPerSecond\"")
+			}
+		case "builtIn":
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.BuiltIn = bool(v)
@@ -134464,7 +134718,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"builtIn\"")
 			}
 		case "needsAttention":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.NeedsAttention = bool(v)
@@ -134476,7 +134730,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"needsAttention\"")
 			}
 		case "config":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Config.Decode(d); err != nil {
 					return err
@@ -134486,7 +134740,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"config\"")
 			}
 		case "warnings":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.Warnings = make([]SenderWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -134524,7 +134778,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"attachmentSettings\"")
 			}
 		case "inbound":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Inbound.Decode(d); err != nil {
 					return err
@@ -134534,7 +134788,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inbound\"")
 			}
 		case "inboundAdapters":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				s.InboundAdapters = make([]SiteProviderInboundAdapter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -134552,7 +134806,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inboundAdapters\"")
 			}
 		case "hookUrl":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.HookURL = string(v)
@@ -134564,7 +134818,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"hookUrl\"")
 			}
 		case "lastDeliveryNoticeAt":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.LastDeliveryNoticeAt.Decode(d); err != nil {
 					return err
@@ -134574,7 +134828,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastDeliveryNoticeAt\"")
 			}
 		case "discardedAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.DiscardedAt.Decode(d); err != nil {
 					return err
@@ -134584,7 +134838,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
 			}
 		case "revision":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -134594,7 +134848,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -134604,7 +134858,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -134624,8 +134878,8 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b11111111,
-		0b11100111,
-		0b00011111,
+		0b10011111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -146192,10 +146446,12 @@ func (s *SitePreferenceChannel) Decode(d *jx.Decoder) error {
 	switch SitePreferenceChannel(v) {
 	case SitePreferenceChannelEmail:
 		*s = SitePreferenceChannelEmail
-	case SitePreferenceChannelSMS:
-		*s = SitePreferenceChannelSMS
 	case SitePreferenceChannelTelegram:
 		*s = SitePreferenceChannelTelegram
+	case SitePreferenceChannelSMS:
+		*s = SitePreferenceChannelSMS
+	case SitePreferenceChannelWhatsapp:
+		*s = SitePreferenceChannelWhatsapp
 	default:
 		*s = SitePreferenceChannel(v)
 	}
@@ -169766,6 +170022,18 @@ func (s *SiteUpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.SenderHold) != 0 {
+			e.FieldStart("senderHold")
+			e.Raw(s.SenderHold)
+		}
+	}
+	{
+		if len(s.ThroughputPerSecond) != 0 {
+			e.FieldStart("throughputPerSecond")
+			e.Raw(s.ThroughputPerSecond)
+		}
+	}
+	{
 		if len(s.BuiltIn) != 0 {
 			e.FieldStart("builtIn")
 			e.Raw(s.BuiltIn)
@@ -169845,7 +170113,7 @@ func (s *SiteUpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateIntegrationInput = [22]string{
+var jsonFieldsNameOfSiteUpdateIntegrationInput = [24]string{
 	0:  "name",
 	1:  "enabled",
 	2:  "isDefault",
@@ -169855,19 +170123,21 @@ var jsonFieldsNameOfSiteUpdateIntegrationInput = [22]string{
 	6:  "channel",
 	7:  "provider",
 	8:  "connectionHold",
-	9:  "builtIn",
-	10: "needsAttention",
-	11: "config",
-	12: "warnings",
-	13: "editableSettings",
-	14: "attachmentSettings",
-	15: "inboundAdapters",
-	16: "hookUrl",
-	17: "lastDeliveryNoticeAt",
-	18: "discardedAt",
-	19: "revision",
-	20: "createdAt",
-	21: "updatedAt",
+	9:  "senderHold",
+	10: "throughputPerSecond",
+	11: "builtIn",
+	12: "needsAttention",
+	13: "config",
+	14: "warnings",
+	15: "editableSettings",
+	16: "attachmentSettings",
+	17: "inboundAdapters",
+	18: "hookUrl",
+	19: "lastDeliveryNoticeAt",
+	20: "discardedAt",
+	21: "revision",
+	22: "createdAt",
+	23: "updatedAt",
 }
 
 // Decode decodes SiteUpdateIntegrationInput from json.
@@ -169971,6 +170241,28 @@ func (s *SiteUpdateIntegrationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"connectionHold\"")
+			}
+		case "senderHold":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SenderHold = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderHold\"")
+			}
+		case "throughputPerSecond":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ThroughputPerSecond = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"throughputPerSecond\"")
 			}
 		case "builtIn":
 			if err := func() error {
@@ -180236,6 +180528,8 @@ func (s *SuppressionChannel) Decode(d *jx.Decoder) error {
 		*s = SuppressionChannelTelegram
 	case SuppressionChannelSMS:
 		*s = SuppressionChannelSMS
+	case SuppressionChannelWhatsapp:
+		*s = SuppressionChannelWhatsapp
 	default:
 		*s = SuppressionChannel(v)
 	}

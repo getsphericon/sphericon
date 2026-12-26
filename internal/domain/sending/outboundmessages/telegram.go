@@ -345,7 +345,7 @@ func (m *Module) CallsPerContact(ctx context.Context, s *ent.Scoped, in CallsPer
 		if route.Integration == nil || len(contactIDs) == 0 {
 			return calls, nil
 		}
-	case channels.Email, channels.SMS: // Each contact accounts for one call.
+	case channels.Email, channels.SMS, channels.WhatsApp: // Each contact accounts for one call.
 		return calls, nil
 	}
 	bound := make(map[int64]int, len(contactIDs))

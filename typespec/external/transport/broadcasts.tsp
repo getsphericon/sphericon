@@ -16,9 +16,7 @@ enum BroadcastSendState {
 
 /** The Channel a Broadcast sends on, fixed when it is created (ADR 0080) */
 enum BroadcastChannel {
-  email,
-  telegram,
-  sms,
+  ...ConsentChannel,
 }
 
 /**

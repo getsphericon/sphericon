@@ -387,7 +387,7 @@ func fromRefusals(checks []func() error) []func() error {
 
 func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
 	switch b.Channel {
-	case channels.Email, channels.Telegram:
+	case channels.Email, channels.Telegram, channels.WhatsApp:
 		return nil
 	case channels.SMS:
 		err := m.out.CheckSMSUnsubscribe(ctx, s, b.IntegrationID, lo.FromPtr(b.Text))
@@ -699,6 +699,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 			return nil, ErrChannelNoIntegration
 		}
 	case channels.Email, channels.Telegram: // No SMS integration check applies.
+	case channels.WhatsApp:
+		// No Broadcast content is of WhatsApp yet.
+		return nil, ErrChannelNoIntegration
 	}
 	if err := m.checkRefs(ctx, s, channel, refs{topicID: f.TopicID, segmentID: f.SegmentID, integrationID: f.IntegrationID}); err != nil {
 		return nil, err

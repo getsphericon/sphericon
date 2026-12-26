@@ -144,6 +144,8 @@ type Tx struct {
 	Integration *IntegrationClient
 	// IntegrationKeyRotation is the client for interacting with the IntegrationKeyRotation builders.
 	IntegrationKeyRotation *IntegrationKeyRotationClient
+	// IntegrationLimiter is the client for interacting with the IntegrationLimiter builders.
+	IntegrationLimiter *IntegrationLimiterClient
 	// IntegrationProviderState is the client for interacting with the IntegrationProviderState builders.
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
@@ -500,6 +502,7 @@ func (tx *Tx) init() {
 	tx.InstanceState = NewInstanceStateClient(tx.config)
 	tx.Integration = NewIntegrationClient(tx.config)
 	tx.IntegrationKeyRotation = NewIntegrationKeyRotationClient(tx.config)
+	tx.IntegrationLimiter = NewIntegrationLimiterClient(tx.config)
 	tx.IntegrationProviderState = NewIntegrationProviderStateClient(tx.config)
 	tx.Invitation = NewInvitationClient(tx.config)
 	tx.InvitationIssue = NewInvitationIssueClient(tx.config)

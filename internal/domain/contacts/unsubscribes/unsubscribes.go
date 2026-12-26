@@ -90,7 +90,7 @@ func Destination(channel channels.Channel, raw string) (string, error) {
 		return "", err
 	}
 	switch channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return SMSNumber(raw)
 	case channels.Email:
 		address, err := EmailDestination(raw)
@@ -283,7 +283,7 @@ type Lifted struct {
 func (m *Module) LiftRecorded(ctx context.Context, s *ent.Scoped, in LiftInput) (Lifted, error) {
 	switch in.Channel {
 	case channels.Email:
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return Lifted{}, ErrLiftEmailOnly
 	}
 	address, err := EmailDestination(in.Destination)

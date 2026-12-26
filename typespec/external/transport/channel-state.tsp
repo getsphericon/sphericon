@@ -18,7 +18,5 @@ enum ChannelState {
 
 /** A Channel a Contact has a Channel state on */
 enum ChannelStateChannel {
-  email,
-  sms,
-  telegram,
+  ...ConsentChannel,
 }

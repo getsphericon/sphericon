@@ -45,7 +45,7 @@ func TestRefreshConnectionQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	fake := env.SES
 	fake.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
-	worker := jobs.NewRefreshConnectionQuotaWorker(env.Unscoped, testhelper.Module[*integrations.EmailProvider](env))
+	worker := jobs.NewRefreshConnectionQuotaWorker(env.Unscoped, testhelper.Module[*integrations.EmailProvider](env), testhelper.Module[*integrations.Module](env))
 	account := *env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSesID).ConnectionID
 	run := func() {
 		require.NoError(t, worker.Work(ctx, job(integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: account})))
@@ -78,7 +78,7 @@ func TestRefreshConnectionQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
 
 func TestRefreshConnectionQuotaOfADeletedIntegrationIsNothingToDo(t *testing.T) {
 	env := testhelper.Setup(t)
-	worker := jobs.NewRefreshConnectionQuotaWorker(env.Unscoped, testhelper.Module[*integrations.EmailProvider](env))
+	worker := jobs.NewRefreshConnectionQuotaWorker(env.Unscoped, testhelper.Module[*integrations.EmailProvider](env), testhelper.Module[*integrations.Module](env))
 	require.NoError(t, worker.Work(t.Context(), job(integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: 424242})))
 }
 
@@ -88,7 +88,7 @@ func TestRefreshConnectionQuotaOfAnIntegrationDeletedAfterItWasQueuedChangesNoth
 	ctx := t.Context()
 	fake := env.SES
 	fake.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
-	worker := jobs.NewRefreshConnectionQuotaWorker(env.Unscoped, testhelper.Module[*integrations.EmailProvider](env))
+	worker := jobs.NewRefreshConnectionQuotaWorker(env.Unscoped, testhelper.Module[*integrations.EmailProvider](env), testhelper.Module[*integrations.Module](env))
 
 	err := worker.Work(ctx, job(integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: *env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationGoneSesID).ConnectionID}))
 

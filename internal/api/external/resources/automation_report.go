@@ -16,6 +16,8 @@ func automationChannelFigure(c Converter, figures automations.ChannelFigures) ex
 		sum = externalapi.NewAutomationSMSFiguresAutomationChannelFiguresSum(c.AutomationSmsFiguresToResource(figures))
 	case channels.Telegram:
 		sum = externalapi.NewAutomationTelegramFiguresAutomationChannelFiguresSum(c.AutomationTelegramFiguresToResource(figures))
+	case channels.WhatsApp:
+		// No Automation step sends WhatsApp yet.
 	}
 	return externalapi.AutomationChannelFigures{OneOf: sum}
 }

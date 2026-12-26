@@ -238,7 +238,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains))
 	river.AddWorker(workers, NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains))
 	// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
-	river.AddWorker(workers, NewRefreshConnectionQuotaWorker(unscoped, deps.EmailProvider))
+	river.AddWorker(workers, NewRefreshConnectionQuotaWorker(unscoped, deps.EmailProvider, deps.Integrations))
 	river.AddWorker(workers, NewReleaseWebhookWorker(unscoped, deps.Integrations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(unscoped, stepper))
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))

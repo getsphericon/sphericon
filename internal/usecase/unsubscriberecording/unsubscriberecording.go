@@ -76,6 +76,8 @@ func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsu
 			return u.stopEmail(ctx, sc, pub, target, via, at)
 		case channels.Telegram:
 			return u.stopTelegram(ctx, sc, pub, target, at)
+		case channels.WhatsApp:
+			// No WhatsApp message carries a link yet: refused below.
 		}
 		return fmt.Errorf("unsubscriberecording: unknown channel %q", target.Channel)
 	})

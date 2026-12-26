@@ -433,6 +433,7 @@ const (
 	TelemetrySendingChannelEmail    TelemetrySendingChannel = "email"
 	TelemetrySendingChannelSMS      TelemetrySendingChannel = "sms"
 	TelemetrySendingChannelTelegram TelemetrySendingChannel = "telegram"
+	TelemetrySendingChannelWhatsapp TelemetrySendingChannel = "whatsapp"
 )
 
 // AllValues returns all TelemetrySendingChannel values.
@@ -441,6 +442,7 @@ func (TelemetrySendingChannel) AllValues() []TelemetrySendingChannel {
 		TelemetrySendingChannelEmail,
 		TelemetrySendingChannelSMS,
 		TelemetrySendingChannelTelegram,
+		TelemetrySendingChannelWhatsapp,
 	}
 }
 
@@ -452,6 +454,8 @@ func (s TelemetrySendingChannel) MarshalText() ([]byte, error) {
 	case TelemetrySendingChannelSMS:
 		return []byte(s), nil
 	case TelemetrySendingChannelTelegram:
+		return []byte(s), nil
+	case TelemetrySendingChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -469,6 +473,9 @@ func (s *TelemetrySendingChannel) UnmarshalText(data []byte) error {
 		return nil
 	case TelemetrySendingChannelTelegram:
 		*s = TelemetrySendingChannelTelegram
+		return nil
+	case TelemetrySendingChannelWhatsapp:
+		*s = TelemetrySendingChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

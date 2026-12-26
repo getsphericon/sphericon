@@ -20,6 +20,8 @@ func TestIntervalIsOneOverTheEffectiveRate(t *testing.T) {
 		{"per day only", providerlimit.Limits{PerDay: new(86400)}, time.Second},
 		{"the daily ceiling is slower", providerlimit.Limits{PerSecond: new(14), PerDay: new(864)}, 100 * time.Second},
 		{"the per-second ceiling is slower", providerlimit.Limits{PerSecond: new(1), PerDay: new(1_000_000)}, time.Second},
+		{"the Integration's own limit is the lower", providerlimit.Limits{PerSecond: new(100), IntegrationPerSecond: new(10)}, 100 * time.Millisecond},
+		{"the Connection's limit is the lower", providerlimit.Limits{PerSecond: new(10), IntegrationPerSecond: new(100)}, 100 * time.Millisecond},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) { assert.Equal(t, c.want, c.l.Interval()) })

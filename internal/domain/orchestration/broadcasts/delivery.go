@@ -118,7 +118,7 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	req.Stopped = cancelledAt(b.ID)
 	req.BeforePendingOutcome = reviewHoldBeforeDecision(b)
 	switch b.Channel {
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	case channels.Email:
 		req.HoldSource = func(ctx context.Context, ts *ent.Scoped) error {
 			current, err := lockForReview(ctx, ts, b.ID)

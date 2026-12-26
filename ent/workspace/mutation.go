@@ -195,6 +195,9 @@ type Mutation struct {
 	connection_limiters                      map[int64]struct{}
 	removedconnection_limiters               map[int64]struct{}
 	clearedconnection_limiters               bool
+	integration_limiters                     map[int64]struct{}
+	removedintegration_limiters              map[int64]struct{}
+	clearedintegration_limiters              bool
 	send_cap_limiters                        map[int64]struct{}
 	removedsend_cap_limiters                 map[int64]struct{}
 	clearedsend_cap_limiters                 bool
@@ -4018,6 +4021,60 @@ func (m *Mutation) ResetConnectionLimiters() {
 	m.connection_limiters = nil
 	m.clearedconnection_limiters = false
 	m.removedconnection_limiters = nil
+}
+
+// AddIntegrationLimiterIDs adds the "integration_limiters" edge to the IntegrationLimiter entity by ids.
+func (m *Mutation) AddIntegrationLimiterIDs(ids ...int64) {
+	if m.integration_limiters == nil {
+		m.integration_limiters = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.integration_limiters[ids[i]] = struct{}{}
+	}
+}
+
+// ClearIntegrationLimiters clears the "integration_limiters" edge to the IntegrationLimiter entity.
+func (m *Mutation) ClearIntegrationLimiters() {
+	m.clearedintegration_limiters = true
+}
+
+// IntegrationLimitersCleared reports if the "integration_limiters" edge to the IntegrationLimiter entity was cleared.
+func (m *Mutation) IntegrationLimitersCleared() bool {
+	return m.clearedintegration_limiters
+}
+
+// RemoveIntegrationLimiterIDs removes the "integration_limiters" edge to the IntegrationLimiter entity by IDs.
+func (m *Mutation) RemoveIntegrationLimiterIDs(ids ...int64) {
+	if m.removedintegration_limiters == nil {
+		m.removedintegration_limiters = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.integration_limiters, ids[i])
+		m.removedintegration_limiters[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedIntegrationLimiters returns the removed IDs of the "integration_limiters" edge to the IntegrationLimiter entity.
+func (m *Mutation) RemovedIntegrationLimitersIDs() (ids []int64) {
+	for id := range m.removedintegration_limiters {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// IntegrationLimitersIDs returns the "integration_limiters" edge IDs in the mutation.
+func (m *Mutation) IntegrationLimitersIDs() (ids []int64) {
+	for id := range m.integration_limiters {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetIntegrationLimiters resets all changes to the "integration_limiters" edge.
+func (m *Mutation) ResetIntegrationLimiters() {
+	m.integration_limiters = nil
+	m.clearedintegration_limiters = false
+	m.removedintegration_limiters = nil
 }
 
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by ids.
@@ -8584,7 +8641,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 108)
+	edges := make([]string, 0, 109)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8710,6 +8767,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.connection_limiters != nil {
 		edges = append(edges, EdgeConnectionLimiters)
+	}
+	if m.integration_limiters != nil {
+		edges = append(edges, EdgeIntegrationLimiters)
 	}
 	if m.send_cap_limiters != nil {
 		edges = append(edges, EdgeSendCapLimiters)
@@ -9166,6 +9226,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeIntegrationLimiters:
+		ids := make([]ent.Value, 0, len(m.integration_limiters))
+		for id := range m.integration_limiters {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendCapLimiters:
 		ids := make([]ent.Value, 0, len(m.send_cap_limiters))
 		for id := range m.send_cap_limiters {
@@ -9564,7 +9630,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 108)
+	edges := make([]string, 0, 109)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9687,6 +9753,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedconnection_limiters != nil {
 		edges = append(edges, EdgeConnectionLimiters)
+	}
+	if m.removedintegration_limiters != nil {
+		edges = append(edges, EdgeIntegrationLimiters)
 	}
 	if m.removedsend_cap_limiters != nil {
 		edges = append(edges, EdgeSendCapLimiters)
@@ -10133,6 +10202,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeIntegrationLimiters:
+		ids := make([]ent.Value, 0, len(m.removedintegration_limiters))
+		for id := range m.removedintegration_limiters {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendCapLimiters:
 		ids := make([]ent.Value, 0, len(m.removedsend_cap_limiters))
 		for id := range m.removedsend_cap_limiters {
@@ -10523,7 +10598,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 108)
+	edges := make([]string, 0, 109)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10649,6 +10724,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedconnection_limiters {
 		edges = append(edges, EdgeConnectionLimiters)
+	}
+	if m.clearedintegration_limiters {
+		edges = append(edges, EdgeIntegrationLimiters)
 	}
 	if m.clearedsend_cap_limiters {
 		edges = append(edges, EdgeSendCapLimiters)
@@ -10939,6 +11017,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedknown_hosts
 	case EdgeConnectionLimiters:
 		return m.clearedconnection_limiters
+	case EdgeIntegrationLimiters:
+		return m.clearedintegration_limiters
 	case EdgeSendCapLimiters:
 		return m.clearedsend_cap_limiters
 	case EdgeHolds:
@@ -11221,6 +11301,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeConnectionLimiters:
 		m.ResetConnectionLimiters()
+		return nil
+	case EdgeIntegrationLimiters:
+		m.ResetIntegrationLimiters()
 		return nil
 	case EdgeSendCapLimiters:
 		m.ResetSendCapLimiters()

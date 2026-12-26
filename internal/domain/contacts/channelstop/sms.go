@@ -27,6 +27,9 @@ import (
 // ErrSMSSource refuses a hand-recorded SMS opt-out of a narrower source: it is Channel-wide.
 var ErrSMSSource = validation.RefuseField(fieldname.SendingSource, "consent: an sms opt-out is for everything", i18n.ErrorsSendingSourceSms)
 
+// ErrWhatsAppOptOut refuses a hand-recorded WhatsApp opt-out: none is recorded yet.
+var ErrWhatsAppOptOut = validation.RefuseField(fieldname.Channel, "consent: no whatsapp opt-out is recorded yet", i18n.ErrorsOptOutChannel)
+
 // stopSMS records the Channel-wide opt-out of a phone number in E.164 (scope `everything`, Channel
 // `sms`): no text of the Workspace goes to it, whichever sender, Broadcast or Automation (ADR 0077).
 // Like an opt-out of everything on email it deletes the number's SMS Confirmation, so stale consent
@@ -167,7 +170,7 @@ func AcceptsHand(channel channels.Channel, source sendingsource.Source, via stri
 			return true
 		case channels.Telegram:
 			return via == events.UnsubscribedByImported
-		case channels.SMS:
+		case channels.SMS, channels.WhatsApp:
 			return false
 		}
 	}
@@ -184,6 +187,8 @@ func (m *Module) Unsubscribe(ctx context.Context, s *ent.Scoped, channel channel
 		return m.SMSUnsubscribe(ctx, s, in)
 	case channels.Telegram:
 		return m.TelegramUnsubscribe(ctx, s, in)
+	case channels.WhatsApp:
+		return nil, ErrWhatsAppOptOut
 	}
 	return nil, fmt.Errorf("channelstop: no opt-out on channel %q", channel)
 }

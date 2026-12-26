@@ -1001,7 +1001,7 @@ var (
 		{Name: "archived_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "subject", Type: field.TypeString, Nullable: true},
 		{Name: "preview_text", Type: field.TypeString, Nullable: true},
 		{Name: "style", Type: field.TypeJSON, Nullable: true},
@@ -1409,7 +1409,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "provenance", Type: field.TypeEnum, Enums: []string{"double_opt_in", "grandfathered", "imported", "keyword", "carried"}},
 		{Name: "wording", Type: field.TypeString, Nullable: true},
@@ -1829,7 +1829,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "sending_source", Type: field.TypeEnum, Enums: []string{"everything", "broadcasts", "automation", "topic"}},
 		{Name: "opt_out_occurred_at", Type: field.TypeTime, Nullable: true},
@@ -2488,7 +2488,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "state", Type: field.TypeEnum, Enums: []string{"granted", "denied"}},
 		{Name: "provenance", Type: field.TypeEnum, Enums: []string{"page", "manual", "imported", "onsite_form"}},
@@ -2900,7 +2900,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "country", Type: field.TypeString, Nullable: true},
 		{Name: "max_messages", Type: field.TypeInt, Nullable: true},
 		{Name: "period_minutes", Type: field.TypeInt, Nullable: true},
@@ -2935,7 +2935,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "counted_at", Type: field.TypeTime},
 		{Name: "outbound_message_id", Type: field.TypeInt64},
@@ -3251,7 +3251,7 @@ var (
 		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "config_encrypted", Type: field.TypeString},
 		{Name: "inbound_adapter", Type: field.TypeString, Nullable: true},
 		{Name: "inbound_settings_encrypted", Type: field.TypeString, Nullable: true},
@@ -3334,12 +3334,52 @@ var (
 			},
 		},
 	}
+	// IntegrationLimitersColumns holds the columns for the "integration_limiters" table.
+	IntegrationLimitersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "second_tokens", Type: field.TypeFloat64, Nullable: true},
+		{Name: "refilled_at", Type: field.TypeTime},
+		{Name: "integration_id", Type: field.TypeInt64, Unique: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// IntegrationLimitersTable holds the schema information for the "integration_limiters" table.
+	IntegrationLimitersTable = &schema.Table{
+		Name:       "integration_limiters",
+		Columns:    IntegrationLimitersColumns,
+		PrimaryKey: []*schema.Column{IntegrationLimitersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "integration_limiters_integrations_limiter",
+				Columns:    []*schema.Column{IntegrationLimitersColumns[5]},
+				RefColumns: []*schema.Column{IntegrationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "integration_limiters_workspaces_integration_limiters",
+				Columns:    []*schema.Column{IntegrationLimitersColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "integrationlimiter_workspace_id_integration_id",
+				Unique:  false,
+				Columns: []*schema.Column{IntegrationLimitersColumns[6], IntegrationLimitersColumns[5]},
+			},
+		},
+	}
 	// IntegrationProviderStateColumns holds the columns for the "integration_provider_state" table.
 	IntegrationProviderStateColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "last_delivery_notice_at", Type: field.TypeTime, Nullable: true},
+		{Name: "provider_max_per_second", Type: field.TypeInt, Nullable: true},
+		{Name: "provider_max_per_day", Type: field.TypeInt, Nullable: true},
+		{Name: "provider_refused_at", Type: field.TypeTime, Nullable: true},
 		{Name: "integration_id", Type: field.TypeInt64, Unique: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -3351,13 +3391,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "integration_provider_state_integrations_provider_state",
-				Columns:    []*schema.Column{IntegrationProviderStateColumns[4]},
+				Columns:    []*schema.Column{IntegrationProviderStateColumns[7]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "integration_provider_state_workspaces_integration_provider_states",
-				Columns:    []*schema.Column{IntegrationProviderStateColumns[5]},
+				Columns:    []*schema.Column{IntegrationProviderStateColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3366,7 +3406,7 @@ var (
 			{
 				Name:    "integrationproviderstate_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationProviderStateColumns[5], IntegrationProviderStateColumns[4]},
+				Columns: []*schema.Column{IntegrationProviderStateColumns[8], IntegrationProviderStateColumns[7]},
 			},
 		},
 	}
@@ -4162,7 +4202,7 @@ var (
 		{Name: "credited_click_at", Type: field.TypeTime, Nullable: true},
 		{Name: "credited_message_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "credited_step_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "credited_channel", Type: field.TypeEnum, Nullable: true, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "credited_channel", Type: field.TypeEnum, Nullable: true, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "credited_tracking_withdrawn_at", Type: field.TypeTime, Nullable: true},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
@@ -4429,7 +4469,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "kind", Type: field.TypeEnum, Enums: []string{"broadcast", "automation", "transactional", "confirmation", "preference"}},
 		{Name: "idempotency_key", Type: field.TypeString},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "destination", Type: field.TypeString, Nullable: true},
 		{Name: "destinations", Type: field.TypeJSON, Nullable: true},
 		{Name: "sending_source", Type: field.TypeEnum, Nullable: true, Enums: []string{"everything", "broadcasts", "automation", "topic"}},
@@ -5516,7 +5556,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "country", Type: field.TypeString, Nullable: true},
 		{Name: "monday_opens", Type: field.TypeInt, Nullable: true},
 		{Name: "monday_closes", Type: field.TypeInt, Nullable: true},
@@ -5786,7 +5826,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "reason", Type: field.TypeEnum, Enums: []string{"bounce", "soft_bounce_run", "complaint", "manual"}},
 		{Name: "origin", Type: field.TypeEnum, Nullable: true, Enums: []string{"manual", "provider", "imported"}},
@@ -6138,7 +6178,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "sending_source", Type: field.TypeEnum, Enums: []string{"everything", "broadcasts", "automation", "topic"}},
 		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action"}},
@@ -6745,6 +6785,7 @@ var (
 		InstanceStateTable,
 		IntegrationsTable,
 		IntegrationKeyRotationsTable,
+		IntegrationLimitersTable,
 		IntegrationProviderStateTable,
 		InvitationsTable,
 		InvitationIssuesTable,
@@ -7138,6 +7179,11 @@ func init() {
 	}
 	IntegrationKeyRotationsTable.ForeignKeys[0].RefTable = IntegrationsTable
 	IntegrationKeyRotationsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	IntegrationLimitersTable.ForeignKeys[0].RefTable = IntegrationsTable
+	IntegrationLimitersTable.ForeignKeys[1].RefTable = WorkspacesTable
+	IntegrationLimitersTable.Annotation = &entsql.Annotation{
+		Table: "integration_limiters",
+	}
 	IntegrationProviderStateTable.ForeignKeys[0].RefTable = IntegrationsTable
 	IntegrationProviderStateTable.ForeignKeys[1].RefTable = WorkspacesTable
 	IntegrationProviderStateTable.Annotation = &entsql.Annotation{

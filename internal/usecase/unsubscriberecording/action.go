@@ -53,7 +53,7 @@ func (u *Hand) checkActionSource(ctx context.Context, s *ent.Scoped, in ActionOp
 	switch in.Channel {
 	case channels.Email:
 		return u.checkEmailHandSource(ctx, s, in.Source)
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	return u.checkSource(ctx, s, in.Source)
 }

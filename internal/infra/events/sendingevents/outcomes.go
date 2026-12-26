@@ -65,7 +65,7 @@ func (e *MessageOutcome) Project() events.Projection {
 		Captured: e.Captured, Properties: props, AutomationStep: step,
 	}
 	switch e.Channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		p.Phone = e.Destination
 	case channels.Email, channels.Telegram:
 	}
@@ -96,7 +96,7 @@ func (e *MessageOutcome) WebhookSample(s events.Sample) events.DomainEvent {
 	case channels.Email:
 		e.Email = events.SampleEmail
 		e.SendingDomain = "mail.example.com"
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	switch s.Name {
 	case systemevent.MessageSent:

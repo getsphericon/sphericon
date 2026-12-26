@@ -3,7 +3,7 @@ language: Tsx
 severity: error
 message: "rule 21: a condition compares a Channel with one Channel literal outside the Channel's own folder; fix: a switch on the Channel with a case per Channel and no default, or a table typed as Record<Channel, …>, or move the code into src/pages/broadcasts/<channel>/"
 note: >-
-  A `channel`, or the `kind` of a Channel-bearing value, compared with 'email', 'sms' or 'telegram'
+  A `channel`, or the `kind` of a Channel-bearing value, compared with 'email', 'sms', 'telegram' or 'whatsapp'
   in the condition of an `if` or a ternary (through parentheses, `!`, `&&` and `||`) picks one
   Channel and sends every other through the fall-through, where a new Channel lands silently. A
   comparison in a callback, a `switch` case or a table lookup is not a condition and passes. A new
@@ -16,7 +16,7 @@ rule:
         regex: ^(===|!==|==|!=)$
     - has:
         kind: string
-        regex: ^['"](email|sms|telegram)['"]$
+        regex: ^['"](email|sms|telegram|whatsapp)['"]$
     - has:
         any:
           - kind: identifier

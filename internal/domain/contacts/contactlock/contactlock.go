@@ -117,7 +117,7 @@ func (m *Module) Holder(ctx context.Context, s *ent.Scoped, channel channels.Cha
 			return nil, nil //nolint:nilerr // no Contact holds what is no address
 		}
 		holds = contact.Email(address)
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		holds = contact.Phone(destination)
 	case channels.Telegram:
 		return nil, nil

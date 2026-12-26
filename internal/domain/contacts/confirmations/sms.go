@@ -90,6 +90,8 @@ func confirmable(channel channels.Channel, raw string) (string, error) {
 		return unsubscribes.Destination(channel, raw)
 	case channels.Telegram:
 		// A Binding is Telegram's opt-in.
+	case channels.WhatsApp:
+		// No WhatsApp Confirmation is recorded yet.
 	}
 	return "", ErrConfirmationChannel
 }
@@ -151,7 +153,7 @@ func missingDestination(channel channels.Channel) error {
 	switch channel {
 	case channels.Email:
 		return ErrNoEmail
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return ErrNoPhone
 	case channels.Telegram:
 	}
@@ -283,7 +285,7 @@ func (ev Evidence) Checked(channel channels.Channel) (Evidence, error) {
 	if ev.storeSubscription {
 		switch channel {
 		case channels.Email:
-		case channels.SMS, channels.Telegram:
+		case channels.SMS, channels.WhatsApp, channels.Telegram:
 			return Evidence{}, ErrWordingEmpty
 		}
 		out := StoreEmailSubscription(strings.TrimSpace(ev.Source))

@@ -31,7 +31,7 @@ func (m *Module) RequirePostalAddress(ctx context.Context, s *ent.Scoped, ch cha
 		if !workspaces.HasPostalAddress(ws) {
 			return ErrPostalAddressRequired
 		}
-	case channels.SMS, channels.Telegram: // These messages have no postal address footer.
+	case channels.SMS, channels.WhatsApp, channels.Telegram: // These messages have no postal address footer.
 	}
 	return nil
 }

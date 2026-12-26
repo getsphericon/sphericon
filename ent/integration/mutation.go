@@ -41,6 +41,8 @@ type Mutation struct {
 	clearedtest_send_receipts  bool
 	provider_state             *int64
 	clearedprovider_state      bool
+	limiter                    *int64
+	clearedlimiter             bool
 	captured_messages          map[int64]struct{}
 	removedcaptured_messages   map[int64]struct{}
 	clearedcaptured_messages   bool
@@ -556,6 +558,45 @@ func (m *Mutation) ProviderStateIDs() (ids []int64) {
 func (m *Mutation) ResetProviderState() {
 	m.provider_state = nil
 	m.clearedprovider_state = false
+}
+
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by id.
+func (m *Mutation) SetLimiterID(id int64) {
+	m.limiter = &id
+}
+
+// ClearLimiter clears the "limiter" edge to the IntegrationLimiter entity.
+func (m *Mutation) ClearLimiter() {
+	m.clearedlimiter = true
+}
+
+// LimiterCleared reports if the "limiter" edge to the IntegrationLimiter entity was cleared.
+func (m *Mutation) LimiterCleared() bool {
+	return m.clearedlimiter
+}
+
+// LimiterID returns the "limiter" edge ID in the mutation.
+func (m *Mutation) LimiterID() (id int64, exists bool) {
+	if m.limiter != nil {
+		return *m.limiter, true
+	}
+	return
+}
+
+// LimiterIDs returns the "limiter" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// LimiterID instead. It exists only for internal usage by the builders.
+func (m *Mutation) LimiterIDs() (ids []int64) {
+	if id := m.limiter; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetLimiter resets all changes to the "limiter" edge.
+func (m *Mutation) ResetLimiter() {
+	m.limiter = nil
+	m.clearedlimiter = false
 }
 
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by ids.
@@ -1194,7 +1235,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1206,6 +1247,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.provider_state != nil {
 		edges = append(edges, EdgeProviderState)
+	}
+	if m.limiter != nil {
+		edges = append(edges, EdgeLimiter)
 	}
 	if m.captured_messages != nil {
 		edges = append(edges, EdgeCapturedMessages)
@@ -1247,6 +1291,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.provider_state; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeLimiter:
+		if id := m.limiter; id != nil {
+			return []ent.Value{*id}
+		}
 	case EdgeCapturedMessages:
 		ids := make([]ent.Value, 0, len(m.captured_messages))
 		for id := range m.captured_messages {
@@ -1283,7 +1331,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.removedtest_send_receipts != nil {
 		edges = append(edges, EdgeTestSendReceipts)
 	}
@@ -1351,7 +1399,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1363,6 +1411,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedprovider_state {
 		edges = append(edges, EdgeProviderState)
+	}
+	if m.clearedlimiter {
+		edges = append(edges, EdgeLimiter)
 	}
 	if m.clearedcaptured_messages {
 		edges = append(edges, EdgeCapturedMessages)
@@ -1394,6 +1445,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedtest_send_receipts
 	case EdgeProviderState:
 		return m.clearedprovider_state
+	case EdgeLimiter:
+		return m.clearedlimiter
 	case EdgeCapturedMessages:
 		return m.clearedcaptured_messages
 	case EdgeBindings:
@@ -1421,6 +1474,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeProviderState:
 		m.ClearProviderState()
 		return nil
+	case EdgeLimiter:
+		m.ClearLimiter()
+		return nil
 	}
 	return fmt.Errorf("unknown Integration unique edge %s", name)
 }
@@ -1440,6 +1496,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeProviderState:
 		m.ResetProviderState()
+		return nil
+	case EdgeLimiter:
+		m.ResetLimiter()
 		return nil
 	case EdgeCapturedMessages:
 		m.ResetCapturedMessages()

@@ -2,9 +2,7 @@ namespace Sphericon;
 
 /** A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120) */
 enum EngagementTrackingChannel {
-  email,
-  sms,
-  telegram,
+  ...SiteAnalyticsChannel,
 }
 
 /** Whether a Destination agreed to have its opens and clicks tracked (ADR 0120) */

@@ -204,6 +204,8 @@ func (c *InputsImpl) BroadcastChannel(source external.BroadcastChannel) channels
 		channelsChannel = channels.SMS
 	case external.BroadcastChannelTelegram:
 		channelsChannel = channels.Telegram
+	case external.BroadcastChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -251,6 +253,8 @@ func (c *InputsImpl) ChannelStateChannelIn(source external.ChannelStateChannel) 
 		channelsChannel = channels.SMS
 	case external.ChannelStateChannelTelegram:
 		channelsChannel = channels.Telegram
+	case external.ChannelStateChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -318,6 +322,8 @@ func (c *InputsImpl) ConsentChannel(source external.ConsentChannel) channels.Cha
 		channelsChannel = channels.SMS
 	case external.ConsentChannelTelegram:
 		channelsChannel = channels.Telegram
+	case external.ConsentChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -625,6 +631,8 @@ func (c *InputsImpl) EngagementTrackingChannel(source external.EngagementTrackin
 		channelsChannel = channels.SMS
 	case external.EngagementTrackingChannelTelegram:
 		channelsChannel = channels.Telegram
+	case external.EngagementTrackingChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -784,6 +792,8 @@ func (c *InputsImpl) IntegrationChannelIn(source external.IntegrationChannel) ch
 		channelsChannel = channels.SMS
 	case external.IntegrationChannelTelegram:
 		channelsChannel = channels.Telegram
+	case external.IntegrationChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1255,6 +1265,8 @@ func (c *InputsImpl) SuppressionChannel(source external.SuppressionChannel) chan
 		channelsChannel = channels.SMS
 	case external.SuppressionChannelTelegram:
 		channelsChannel = channels.Telegram
+	case external.SuppressionChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

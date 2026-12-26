@@ -31,6 +31,10 @@ type View struct {
 	// provider stopped the account or refused its credentials; or, for a sender of a Provider that is
 	// not a Built-in provider with no Connection, holdreason.NoConnection. "" when nothing holds it.
 	ConnectionHold holdreason.Reason
+	// SenderHold is why the Provider holds this sender alone (ADR 0403), "" when nothing does.
+	SenderHold holdreason.Reason
+	// PerSecond is the sender's own limit as the Provider reports it (ADR 0403), nil for none.
+	PerSecond *int
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
 	// Warnings are what is wrong with the Integration's settings, by code and property: the
@@ -73,7 +77,7 @@ func externalIntegrations(s *ent.Scoped) *ent.IntegrationQuery {
 // ExternalSenders lists the Workspace's real senders for setup, including disabled ones, each with its
 // Connection and the provider state of that.
 func (m *Module) ExternalSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
-	return externalIntegrations(s).WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() }).All(ctx)
+	return externalIntegrations(s).WithProviderState().WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() }).All(ctx)
 }
 
 // All reads every kept Integration of the Workspace as a View, ascending by id.
@@ -150,10 +154,20 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		if holdreason.HeldForNoConnection(row.ConnectionID != nil, fact.BuiltIn) {
 			hold = holdreason.NoConnection
 		}
+		var senderHold holdreason.Reason
+		var perSecond *int
+		if state := row.Edges.ProviderState; state != nil {
+			perSecond = state.ProviderMaxPerSecond
+			if state.ProviderRefusedAt != nil {
+				senderHold = holdreason.ProviderRefused
+			}
+		}
 		out[i] = View{
 			Warnings:        cfg.Generic.Warnings,
 			ProviderID:      providerID,
 			ConnectionHold:  hold,
+			SenderHold:      senderHold,
+			PerSecond:       perSecond,
 			Row:             row,
 			Inbound:         inb,
 			InboundAdapters: adapters,
@@ -218,7 +232,7 @@ func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) err
 // delivery notifications its Provider takes (an email sender with no Inbound adapter, an SMS sender
 // whose callbacks the app could not set).
 func needsAttention(v View) bool {
-	if v.ConnectionHold != "" || len(v.Warnings) > 0 {
+	if v.ConnectionHold != "" || v.SenderHold != "" || len(v.Warnings) > 0 {
 		return true
 	}
 	if !v.Row.Enabled || v.BuiltIn {

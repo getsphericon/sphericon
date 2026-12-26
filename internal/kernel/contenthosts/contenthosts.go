@@ -83,7 +83,7 @@ func Of(m Message) []Ref {
 	switch m.Channel {
 	case channels.Email:
 		return email(m.HTML)
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return read(messagelinks.Links(m.Text), Link)
 	case channels.Telegram:
 		return telegramRefs(m)

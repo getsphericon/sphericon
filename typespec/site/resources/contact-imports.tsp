@@ -126,15 +126,14 @@ model ContactImportUndecidedColumn {
 
 /** The Channel of a refusal column: its Destination is the row's email address or phone, or on Telegram the users of the Contact's Bindings */
 enum ContactImportRefusalChannel {
-  email,
-  sms,
-  telegram,
+  ...SiteAnalyticsChannel,
 }
 
 /** The Channel of a consent or Engagement tracking column: its Destination is the row's email address or phone */
 enum ContactImportConsentChannel {
   email,
   sms,
+  whatsapp,
 }
 
 /**

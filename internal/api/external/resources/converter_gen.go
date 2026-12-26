@@ -456,6 +456,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindEventSourceQuiet
 	case needsattentionreport.KindIntegrationNoInboundAdapter:
 		externalapiAttentionKind = external.AttentionKindIntegrationNoInboundAdapter
+	case needsattentionreport.KindIntegrationProviderRefused:
+		externalapiAttentionKind = external.AttentionKindIntegrationProviderRefused
 	case needsattentionreport.KindIntegrationSilentIngestHook:
 		externalapiAttentionKind = external.AttentionKindIntegrationSilentIngestHook
 	case needsattentionreport.KindMailboxProviderRejectsSendingDomain:
@@ -1190,6 +1192,8 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) exte
 		externalapiBroadcastChannel = external.BroadcastChannelSMS
 	case channels.Telegram:
 		externalapiBroadcastChannel = external.BroadcastChannelTelegram
+	case channels.WhatsApp:
+		externalapiBroadcastChannel = external.BroadcastChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1628,6 +1632,8 @@ func (c *ConverterImpl) ChannelStateChannelToResource(source channels.Channel) e
 		externalapiChannelStateChannel = external.ChannelStateChannelSMS
 	case channels.Telegram:
 		externalapiChannelStateChannel = external.ChannelStateChannelTelegram
+	case channels.WhatsApp:
+		externalapiChannelStateChannel = external.ChannelStateChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1839,6 +1845,10 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *e
 		externalapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
 	}
 	externalapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
+	externalapiConnectionCheck.Senders = make([]external.ConnectionSenderCheck, len(source.Senders))
+	for l := 0; l < len(source.Senders); l++ {
+		externalapiConnectionCheck.Senders[l] = c.ConnectionSenderCheckToResource(source.Senders[l])
+	}
 	return &externalapiConnectionCheck
 }
 func (c *ConverterImpl) ConnectionCheckStateToResource(source accountcheck.CheckState) external.ConnectionCheckState {
@@ -1905,6 +1915,16 @@ func (c *ConverterImpl) ConnectionPage(source pagination.Page[connections.Accoun
 	externalapiConnectionPage.TotalItems = count(source.TotalItems)
 	externalapiConnectionPage.TotalPages = count(source.TotalPages)
 	return externalapiConnectionPage
+}
+func (c *ConverterImpl) ConnectionSenderCheckToResource(source connections.SenderCheck) external.ConnectionSenderCheck {
+	var externalapiConnectionSenderCheck external.ConnectionSenderCheck
+	externalapiConnectionSenderCheck.IntegrationID = EntityID(source.IntegrationID)
+	externalapiConnectionSenderCheck.Name = source.Name
+	externalapiConnectionSenderCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
+	externalapiConnectionSenderCheck.Issue = optCheckIssue(c, source.Issue)
+	externalapiConnectionSenderCheck.PerSecond = nilInt32(source.PerSecond)
+	externalapiConnectionSenderCheck.PerDay = nilInt32(source.PerDay)
+	return externalapiConnectionSenderCheck
 }
 func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) external.ConnectionSender {
 	var externalapiConnectionSender external.ConnectionSender
@@ -2051,6 +2071,8 @@ func (c *ConverterImpl) ConsentChannelToResource(source channels.Channel) extern
 		externalapiConsentChannel = external.ConsentChannelSMS
 	case channels.Telegram:
 		externalapiConsentChannel = external.ConsentChannelTelegram
+	case channels.WhatsApp:
+		externalapiConsentChannel = external.ConsentChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2645,6 +2667,8 @@ func (c *ConverterImpl) EngagementTrackingChannelToResource(source channels.Chan
 		externalapiEngagementTrackingChannel = external.EngagementTrackingChannelSMS
 	case channels.Telegram:
 		externalapiEngagementTrackingChannel = external.EngagementTrackingChannelTelegram
+	case channels.WhatsApp:
+		externalapiEngagementTrackingChannel = external.EngagementTrackingChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3031,6 +3055,8 @@ func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) e
 		externalapiFrequencyCapChannel = external.FrequencyCapChannelSMS
 	case channels.Telegram:
 		externalapiFrequencyCapChannel = external.FrequencyCapChannelTelegram
+	case channels.WhatsApp:
+		externalapiFrequencyCapChannel = external.FrequencyCapChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3166,6 +3192,8 @@ func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) ex
 		externalapiIntegrationChannel = external.IntegrationChannelSMS
 	case channels.Telegram:
 		externalapiIntegrationChannel = external.IntegrationChannelTelegram
+	case channels.WhatsApp:
+		externalapiIntegrationChannel = external.IntegrationChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3237,6 +3265,8 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 		externalapiIntegrationResource.IsDefault = *pBool2
 	}
 	externalapiIntegrationResource.ConnectionHold = connectionHold(c, source.ConnectionHold)
+	externalapiIntegrationResource.SenderHold = connectionHold(c, source.SenderHold)
+	externalapiIntegrationResource.ThroughputPerSecond = nilInt32(source.PerSecond)
 	externalapiIntegrationConfig, err := integrationConfig(c, source.Config)
 	if err != nil {
 		return externalapiIntegrationResource, err
@@ -3843,6 +3873,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		externalapiProviderCapability = external.ProviderCapabilitySMSSend
 	case providercatalog.CapabilityTelegramBot:
 		externalapiProviderCapability = external.ProviderCapabilityTelegramBot
+	case providercatalog.CapabilityWhatsAppSend:
+		externalapiProviderCapability = external.ProviderCapabilityWhatsappSend
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4649,6 +4681,8 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 		externalapiSendingWindowChannel = external.SendingWindowChannelSMS
 	case channels.Telegram:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case channels.WhatsApp:
+		externalapiSendingWindowChannel = external.SendingWindowChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -5061,6 +5095,8 @@ func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) ex
 		externalapiSuppressionChannel = external.SuppressionChannelSMS
 	case channels.Telegram:
 		externalapiSuppressionChannel = external.SuppressionChannelTelegram
+	case channels.WhatsApp:
+		externalapiSuppressionChannel = external.SuppressionChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

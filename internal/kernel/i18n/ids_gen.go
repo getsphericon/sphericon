@@ -460,6 +460,7 @@ var (
 	ErrorsIntegrationKeyRotationInProgress                = ID{key: "errors.integration_key_rotation_in_progress"}
 	ErrorsIntegrationKindMismatch                         = ID{key: "errors.integration_kind_mismatch"}
 	ErrorsIntegrationNotFound                             = ID{key: "errors.integration_not_found"}
+	ErrorsIntegrationNumberClaimed                        = ID{key: "errors.integration_number_claimed"}
 	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}
 	ErrorsIntegrationProviderUnsupported                  = ID{key: "errors.integration_provider_unsupported"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
@@ -554,6 +555,7 @@ var (
 	ErrorsOnsiteFormSuccess                               = ID{key: "errors.onsite_form.success"}
 	ErrorsOnsiteFormUrl                                   = ID{key: "errors.onsite_form.url"}
 	ErrorsOperationClosedToTokens                         = ID{key: "errors.operation_closed_to_tokens"}
+	ErrorsOptOutChannel                                   = ID{key: "errors.opt_out_channel"}
 	ErrorsOptionalConsentNotFound                         = ID{key: "errors.optional_consent_not_found"}
 	ErrorsOptionalConsentNotOptional                      = ID{key: "errors.optional_consent_not_optional"}
 	ErrorsOptionalConsentStale                            = ID{key: "errors.optional_consent_stale"}

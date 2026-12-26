@@ -201,6 +201,9 @@ type Integration func(*sql.Selector)
 // IntegrationKeyRotation is the predicate function for integrationkeyrotation builders.
 type IntegrationKeyRotation func(*sql.Selector)
 
+// IntegrationLimiter is the predicate function for integrationlimiter builders.
+type IntegrationLimiter func(*sql.Selector)
+
 // IntegrationProviderState is the predicate function for integrationproviderstate builders.
 type IntegrationProviderState func(*sql.Selector)
 

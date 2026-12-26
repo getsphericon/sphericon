@@ -77,6 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -276,6 +277,7 @@ func checkColumn(t, c string) error {
 			instancestate.Table:                 instancestate.ValidColumn,
 			integration.Table:                   integration.ValidColumn,
 			integrationkeyrotation.Table:        integrationkeyrotation.ValidColumn,
+			integrationlimiter.Table:            integrationlimiter.ValidColumn,
 			integrationproviderstate.Table:      integrationproviderstate.ValidColumn,
 			invitation.Table:                    invitation.ValidColumn,
 			invitationissue.Table:               invitationissue.ValidColumn,

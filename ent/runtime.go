@@ -69,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -1641,6 +1642,21 @@ func init() {
 	integrationkeyrotationDescPreviousIngestKey := integrationkeyrotationFields[1].Descriptor()
 	// integrationkeyrotation.PreviousIngestKeyValidator is a validator for the "previous_ingest_key" field. It is called by the builders before save.
 	integrationkeyrotation.PreviousIngestKeyValidator = integrationkeyrotationDescPreviousIngestKey.Validators[0].(func(string) error)
+	integrationlimiterMixin := schema.IntegrationLimiter{}.Mixin()
+	integrationlimiterMixinFields0 := integrationlimiterMixin[0].Fields()
+	_ = integrationlimiterMixinFields0
+	integrationlimiterFields := schema.IntegrationLimiter{}.Fields()
+	_ = integrationlimiterFields
+	// integrationlimiterDescCreatedAt is the schema descriptor for created_at field.
+	integrationlimiterDescCreatedAt := integrationlimiterMixinFields0[0].Descriptor()
+	// integrationlimiter.DefaultCreatedAt holds the default value on creation for the created_at field.
+	integrationlimiter.DefaultCreatedAt = integrationlimiterDescCreatedAt.Default.(func() time.Time)
+	// integrationlimiterDescUpdatedAt is the schema descriptor for updated_at field.
+	integrationlimiterDescUpdatedAt := integrationlimiterMixinFields0[1].Descriptor()
+	// integrationlimiter.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	integrationlimiter.DefaultUpdatedAt = integrationlimiterDescUpdatedAt.Default.(func() time.Time)
+	// integrationlimiter.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	integrationlimiter.UpdateDefaultUpdatedAt = integrationlimiterDescUpdatedAt.UpdateDefault.(func() time.Time)
 	integrationproviderstateMixin := schema.IntegrationProviderState{}.Mixin()
 	integrationproviderstateMixinFields0 := integrationproviderstateMixin[0].Fields()
 	_ = integrationproviderstateMixinFields0

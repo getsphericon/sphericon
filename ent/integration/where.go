@@ -849,6 +849,29 @@ func HasProviderStateWith(preds ...predicate.IntegrationProviderState) predicate
 	})
 }
 
+// HasLimiter applies the HasEdge predicate on the "limiter" edge.
+func HasLimiter() predicate.Integration {
+	return predicate.Integration(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, LimiterTable, LimiterColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasLimiterWith applies the HasEdge predicate on the "limiter" edge with a given conditions (other predicates).
+func HasLimiterWith(preds ...predicate.IntegrationLimiter) predicate.Integration {
+	return predicate.Integration(func(s *sql.Selector) {
+		step := newLimiterStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasCapturedMessages applies the HasEdge predicate on the "captured_messages" edge.
 func HasCapturedMessages() predicate.Integration {
 	return predicate.Integration(func(s *sql.Selector) {

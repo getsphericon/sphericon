@@ -96,11 +96,7 @@ model UpdateIntegrationInput {
 
 /** Delivery channel an integration belongs to */
 enum IntegrationChannel {
-  email,
-  sms,
-
-  /** A messenger bot of the Workspace's own, such as a Telegram bot */
-  telegram,
+  ...SiteAnalyticsChannel,
 }
 
 /** Provider config as returned, discriminated by `kind`. Secrets are omitted. */

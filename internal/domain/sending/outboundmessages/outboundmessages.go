@@ -295,7 +295,12 @@ func New(routing *Routing, links *Links, claims *Claims, recipients *Recipients,
 		TestDelivery: tests, WorkspacePolicy: workspacePolicy,
 		windows: sendingwindow.New(), templates: templateuse.New(),
 	}
-	m.channels = map[channels.Channel]channel{channels.Email: emailChannel{m: m}, channels.Telegram: telegramChannel{m: m}, channels.SMS: smsChannel{m: m}}
+	m.channels = map[channels.Channel]channel{}
+	for _, ch := range channels.All() {
+		if part := m.partOf(ch); part != nil {
+			m.channels[ch] = part
+		}
+	}
 	return m
 }
 
@@ -307,6 +312,21 @@ func (m *Module) Now() time.Time { return m.now() }
 // step that changes an audited entity in the normal course of work.
 func (m *Module) AsSystem(s *ent.Scoped) *ent.Scoped {
 	return m.bus.Act(s, events.Actor{Kind: events.ActorSystem})
+}
+
+// partOf is the part of the send that is ch's own, nil for a Channel no message is sent on.
+func (m *Module) partOf(ch channels.Channel) channel {
+	switch ch {
+	case channels.Email:
+		return emailChannel{m: m}
+	case channels.Telegram:
+		return telegramChannel{m: m}
+	case channels.SMS:
+		return smsChannel{m: m}
+	case channels.WhatsApp:
+		// No WhatsApp message is sent yet.
+	}
+	return nil
 }
 
 // channel is the part of the send of ch, an error for a Channel no message is sent on.
@@ -1315,7 +1335,7 @@ func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.Outbou
 			switch req.Channel() {
 			case channels.SMS:
 				receipt.MessageID = ""
-			case channels.Email, channels.Telegram:
+			case channels.Email, channels.Telegram, channels.WhatsApp:
 				// Only the SMS delivery report resolves its erased number through the provider ID.
 			}
 		}

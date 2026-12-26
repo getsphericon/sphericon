@@ -663,7 +663,7 @@ func (m *Module) followDestinations(ctx context.Context, s *ent.Scoped, before, 
 			if _, err := m.confirmations.Carry(ctx, s, confirmations.CarryInput{From: *key.from, To: *key.to, ContactID: after.ID, At: m.now()}); err != nil {
 				return err
 			}
-		case channels.SMS, channels.Telegram:
+		case channels.SMS, channels.WhatsApp, channels.Telegram:
 			// A phone's Confirmation is not carried: the number needs its own (ADR 0274).
 		}
 		if len(carried) == 0 {

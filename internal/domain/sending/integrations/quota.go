@@ -89,8 +89,22 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 	})
 }
 
+// RefreshReadings reads what the Provider of the Connection id reports: about each sender that is
+// read on its own (senders.ReadSenders), and the quota of an email account (RefreshQuota).
+func (m *EmailProvider) RefreshReadings(ctx context.Context, s *ent.Scoped, id int64, senders *Module) error {
+	if _, err := senders.ReadSenders(ctx, s, id); err != nil {
+		return err
+	}
+	return m.RefreshQuota(ctx, s, id)
+}
+
 // quotaReader builds a sender when its provider reports quota.
 func (m *EmailProvider) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
+	switch integ.Channel {
+	case channels.Email:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
+		return nil, false, nil // Other senders are read on their own (Module.ReadSenders).
+	}
 	if reports, err := reportsQuota(ctx, m.cipher, m.providerCatalog, integ); err != nil || !reports {
 		return nil, false, err
 	}
@@ -108,9 +122,9 @@ func (m *EmailProvider) quotaReader(ctx context.Context, s *ent.Scoped, integ *e
 // reportsQuota checks the manifest before building an adapter to read the account's quota.
 func reportsQuota(ctx context.Context, cipher *secrets.Cipher, catalog *providercatalog.Module, integ *ent.Integration) (bool, error) {
 	switch integ.Channel {
-	case channels.Email:
+	case channels.Email, channels.WhatsApp:
 	case channels.SMS, channels.Telegram:
-		return false, nil // These Channels have no email quota reader.
+		return false, nil // These Channels report no quota.
 	}
 	if integ.ConnectionID == nil {
 		// A sender with no account has no standing to read (a Built-in provider's: ADR 0327).

@@ -611,6 +611,8 @@ func (s *TelemetrySendingChannel) Decode(d *jx.Decoder) error {
 		*s = TelemetrySendingChannelSMS
 	case TelemetrySendingChannelTelegram:
 		*s = TelemetrySendingChannelTelegram
+	case TelemetrySendingChannelWhatsapp:
+		*s = TelemetrySendingChannelWhatsapp
 	default:
 		*s = TelemetrySendingChannel(v)
 	}

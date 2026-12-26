@@ -127,7 +127,7 @@ func (st Stats) Figures() Figures {
 		// share of the sent texts delivered is its rate; it reports no opens.
 		f.Delivered, f.Undelivered, f.DeliveredRate = &st.Delivered, &st.Undelivered, new(st.DeliveredRate())
 		f.ContentRefused = &st.ContentRefused
-	case channels.Telegram: // Telegram gives only the acceptance (Sent), and cannot tell an open.
+	case channels.Telegram, channels.WhatsApp: // Telegram gives only the acceptance (Sent), and cannot tell an open.
 	}
 	// A Sending window holds the Channel's messages, so it reports the sends judged by a single
 	// zone (channels.Channel.HasSendingWindow).

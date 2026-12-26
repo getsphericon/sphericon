@@ -13,12 +13,12 @@ import (
 )
 
 // capacity is what a message through r spends from: the Provider limit of its Connection, shared by
-// every Integration through it (ADR 0327). A route with no Integration or no Connection has no
-// Provider limit.
+// every Integration through it (ADR 0327), and the Integration's own (ADR 0403). A route with no
+// Integration has no Provider limit.
 func capacity(r Route) providerlimit.Reservation {
 	var res providerlimit.Reservation
-	if r.Integration != nil && r.Integration.ConnectionID != nil {
-		res.ConnectionID, res.Limits = *r.Integration.ConnectionID, r.Limits
+	if r.Integration != nil {
+		res.IntegrationID, res.ConnectionID, res.Limits = r.Integration.ID, lo.FromPtr(r.Integration.ConnectionID), r.Limits
 	}
 	return res
 }

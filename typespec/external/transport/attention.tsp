@@ -14,6 +14,9 @@ enum AttentionKind {
   /** The provider refused the Connection's credentials at send time (a revoked bot token): every send through it, by every Integration of the Connection, is held until the Connection gets working ones (ADR 0327). The item is about the Connection. */
   connectionProviderRefused,
 
+  /** The provider refused one Integration alone, at a check or a send (ADR 0403): a blocked number or account of it, its payment, or a number not connected. Every send through that Integration is held until it is saved again; the other Integrations of its Connection keep sending. The item is about the Integration. */
+  integrationProviderRefused,
+
   /** The app cannot use the stored settings of the Connection (ADR 0349): every send through it, by every Integration of the Connection, is held until the Connection gets a new authorization. The item is about the Connection. */
   connectionSettingsUnusable,
 

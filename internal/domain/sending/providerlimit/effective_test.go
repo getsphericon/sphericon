@@ -45,7 +45,7 @@ func TestEffectiveOfReportsTheLimitSetAndItsSource(t *testing.T) {
 	onlyDay := providerlimit.EffectiveOf(integ(ent.Connection{MaxPerDay: &perDay}, ent.ConnectionProviderState{}))
 	assert.False(t, onlyDay.Unlimited(), "one ceiling is enough to be limited")
 
-	assert.True(t, providerlimit.EffectiveOf(&ent.Integration{}).Unlimited(), "a sender with no Connection has no ceiling of its own")
+	assert.True(t, providerlimit.EffectiveOf(&ent.Integration{Edges: ent.IntegrationEdges{ProviderState: &ent.IntegrationProviderState{}}}).Unlimited(), "a sender with no Connection has no ceiling of its own")
 }
 
 func TestEffectiveOfTakesTheLowestOfManualAndProviderValues(t *testing.T) {
@@ -256,7 +256,9 @@ func TestSendCapDrainIsTheTimeTheBucketTakesToHoldTheMessages(t *testing.T) {
 func integ(set ent.Connection, state ent.ConnectionProviderState) *ent.Integration {
 	set.ID = 1
 	set.Edges.ProviderState = &state
-	return &ent.Integration{ConnectionID: new(int64(1)), Edges: ent.IntegrationEdges{Connection: &set}}
+	return &ent.Integration{ConnectionID: new(int64(1)), Edges: ent.IntegrationEdges{
+		Connection: &set, ProviderState: &ent.IntegrationProviderState{},
+	}}
 }
 
 // A Member should look at an account that holds its senders or that its provider reviews or keeps in a

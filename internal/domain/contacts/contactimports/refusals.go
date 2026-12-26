@@ -81,6 +81,10 @@ func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 			return in, refusedAs(err, validation.Nested(at, fieldname.Value))
 		}
 		var topicID *int64 // only a refusal of a Topic keeps one
+		// Of a WhatsApp refusal only a Suppression is recorded yet.
+		if channel == channels.WhatsApp && v.Refusal != csvimport.RefusalSuppression {
+			return in, ErrUnknownTarget.On(validation.Nested(at, fieldname.Refusal))
+		}
 		switch v.Refusal {
 		case csvimport.RefusalBroadcasts:
 			if !channelstop.AcceptsHand(channel, sendingsource.Broadcasts(), events.UnsubscribedByImported) {
@@ -318,7 +322,7 @@ func (rd reading) settle(r *rowState, cells []string) {
 		case channels.Email:
 			destination = lo.FromPtr(r.in.Email)
 			reachable = destination != ""
-		case channels.SMS:
+		case channels.SMS, channels.WhatsApp:
 			destination = lo.FromPtr(r.in.Phone)
 			reachable = destination != ""
 		case channels.Telegram:
@@ -347,6 +351,8 @@ func (rd reading) settle(r *rowState, cells []string) {
 				r.in.EngagementTracking.SMS = ob
 			case channels.Telegram:
 				// No tracking column is of Telegram (checkedTracking).
+			case channels.WhatsApp:
+				// No tracking column is of WhatsApp (checkedTracking).
 			}
 		case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,
 			csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided, csvimport.KindTime:
@@ -376,6 +382,8 @@ func (rd reading) consent(r *rowState, f pendingFact, cells []string, at time.Ti
 		r.in.SMSConsent = &evidence
 	case channels.Telegram:
 		// No consent column is of Telegram (checkedConsent).
+	case channels.WhatsApp:
+		// No consent column is of WhatsApp (checkedConsent).
 	}
 }
 

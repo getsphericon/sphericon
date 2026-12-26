@@ -319,7 +319,7 @@ func keepsSender(schema *providercatalog.Schema, channel channels.Channel, store
 		return false
 	}
 	switch channel {
-	case channels.Email, channels.Telegram:
+	case channels.Email, channels.Telegram, channels.WhatsApp:
 	case channels.SMS:
 		options := schema.Properties[schema.AddressField(selected)].Options
 		exclusive := options != nil && options.Exclusive

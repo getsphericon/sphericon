@@ -256,6 +256,8 @@ func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 		return e, nil
 	case channels.Telegram:
 		// A Binding is Telegram's opt-in: no Confirmation is recorded on it, so it has no consent Event.
+	case channels.WhatsApp:
+		// No WhatsApp Confirmation is recorded yet (confirmable).
 	}
 	return nil, fmt.Errorf("record confirmation: no consent Event on channel %q", g.channel)
 }

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -66,6 +67,8 @@ type IntegrationEdges struct {
 	TestSendReceipts []*TestSendReceipt `json:"test_send_receipts,omitempty"`
 	// ProviderState holds the value of the provider_state edge.
 	ProviderState *IntegrationProviderState `json:"provider_state,omitempty"`
+	// Limiter holds the value of the limiter edge.
+	Limiter *IntegrationLimiter `json:"limiter,omitempty"`
 	// CapturedMessages holds the value of the captured_messages edge.
 	CapturedMessages []*CapturedMessage `json:"captured_messages,omitempty"`
 	// Bindings holds the value of the bindings edge.
@@ -78,7 +81,7 @@ type IntegrationEdges struct {
 	KeyRotations []*IntegrationKeyRotation `json:"key_rotations,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [10]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -123,10 +126,21 @@ func (e IntegrationEdges) ProviderStateOrErr() (*IntegrationProviderState, error
 	return nil, &NotLoadedError{edge: "provider_state"}
 }
 
+// LimiterOrErr returns the Limiter value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e IntegrationEdges) LimiterOrErr() (*IntegrationLimiter, error) {
+	if e.Limiter != nil {
+		return e.Limiter, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: integrationlimiter.Label}
+	}
+	return nil, &NotLoadedError{edge: "limiter"}
+}
+
 // CapturedMessagesOrErr returns the CapturedMessages value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.CapturedMessages, nil
 	}
 	return nil, &NotLoadedError{edge: "captured_messages"}
@@ -135,7 +149,7 @@ func (e IntegrationEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
 // BindingsOrErr returns the Bindings value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) BindingsOrErr() ([]*Binding, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.Bindings, nil
 	}
 	return nil, &NotLoadedError{edge: "bindings"}
@@ -144,7 +158,7 @@ func (e IntegrationEdges) BindingsOrErr() ([]*Binding, error) {
 // StartTokensOrErr returns the StartTokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) StartTokensOrErr() ([]*StartToken, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[7] {
 		return e.StartTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "start_tokens"}
@@ -153,7 +167,7 @@ func (e IntegrationEdges) StartTokensOrErr() ([]*StartToken, error) {
 // EnvelopesOrErr returns the Envelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) EnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[8] {
 		return e.Envelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "envelopes"}
@@ -162,7 +176,7 @@ func (e IntegrationEdges) EnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
 // KeyRotationsOrErr returns the KeyRotations value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) KeyRotationsOrErr() ([]*IntegrationKeyRotation, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[9] {
 		return e.KeyRotations, nil
 	}
 	return nil, &NotLoadedError{edge: "key_rotations"}
@@ -320,6 +334,11 @@ func (_m *Integration) QueryTestSendReceipts() *TestSendReceiptQuery {
 // QueryProviderState queries the "provider_state" edge of the Integration entity.
 func (_m *Integration) QueryProviderState() *IntegrationProviderStateQuery {
 	return NewIntegrationClient(_m.config).QueryProviderState(_m)
+}
+
+// QueryLimiter queries the "limiter" edge of the Integration entity.
+func (_m *Integration) QueryLimiter() *IntegrationLimiterQuery {
+	return NewIntegrationClient(_m.config).QueryLimiter(_m)
 }
 
 // QueryCapturedMessages queries the "captured_messages" edge of the Integration entity.

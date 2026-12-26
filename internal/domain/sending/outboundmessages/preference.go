@@ -56,7 +56,7 @@ func Preference(m PreferenceMessage) Request {
 		req.Content = EmailContent{
 			Subject: sender.Subject, Body: sender.Intro, FromEmail: sender.FromEmail, FromName: sender.FromName,
 		}
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		// Preference messages go only to email and Telegram.
 	}
 	return req

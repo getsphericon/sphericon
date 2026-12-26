@@ -150,6 +150,9 @@ func (m OptOutMember) Problem() (field string, why OptOutProblem) {
 			return "sendingSource", OptOutForEverythingOnly
 		}
 	case channels.Email:
+	case channels.WhatsApp:
+		// No WhatsApp opt-out is recorded yet.
+		return "channel", OptOutUnknownChannel
 	}
 	return "", OptOutRecordable
 }

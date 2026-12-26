@@ -53,7 +53,7 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 		return fmt.Errorf("erase engagement tracking consent: %w", err)
 	}
 	switch in.Channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return hashRefusals(ctx, s, in.Destinations)
 	case channels.Email, channels.Telegram: // Refusals keep their original keys.
 	}

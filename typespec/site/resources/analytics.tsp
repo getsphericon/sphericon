@@ -379,6 +379,7 @@ enum SiteAnalyticsChannel {
   email,
   telegram,
   sms,
+  whatsapp,
 }
 
 /** The part of a period's credited revenue whose credited click was on one Channel (ADR 0211) */

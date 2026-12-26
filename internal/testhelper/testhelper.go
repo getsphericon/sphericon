@@ -218,6 +218,10 @@ type TestEnv struct {
 	// the texts it accepted.
 	SMS *FakeSMS
 
+	// Meta is the Graph API the WhatsApp adapter is pointed at: set what a number reports, refuse a
+	// token or a number with Meta's error code, read the requests.
+	Meta *FakeMeta
+
 	PrivateRelay *FakeRelayRanges
 
 	// Confirmations records the subscription URLs an adapter's confirm action fetched.
@@ -674,9 +678,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	fakeSES := &FakeSES{}
 	botAPI := telegramtest.New(t)
 	fakeSMS := newFakeSMS()
-	cfg.ProviderOptions = offlineProviderOptions(t, botAPI.URL())
-	relay := &FakeRelayRanges{}
-	confirmations := &Confirmations{}
+	fakeMeta := newFakeMeta(t)
+	cfg.ProviderOptions = offlineProviderOptions(t, botAPI.URL(), fakeMeta.server.URL)
+	relay, confirmations := &FakeRelayRanges{}, &Confirmations{}
 
 	injector := app.Container(&cfg)
 	st.edition(injector)
@@ -796,6 +800,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		SES:           fakeSES,
 		Telegram:      botAPI,
 		SMS:           fakeSMS,
+		Meta:          fakeMeta,
 		PrivateRelay:  relay,
 		Confirmations: confirmations,
 	}
@@ -1069,7 +1074,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	tb.Helper()
 	cfg := workerConfig(injector)
 	add(tb, p, sqlDB, cfg, jobs.NewSweepConnectionSettingsWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewRefreshConnectionQuotaWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.EmailProvider](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewRefreshConnectionQuotaWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.EmailProvider](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewReleaseWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewVerifySendingDomainWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewReadSendingDomainEnvelopeWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
@@ -1161,10 +1166,11 @@ func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string, keep ...strin
 	return fixtures.LoadKeepingSequences(context.Background(), txDB, cipher, empty)
 }
 
-func offlineProviderOptions(t *testing.T, botURL string) string {
+func offlineProviderOptions(t *testing.T, botURL, metaURL string) string {
 	t.Helper()
 	options, err := json.Marshal(map[string]map[string]any{
 		"telegram": {"apiURL": botURL},
+		"meta":     {"endpoint": metaURL},
 		"smtp":     {"allowPrivateHosts": true},
 	})
 	require.NoError(t, err)

@@ -327,6 +327,8 @@ func (c *ConverterImpl) AnalyticsChannelToResource(source channels.Channel) site
 		siteapiSiteAnalyticsChannel = site.SiteAnalyticsChannelSMS
 	case channels.Telegram:
 		siteapiSiteAnalyticsChannel = site.SiteAnalyticsChannelTelegram
+	case channels.WhatsApp:
+		siteapiSiteAnalyticsChannel = site.SiteAnalyticsChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -676,6 +678,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindEventSourceQuiet
 	case needsattentionreport.KindIntegrationNoInboundAdapter:
 		siteapiAttentionKind = site.AttentionKindIntegrationNoInboundAdapter
+	case needsattentionreport.KindIntegrationProviderRefused:
+		siteapiAttentionKind = site.AttentionKindIntegrationProviderRefused
 	case needsattentionreport.KindIntegrationSilentIngestHook:
 		siteapiAttentionKind = site.AttentionKindIntegrationSilentIngestHook
 	case needsattentionreport.KindMailboxProviderRejectsSendingDomain:
@@ -1516,6 +1520,8 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) site
 		siteapiBroadcastChannel = site.BroadcastChannelSMS
 	case channels.Telegram:
 		siteapiBroadcastChannel = site.BroadcastChannelTelegram
+	case channels.WhatsApp:
+		siteapiBroadcastChannel = site.BroadcastChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1939,6 +1945,8 @@ func (c *ConverterImpl) ChannelStateChannelToResource(source channels.Channel) s
 		siteapiChannelStateChannel = site.ChannelStateChannelSMS
 	case channels.Telegram:
 		siteapiChannelStateChannel = site.ChannelStateChannelTelegram
+	case channels.WhatsApp:
+		siteapiChannelStateChannel = site.ChannelStateChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2177,6 +2185,10 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *s
 		siteapiConnectionCheck.Warnings[m] = c.SenderWarningToResource(source.Warnings[m])
 	}
 	siteapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
+	siteapiConnectionCheck.Senders = make([]site.ConnectionSenderCheck, len(source.Senders))
+	for n := 0; n < len(source.Senders); n++ {
+		siteapiConnectionCheck.Senders[n] = c.ConnectionSenderCheckToResource(source.Senders[n])
+	}
 	return &siteapiConnectionCheck
 }
 func (c *ConverterImpl) ConnectionCheckStateToResource(source accountcheck.CheckState) site.ConnectionCheckState {
@@ -2349,6 +2361,16 @@ func (c *ConverterImpl) ConnectionResourceAccessToResource(source connections.Re
 	siteapiConnectionResourceAccess.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	siteapiConnectionResourceAccess.Issue = optCheckIssue(c, source.Issue)
 	return siteapiConnectionResourceAccess
+}
+func (c *ConverterImpl) ConnectionSenderCheckToResource(source connections.SenderCheck) site.ConnectionSenderCheck {
+	var siteapiConnectionSenderCheck site.ConnectionSenderCheck
+	siteapiConnectionSenderCheck.IntegrationID = EntityID(source.IntegrationID)
+	siteapiConnectionSenderCheck.Name = source.Name
+	siteapiConnectionSenderCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
+	siteapiConnectionSenderCheck.Issue = optCheckIssue(c, source.Issue)
+	siteapiConnectionSenderCheck.PerSecond = nilInt32(source.PerSecond)
+	siteapiConnectionSenderCheck.PerDay = nilInt32(source.PerDay)
+	return siteapiConnectionSenderCheck
 }
 func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) site.ConnectionSender {
 	var siteapiConnectionSender site.ConnectionSender
@@ -2636,6 +2658,8 @@ func (c *ConverterImpl) ContactImportConsentChannel(source channels.Channel) sit
 		siteapiContactImportConsentChannel = site.ContactImportConsentChannelSMS
 	case channels.Telegram:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case channels.WhatsApp:
+		siteapiContactImportConsentChannel = site.ContactImportConsentChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2817,6 +2841,8 @@ func (c *ConverterImpl) ContactImportRefusalChannel(source channels.Channel) sit
 		siteapiContactImportRefusalChannel = site.ContactImportRefusalChannelSMS
 	case channels.Telegram:
 		siteapiContactImportRefusalChannel = site.ContactImportRefusalChannelTelegram
+	case channels.WhatsApp:
+		siteapiContactImportRefusalChannel = site.ContactImportRefusalChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3778,6 +3804,8 @@ func (c *ConverterImpl) EngagementTrackingChannelToResource(source channels.Chan
 		siteapiEngagementTrackingChannel = site.EngagementTrackingChannelSMS
 	case channels.Telegram:
 		siteapiEngagementTrackingChannel = site.EngagementTrackingChannelTelegram
+	case channels.WhatsApp:
+		siteapiEngagementTrackingChannel = site.EngagementTrackingChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4218,6 +4246,8 @@ func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) s
 		siteapiFrequencyCapChannel = site.FrequencyCapChannelSMS
 	case channels.Telegram:
 		siteapiFrequencyCapChannel = site.FrequencyCapChannelTelegram
+	case channels.WhatsApp:
+		siteapiFrequencyCapChannel = site.FrequencyCapChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4497,6 +4527,8 @@ func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) si
 		siteapiIntegrationChannel = site.IntegrationChannelSMS
 	case channels.Telegram:
 		siteapiIntegrationChannel = site.IntegrationChannelTelegram
+	case channels.WhatsApp:
+		siteapiIntegrationChannel = site.IntegrationChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4541,6 +4573,8 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 		siteapiSiteIntegrationResource.IsDefault = *pBool2
 	}
 	siteapiSiteIntegrationResource.ConnectionHold = connectionHold(c, source.ConnectionHold)
+	siteapiSiteIntegrationResource.SenderHold = connectionHold(c, source.SenderHold)
+	siteapiSiteIntegrationResource.ThroughputPerSecond = nilInt32(source.PerSecond)
 	siteapiSiteIntegrationResource.BuiltIn = source.BuiltIn
 	siteapiSiteIntegrationResource.NeedsAttention = source.NeedsAttention
 	siteapiSiteIntegrationConfig, err := integrationConfig(c, source.Config)
@@ -5896,6 +5930,8 @@ func (c *ConverterImpl) PreferenceChannelToResource(source channels.Channel) sit
 		siteapiSitePreferenceChannel = site.SitePreferenceChannelSMS
 	case channels.Telegram:
 		siteapiSitePreferenceChannel = site.SitePreferenceChannelTelegram
+	case channels.WhatsApp:
+		siteapiSitePreferenceChannel = site.SitePreferenceChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -6096,6 +6132,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		siteapiProviderCapability = site.ProviderCapabilitySMSSend
 	case providercatalog.CapabilityTelegramBot:
 		siteapiProviderCapability = site.ProviderCapabilityTelegramBot
+	case providercatalog.CapabilityWhatsAppSend:
+		siteapiProviderCapability = site.ProviderCapabilityWhatsappSend
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -7374,6 +7412,8 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 		siteapiSendingWindowChannel = site.SendingWindowChannelSMS
 	case channels.Telegram:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case channels.WhatsApp:
+		siteapiSendingWindowChannel = site.SendingWindowChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -8003,6 +8043,8 @@ func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) si
 		siteapiSuppressionChannel = site.SuppressionChannelSMS
 	case channels.Telegram:
 		siteapiSuppressionChannel = site.SuppressionChannelTelegram
+	case channels.WhatsApp:
+		siteapiSuppressionChannel = site.SuppressionChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

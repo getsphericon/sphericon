@@ -138,7 +138,7 @@ func (m *UseCase) channelRows(ctx context.Context, s *ent.Scoped, days reportday
 	if err != nil {
 		return nil, err
 	}
-	all := channels.All()
+	all := reportedChannels()
 	// Each Channel's own unsubscribe action, from the exhaustive switch Subscribed people reads too.
 	unsubscribes := lo.Map(all, func(ch channels.Channel, _ int) string {
 		_, unsubscribed := subscriptionActions(ch)

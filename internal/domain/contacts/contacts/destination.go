@@ -41,7 +41,7 @@ func (m *DestinationReads) Holds(ctx context.Context, s *ent.Scoped, target link
 	switch target.Channel {
 	case channels.Email:
 		return m.holdsEmail(ctx, s, emailaddress.Address(target.Destination))
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return m.holdsPhone(ctx, s, target.Destination)
 	case channels.Telegram:
 		ids, err := bindings.NewReads().TelegramUserContacts(ctx, s, target.Destination)

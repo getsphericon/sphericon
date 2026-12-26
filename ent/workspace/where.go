@@ -3562,6 +3562,29 @@ func HasConnectionLimitersWith(preds ...predicate.ConnectionLimiter) predicate.W
 	})
 }
 
+// HasIntegrationLimiters applies the HasEdge predicate on the "integration_limiters" edge.
+func HasIntegrationLimiters() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, IntegrationLimitersTable, IntegrationLimitersColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasIntegrationLimitersWith applies the HasEdge predicate on the "integration_limiters" edge with a given conditions (other predicates).
+func HasIntegrationLimitersWith(preds ...predicate.IntegrationLimiter) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newIntegrationLimitersStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasSendCapLimiters applies the HasEdge predicate on the "send_cap_limiters" edge.
 func HasSendCapLimiters() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

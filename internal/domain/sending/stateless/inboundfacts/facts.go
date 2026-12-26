@@ -122,6 +122,9 @@ const SMSChannel Channel = "sms"
 // TelegramChannel is the Channel of a message to a Telegram bot.
 const TelegramChannel Channel = "telegram"
 
+// WhatsAppChannel is the Channel of a WhatsApp message.
+const WhatsAppChannel Channel = "whatsapp"
+
 // ChannelOf is the Inbound Channel of a Channel sphericon builds.
 func ChannelOf(c kernelchannels.Channel) Channel {
 	switch c {
@@ -131,6 +134,8 @@ func ChannelOf(c kernelchannels.Channel) Channel {
 		return SMSChannel
 	case kernelchannels.Telegram:
 		return TelegramChannel
+	case kernelchannels.WhatsApp:
+		return WhatsAppChannel
 	}
 	panic("inbound: unknown Channel " + string(c))
 }
@@ -139,7 +144,7 @@ func ChannelOf(c kernelchannels.Channel) Channel {
 // here: the Ingest hook drops a message whose Channel is not its Integration's.
 // The Channels sphericon builds are the kernel's; the others are named here until they are built.
 var channels = []Channel{
-	EmailChannel, SMSChannel, "whatsapp", TelegramChannel,
+	EmailChannel, SMSChannel, WhatsAppChannel, TelegramChannel,
 	"web_push", "mobile_push",
 }
 

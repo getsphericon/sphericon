@@ -151,6 +151,7 @@ func severitiesOf(kind Kind) []Severity {
 	case KindSendingDomainEnvelopeBroken:
 		return lo.Uniq(lo.Values(severityOnMXFailure))
 	case KindSendingDomainVerificationLost, KindConnectionSettingsUnusable, KindConnectionProviderStopped, KindConnectionProviderRefused,
+		KindIntegrationProviderRefused,
 		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing, KindConsentStatementMissing:
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
@@ -265,6 +266,7 @@ func (m *UseCase) readers() []reader {
 		{m.brokenEnvelopes, []Kind{KindSendingDomainEnvelopeBroken}},
 		{m.connectionStandings, []Kind{KindConnectionSettingsUnusable, KindConnectionProviderRefused, KindConnectionProviderStopped,
 			KindConnectionProviderProbation, KindConnectionProviderSandbox}},
+		{m.integrationsRefused, []Kind{KindIntegrationProviderRefused}},
 		{m.notOffered, []Kind{KindConnectionImportStreamNotOffered, KindConnectionTopicNotOffered}},
 		{m.providerLimitSpent, []Kind{KindProviderLimitSpent}},
 		{m.integrationsWithoutInboundAdapter, []Kind{KindIntegrationNoInboundAdapter}},
@@ -402,6 +404,20 @@ func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) 
 		if standing.Sandbox {
 			items = append(items, Item{Kind: KindConnectionProviderSandbox, Count: 1, Subject: subject})
 		}
+	}
+	return items, nil
+}
+
+// integrationsRefused reads the live Integrations the provider refused on their own (ADR 0403): one
+// item each, apart from the item of a refusal of their Connection.
+func (m *UseCase) integrationsRefused(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	integs, err := m.integrations.Refused(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	items := integrationItems(integs, KindIntegrationProviderRefused)
+	for i, integ := range integs {
+		items[i].Since = integ.Edges.ProviderState.ProviderRefusedAt
 	}
 	return items, nil
 }

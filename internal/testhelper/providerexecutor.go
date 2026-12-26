@@ -180,7 +180,7 @@ func remoteProviderFixture(t *testing.T, options string, fakeSMS *FakeSMS, certs
 	t.Cleanup(func() { require.NoError(t, conn.Close()) })
 	router, err := providerexecutor.New(providerexec.NewRegistry(),
 		map[string]providerexec.Executor{fixtureService: providerexec.NewRemote(conn)},
-		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"telegram": fixtureService, "vonage": fixtureService, SMSProviderID: fixtureService, sharedses.ID: fixtureService, smtp.ID: fixtureService, smtp.MailgunID: fixtureService, smtp.PostmarkID: fixtureService}})
+		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"telegram": fixtureService, "vonage": fixtureService, MetaProviderID: fixtureService, SMSProviderID: fixtureService, sharedses.ID: fixtureService, smtp.ID: fixtureService, smtp.MailgunID: fixtureService, smtp.PostmarkID: fixtureService}})
 	require.NoError(t, err)
 	return router
 }

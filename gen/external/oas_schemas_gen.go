@@ -2991,6 +2991,7 @@ const (
 	AttentionKindSendingDomainEnvelopeBroken         AttentionKind = "sendingDomainEnvelopeBroken"
 	AttentionKindConnectionProviderStopped           AttentionKind = "connectionProviderStopped"
 	AttentionKindConnectionProviderRefused           AttentionKind = "connectionProviderRefused"
+	AttentionKindIntegrationProviderRefused          AttentionKind = "integrationProviderRefused"
 	AttentionKindConnectionSettingsUnusable          AttentionKind = "connectionSettingsUnusable"
 	AttentionKindConnectionImportStreamNotOffered    AttentionKind = "connectionImportStreamNotOffered"
 	AttentionKindConnectionTopicNotOffered           AttentionKind = "connectionTopicNotOffered"
@@ -3023,6 +3024,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendingDomainEnvelopeBroken,
 		AttentionKindConnectionProviderStopped,
 		AttentionKindConnectionProviderRefused,
+		AttentionKindIntegrationProviderRefused,
 		AttentionKindConnectionSettingsUnusable,
 		AttentionKindConnectionImportStreamNotOffered,
 		AttentionKindConnectionTopicNotOffered,
@@ -3059,6 +3061,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindConnectionProviderStopped:
 		return []byte(s), nil
 	case AttentionKindConnectionProviderRefused:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderRefused:
 		return []byte(s), nil
 	case AttentionKindConnectionSettingsUnusable:
 		return []byte(s), nil
@@ -3125,6 +3129,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindConnectionProviderRefused:
 		*s = AttentionKindConnectionProviderRefused
+		return nil
+	case AttentionKindIntegrationProviderRefused:
+		*s = AttentionKindIntegrationProviderRefused
 		return nil
 	case AttentionKindConnectionSettingsUnusable:
 		*s = AttentionKindConnectionSettingsUnusable
@@ -15013,6 +15020,7 @@ const (
 	BroadcastChannelEmail    BroadcastChannel = "email"
 	BroadcastChannelTelegram BroadcastChannel = "telegram"
 	BroadcastChannelSMS      BroadcastChannel = "sms"
+	BroadcastChannelWhatsapp BroadcastChannel = "whatsapp"
 )
 
 // AllValues returns all BroadcastChannel values.
@@ -15021,6 +15029,7 @@ func (BroadcastChannel) AllValues() []BroadcastChannel {
 		BroadcastChannelEmail,
 		BroadcastChannelTelegram,
 		BroadcastChannelSMS,
+		BroadcastChannelWhatsapp,
 	}
 }
 
@@ -15032,6 +15041,8 @@ func (s BroadcastChannel) MarshalText() ([]byte, error) {
 	case BroadcastChannelTelegram:
 		return []byte(s), nil
 	case BroadcastChannelSMS:
+		return []byte(s), nil
+	case BroadcastChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -15049,6 +15060,9 @@ func (s *BroadcastChannel) UnmarshalText(data []byte) error {
 		return nil
 	case BroadcastChannelSMS:
 		*s = BroadcastChannelSMS
+		return nil
+	case BroadcastChannelWhatsapp:
+		*s = BroadcastChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -17391,16 +17405,18 @@ type ChannelStateChannel string
 
 const (
 	ChannelStateChannelEmail    ChannelStateChannel = "email"
-	ChannelStateChannelSMS      ChannelStateChannel = "sms"
 	ChannelStateChannelTelegram ChannelStateChannel = "telegram"
+	ChannelStateChannelSMS      ChannelStateChannel = "sms"
+	ChannelStateChannelWhatsapp ChannelStateChannel = "whatsapp"
 )
 
 // AllValues returns all ChannelStateChannel values.
 func (ChannelStateChannel) AllValues() []ChannelStateChannel {
 	return []ChannelStateChannel{
 		ChannelStateChannelEmail,
-		ChannelStateChannelSMS,
 		ChannelStateChannelTelegram,
+		ChannelStateChannelSMS,
+		ChannelStateChannelWhatsapp,
 	}
 }
 
@@ -17409,9 +17425,11 @@ func (s ChannelStateChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case ChannelStateChannelEmail:
 		return []byte(s), nil
+	case ChannelStateChannelTelegram:
+		return []byte(s), nil
 	case ChannelStateChannelSMS:
 		return []byte(s), nil
-	case ChannelStateChannelTelegram:
+	case ChannelStateChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -17424,11 +17442,14 @@ func (s *ChannelStateChannel) UnmarshalText(data []byte) error {
 	case ChannelStateChannelEmail:
 		*s = ChannelStateChannelEmail
 		return nil
+	case ChannelStateChannelTelegram:
+		*s = ChannelStateChannelTelegram
+		return nil
 	case ChannelStateChannelSMS:
 		*s = ChannelStateChannelSMS
 		return nil
-	case ChannelStateChannelTelegram:
-		*s = ChannelStateChannelTelegram
+	case ChannelStateChannelWhatsapp:
+		*s = ChannelStateChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -18381,6 +18402,10 @@ type ConnectionCheck struct {
 	// What the check found wrong with a setting, by code and property.
 	Warnings       []SenderWarning             `json:"warnings"`
 	AccountBalance OptConnectionAccountBalance `json:"accountBalance"`
+	// What the Provider says of each sender of the account that it is asked about on its own, such as a
+	// WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it
+	// reads, as the hourly read does.
+	Senders []ConnectionSenderCheck `json:"senders"`
 }
 
 // GetAccess returns the value of Access.
@@ -18413,6 +18438,11 @@ func (s *ConnectionCheck) GetAccountBalance() OptConnectionAccountBalance {
 	return s.AccountBalance
 }
 
+// GetSenders returns the value of Senders.
+func (s *ConnectionCheck) GetSenders() []ConnectionSenderCheck {
+	return s.Senders
+}
+
 // SetAccess sets the value of Access.
 func (s *ConnectionCheck) SetAccess(val ConnectionCheckState) {
 	s.Access = val
@@ -18441,6 +18471,11 @@ func (s *ConnectionCheck) SetWarnings(val []SenderWarning) {
 // SetAccountBalance sets the value of AccountBalance.
 func (s *ConnectionCheck) SetAccountBalance(val OptConnectionAccountBalance) {
 	s.AccountBalance = val
+}
+
+// SetSenders sets the value of Senders.
+func (s *ConnectionCheck) SetSenders(val []ConnectionSenderCheck) {
+	s.Senders = val
 }
 
 // What an account check found standing in the account's way.
@@ -19123,6 +19158,84 @@ func (s *ConnectionSender) SetName(val Name) {
 	s.Name = val
 }
 
+// What a check found of one sender of the account.
+// Ref: #/components/schemas/ConnectionSenderCheck
+type ConnectionSenderCheck struct {
+	IntegrationID EntityID `json:"integrationId"`
+	// The Integration's name.
+	Name string `json:"name"`
+	// Whether the sender can send: `unavailable` for a number that is not connected, or one the Provider
+	// refuses.
+	Availability ConnectionCheckState `json:"availability"`
+	// Why it cannot, when the Provider says.
+	Issue OptConnectionCheckIssue `json:"issue"`
+	// The messages a second the Provider takes through this sender; null when it reports none.
+	PerSecond NilInt32 `json:"perSecond"`
+	// The recipients a day the Provider allows the account this sender belongs to; null when it reports
+	// none.
+	PerDay NilInt32 `json:"perDay"`
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *ConnectionSenderCheck) GetIntegrationID() EntityID {
+	return s.IntegrationID
+}
+
+// GetName returns the value of Name.
+func (s *ConnectionSenderCheck) GetName() string {
+	return s.Name
+}
+
+// GetAvailability returns the value of Availability.
+func (s *ConnectionSenderCheck) GetAvailability() ConnectionCheckState {
+	return s.Availability
+}
+
+// GetIssue returns the value of Issue.
+func (s *ConnectionSenderCheck) GetIssue() OptConnectionCheckIssue {
+	return s.Issue
+}
+
+// GetPerSecond returns the value of PerSecond.
+func (s *ConnectionSenderCheck) GetPerSecond() NilInt32 {
+	return s.PerSecond
+}
+
+// GetPerDay returns the value of PerDay.
+func (s *ConnectionSenderCheck) GetPerDay() NilInt32 {
+	return s.PerDay
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *ConnectionSenderCheck) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConnectionSenderCheck) SetName(val string) {
+	s.Name = val
+}
+
+// SetAvailability sets the value of Availability.
+func (s *ConnectionSenderCheck) SetAvailability(val ConnectionCheckState) {
+	s.Availability = val
+}
+
+// SetIssue sets the value of Issue.
+func (s *ConnectionSenderCheck) SetIssue(val OptConnectionCheckIssue) {
+	s.Issue = val
+}
+
+// SetPerSecond sets the value of PerSecond.
+func (s *ConnectionSenderCheck) SetPerSecond(val NilInt32) {
+	s.PerSecond = val
+}
+
+// SetPerDay sets the value of PerDay.
+func (s *ConnectionSenderCheck) SetPerDay(val NilInt32) {
+	s.PerDay = val
+}
+
 // Write-only account settings. Field names come from the installed Provider manifest.
 // Ref: #/components/schemas/ConnectionSettings
 type ConnectionSettings map[string]string
@@ -19509,6 +19622,7 @@ const (
 	ConsentChannelEmail    ConsentChannel = "email"
 	ConsentChannelTelegram ConsentChannel = "telegram"
 	ConsentChannelSMS      ConsentChannel = "sms"
+	ConsentChannelWhatsapp ConsentChannel = "whatsapp"
 )
 
 // AllValues returns all ConsentChannel values.
@@ -19517,6 +19631,7 @@ func (ConsentChannel) AllValues() []ConsentChannel {
 		ConsentChannelEmail,
 		ConsentChannelTelegram,
 		ConsentChannelSMS,
+		ConsentChannelWhatsapp,
 	}
 }
 
@@ -19528,6 +19643,8 @@ func (s ConsentChannel) MarshalText() ([]byte, error) {
 	case ConsentChannelTelegram:
 		return []byte(s), nil
 	case ConsentChannelSMS:
+		return []byte(s), nil
+	case ConsentChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -19545,6 +19662,9 @@ func (s *ConsentChannel) UnmarshalText(data []byte) error {
 		return nil
 	case ConsentChannelSMS:
 		*s = ConsentChannelSMS
+		return nil
+	case ConsentChannelWhatsapp:
+		*s = ConsentChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -27728,16 +27848,18 @@ type EngagementTrackingChannel string
 
 const (
 	EngagementTrackingChannelEmail    EngagementTrackingChannel = "email"
-	EngagementTrackingChannelSMS      EngagementTrackingChannel = "sms"
 	EngagementTrackingChannelTelegram EngagementTrackingChannel = "telegram"
+	EngagementTrackingChannelSMS      EngagementTrackingChannel = "sms"
+	EngagementTrackingChannelWhatsapp EngagementTrackingChannel = "whatsapp"
 )
 
 // AllValues returns all EngagementTrackingChannel values.
 func (EngagementTrackingChannel) AllValues() []EngagementTrackingChannel {
 	return []EngagementTrackingChannel{
 		EngagementTrackingChannelEmail,
-		EngagementTrackingChannelSMS,
 		EngagementTrackingChannelTelegram,
+		EngagementTrackingChannelSMS,
+		EngagementTrackingChannelWhatsapp,
 	}
 }
 
@@ -27746,9 +27868,11 @@ func (s EngagementTrackingChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case EngagementTrackingChannelEmail:
 		return []byte(s), nil
+	case EngagementTrackingChannelTelegram:
+		return []byte(s), nil
 	case EngagementTrackingChannelSMS:
 		return []byte(s), nil
-	case EngagementTrackingChannelTelegram:
+	case EngagementTrackingChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -27761,11 +27885,14 @@ func (s *EngagementTrackingChannel) UnmarshalText(data []byte) error {
 	case EngagementTrackingChannelEmail:
 		*s = EngagementTrackingChannelEmail
 		return nil
+	case EngagementTrackingChannelTelegram:
+		*s = EngagementTrackingChannelTelegram
+		return nil
 	case EngagementTrackingChannelSMS:
 		*s = EngagementTrackingChannelSMS
 		return nil
-	case EngagementTrackingChannelTelegram:
-		*s = EngagementTrackingChannelTelegram
+	case EngagementTrackingChannelWhatsapp:
+		*s = EngagementTrackingChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -32955,16 +33082,18 @@ type FrequencyCapChannel string
 
 const (
 	FrequencyCapChannelEmail    FrequencyCapChannel = "email"
-	FrequencyCapChannelSMS      FrequencyCapChannel = "sms"
 	FrequencyCapChannelTelegram FrequencyCapChannel = "telegram"
+	FrequencyCapChannelSMS      FrequencyCapChannel = "sms"
+	FrequencyCapChannelWhatsapp FrequencyCapChannel = "whatsapp"
 )
 
 // AllValues returns all FrequencyCapChannel values.
 func (FrequencyCapChannel) AllValues() []FrequencyCapChannel {
 	return []FrequencyCapChannel{
 		FrequencyCapChannelEmail,
-		FrequencyCapChannelSMS,
 		FrequencyCapChannelTelegram,
+		FrequencyCapChannelSMS,
+		FrequencyCapChannelWhatsapp,
 	}
 }
 
@@ -32973,9 +33102,11 @@ func (s FrequencyCapChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case FrequencyCapChannelEmail:
 		return []byte(s), nil
+	case FrequencyCapChannelTelegram:
+		return []byte(s), nil
 	case FrequencyCapChannelSMS:
 		return []byte(s), nil
-	case FrequencyCapChannelTelegram:
+	case FrequencyCapChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -32988,11 +33119,14 @@ func (s *FrequencyCapChannel) UnmarshalText(data []byte) error {
 	case FrequencyCapChannelEmail:
 		*s = FrequencyCapChannelEmail
 		return nil
+	case FrequencyCapChannelTelegram:
+		*s = FrequencyCapChannelTelegram
+		return nil
 	case FrequencyCapChannelSMS:
 		*s = FrequencyCapChannelSMS
 		return nil
-	case FrequencyCapChannelTelegram:
-		*s = FrequencyCapChannelTelegram
+	case FrequencyCapChannelWhatsapp:
+		*s = FrequencyCapChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -34814,16 +34948,18 @@ type IntegrationChannel string
 
 const (
 	IntegrationChannelEmail    IntegrationChannel = "email"
-	IntegrationChannelSMS      IntegrationChannel = "sms"
 	IntegrationChannelTelegram IntegrationChannel = "telegram"
+	IntegrationChannelSMS      IntegrationChannel = "sms"
+	IntegrationChannelWhatsapp IntegrationChannel = "whatsapp"
 )
 
 // AllValues returns all IntegrationChannel values.
 func (IntegrationChannel) AllValues() []IntegrationChannel {
 	return []IntegrationChannel{
 		IntegrationChannelEmail,
-		IntegrationChannelSMS,
 		IntegrationChannelTelegram,
+		IntegrationChannelSMS,
+		IntegrationChannelWhatsapp,
 	}
 }
 
@@ -34832,9 +34968,11 @@ func (s IntegrationChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case IntegrationChannelEmail:
 		return []byte(s), nil
+	case IntegrationChannelTelegram:
+		return []byte(s), nil
 	case IntegrationChannelSMS:
 		return []byte(s), nil
-	case IntegrationChannelTelegram:
+	case IntegrationChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -34847,11 +34985,14 @@ func (s *IntegrationChannel) UnmarshalText(data []byte) error {
 	case IntegrationChannelEmail:
 		*s = IntegrationChannelEmail
 		return nil
+	case IntegrationChannelTelegram:
+		*s = IntegrationChannelTelegram
+		return nil
 	case IntegrationChannelSMS:
 		*s = IntegrationChannelSMS
 		return nil
-	case IntegrationChannelTelegram:
-		*s = IntegrationChannelTelegram
+	case IntegrationChannelWhatsapp:
+		*s = IntegrationChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -35099,6 +35240,14 @@ type IntegrationResource struct {
 	// `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection
 	// (ADR 0327); null when nothing holds it.
 	ConnectionHold NilHoldReason `json:"connectionHold"`
+	// Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or
+	// account of it, its payment, or a number not connected, until the Integration is saved again; null
+	// when nothing does. A refusal of the whole account is `connectionHold`.
+	SenderHold NilHoldReason `json:"senderHold"`
+	// The messages a second the Provider takes through this sender, its own Provider limit under its
+	// Connection's (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by
+	// hand.
+	ThroughputPerSecond NilInt32 `json:"throughputPerSecond"`
 	// Provider config (secrets redacted).
 	Config IntegrationConfig `json:"config"`
 	// What is wrong with this sender's settings, by code and property; the caller words it. Empty when
@@ -35162,6 +35311,16 @@ func (s *IntegrationResource) GetIsDefault() bool {
 // GetConnectionHold returns the value of ConnectionHold.
 func (s *IntegrationResource) GetConnectionHold() NilHoldReason {
 	return s.ConnectionHold
+}
+
+// GetSenderHold returns the value of SenderHold.
+func (s *IntegrationResource) GetSenderHold() NilHoldReason {
+	return s.SenderHold
+}
+
+// GetThroughputPerSecond returns the value of ThroughputPerSecond.
+func (s *IntegrationResource) GetThroughputPerSecond() NilInt32 {
+	return s.ThroughputPerSecond
 }
 
 // GetConfig returns the value of Config.
@@ -35242,6 +35401,16 @@ func (s *IntegrationResource) SetIsDefault(val bool) {
 // SetConnectionHold sets the value of ConnectionHold.
 func (s *IntegrationResource) SetConnectionHold(val NilHoldReason) {
 	s.ConnectionHold = val
+}
+
+// SetSenderHold sets the value of SenderHold.
+func (s *IntegrationResource) SetSenderHold(val NilHoldReason) {
+	s.SenderHold = val
+}
+
+// SetThroughputPerSecond sets the value of ThroughputPerSecond.
+func (s *IntegrationResource) SetThroughputPerSecond(val NilInt32) {
+	s.ThroughputPerSecond = val
 }
 
 // SetConfig sets the value of Config.
@@ -54918,6 +55087,7 @@ const (
 	ProviderCapabilityHookSetup         ProviderCapability = "hookSetup"
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
+	ProviderCapabilityWhatsappSend      ProviderCapability = "whatsappSend"
 )
 
 // AllValues returns all ProviderCapability values.
@@ -54928,6 +55098,7 @@ func (ProviderCapability) AllValues() []ProviderCapability {
 		ProviderCapabilityHookSetup,
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
+		ProviderCapabilityWhatsappSend,
 	}
 }
 
@@ -54943,6 +55114,8 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 	case ProviderCapabilityTelegramBot:
 		return []byte(s), nil
 	case ProviderCapabilityEmailSend:
+		return []byte(s), nil
+	case ProviderCapabilityWhatsappSend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -54966,6 +55139,9 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
+		return nil
+	case ProviderCapabilityWhatsappSend:
+		*s = ProviderCapabilityWhatsappSend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -62945,13 +63121,15 @@ func (s *SendingWindow) SetHours(val []SendingWindowHours) {
 type SendingWindowChannel string
 
 const (
-	SendingWindowChannelSMS SendingWindowChannel = "sms"
+	SendingWindowChannelSMS      SendingWindowChannel = "sms"
+	SendingWindowChannelWhatsapp SendingWindowChannel = "whatsapp"
 )
 
 // AllValues returns all SendingWindowChannel values.
 func (SendingWindowChannel) AllValues() []SendingWindowChannel {
 	return []SendingWindowChannel{
 		SendingWindowChannelSMS,
+		SendingWindowChannelWhatsapp,
 	}
 }
 
@@ -62959,6 +63137,8 @@ func (SendingWindowChannel) AllValues() []SendingWindowChannel {
 func (s SendingWindowChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case SendingWindowChannelSMS:
+		return []byte(s), nil
+	case SendingWindowChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -62970,6 +63150,9 @@ func (s *SendingWindowChannel) UnmarshalText(data []byte) error {
 	switch SendingWindowChannel(data) {
 	case SendingWindowChannelSMS:
 		*s = SendingWindowChannelSMS
+		return nil
+	case SendingWindowChannelWhatsapp:
+		*s = SendingWindowChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -67169,6 +67352,7 @@ const (
 	SuppressionChannelEmail    SuppressionChannel = "email"
 	SuppressionChannelTelegram SuppressionChannel = "telegram"
 	SuppressionChannelSMS      SuppressionChannel = "sms"
+	SuppressionChannelWhatsapp SuppressionChannel = "whatsapp"
 )
 
 // AllValues returns all SuppressionChannel values.
@@ -67177,6 +67361,7 @@ func (SuppressionChannel) AllValues() []SuppressionChannel {
 		SuppressionChannelEmail,
 		SuppressionChannelTelegram,
 		SuppressionChannelSMS,
+		SuppressionChannelWhatsapp,
 	}
 }
 
@@ -67188,6 +67373,8 @@ func (s SuppressionChannel) MarshalText() ([]byte, error) {
 	case SuppressionChannelTelegram:
 		return []byte(s), nil
 	case SuppressionChannelSMS:
+		return []byte(s), nil
+	case SuppressionChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -67205,6 +67392,9 @@ func (s *SuppressionChannel) UnmarshalText(data []byte) error {
 		return nil
 	case SuppressionChannelSMS:
 		*s = SuppressionChannelSMS
+		return nil
+	case SuppressionChannelWhatsapp:
+		*s = SuppressionChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

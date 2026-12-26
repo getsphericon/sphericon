@@ -42,6 +42,9 @@ type Value struct {
 type Effective struct {
 	PerSecond Value
 	PerDay    Value
+	// IntegrationPerSecond is the limit of the one Integration (ADR 0403), nil when its Provider
+	// reports none. It is zero for a Connection's own ceilings.
+	IntegrationPerSecond *int
 }
 
 // Standing is what the provider last said about a Connection's account (ADR 0327, ADR 0067): a
@@ -180,16 +183,42 @@ func EffectiveOfConnection(connection *ent.Connection) Effective {
 	}
 }
 
-// EffectiveOf computes the ceilings the Integration is held to: its Connection's (ADR 0327). An
-// Integration with no Connection has none: a Built-in provider's has no account to protect, and a
-// sender of any other Provider with no Connection is held, not limited (ADR 0327). integ is read
-// with its Connection (connectionOf).
+// EffectiveOf computes the ceilings the Integration is held to: its Connection's (ADR 0327), and
+// its own under it where its Provider reports one (ADR 0403). An Integration with no Connection has
+// none of the Connection's: a Built-in provider's has no account to protect, and a sender of any
+// other Provider with no Connection is held, not limited. integ is read with its Connection
+// (connectionOf) and its provider state (integrationStateOf).
 func EffectiveOf(integ *ent.Integration) Effective {
-	connection := connectionOf(integ)
-	if connection == nil {
-		return Effective{}
+	var effective Effective
+	if connection := connectionOf(integ); connection != nil {
+		effective = EffectiveOfConnection(connection)
 	}
-	return EffectiveOfConnection(connection)
+	effective.IntegrationPerSecond = integrationStateOf(integ).ProviderMaxPerSecond
+	return effective
+}
+
+// integrationStateOf is what the provider last said about integ alone (ADR 0403), read through its
+// provider_state edge, which every read that judges a send loads. As StateOf, an edge not loaded
+// is a reader's bug and panics.
+func integrationStateOf(integ *ent.Integration) *ent.IntegrationProviderState {
+	state, err := integ.Edges.ProviderStateOrErr()
+	if err != nil {
+		panic(fmt.Sprintf("providerlimit: Integration %d read without its provider state: %v", integ.ID, err))
+	}
+	return state
+}
+
+// HoldOf is why a send through integ is held by what the provider said: its Connection's standing
+// (Standing.Hold), else a refusal of this Integration alone (ADR 0403); "" when neither holds it.
+// integ is read as EffectiveOf needs it.
+func HoldOf(integ *ent.Integration) holdreason.Reason {
+	if hold := StandingOfSender(integ).Hold(); hold != "" {
+		return hold
+	}
+	if integrationStateOf(integ).ProviderRefusedAt != nil {
+		return holdreason.ProviderRefused
+	}
+	return ""
 }
 
 // enforcementOf is the stored enforcement as the messaging value it was stored from.
@@ -214,7 +243,7 @@ func lowest(manual, provider *int) Value {
 
 // Limits is what the token buckets enforce.
 func (e Effective) Limits() Limits {
-	return Limits{PerSecond: e.PerSecond.Limit, PerDay: e.PerDay.Limit}
+	return Limits{PerSecond: e.PerSecond.Limit, PerDay: e.PerDay.Limit, IntegrationPerSecond: e.IntegrationPerSecond}
 }
 
 // Unlimited reports whether no ceiling applies at all.

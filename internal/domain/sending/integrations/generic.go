@@ -111,7 +111,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 	}
 	var fromName string
 	switch in.Channel {
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		// These senders retain the identity declared by their schema.
 	case channels.Email:
 		if use.BuiltIn {

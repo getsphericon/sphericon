@@ -44,7 +44,7 @@ func (m *Module) FreshLinkTarget(ctx context.Context, s *ent.Scoped, target link
 		bot, err := m.out.PreferenceBot(ctx, s, target, link)
 		fresh.IntegrationID = bot
 		return fresh, err
-	case channels.Email, channels.SMS:
+	case channels.Email, channels.SMS, channels.WhatsApp:
 	}
 	return fresh, nil
 }

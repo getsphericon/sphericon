@@ -54,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
@@ -372,6 +373,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Usage, usage.IDIn),
 		stepOf((*ent.Scoped).Hold, hold.IDIn),
 		stepOf((*ent.Scoped).ConnectionLimiter, connectionlimiter.IDIn),
+		stepOf((*ent.Scoped).IntegrationLimiter, integrationlimiter.IDIn),
 		stepOf((*ent.Scoped).ConnectionImportStream, connectionimportstream.IDIn),
 		stepOf((*ent.Scoped).ConnectionSyncRun, connectionsyncrun.IDIn),
 		stepOf((*ent.Scoped).ConnectionTopicSubscription, connectiontopicsubscription.IDIn),

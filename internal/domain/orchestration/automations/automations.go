@@ -1613,7 +1613,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 		switch step.Channel() {
 		case channels.Email:
 			return true
-		case channels.SMS, channels.Telegram:
+		case channels.SMS, channels.WhatsApp, channels.Telegram:
 		}
 		return false
 	})

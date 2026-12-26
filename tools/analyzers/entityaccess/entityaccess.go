@@ -124,6 +124,7 @@ var owners = map[string]string{
 	"ConnectionImportStream":        connectionsPath,
 	"ConnectionSyncRun":             connectionsPath,
 	"ConnectionLimiter":             "internal/domain/sending/providerlimit",
+	"IntegrationLimiter":            "internal/domain/sending/providerlimit",
 	"ConnectionProviderState":       connectionsPath,
 	"ConnectionSystemState":         connectionsPath,
 	"ConnectionTopicSubscription":   connectionsPath,

@@ -118,7 +118,7 @@ func startLinkBot(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Integrati
 			return nil, ErrBotOff
 		}
 		return row, nil
-	case channels.Email, channels.SMS: // Only a Telegram Integration can own a bot.
+	case channels.Email, channels.SMS, channels.WhatsApp: // Only a Telegram Integration can own a bot.
 	}
 	return nil, ErrNotTelegram
 }

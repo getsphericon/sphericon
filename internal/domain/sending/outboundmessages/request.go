@@ -97,7 +97,7 @@ func ContactDestination(ch channels.Channel, c *ent.Contact) string {
 	switch ch {
 	case channels.Email:
 		return lo.FromPtr(c.Email).String()
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return lo.FromPtr(c.Phone)
 	case channels.Telegram:
 		// A Telegram Destination is a Binding's user id, which the Contact's row does not hold.

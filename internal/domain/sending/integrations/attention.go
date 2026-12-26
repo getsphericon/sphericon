@@ -53,6 +53,14 @@ func (m *Attention) OverProviderLimit(ctx context.Context, s *ent.Scoped) ([]*en
 	}), nil
 }
 
+// Refused reads the live Integrations of the Workspace that the provider refused on their own (ADR
+// 0403), each with its provider state.
+func (m *Attention) Refused(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+	return s.Integration().Query().Where(
+		Live(), integration.HasProviderStateWith(integrationproviderstate.ProviderRefusedAtNotNil()),
+	).WithProviderState().Order(ent.Asc(integration.FieldID)).All(ctx)
+}
+
 // WithoutInboundAdapter reads the enabled email Integrations of the Workspace that name no Inbound
 // adapter, though their provider takes one: no bounce or complaint of their mail comes back (ADR
 // 0232). The Test inbox has no callbacks.

@@ -240,7 +240,7 @@ var (
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
 func ChannelValidator(c channels.Channel) error {
 	switch c {
-	case "email", "telegram", "sms":
+	case "email", "telegram", "sms", "whatsapp":
 		return nil
 	default:
 		return fmt.Errorf("broadcast: invalid enum value for channel field: %q", c)

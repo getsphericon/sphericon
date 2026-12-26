@@ -938,6 +938,8 @@ type Converter interface {
 	// goverter:map Issue | optCheckIssue
 	ConnectionResourceAccessToResource(source connections.ResourceCheck) siteapi.ConnectionResourceAccess
 	// goverter:map Issue | optCheckIssue
+	ConnectionSenderCheckToResource(source connections.SenderCheck) siteapi.ConnectionSenderCheck
+	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
@@ -1055,6 +1057,8 @@ type Converter interface {
 	// goverter:map Inbound | inboundResource
 	// goverter:map LastDeliveryNoticeAt | nilTimestamp
 	// goverter:map ConnectionHold | connectionHold
+	// goverter:map SenderHold | connectionHold
+	// goverter:map PerSecond ThroughputPerSecond
 	// goverter:context canManage
 	// goverter:map . EditableSettings | editableSenderSettings
 	// goverter:map . AttachmentSettings | senderAttachmentSettings

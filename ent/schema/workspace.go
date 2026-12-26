@@ -278,6 +278,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("event_source_identifies", EventSourceIdentify.Type),
 		edge.To("known_hosts", KnownHost.Type),
 		edge.To("connection_limiters", ConnectionLimiter.Type),
+		edge.To("integration_limiters", IntegrationLimiter.Type),
 		edge.To("send_cap_limiters", SendCapLimiter.Type),
 		edge.To("holds", Hold.Type),
 		edge.To("frequency_caps", FrequencyCap.Type),

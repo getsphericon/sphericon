@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -254,6 +255,25 @@ func (_u *IntegrationUpdate) SetProviderState(v *IntegrationProviderState) *Inte
 	return _u.SetProviderStateID(v.ID)
 }
 
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
+func (_u *IntegrationUpdate) SetLimiterID(id int64) *IntegrationUpdate {
+	_u.mutation.SetLimiterID(id)
+	return _u
+}
+
+// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
+func (_u *IntegrationUpdate) SetNillableLimiterID(id *int64) *IntegrationUpdate {
+	if id != nil {
+		_u = _u.SetLimiterID(*id)
+	}
+	return _u
+}
+
+// SetLimiter sets the "limiter" edge to the IntegrationLimiter entity.
+func (_u *IntegrationUpdate) SetLimiter(v *IntegrationLimiter) *IntegrationUpdate {
+	return _u.SetLimiterID(v.ID)
+}
+
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (_u *IntegrationUpdate) AddCapturedMessageIDs(ids ...int64) *IntegrationUpdate {
 	_u.mutation.AddCapturedMessageIDs(ids...)
@@ -364,6 +384,12 @@ func (_u *IntegrationUpdate) RemoveTestSendReceipts(v ...*TestSendReceipt) *Inte
 // ClearProviderState clears the "provider_state" edge to the IntegrationProviderState entity.
 func (_u *IntegrationUpdate) ClearProviderState() *IntegrationUpdate {
 	_u.mutation.ClearProviderState()
+	return _u
+}
+
+// ClearLimiter clears the "limiter" edge to the IntegrationLimiter entity.
+func (_u *IntegrationUpdate) ClearLimiter() *IntegrationUpdate {
+	_u.mutation.ClearLimiter()
 	return _u
 }
 
@@ -687,6 +713,35 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LimiterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   integration.LimiterTable,
+			Columns: []string{integration.LimiterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LimiterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   integration.LimiterTable,
+			Columns: []string{integration.LimiterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1157,6 +1212,25 @@ func (_u *IntegrationUpdateOne) SetProviderState(v *IntegrationProviderState) *I
 	return _u.SetProviderStateID(v.ID)
 }
 
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
+func (_u *IntegrationUpdateOne) SetLimiterID(id int64) *IntegrationUpdateOne {
+	_u.mutation.SetLimiterID(id)
+	return _u
+}
+
+// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
+func (_u *IntegrationUpdateOne) SetNillableLimiterID(id *int64) *IntegrationUpdateOne {
+	if id != nil {
+		_u = _u.SetLimiterID(*id)
+	}
+	return _u
+}
+
+// SetLimiter sets the "limiter" edge to the IntegrationLimiter entity.
+func (_u *IntegrationUpdateOne) SetLimiter(v *IntegrationLimiter) *IntegrationUpdateOne {
+	return _u.SetLimiterID(v.ID)
+}
+
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (_u *IntegrationUpdateOne) AddCapturedMessageIDs(ids ...int64) *IntegrationUpdateOne {
 	_u.mutation.AddCapturedMessageIDs(ids...)
@@ -1267,6 +1341,12 @@ func (_u *IntegrationUpdateOne) RemoveTestSendReceipts(v ...*TestSendReceipt) *I
 // ClearProviderState clears the "provider_state" edge to the IntegrationProviderState entity.
 func (_u *IntegrationUpdateOne) ClearProviderState() *IntegrationUpdateOne {
 	_u.mutation.ClearProviderState()
+	return _u
+}
+
+// ClearLimiter clears the "limiter" edge to the IntegrationLimiter entity.
+func (_u *IntegrationUpdateOne) ClearLimiter() *IntegrationUpdateOne {
+	_u.mutation.ClearLimiter()
 	return _u
 }
 
@@ -1620,6 +1700,35 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LimiterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   integration.LimiterTable,
+			Columns: []string{integration.LimiterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LimiterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   integration.LimiterTable,
+			Columns: []string{integration.LimiterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

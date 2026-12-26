@@ -450,7 +450,11 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 				return err
 			}
 		}
-		if sealed == nil {
+		if err := saveSender(ctx, wl.Scope(), updated.ID, sealed != nil); err != nil {
+			return err
+		}
+		// A sender read on its own is read again after any save, which lifted its refusal (ADR 0403).
+		if sealed == nil && !readsSenders(updated.Channel) {
 			return nil
 		}
 		// A new endpoint: what the provider allows may have changed.
@@ -850,15 +854,23 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, h *hooked
 		return h.connect(ctx, m, ts, c)
 	}
 	generic := config.Generic
-	if generic == nil || !generic.Channel.SetsUpSMSAccount() || c.connectionID == nil {
+	if generic == nil || c.connectionID == nil {
 		return c.plaintext, nil, nil
 	}
-	account, err := m.connections.AuthorizeSMS(ctx, ts, *c.connectionID, false)
-	if err != nil {
-		return nil, nil, err
+	switch generic.Channel {
+	case channels.WhatsApp:
+		plaintext, err = m.claimNumber(ctx, ts, 0, c.plaintext)
+		return plaintext, nil, err
+	case channels.SMS:
+		account, err := m.connections.AuthorizeSMS(ctx, ts, *c.connectionID, false)
+		if err != nil {
+			return nil, nil, err
+		}
+		plaintext, err = m.prepareSMSSender(ctx, ts, 0, account, c.plaintext, *c.key)
+		return plaintext, nil, err
+	case channels.Email, channels.Telegram: // These senders claim nothing at their account.
 	}
-	plaintext, err = m.prepareSMSSender(ctx, ts, 0, account, c.plaintext, *c.key)
-	return plaintext, nil, err
+	return c.plaintext, nil, nil
 }
 
 func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, edit *configEdit) (*int64, error) {
@@ -872,13 +884,42 @@ func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Int
 			return nil, err
 		}
 	}
-	if cfg != nil && cfg.Generic != nil && cfg.Generic.Channel.SetsUpSMSAccount() && connectionID != nil {
-		if err := m.claimEditedSender(ctx, scope, row, *connectionID, edit); err != nil {
-			return nil, err
+	if cfg == nil || cfg.Generic == nil {
+		return connectionID, nil
+	}
+	switch cfg.Generic.Channel {
+	case channels.SMS:
+		if connectionID != nil {
+			if err := m.claimEditedSender(ctx, scope, row, *connectionID, edit); err != nil {
+				return nil, err
+			}
 		}
+	case channels.WhatsApp:
+		if edit.sealed != nil {
+			if err := m.claimEditedNumber(ctx, scope, row.ID, edit); err != nil {
+				return nil, err
+			}
+		}
+	case channels.Email, channels.Telegram: // These senders claim nothing at their account.
 	}
 
 	return connectionID, nil
+}
+
+func (m *Module) claimEditedNumber(ctx context.Context, scope *ent.Scoped, id int64, edit *configEdit) error {
+	raw, err := m.cipher.Decrypt(*edit.sealed)
+	if err != nil {
+		return err
+	}
+	if raw, err = m.claimNumber(ctx, scope, id, raw); err != nil {
+		return err
+	}
+	value, err := m.cipher.Encrypt(raw)
+	if err != nil {
+		return err
+	}
+	edit.sealed = &value
+	return nil
 }
 
 func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, connectionID int64, edit *configEdit) error {

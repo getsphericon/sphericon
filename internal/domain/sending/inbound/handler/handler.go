@@ -82,6 +82,8 @@ func read(reply *v1.VerifyCallbackResponse, channel channels.Channel) (inboundfa
 		return telegramUpdates(reply)
 	case channels.SMS:
 		return smscallback.Read(reply)
+	case channels.WhatsApp:
+		// No WhatsApp callback is received yet.
 	}
 	return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 }

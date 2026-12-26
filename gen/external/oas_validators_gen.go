@@ -1448,6 +1448,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "connectionProviderRefused":
 		return nil
+	case "integrationProviderRefused":
+		return nil
 	case "connectionSettingsUnusable":
 		return nil
 	case "connectionImportStreamNotOffered":
@@ -7080,6 +7082,8 @@ func (s BroadcastChannel) Validate() error {
 		return nil
 	case "sms":
 		return nil
+	case "whatsapp":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -8504,9 +8508,11 @@ func (s ChannelStateChannel) Validate() error {
 	switch s {
 	case "email":
 		return nil
+	case "telegram":
+		return nil
 	case "sms":
 		return nil
-	case "telegram":
+	case "whatsapp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -9159,6 +9165,31 @@ func (s *ConnectionCheck) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Senders {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "senders",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -9611,6 +9642,58 @@ func (s *ConnectionSender) Validate() error {
 	return nil
 }
 
+func (s *ConnectionSenderCheck) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.IntegrationID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "integrationId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Availability.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "availability",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Issue.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "issue",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s ConnectionSettingsFault) Validate() error {
 	switch s {
 	case "unreadable":
@@ -9820,6 +9903,8 @@ func (s ConsentChannel) Validate() error {
 	case "telegram":
 		return nil
 	case "sms":
+		return nil
+	case "whatsapp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -15439,9 +15524,11 @@ func (s EngagementTrackingChannel) Validate() error {
 	switch s {
 	case "email":
 		return nil
+	case "telegram":
+		return nil
 	case "sms":
 		return nil
-	case "telegram":
+	case "whatsapp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -18665,9 +18752,11 @@ func (s FrequencyCapChannel) Validate() error {
 	switch s {
 	case "email":
 		return nil
+	case "telegram":
+		return nil
 	case "sms":
 		return nil
-	case "telegram":
+	case "whatsapp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -19694,9 +19783,11 @@ func (s IntegrationChannel) Validate() error {
 	switch s {
 	case "email":
 		return nil
+	case "telegram":
+		return nil
 	case "sms":
 		return nil
-	case "telegram":
+	case "whatsapp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -19890,6 +19981,24 @@ func (s *IntegrationResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "connectionHold",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SenderHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "senderHold",
 			Error: err,
 		})
 	}
@@ -24698,6 +24807,8 @@ func (s ProviderCapability) Validate() error {
 		return nil
 	case "emailSend":
 		return nil
+	case "whatsappSend":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -29413,6 +29524,8 @@ func (s SendingWindowChannel) Validate() error {
 	switch s {
 	case "sms":
 		return nil
+	case "whatsapp":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -31436,6 +31549,8 @@ func (s SuppressionChannel) Validate() error {
 	case "telegram":
 		return nil
 	case "sms":
+		return nil
+	case "whatsapp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

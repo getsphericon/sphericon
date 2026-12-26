@@ -82,7 +82,7 @@ func DestinationLockKey(s *ent.Scoped, channel channels.Channel, destination str
 		if parsed, err := emailaddress.Parse(destination); err == nil {
 			destination = parsed.String()
 		}
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		if phone.IsE164(destination) {
 			destination = phone.Hash(destination)
 		}
@@ -112,7 +112,7 @@ func ValidDestination(channel channels.Channel, dest string) bool {
 	switch channel {
 	case channels.Telegram:
 		return telegramUserID.MatchString(dest)
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return phone.IsE164(dest)
 	case channels.Email:
 		return dest != ""
@@ -221,7 +221,7 @@ func destinationOf(channel channels.Channel, raw string) (string, error) {
 			return "", ErrDestinationInvalid
 		}
 		return address.String(), nil
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	dest := strings.TrimSpace(raw)
 	if dest == "" {
@@ -243,7 +243,7 @@ func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.
 		if destination, err = destinationOf(channel, destination); err != nil {
 			return nil, err
 		}
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		if strings.TrimSpace(destination) == "" {
 			return nil, ErrDestinationEmpty
 		}

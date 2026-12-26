@@ -69,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -610,6 +611,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"integration_provider_state", "integration_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"integration_provider_state", "integration_id"}]["Integration"] = edgeRef{edge: "provider_state", entity: "IntegrationProviderState"}
+	if serves[column{"integration_limiters", "integration_id"}] == nil {
+		serves[column{"integration_limiters", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"integration_limiters", "integration_id"}]["Integration"] = edgeRef{edge: "limiter", entity: "IntegrationLimiter"}
 	if serves[column{"captured_messages", "integration_id"}] == nil {
 		serves[column{"captured_messages", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -634,6 +639,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"integration_key_rotations", "integration_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"integration_key_rotations", "integration_id"}]["IntegrationKeyRotation"] = edgeRef{edge: "integration", entity: "Integration"}
+	if serves[column{"integration_limiters", "integration_id"}] == nil {
+		serves[column{"integration_limiters", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"integration_limiters", "integration_id"}]["IntegrationLimiter"] = edgeRef{edge: "integration", entity: "Integration"}
 	if serves[column{"integration_provider_state", "integration_id"}] == nil {
 		serves[column{"integration_provider_state", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -61846,6 +61855,21 @@ func (s *Scoped) refusedParentsIntegration(ctx context.Context, err error, ms ..
 	{
 		var ids []int64
 		for _, m := range ms {
+			if id, ok := m.LimiterID(); ok {
+				ids = append(ids, id)
+			}
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.IntegrationLimiter.Query().Where(integrationlimiter.IDIn(ids...), integrationlimiter.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("limiter: IntegrationLimiter: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			ids = append(ids, m.CapturedMessagesIDs()...)
 		}
 		slices.Sort(ids)
@@ -62315,6 +62339,32 @@ func (x *IntegrationScopedCreate) SetProviderState(v *IntegrationProviderState) 
 }
 
 const RoleOf_IntegrationScopedCreate_SetProviderState = RoleStep
+
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
+func (x *IntegrationScopedCreate) SetLimiterID(id int64) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetLimiterID(id) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetLimiterID = RoleStep
+
+// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
+func (x *IntegrationScopedCreate) SetNillableLimiterID(id *int64) *IntegrationScopedCreate {
+	if id != nil {
+		x.SetLimiterID(*id)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetNillableLimiterID = RoleStep
+
+// SetLimiter sets the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedCreate) SetLimiter(v *IntegrationLimiter) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetLimiter(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetLimiter = RoleStep
 
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (x *IntegrationScopedCreate) AddCapturedMessageIDs(ids ...int64) *IntegrationScopedCreate {
@@ -62915,6 +62965,40 @@ func (x *IntegrationScopedUpdateOne) ClearProviderState() *IntegrationScopedUpda
 
 const RoleOf_IntegrationScopedUpdateOne_ClearProviderState = RoleStep
 
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
+func (x *IntegrationScopedUpdateOne) SetLimiterID(id int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetLimiterID(id) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetLimiterID = RoleStep
+
+// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
+func (x *IntegrationScopedUpdateOne) SetNillableLimiterID(id *int64) *IntegrationScopedUpdateOne {
+	if id != nil {
+		x.SetLimiterID(*id)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetNillableLimiterID = RoleStep
+
+// SetLimiter sets the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedUpdateOne) SetLimiter(v *IntegrationLimiter) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetLimiter(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetLimiter = RoleStep
+
+// ClearLimiter clears the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedUpdateOne) ClearLimiter() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearLimiter() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearLimiter = RoleStep
+
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (x *IntegrationScopedUpdateOne) AddCapturedMessageIDs(ids ...int64) *IntegrationScopedUpdateOne {
 	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddCapturedMessageIDs(ids...) })
@@ -63503,6 +63587,40 @@ func (x *IntegrationScopedUpdate) ClearProviderState() *IntegrationScopedUpdate 
 }
 
 const RoleOf_IntegrationScopedUpdate_ClearProviderState = RoleStep
+
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
+func (x *IntegrationScopedUpdate) SetLimiterID(id int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetLimiterID(id) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetLimiterID = RoleStep
+
+// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
+func (x *IntegrationScopedUpdate) SetNillableLimiterID(id *int64) *IntegrationScopedUpdate {
+	if id != nil {
+		x.SetLimiterID(*id)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetNillableLimiterID = RoleStep
+
+// SetLimiter sets the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedUpdate) SetLimiter(v *IntegrationLimiter) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetLimiter(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetLimiter = RoleStep
+
+// ClearLimiter clears the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedUpdate) ClearLimiter() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearLimiter() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearLimiter = RoleStep
 
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (x *IntegrationScopedUpdate) AddCapturedMessageIDs(ids ...int64) *IntegrationScopedUpdate {
@@ -64300,6 +64418,836 @@ const (
 	RoleOf_IntegrationKeyRotationScopedUpdate_Exec   = RoleStep
 )
 
+// IntegrationLimiterScoped reaches IntegrationLimiter entities of one Workspace.
+type IntegrationLimiterScoped struct{ s *Scoped }
+
+// IntegrationLimiter returns the IntegrationLimiter entities of the Workspace.
+func (s *Scoped) IntegrationLimiter() *IntegrationLimiterScoped {
+	return &IntegrationLimiterScoped{s: s}
+}
+
+const (
+	TypeOf_IntegrationLimiterScoped             = TypeWrapper
+	EntityOf_IntegrationLimiterScoped           = "IntegrationLimiter"
+	RoleOf_Scoped_IntegrationLimiter            = RoleNone
+	RoleOf_IntegrationLimiterScoped_Query       = RoleRead
+	RoleOf_IntegrationLimiterScoped_Get         = RoleRead
+	RoleOf_IntegrationLimiterScoped_DeleteOneID = RoleStart
+	RoleOf_IntegrationLimiterScoped_UpdateOneID = RoleStart
+	RoleOf_IntegrationLimiterScoped_Delete      = RoleStart
+	RoleOf_IntegrationLimiterScoped_Create      = RoleStart
+	RoleOf_IntegrationLimiterScoped_CreateBulk  = RoleStart
+	RoleOf_IntegrationLimiterScoped_Update      = RoleStart
+)
+
+// inIntegrationLimiter confines predicates of IntegrationLimiter rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inIntegrationLimiter(ps ...predicate.IntegrationLimiter) []predicate.IntegrationLimiter {
+	return append([]predicate.IntegrationLimiter{integrationlimiter.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a IntegrationLimiter query already confined to the Workspace.
+func (t *IntegrationLimiterScoped) Query() *IntegrationLimiterQuery {
+	return t.s.c.IntegrationLimiter.Query().Where(t.s.inIntegrationLimiter()...)
+}
+
+// Get returns the IntegrationLimiter with the id; a row of another Workspace is not found.
+func (t *IntegrationLimiterScoped) Get(ctx context.Context, id int64) (*IntegrationLimiter, error) {
+	return t.Query().Where(integrationlimiter.ID(id)).Only(ctx)
+}
+
+// writeIntegrationLimiter runs a write of IntegrationLimiter rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeIntegrationLimiter(ctx context.Context, verb string, where []predicate.IntegrationLimiter, unchanged unchangedRows, run func(s *Scoped) (wrote[IntegrationLimiter], error)) error {
+	return refusedReference(s.unrefusedWriteIntegrationLimiter(ctx, verb, where, unchanged, run), "IntegrationLimiter")
+}
+
+// refusedParentsIntegrationLimiter is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// IntegrationLimiter rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsIntegrationLimiter(ctx context.Context, err error, ms ...*IntegrationLimiterMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteIntegrationLimiter is writeIntegrationLimiter before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteIntegrationLimiter(ctx context.Context, verb string, where []predicate.IntegrationLimiter, unchanged unchangedRows, run func(s *Scoped) (wrote[IntegrationLimiter], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// IntegrationLimiterScopedDeleteOne deletes one IntegrationLimiter: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type IntegrationLimiterScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.IntegrationLimiter
+}
+
+// DeleteOneID deletes the IntegrationLimiter with the id; a row of another Workspace is not found.
+func (t *IntegrationLimiterScoped) DeleteOneID(id int64) *IntegrationLimiterScopedDeleteOne {
+	return &IntegrationLimiterScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *IntegrationLimiterScopedDeleteOne) Where(ps ...predicate.IntegrationLimiter) *IntegrationLimiterScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedDeleteOne       = TypeScopedDelete
+	EntityOf_IntegrationLimiterScopedDeleteOne     = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedDeleteOne_Where = RoleStep
+	RoleOf_IntegrationLimiterScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *IntegrationLimiterScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inIntegrationLimiter(x.where...)
+	return x.s.writeIntegrationLimiter(ctx, "delete", append([]predicate.IntegrationLimiter{integrationlimiter.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		return wrote[IntegrationLimiter]{gone: true}, s.c.IntegrationLimiter.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// IntegrationLimiterScopedDelete deletes the IntegrationLimiter rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type IntegrationLimiterScopedDelete struct {
+	s     *Scoped
+	where []predicate.IntegrationLimiter
+}
+
+// Delete deletes the IntegrationLimiter entities of the Workspace that match the predicates.
+func (t *IntegrationLimiterScoped) Delete() *IntegrationLimiterScopedDelete {
+	return &IntegrationLimiterScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *IntegrationLimiterScopedDelete) Where(ps ...predicate.IntegrationLimiter) *IntegrationLimiterScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedDelete       = TypeScopedDelete
+	EntityOf_IntegrationLimiterScopedDelete     = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedDelete_Where = RoleStep
+	RoleOf_IntegrationLimiterScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *IntegrationLimiterScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inIntegrationLimiter(x.where...)
+	var n int
+	err := x.s.writeIntegrationLimiter(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		var err error
+		n, err = s.c.IntegrationLimiter.Delete().Where(where...).Exec(ctx)
+		return wrote[IntegrationLimiter]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// IntegrationLimiterScopedCreate creates a IntegrationLimiter of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type IntegrationLimiterScopedCreate struct {
+	s   *Scoped
+	set []func(*IntegrationLimiterCreate)
+}
+
+// Create starts a IntegrationLimiter in the Workspace.
+func (t *IntegrationLimiterScoped) Create() *IntegrationLimiterScopedCreate {
+	return &IntegrationLimiterScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *IntegrationLimiterScopedCreate) raw(s *Scoped) *IntegrationLimiterCreate {
+	b := s.c.IntegrationLimiter.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *IntegrationLimiterScopedCreate) build(s *Scoped) *IntegrationLimiterCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *IntegrationLimiterScopedCreate) SetCreatedAt(v time.Time) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *IntegrationLimiterScopedCreate) SetNillableCreatedAt(v *time.Time) *IntegrationLimiterScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IntegrationLimiterScopedCreate) SetUpdatedAt(v time.Time) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *IntegrationLimiterScopedCreate) SetNillableUpdatedAt(v *time.Time) *IntegrationLimiterScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *IntegrationLimiterScopedCreate) SetIntegrationID(v int64) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetIntegrationID = RoleStep
+
+// SetSecondTokens sets the "second_tokens" field.
+func (x *IntegrationLimiterScopedCreate) SetSecondTokens(v float64) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetSecondTokens = RoleStep
+
+// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
+func (x *IntegrationLimiterScopedCreate) SetNillableSecondTokens(v *float64) *IntegrationLimiterScopedCreate {
+	if v != nil {
+		x.SetSecondTokens(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetNillableSecondTokens = RoleStep
+
+// SetRefilledAt sets the "refilled_at" field.
+func (x *IntegrationLimiterScopedCreate) SetRefilledAt(v time.Time) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetRefilledAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetRefilledAt = RoleStep
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *IntegrationLimiterScopedCreate) SetIntegration(v *Integration) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetIntegration = RoleStep
+
+const (
+	TypeOf_IntegrationLimiterScopedCreate                        = TypeScopedCreate
+	EntityOf_IntegrationLimiterScopedCreate                      = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedCreate_Save                   = RoleStep
+	RoleOf_IntegrationLimiterScopedCreate_Exec                   = RoleStep
+	RoleOf_IntegrationLimiterScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_IntegrationLimiterScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the IntegrationLimiter.
+func (x *IntegrationLimiterScopedCreate) Save(ctx context.Context) (*IntegrationLimiter, error) {
+	var created *IntegrationLimiter
+	err := x.s.writeIntegrationLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsIntegrationLimiter(ctx, err, b.Mutation())
+			return wrote[IntegrationLimiter]{}, err
+		}
+		return wrote[IntegrationLimiter]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *IntegrationLimiterScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// IntegrationLimiterScopedCreateBulk creates several IntegrationLimiter entities of one Workspace at once.
+type IntegrationLimiterScopedCreateBulk struct {
+	s  *Scoped
+	xs []*IntegrationLimiterScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *IntegrationLimiterScoped) CreateBulk(xs ...*IntegrationLimiterScopedCreate) *IntegrationLimiterScopedCreateBulk {
+	return &IntegrationLimiterScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *IntegrationLimiterScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("IntegrationLimiter: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *IntegrationLimiterScopedCreateBulk) build(s *Scoped) *IntegrationLimiterCreateBulk {
+	builders := make([]*IntegrationLimiterCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.IntegrationLimiter.CreateBulk(builders...)
+}
+
+// Save creates the IntegrationLimiter entities.
+func (b *IntegrationLimiterScopedCreateBulk) Save(ctx context.Context) ([]*IntegrationLimiter, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*IntegrationLimiter
+	err := b.s.writeIntegrationLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsIntegrationLimiter(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[IntegrationLimiter]{}, err
+		}
+		return wrote[IntegrationLimiter]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *IntegrationLimiterScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_IntegrationLimiterScopedCreateBulk                 = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedCreateBulk_Save              = RoleStep
+	RoleOf_IntegrationLimiterScopedCreateBulk_Exec              = RoleStep
+	RoleOf_IntegrationLimiterScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// IntegrationLimiterScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type IntegrationLimiterScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_IntegrationLimiterScopedUpsert   = TypeScopedUpsert
+	EntityOf_IntegrationLimiterScopedUpsert = "IntegrationLimiter"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *IntegrationLimiterScopedUpsert) SetUpdatedAt(v time.Time) *IntegrationLimiterScopedUpsert {
+	u.u.Set(integrationlimiter.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *IntegrationLimiterScopedUpsert) UpdateUpdatedAt() *IntegrationLimiterScopedUpsert {
+	u.u.SetExcluded(integrationlimiter.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetSecondTokens sets the "second_tokens" field.
+func (u *IntegrationLimiterScopedUpsert) SetSecondTokens(v float64) *IntegrationLimiterScopedUpsert {
+	u.u.Set(integrationlimiter.FieldSecondTokens, v)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_SetSecondTokens = RoleStep
+
+// AddSecondTokens adds v to the "second_tokens" field.
+func (u *IntegrationLimiterScopedUpsert) AddSecondTokens(v float64) *IntegrationLimiterScopedUpsert {
+	u.u.Add(integrationlimiter.FieldSecondTokens, v)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_AddSecondTokens = RoleStep
+
+// UpdateSecondTokens sets the "second_tokens" field to the value that was provided on create.
+func (u *IntegrationLimiterScopedUpsert) UpdateSecondTokens() *IntegrationLimiterScopedUpsert {
+	u.u.SetExcluded(integrationlimiter.FieldSecondTokens)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_UpdateSecondTokens = RoleStep
+
+// ClearSecondTokens clears the value of the "second_tokens" field.
+func (u *IntegrationLimiterScopedUpsert) ClearSecondTokens() *IntegrationLimiterScopedUpsert {
+	u.u.SetNull(integrationlimiter.FieldSecondTokens)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_ClearSecondTokens = RoleStep
+
+// SetRefilledAt sets the "refilled_at" field.
+func (u *IntegrationLimiterScopedUpsert) SetRefilledAt(v time.Time) *IntegrationLimiterScopedUpsert {
+	u.u.Set(integrationlimiter.FieldRefilledAt, v)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_SetRefilledAt = RoleStep
+
+// UpdateRefilledAt sets the "refilled_at" field to the value that was provided on create.
+func (u *IntegrationLimiterScopedUpsert) UpdateRefilledAt() *IntegrationLimiterScopedUpsert {
+	u.u.SetExcluded(integrationlimiter.FieldRefilledAt)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_UpdateRefilledAt = RoleStep
+
+// IntegrationLimiterScopedUpsertOne is the "upsert" of one IntegrationLimiter: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type IntegrationLimiterScopedUpsertOne struct {
+	x        *IntegrationLimiterScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*IntegrationLimiterUpsertOne)
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_IntegrationLimiterScopedUpsertOne               = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_Update          = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_Exec            = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *IntegrationLimiterScopedCreate) OnConflictColumns(columns ...string) *IntegrationLimiterScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *IntegrationLimiterScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *IntegrationLimiterScopedUpsertOne {
+	return &IntegrationLimiterScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *IntegrationLimiterScopedUpsertOne) UpdateNewValues() *IntegrationLimiterScopedUpsertOne {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *IntegrationLimiterScopedUpsertOne) Ignore() *IntegrationLimiterScopedUpsertOne {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *IntegrationLimiterScopedUpsertOne) DoNothing() *IntegrationLimiterScopedUpsertOne {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *IntegrationLimiterScopedUpsertOne) Update(set func(*IntegrationLimiterScopedUpsert)) *IntegrationLimiterScopedUpsertOne {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertOne) {
+		r.Update(func(s *IntegrationLimiterUpsert) { set(&IntegrationLimiterScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *IntegrationLimiterScopedUpsertOne) build(s *Scoped) (*IntegrationLimiterUpsertOne, *IntegrationLimiterMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *IntegrationLimiterScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *IntegrationLimiterScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeIntegrationLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsIntegrationLimiter(ctx, err, m)
+			return wrote[IntegrationLimiter]{}, err
+		}
+		return wrote[IntegrationLimiter]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// IntegrationLimiterScopedUpsertBulk is the "upsert" of several IntegrationLimiter entities.
+type IntegrationLimiterScopedUpsertBulk struct {
+	b        *IntegrationLimiterScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*IntegrationLimiterUpsertBulk)
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_IntegrationLimiterScopedUpsertBulk               = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertBulk_Update          = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *IntegrationLimiterScopedCreateBulk) OnConflictColumns(columns ...string) *IntegrationLimiterScopedUpsertBulk {
+	return &IntegrationLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *IntegrationLimiterScopedUpsertBulk) UpdateNewValues() *IntegrationLimiterScopedUpsertBulk {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *IntegrationLimiterScopedUpsertBulk) Ignore() *IntegrationLimiterScopedUpsertBulk {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *IntegrationLimiterScopedUpsertBulk) DoNothing() *IntegrationLimiterScopedUpsertBulk {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *IntegrationLimiterScopedUpsertBulk) Update(set func(*IntegrationLimiterScopedUpsert)) *IntegrationLimiterScopedUpsertBulk {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertBulk) {
+		r.Update(func(s *IntegrationLimiterUpsert) { set(&IntegrationLimiterScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *IntegrationLimiterScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeIntegrationLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[IntegrationLimiter]{}, s.refusedParentsIntegrationLimiter(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// IntegrationLimiterScopedUpdateOne updates one IntegrationLimiter. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type IntegrationLimiterScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.IntegrationLimiter
+	set   []func(*IntegrationLimiterUpdateOne)
+}
+
+// UpdateOneID updates the IntegrationLimiter with the id; a row of another Workspace is not found.
+func (t *IntegrationLimiterScoped) UpdateOneID(id int64) *IntegrationLimiterScopedUpdateOne {
+	return &IntegrationLimiterScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *IntegrationLimiterScopedUpdateOne) Where(ps ...predicate.IntegrationLimiter) *IntegrationLimiterScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IntegrationLimiterScopedUpdateOne) SetUpdatedAt(v time.Time) *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetSecondTokens sets the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdateOne) SetSecondTokens(v float64) *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.SetSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetSecondTokens = RoleStep
+
+// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
+func (x *IntegrationLimiterScopedUpdateOne) SetNillableSecondTokens(v *float64) *IntegrationLimiterScopedUpdateOne {
+	if v != nil {
+		x.SetSecondTokens(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetNillableSecondTokens = RoleStep
+
+// AddSecondTokens adds value to the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdateOne) AddSecondTokens(v float64) *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.AddSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_AddSecondTokens = RoleStep
+
+// ClearSecondTokens clears the value of the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdateOne) ClearSecondTokens() *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.ClearSecondTokens() })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_ClearSecondTokens = RoleStep
+
+// SetRefilledAt sets the "refilled_at" field.
+func (x *IntegrationLimiterScopedUpdateOne) SetRefilledAt(v time.Time) *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.SetRefilledAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetRefilledAt = RoleStep
+
+// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
+func (x *IntegrationLimiterScopedUpdateOne) SetNillableRefilledAt(v *time.Time) *IntegrationLimiterScopedUpdateOne {
+	if v != nil {
+		x.SetRefilledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetNillableRefilledAt = RoleStep
+
+// Save updates the IntegrationLimiter.
+func (x *IntegrationLimiterScopedUpdateOne) Save(ctx context.Context) (*IntegrationLimiter, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *IntegrationLimiterScopedUpdateOne) build(s *Scoped) *IntegrationLimiterUpdateOne {
+	b := s.c.IntegrationLimiter.UpdateOneID(x.id).Where(s.inIntegrationLimiter(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *IntegrationLimiterScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*IntegrationLimiter, error) {
+	where := x.s.inIntegrationLimiter(x.where...)
+	var updated *IntegrationLimiter
+	err := x.s.writeIntegrationLimiter(ctx, verb, append([]predicate.IntegrationLimiter{integrationlimiter.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsIntegrationLimiter(ctx, err, b.Mutation())
+		return wrote[IntegrationLimiter]{rows: []*IntegrationLimiter{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *IntegrationLimiterScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_IntegrationLimiterScopedUpdateOne     = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedUpdateOne_Where = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdateOne_Save  = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdateOne_Exec  = RoleStep
+)
+
+// IntegrationLimiterScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type IntegrationLimiterScopedUpdate struct {
+	s     *Scoped
+	where []predicate.IntegrationLimiter
+	set   []func(*IntegrationLimiterUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the IntegrationLimiter entities of the Workspace that match the predicates.
+func (t *IntegrationLimiterScoped) Update() *IntegrationLimiterScopedUpdate {
+	return &IntegrationLimiterScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *IntegrationLimiterScopedUpdate) Where(ps ...predicate.IntegrationLimiter) *IntegrationLimiterScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *IntegrationLimiterScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *IntegrationLimiterScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(integrationlimiter.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *IntegrationLimiterUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IntegrationLimiterScopedUpdate) SetUpdatedAt(v time.Time) *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetSecondTokens sets the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdate) SetSecondTokens(v float64) *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.SetSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetSecondTokens = RoleStep
+
+// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
+func (x *IntegrationLimiterScopedUpdate) SetNillableSecondTokens(v *float64) *IntegrationLimiterScopedUpdate {
+	if v != nil {
+		x.SetSecondTokens(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetNillableSecondTokens = RoleStep
+
+// AddSecondTokens adds value to the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdate) AddSecondTokens(v float64) *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.AddSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_AddSecondTokens = RoleStep
+
+// ClearSecondTokens clears the value of the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdate) ClearSecondTokens() *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.ClearSecondTokens() })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_ClearSecondTokens = RoleStep
+
+// SetRefilledAt sets the "refilled_at" field.
+func (x *IntegrationLimiterScopedUpdate) SetRefilledAt(v time.Time) *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.SetRefilledAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetRefilledAt = RoleStep
+
+// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
+func (x *IntegrationLimiterScopedUpdate) SetNillableRefilledAt(v *time.Time) *IntegrationLimiterScopedUpdate {
+	if v != nil {
+		x.SetRefilledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetNillableRefilledAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *IntegrationLimiterScopedUpdate) build(s *Scoped) *IntegrationLimiterUpdate {
+	b := s.c.IntegrationLimiter.Update().Where(s.inIntegrationLimiter(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *IntegrationLimiterScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inIntegrationLimiter(x.where...)
+	var n int
+	err := x.s.writeIntegrationLimiter(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsIntegrationLimiter(ctx, err, b.Mutation())
+		return wrote[IntegrationLimiter]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *IntegrationLimiterScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedUpdate        = TypeScopedUpdate
+	EntityOf_IntegrationLimiterScopedUpdate      = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedUpdate_Where  = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdate_Modify = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdate_Save   = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdate_Exec   = RoleStep
+)
+
 // IntegrationProviderStateScoped reaches IntegrationProviderState entities of one Workspace.
 type IntegrationProviderStateScoped struct{ s *Scoped }
 
@@ -64526,6 +65474,60 @@ func (x *IntegrationProviderStateScopedCreate) SetNillableLastDeliveryNoticeAt(v
 
 const RoleOf_IntegrationProviderStateScopedCreate_SetNillableLastDeliveryNoticeAt = RoleStep
 
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedCreate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedCreate {
+	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetProviderMaxPerSecond = RoleStep
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedCreate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderMaxPerSecond = RoleStep
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedCreate) SetProviderMaxPerDay(v int) *IntegrationProviderStateScopedCreate {
+	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetProviderMaxPerDay = RoleStep
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedCreate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderMaxPerDay = RoleStep
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedCreate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateScopedCreate {
+	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderRefusedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetProviderRefusedAt = RoleStep
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedCreate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderRefusedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderRefusedAt = RoleStep
+
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (x *IntegrationProviderStateScopedCreate) SetIntegration(v *Integration) *IntegrationProviderStateScopedCreate {
 	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetIntegration(v) })
@@ -64682,6 +65684,106 @@ func (x *IntegrationProviderStateScopedUpdateOne) ClearLastDeliveryNoticeAt() *I
 
 const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearLastDeliveryNoticeAt = RoleStep
 
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdateOne) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderMaxPerSecond = RoleStep
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderMaxPerSecond = RoleStep
+
+// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdateOne) AddProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.AddProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_AddProviderMaxPerSecond = RoleStep
+
+// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderMaxPerSecond() *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderMaxPerSecond() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderMaxPerSecond = RoleStep
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdateOne) SetProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderMaxPerDay = RoleStep
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderMaxPerDay = RoleStep
+
+// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdateOne) AddProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.AddProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_AddProviderMaxPerDay = RoleStep
+
+// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderMaxPerDay() *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderMaxPerDay() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderMaxPerDay = RoleStep
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderRefusedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderRefusedAt = RoleStep
+
+const SetsState_IntegrationProviderStateScopedUpdateOne_SetProviderRefusedAt = "ProviderRefusedAt"
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderRefusedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderRefusedAt = RoleStep
+
+const SetsState_IntegrationProviderStateScopedUpdateOne_SetNillableProviderRefusedAt = "ProviderRefusedAt"
+
+// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderRefusedAt() *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderRefusedAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderRefusedAt = RoleStep
+
+const ClearsState_IntegrationProviderStateScopedUpdateOne_ClearProviderRefusedAt = "ProviderRefusedAt"
+
 // Save updates the IntegrationProviderState.
 func (x *IntegrationProviderStateScopedUpdateOne) Save(ctx context.Context) (*IntegrationProviderState, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -64797,6 +65899,106 @@ func (x *IntegrationProviderStateScopedUpdate) ClearLastDeliveryNoticeAt() *Inte
 }
 
 const RoleOf_IntegrationProviderStateScopedUpdate_ClearLastDeliveryNoticeAt = RoleStep
+
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderMaxPerSecond = RoleStep
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderMaxPerSecond = RoleStep
+
+// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdate) AddProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.AddProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_AddProviderMaxPerSecond = RoleStep
+
+// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdate) ClearProviderMaxPerSecond() *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderMaxPerSecond() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderMaxPerSecond = RoleStep
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdate) SetProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderMaxPerDay = RoleStep
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderMaxPerDay = RoleStep
+
+// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdate) AddProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.AddProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_AddProviderMaxPerDay = RoleStep
+
+// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdate) ClearProviderMaxPerDay() *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderMaxPerDay() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderMaxPerDay = RoleStep
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedUpdate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderRefusedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderRefusedAt = RoleStep
+
+const SetsState_IntegrationProviderStateScopedUpdate_SetProviderRefusedAt = "ProviderRefusedAt"
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderRefusedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderRefusedAt = RoleStep
+
+const SetsState_IntegrationProviderStateScopedUpdate_SetNillableProviderRefusedAt = "ProviderRefusedAt"
+
+// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedUpdate) ClearProviderRefusedAt() *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderRefusedAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderRefusedAt = RoleStep
+
+const ClearsState_IntegrationProviderStateScopedUpdate_ClearProviderRefusedAt = "ProviderRefusedAt"
 
 // build makes the ent update on the client of s.
 func (x *IntegrationProviderStateScopedUpdate) build(s *Scoped) *IntegrationProviderStateUpdate {

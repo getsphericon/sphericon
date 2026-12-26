@@ -161,6 +161,7 @@ enum ChannelStateChannel {
   email,
   sms,
   telegram,
+  whatsapp,
 }
 enum MessageDeliveryChannel {
   email,

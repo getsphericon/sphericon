@@ -303,6 +303,8 @@ func (c *InputsImpl) BroadcastChannel(source site.BroadcastChannel) channels.Cha
 		channelsChannel = channels.SMS
 	case site.BroadcastChannelTelegram:
 		channelsChannel = channels.Telegram
+	case site.BroadcastChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -396,6 +398,8 @@ func (c *InputsImpl) ChannelStateChannelIn(source site.ChannelStateChannel) chan
 		channelsChannel = channels.SMS
 	case site.ChannelStateChannelTelegram:
 		channelsChannel = channels.Telegram
+	case site.ChannelStateChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -646,6 +650,8 @@ func (c *InputsImpl) ContactImportConsentChannelIn(source site.ContactImportCons
 		channelsChannel = channels.Email
 	case site.ContactImportConsentChannelSMS:
 		channelsChannel = channels.SMS
+	case site.ContactImportConsentChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -706,6 +712,8 @@ func (c *InputsImpl) ContactImportRefusalChannelIn(source site.ContactImportRefu
 		channelsChannel = channels.SMS
 	case site.ContactImportRefusalChannelTelegram:
 		channelsChannel = channels.Telegram
+	case site.ContactImportRefusalChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1012,6 +1020,8 @@ func (c *InputsImpl) EngagementTrackingChannel(source site.EngagementTrackingCha
 		channelsChannel = channels.SMS
 	case site.EngagementTrackingChannelTelegram:
 		channelsChannel = channels.Telegram
+	case site.EngagementTrackingChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1147,6 +1157,8 @@ func (c *InputsImpl) FrequencyCapChannelIn(source site.FrequencyCapChannel) chan
 		channelsChannel = channels.SMS
 	case site.FrequencyCapChannelTelegram:
 		channelsChannel = channels.Telegram
+	case site.FrequencyCapChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1195,6 +1207,8 @@ func (c *InputsImpl) IntegrationChannelIn(source site.IntegrationChannel) channe
 		channelsChannel = channels.SMS
 	case site.IntegrationChannelTelegram:
 		channelsChannel = channels.Telegram
+	case site.IntegrationChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2189,6 +2203,8 @@ func (c *InputsImpl) SendingWindowChannelIn(source site.SendingWindowChannel) ch
 	switch source {
 	case site.SendingWindowChannelSMS:
 		channelsChannel = channels.SMS
+	case site.SendingWindowChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2481,6 +2497,8 @@ func (c *InputsImpl) SuppressionChannel(source site.SuppressionChannel) channels
 		channelsChannel = channels.SMS
 	case site.SuppressionChannelTelegram:
 		channelsChannel = channels.Telegram
+	case site.SuppressionChannelWhatsapp:
+		channelsChannel = channels.WhatsApp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

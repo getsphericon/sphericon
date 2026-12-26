@@ -142,12 +142,22 @@ var _ = db.Declare(
 	db.Fault("engagement_tracking_consents_ws_channel_dest", "every write holds the Destination's consent stamp first and reads the row under it"),
 )
 
-// consentChannels is the Channels whose messages track engagement (ADR 0083), so whose
-// Destinations take a consent, each with the Contact's column holding its Destination: the email
-// address, the phone number in E.164; "" on Telegram, whose Destinations are the user ids the
-// Contact's own Bindings name. Every per-Channel read of a Contact's Destination goes through it.
-var consentChannels = map[channels.Channel]string{
-	channels.Email: contact.FieldEmail, channels.SMS: contact.FieldPhone, channels.Telegram: "",
+// consentColumn tells whether the messages of ch track engagement (ADR 0083), so whether its
+// Destinations take a consent, with the Contact's column holding one: the email address, the phone
+// number in E.164; "" on Telegram, whose Destinations are the user ids the Contact's own Bindings
+// name. Every per-Channel read of a Contact's Destination goes through it.
+func consentColumn(ch channels.Channel) (column string, ok bool) {
+	switch ch {
+	case channels.Email:
+		return contact.FieldEmail, true
+	case channels.SMS:
+		return contact.FieldPhone, true
+	case channels.Telegram:
+		return "", true
+	case channels.WhatsApp:
+		// No WhatsApp consent is recorded yet.
+	}
+	return "", false
 }
 
 // Module records and reads the Engagement tracking consent of a Workspace's Destinations. It
@@ -378,7 +388,7 @@ func (m *Module) checked(in RecordInput) (RecordInput, error) {
 // (unsubscribes.Destination), or this module's refusal of it: a Channel that takes no consent is
 // ErrChannel.
 func destinationOf(channel channels.Channel, raw string) (string, error) {
-	if _, ok := consentChannels[channel]; !ok {
+	if _, ok := consentColumn(channel); !ok {
 		return "", ErrChannel
 	}
 	// The consent's row bounds its Destination: its owner checks the bound, as the opt-outs do.
@@ -455,7 +465,7 @@ func supersededKey(in RecordInput) string {
 // Contact of its first Binding, the one Contact the Event names; a Visitor's Binding reaches no
 // Contact (ADR 0171).
 func (m *Module) holderOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (int64, error) {
-	if column := consentChannels[channel]; column != "" {
+	if column, _ := consentColumn(channel); column != "" {
 		c, err := m.locks.Reference(ctx, s, predicate.Contact(sql.FieldEQ(column, destination)))
 		switch {
 		case ent.IsNotFound(err):

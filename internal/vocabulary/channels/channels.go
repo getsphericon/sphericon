@@ -20,10 +20,13 @@ const (
 	SMS Channel = "sms"
 	// Telegram reaches a person through a Workspace's own Telegram bot.
 	Telegram Channel = "telegram"
+	// WhatsApp reaches a person at their phone number through a business phone number of a
+	// Workspace's own Meta app.
+	WhatsApp Channel = "whatsapp"
 )
 
 // rank is every Channel with its place in the order the columns list them.
-var rank = closedset.Order[Channel]{Email: 0, Telegram: 1, SMS: 2}
+var rank = closedset.Order[Channel]{Email: 0, Telegram: 1, SMS: 2, WhatsApp: 3}
 
 // All is every Channel, in the order the columns list them.
 func All() []Channel { return rank.Members() }
@@ -38,7 +41,7 @@ func (c Channel) Valid() bool { return rank.Has(c) }
 // country: only on a phone Channel (ADR 0134, ADR 0137).
 func (c Channel) TakesCountry() bool {
 	switch c {
-	case SMS:
+	case SMS, WhatsApp:
 		return true
 	case Email, Telegram:
 		return false
@@ -52,7 +55,7 @@ func (c Channel) SetsUpSMSAccount() bool {
 	switch c {
 	case SMS:
 		return true
-	case Email, Telegram:
+	case Email, Telegram, WhatsApp:
 		return false
 	}
 	return false

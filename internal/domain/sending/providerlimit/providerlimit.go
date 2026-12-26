@@ -1,8 +1,9 @@
 // Package providerlimit enforces the send limits a message spends from (no Redis): a Connection's
 // Provider limit (ADR 0023, ADR 0327), two token buckets, per-second and rolling 24 hours, in one
-// connection_limiters row per Connection and shared by every Integration through it; and its
-// Workspace's Send cap (ADR 0067), one rolling 24-hour bucket. A reservation takes one token from
-// every applicable bucket, in Workspace, then Connection order. The scoped
+// connection_limiters row per Connection and shared by every Integration through it; the per-second
+// limit of one Integration whose Provider reports it (ADR 0403), in one integration_limiters row;
+// and its Workspace's Send cap (ADR 0067), one rolling 24-hour bucket. A reservation takes one token from
+// every applicable bucket, in Workspace, then Connection, then Integration order. The scoped
 // updates share a transaction whenever multiple limits apply. A denial reports how long until
 // capacity returns and which limit is short.
 //
@@ -23,6 +24,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -35,13 +37,17 @@ const daySeconds = 86400.0
 // epsilon absorbs floating point drift in the "enough for one token" comparison.
 const epsilon = 1e-9
 
-// Limits are a Connection's ceilings as enforced; a nil field is not limited.
+// Limits are the ceilings a send through one Integration is held to; a nil field is not limited.
 type Limits struct {
+	// PerSecond and PerDay are the Connection's ceilings.
 	PerSecond *int
 	PerDay    *int
+	// IntegrationPerSecond is the limit of the Integration alone, under its Connection's (ADR
+	// 0403): the one its Provider reports for that route.
+	IntegrationPerSecond *int
 }
 
-// Any reports whether at least one ceiling is set.
+// Any reports whether at least one of the Connection's ceilings is set.
 func (l Limits) Any() bool { return l.PerSecond != nil || l.PerDay != nil }
 
 // Interval is the spacing that keeps a stream of messages within the limits: one over
@@ -49,8 +55,10 @@ func (l Limits) Any() bool { return l.PerSecond != nil || l.PerDay != nil }
 // ceiling spread evenly over the day. It is zero when no ceiling is set.
 func (l Limits) Interval() time.Duration {
 	var step time.Duration
-	if l.PerSecond != nil && *l.PerSecond > 0 {
-		step = time.Second / time.Duration(*l.PerSecond)
+	for _, perSecond := range []*int{l.PerSecond, l.IntegrationPerSecond} {
+		if perSecond != nil && *perSecond > 0 {
+			step = max(step, time.Second/time.Duration(*perSecond))
+		}
 	}
 	if l.PerDay != nil && *l.PerDay > 0 {
 		step = max(step, time.Duration(daySeconds)*time.Second/time.Duration(*l.PerDay))
@@ -58,13 +66,15 @@ func (l Limits) Interval() time.Duration {
 	return step
 }
 
-// Reservation is what one message spends from: the Provider limit of its Connection and the Send
-// cap of its Workspace (the scope's).
+// Reservation is what one message spends from: the Provider limit of its Connection, the limit of
+// its Integration and the Send cap of its Workspace (the scope's).
 type Reservation struct {
 	// ConnectionID is the Connection's row; zero for a route with none (a Built-in provider's
 	// sender, a test double), which has no Provider limit.
 	ConnectionID int64
-	// Limits is the Connection's effective Provider limit.
+	// IntegrationID is the Integration's row, which holds the bucket of its own limit.
+	IntegrationID int64
+	// Limits are the effective ceilings of the Connection and the Integration.
 	Limits Limits
 	// SendCap is the Workspace's Send cap in messages per rolling 24 hours; nil when none
 	// applies, which costs no write.
@@ -73,6 +83,11 @@ type Reservation struct {
 
 // connection reports whether the Connection's buckets apply.
 func (r Reservation) connection() bool { return r.ConnectionID != 0 && r.Limits.Any() }
+
+// integration reports whether the Integration has a bucket of its own.
+func (r Reservation) integration() bool {
+	return r.IntegrationID != 0 && r.Limits.IntegrationPerSecond != nil
+}
 
 // Shortfall is a denied reservation: the wait until every short bucket holds a token again, and
 // the limit whose wait is the longest. The zero Shortfall is a granted one.
@@ -118,13 +133,18 @@ func (b *Buckets) Spend(ctx context.Context, s *ent.Scoped, r Reservation) error
 // spend takes from applicable buckets in a fixed order to avoid deadlocks. A guarded take that
 // finds a bucket short rolls back any earlier spends and reads the shortfall after the rollback.
 func spend(ctx context.Context, s *ent.Scoped, tx Tx, r Reservation, now time.Time, guarded bool) (Shortfall, error) {
-	steps := make([]func(*ent.Scoped) (bool, error), 0, 2)
+	steps := make([]func(*ent.Scoped) (bool, error), 0, 3)
 	if r.SendCap != nil {
 		steps = append(steps, func(ts *ent.Scoped) (bool, error) { return takeWorkspace(ctx, ts, *r.SendCap, now, guarded) })
 	}
 	if r.connection() {
 		steps = append(steps, func(ts *ent.Scoped) (bool, error) {
 			return takeConnection(ctx, ts, r.ConnectionID, r.Limits, now, guarded)
+		})
+	}
+	if r.integration() {
+		steps = append(steps, func(ts *ent.Scoped) (bool, error) {
+			return takeIntegration(ctx, ts, r.IntegrationID, *r.Limits.IntegrationPerSecond, now, guarded)
 		})
 	}
 	run := func(ts *ent.Scoped) error {
@@ -174,6 +194,11 @@ func connectionBuckets(l Limits) []bucket {
 		// Capacity is a day's worth of messages, refilled evenly over 24 hours.
 		{column: connectionlimiter.FieldDayTokens, refilledAt: connectionlimiter.FieldRefilledAt, capacity: l.PerDay, periodSeconds: daySeconds},
 	}
+}
+
+// integrationBucket is the bucket of an Integration's own limit: one second's worth of messages.
+func integrationBucket(perSecond int) bucket {
+	return bucket{column: integrationlimiter.FieldSecondTokens, refilledAt: integrationlimiter.FieldRefilledAt, capacity: &perSecond, periodSeconds: 1}
 }
 
 // workspaceBucket is the Send cap's: a day's worth of messages, refilled evenly over 24 hours.
@@ -267,6 +292,30 @@ func takeConnection(ctx context.Context, s *ent.Scoped, connectionID int64, l Li
 	return takeOrCreate(update, ensure, guarded)
 }
 
+// takeIntegration is takeConnection for the bucket of an Integration's own limit.
+func takeIntegration(ctx context.Context, s *ent.Scoped, integrationID int64, perSecond int, now time.Time, guarded bool) (bool, error) {
+	bs := []bucket{integrationBucket(perSecond)}
+	update := func() (int, error) {
+		return s.IntegrationLimiter().Update().
+			Where(integrationlimiter.IntegrationID(integrationID), predicate.IntegrationLimiter(func(sel *entsql.Selector) {
+				if guarded {
+					enough(sel, bs, now)
+				}
+			})).
+			Modify(func(u *ent.ScopedAssign) { assignSpent(u, bs, integrationlimiter.FieldRefilledAt, now) }).
+			Save(ctx)
+	}
+	ensure := func() (bool, error) {
+		return db.Inserted(s.IntegrationLimiter().Create().
+			SetIntegrationID(integrationID).
+			SetRefilledAt(now).
+			OnConflictColumns(integrationlimiter.FieldIntegrationID).
+			DoNothing().
+			Exec(ctx))
+	}
+	return takeOrCreate(update, ensure, guarded)
+}
+
 // takeWorkspace is takeConnection for the Workspace's Send cap bucket.
 func takeWorkspace(ctx context.Context, s *ent.Scoped, sendCap int, now time.Time, guarded bool) (bool, error) {
 	bs := []bucket{workspaceBucket(sendCap)}
@@ -312,6 +361,7 @@ func takeOrCreate(update func() (int, error), ensure func() (bool, error), guard
 // The unique constraints of the limiters (ADR 0106): no client can break them.
 var _ = db.Declare(
 	db.Fault("connection_limiters_connection_id_key", "a limiter is written with ON CONFLICT DO NOTHING, then taken from"),
+	db.Fault("integration_limiters_integration_id_key", "a limiter is written with ON CONFLICT DO NOTHING, then taken from"),
 	db.Fault("sendcaplimiter_workspace_id", "a limiter is written with ON CONFLICT DO NOTHING, then taken from"),
 )
 
@@ -338,6 +388,16 @@ func shortfall(ctx context.Context, s *ent.Scoped, r Reservation, now time.Time)
 		}
 		if row != nil {
 			connectionWait = bucketWait(connectionBuckets(r.Limits), row.SecondTokens, row.DayTokens, row.RefilledAt, now)
+		}
+	}
+	if r.integration() {
+		row, err := s.IntegrationLimiter().Query().Where(integrationlimiter.IntegrationID(r.IntegrationID)).Only(ctx)
+		if err != nil && !ent.IsNotFound(err) {
+			return Shortfall{}, err
+		}
+		if row != nil {
+			// The Provider limit too: the longer of the two waits is the one that counts.
+			connectionWait = max(connectionWait, integrationBucket(*r.Limits.IntegrationPerSecond).secondsUntil(1, row.SecondTokens, row.RefilledAt, now))
 		}
 	}
 	cause := deferralcause.ProviderLimit

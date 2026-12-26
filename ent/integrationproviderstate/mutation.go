@@ -14,17 +14,22 @@ import (
 
 // Mutation represents an operation that mutates the IntegrationProviderState nodes in the graph.
 type Mutation struct {
-	op                      ent.Op
-	typ                     string
-	created_at              *time.Time
-	updated_at              *time.Time
-	last_delivery_notice_at *time.Time
-	clearedFields           map[string]struct{}
-	workspace               *int64
-	clearedworkspace        bool
-	integration             *int64
-	clearedintegration      bool
-	predicates              []predicate.IntegrationProviderState
+	op                         ent.Op
+	typ                        string
+	created_at                 *time.Time
+	updated_at                 *time.Time
+	last_delivery_notice_at    *time.Time
+	provider_max_per_second    *int
+	addprovider_max_per_second *int
+	provider_max_per_day       *int
+	addprovider_max_per_day    *int
+	provider_refused_at        *time.Time
+	clearedFields              map[string]struct{}
+	workspace                  *int64
+	clearedworkspace           bool
+	integration                *int64
+	clearedintegration         bool
+	predicates                 []predicate.IntegrationProviderState
 }
 
 // NewMutation creates a new Mutation for the IntegrationProviderState entity.
@@ -149,6 +154,144 @@ func (m *Mutation) ResetLastDeliveryNoticeAt() {
 	delete(m.clearedFields, FieldLastDeliveryNoticeAt)
 }
 
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (m *Mutation) SetProviderMaxPerSecond(i int) {
+	m.provider_max_per_second = &i
+	m.addprovider_max_per_second = nil
+}
+
+// ProviderMaxPerSecond returns the value of the "provider_max_per_second" field in the mutation.
+func (m *Mutation) ProviderMaxPerSecond() (r int, exists bool) {
+	v := m.provider_max_per_second
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddProviderMaxPerSecond adds i to the "provider_max_per_second" field.
+func (m *Mutation) AddProviderMaxPerSecond(i int) {
+	if m.addprovider_max_per_second != nil {
+		*m.addprovider_max_per_second += i
+	} else {
+		m.addprovider_max_per_second = &i
+	}
+}
+
+// AddedProviderMaxPerSecond returns the value that was added to the "provider_max_per_second" field in this mutation.
+func (m *Mutation) AddedProviderMaxPerSecond() (r int, exists bool) {
+	v := m.addprovider_max_per_second
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
+func (m *Mutation) ClearProviderMaxPerSecond() {
+	m.provider_max_per_second = nil
+	m.addprovider_max_per_second = nil
+	m.clearedFields[FieldProviderMaxPerSecond] = struct{}{}
+}
+
+// ProviderMaxPerSecondCleared returns if the "provider_max_per_second" field was cleared in this mutation.
+func (m *Mutation) ProviderMaxPerSecondCleared() bool {
+	_, ok := m.clearedFields[FieldProviderMaxPerSecond]
+	return ok
+}
+
+// ResetProviderMaxPerSecond resets all changes to the "provider_max_per_second" field.
+func (m *Mutation) ResetProviderMaxPerSecond() {
+	m.provider_max_per_second = nil
+	m.addprovider_max_per_second = nil
+	delete(m.clearedFields, FieldProviderMaxPerSecond)
+}
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (m *Mutation) SetProviderMaxPerDay(i int) {
+	m.provider_max_per_day = &i
+	m.addprovider_max_per_day = nil
+}
+
+// ProviderMaxPerDay returns the value of the "provider_max_per_day" field in the mutation.
+func (m *Mutation) ProviderMaxPerDay() (r int, exists bool) {
+	v := m.provider_max_per_day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddProviderMaxPerDay adds i to the "provider_max_per_day" field.
+func (m *Mutation) AddProviderMaxPerDay(i int) {
+	if m.addprovider_max_per_day != nil {
+		*m.addprovider_max_per_day += i
+	} else {
+		m.addprovider_max_per_day = &i
+	}
+}
+
+// AddedProviderMaxPerDay returns the value that was added to the "provider_max_per_day" field in this mutation.
+func (m *Mutation) AddedProviderMaxPerDay() (r int, exists bool) {
+	v := m.addprovider_max_per_day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
+func (m *Mutation) ClearProviderMaxPerDay() {
+	m.provider_max_per_day = nil
+	m.addprovider_max_per_day = nil
+	m.clearedFields[FieldProviderMaxPerDay] = struct{}{}
+}
+
+// ProviderMaxPerDayCleared returns if the "provider_max_per_day" field was cleared in this mutation.
+func (m *Mutation) ProviderMaxPerDayCleared() bool {
+	_, ok := m.clearedFields[FieldProviderMaxPerDay]
+	return ok
+}
+
+// ResetProviderMaxPerDay resets all changes to the "provider_max_per_day" field.
+func (m *Mutation) ResetProviderMaxPerDay() {
+	m.provider_max_per_day = nil
+	m.addprovider_max_per_day = nil
+	delete(m.clearedFields, FieldProviderMaxPerDay)
+}
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (m *Mutation) SetProviderRefusedAt(t time.Time) {
+	m.provider_refused_at = &t
+}
+
+// ProviderRefusedAt returns the value of the "provider_refused_at" field in the mutation.
+func (m *Mutation) ProviderRefusedAt() (r time.Time, exists bool) {
+	v := m.provider_refused_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
+func (m *Mutation) ClearProviderRefusedAt() {
+	m.provider_refused_at = nil
+	m.clearedFields[FieldProviderRefusedAt] = struct{}{}
+}
+
+// ProviderRefusedAtCleared returns if the "provider_refused_at" field was cleared in this mutation.
+func (m *Mutation) ProviderRefusedAtCleared() bool {
+	_, ok := m.clearedFields[FieldProviderRefusedAt]
+	return ok
+}
+
+// ResetProviderRefusedAt resets all changes to the "provider_refused_at" field.
+func (m *Mutation) ResetProviderRefusedAt() {
+	m.provider_refused_at = nil
+	delete(m.clearedFields, FieldProviderRefusedAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -237,7 +380,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -252,6 +395,15 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.last_delivery_notice_at != nil {
 		fields = append(fields, FieldLastDeliveryNoticeAt)
+	}
+	if m.provider_max_per_second != nil {
+		fields = append(fields, FieldProviderMaxPerSecond)
+	}
+	if m.provider_max_per_day != nil {
+		fields = append(fields, FieldProviderMaxPerDay)
+	}
+	if m.provider_refused_at != nil {
+		fields = append(fields, FieldProviderRefusedAt)
 	}
 	return fields
 }
@@ -271,6 +423,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.IntegrationID()
 	case FieldLastDeliveryNoticeAt:
 		return m.LastDeliveryNoticeAt()
+	case FieldProviderMaxPerSecond:
+		return m.ProviderMaxPerSecond()
+	case FieldProviderMaxPerDay:
+		return m.ProviderMaxPerDay()
+	case FieldProviderRefusedAt:
+		return m.ProviderRefusedAt()
 	}
 	return nil, false
 }
@@ -322,6 +480,27 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLastDeliveryNoticeAt(v)
 		return nil
+	case FieldProviderMaxPerSecond:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderMaxPerSecond(v)
+		return nil
+	case FieldProviderMaxPerDay:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderMaxPerDay(v)
+		return nil
+	case FieldProviderRefusedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderRefusedAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown IntegrationProviderState field %s", name)
 }
@@ -330,6 +509,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
+	if m.addprovider_max_per_second != nil {
+		fields = append(fields, FieldProviderMaxPerSecond)
+	}
+	if m.addprovider_max_per_day != nil {
+		fields = append(fields, FieldProviderMaxPerDay)
+	}
 	return fields
 }
 
@@ -338,6 +523,10 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case FieldProviderMaxPerSecond:
+		return m.AddedProviderMaxPerSecond()
+	case FieldProviderMaxPerDay:
+		return m.AddedProviderMaxPerDay()
 	}
 	return nil, false
 }
@@ -347,6 +536,20 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case FieldProviderMaxPerSecond:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddProviderMaxPerSecond(v)
+		return nil
+	case FieldProviderMaxPerDay:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddProviderMaxPerDay(v)
+		return nil
 	}
 	return fmt.Errorf("unknown IntegrationProviderState numeric field %s", name)
 }
@@ -357,6 +560,15 @@ func (m *Mutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(FieldLastDeliveryNoticeAt) {
 		fields = append(fields, FieldLastDeliveryNoticeAt)
+	}
+	if m.FieldCleared(FieldProviderMaxPerSecond) {
+		fields = append(fields, FieldProviderMaxPerSecond)
+	}
+	if m.FieldCleared(FieldProviderMaxPerDay) {
+		fields = append(fields, FieldProviderMaxPerDay)
+	}
+	if m.FieldCleared(FieldProviderRefusedAt) {
+		fields = append(fields, FieldProviderRefusedAt)
 	}
 	return fields
 }
@@ -374,6 +586,15 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldLastDeliveryNoticeAt:
 		m.ClearLastDeliveryNoticeAt()
+		return nil
+	case FieldProviderMaxPerSecond:
+		m.ClearProviderMaxPerSecond()
+		return nil
+	case FieldProviderMaxPerDay:
+		m.ClearProviderMaxPerDay()
+		return nil
+	case FieldProviderRefusedAt:
+		m.ClearProviderRefusedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown IntegrationProviderState nullable field %s", name)
@@ -397,6 +618,15 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLastDeliveryNoticeAt:
 		m.ResetLastDeliveryNoticeAt()
+		return nil
+	case FieldProviderMaxPerSecond:
+		m.ResetProviderMaxPerSecond()
+		return nil
+	case FieldProviderMaxPerDay:
+		m.ResetProviderMaxPerDay()
+		return nil
+	case FieldProviderRefusedAt:
+		m.ResetProviderRefusedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown IntegrationProviderState field %s", name)

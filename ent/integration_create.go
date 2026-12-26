@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
@@ -227,6 +228,25 @@ func (_c *IntegrationCreate) SetNillableProviderStateID(id *int64) *IntegrationC
 // SetProviderState sets the "provider_state" edge to the IntegrationProviderState entity.
 func (_c *IntegrationCreate) SetProviderState(v *IntegrationProviderState) *IntegrationCreate {
 	return _c.SetProviderStateID(v.ID)
+}
+
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
+func (_c *IntegrationCreate) SetLimiterID(id int64) *IntegrationCreate {
+	_c.mutation.SetLimiterID(id)
+	return _c
+}
+
+// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
+func (_c *IntegrationCreate) SetNillableLimiterID(id *int64) *IntegrationCreate {
+	if id != nil {
+		_c = _c.SetLimiterID(*id)
+	}
+	return _c
+}
+
+// SetLimiter sets the "limiter" edge to the IntegrationLimiter entity.
+func (_c *IntegrationCreate) SetLimiter(v *IntegrationLimiter) *IntegrationCreate {
+	return _c.SetLimiterID(v.ID)
 }
 
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
@@ -551,6 +571,22 @@ func (_c *IntegrationCreate) createSpec() (*Integration, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.LimiterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   integration.LimiterTable,
+			Columns: []string{integration.LimiterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

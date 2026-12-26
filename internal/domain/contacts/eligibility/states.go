@@ -224,6 +224,7 @@ func (r contactRow) byChannel() map[channels.Channel]stateRow {
 	}{
 		channels.Email:    {r.Email, r.EmailState},
 		channels.SMS:      {r.Phone, r.SMSState},
+		channels.WhatsApp: {}, // No WhatsApp state is read for a Contact yet.
 		channels.Telegram: {r.Telegram, r.TelegramState},
 	} {
 		if d.dest != nil {

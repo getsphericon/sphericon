@@ -44,6 +44,7 @@
   "integration-typeform": "/docs/integrations/typeform",
   "integration-vk-ads": "/docs/integrations/vk-ads",
   "integration-vonage": "/docs/integrations/vonage",
+  "integration-whatsapp": "/docs/integrations/whatsapp",
   "integration-woocommerce": "/docs/integrations/woocommerce",
   "integration-zendesk": "/docs/integrations/zendesk",
   "monitoring": "/docs/operations/monitoring",

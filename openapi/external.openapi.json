@@ -36831,6 +36831,7 @@
           "sendingDomainEnvelopeBroken",
           "connectionProviderStopped",
           "connectionProviderRefused",
+          "integrationProviderRefused",
           "connectionSettingsUnusable",
           "connectionImportStreamNotOffered",
           "connectionTopicNotOffered",
@@ -37151,6 +37152,7 @@
           "sendingDomainEnvelopeBroken",
           "connectionProviderStopped",
           "connectionProviderRefused",
+          "integrationProviderRefused",
           "connectionSettingsUnusable",
           "connectionImportStreamNotOffered",
           "connectionTopicNotOffered",
@@ -41486,7 +41488,7 @@
       },
       "BroadcastChannel": {
         "type": "string",
-        "enum": ["email", "telegram", "sms"],
+        "enum": ["email", "telegram", "sms", "whatsapp"],
         "description": "The Channel a Broadcast sends on, fixed when it is created (ADR 0080)"
       },
       "BroadcastDue": {
@@ -43325,7 +43327,7 @@
       },
       "ChannelStateChannel": {
         "type": "string",
-        "enum": ["email", "sms", "telegram"],
+        "enum": ["email", "telegram", "sms", "whatsapp"],
         "description": "A Channel a Contact has a Channel state on"
       },
       "ChannelStateLeaf": {
@@ -43683,6 +43685,13 @@
           },
           "accountBalance": {
             "$ref": "#/components/schemas/ConnectionAccountBalance"
+          },
+          "senders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionSenderCheck"
+            },
+            "description": "What the Provider says of each sender of the account that it is asked about on its own, such as a WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it reads, as the hourly read does."
           }
         },
         "description": "Account checks are independent of stored activation state.",
@@ -44091,6 +44100,52 @@
         },
         "description": "A sending route that still depends on the Connection."
       },
+      "ConnectionSenderCheck": {
+        "type": "object",
+        "required": ["integrationId", "name", "availability", "perSecond", "perDay"],
+        "properties": {
+          "integrationId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Integration's name"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/ConnectionCheckState",
+            "description": "Whether the sender can send: `unavailable` for a number that is not connected, or one the Provider refuses"
+          },
+          "issue": {
+            "$ref": "#/components/schemas/ConnectionCheckIssue",
+            "description": "Why it cannot, when the Provider says"
+          },
+          "perSecond": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The messages a second the Provider takes through this sender; null when it reports none"
+          },
+          "perDay": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The recipients a day the Provider allows the account this sender belongs to; null when it reports none"
+          }
+        },
+        "description": "What a check found of one sender of the account"
+      },
       "ConnectionSettings": {
         "type": "object",
         "additionalProperties": {
@@ -44285,7 +44340,7 @@
       },
       "ConsentChannel": {
         "type": "string",
-        "enum": ["email", "telegram", "sms"],
+        "enum": ["email", "telegram", "sms", "whatsapp"],
         "description": "A Channel a destination can opt out on or confirm on"
       },
       "ConsentEvidence": {
@@ -44805,6 +44860,19 @@
             },
             {
               "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
               "uses": {
                 "history": true,
                 "count": false,
@@ -51780,7 +51848,7 @@
       },
       "EngagementTrackingChannel": {
         "type": "string",
-        "enum": ["email", "sms", "telegram"],
+        "enum": ["email", "telegram", "sms", "whatsapp"],
         "description": "A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)"
       },
       "EngagementTrackingConsent": {
@@ -54111,7 +54179,7 @@
       },
       "FrequencyCapChannel": {
         "type": "string",
-        "enum": ["email", "sms", "telegram"],
+        "enum": ["email", "telegram", "sms", "whatsapp"],
         "description": "A Channel a Frequency cap counts marketing messages on (ADR 0137)"
       },
       "FrequencyCapMaxMessages": {
@@ -54812,7 +54880,7 @@
       },
       "IntegrationChannel": {
         "type": "string",
-        "enum": ["email", "sms", "telegram"],
+        "enum": ["email", "telegram", "sms", "whatsapp"],
         "description": "Delivery channel an integration belongs to"
       },
       "IntegrationConfig": {
@@ -54880,6 +54948,8 @@
               "enabled": true,
               "isDefault": true,
               "connectionHold": null,
+              "senderHold": null,
+              "throughputPerSecond": null,
               "config": {
                 "kind": "generic",
                 "providerId": "example-mail",
@@ -54955,6 +55025,8 @@
                 "enabled": true,
                 "isDefault": true,
                 "connectionHold": null,
+                "senderHold": null,
+                "throughputPerSecond": null,
                 "config": {
                   "kind": "generic",
                   "providerId": "example-mail",
@@ -54991,6 +55063,8 @@
           "enabled",
           "isDefault",
           "connectionHold",
+          "senderHold",
+          "throughputPerSecond",
           "config",
           "warnings",
           "inbound",
@@ -55037,6 +55111,29 @@
               }
             ],
             "description": "Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it."
+          },
+          "senderHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or account of it, its payment, or a number not connected, until the Integration is saved again; null when nothing does. A refusal of the whole account is `connectionHold`."
+          },
+          "throughputPerSecond": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The messages a second the Provider takes through this sender, its own Provider limit under its Connection's (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by hand."
           },
           "config": {
             "$ref": "#/components/schemas/IntegrationConfig",
@@ -55105,6 +55202,8 @@
             "enabled": true,
             "isDefault": true,
             "connectionHold": null,
+            "senderHold": null,
+            "throughputPerSecond": null,
             "config": {
               "kind": "generic",
               "providerId": "example-mail",
@@ -56071,6 +56170,19 @@
                 "wait": true,
                 "webhook": true
               }
+            },
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
             }
           ]
         }
@@ -56588,6 +56700,19 @@
               "uses": {
                 "history": true,
                 "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": false,
                 "rule": false,
                 "start": false,
                 "exit": false,
@@ -57344,6 +57469,19 @@
                 "wait": false,
                 "webhook": true
               }
+            },
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
             }
           ]
         }
@@ -57551,6 +57689,19 @@
               "uses": {
                 "history": true,
                 "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": false,
                 "rule": false,
                 "start": false,
                 "exit": false,
@@ -57775,6 +57926,19 @@
               "uses": {
                 "history": true,
                 "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": false,
                 "rule": false,
                 "start": false,
                 "exit": false,
@@ -60031,7 +60195,14 @@
       },
       "ProviderCapability": {
         "type": "string",
-        "enum": ["smsSend", "deliveryCallbacks", "hookSetup", "telegramBot", "emailSend"],
+        "enum": [
+          "smsSend",
+          "deliveryCallbacks",
+          "hookSetup",
+          "telegramBot",
+          "emailSend",
+          "whatsappSend"
+        ],
         "description": "A capability an installed adapter offers."
       },
       "ProviderCatalogEntry": {
@@ -63028,7 +63199,7 @@
       },
       "SendingWindowChannel": {
         "type": "string",
-        "enum": ["sms"],
+        "enum": ["sms", "whatsapp"],
         "description": "A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any\nhour"
       },
       "SendingWindowHours": {
@@ -65200,7 +65371,7 @@
       },
       "SuppressionChannel": {
         "type": "string",
-        "enum": ["email", "telegram", "sms"],
+        "enum": ["email", "telegram", "sms", "whatsapp"],
         "description": "A Channel a destination can be suppressed on"
       },
       "SuppressionLiftedWebhookEvent": {

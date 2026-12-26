@@ -90,7 +90,7 @@ func consentFactOf(e *ent.Event) (consentFact, bool) {
 	switch f.Channel {
 	case channels.Email:
 		f.Destination = lo.FromPtr(e.Email).String()
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		f.Destination = lo.FromPtr(e.Phone)
 	case channels.Telegram:
 		f.Destination = text(events.DestinationProperty)
@@ -111,7 +111,7 @@ func (f *consentFact) superseded(channel, observation, scope string) bool {
 	// observation that changed nothing names no source.
 	var source *sendingsource.Source
 	switch f.Channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		source = new(sendingsource.Everything())
 	case channels.Telegram:
 		source = new(events.TelegramOptOutScope(scope))
@@ -164,7 +164,7 @@ func optedOutSource(ch channels.Channel, e *ent.Event) *sendingsource.Source {
 	case channels.Telegram:
 		scope, _ := e.Properties[events.OptOutScopeProperty].(string)
 		return new(events.TelegramOptOutScope(scope))
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 	}
 	everything := sendingsource.Everything()
 	return &everything
