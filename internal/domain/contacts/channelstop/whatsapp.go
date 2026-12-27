@@ -37,7 +37,7 @@ func (m *Module) resumeWhatsApp(ctx context.Context, s *ent.Scoped, resume *send
 	if err != nil {
 		return err
 	}
-	lift, err := m.unsubs.LiftPhone(ctx, s, channels.WhatsApp, number, consentorder.At(at))
+	lift, err := m.unsubs.LiftPhone(ctx, s, unsubscribes.LiftPhoneInput{Channel: channels.WhatsApp, Number: number, At: consentorder.At(at)})
 	if err != nil {
 		return err
 	}

@@ -37786,6 +37786,131 @@ func (s *MessageOutcomeReason) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/MessageReadEventProperties
+type MessageReadEventProperties struct {
+	BroadcastID       OptInt64  `json:"broadcastId"`
+	AutomationID      OptInt64  `json:"automationId"`
+	OutboundMessageID OptInt64  `json:"outboundMessageId"`
+	AutomationVersion OptInt32  `json:"automationVersion"`
+	AutomationStepID  OptString `json:"automationStepId"`
+	EnrollmentID      OptInt64  `json:"enrollmentId"`
+	Destination       OptString `json:"destination"`
+	IntegrationID     OptInt64  `json:"integrationId"`
+	ProviderMessageID OptString `json:"providerMessageId"`
+	Surface           OptString `json:"surface"`
+	SendingSource     OptString `json:"sendingSource"`
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageReadEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageReadEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageReadEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *MessageReadEventProperties) GetAutomationVersion() OptInt32 {
+	return s.AutomationVersion
+}
+
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *MessageReadEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageReadEventProperties) GetEnrollmentID() OptInt64 {
+	return s.EnrollmentID
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageReadEventProperties) GetDestination() OptString {
+	return s.Destination
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageReadEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageReadEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
+}
+
+// GetSurface returns the value of Surface.
+func (s *MessageReadEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *MessageReadEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageReadEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageReadEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageReadEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *MessageReadEventProperties) SetAutomationVersion(val OptInt32) {
+	s.AutomationVersion = val
+}
+
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *MessageReadEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageReadEventProperties) SetEnrollmentID(val OptInt64) {
+	s.EnrollmentID = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageReadEventProperties) SetDestination(val OptString) {
+	s.Destination = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageReadEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageReadEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *MessageReadEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *MessageReadEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
 // The Orders credited to one Broadcast or Automation and the net revenue of their Movements (ADR
 // 0064), in the Reporting currency, read from the Movements and never stored: a refund lowers `amount`
 // on its own day. Orders in another currency are counted in neither field.
@@ -42168,72 +42293,6 @@ func (o NilMailboxProvider) Ptr() *MailboxProvider {
 	return &v
 }
 
-// NewNilMessageDeliveryEventProperties returns new NilMessageDeliveryEventProperties with value set to v.
-func NewNilMessageDeliveryEventProperties(v MessageDeliveryEventProperties) NilMessageDeliveryEventProperties {
-	return NilMessageDeliveryEventProperties{
-		Value: v,
-	}
-}
-
-// NilMessageDeliveryEventProperties is nullable MessageDeliveryEventProperties.
-type NilMessageDeliveryEventProperties struct {
-	Value MessageDeliveryEventProperties
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilMessageDeliveryEventProperties) SetTo(v MessageDeliveryEventProperties) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilMessageDeliveryEventProperties) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilMessageDeliveryEventProperties) SetToNull() {
-	o.Null = true
-	var v MessageDeliveryEventProperties
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilMessageDeliveryEventProperties) Get() (v MessageDeliveryEventProperties, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilMessageDeliveryEventProperties) Or(d MessageDeliveryEventProperties) MessageDeliveryEventProperties {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilMessageDeliveryEventPropertiesFromPtr returns new NilMessageDeliveryEventProperties with value set to *v.
-//
-// A nil v is null.
-func NewNilMessageDeliveryEventPropertiesFromPtr(v *MessageDeliveryEventProperties) NilMessageDeliveryEventProperties {
-	if v == nil {
-		return NilMessageDeliveryEventProperties{
-			Null: true,
-		}
-	}
-	return NewNilMessageDeliveryEventProperties(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilMessageDeliveryEventProperties) Ptr() *MessageDeliveryEventProperties {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilMessageOutcomeEventProperties returns new NilMessageOutcomeEventProperties with value set to v.
 func NewNilMessageOutcomeEventProperties(v MessageOutcomeEventProperties) NilMessageOutcomeEventProperties {
 	return NilMessageOutcomeEventProperties{
@@ -42293,6 +42352,72 @@ func NewNilMessageOutcomeEventPropertiesFromPtr(v *MessageOutcomeEventProperties
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilMessageOutcomeEventProperties) Ptr() *MessageOutcomeEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilMessageReadEventProperties returns new NilMessageReadEventProperties with value set to v.
+func NewNilMessageReadEventProperties(v MessageReadEventProperties) NilMessageReadEventProperties {
+	return NilMessageReadEventProperties{
+		Value: v,
+	}
+}
+
+// NilMessageReadEventProperties is nullable MessageReadEventProperties.
+type NilMessageReadEventProperties struct {
+	Value MessageReadEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMessageReadEventProperties) SetTo(v MessageReadEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMessageReadEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMessageReadEventProperties) SetToNull() {
+	o.Null = true
+	var v MessageReadEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMessageReadEventProperties) Get() (v MessageReadEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMessageReadEventProperties) Or(d MessageReadEventProperties) MessageReadEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMessageReadEventPropertiesFromPtr returns new NilMessageReadEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilMessageReadEventPropertiesFromPtr(v *MessageReadEventProperties) NilMessageReadEventProperties {
+	if v == nil {
+		return NilMessageReadEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilMessageReadEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilMessageReadEventProperties) Ptr() *MessageReadEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -115982,9 +116107,9 @@ func (s *WhatsappOptOutEventProperties) SetScope(val string) {
 // The public details of a System event. The containing history row supplies identity and time.
 // Ref: #/components/schemas/WhatsappReadHistoryEvent
 type WhatsappReadHistoryEvent struct {
-	Action     WhatsappReadHistoryEventAction    `json:"action"`
-	Channel    WhatsappReadHistoryEventChannel   `json:"channel"`
-	Properties NilMessageDeliveryEventProperties `json:"properties"`
+	Action     WhatsappReadHistoryEventAction  `json:"action"`
+	Channel    WhatsappReadHistoryEventChannel `json:"channel"`
+	Properties NilMessageReadEventProperties   `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
 }
@@ -116000,7 +116125,7 @@ func (s *WhatsappReadHistoryEvent) GetChannel() WhatsappReadHistoryEventChannel 
 }
 
 // GetProperties returns the value of Properties.
-func (s *WhatsappReadHistoryEvent) GetProperties() NilMessageDeliveryEventProperties {
+func (s *WhatsappReadHistoryEvent) GetProperties() NilMessageReadEventProperties {
 	return s.Properties
 }
 
@@ -116020,7 +116145,7 @@ func (s *WhatsappReadHistoryEvent) SetChannel(val WhatsappReadHistoryEventChanne
 }
 
 // SetProperties sets the value of Properties.
-func (s *WhatsappReadHistoryEvent) SetProperties(val NilMessageDeliveryEventProperties) {
+func (s *WhatsappReadHistoryEvent) SetProperties(val NilMessageReadEventProperties) {
 	s.Properties = val
 }
 
