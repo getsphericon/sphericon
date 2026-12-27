@@ -18,7 +18,7 @@ import (
 // answered by the tool toolSchemaName. It is the one tool that is no operation of the contract: /api
 // callers have the OpenAPI document.
 const (
-	inlineSchemaLimit = 6 << 10
+	inlineSchemaLimit = 3584
 	toolSchemaName    = "tool_schema"
 	toolArgument      = "tool"
 	readFirst         = "Its JSON Schema is not here: read it first with " + toolSchemaName + " for this tool."

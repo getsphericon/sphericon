@@ -74,6 +74,7 @@ func TestMCPRequiresBearerToken(t *testing.T) {
 // lock") are listed only for a token that also carries mcp:send.
 var (
 	readTools = []string{
+		"integration_whatsapp_list_templates",
 		"analytics_overview_get", "attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_list", "email_broadcasts_get", "email_broadcasts_get_segment", "email_broadcasts_report", "email_broadcasts_review", "sms_broadcasts_get", "sms_broadcasts_get_segment", "sms_broadcasts_report", "sms_broadcasts_review", "telegram_broadcasts_get", "telegram_broadcasts_get_segment", "telegram_broadcasts_report", "telegram_broadcasts_review",
 		"connections_create_check", "connections_dependencies", "connections_get", "stream_imports_create_preview", "stream_imports_get", "stream_imports_list_sync_runs", "connections_list", "connections_list_topic_subscriptions", "connections_sender_options",
@@ -87,7 +88,7 @@ var (
 		"http_step_previews_create", "contact_data_exports_create", "destination_lookups_create", "contact_lookups_create", "privacy_data_exports_create", "email_lint_reports_create", "firing_previews_create", "segments_preview",
 	}
 	createTools = []string{
-		"automations_create", "email_broadcasts_create", "email_broadcasts_test_send", "sms_broadcasts_create", "sms_broadcasts_test_send", "telegram_broadcasts_create", "confirmations_create", "contacts_create",
+		"automations_create", "email_broadcasts_create", "email_broadcasts_test_send", "integration_whatsapp_test_send", "sms_broadcasts_create", "sms_broadcasts_test_send", "telegram_broadcasts_create", "confirmations_create", "contacts_create",
 		"connections_create", "events_record", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
 		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_create_test_delivery",
 	}

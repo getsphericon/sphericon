@@ -43,7 +43,7 @@ func TestWhatsAppTestSendBuildsTheTemplateRequest(t *testing.T) {
 	first := testhelper.Key(string(env.first))
 
 	// test writes: the Test send is the operation under test
-	err := out.SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), springSale(), outboundmessages.WhatsAppTestAddress{Phone: whatsAppRecipient}, &first)
+	err := out.SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.SendWhatsAppTestInput{Content: springSale(), Phone: whatsAppRecipient, IntegrationID: &first})
 
 	require.NoError(t, err)
 	sent := env.marketingSends()
@@ -214,7 +214,7 @@ func TestExternalWhatsAppTemplatesOffersOnlyWhatCanBeSent(t *testing.T) {
 	})
 	env.Meta.SetTemplates("2000000001", paused, utility, coupon, marketingTemplate("spring_sale"))
 
-	list, err := env.c.IntegrationWhatsAppListTemplates(t.Context(), externalapi.IntegrationWhatsAppListTemplatesParams{IntegrationID: env.first})
+	list, err := env.c.IntegrationWhatsappListTemplates(t.Context(), externalapi.IntegrationWhatsappListTemplatesParams{IntegrationID: env.first})
 
 	require.NoError(t, err)
 	names := lo.Map(list.Items, func(item externalapi.WhatsAppTemplate, _ int) string { return item.Name })
@@ -227,7 +227,7 @@ func TestExternalWhatsAppTemplatesOffersOnlyWhatCanBeSent(t *testing.T) {
 func TestExternalWhatsAppTestSend(t *testing.T) {
 	env := connectWhatsApp(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
-	params := externalapi.IntegrationWhatsAppTestSendParams{IntegrationID: env.first}
+	params := externalapi.IntegrationWhatsappTestSendParams{IntegrationID: env.first}
 	input := &externalapi.TestSendWhatsAppInput{Phone: whatsAppRecipient, Content: externalapi.WhatsAppContent{
 		TemplateName: "spring_sale", TemplateLanguage: "en_US",
 		Body:    []externalapi.WhatsAppVariable{{Placeholder: "first_name", ParameterName: "first_name", Value: "{{ first_name }}"}},
@@ -235,7 +235,7 @@ func TestExternalWhatsAppTestSend(t *testing.T) {
 	}}
 
 	// test writes: the Test send is the operation under test.
-	err := c.IntegrationWhatsAppTestSend(t.Context(), input, params)
+	err := c.IntegrationWhatsappTestSend(t.Context(), input, params)
 
 	require.NoError(t, err)
 	sent := env.marketingSends()
@@ -243,7 +243,7 @@ func TestExternalWhatsAppTestSend(t *testing.T) {
 	assert.Contains(t, strings.Join(bodies, "\n"), `{"type":"text","parameter_name":"first_name","text":"Alex"}`)
 
 	env.Meta.Refuse(firstWhatsAppNumber, 132001)
-	err = c.IntegrationWhatsAppTestSend(t.Context(), input, params)
+	err = c.IntegrationWhatsappTestSend(t.Context(), input, params)
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	said := testhelper.JSONOf(t, &problem)
 	assert.Contains(t, said, "the template is not available")
@@ -277,8 +277,8 @@ func TestExternalWhatsAppTestSendRefusesWhatCannotBeSent(t *testing.T) {
 			}
 
 			// test writes: the Test send is the operation under test.
-			err := c.IntegrationWhatsAppTestSend(t.Context(), &externalapi.TestSendWhatsAppInput{Phone: whatsAppRecipient, Content: content},
-				externalapi.IntegrationWhatsAppTestSendParams{IntegrationID: env.first})
+			err := c.IntegrationWhatsappTestSend(t.Context(), &externalapi.TestSendWhatsAppInput{Phone: whatsAppRecipient, Content: content},
+				externalapi.IntegrationWhatsappTestSendParams{IntegrationID: env.first})
 
 			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			said := testhelper.JSONOf(t, &problem)
@@ -292,13 +292,13 @@ func TestExternalWhatsAppTestSendRefusesWhatCannotBeSent(t *testing.T) {
 func TestExternalWhatsAppTemplatesOfASenderThatCannotBeRead(t *testing.T) {
 	env := connectWhatsApp(t)
 
-	_, err := env.c.IntegrationWhatsAppListTemplates(t.Context(), externalapi.IntegrationWhatsAppListTemplatesParams{
+	_, err := env.c.IntegrationWhatsappListTemplates(t.Context(), externalapi.IntegrationWhatsappListTemplatesParams{
 		IntegrationID: testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeSmsID),
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	env.Meta.Refuse("2000000001", 190)
-	_, err = env.c.IntegrationWhatsAppListTemplates(t.Context(), externalapi.IntegrationWhatsAppListTemplatesParams{IntegrationID: env.first})
+	_, err = env.c.IntegrationWhatsappListTemplates(t.Context(), externalapi.IntegrationWhatsappListTemplatesParams{IntegrationID: env.first})
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	said := testhelper.JSONOf(t, &problem)
 	assert.Contains(t, said, "templates could not be read")
@@ -310,10 +310,10 @@ func TestExternalAgentConnectionWithoutTheSendScopeHasNoWhatsAppTestSend(t *test
 	c := env.ExternalOverMCP(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
 	// test writes: the Test send is the operation under test: the Agent connection may not do it.
-	err := c.IntegrationWhatsAppTestSend(t.Context(), &externalapi.TestSendWhatsAppInput{
+	err := c.IntegrationWhatsappTestSend(t.Context(), &externalapi.TestSendWhatsAppInput{
 		Phone:   whatsAppRecipient,
 		Content: externalapi.WhatsAppContent{TemplateName: "spring_sale", TemplateLanguage: "en_US", Body: []externalapi.WhatsAppVariable{}, Buttons: []externalapi.WhatsAppButtonValue{}},
-	}, externalapi.IntegrationWhatsAppTestSendParams{IntegrationID: env.first})
+	}, externalapi.IntegrationWhatsappTestSendParams{IntegrationID: env.first})
 
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	said := testhelper.JSONOf(t, &problem)

@@ -101,7 +101,7 @@ func whatsAppRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int) er
 		v1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE, v1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT:
 		return executorRefusal(diagnostic, kind)
 	}
-	switch kind { //nolint:exhaustive // every other kind is the recipient's
+	switch kind {
 	case v1.FailureKind_FAILURE_KIND_AUTHENTICATION, v1.FailureKind_FAILURE_KIND_PERMISSION:
 		return refused(WhatsAppRefusedAccount)
 	case v1.FailureKind_FAILURE_KIND_QUOTA, v1.FailureKind_FAILURE_KIND_THROTTLED, v1.FailureKind_FAILURE_KIND_UNSUPPORTED:
@@ -157,7 +157,7 @@ func templateOf(t *v1.WhatsAppTemplateDefinition) WhatsAppTemplate {
 		Fillable: t.GetFillable(),
 	}
 	if header := t.GetHeader(); header != nil {
-		out.Header = &WhatsAppTemplateHeader{WhatsAppTemplateText: WhatsAppTemplateText{Text: header.GetText(), Variables: variablesOf(header.GetVariables())}}
+		out.Header = &WhatsAppTemplateHeader{Text: header.GetText(), Variables: variablesOf(header.GetVariables())}
 		for kind, proto := range whatsAppMediaKinds {
 			if proto == header.GetMediaKind() {
 				out.Header.MediaKind = &kind

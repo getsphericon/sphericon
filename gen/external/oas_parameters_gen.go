@@ -11556,13 +11556,13 @@ func decodeIntegrationKeyRotationsCreateParams(args [1]string, argsEscaped bool,
 	return params, nil
 }
 
-// IntegrationWhatsAppListTemplatesParams is parameters of IntegrationWhatsApp_listTemplates operation.
-type IntegrationWhatsAppListTemplatesParams struct {
+// IntegrationWhatsappListTemplatesParams is parameters of IntegrationWhatsapp_listTemplates operation.
+type IntegrationWhatsappListTemplatesParams struct {
 	// Unique identifier.
 	IntegrationID EntityID
 }
 
-func unpackIntegrationWhatsAppListTemplatesParams(packed middleware.Parameters) (params IntegrationWhatsAppListTemplatesParams) {
+func unpackIntegrationWhatsappListTemplatesParams(packed middleware.Parameters) (params IntegrationWhatsappListTemplatesParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "integrationId",
@@ -11573,7 +11573,7 @@ func unpackIntegrationWhatsAppListTemplatesParams(packed middleware.Parameters) 
 	return params
 }
 
-func decodeIntegrationWhatsAppListTemplatesParams(args [1]string, argsEscaped bool, r *http.Request) (params IntegrationWhatsAppListTemplatesParams, _ error) {
+func decodeIntegrationWhatsappListTemplatesParams(args [1]string, argsEscaped bool, r *http.Request) (params IntegrationWhatsappListTemplatesParams, _ error) {
 	// Decode path: integrationId.
 	if err := func() error {
 		param := args[0]
@@ -11637,15 +11637,15 @@ func decodeIntegrationWhatsAppListTemplatesParams(args [1]string, argsEscaped bo
 	return params, nil
 }
 
-// IntegrationWhatsAppTestSendParams is parameters of IntegrationWhatsApp_testSend operation.
-type IntegrationWhatsAppTestSendParams struct {
+// IntegrationWhatsappTestSendParams is parameters of IntegrationWhatsapp_testSend operation.
+type IntegrationWhatsappTestSendParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	IntegrationID EntityID
 }
 
-func unpackIntegrationWhatsAppTestSendParams(packed middleware.Parameters) (params IntegrationWhatsAppTestSendParams) {
+func unpackIntegrationWhatsappTestSendParams(packed middleware.Parameters) (params IntegrationWhatsappTestSendParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "Idempotency-Key",
@@ -11665,7 +11665,7 @@ func unpackIntegrationWhatsAppTestSendParams(packed middleware.Parameters) (para
 	return params
 }
 
-func decodeIntegrationWhatsAppTestSendParams(args [1]string, argsEscaped bool, r *http.Request) (params IntegrationWhatsAppTestSendParams, _ error) {
+func decodeIntegrationWhatsappTestSendParams(args [1]string, argsEscaped bool, r *http.Request) (params IntegrationWhatsappTestSendParams, _ error) {
 	h := uri.NewHeaderDecoder(r.Header)
 	// Decode header: Idempotency-Key.
 	if err := func() error {

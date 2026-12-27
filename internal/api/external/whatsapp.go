@@ -11,9 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
-// IntegrationWhatsAppListTemplates is the approved marketing templates of a WhatsApp number, read
+// IntegrationWhatsappListTemplates is the approved marketing templates of a WhatsApp number, read
 // from Meta on each call (ADR 0078).
-func (h *Handlers) IntegrationWhatsAppListTemplates(ctx context.Context, params externalapi.IntegrationWhatsAppListTemplatesParams) (*externalapi.WhatsAppTemplateList, error) {
+func (h *Handlers) IntegrationWhatsappListTemplates(ctx context.Context, params externalapi.IntegrationWhatsappListTemplatesParams) (*externalapi.WhatsAppTemplateList, error) {
 	templates, err := h.Outbound.WhatsAppTemplates(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
@@ -23,11 +23,11 @@ func (h *Handlers) IntegrationWhatsAppListTemplates(ctx context.Context, params 
 	})}, nil
 }
 
-// IntegrationWhatsAppTestSend sends a template message to the number given. An Agent connection
+// IntegrationWhatsappTestSend sends a template message to the number given. An Agent connection
 // without mcp:send sends none (ADR 0132).
-func (h *Handlers) IntegrationWhatsAppTestSend(ctx context.Context, req *externalapi.TestSendWhatsAppInput, params externalapi.IntegrationWhatsAppTestSendParams) error {
-	to := inputs.WhatsAppTestAddress(req)
-	to.EmailOnly = auth.SendLocked(auth.GetTokenAuth(ctx))
-	id := resources.EntityKey(params.IntegrationID)
-	return h.Outbound.SendWhatsAppTest(ctx, auth.TokenScoped(ctx), inputs.WhatsAppContent(req.Content), to, &id)
+func (h *Handlers) IntegrationWhatsappTestSend(ctx context.Context, req *externalapi.TestSendWhatsAppInput, params externalapi.IntegrationWhatsappTestSendParams) error {
+	in := inputs.SendWhatsAppTest(req)
+	in.EmailOnly = auth.SendLocked(auth.GetTokenAuth(ctx))
+	in.IntegrationID = new(resources.EntityKey(params.IntegrationID))
+	return h.Outbound.SendWhatsAppTest(ctx, auth.TokenScoped(ctx), in)
 }

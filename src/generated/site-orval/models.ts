@@ -10562,6 +10562,18 @@ export type MaxPerDay = number;
  */
 export type MaxPerSecond = number;
 
+/**
+ * The Channels whose tracked links record a click: WhatsApp's are not tracked
+ */
+export type MessageClickChannel = typeof MessageClickChannel[keyof typeof MessageClickChannel];
+
+
+export const MessageClickChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
 export interface MessageClickEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -10588,24 +10600,11 @@ export const MessageClickedHistoryEventAction = {
 } as const;
 
 /**
- * The Channels a message is sent on
- */
-export type MessageSendChannel = typeof MessageSendChannel[keyof typeof MessageSendChannel];
-
-
-export const MessageSendChannel = {
-  email: 'email',
-  sms: 'sms',
-  telegram: 'telegram',
-  whatsapp: 'whatsapp',
-} as const;
-
-/**
  * The public details of a System event. The containing history row supplies identity and time.
  */
 export interface MessageClickedHistoryEvent {
   action: MessageClickedHistoryEventAction;
-  channel: MessageSendChannel;
+  channel: MessageClickChannel;
   properties: MessageClickEventProperties;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
@@ -10733,7 +10732,7 @@ export interface MessageOutcomeEventProperties {
  */
 export interface MessageFailedHistoryEvent {
   action: MessageFailedHistoryEventAction;
-  channel: MessageSendChannel;
+  channel: ChannelStateChannel;
   properties: MessageOutcomeEventProperties | null;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
@@ -10771,7 +10770,7 @@ export const MessageSentHistoryEventAction = {
  */
 export interface MessageSentHistoryEvent {
   action: MessageSentHistoryEventAction;
-  channel: MessageSendChannel;
+  channel: ChannelStateChannel;
   properties: MessageOutcomeEventProperties | null;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
@@ -10789,7 +10788,7 @@ export const MessageSkippedHistoryEventAction = {
  */
 export interface MessageSkippedHistoryEvent {
   action: MessageSkippedHistoryEventAction;
-  channel: MessageSendChannel;
+  channel: ChannelStateChannel;
   properties: MessageOutcomeEventProperties | null;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
@@ -10807,7 +10806,7 @@ export const MessageUnconfirmedHistoryEventAction = {
  */
 export interface MessageUnconfirmedHistoryEvent {
   action: MessageUnconfirmedHistoryEventAction;
-  channel: MessageSendChannel;
+  channel: ChannelStateChannel;
   properties: MessageOutcomeEventProperties | null;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
