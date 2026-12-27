@@ -67,10 +67,14 @@ func (SendRecipientArgs) InsertOpts() river.InsertOpts {
 }
 
 // sendingAccount is what a Broadcast's sends go through, as the places are counted: the Connection,
-// which owns the account and its Provider limit (ADR 0327), else the Integration.
+// which owns the account and its Provider limit (ADR 0327), else the Integration. An Integration
+// paced by its own per-second limit is an account of its own (ADR 0403).
 type sendingAccount struct {
 	name        string
 	integration *ent.Integration
+	// connection is the Integration's Connection, whose maximum per 24 hours its accounts share; zero
+	// with none.
+	connection int64
 	// step is between two calls at the Provider limit, zero when nothing limits them.
 	step time.Duration
 }
@@ -95,11 +99,12 @@ func accountOf(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrat
 	if err != nil {
 		return sendingAccount{}, fmt.Errorf("broadcasts: sending account: %w", err)
 	}
-	name := fmt.Sprintf("integration/%d", integ.ID)
-	if integ.ConnectionID != nil {
-		name = fmt.Sprintf("connection/%d", *integ.ConnectionID)
+	limits := providerlimit.EffectiveOf(integ).Limits()
+	account := sendingAccount{name: fmt.Sprintf("integration/%d", integ.ID), integration: integ, connection: lo.FromPtr(integ.ConnectionID), step: limits.Interval()}
+	if account.connection != 0 && !limits.OwnRate() {
+		account.name = fmt.Sprintf("connection/%d", account.connection)
 	}
-	return sendingAccount{name: name, integration: integ, step: providerlimit.EffectiveOf(integ).Limits().Interval()}, nil
+	return account, nil
 }
 
 // accounts reads the sending account of each route once.

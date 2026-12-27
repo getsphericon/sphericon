@@ -28,3 +28,24 @@ func TestIntervalIsOneOverTheRatePerSecond(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) { assert.Equal(t, c.want, c.l.Interval()) })
 	}
 }
+
+// An Integration is paced by its own limit, apart from its Connection's other Integrations, only
+// where that limit is the lower one.
+func TestOwnRate(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		limits providerlimit.Limits
+		own    bool
+	}{
+		{"no limit at all", providerlimit.Limits{}, false},
+		{"the Connection's limit alone", providerlimit.Limits{PerSecond: new(10)}, false},
+		{"the Integration's limit alone", providerlimit.Limits{IntegrationPerSecond: new(80)}, true},
+		{"the Connection's limit is higher", providerlimit.Limits{PerSecond: new(100), IntegrationPerSecond: new(80)}, true},
+		{"the two are alike", providerlimit.Limits{PerSecond: new(80), IntegrationPerSecond: new(80)}, false},
+		{"the Connection's limit is lower", providerlimit.Limits{PerSecond: new(10), IntegrationPerSecond: new(80)}, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			assert.Equal(t, c.own, c.limits.OwnRate())
+		})
+	}
+}

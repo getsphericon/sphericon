@@ -73,7 +73,8 @@ func confirmedWhatsApp(t *testing.T, opts ...testhelper.Option) whatsAppEnv {
 	t.Helper()
 	env := connectWhatsApp(t, opts...)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	// test writes: a marketing send needs the Confirmation, and no fixture holds one of this number.
+	// test writes: a marketing send needs the Confirmation; a fixture one would give the shared texter
+	// consent in every test, those of a number without it among them.
 	_, err := c.ConfirmationsCreate(t.Context(), whatsAppConsent(whatsAppRecipient), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
 	return env
@@ -239,6 +240,26 @@ func TestExternalWhatsAppTemplatesOffersOnlyWhatCanBeSent(t *testing.T) {
 	offered := list.Items[0]
 	assert.Equal(t, "Reply STOP to opt out", offered.Footer)
 	assert.Equal(t, []externalapi.WhatsAppTemplateVariable{{Placeholder: "1"}}, offered.Body.Variables)
+}
+
+// A quick reply is marked when a tap on it is read as an opt-out, by its label alone.
+func TestExternalWhatsAppTemplateButtonsSayWhichUnsubscribe(t *testing.T) {
+	env := connectWhatsApp(t)
+	sale := marketingTemplate("spring_sale")
+	sale.Components = append(sale.Components, whatsapp.Component{
+		Type: whatsapp.ComponentButtons, Buttons: []whatsapp.Button{
+			{Type: whatsapp.ButtonQuickReply, Text: "Not now"},
+			{Type: whatsapp.ButtonQuickReply, Text: "Stop promotions"},
+		},
+	})
+	env.Meta.SetTemplates("2000000001", sale)
+
+	list, err := env.c.IntegrationWhatsappListTemplates(t.Context(), externalapi.IntegrationWhatsappListTemplatesParams{IntegrationID: env.first})
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"spring_sale"}, lo.Map(list.Items, func(item externalapi.WhatsAppTemplate, _ int) string { return item.Name }))
+	optOut := lo.SliceToMap(list.Items[0].Buttons, func(b externalapi.WhatsAppTemplateButton) (string, bool) { return b.Text, b.OptOut })
+	assert.Equal(t, map[string]bool{"Not now": false, "Stop promotions": true}, optOut)
 }
 
 func TestExternalWhatsAppTestSend(t *testing.T) {

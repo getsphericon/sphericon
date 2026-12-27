@@ -510,6 +510,7 @@ var infraPackage = do.Package(
 		bus.UseSubscribers(setupchecklist.Subscribers(spaces)...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
 		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
+		bus.UseSubscribers(broadcasts.RefusedTemplateSubscriber(), automations.RefusedTemplateSubscriber())
 		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
 		// The consumers of the domain events: a publish inserts a job for each that wants it.
 		bus.UseConsumers(append(jobs.EventConsumers(), do.MustInvoke[EditionGrant](i).Consumers...)...)

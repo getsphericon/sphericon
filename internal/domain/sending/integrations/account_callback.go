@@ -13,6 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -145,4 +147,45 @@ func (m *Ingest) ByNumber(ctx context.Context, s *ent.Scoped, connectionID int64
 		}
 	}
 	return nil, ErrNotFound
+}
+
+// appIDSetting is the field of an account's authorization that names the Provider's app.
+const appIDSetting = "appId"
+
+// ReleaseAccountCallback lets the Provider go of the callback address of a deleted Connection, best
+// effort: a refusal is logged and not retried. It is the work of the job
+// connections.ReleaseAccountCallbackArgs. kept is the sealed authorizations of the Provider's kept
+// Connections in the whole Instance: an app one of them holds keeps its subscription. The adapter
+// reads the address first and leaves another system's alone.
+func (m *Module) ReleaseAccountCallback(ctx context.Context, args connections.ReleaseAccountCallbackArgs, kept []string) error {
+	account, err := m.connections.Released(ctx, args)
+	if err != nil {
+		slog.WarnContext(ctx, "open the deleted account to release its callback address failed", "err", err)
+		return nil
+	}
+	app := account.Authorization[appIDSetting]
+	for _, sealed := range kept {
+		other, err := secrets.OpenJSON[map[string]string](m.cipher, sealed)
+		if err == nil && app != "" && other[appIDSetting] == app {
+			return nil
+		}
+	}
+	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
+	defer cancel()
+	reply, err := m.hooks.ConfigureHook(ctx, &v1.ConfigureHookRequest{
+		ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
+		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp),
+		Action:     v1.HookAction_HOOK_ACTION_RELEASE, Url: args.URL,
+	})
+	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
+		err = providerexecutor.Throttle(reply.GetIssue(), err)
+		if _, held := providerexecutor.Postponed(err); held {
+			// The release was not tried: the job that asked for it waits and tries then.
+			return err
+		}
+	}
+	if err != nil || reply.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+		slog.WarnContext(ctx, "release the account's callback address failed", "provider", account.Provider, "issue", reply.GetIssue(), "err", err)
+	}
+	return nil
 }

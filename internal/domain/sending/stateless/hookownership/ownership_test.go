@@ -58,3 +58,21 @@ func TestMayChangeRefusesAChangeItDoesNotKnow(t *testing.T) {
 	assert.False(t, hookownership.MayChange("replace", hookownership.HookFree, true))
 	assert.False(t, hookownership.MayChange("replace", hookownership.HookOwned, true))
 }
+
+func TestAllowsNumberLeavesAnotherSystemsAppAddressItsNumbers(t *testing.T) {
+	for name, tc := range map[string]struct {
+		number, app hookownership.HookOwnership
+		want        bool
+	}{
+		"the number's own":                   {hookownership.HookOwned, hookownership.HookHeld, true},
+		"a free number behind a free app":    {hookownership.HookFree, hookownership.HookFree, true},
+		"a free number behind our app":       {hookownership.HookFree, hookownership.HookOwned, true},
+		"a free number behind another's app": {hookownership.HookFree, hookownership.HookHeld, false},
+		"a free number, the app unread":      {hookownership.HookFree, hookownership.HookUnknown, false},
+		"another's number":                   {hookownership.HookHeld, hookownership.HookFree, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			assert.Equal(t, tc.want, hookownership.AllowsNumber(tc.number, tc.app))
+		})
+	}
+}

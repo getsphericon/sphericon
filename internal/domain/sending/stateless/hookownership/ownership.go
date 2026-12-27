@@ -44,3 +44,17 @@ func MayChange(action HookChange, ownership HookOwnership, enabled bool) bool {
 	}
 	return false
 }
+
+// AllowsNumber reports whether a phone number's own callback address may be set, or is set already,
+// given who holds it (number) and the address of the Provider's app (app), which serves a number
+// with none of its own (ADR 0309): a free number's only where the app's is nobody else's.
+func AllowsNumber(number, app HookOwnership) bool {
+	switch number {
+	case HookOwned:
+		return true
+	case HookFree:
+		return app == HookFree || app == HookOwned
+	case HookHeld, HookUnknown, HookManual, HookUnavailable:
+	}
+	return false
+}

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -319,4 +320,62 @@ func TestExternalWhatsAppContactExportHoldsTheUserID(t *testing.T) {
 
 	ids := lo.Map(doc.WhatsappUserIds, func(k externalapi.ContactExportWhatsappUserID, _ int) string { return k.WhatsappUserID })
 	assert.Equal(t, []string{whatsAppUserID}, ids)
+}
+
+// The number a Contact moved to is not the Contact's phone, and its key goes with the Contact.
+func TestExternalWhatsAppErasureTakesTheKeyOfTheNumberTheContactMovedTo(t *testing.T) {
+	env := keyedWhatsApp(t)
+	code := env.deliver(t, numberChangedWebhook("wamid.changed"))
+	require.Equal(t, http.StatusOK, code)
+
+	env.erase(t, fixtures.ContactTexterID)
+
+	_, kept := env.keyOf(t, whatsAppNewUserID)
+	assert.False(t, kept)
+}
+
+func TestExternalWhatsAppErasureHashesTheNewNumberThatOptedOut(t *testing.T) {
+	env := keyedWhatsApp(t)
+	changed := env.deliver(t, numberChangedWebhook("wamid.changed"))
+	stopped := env.deliver(t, textByUserID("wamid.stop", whatsAppNewUserID, "STOP", inMinutes(2)))
+	require.Equal(t, []int{http.StatusOK, http.StatusOK}, []int{changed, stopped})
+
+	env.erase(t, fixtures.ContactTexterID)
+
+	keyed, _ := env.keyOf(t, whatsAppNewUserID)
+	assert.Equal(t, phone.Hash(whatsAppNewNumber), keyed)
+}
+
+// A key whose number never came is kept only for the opt-out that waits under it.
+func TestExternalWhatsAppErasureKeepsAWaitingOptOutOfAChangedUserID(t *testing.T) {
+	for name, tc := range map[string]struct {
+		text string
+		kept bool
+	}{"an opt-out waits": {"STOP", true}, "nothing waits": {"Hello", false}} {
+		t.Run(name, func(t *testing.T) {
+			env := keyedWhatsApp(t)
+			changed := env.deliver(t, userIDChangedWebhook("wamid.changed"))
+			sent := env.deliver(t, textByUserID("wamid.text", whatsAppNewUserID, tc.text, inMinutes(2)))
+			require.Equal(t, []int{http.StatusOK, http.StatusOK}, []int{changed, sent})
+
+			env.erase(t, fixtures.ContactTexterID)
+
+			_, kept := env.keyOf(t, whatsAppNewUserID)
+			assert.Equal(t, tc.kept, kept)
+		})
+	}
+}
+
+func TestExternalWhatsAppPrivacyLookupCountsTheContactsUserIDs(t *testing.T) {
+	env := keyedWhatsApp(t)
+	code := env.deliver(t, numberChangedWebhook("wamid.changed"))
+	require.Equal(t, http.StatusOK, code)
+
+	// test writes: the lookup is the operation under test; it stores nothing.
+	held, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SitePrivacyLookupsCreate(t.Context(),
+		&siteapi.SitePrivacyLookupInput{Address: whatsAppRecipient},
+		siteapi.SitePrivacyLookupsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), held.WhatsappUserIds)
 }

@@ -22,7 +22,7 @@ func TestExternalBroadcastReportReviewAndSegmentAreAtEachChannelsResource(t *tes
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	readOnly := env.ScopedBearer(t, apitokens.ScopeBroadcastsRead)
 	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
-	for _, channel := range builtBroadcastChannels() {
+	for _, channel := range broadcastChannels() {
 		tc := struct{ channel, other string }{string(channel), otherChannels(string(channel))[0]}
 		t.Run(tc.channel, func(t *testing.T) {
 			id := strconv.FormatInt(channelDraftFixtures[channel], 10)

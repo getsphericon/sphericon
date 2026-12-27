@@ -9,6 +9,8 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -140,4 +142,38 @@ func TestExternalWhatsAppKeyRotationMovesTheNumbersCallback(t *testing.T) {
 	assert.Equal(t, before, kept)
 	assert.NotEqual(t, before, moved)
 	assert.Equal(t, moved, address)
+}
+
+// deleteMetaApp deletes both numbers and then the Connection, and performs the release it queues.
+func (e whatsAppEnv) deleteMetaApp(t *testing.T) {
+	t.Helper()
+	for _, id := range []externalapi.EntityID{e.first, e.second} {
+		// test writes: a Connection is deleted only once no Integration sends through it.
+		err := e.c.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{IntegrationID: id})
+		require.NoError(t, err)
+	}
+	e.PerformEnqueuedJobs(t, integrations.ReleaseWebhookArgs{})
+	// test writes: the deletion of the Connection is the operation under test.
+	err := e.c.ConnectionsDelete(t.Context(), externalapi.ConnectionsDeleteParams{ConnectionID: e.connection})
+	require.NoError(t, err)
+	e.PerformEnqueuedJobs(t, connections.ReleaseAccountCallbackArgs{})
+}
+
+func TestExternalWhatsAppADeletedConnectionLeavesNoAppCallback(t *testing.T) {
+	env := connectWhatsApp(t)
+	before := env.Meta.AppCallback()
+
+	env.deleteMetaApp(t)
+
+	assert.NotEmpty(t, before)
+	assert.Empty(t, env.Meta.AppCallback())
+}
+
+func TestExternalWhatsAppADeletedConnectionLeavesAForeignAppCallbackAlone(t *testing.T) {
+	env := connectWhatsApp(t)
+	env.Meta.SetAppCallback(foreignCallback)
+
+	env.deleteMetaApp(t)
+
+	assert.Equal(t, foreignCallback, env.Meta.AppCallback())
 }

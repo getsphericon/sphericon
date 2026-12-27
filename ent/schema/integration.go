@@ -85,6 +85,9 @@ func (Integration) Edges() []ent.Edge {
 		edge.To("provider_state", IntegrationProviderState.Type).
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+		// The holds of the sources whose template its number refused (ADR 0079) go with it.
+		edge.To("template_holds", TemplateHold.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		// The bucket of a limit of this route alone (ADR 0403) goes with it.
 		edge.To("limiter", IntegrationLimiter.Type).
 			Unique().

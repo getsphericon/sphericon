@@ -312,6 +312,9 @@ import (
 type Converter interface {
 	// An approved marketing template of a WhatsApp number's Messaging account, as Meta keeps it.
 	WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) siteapi.WhatsAppTemplate
+	// goverter:useEmptyOnNil:slice
+	WhatsAppTemplatesToResources(source []messaging.WhatsAppTemplate) []siteapi.WhatsAppTemplate
+	WhatsAppTemplatesListPage(source pagination.Page[messaging.WhatsAppTemplate]) *siteapi.WhatsAppTemplateList
 	// goverter:autoMap WhatsAppTemplateText
 	WhatsAppHeaderToResource(source messaging.WhatsAppTemplateHeader) siteapi.WhatsAppTemplateHeader
 	// goverter:enum:transform value

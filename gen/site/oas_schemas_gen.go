@@ -69837,7 +69837,8 @@ func (s *SendingSourceKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any hour.
+// A Channel a Sending window holds (ADR 0134): SMS and WhatsApp, since email and Telegram go out at
+// any hour.
 // Ref: #/components/schemas/SendingWindowChannel
 type SendingWindowChannel string
 
@@ -79734,6 +79735,8 @@ type SiteContactHoldings struct {
 	Events int32 `json:"events"`
 	// Delivery records (outbound messages) to the address or number.
 	DeliveryRecords int32 `json:"deliveryRecords"`
+	// WhatsApp user ids kept for the number, or for the Contact holding the address or number.
+	WhatsappUserIds int32 `json:"whatsappUserIds"`
 	// Unsubscribes on the address or number.
 	Unsubscribes int32 `json:"unsubscribes"`
 	// Suppressions on the address or number, lifted ones included.
@@ -79771,6 +79774,11 @@ func (s *SiteContactHoldings) GetEvents() int32 {
 // GetDeliveryRecords returns the value of DeliveryRecords.
 func (s *SiteContactHoldings) GetDeliveryRecords() int32 {
 	return s.DeliveryRecords
+}
+
+// GetWhatsappUserIds returns the value of WhatsappUserIds.
+func (s *SiteContactHoldings) GetWhatsappUserIds() int32 {
+	return s.WhatsappUserIds
 }
 
 // GetUnsubscribes returns the value of Unsubscribes.
@@ -79826,6 +79834,11 @@ func (s *SiteContactHoldings) SetEvents(val int32) {
 // SetDeliveryRecords sets the value of DeliveryRecords.
 func (s *SiteContactHoldings) SetDeliveryRecords(val int32) {
 	s.DeliveryRecords = val
+}
+
+// SetWhatsappUserIds sets the value of WhatsappUserIds.
+func (s *SiteContactHoldings) SetWhatsappUserIds(val int32) {
+	s.WhatsappUserIds = val
 }
 
 // SetUnsubscribes sets the value of Unsubscribes.
@@ -119447,6 +119460,16 @@ type WhatsAppTemplateButton struct {
 	// Whether a full link mapped to the suffix is tracked: the button's URL starts with the Workspace's
 	// Tracking domain.
 	TracksSuffix bool `json:"tracksSuffix"`
+	// Whether a tap on the button unsubscribes the person: a quick reply whose label is the opt-out of a
+	// marketing template. A tap on any other button is an ordinary reply.
+	OptOut bool `json:"optOut"`
+	// Whether `{{ unsubscribe_url }}` in the suffix opens the unsubscribe page: the button's URL is the
+	// start of the unsubscribe link.
+	OpensUnsubscribeLink bool `json:"opensUnsubscribeLink"`
+	// Whether `{{ unsubscribe_url }}` in the suffix would make a broken link, which Schedule and Publish
+	// refuse: the button's URL is on the tracking domain and is not the start of the unsubscribe link.
+	// With this and `opensUnsubscribeLink` both false the whole link is added to the button's URL.
+	BreaksUnsubscribeLink bool `json:"breaksUnsubscribeLink"`
 }
 
 // GetIndex returns the value of Index.
@@ -119484,6 +119507,21 @@ func (s *WhatsAppTemplateButton) GetTracksSuffix() bool {
 	return s.TracksSuffix
 }
 
+// GetOptOut returns the value of OptOut.
+func (s *WhatsAppTemplateButton) GetOptOut() bool {
+	return s.OptOut
+}
+
+// GetOpensUnsubscribeLink returns the value of OpensUnsubscribeLink.
+func (s *WhatsAppTemplateButton) GetOpensUnsubscribeLink() bool {
+	return s.OpensUnsubscribeLink
+}
+
+// GetBreaksUnsubscribeLink returns the value of BreaksUnsubscribeLink.
+func (s *WhatsAppTemplateButton) GetBreaksUnsubscribeLink() bool {
+	return s.BreaksUnsubscribeLink
+}
+
 // SetIndex sets the value of Index.
 func (s *WhatsAppTemplateButton) SetIndex(val int32) {
 	s.Index = val
@@ -119517,6 +119555,21 @@ func (s *WhatsAppTemplateButton) SetVariables(val []WhatsAppTemplateVariable) {
 // SetTracksSuffix sets the value of TracksSuffix.
 func (s *WhatsAppTemplateButton) SetTracksSuffix(val bool) {
 	s.TracksSuffix = val
+}
+
+// SetOptOut sets the value of OptOut.
+func (s *WhatsAppTemplateButton) SetOptOut(val bool) {
+	s.OptOut = val
+}
+
+// SetOpensUnsubscribeLink sets the value of OpensUnsubscribeLink.
+func (s *WhatsAppTemplateButton) SetOpensUnsubscribeLink(val bool) {
+	s.OpensUnsubscribeLink = val
+}
+
+// SetBreaksUnsubscribeLink sets the value of BreaksUnsubscribeLink.
+func (s *WhatsAppTemplateButton) SetBreaksUnsubscribeLink(val bool) {
+	s.BreaksUnsubscribeLink = val
 }
 
 // A template's header: a text, or a file of `mediaKind`.

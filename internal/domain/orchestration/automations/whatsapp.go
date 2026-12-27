@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // checkWhatsAppTemplates reads from Meta the template of each WhatsApp step of the version a Publish
@@ -68,15 +67,11 @@ func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *ent.Scoped, id i
 		if err != nil {
 			return nil, err
 		}
-		route, err := m.out.Route(ctx, s, channels.WhatsApp, p.IntegrationID)
-		if err != nil {
-			return nil, err
-		}
+		read, err := check(ctx, s, p.IntegrationID, written)
 		// With no number to read through, the route's own check refuses the step.
-		if route.Integration == nil {
+		if err == nil && !read {
 			continue
 		}
-		err = check(ctx, s, route.Integration.ID, written)
 		if err == nil {
 			of, _, err := sourceTemplate(id, send)
 			if err != nil {

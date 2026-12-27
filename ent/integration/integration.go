@@ -52,6 +52,8 @@ const (
 	EdgeTestSendReceipts = "test_send_receipts"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
 	EdgeProviderState = "provider_state"
+	// EdgeTemplateHolds holds the string denoting the template_holds edge name in mutations.
+	EdgeTemplateHolds = "template_holds"
 	// EdgeLimiter holds the string denoting the limiter edge name in mutations.
 	EdgeLimiter = "limiter"
 	// EdgeCapturedMessages holds the string denoting the captured_messages edge name in mutations.
@@ -94,6 +96,13 @@ const (
 	ProviderStateInverseTable = "integration_provider_state"
 	// ProviderStateColumn is the table column denoting the provider_state relation/edge.
 	ProviderStateColumn = "integration_id"
+	// TemplateHoldsTable is the table that holds the template_holds relation/edge.
+	TemplateHoldsTable = "template_holds"
+	// TemplateHoldsInverseTable is the table name for the TemplateHold entity.
+	// It exists in this package in order to avoid circular dependency with the "templatehold" package.
+	TemplateHoldsInverseTable = "template_holds"
+	// TemplateHoldsColumn is the table column denoting the template_holds relation/edge.
+	TemplateHoldsColumn = "integration_id"
 	// LimiterTable is the table that holds the limiter relation/edge.
 	LimiterTable = "integration_limiters"
 	// LimiterInverseTable is the table name for the IntegrationLimiter entity.
@@ -309,6 +318,20 @@ func ByProviderStateField(field string, opts ...sql.OrderTermOption) OrderOption
 	}
 }
 
+// ByTemplateHoldsCount orders the results by template_holds count.
+func ByTemplateHoldsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTemplateHoldsStep(), opts...)
+	}
+}
+
+// ByTemplateHolds orders the results by template_holds terms.
+func ByTemplateHolds(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTemplateHoldsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByLimiterField orders the results by limiter field.
 func ByLimiterField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -413,6 +436,13 @@ func newProviderStateStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, false, ProviderStateTable, ProviderStateColumn),
 	)
 }
+func newTemplateHoldsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TemplateHoldsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TemplateHoldsTable, TemplateHoldsColumn),
+	)
+}
 func newLimiterStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -472,6 +502,10 @@ const (
 	ReadsOf_HasProviderState        = "IntegrationProviderState"
 	ReadsOf_HasProviderStateWith    = "IntegrationProviderState"
 	ReadsOf_ByProviderStateField    = "IntegrationProviderState"
+	ReadsOf_HasTemplateHolds        = "TemplateHold"
+	ReadsOf_HasTemplateHoldsWith    = "TemplateHold"
+	ReadsOf_ByTemplateHoldsCount    = "TemplateHold"
+	ReadsOf_ByTemplateHolds         = "TemplateHold"
 	ReadsOf_HasLimiter              = "IntegrationLimiter"
 	ReadsOf_HasLimiterWith          = "IntegrationLimiter"
 	ReadsOf_ByLimiterField          = "IntegrationLimiter"

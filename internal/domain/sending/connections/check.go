@@ -82,6 +82,9 @@ type SenderCheck struct {
 // IssueOf is the issue of a Provider's check answer, "" for none.
 func IssueOf(issue integrationv1.CheckIssue) CheckIssue { return checkIssue(issue) }
 
+// CheckStateOf is the state an adapter reports, as the app names it.
+func CheckStateOf(state integrationv1.CheckState) CheckState { return checkState(state) }
+
 type FeatureCheck = accountcheck.Feature[providercatalog.Capability]
 
 type ResourceCheck struct {

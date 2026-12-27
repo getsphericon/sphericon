@@ -34,8 +34,9 @@ func (u *UseCase) detachOptOuts(ctx context.Context, s *ent.Scoped, t *Target) e
 	return u.suppressions.EraseContact(ctx, s, t.ContactID, t.Phone)
 }
 
-// eraseWhatsAppKeys deletes the WhatsApp user id keys of the Contact's phone, and of the numbers it
-// had before whose WhatsApp opt-outs still name it, unless an opt-out stands (ADR 0155). It comes
+// eraseWhatsAppKeys deletes the WhatsApp user id keys of the Contact's phone, of the numbers it had
+// before whose WhatsApp opt-outs still name it, and of those its changes of identifiers named, unless
+// an opt-out stands (ADR 0155). It comes
 // before eraseConsentStamps, so it takes a key's row before a stamp's, as a stop that arrives by a
 // user id does.
 func (u *UseCase) eraseWhatsAppKeys(ctx context.Context, s *ent.Scoped, t *Target) error {
@@ -46,7 +47,12 @@ func (u *UseCase) eraseWhatsAppKeys(ctx context.Context, s *ent.Scoped, t *Targe
 	if t.Phone != "" {
 		numbers = append(numbers, t.Phone)
 	}
-	for _, number := range lo.Uniq(numbers) {
+	// The numbers the Contact moved to, which it need not hold.
+	moved, err := u.whatsappKeys.NumbersOfContact(ctx, s, t.ContactID)
+	if err != nil {
+		return err
+	}
+	for _, number := range lo.Uniq(append(numbers, moved...)) {
 		if err := u.whatsappKeys.Erase(ctx, s, number); err != nil {
 			return err
 		}
@@ -72,16 +78,13 @@ func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Targ
 			return err
 		}
 	}
-	for _, channel := range phoneChannels {
+	for _, channel := range channels.PhoneKeyed() {
 		if err := u.erasePhoneStamps(ctx, s, t, channel); err != nil {
 			return err
 		}
 	}
 	return nil
 }
-
-// phoneChannels are the Channels whose Destination is the Contact's phone number.
-var phoneChannels = []channels.Channel{channels.SMS, channels.WhatsApp}
 
 // erasePhoneStamps erases the stamps of the Contact's phone on channel, and of the numbers it had
 // before whose opt-outs on channel still name it.
@@ -187,7 +190,7 @@ func (t *Target) held() []heldDestination {
 		out = append(out, heldDestination{channel: channels.Email, address: t.Email})
 	}
 	if t.Phone != "" {
-		for _, channel := range phoneChannels {
+		for _, channel := range channels.PhoneKeyed() {
 			out = append(out, heldDestination{channel: channel, address: t.Phone})
 		}
 	}

@@ -209,4 +209,10 @@ type WhatsAppTemplateButton struct {
 	// TracksSuffix says a link mapped to the suffix is tracked in this Workspace: the app's own
 	// word, not the Provider's.
 	TracksSuffix bool
+	// OptOut is set on a quick reply whose tap the app reads as an opt-out; the list the app
+	// answers sets it, not the Provider.
+	OptOut bool
+	// OpensUnsubscribeLink and BreaksUnsubscribeLink say what the button does with the unsubscribe
+	// link written into its suffix, set by the app as OptOut is.
+	OpensUnsubscribeLink, BreaksUnsubscribeLink bool
 }

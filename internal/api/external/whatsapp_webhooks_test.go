@@ -214,3 +214,16 @@ func captureLog(t *testing.T) *syncBuffer {
 	t.Cleanup(func() { slog.SetDefault(previous) })
 	return out
 }
+
+// Meta redelivers a failed status for days, and it carries no time the app reads.
+func TestExternalWhatsAppALateStoppedStatusLeavesANewerStart(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	env.send(t, "one", env.first, plainTemplate())
+
+	startCode := env.deliver(t, textWebhook("wamid.start", "START", inMinutes(1)))
+	lateCode := env.deliver(t, statusWebhook("wamid.fixture-1", "failed", `,"errors":[{"code":131050,"title":"stopped"}]`))
+
+	stopped := env.StoredEvents(t, systemevent.WhatsappUnsubscribed)
+	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, []int{startCode, lateCode})
+	assert.Empty(t, stopped)
+}

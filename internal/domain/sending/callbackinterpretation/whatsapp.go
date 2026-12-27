@@ -1,9 +1,11 @@
 package callbackinterpretation
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -17,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/whatsappkeys"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliverynotice"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -79,22 +82,22 @@ func (t whatsApp) DeliveryNotices(ctx context.Context, tx Tx, notices []inboundf
 
 func (t whatsApp) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice) error {
 	observedAt := occurred(tx, n.ObservedAt)
-	// The number is the one Meta named or the message's, at the first reading: a deferred notice
-	// keeps none.
-	if messaging.WhatsAppRefusal(n.WhatsAppRefusal) == messaging.WhatsAppRefusedMarketingStopped && n.Destination != "" && tx.attempt == 0 {
-		err := tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
-			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: n.Destination, Via: events.UnsubscribedByRefusedSend,
-			DedupID: tx.DedupKey(n.ID), ObservedAt: observedAt,
-		})
-		if err != nil {
-			return err
-		}
-	}
 	msg, err := t.out.FindPhoneMessage(ctx, tx.Scoped, outboundmessages.FindPhoneMessageInput{
 		Channel: channels.WhatsApp, IntegrationID: tx.Integration.ID, ProviderMessageID: n.MessageID,
 	})
 	if err != nil {
 		return err
+	}
+	// The number is the one Meta named or the message's, at the first reading: a deferred notice
+	// keeps none.
+	if messaging.WhatsAppRefusal(n.WhatsAppRefusal) == messaging.WhatsAppRefusedMarketingStopped && n.Destination != "" && tx.attempt == 0 {
+		err := tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
+			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: n.Destination, Via: events.UnsubscribedByRefusedSend,
+			DedupID: tx.DedupKey(n.ID), ObservedAt: deliverynotice.StoppedAt(observedAt, handedOver(msg)),
+		})
+		if err != nil {
+			return err
+		}
 	}
 	// The status can come before the send's transaction records the message's id.
 	if msg == nil && n.MessageID != "" && tx.attempt < len(LateNoticeDelays) {
@@ -118,6 +121,14 @@ func (t whatsApp) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.Deli
 	case inboundfacts.Bounce, inboundfacts.Complaint, inboundfacts.Delay, inboundfacts.Drop:
 	}
 	return nil
+}
+
+// handedOver is when msg was handed to the Provider, nil for a message the app does not know.
+func handedOver(msg *ent.OutboundMessage) *time.Time {
+	if msg == nil {
+		return nil
+	}
+	return cmp.Or(msg.SentAt, msg.HandedOverAt)
 }
 
 // final records a delivered or an undelivered status. Only the first of them stamps the message,
@@ -146,6 +157,12 @@ func (t whatsApp) final(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotic
 		}
 		if err := t.out.HoldRefusedWhatsApp(ctx, tx.Scoped, integ, messaging.WhatsAppRefusal(n.WhatsAppRefusal)); err != nil {
 			return err
+		}
+		if refused, ok := outboundmessages.RefusedTemplate(msg, messaging.WhatsAppRefusal(n.WhatsAppRefusal)); ok {
+			refused.RefusedAt = tx.Now
+			if err := tx.Pub.Publish(ctx, refused); err != nil {
+				return err
+			}
 		}
 	}
 	ev.OutboundMessageID = msg.ID

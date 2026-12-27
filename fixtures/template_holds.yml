@@ -16,7 +16,7 @@
 # Globex (workspace 2), on BroadcastGlobexRecentSends.
 - id: 200 # fixture: TemplateHoldGlobex
   broadcast_id: 7344
-  integration_id: 1
+  integration_id: 900
   template_name: spring_sale
   template_language: en_US
   retry_at: '2026-01-02 00:00:00'

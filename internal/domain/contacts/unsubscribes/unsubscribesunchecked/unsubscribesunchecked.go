@@ -36,7 +36,7 @@ func (m *Module) ErasePhone(ctx context.Context, s *ent.Scoped, contactID int64,
 	if number != "" {
 		match = append(match, unsubscribe.DestinationEQ(number))
 	}
-	mine := []predicate.Unsubscribe{unsubscribe.ChannelIn(channels.SMS, channels.WhatsApp), unsubscribe.Or(match...)}
+	mine := []predicate.Unsubscribe{unsubscribe.ChannelIn(channels.PhoneKeyed()...), unsubscribe.Or(match...)}
 	twin := func(sel *sql.Selector) {
 		t := sql.Table(unsubscribe.Table).As("twin")
 		sel.Where(sql.Exists(sql.Select(t.C(unsubscribe.FieldID)).From(t).Where(sql.And(

@@ -438,8 +438,7 @@ func (m *Module) checkTemplate(ctx context.Context, s *ent.Scoped, id, revision 
 }
 
 // templateRefusal is why the template of the WhatsApp Broadcast b refuses it, on its Variant's
-// content; nil for another Channel and for one with no number to read through, which the route's own
-// check refuses.
+// content; nil for another Channel.
 func (m *Module) templateRefusal(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
 	content, err := contentOf(b)
 	if err != nil {
@@ -449,14 +448,7 @@ func (m *Module) templateRefusal(ctx context.Context, s *ent.Scoped, b *ent.Broa
 	if !ok {
 		return nil
 	}
-	route, err := m.out.Route(ctx, s, b.Channel, b.IntegrationID)
-	if err != nil {
-		return err
-	}
-	if route.Integration == nil {
-		return nil
-	}
-	err = m.out.CheckWhatsAppTemplate(ctx, s, route.Integration.ID, written)
+	_, err = m.out.CheckWhatsAppTemplate(ctx, s, b.IntegrationID, written)
 	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok {
 		return refusal.On(variantField(fieldname.Content))
 	}

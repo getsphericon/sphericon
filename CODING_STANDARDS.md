@@ -409,13 +409,14 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   set (a zero value) handled after the switch; a table that applies to some members only is a
   function with a full switch, not a padded map.
 - **Rule 21, `no-channel-literal-condition` (ast-grep).** A `channel`, a `kind`, or a `.channel` or
-  `.kind` of any value compared by `===`, `!==`, `==` or `!=` with `'email'`, `'sms'` or
-  `'telegram'` is a finding when the comparison is the condition of an `if` or a ternary, reached
+  `.kind` of any value compared by `===`, `!==`, `==` or `!=` with `'email'`, `'sms'`,
+  `'telegram'` or `'whatsapp'` is a finding when the comparison is the condition of an `if` or a ternary, reached
   through parentheses, `!`, `&&` and `||`. Like `closedenum`, it does not enter a call or a
   function literal in the condition, and a comparison in a ternary's branch, a `switch` case or a
   callback is not read: a predicate that picks the Integrations of one Channel
   (`src/pages/contacts/TelegramSection.tsx`, the Contact's Telegram card) selects and does not
-  branch. Not read: a Channel's own folder (`src/pages/broadcasts/email/`, `sms/`, `telegram/`),
+  branch. Not read: a Channel's own folder (`src/pages/broadcasts/email/`, `sms/`, `telegram/`,
+  `whatsapp/`),
   `src/components/conditions/` (a condition's `kind` names a Contact field, not a Channel), tests
   and generated code. A new Channel adds its contract value to the rule's literals and its folder
   to the `ignores` and the path test.

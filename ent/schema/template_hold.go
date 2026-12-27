@@ -44,8 +44,7 @@ func (TemplateHold) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		// The number the template was refused through, and the template.
-		field.Int64("integration_id").
-			Annotations(NoKey{Reason: "Only compared with the number the source sends through now."}),
+		field.Int64("integration_id"),
 		field.String("template_name").
 			NotEmpty(),
 		field.String("template_language").
@@ -73,6 +72,11 @@ func (TemplateHold) Edges() []ent.Edge {
 			Field("automation_id").
 			Unique().
 			Immutable(),
+		edge.From("integration", Integration.Type).
+			Ref("template_holds").
+			Field("integration_id").
+			Unique().
+			Required(),
 	}
 }
 
@@ -85,5 +89,7 @@ func (TemplateHold) Indexes() []ent.Index {
 		index.Fields("workspace_id", "automation_id", "step_id").
 			Unique().
 			StorageKey("template_holds_workspace_id_automation_id_step_id"),
+		// Serves the Integration's composite foreign key.
+		index.Fields("workspace_id", "integration_id"),
 	}
 }

@@ -270,6 +270,10 @@ func (OutboundMessage) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
+		// The WhatsApp template the message was handed over with: a failed status that Meta reports
+		// later names none, and holds the source for this one (ADR 0079). Nil on another Channel.
+		field.String("whatsapp_template_name").Optional().Nillable(),
+		field.String("whatsapp_template_language").Optional().Nillable(),
 	}
 }
 

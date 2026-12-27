@@ -61,3 +61,13 @@ export const isLink = (value: string): boolean => /^https?:\/\//.test(value.trim
 
 // Whether a suffix, as the author writes it, is a link or a Liquid expression that may render one.
 export const mayBeLink = (source: string): boolean => isLink(source) || /^\s*\{[{%]/.test(source)
+
+// Whether a template has quick replies and none of them unsubscribes, as the server marks them.
+export const lacksOptOut = ({ buttons }: WhatsAppTemplate): boolean => {
+  const replies = buttons.filter((button) => button.kind === 'quick_reply')
+  return replies.length > 0 && replies.every((button) => !button.optOut)
+}
+
+// Whether a suffix, as the author writes it, holds the unsubscribe link.
+export const usesUnsubscribeLink = (source: string): boolean =>
+  /\{\{-?\s*unsubscribe_url\b/.test(source)

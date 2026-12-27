@@ -11,11 +11,14 @@ import { MergeTagMenu } from '../MergeTagMenu.tsx'
 export function TaggedInput({
   label,
   description,
+  problem,
   bound,
 }: {
   label: string
   // What the author should know about this value, under the field's label.
   description?: string | undefined
+  // Why the value as written cannot be sent, shown while the field has no error of its own.
+  problem?: string | undefined
   bound: BoundTags
 }) {
   const { field, error } = useBoundField<string>()
@@ -30,7 +33,7 @@ export function TaggedInput({
           name={field.name}
           value={field.state.value}
           onChange={(event) => field.handleChange(event.currentTarget.value)}
-          error={error}
+          error={error ?? problem}
         />
         <Group justify="flex-end">
           <MergeTagMenu

@@ -171,6 +171,15 @@ model WhatsAppTemplateButton {
 
   /** Whether a full link mapped to the suffix is tracked: the button's URL starts with the Workspace's Tracking domain */
   tracksSuffix: boolean;
+
+  /** Whether a tap on the button unsubscribes the person: a quick reply whose label is the opt-out of a marketing template. A tap on any other button is an ordinary reply */
+  optOut: boolean;
+
+  /** Whether `{{ unsubscribe_url }}` in the suffix opens the unsubscribe page: the button's URL is the start of the unsubscribe link */
+  opensUnsubscribeLink: boolean;
+
+  /** Whether `{{ unsubscribe_url }}` in the suffix would make a broken link, which Schedule and Publish refuse: the button's URL is on the tracking domain and is not the start of the unsubscribe link. With this and `opensUnsubscribeLink` both false the whole link is added to the button's URL */
+  breaksUnsubscribeLink: boolean;
 }
 
 /** An approved marketing template of a number's Messaging account */

@@ -16,6 +16,7 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { channelConsent } from './channelConsent.ts'
 import { ConfirmationList } from './ConfirmationList.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
+import { SendingSourceName } from './consentNames.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
 interface Props {
@@ -65,10 +66,8 @@ export function WhatsappSection({ workspaceId, contactId }: Props) {
       </Stack>
     )
   }
-  // The opt-out of everything, else the first of the sources left on the Preference page.
-  const stop =
-    whatsapp.optOuts.find(({ sendingSource }) => sendingSource.kind === 'everything') ??
-    whatsapp.optOuts[0]
+  // An opt-out of everything says it all; else each source left on the Preference page is named.
+  const stop = whatsapp.optOuts.find(({ sendingSource }) => sendingSource.kind === 'everything')
 
   return (
     <Stack>
@@ -78,7 +77,7 @@ export function WhatsappSection({ workspaceId, contactId }: Props) {
           <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={whatsapp} />
         </Group>
       </PageHeader>
-      {stop?.sendingSource.kind === 'everything' ? (
+      {stop ? (
         <Stack gap={0}>
           <Text c="red" size="sm">
             {t(($) => $.contacts.whatsappOptedOut, { at: formatDateTime(stop.optedOutAt) })}
@@ -89,7 +88,22 @@ export function WhatsappSection({ workspaceId, contactId }: Props) {
             </Text>
           ) : null}
         </Stack>
-      ) : null}
+      ) : (
+        whatsapp.optOuts.map(({ sendingSource, optedOutAt }) => (
+          <Text
+            key={`${sendingSource.kind} ${sendingSource.automationId ?? sendingSource.topicId ?? ''}`}
+            c="red"
+            size="sm"
+          >
+            {t(($) => $.contacts.whatsappOptedOutOfSome, { at: formatDateTime(optedOutAt) })}{' '}
+            <SendingSourceName
+              workspaceId={workspaceId}
+              names={consent.data}
+              source={sendingSource}
+            />
+          </Text>
+        ))
+      )}
       {whatsapp.confirmation ? (
         <ConfirmationList
           confirmation={whatsapp.confirmation}

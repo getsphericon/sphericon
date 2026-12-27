@@ -8,8 +8,10 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -71,7 +73,7 @@ func (m *Module) checkReplacement(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	if err := route.Armable(); err != nil {
 		return err
 	}
-	err = m.out.CheckWhatsAppTemplate(ctx, s, route.Integration.ID, content)
+	_, err = m.out.CheckWhatsAppTemplate(ctx, s, b.IntegrationID, content)
 	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok {
 		return refusal.On(fieldname.Content)
 	}
@@ -143,4 +145,36 @@ func (m *Module) TemplateHolds(ctx context.Context, s *ent.Scoped, bs ...*ent.Br
 		return nil, nil
 	}
 	return m.out.BroadcastTemplateHolds(ctx, s, held)
+}
+
+// RefusedTemplateSubscriber holds a Broadcast that is still sending for a template Meta refused in a
+// later status, as the refusal of a send holds it.
+func RefusedTemplateSubscriber() events.Subscriber {
+	return events.Subscriber{
+		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
+			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
+			return ok && e.BroadcastID != 0
+		},
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, _ events.Envelope, ev events.DomainEvent) error {
+			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
+			if !ok {
+				return nil
+			}
+			b, err := getWithVariants(ctx, s, e.BroadcastID)
+			if ent.IsNotFound(err) {
+				return nil
+			}
+			if err != nil {
+				return fmt.Errorf("read broadcast %d for its refused template: %w", e.BroadcastID, err)
+			}
+			v, err := variantOf(b)
+			if err != nil || b.SendState != sendstate.Sending || v.WhatsappContent == nil {
+				return err
+			}
+			return outboundmessages.HoldReportedTemplate(ctx, s, outboundmessages.SourceTemplate{
+				Source:  templateholds.Source{BroadcastID: b.ID},
+				Content: outboundmessages.WhatsAppContent(*v.WhatsappContent), IntegrationID: b.IntegrationID,
+			}, e)
+		},
+	}
 }

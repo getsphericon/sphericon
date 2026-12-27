@@ -15,25 +15,25 @@ import (
 
 // Mutation represents an operation that mutates the TemplateHold nodes in the graph.
 type Mutation struct {
-	op                ent.Op
-	typ               string
-	created_at        *time.Time
-	updated_at        *time.Time
-	step_id           *automationstep.ID
-	integration_id    *int64
-	addintegration_id *int64
-	template_name     *string
-	template_language *string
-	retry_at          *time.Time
-	stopped_at        *time.Time
-	clearedFields     map[string]struct{}
-	workspace         *int64
-	clearedworkspace  bool
-	broadcast         *int64
-	clearedbroadcast  bool
-	automation        *int64
-	clearedautomation bool
-	predicates        []predicate.TemplateHold
+	op                 ent.Op
+	typ                string
+	created_at         *time.Time
+	updated_at         *time.Time
+	step_id            *automationstep.ID
+	template_name      *string
+	template_language  *string
+	retry_at           *time.Time
+	stopped_at         *time.Time
+	clearedFields      map[string]struct{}
+	workspace          *int64
+	clearedworkspace   bool
+	broadcast          *int64
+	clearedbroadcast   bool
+	automation         *int64
+	clearedautomation  bool
+	integration        *int64
+	clearedintegration bool
+	predicates         []predicate.TemplateHold
 }
 
 // NewMutation creates a new Mutation for the TemplateHold entity.
@@ -205,31 +205,12 @@ func (m *Mutation) ResetStepID() {
 
 // SetIntegrationID sets the "integration_id" field.
 func (m *Mutation) SetIntegrationID(i int64) {
-	m.integration_id = &i
-	m.addintegration_id = nil
+	m.integration = &i
 }
 
 // IntegrationID returns the value of the "integration_id" field in the mutation.
 func (m *Mutation) IntegrationID() (r int64, exists bool) {
-	v := m.integration_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddIntegrationID adds i to the "integration_id" field.
-func (m *Mutation) AddIntegrationID(i int64) {
-	if m.addintegration_id != nil {
-		*m.addintegration_id += i
-	} else {
-		m.addintegration_id = &i
-	}
-}
-
-// AddedIntegrationID returns the value that was added to the "integration_id" field in this mutation.
-func (m *Mutation) AddedIntegrationID() (r int64, exists bool) {
-	v := m.addintegration_id
+	v := m.integration
 	if v == nil {
 		return
 	}
@@ -238,8 +219,7 @@ func (m *Mutation) AddedIntegrationID() (r int64, exists bool) {
 
 // ResetIntegrationID resets all changes to the "integration_id" field.
 func (m *Mutation) ResetIntegrationID() {
-	m.integration_id = nil
-	m.addintegration_id = nil
+	m.integration = nil
 }
 
 // SetTemplateName sets the "template_name" field.
@@ -412,6 +392,33 @@ func (m *Mutation) ResetAutomation() {
 	m.clearedautomation = false
 }
 
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (m *Mutation) ClearIntegration() {
+	m.clearedintegration = true
+	m.clearedFields[FieldIntegrationID] = struct{}{}
+}
+
+// IntegrationCleared reports if the "integration" edge to the Integration entity was cleared.
+func (m *Mutation) IntegrationCleared() bool {
+	return m.clearedintegration
+}
+
+// IntegrationIDs returns the "integration" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// IntegrationID instead. It exists only for internal usage by the builders.
+func (m *Mutation) IntegrationIDs() (ids []int64) {
+	if id := m.integration; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetIntegration resets all changes to the "integration" edge.
+func (m *Mutation) ResetIntegration() {
+	m.integration = nil
+	m.clearedintegration = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.TemplateHold) {
 	m.predicates = append(m.predicates, ps...)
@@ -465,7 +472,7 @@ func (m *Mutation) Fields() []string {
 	if m.step_id != nil {
 		fields = append(fields, FieldStepID)
 	}
-	if m.integration_id != nil {
+	if m.integration != nil {
 		fields = append(fields, FieldIntegrationID)
 	}
 	if m.template_name != nil {
@@ -611,9 +618,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
-	if m.addintegration_id != nil {
-		fields = append(fields, FieldIntegrationID)
-	}
 	return fields
 }
 
@@ -622,8 +626,6 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case FieldIntegrationID:
-		return m.AddedIntegrationID()
 	}
 	return nil, false
 }
@@ -633,13 +635,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case FieldIntegrationID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddIntegrationID(v)
-		return nil
 	}
 	return fmt.Errorf("unknown TemplateHold numeric field %s", name)
 }
@@ -733,7 +728,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -742,6 +737,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.automation != nil {
 		edges = append(edges, EdgeAutomation)
+	}
+	if m.integration != nil {
+		edges = append(edges, EdgeIntegration)
 	}
 	return edges
 }
@@ -762,13 +760,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.automation; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeIntegration:
+		if id := m.integration; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	return edges
 }
 
@@ -780,7 +782,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -789,6 +791,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation {
 		edges = append(edges, EdgeAutomation)
+	}
+	if m.clearedintegration {
+		edges = append(edges, EdgeIntegration)
 	}
 	return edges
 }
@@ -803,6 +808,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcast
 	case EdgeAutomation:
 		return m.clearedautomation
+	case EdgeIntegration:
+		return m.clearedintegration
 	}
 	return false
 }
@@ -820,6 +827,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeAutomation:
 		m.ClearAutomation()
 		return nil
+	case EdgeIntegration:
+		m.ClearIntegration()
+		return nil
 	}
 	return fmt.Errorf("unknown TemplateHold unique edge %s", name)
 }
@@ -836,6 +846,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAutomation:
 		m.ResetAutomation()
+		return nil
+	case EdgeIntegration:
+		m.ResetIntegration()
 		return nil
 	}
 	return fmt.Errorf("unknown TemplateHold edge %s", name)

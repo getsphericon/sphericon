@@ -5,10 +5,14 @@ import (
 
 	"github.com/samber/lo"
 
+	"fmt"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatestanding"
 )
@@ -116,4 +120,40 @@ func (m *Module) liftPublished(ctx context.Context, s *ent.Scoped, checked []out
 		}
 	}
 	return nil
+}
+
+// RefusedTemplateSubscriber holds the send Step of an active Automation for a template Meta refused
+// in a later status, as the refusal of a send holds it.
+func RefusedTemplateSubscriber() events.Subscriber {
+	return events.Subscriber{
+		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
+			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
+			return ok && e.AutomationID != 0
+		},
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, _ events.Envelope, ev events.DomainEvent) error {
+			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
+			if !ok {
+				return nil
+			}
+			a, err := s.Automation().Query().Where(automation.ID(e.AutomationID)).WithLiveVersion().Only(ctx)
+			if ent.IsNotFound(err) {
+				return nil
+			}
+			if err != nil {
+				return fmt.Errorf("read automation %d for its refused template: %w", e.AutomationID, err)
+			}
+			if !active(a) || a.LiveVersion() == nil {
+				return nil
+			}
+			live, found := lo.Find(sendSteps(a.LiveVersion()), func(l SendStep) bool { return l.Step.ID == e.StepID })
+			if !found {
+				return nil
+			}
+			of, ok, err := sourceTemplate(a.ID, live)
+			if err != nil || !ok {
+				return err
+			}
+			return outboundmessages.HoldReportedTemplate(ctx, s, of, e)
+		},
+	}
 }

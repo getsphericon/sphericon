@@ -8,7 +8,7 @@ import { preloadFound } from '../../../../../utils/preload.ts'
 export const Route = createFileRoute(
   '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report',
 )({
-  // Read on SMS: a Broadcast of another Channel, or none, is the not-found page (ADR 0210).
+  // Read on WhatsApp: a Broadcast of another Channel, or none, is the not-found page (ADR 0210).
   loader: async ({ context, params }) => {
     await preloadFound(
       context.queryClient,

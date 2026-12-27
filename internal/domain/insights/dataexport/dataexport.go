@@ -176,7 +176,7 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	}
 
 	whatsappKeys, err := s.WhatsAppUserKey().Query().
-		Where(whatsappuserkey.DestinationIn(destinations...)).
+		Where(whatsappuserkey.Or(whatsappuserkey.DestinationIn(destinations...), whatsappuserkey.ContactID(c.ID))).
 		Order(ent.Asc(whatsappuserkey.FieldID)).All(ctx)
 	if err != nil {
 		return err

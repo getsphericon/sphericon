@@ -81,7 +81,7 @@ func New(bus *events.Bus) *Module {
 }
 
 // Destination is raw as the opt-outs of channel store it, or its refusal: an address in its Email
-// case that is one bare address (validation.Email), a phone number in E.164 (SMSNumber), or a
+// case that is one bare address (validation.Email), a phone number in E.164 (PhoneNumber), or a
 // Telegram user id; one longer than the contract's ConsentDestination is refused, blank is
 // ErrDestinationEmpty, anything else ErrDestinationInvalid. Add applies
 // it to every opt-out, and a caller that reads the opt-out back by its Destination uses it too.
@@ -91,7 +91,7 @@ func Destination(channel channels.Channel, raw string) (string, error) {
 	}
 	switch channel {
 	case channels.SMS, channels.WhatsApp:
-		return SMSNumber(raw)
+		return PhoneNumber(raw)
 	case channels.Email:
 		address, err := EmailDestination(raw)
 		return address.String(), err
@@ -120,9 +120,9 @@ func EmailDestination(raw string) (emailaddress.Address, error) {
 	return address, nil
 }
 
-// SMSNumber is a destination on sms: the phone number in E.164, which must carry its country code
+// PhoneNumber is a destination on a phone Channel: the number in E.164, which must carry its country code
 // (a Confirmation or an opt-out has no Contact country to read a local number with).
-func SMSNumber(destination string) (string, error) {
+func PhoneNumber(destination string) (string, error) {
 	if strings.TrimSpace(destination) == "" {
 		return "", ErrDestinationEmpty
 	}

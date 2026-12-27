@@ -234,7 +234,8 @@ func TestExternalWhatsAppStartLinkOfADisabledNumberIsRefused(t *testing.T) {
 	env := connectWhatsApp(t)
 	current, err := env.c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationID: env.first})
 	require.NoError(t, err)
-	// test writes: the disabled number is what the refusal is about.
+	// test writes: the disabled number is what the refusal is about; this test connects the number
+	// against the fake Graph API, so no fixture holds it.
 	_, err = env.c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Enabled: externalapi.NewOptBool(false)},
 		externalapi.IntegrationsUpdateParams{IntegrationID: env.first, IfMatch: current.ETag})
 	require.NoError(t, err)

@@ -126,6 +126,10 @@ const (
 	FieldSubject = "subject"
 	// FieldLinkOrigin holds the string denoting the link_origin field in the database.
 	FieldLinkOrigin = "link_origin"
+	// FieldWhatsappTemplateName holds the string denoting the whatsapp_template_name field in the database.
+	FieldWhatsappTemplateName = "whatsapp_template_name"
+	// FieldWhatsappTemplateLanguage holds the string denoting the whatsapp_template_language field in the database.
+	FieldWhatsappTemplateLanguage = "whatsapp_template_language"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeTrackedLinks holds the string denoting the tracked_links edge name in mutations.
@@ -293,6 +297,8 @@ var Columns = []string{
 	FieldTemplateID,
 	FieldSubject,
 	FieldLinkOrigin,
+	FieldWhatsappTemplateName,
+	FieldWhatsappTemplateLanguage,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -661,6 +667,16 @@ func BySubject(opts ...sql.OrderTermOption) OrderOption {
 // ByLinkOrigin orders the results by the link_origin field.
 func ByLinkOrigin(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLinkOrigin, opts...).ToFunc()
+}
+
+// ByWhatsappTemplateName orders the results by the whatsapp_template_name field.
+func ByWhatsappTemplateName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWhatsappTemplateName, opts...).ToFunc()
+}
+
+// ByWhatsappTemplateLanguage orders the results by the whatsapp_template_language field.
+func ByWhatsappTemplateLanguage(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWhatsappTemplateLanguage, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

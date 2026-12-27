@@ -5,9 +5,21 @@ import {
   getSiteBroadcastLinksListUrl,
   getSiteWhatsAppBroadcastsGetUrl,
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteConnectionsListMockHandler } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteIntegrationsListMockHandler,
+  getSiteIntegrationsListWhatsAppTemplatesMockHandler,
+} from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as whatsAppReportRoute } from '../../../routes/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { WHATSAPP_BROADCAST_FIGURES, testId, whatsAppBroadcast } from '../../../test/payloads.ts'
+import {
+  WHATSAPP_BROADCAST_FIGURES,
+  emailIntegration,
+  testId,
+  whatsAppBroadcast,
+  workspace as workspacePayload,
+} from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -60,4 +72,67 @@ test('a WhatsApp broadcast shows its delivered, read and undelivered figures', a
     expect(screen.getByText(absent, { exact: true }).query()).toBeNull()
   }
   await expectAccessible()
+})
+
+test('Cancel asks before it drops a picked template', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspacePayload({ postalAddress: null })]),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteWhatsAppBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json(
+          whatsAppBroadcast({
+            integrationId: null,
+            sendState: 'sending',
+            holdReason: 'template_unavailable',
+            templateHold: 'replace_template',
+          }),
+        ),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
+    getSiteConnectionsListMockHandler([]),
+    getSiteIntegrationsListMockHandler([
+      {
+        ...emailIntegration(testId(3), 'Acme shop'),
+        channel: 'whatsapp',
+        provider: 'meta',
+        isDefault: true,
+        config: {
+          kind: 'generic',
+          providerId: 'meta',
+          connectionId: testId(5),
+          channel: 'whatsapp',
+          values: { phoneNumberId: '1000000001', messagingAccountId: '2000000001' },
+          address: '+15550100000',
+          callbackSetup: 'registered',
+        },
+      },
+    ]),
+    getSiteIntegrationsListWhatsAppTemplatesMockHandler({
+      items: [
+        {
+          name: 'summer_sale',
+          language: 'en_US',
+          header: { text: '', variables: [], mediaKind: null },
+          body: { text: 'The sale is on.', variables: [] },
+          footer: '',
+          buttons: [],
+        },
+      ],
+    }),
+  )
+  const { screen } = await renderWithRouter(<WhatsAppBroadcastReportPage />, REPORT_ROUTE)
+  await screen.getByRole('button', { name: 'Pick another template' }).click()
+  await screen.getByRole('combobox', { name: 'Template' }).click()
+  await screen.getByRole('option', { name: 'summer_sale (en_US)' }).click()
+  await expectAccessible()
+
+  await screen.getByRole('button', { name: 'Cancel' }).click()
+
+  await expect.element(screen.getByText('Leave without saving?')).toBeVisible()
+  await screen.getByRole('button', { name: 'Keep editing' }).click()
+  await expect.element(screen.getByText('The sale is on.')).toBeVisible()
 })

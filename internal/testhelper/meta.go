@@ -293,6 +293,9 @@ func (f *FakeMeta) serveCallbacks(w http.ResponseWriter, r *http.Request, id, ed
 			subscriptions = []map[string]any{{"object": whatsapp.ObjectBusinessAccount, "callback_url": f.appCallback, "active": true, "fields": f.appFields}}
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"data": subscriptions})
+	case r.Method == http.MethodDelete && edge == "subscriptions":
+		f.appCallback, f.appFields = "", nil
+		writeJSON(w, http.StatusOK, map[string]any{"success": true})
 	case r.Method == http.MethodPost && edge == "subscriptions":
 		if code, ok := f.refusedWrites[id]; ok {
 			metaError(w, code)

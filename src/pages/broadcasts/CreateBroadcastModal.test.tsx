@@ -5,12 +5,14 @@ import type {
   SiteCreateSmsBroadcastInput,
   SiteCreateTelegramBroadcastInput,
   SiteCreateEmailBroadcastInput,
+  SiteCreateWhatsAppBroadcastInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteBroadcastsListMockHandler } from '../../generated/site-orval/site-broadcasts/site-broadcasts.msw.ts'
 import {
   getSiteSmsBroadcastsCreateUrl,
   getSiteTelegramBroadcastsCreateUrl,
   getSiteEmailBroadcastsCreateUrl,
+  getSiteWhatsAppBroadcastsCreateUrl,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteSegmentsGetMockHandler } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
@@ -19,6 +21,7 @@ import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId
 import { Route as emailEditRoute } from '../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
 import { Route as telegramEditRoute } from '../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
+import { Route as whatsappEditRoute } from '../../routes/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit.tsx'
 import { EVERYONE } from '../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
@@ -138,6 +141,29 @@ test('a Workspace without senders can create a Telegram draft and open its edito
     .poll(() => router.state.location.pathname)
     .toBe(
       routeMount(telegramEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath,
+    )
+})
+
+test('a WhatsApp broadcast is created through its own endpoint and opens on its own route', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
+    http.post<{ workspaceId: string }, SiteCreateWhatsAppBroadcastInput>(
+      getSiteWhatsAppBroadcastsCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(42), name: 'Offer' }, 201),
+    ),
+  )
+  const { screen, router } = await renderBroadcasts()
+
+  await screen.getByRole('textbox', { name: 'Name' }).fill('Offer')
+  await pickChannel(screen, /^WhatsApp/)
+  await screen.getByRole('button', { name: 'Create' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ name: 'Offer' }])
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      routeMount(whatsappEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath,
     )
 })
 

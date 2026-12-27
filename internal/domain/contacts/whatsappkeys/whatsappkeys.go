@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/waitingobservation"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
@@ -99,7 +100,7 @@ func (m *Module) Observe(ctx context.Context, s *ent.Scoped, userID string, o wh
 	if row.Destination != nil {
 		return *row.Destination, nil
 	}
-	if err := s.WhatsAppUserKey().UpdateOneID(row.ID).SetWaiting(merged(row.Waiting, o)).Exec(ctx); err != nil {
+	if err := s.WhatsAppUserKey().UpdateOneID(row.ID).SetWaiting(waitingobservation.Merge(row.Waiting, o)).Exec(ctx); err != nil {
 		return "", fmt.Errorf("keep the observation waiting: %w", err)
 	}
 	return "", nil
@@ -156,6 +157,9 @@ func (m *Module) Change(ctx context.Context, s *ent.Scoped, in ChangeInput) (Cha
 		}
 		out.Due = append(out.Due, learned...)
 	}
+	if err := m.tie(ctx, s, in.UserID, out.Previous); err != nil {
+		return Change{}, err
+	}
 	for i := range waiting {
 		destination, err := m.Observe(ctx, s, in.UserID, waiting[i])
 		if err != nil {
@@ -166,6 +170,29 @@ func (m *Module) Change(ctx context.Context, s *ent.Scoped, in ChangeInput) (Cha
 		}
 	}
 	return out, nil
+}
+
+// tie records on the key of userID, the new id of a change of identifiers, the Contact of previous,
+// the number the person had.
+func (m *Module) tie(ctx context.Context, s *ent.Scoped, userID, previous string) error {
+	if previous == "" || phone.IsHash(previous) {
+		return nil
+	}
+	c, err := m.locks.Reference(ctx, s, contact.Phone(previous))
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("find the previous number's contact: %w", err)
+	}
+	row, err := hold(ctx, s, userID)
+	if err != nil {
+		return err
+	}
+	if err := s.WhatsAppUserKey().UpdateOneID(row.ID).SetContactID(c.ID).Exec(ctx); err != nil {
+		return fmt.Errorf("keep the contact of the whatsapp user id key: %w", err)
+	}
+	return nil
 }
 
 // hold locks the row of userID to the end of the transaction, making it if there is none.
@@ -184,18 +211,6 @@ func hold(ctx context.Context, s *ent.Scoped, userID string) (*ent.WhatsAppUserK
 		return nil, fmt.Errorf("lock the whatsapp user id key: %w", err)
 	}
 	return row, nil
-}
-
-// merged is waiting with o, keeping of each kind the one that occurred last.
-func merged(waiting []whatsappobservation.Waiting, o whatsappobservation.Waiting) []whatsappobservation.Waiting {
-	i := slices.IndexFunc(waiting, func(w whatsappobservation.Waiting) bool { return w.Kind == o.Kind })
-	if i < 0 {
-		return append(waiting, o)
-	}
-	if o.At.After(waiting[i].At) {
-		waiting[i] = o
-	}
-	return waiting
 }
 
 func due(destination string, waiting []whatsappobservation.Waiting) []Due {

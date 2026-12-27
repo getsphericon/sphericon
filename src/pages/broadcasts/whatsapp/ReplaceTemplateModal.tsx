@@ -1,9 +1,10 @@
-import { Button, Group, Modal, Stack } from '@mantine/core'
+import { Modal, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { WhatsAppContentEditor } from '../../../components/whatsapp/WhatsAppContentEditor.tsx'
 import { NO_TEMPLATE } from '../../../components/whatsapp/whatsappTemplate.ts'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -101,14 +102,11 @@ function ReplaceTemplateForm({
             bound={NOTHING_BOUND}
           />
         ) : null}
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={replace.isPending}>
-            {t(($) => $.broadcasts.templateHold.submit)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.broadcasts.templateHold.submit)}
+          loading={replace.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </SaveForm>
   )

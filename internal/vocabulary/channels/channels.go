@@ -51,6 +51,18 @@ func (c Channel) TakesCountry() bool {
 	return false
 }
 
+// PhoneKeyed is the Channels whose Destination is a phone number: what is kept of a number is kept
+// on each of them.
+func PhoneKeyed() []Channel {
+	phone := make([]Channel, 0, len(rank.Members()))
+	for _, c := range rank.Members() {
+		if c.TakesCountry() {
+			phone = append(phone, c)
+		}
+	}
+	return phone
+}
+
 // SetsUpSMSAccount reports whether a sender of the Channel is an SMS number of a Provider account:
 // one whose exclusive number is claimed and whose delivery callbacks the Provider may register.
 func (c Channel) SetsUpSMSAccount() bool {

@@ -11,7 +11,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/whatsapptemplate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -325,12 +327,16 @@ func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, of wha
 		}
 	}
 	for i, b := range msg.Buttons {
-		prefix, ok := trackedPrefix(tr, of.buttons[i].URL)
-		// The template's URL already holds how the unsubscribe link begins: the rest is the suffix.
-		if ok && of.unsubscribe != "" && b.Suffix == of.unsubscribe {
-			msg.Buttons[i].Suffix = strings.TrimPrefix(of.unsubscribe, prefix)
+		// The unsubscribe link goes out as it is, or, where the template's URL already holds how it
+		// begins, as the rest of it.
+		if of.unsubscribe != "" && b.Suffix == of.unsubscribe {
+			if opens, _ := whatsapptemplate.UnsubscribeFit(of.buttons[i].URL, of.unsubscribe); opens {
+				before, _, _ := strings.Cut(of.buttons[i].URL, "{{")
+				msg.Buttons[i].Suffix = strings.TrimPrefix(of.unsubscribe, before)
+			}
 			continue
 		}
+		prefix, ok := trackedPrefix(tr, of.buttons[i].URL)
 		if !ok || !messagetoken.Trackable(b.Suffix) {
 			continue
 		}
@@ -532,7 +538,7 @@ func (m *Module) PreviewWhatsApp(content WhatsAppContent) (WhatsAppPreview, erro
 }
 
 // WhatsAppTemplates is every template of the WhatsApp Integration integrationID, read from Meta
-// now, each button marked with whether a link in its suffix is tracked. An integration that is not there, deleted or of another Channel is ErrNoWhatsAppSender; a
+// now, each button marked with whether it unsubscribes and whether a link in its suffix is tracked. An integration that is not there, deleted or of another Channel is ErrNoWhatsAppSender; a
 // refusal of Meta is ErrTemplatesUnread with the reason.
 func (m *Module) WhatsAppTemplates(ctx context.Context, s *ent.Scoped, integrationID int64) ([]messaging.WhatsAppTemplate, error) {
 	integ, err := whatsAppSender(ctx, s, integrationID)
@@ -556,14 +562,36 @@ func (m *Module) WhatsAppTemplates(ctx context.Context, s *ent.Scoped, integrati
 		}
 		return nil, fmt.Errorf("outbound: list whatsapp templates: %w", err)
 	}
+	markOptOutButtons(templates)
 	if err := m.markTrackedSuffixes(ctx, s, templates); err != nil {
 		return nil, err
 	}
 	return templates, nil
 }
 
-// markTrackedSuffixes sets TracksSuffix on the buttons of templates, by the rule a send follows
-// (trackedPrefix).
+// OfferedWhatsAppTemplates is the templates of WhatsAppTemplates that a new message can be written
+// with (messaging.WhatsAppTemplate.Offered).
+func (m *Module) OfferedWhatsAppTemplates(ctx context.Context, s *ent.Scoped, integrationID int64) ([]messaging.WhatsAppTemplate, error) {
+	templates, err := m.WhatsAppTemplates(ctx, s, integrationID)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Filter(templates, func(t messaging.WhatsAppTemplate, _ int) bool { return t.Offered() }), nil
+}
+
+// markOptOutButtons sets OptOut on the quick replies of templates whose label a tap is read by
+// (channelstop.IsOptOutButton).
+func markOptOutButtons(templates []messaging.WhatsAppTemplate) {
+	for i := range templates {
+		buttons := templates[i].Buttons
+		for j := range buttons {
+			buttons[j].OptOut = buttons[j].Kind == messaging.WhatsAppButtonQuickReply && channelstop.IsOptOutButton(buttons[j].Text)
+		}
+	}
+}
+
+// markTrackedSuffixes sets TracksSuffix on the buttons of templates, and what each does with the
+// unsubscribe link, by the rules a send follows (trackedPrefix, whatsapptemplate.UnsubscribeFit).
 func (m *Module) markTrackedSuffixes(ctx context.Context, s *ent.Scoped, templates []messaging.WhatsAppTemplate) error {
 	if m.tracker == nil {
 		return nil
@@ -572,10 +600,15 @@ func (m *Module) markTrackedSuffixes(ctx context.Context, s *ent.Scoped, templat
 	if err != nil {
 		return err
 	}
+	link, err := m.sampleUnsubscribeLink(ctx, s)
+	if err != nil {
+		return err
+	}
 	for i := range templates {
 		buttons := templates[i].Buttons
 		for j := range buttons {
 			_, buttons[j].TracksSuffix = trackedPrefix(tr, buttons[j].URL)
+			buttons[j].OpensUnsubscribeLink, buttons[j].BreaksUnsubscribeLink = whatsapptemplate.UnsubscribeFit(buttons[j].URL, link)
 		}
 	}
 	return nil

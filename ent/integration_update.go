@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
@@ -255,6 +256,21 @@ func (_u *IntegrationUpdate) SetProviderState(v *IntegrationProviderState) *Inte
 	return _u.SetProviderStateID(v.ID)
 }
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *IntegrationUpdate) AddTemplateHoldIDs(ids ...int64) *IntegrationUpdate {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *IntegrationUpdate) AddTemplateHolds(v ...*TemplateHold) *IntegrationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
+}
+
 // SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
 func (_u *IntegrationUpdate) SetLimiterID(id int64) *IntegrationUpdate {
 	_u.mutation.SetLimiterID(id)
@@ -385,6 +401,27 @@ func (_u *IntegrationUpdate) RemoveTestSendReceipts(v ...*TestSendReceipt) *Inte
 func (_u *IntegrationUpdate) ClearProviderState() *IntegrationUpdate {
 	_u.mutation.ClearProviderState()
 	return _u
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *IntegrationUpdate) ClearTemplateHolds() *IntegrationUpdate {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *IntegrationUpdate) RemoveTemplateHoldIDs(ids ...int64) *IntegrationUpdate {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *IntegrationUpdate) RemoveTemplateHolds(v ...*TemplateHold) *IntegrationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearLimiter clears the "limiter" edge to the IntegrationLimiter entity.
@@ -713,6 +750,51 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TemplateHoldsTable,
+			Columns: []string{integration.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TemplateHoldsTable,
+			Columns: []string{integration.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TemplateHoldsTable,
+			Columns: []string{integration.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1212,6 +1294,21 @@ func (_u *IntegrationUpdateOne) SetProviderState(v *IntegrationProviderState) *I
 	return _u.SetProviderStateID(v.ID)
 }
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *IntegrationUpdateOne) AddTemplateHoldIDs(ids ...int64) *IntegrationUpdateOne {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *IntegrationUpdateOne) AddTemplateHolds(v ...*TemplateHold) *IntegrationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
+}
+
 // SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
 func (_u *IntegrationUpdateOne) SetLimiterID(id int64) *IntegrationUpdateOne {
 	_u.mutation.SetLimiterID(id)
@@ -1342,6 +1439,27 @@ func (_u *IntegrationUpdateOne) RemoveTestSendReceipts(v ...*TestSendReceipt) *I
 func (_u *IntegrationUpdateOne) ClearProviderState() *IntegrationUpdateOne {
 	_u.mutation.ClearProviderState()
 	return _u
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *IntegrationUpdateOne) ClearTemplateHolds() *IntegrationUpdateOne {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *IntegrationUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *IntegrationUpdateOne {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *IntegrationUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *IntegrationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearLimiter clears the "limiter" edge to the IntegrationLimiter entity.
@@ -1700,6 +1818,51 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TemplateHoldsTable,
+			Columns: []string{integration.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TemplateHoldsTable,
+			Columns: []string{integration.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TemplateHoldsTable,
+			Columns: []string{integration.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

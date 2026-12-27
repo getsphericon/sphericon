@@ -29,7 +29,7 @@ func (m *Module) EraseNumber(ctx context.Context, s *ent.Scoped, phone string) e
 		return nil
 	}
 	_, err := s.Confirmation().Delete().
-		Where(confirmation.ChannelIn(channels.SMS, channels.WhatsApp), confirmation.DestinationEQ(phone)).
+		Where(confirmation.ChannelIn(channels.PhoneKeyed()...), confirmation.DestinationEQ(phone)).
 		Exec(ctx)
 	return err
 }

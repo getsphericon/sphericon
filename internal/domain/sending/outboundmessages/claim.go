@@ -451,6 +451,9 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 		return moveOrStale(ctx, ts, msg, triggerHandOver, func(u *ent.OutboundMessageScopedUpdate) {
 			u.SetHandedOverAt(call.m.claimTime())
 			u.SetIntegrationID(routed.Integration.ID)
+			if content, ok := call.req.Content.(WhatsAppContent); ok {
+				u.SetWhatsappTemplateName(content.TemplateName).SetWhatsappTemplateLanguage(content.TemplateLanguage)
+			}
 		})
 	}
 	if call.req.BeforePendingOutcome == nil && finalGate == nil {

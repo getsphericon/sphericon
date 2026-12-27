@@ -4593,6 +4593,10 @@ const (
 	BroadcastVandelayContinuedID = 7350
 	// BroadcastVandelayContinuedName is from fixtures/broadcasts.
 	BroadcastVandelayContinuedName = "Vandelay continued"
+	// BroadcastWhatsAppDraftID is from fixtures/broadcasts.
+	BroadcastWhatsAppDraftID = 7351
+	// BroadcastWhatsAppDraftName is from fixtures/broadcasts.
+	BroadcastWhatsAppDraftName = "Spring sale"
 	// BroadcastWithoutTelegramID is from fixtures/broadcasts.
 	BroadcastWithoutTelegramID = 7410
 	// BroadcastWithoutTelegramName is from fixtures/broadcasts.

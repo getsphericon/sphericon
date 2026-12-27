@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -57,9 +58,11 @@ type TemplateHoldEdges struct {
 	Broadcast *Broadcast `json:"broadcast,omitempty"`
 	// Automation holds the value of the automation edge.
 	Automation *Automation `json:"automation,omitempty"`
+	// Integration holds the value of the integration edge.
+	Integration *Integration `json:"integration,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -93,6 +96,17 @@ func (e TemplateHoldEdges) AutomationOrErr() (*Automation, error) {
 		return nil, &NotFoundError{label: automation.Label}
 	}
 	return nil, &NotLoadedError{edge: "automation"}
+}
+
+// IntegrationOrErr returns the Integration value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e TemplateHoldEdges) IntegrationOrErr() (*Integration, error) {
+	if e.Integration != nil {
+		return e.Integration, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: integration.Label}
+	}
+	return nil, &NotLoadedError{edge: "integration"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -225,6 +239,11 @@ func (_m *TemplateHold) QueryBroadcast() *BroadcastQuery {
 // QueryAutomation queries the "automation" edge of the TemplateHold entity.
 func (_m *TemplateHold) QueryAutomation() *AutomationQuery {
 	return NewTemplateHoldClient(_m.config).QueryAutomation(_m)
+}
+
+// QueryIntegration queries the "integration" edge of the TemplateHold entity.
+func (_m *TemplateHold) QueryIntegration() *IntegrationQuery {
+	return NewTemplateHoldClient(_m.config).QueryIntegration(_m)
 }
 
 // Update returns a builder for updating this TemplateHold.

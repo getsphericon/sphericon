@@ -82,7 +82,7 @@ func (m *Module) recordPhoneStop(ctx context.Context, s *ent.Scoped, stop phoneS
 		_, err = m.stopPhone(ctx, s, stop.Channel, stop.Phone, via, consentorder.At(stop.At))
 		return err
 	}
-	number, err := unsubscribes.SMSNumber(stop.Phone)
+	number, err := unsubscribes.PhoneNumber(stop.Phone)
 	if err != nil {
 		return err
 	}

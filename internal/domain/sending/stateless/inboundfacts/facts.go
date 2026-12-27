@@ -116,11 +116,15 @@ type DeliveryNotice struct {
 	// WhatsAppRefusal is whom the refusal of an undelivered WhatsApp message concerns, "" when its
 	// Provider says nothing of that: the person, who stopped marketing and is opted out (ADR 0077),
 	// or the account or the number, which holds (ADR 0079).
-	WhatsAppRefusal string `json:"whatsapp_refusal,omitempty"`
+	WhatsAppRefusal WhatsAppRefusal `json:"whatsapp_refusal,omitempty"`
 	// UserID is the person's WhatsApp user id, the second key of the number (ADR 0155), "" when the
 	// report names none: a failed status of a message sent to a number has none.
 	UserID string `json:"user_id,omitempty"`
 }
+
+// WhatsAppRefusal is a messaging.WhatsAppRefusal as a report keeps it: this package may not import
+// the infrastructure that names them.
+type WhatsAppRefusal string
 
 // Channel is the Channel an Inbound message came in on: one of the Channels of ADR 0074.
 type Channel string

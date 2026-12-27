@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -228,6 +229,21 @@ func (_c *IntegrationCreate) SetNillableProviderStateID(id *int64) *IntegrationC
 // SetProviderState sets the "provider_state" edge to the IntegrationProviderState entity.
 func (_c *IntegrationCreate) SetProviderState(v *IntegrationProviderState) *IntegrationCreate {
 	return _c.SetProviderStateID(v.ID)
+}
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_c *IntegrationCreate) AddTemplateHoldIDs(ids ...int64) *IntegrationCreate {
+	_c.mutation.AddTemplateHoldIDs(ids...)
+	return _c
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_c *IntegrationCreate) AddTemplateHolds(v ...*TemplateHold) *IntegrationCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTemplateHoldIDs(ids...)
 }
 
 // SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
@@ -571,6 +587,22 @@ func (_c *IntegrationCreate) createSpec() (*Integration, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TemplateHoldsTable,
+			Columns: []string{integration.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -2,13 +2,17 @@ package outboundmessages
 
 import (
 	"context"
-	"slices"
-	"strings"
+	"fmt"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/whatsapptemplate"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 )
 
 // Why the template a WhatsApp marketing send names refuses to arm it (CheckWhatsAppTemplate).
@@ -19,91 +23,102 @@ var (
 	ErrWhatsAppTemplateNotMarketing = validation.Refuse("outbound: the whatsapp template is not a marketing one", i18n.ErrorsWhatsappTemplateNotMarketing)
 	ErrWhatsAppTemplateUnsupported  = validation.Refuse("outbound: the whatsapp template takes a value a send cannot carry", i18n.ErrorsWhatsappTemplateUnsupported)
 	ErrWhatsAppTemplateUnmapped     = validation.Refuse("outbound: the whatsapp template's variables are not all mapped", i18n.ErrorsWhatsappTemplateUnmapped)
+	ErrWhatsAppUnsubscribeButton    = validation.Refuse("outbound: a button cannot carry the unsubscribe link", i18n.ErrorsWhatsappTemplateUnsubscribeButton)
 )
 
-// CheckWhatsAppTemplate reads content's template from Meta, through the number of the Integration
-// integrationID, and refuses one that is not there, not approved, not marketing or not wholly
-// mapped. It calls the Provider, so no caller holds the Workspace's lock over it.
-func (m *Module) CheckWhatsAppTemplate(ctx context.Context, s *ent.Scoped, integrationID int64, content WhatsAppContent) error {
+// CheckWhatsAppTemplate reads content's template from Meta, through the number the route of
+// integrationID sends through (nil for the WhatsApp default), and refuses one that is not there, not
+// approved, not marketing, not wholly mapped or unable to carry the unsubscribe link written into a
+// button. It reports false, with nothing checked, when the route has no number to read through, which
+// the route's own check refuses. It calls the Provider, so no caller holds the Workspace's lock over
+// it.
+func (m *Module) CheckWhatsAppTemplate(ctx context.Context, s *ent.Scoped, integrationID *int64, content WhatsAppContent) (bool, error) {
 	return m.WhatsAppTemplateCheck()(ctx, s, integrationID, content)
 }
 
 // WhatsAppTemplateCheck is CheckWhatsAppTemplate over several messages: each number's templates are
 // read once.
-func (m *Module) WhatsAppTemplateCheck() func(context.Context, *ent.Scoped, int64, WhatsAppContent) error {
+func (m *Module) WhatsAppTemplateCheck() func(context.Context, *ent.Scoped, *int64, WhatsAppContent) (bool, error) {
 	read := map[int64][]messaging.WhatsAppTemplate{}
-	return func(ctx context.Context, s *ent.Scoped, integrationID int64, content WhatsAppContent) error {
+	return func(ctx context.Context, s *ent.Scoped, integrationID *int64, content WhatsAppContent) (bool, error) {
+		route, err := m.Route(ctx, s, channels.WhatsApp, integrationID)
+		if err != nil || route.Integration == nil {
+			return false, err
+		}
 		if content.TemplateName == "" || content.TemplateLanguage == "" {
-			return ErrWhatsAppTemplateNotChosen
+			return true, ErrWhatsAppTemplateNotChosen
 		}
-		templates, ok := read[integrationID]
+		templates, ok := read[route.Integration.ID]
 		if !ok {
-			var err error
-			if templates, err = m.WhatsAppTemplates(ctx, s, integrationID); err != nil {
-				return err
+			if templates, err = m.WhatsAppTemplates(ctx, s, route.Integration.ID); err != nil {
+				return true, err
 			}
-			read[integrationID] = templates
+			read[route.Integration.ID] = templates
 		}
-		return refuseTemplate(content, templates)
+		link, err := m.sampleUnsubscribeLink(ctx, s)
+		if err != nil {
+			return true, err
+		}
+		return true, templateRefusal(whatsapptemplate.Judge(whatsappmessage.Content(content), judged(templates), link))
 	}
 }
 
-// refuseTemplate is why the template content names, among templates, refuses it; nil for none.
-func refuseTemplate(content WhatsAppContent, templates []messaging.WhatsAppTemplate) error {
-	i := slices.IndexFunc(templates, func(t messaging.WhatsAppTemplate) bool {
-		return t.Name == content.TemplateName && t.Language == content.TemplateLanguage
+// sampleUnsubscribeLink is a link that begins as every unsubscribe link of the Workspace does, "" when
+// the Instance makes none.
+func (m *Module) sampleUnsubscribeLink(ctx context.Context, s *ent.Scoped) (string, error) {
+	if m.tracker == nil {
+		return "", nil
+	}
+	tr, err := m.trackerFor(ctx, s)
+	if err != nil {
+		return "", err
+	}
+	link, err := tr.InertUnsubscribeURL(s.WorkspaceID())
+	if err != nil {
+		return "", fmt.Errorf("unsubscribe url: %w", err)
+	}
+	return link, nil
+}
+
+// judged maps the templates to what the rule reads of them.
+func judged(templates []messaging.WhatsAppTemplate) []whatsapptemplate.Template {
+	variables := func(of []messaging.WhatsAppTemplateVariable) []whatsapptemplate.Variable {
+		return lo.Map(of, func(v messaging.WhatsAppTemplateVariable, _ int) whatsapptemplate.Variable {
+			return whatsapptemplate.Variable(v)
+		})
+	}
+	return lo.Map(templates, func(t messaging.WhatsAppTemplate, _ int) whatsapptemplate.Template {
+		out := whatsapptemplate.Template{
+			Name: t.Name, Language: t.Language, Approved: t.Approved(), Marketing: t.Marketing(), Fillable: t.Fillable,
+			Body: variables(t.Body.Variables),
+			Buttons: lo.Map(t.Buttons, func(b messaging.WhatsAppTemplateButton, _ int) whatsapptemplate.Button {
+				return whatsapptemplate.Button{Index: b.Index, URL: b.URL, Variables: variables(b.Variables)}
+			}),
+		}
+		if t.Header != nil {
+			out.Header, out.Media = variables(t.Header.Variables), t.Header.MediaKind
+		}
+		return out
 	})
-	switch {
-	case i < 0:
+}
+
+// templateRefusal is the refusal of a verdict, nil for a content that may be sent.
+func templateRefusal(verdict whatsapptemplate.Verdict) error {
+	switch verdict {
+	case whatsapptemplate.Sendable:
+		return nil
+	case whatsapptemplate.Missing:
 		return ErrWhatsAppTemplateMissing
-	case !templates[i].Approved():
+	case whatsapptemplate.NotApproved:
 		return ErrWhatsAppTemplateNotApproved
-	case !templates[i].Marketing():
+	case whatsapptemplate.NotMarketing:
 		return ErrWhatsAppTemplateNotMarketing
-	case !templates[i].Fillable:
+	case whatsapptemplate.Unsupported:
 		return ErrWhatsAppTemplateUnsupported
-	case !mapsTemplate(content, templates[i]):
+	case whatsapptemplate.Unmapped:
 		return ErrWhatsAppTemplateUnmapped
+	case whatsapptemplate.UnsubscribeBroken:
+		return ErrWhatsAppUnsubscribeButton
 	}
-	return nil
-}
-
-// mapsTemplate reports whether content gives a value to every variable of t and to nothing else.
-func mapsTemplate(content WhatsAppContent, t messaging.WhatsAppTemplate) bool {
-	written := func(v string) bool { return strings.TrimSpace(v) != "" }
-	variable := func(want messaging.WhatsAppTemplateVariable, got WhatsAppVariable) bool {
-		return got.Placeholder == want.Placeholder && got.ParameterName == want.ParameterName && written(got.Value)
-	}
-	if !slices.EqualFunc(t.Body.Variables, content.Body, variable) {
-		return false
-	}
-	var header []messaging.WhatsAppTemplateVariable
-	var media *messaging.WhatsAppMediaKind
-	if t.Header != nil {
-		header, media = t.Header.Variables, t.Header.MediaKind
-	}
-	var headerText []WhatsAppVariable
-	if content.HeaderText != nil {
-		headerText = []WhatsAppVariable{*content.HeaderText}
-	}
-	if !slices.EqualFunc(header, headerText, variable) {
-		return false
-	}
-	switch {
-	case media == nil && content.HeaderMedia != nil:
-		return false
-	case media != nil && (content.HeaderMedia == nil || content.HeaderMedia.Kind != *media || !written(content.HeaderMedia.URL)):
-		return false
-	}
-	var buttons []messaging.WhatsAppTemplateButton
-	for _, b := range t.Buttons {
-		if len(b.Variables) > 0 {
-			buttons = append(buttons, b)
-		}
-	}
-	return slices.EqualFunc(buttons, content.Buttons, func(want messaging.WhatsAppTemplateButton, got WhatsAppButton) bool {
-		// The URL is the one the suffix is appended to when the message is sent: a stale one would
-		// build a wrong suffix.
-		return got.Index == want.Index && got.ParameterName == want.Variables[0].ParameterName && got.URL == want.URL && written(got.Suffix)
-	})
+	return fmt.Errorf("outbound: unknown verdict %q of a whatsapp template", verdict)
 }

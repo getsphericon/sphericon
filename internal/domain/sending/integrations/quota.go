@@ -174,5 +174,5 @@ func (p *Standing) RecordSenderRefused(ctx context.Context, s *ent.Scoped, integ
 	if integ.Edges.ProviderState == nil {
 		return fmt.Errorf("integrations: sender %d was read without its provider state", integ.ID)
 	}
-	return recordSenderRefused(ctx, s, integ.Edges.ProviderState, p.now())
+	return recordSenderRefused(ctx, s, integ, p.now())
 }

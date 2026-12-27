@@ -173,12 +173,12 @@ func notices(in []*v1.DeliveryNotice) ([]inboundfacts.DeliveryNotice, error) {
 }
 
 // refusalOf reads whom an undelivered notice concerns, from the diagnostic the adapter gives it.
-func refusalOf(notice *v1.DeliveryNotice) string {
+func refusalOf(notice *v1.DeliveryNotice) inboundfacts.WhatsAppRefusal {
 	if notice.GetStatus() != v1.DeliveryStatus_DELIVERY_STATUS_UNDELIVERED {
 		return ""
 	}
 	// The code is not kept in the refusal: the notice carries it beside.
-	return string(messaging.WhatsAppStatusRefusal(notice.GetWhatsapp().GetDiagnostic(), notice.GetFailureKind(), 0))
+	return inboundfacts.WhatsAppRefusal(messaging.WhatsAppStatusRefusal(notice.GetWhatsapp().GetDiagnostic(), notice.GetFailureKind(), 0))
 }
 
 // messages reads the updates that are what a person sent or chose, a change of the marketing
