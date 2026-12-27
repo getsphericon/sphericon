@@ -5760,6 +5760,7 @@
     "bodyValue": "Valor de {{placeholder}}",
     "buttonSuffix": "Final del enlace del botón «{{button}}»",
     "buttonSuffixHint": "El final se añade a la dirección que tiene el botón de la plantilla.",
+    "buttonSuffixUntracked": "Los clics en este botón no se miden: su enlace {{url}} no está en tu dominio de seguimiento. Un enlace completo aquí se le añade tal como está escrito.",
     "headerValue": "Valor de {{placeholder}} en el encabezado",
     "loadFailedTitle": "No se cargaron las plantillas",
     "mediaUrl": {

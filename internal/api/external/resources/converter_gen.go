@@ -6404,6 +6404,7 @@ func (c *ConverterImpl) messagingWhatsAppTemplateButtonToExternalapiWhatsAppTemp
 	for i := 0; i < len(source.Variables); i++ {
 		externalapiWhatsAppTemplateButton.Variables[i] = c.messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source.Variables[i])
 	}
+	externalapiWhatsAppTemplateButton.TracksSuffix = source.TracksSuffix
 	return externalapiWhatsAppTemplateButton
 }
 func (c *ConverterImpl) messagingWhatsAppTemplateTextToExternalapiWhatsAppTemplateBody(source messaging.WhatsAppTemplateText) external.WhatsAppTemplateBody {

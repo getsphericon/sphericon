@@ -1713,6 +1713,7 @@ func (c *InputsImpl) externalapiWhatsAppButtonValueToOutboundmessagesWhatsAppBut
 	var outboundmessagesWhatsAppButton outboundmessages.WhatsAppButton
 	outboundmessagesWhatsAppButton.Index = int32ToInt(source.Index)
 	outboundmessagesWhatsAppButton.ParameterName = source.ParameterName
+	outboundmessagesWhatsAppButton.URL = source.URL
 	outboundmessagesWhatsAppButton.Suffix = source.Suffix
 	return outboundmessagesWhatsAppButton
 }

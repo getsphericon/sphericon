@@ -9790,6 +9790,7 @@ func (c *ConverterImpl) messagingWhatsAppTemplateButtonToSiteapiWhatsAppTemplate
 	for i := 0; i < len(source.Variables); i++ {
 		siteapiWhatsAppTemplateButton.Variables[i] = c.messagingWhatsAppTemplateVariableToSiteapiWhatsAppTemplateVariable(source.Variables[i])
 	}
+	siteapiWhatsAppTemplateButton.TracksSuffix = source.TracksSuffix
 	return siteapiWhatsAppTemplateButton
 }
 func (c *ConverterImpl) messagingWhatsAppTemplateTextToSiteapiWhatsAppTemplateBody(source messaging.WhatsAppTemplateText) site.WhatsAppTemplateBody {

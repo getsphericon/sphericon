@@ -25,8 +25,8 @@ export function contentOfTemplate(template: WhatsAppTemplate): WhatsAppContent {
     body: template.body.variables.map(blank),
     ...(headerVariable && { headerText: blank(headerVariable) }),
     ...(mediaKind && { headerMedia: { kind: mediaKind, url: '' } }),
-    buttons: template.buttons.flatMap(({ index, variables }) =>
-      variables.map(({ parameterName }) => ({ index, parameterName, suffix: '' })),
+    buttons: template.buttons.flatMap(({ index, url, variables }) =>
+      variables.map(({ parameterName }) => ({ index, parameterName, url, suffix: '' })),
     ),
   }
 }
@@ -47,3 +47,9 @@ export function filledText(
   }
   return out
 }
+
+// Whether a suffix is a full link, the destination of a button whose suffix is tracked.
+export const isLink = (value: string): boolean => /^https?:\/\//.test(value.trim())
+
+// Whether a suffix, as the author writes it, is a link or a Liquid expression that may render one.
+export const mayBeLink = (source: string): boolean => isLink(source) || /^\s*\{[{%]/.test(source)

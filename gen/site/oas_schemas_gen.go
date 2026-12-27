@@ -114392,7 +114392,10 @@ type WhatsAppButtonValue struct {
 	Index int32 `json:"index"`
 	// The name of the URL's variable, empty for a numbered one.
 	ParameterName string `json:"parameterName"`
-	// A Liquid expression appended to the button's URL.
+	// The button's URL as the template list gives it, with its variable.
+	URL string `json:"url"`
+	// A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a
+	// short link, when the button's `tracksSuffix` is set.
 	Suffix string `json:"suffix"`
 }
 
@@ -114404,6 +114407,11 @@ func (s *WhatsAppButtonValue) GetIndex() int32 {
 // GetParameterName returns the value of ParameterName.
 func (s *WhatsAppButtonValue) GetParameterName() string {
 	return s.ParameterName
+}
+
+// GetURL returns the value of URL.
+func (s *WhatsAppButtonValue) GetURL() string {
+	return s.URL
 }
 
 // GetSuffix returns the value of Suffix.
@@ -114419,6 +114427,11 @@ func (s *WhatsAppButtonValue) SetIndex(val int32) {
 // SetParameterName sets the value of ParameterName.
 func (s *WhatsAppButtonValue) SetParameterName(val string) {
 	s.ParameterName = val
+}
+
+// SetURL sets the value of URL.
+func (s *WhatsAppButtonValue) SetURL(val string) {
+	s.URL = val
 }
 
 // SetSuffix sets the value of Suffix.
@@ -114704,6 +114717,9 @@ type WhatsAppTemplateButton struct {
 	PhoneNumber string `json:"phoneNumber"`
 	// The URL's variable, whose value is the button's suffix.
 	Variables []WhatsAppTemplateVariable `json:"variables"`
+	// Whether a full link mapped to the suffix is tracked: the button's URL starts with the Workspace's
+	// Tracking domain.
+	TracksSuffix bool `json:"tracksSuffix"`
 }
 
 // GetIndex returns the value of Index.
@@ -114736,6 +114752,11 @@ func (s *WhatsAppTemplateButton) GetVariables() []WhatsAppTemplateVariable {
 	return s.Variables
 }
 
+// GetTracksSuffix returns the value of TracksSuffix.
+func (s *WhatsAppTemplateButton) GetTracksSuffix() bool {
+	return s.TracksSuffix
+}
+
 // SetIndex sets the value of Index.
 func (s *WhatsAppTemplateButton) SetIndex(val int32) {
 	s.Index = val
@@ -114764,6 +114785,11 @@ func (s *WhatsAppTemplateButton) SetPhoneNumber(val string) {
 // SetVariables sets the value of Variables.
 func (s *WhatsAppTemplateButton) SetVariables(val []WhatsAppTemplateVariable) {
 	s.Variables = val
+}
+
+// SetTracksSuffix sets the value of TracksSuffix.
+func (s *WhatsAppTemplateButton) SetTracksSuffix(val bool) {
+	s.TracksSuffix = val
 }
 
 // A template's header: a text, or a file of `mediaKind`.

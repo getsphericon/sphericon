@@ -185,4 +185,7 @@ type WhatsAppTemplateButton struct {
 	PhoneNumber string
 	// Variables is the URL's variable, whose value is the button's suffix; at most one.
 	Variables []WhatsAppTemplateVariable
+	// TracksSuffix says a link mapped to the suffix is tracked in this Workspace: the app's own
+	// word, not the Provider's.
+	TracksSuffix bool
 }

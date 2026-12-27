@@ -111,13 +111,14 @@ const messageClickedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["channel", "machine", "sendingDomain", "surface"],
   filterKeys: #["url", "automationStepId", "surface", "integrationId"],
-  filterChannels: #[#{ key: "integrationId", channels: #["sms", "telegram"] }],
+  filterChannels: #[
+    #{ key: "integrationId", channels: #["sms", "telegram", "whatsapp"] }
+  ],
   channelUses: #[
     #{ channel: "email", uses: reactionUses },
     #{ channel: "sms", uses: reactionUses },
     #{ channel: "telegram", uses: reactionUses },
-    // No WhatsApp link is tracked yet: its consumers come with the clicks.
-    #{ channel: "whatsapp", uses: historyOnlyUses }
+    #{ channel: "whatsapp", uses: reactionUses }
   ],
 };
 

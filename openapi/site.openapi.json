@@ -41369,7 +41369,7 @@
           "filterChannels": [
             {
               "key": "integrationId",
-              "channels": ["sms", "telegram"]
+              "channels": ["sms", "telegram", "whatsapp"]
             }
           ],
           "channelUses": [
@@ -41416,12 +41416,12 @@
               "channel": "whatsapp",
               "uses": {
                 "history": true,
-                "count": false,
-                "rule": false,
-                "start": false,
-                "exit": false,
-                "goal": false,
-                "wait": false,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
                 "webhook": true
               }
             }
@@ -65818,7 +65818,7 @@
       },
       "WhatsAppButtonValue": {
         "type": "object",
-        "required": ["index", "parameterName", "suffix"],
+        "required": ["index", "parameterName", "url", "suffix"],
         "properties": {
           "index": {
             "type": "integer",
@@ -65829,9 +65829,14 @@
             "type": "string",
             "description": "The name of the URL's variable, empty for a numbered one"
           },
+          "url": {
+            "type": "string",
+            "description": "The button's URL as the template list gives it, with its variable",
+            "x-untrusted": true
+          },
           "suffix": {
             "type": "string",
-            "description": "A Liquid expression appended to the button's URL",
+            "description": "A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set",
             "x-untrusted": true
           }
         },
@@ -65962,7 +65967,7 @@
       },
       "WhatsAppTemplateButton": {
         "type": "object",
-        "required": ["index", "kind", "text", "url", "phoneNumber", "variables"],
+        "required": ["index", "kind", "text", "url", "phoneNumber", "variables", "tracksSuffix"],
         "properties": {
           "index": {
             "type": "integer",
@@ -65994,6 +65999,10 @@
               "$ref": "#/components/schemas/WhatsAppTemplateVariable"
             },
             "description": "The URL's variable, whose value is the button's suffix"
+          },
+          "tracksSuffix": {
+            "type": "boolean",
+            "description": "Whether a full link mapped to the suffix is tracked: the button's URL starts with the Workspace's Tracking domain"
           }
         },
         "description": "One button of a template"

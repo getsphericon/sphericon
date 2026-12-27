@@ -15,7 +15,7 @@ import { BlockSkeleton } from '../Skeletons.tsx'
 import { TaggedInput } from './TaggedInput.tsx'
 import { WhatsAppMessage } from './WhatsAppMessage.tsx'
 import { WhatsAppPreview } from './WhatsAppPreview.tsx'
-import { contentOfTemplate, templateKey } from './whatsappTemplate.ts'
+import { contentOfTemplate, mayBeLink, templateKey } from './whatsappTemplate.ts'
 
 // A message that names no template yet, the shape the fields are typed by, and what a surface gives
 // them: the Integration whose templates are offered and the tags it binds beyond the Contact's.
@@ -143,18 +143,27 @@ export const WhatsAppContentEditor = withFieldGroup({
             )}
           </group.AppField>
         ))}
-        {content.buttons.map((button, i) => (
-          <group.AppField key={button.index} name={`buttons[${i}].suffix`}>
-            {() => (
-              <TaggedInput
-                label={t(($) => $.whatsappEditor.buttonSuffix, {
-                  button: chosen?.buttons.find(({ index }) => index === button.index)?.text ?? '',
-                })}
-                bound={bound}
-              />
-            )}
-          </group.AppField>
-        ))}
+        {content.buttons.map((button, i) => {
+          const templateButton = chosen?.buttons.find(({ index }) => index === button.index)
+          const untracked = templateButton?.tracksSuffix === false && mayBeLink(button.suffix)
+          return (
+            <group.AppField key={button.index} name={`buttons[${i}].suffix`}>
+              {() => (
+                <TaggedInput
+                  label={t(($) => $.whatsappEditor.buttonSuffix, {
+                    button: templateButton?.text ?? '',
+                  })}
+                  description={
+                    untracked
+                      ? t(($) => $.whatsappEditor.buttonSuffixUntracked, { url: button.url })
+                      : undefined
+                  }
+                  bound={bound}
+                />
+              )}
+            </group.AppField>
+          )
+        })}
         {content.buttons.length > 0 ? (
           <Text size="sm" c="dimmed">
             {t(($) => $.whatsappEditor.buttonSuffixHint)}
