@@ -9,8 +9,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/whatsappkeys"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -37,6 +39,9 @@ type whatsApp struct {
 	integ *integrations.Ingest
 	out   *outboundmessages.Module
 	keys  *whatsappkeys.Module
+	// chats uses up the Start token a START carries, and people takes the number it came from.
+	chats  *bindings.Chats
+	people *contacts.Module
 }
 
 // The WhatsApp user id is the number's second key (ADR 0155): it is learned from every webhook that
@@ -224,6 +229,11 @@ func (t whatsApp) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.Inbo
 		}
 	}
 	if observes {
+		// The number a Start token gives is given first, so that the START's Confirmation names
+		// its Contact.
+		if err := t.startToken(ctx, tx, m.Text, number); err != nil {
+			return err
+		}
 		return publishObservation(ctx, tx, number, observed)
 	}
 	if phone.IsHash(number) {
@@ -240,6 +250,22 @@ func (t whatsApp) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.Inbo
 		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
 		IntegrationID: tx.Integration.ID, Text: events.ReceivedText(m.Text), DedupID: tx.DedupKey(m.ID),
 	})
+}
+
+// startToken reads a `START <token>` for its Start token (ADR 0088): a valid one is used up and the
+// number goes to its Contact, unless another holds it. Every other token leaves a plain START, and
+// the sender learns nothing of it. An erased person's number is a hash, which no Contact takes: the
+// token stays unused.
+func (t whatsApp) startToken(ctx context.Context, tx Tx, text, number string) error {
+	token, ok := bindings.TextedStartToken(text)
+	if !ok || phone.IsHash(number) {
+		return nil
+	}
+	owner, err := t.chats.UseStartToken(ctx, tx.Scoped, tx.Integration.ID, token)
+	if err != nil || owner == nil || owner.ContactID == nil {
+		return err
+	}
+	return t.people.GivePhone(ctx, tx.Scoped, *owner.ContactID, number)
 }
 
 // observationOf is the Consent observation a message is, if it is one: a choice made in WhatsApp's
@@ -261,12 +287,18 @@ func observationOf(tx Tx, m inboundfacts.InboundMessage) (whatsappobservation.Wa
 	// A tapped button carries a payload; a typed text has none.
 	case m.Payload != "" && channelstop.IsOptOutButton(m.Text):
 		o.Kind, o.Via = whatsappobservation.Stop, events.UnsubscribedByButton
-	case channelstop.IsStartKeyword(m.Text):
+	case channelstop.IsStartKeyword(m.Text) || textsStartToken(m.Text):
 		o.Kind = whatsappobservation.Start
 	default:
 		return whatsappobservation.Waiting{}, false
 	}
 	return o, true
+}
+
+// textsStartToken reports whether text is a START that carries a Start token, valid or not.
+func textsStartToken(text string) bool {
+	_, ok := bindings.TextedStartToken(text)
+	return ok
 }
 
 // publishObservation has the observation applied to destination, at the time it occurred.

@@ -2649,6 +2649,9 @@
     "trackingTitle": "Отслеживание открытий и переходов",
     "updatedAt": "Изменён",
     "updatedSinceFilter": "Изменены с",
+    "whatsappCopyLink": "Скопировать ссылку WhatsApp",
+    "whatsappLinkCopied": "Ссылка WhatsApp скопирована. Она действует один раз и истекает через 30 дней.",
+    "whatsappLinkErrorTitle": "Не удалось создать ссылку WhatsApp",
     "whatsappNoConsent": "Согласие на WhatsApp не записано. На этот номер сообщения WhatsApp не отправляются.",
     "whatsappOptedOut": "Отписка от WhatsApp {{at}}. На этот номер сообщения WhatsApp не отправляются.",
     "whatsappTitle": "WhatsApp"

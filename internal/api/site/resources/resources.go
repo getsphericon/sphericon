@@ -1199,6 +1199,7 @@ type Converter interface {
 	ContactImportReportLink(source contactimports.ReportLink) siteapi.DownloadLink
 	CustomFieldsToResources(source []*ent.CustomField) []siteapi.SiteCustomFieldResource
 	StartLinkToResource(source integrations.StartLink) siteapi.TelegramStartLinkResource
+	WhatsAppStartLinkToResource(source integrations.StartLink) siteapi.WhatsAppStartLinkResource
 	// goverter:map . URL | contactCsvExportURL
 	ContactCsvExportLink(source contactsexport.Link) *siteapi.SiteContactCsvExportLink
 	BindingToResource(source integrations.Chat) siteapi.SiteBindingResource

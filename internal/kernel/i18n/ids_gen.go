@@ -812,6 +812,10 @@ var (
 	ErrorsWebhookSecretRotationInProgress                 = ID{key: "errors.webhook_secret_rotation_in_progress"}
 	ErrorsWebhookUrlInvalid                               = ID{key: "errors.webhook_url_invalid"}
 	ErrorsWhatsappSenderNotFound                          = ID{key: "errors.whatsapp_sender_not_found"}
+	ErrorsWhatsappStartNoIntegration                      = ID{key: "errors.whatsapp_start_no_integration"}
+	ErrorsWhatsappStartNotWhatsapp                        = ID{key: "errors.whatsapp_start_not_whatsapp"}
+	ErrorsWhatsappStartNumberOff                          = ID{key: "errors.whatsapp_start_number_off"}
+	ErrorsWhatsappStartNumberUnknown                      = ID{key: "errors.whatsapp_start_number_unknown"}
 	ErrorsWhatsappTemplatesUnread                         = ID{key: "errors.whatsapp_templates_unread"}
 	ErrorsWorkspaceNotFound                               = ID{key: "errors.workspace_not_found"}
 	ErrorsWorkspaceNotRestorable                          = ID{key: "errors.workspace_not_restorable"}

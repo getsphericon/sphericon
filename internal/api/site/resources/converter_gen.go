@@ -9388,6 +9388,12 @@ func (c *ConverterImpl) WhatsAppPreviewToResult(source outboundmessages.WhatsApp
 	siteapiSitePreviewWhatsAppResult.HeaderMediaURL = source.HeaderMediaURL
 	return siteapiSitePreviewWhatsAppResult
 }
+func (c *ConverterImpl) WhatsAppStartLinkToResource(source integrations.StartLink) site.WhatsAppStartLinkResource {
+	var siteapiWhatsAppStartLinkResource site.WhatsAppStartLinkResource
+	siteapiWhatsAppStartLinkResource.URL = source.URL
+	siteapiWhatsAppStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
+	return siteapiWhatsAppStartLinkResource
+}
 func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) site.WhatsAppTemplate {
 	var siteapiWhatsAppTemplate site.WhatsAppTemplate
 	siteapiWhatsAppTemplate.Name = source.Name

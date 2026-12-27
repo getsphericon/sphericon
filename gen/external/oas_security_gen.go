@@ -248,6 +248,7 @@ var operationRolesBearerAuth = map[string][]string{
 	WebhooksGetOperation:                        []string{},
 	WebhooksListOperation:                       []string{},
 	WebhooksUpdateOperation:                     []string{},
+	WhatsAppStartLinksIssueOperation:            []string{},
 	WorkspaceControlGroupReportOperation:        []string{},
 	WorkspaceGetOperation:                       []string{},
 	WorkspaceSendingRulesOperation:              []string{},

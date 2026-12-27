@@ -7,6 +7,9 @@
   },
   "tags": [
     {
+      "name": "WhatsApp"
+    },
+    {
       "name": "Contacts",
       "description": "The people of a Workspace, each one record, known or still anonymous. Create, update and batch-write them, and answer a person's request for a copy or an erasure of their data."
     },
@@ -10139,6 +10142,158 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/IssueTelegramStartLinkInput"
+              }
+            }
+          }
+        },
+        "x-effect": "create",
+        "x-required-scopes": ["contacts:write"]
+      }
+    },
+    "/contacts/{contactId}/whatsapp-start-links": {
+      "post": {
+        "operationId": "WhatsAppStartLinks_issue",
+        "summary": "Create a Contact's WhatsApp start link",
+        "description": "Issue a `wa.me` link for a contact. The number that sends its prefilled START is confirmed and, when free, given to the contact.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ContactResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppStartLinkResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["WhatsApp"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueWhatsAppStartLinkInput"
               }
             }
           }
@@ -55872,6 +56027,29 @@
         ],
         "additionalProperties": false
       },
+      "IssueWhatsAppStartLinkInput": {
+        "type": "object",
+        "properties": {
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The WhatsApp integration (the business number) the link is for; null or omitted means the workspace's default WhatsApp integration. A disabled or archived one, an integration of another channel, or a number whose phone number is not known yet, is refused with 400."
+          }
+        },
+        "description": "Request body for issuing a WhatsApp start link",
+        "examples": [
+          {
+            "integrationId": "4410"
+          }
+        ],
+        "additionalProperties": false
+      },
       "JsonObject": {
         "type": "object",
         "additionalProperties": {},
@@ -71742,6 +71920,27 @@
         "type": "string",
         "enum": ["image", "video", "document"],
         "description": "The kind of file a template's media header carries"
+      },
+      "WhatsAppStartLinkResource": {
+        "type": "object",
+        "required": ["url", "expiresAt"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "`https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a secret until it is used."
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the link lapses, 30 days after it is issued"
+          }
+        },
+        "description": "A WhatsApp start link: the person who opens it and sends the prefilled message confirms their number, which is given to the contact when the contact has none and no other contact holds it. The link works once.",
+        "examples": [
+          {
+            "url": "https://wa.me/14155550100?text=START%20Zk3p9QxL2mTt",
+            "expiresAt": "2026-04-13T09:30:00Z"
+          }
+        ]
       },
       "WhatsAppTemplate": {
         "type": "object",

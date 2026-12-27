@@ -6205,6 +6205,13 @@ export const IssueTelegramStartLinkInput = zod.object({
 export type IssueTelegramStartLinkInput = zod.input<typeof IssueTelegramStartLinkInput>;
 export type IssueTelegramStartLinkInputOutput = zod.output<typeof IssueTelegramStartLinkInput>;
 
+export const IssueWhatsAppStartLinkInput = zod.object({
+  "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('The WhatsApp integration (the business number) the link is for; null or omitted means the workspace\'s default WhatsApp integration. A disabled or archived one, an integration of another channel, or a number whose phone number is not known yet, is refused with 400.')
+}).describe('Request body for issuing a WhatsApp start link');
+
+export type IssueWhatsAppStartLinkInput = zod.input<typeof IssueWhatsAppStartLinkInput>;
+export type IssueWhatsAppStartLinkInputOutput = zod.output<typeof IssueWhatsAppStartLinkInput>;
+
 export const LegalDocumentLabelMin = 1;
 export const LegalDocumentLabelMax = 64;
 
@@ -13478,6 +13485,14 @@ export const WhatsAppButtonKind = zod.enum(['url', 'phone_number', 'quick_reply'
 export type WhatsAppButtonKind = zod.input<typeof WhatsAppButtonKind>;
 export type WhatsAppButtonKindOutput = zod.output<typeof WhatsAppButtonKind>;
 
+export const WhatsAppStartLinkResource = zod.object({
+  "url": zod.string().describe('`https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a secret until it is used.'),
+  "expiresAt": Timestamp.describe('When the link lapses, 30 days after it is issued')
+}).describe('A WhatsApp start link: the person who opens it and sends the prefilled message confirms their number, which is given to the contact when the contact has none and no other contact holds it. The link works once.');
+
+export type WhatsAppStartLinkResource = zod.input<typeof WhatsAppStartLinkResource>;
+export type WhatsAppStartLinkResourceOutput = zod.output<typeof WhatsAppStartLinkResource>;
+
 export const WhatsAppTemplateVariable = zod.object({
   "placeholder": zod.string().describe('What stands between the braces'),
   "parameterName": zod.string().describe('The name its value is sent under, empty for a numbered one')
@@ -16341,6 +16356,19 @@ export const SiteContactTimelinesGetQueryParams = zod.object({
 })
 
 export const SiteContactTimelinesGetResponse = SiteContactTimeline
+
+
+/**
+ * Issue a WhatsApp start link for a contact. Each call issues a new link.
+ */
+export const SiteWhatsAppCreateStartLinkParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppCreateStartLinkBody = IssueWhatsAppStartLinkInput
+
+export const SiteWhatsAppCreateStartLinkResponse = WhatsAppStartLinkResource
 
 
 /**

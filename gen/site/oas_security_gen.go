@@ -360,6 +360,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteWebhooksListOperation:                                []string{},
 	SiteWebhooksTestOperation:                                []string{},
 	SiteWebhooksUpdateOperation:                              []string{},
+	SiteWhatsAppCreateStartLinkOperation:                     []string{},
 	SiteWhatsAppPreviewCreateOperation:                       []string{},
 	SiteWorkspaceDeletionsListOperation:                      []string{},
 	SiteWorkspaceDeletionsRestoreOperation:                   []string{},

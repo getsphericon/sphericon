@@ -223,6 +223,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.WebhooksGetOperation:                        {apitokens.ScopeWebhooksRead},
 	externalapi.WebhooksListOperation:                       {apitokens.ScopeWebhooksRead},
 	externalapi.WebhooksUpdateOperation:                     {apitokens.ScopeWebhooksWrite},
+	externalapi.WhatsAppStartLinksIssueOperation:            {apitokens.ScopeContactsWrite},
 	externalapi.WorkspaceControlGroupReportOperation:        nil,
 	externalapi.WorkspaceGetOperation:                       nil,
 	externalapi.WorkspaceSendingRulesOperation:              nil,

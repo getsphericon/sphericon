@@ -133,7 +133,11 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 			for _, provider := range s.embeddedProviders {
 				require.NoError(t, r.Register(provider))
 			}
-			return offlineChecks{Registry: r, certs: certs, sms: fakeSMS, ses: fakeSES, holds: s.holds}
+			checks := offlineChecks{Registry: r, certs: certs, sms: fakeSMS, ses: fakeSES, holds: s.holds}
+			if s.metaDisplayNumbers != nil {
+				return displayingMeta{offlineChecks: checks, numbers: s.metaDisplayNumbers}
+			}
+			return checks
 		}))
 	}
 	do.Override(injector, fakeSES.providerCatalog)

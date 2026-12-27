@@ -1254,7 +1254,8 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Module, error) {
 		return callbackinterpretation.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*integrations.Ingest](i),
-			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*bindings.Chats](i),
+			do.MustInvoke[*contacts.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Callback interpretation behind the Ingest hook, a sending module (ADR 0112): it resolves
 	// an ingest key to its Integration and Workspace before any scope exists, so it holds the raw

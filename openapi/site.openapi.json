@@ -55,6 +55,9 @@
       "name": "Site Telegram"
     },
     {
+      "name": "Site WhatsApp"
+    },
+    {
       "name": "Site Auth"
     },
     {
@@ -13556,6 +13559,75 @@
           }
         },
         "tags": ["Site Events"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/contacts/{contactId}/whatsapp-start-links": {
+      "post": {
+        "operationId": "SiteWhatsApp_createStartLink",
+        "description": "Issue a WhatsApp start link for a contact. Each call issues a new link.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppStartLinkResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site WhatsApp"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueWhatsAppStartLinkInput"
+              }
+            }
+          }
+        },
         "x-required-permissions": []
       }
     },
@@ -40892,6 +40964,29 @@
         ],
         "additionalProperties": false
       },
+      "IssueWhatsAppStartLinkInput": {
+        "type": "object",
+        "properties": {
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The WhatsApp integration (the business number) the link is for; null or omitted means the workspace's default WhatsApp integration. A disabled or archived one, an integration of another channel, or a number whose phone number is not known yet, is refused with 400."
+          }
+        },
+        "description": "Request body for issuing a WhatsApp start link",
+        "examples": [
+          {
+            "integrationId": "4410"
+          }
+        ],
+        "additionalProperties": false
+      },
       "JsonObject": {
         "type": "object",
         "additionalProperties": {},
@@ -66257,6 +66352,27 @@
         "type": "string",
         "enum": ["image", "video", "document"],
         "description": "The kind of file a template's media header carries"
+      },
+      "WhatsAppStartLinkResource": {
+        "type": "object",
+        "required": ["url", "expiresAt"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "`https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a secret until it is used."
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the link lapses, 30 days after it is issued"
+          }
+        },
+        "description": "A WhatsApp start link: the person who opens it and sends the prefilled message confirms their number, which is given to the contact when the contact has none and no other contact holds it. The link works once.",
+        "examples": [
+          {
+            "url": "https://wa.me/14155550100?text=START%20Zk3p9QxL2mTt",
+            "expiresAt": "2026-04-13T09:30:00Z"
+          }
+        ]
       },
       "WhatsAppTemplate": {
         "type": "object",

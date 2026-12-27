@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -30,7 +31,7 @@ const secretGenericA = "secret-A0123456789"
 func receiver(env *testhelper.TestEnv) *callbackinterpretation.Receiver {
 	clock := func() time.Time { return receiveClock }
 	ingest := testhelper.Module[*integrations.Ingest](env)
-	interpretation := callbackinterpretation.New(env.Bus, ingest, testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, clock), clock)
+	interpretation := callbackinterpretation.New(env.Bus, ingest, testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, clock), testhelper.Module[*contacts.Module](env), clock)
 	return callbackinterpretation.NewReceiver(env.Unscoped, ingest, interpretation, clock, nil)
 }
 

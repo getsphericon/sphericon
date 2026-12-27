@@ -238,7 +238,9 @@ type Option func(*setup)
 // setup is what the options edit: a private copy of the test config, the clock the
 // account attempt module reads, and the Edition the Instance is built with.
 type setup struct {
-	clockHeldBack *atomic.Int64 // TestEnv.clockHeldBack
+	// metaDisplayNumbers are the phone numbers WithMetaDisplayNumbers has WhatsApp report.
+	metaDisplayNumbers map[string]string
+	clockHeldBack      *atomic.Int64 // TestEnv.clockHeldBack
 
 	duringCustomerSend func()
 	// database is the URL of a committed env's own database (Committed); nil rides the test's

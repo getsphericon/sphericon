@@ -2,7 +2,7 @@
 // of a Channel whose Destination is no attribute of the Contact, and whose it is, a Contact's or a
 // Visitor's (ADR 0075). A Visitor's Binding reaches nobody until an Identify the customer's server
 // proved hands it, on whatever Channel, to the Contact (ADR 0171, ADR 0179). On Telegram a Binding
-// is a chat: the Start token a start link carries and the Binding a `/start <token>` makes
+// is a chat (a Start token also serves WhatsApp, where it binds nothing, ADR 0088): the Start token a start link carries and the Binding a `/start <token>` makes
 // (ADR 0076), made only by what the bot receives, never written through an API; the token is
 // issued for a Contact through the APIs, and for a Visitor by the tracker.
 package bindings
@@ -115,31 +115,10 @@ func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, 
 	if !ok {
 		return false, nil
 	}
-	tok, err := s.StartToken().Query().
-		Where(starttoken.TokenHash(credentials.HashSecret(token)), starttoken.IntegrationID(integrationID), starttoken.UsedAtIsNil(), starttoken.ExpiresAtGT(now)).
-		Only(ctx)
-	if ent.IsNotFound(err) {
-		return false, nil
+	own, err := c.UseStartToken(ctx, s, integrationID, token)
+	if err != nil || own == nil {
+		return false, err
 	}
-	if err != nil {
-		return false, fmt.Errorf("find start token: %w", err)
-	}
-	// Single use is one conditional write: a redelivery or a second chat racing for the token
-	// finds it used and records nothing.
-	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		used, err := s.StartToken().Update().
-			Where(starttoken.ID(tok.ID), starttoken.UsedAtIsNil()).
-			SetUsedAt(now).
-			Save(ctx)
-		return used > 0, err
-	})
-	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return false, nil
-	}
-	if err != nil {
-		return false, fmt.Errorf("use start token: %w", err)
-	}
-	own := Owner{ContactID: tok.ContactID, VisitorID: tok.VisitorID}
 	if own.ContactID != nil {
 		// The owner's row is locked first, as every write about a Contact does (contactlock), so
 		// an Erasure of it and this bind are ordered.
@@ -150,7 +129,49 @@ func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, 
 			return false, fmt.Errorf("lock contact: %w", err)
 		}
 	}
-	return c.bind(ctx, s, integrationID, now, own, r)
+	return c.bind(ctx, s, integrationID, now, *own, r)
+}
+
+// UseStartToken consumes token on integrationID and returns whom it was issued to. Nil, with
+// nothing written, for a token that is used, lapsed, unknown or of another Integration (so of
+// another Workspace or Channel too). Single use is one conditional write of the token's row: a
+// redelivery or a second sender racing for the token finds it used. Run it inside a transaction.
+func (c *Chats) UseStartToken(ctx context.Context, s *ent.Scoped, integrationID int64, token string) (*Owner, error) {
+	now := c.now()
+	tok, err := s.StartToken().Query().
+		Where(starttoken.TokenHash(credentials.HashSecret(token)), starttoken.IntegrationID(integrationID), starttoken.UsedAtIsNil(), starttoken.ExpiresAtGT(now)).
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("find start token: %w", err)
+	}
+	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+		used, err := s.StartToken().Update().
+			Where(starttoken.ID(tok.ID), starttoken.UsedAtIsNil()).
+			SetUsedAt(now).
+			Save(ctx)
+		return used > 0, err
+	})
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("use start token: %w", err)
+	}
+	return &Owner{ContactID: tok.ContactID, VisitorID: tok.VisitorID}, nil
+}
+
+// TextedStartToken is the token of a `START <token>` text, which a person sends from a phone
+// Channel's prefilled link (ADR 0088): `start` in any case, then one word of what a Start token may
+// be.
+func TextedStartToken(text string) (string, bool) {
+	words := strings.Fields(text)
+	if len(words) != 2 || !strings.EqualFold(words[0], "start") || !tokenPattern.MatchString(words[1]) {
+		return "", false
+	}
+	return words[1], true
 }
 
 // Owner identifies exactly one Contact or Visitor that holds a Binding or a Start token.

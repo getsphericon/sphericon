@@ -367,6 +367,7 @@ const (
 	SiteWebhooksListOperation                                     OperationName = "SiteWebhooksList"
 	SiteWebhooksTestOperation                                     OperationName = "SiteWebhooksTest"
 	SiteWebhooksUpdateOperation                                   OperationName = "SiteWebhooksUpdate"
+	SiteWhatsAppCreateStartLinkOperation                          OperationName = "SiteWhatsAppCreateStartLink"
 	SiteWhatsAppPreviewCreateOperation                            OperationName = "SiteWhatsAppPreviewCreate"
 	SiteWorkspaceDeletionsListOperation                           OperationName = "SiteWorkspaceDeletionsList"
 	SiteWorkspaceDeletionsRestoreOperation                        OperationName = "SiteWorkspaceDeletionsRestore"

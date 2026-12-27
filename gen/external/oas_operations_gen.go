@@ -218,6 +218,7 @@ const (
 	WebhooksGetOperation                        OperationName = "WebhooksGet"
 	WebhooksListOperation                       OperationName = "WebhooksList"
 	WebhooksUpdateOperation                     OperationName = "WebhooksUpdate"
+	WhatsAppStartLinksIssueOperation            OperationName = "WhatsAppStartLinksIssue"
 	WorkspaceControlGroupReportOperation        OperationName = "WorkspaceControlGroupReport"
 	WorkspaceGetOperation                       OperationName = "WorkspaceGet"
 	WorkspaceSendingRulesOperation              OperationName = "WorkspaceSendingRules"
