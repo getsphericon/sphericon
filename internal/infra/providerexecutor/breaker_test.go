@@ -371,7 +371,7 @@ func TestAPausedCallAMemberWaitsForIsRefusedAtOnce(t *testing.T) {
 			p := breakerRouter(t, mode)
 			check := &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "a"}}
 			p.executor.check = func(context.Context) (*integrationv1.CheckConnectionResponse, error) {
-				return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+				return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, nil
 			}
 			for range 5 {
 				_, err := p.CheckConnection(t.Context(), check)
@@ -437,6 +437,18 @@ func TestPausesAreCountedAndLoggedByProviderAndNothingElse(t *testing.T) {
 	}, counts)
 	assert.Contains(t, logs.String(), "provider=vonage")
 	assert.NotContains(t, logs.String(), "very-secret-key")
+}
+
+func TestRefusedRequestsLeaveTheServiceCalled(t *testing.T) {
+	p := breakerRouter(t, providerexecutor.Embedded)
+	p.executor.check = func(context.Context) (*integrationv1.CheckConnectionResponse, error) {
+		return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}}, nil
+	}
+	for range 12 {
+		_, err := p.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "a"}})
+		require.NoError(t, err)
+	}
+	assert.Equal(t, 12, p.executor.reached("check"))
 }
 
 // A stream's job checks the account before every page it reads. An answered check says nothing of

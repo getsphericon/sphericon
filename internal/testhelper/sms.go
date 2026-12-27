@@ -10,12 +10,14 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/twilio"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -70,6 +72,14 @@ func (f *FakeSMS) RefuseNext(kind integrationv1.FailureKind, code int32) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.refuseNext = smsRefusal(kind, code)
+}
+
+// ThrottleNext refuses the next send alone, asking to wait.
+func (f *FakeSMS) ThrottleNext(wait time.Duration) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.refuseNext = smsRefusal(integrationv1.FailureKind_FAILURE_KIND_THROTTLED, 0)
+	f.refuseNext.RetryAfter = durationpb.New(wait)
 }
 
 // RefuseAll refuses every send until AcceptAll.
@@ -155,7 +165,7 @@ func (f *FakeSMS) checkConnection(ctx context.Context, req *integrationv1.CheckC
 	defer f.mu.Unlock()
 	if f.revoked(req.GetCredentials()) {
 		return &integrationv1.CheckConnectionResponse{
-			Access: integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS,
+			Access: integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS},
 		}, nil
 	}
 	return f.hooks.CheckConnection(ctx, req)
@@ -165,7 +175,7 @@ func (f *FakeSMS) configureHook(ctx context.Context, req *integrationv1.Configur
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.revoked(req.GetCredentials()) {
-		return &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}, nil
+		return &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
 	if f.hookAnswer != nil {
 		return proto.CloneOf(f.hookAnswer), nil

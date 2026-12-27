@@ -17,11 +17,13 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -53,7 +55,8 @@ type changingStore struct {
 	mu     sync.Mutex
 	orders map[string]map[string]time.Time
 	reads  []storeRead
-	// onRead, when set, runs before a page is read; its error is the read's.
+	// onRead, when set, runs before a page is read; its error is the read's, a ThrottledError the
+	// answer of a service that asks for its wait.
 	onRead func(storeRead) error
 	// down answers every account check as an outage.
 	down   atomic.Bool
@@ -63,7 +66,7 @@ type changingStore struct {
 func (s *changingStore) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	s.checks.Add(1)
 	if s.down.Load() {
-		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+		return &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, nil
 	}
 	return s.remoteStore.CheckConnection(ctx, req)
 }
@@ -107,7 +110,11 @@ func (s *changingStore) ReadImportPage(_ context.Context, req *v1.ReadImportPage
 	hook := s.onRead
 	s.mu.Unlock()
 	if hook != nil {
-		if err := hook(read); err != nil {
+		err := hook(read)
+		if throttled, ok := errors.AsType[*providerexecutor.ThrottledError](err); ok {
+			return &v1.ReadImportPageResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED, RetryAfter: durationpb.New(throttled.Wait)}}, nil
+		}
+		if err != nil {
 			return nil, err
 		}
 	}
@@ -446,6 +453,29 @@ func TestAReconciliationWaitsForAMembersImport(t *testing.T) {
 		assert.Equal(t, []bool{true, true}, reads)
 		r.assertImported(t)
 		r.assertOrders(t, 4)
+	})
+}
+
+func TestAThrottledReconciliationIsNotAskedBeforeTheServiceSaid(t *testing.T) {
+	inBothStoreModes(t, func(t *testing.T, r *reconciledStore) {
+		t.Helper()
+		r.changed("new-a", 5*time.Minute)
+		r.store.onRead = func(storeRead) error { return &providerexecutor.ThrottledError{Wait: time.Hour} }
+		r.reconcile(t)
+		reads := readChanges(r.store.taken())
+		require.Equal(t, []bool{true}, reads)
+		for _, job := range r.env.JobRowsOf(t, connections.StreamReadArgs{}.Kind()) {
+			assert.NotNil(t, job.FinalizedAt, "a job that waits would hold up an import")
+		}
+
+		r.store.onRead = nil
+		r.clock.Advance(50 * time.Minute)
+		r.reconcile(t)
+		assert.Empty(t, r.store.taken(), "the service asked for an hour")
+		r.clock.Advance(5 * time.Minute)
+		r.reconcile(t)
+		assert.NotEmpty(t, r.store.taken())
+		r.assertOrders(t, 1)
 	})
 }
 

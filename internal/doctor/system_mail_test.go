@@ -25,10 +25,10 @@ type checkedSystemMail struct {
 
 func (*checkedSystemMail) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	if req.GetCredentials()["permit"] != "operator-fixture" {
-		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}, nil
+		return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
 	if req.GetSettingsVersion() != 7 || req.GetUseSettings()["station"] != "north" {
-		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED}, nil
+		return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}}, nil
 	}
 	return &integrationv1.CheckConnectionResponse{
 		Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE,

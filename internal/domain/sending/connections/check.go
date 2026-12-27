@@ -30,6 +30,7 @@ const (
 	IssueInvalidCredentials     = accountcheck.IssueInvalidCredentials
 	IssuePermissionDenied       = accountcheck.IssuePermissionDenied
 	IssueSetupRequired          = accountcheck.IssueSetupRequired
+	IssueRequestRefused         = accountcheck.IssueRequestRefused
 	IssueTemporarilyUnavailable = accountcheck.IssueTemporarilyUnavailable
 
 	HookSetupRequired = accountcheck.HookSetupRequired
@@ -80,7 +81,7 @@ type SenderCheck struct {
 }
 
 // IssueOf is the issue of a Provider's check answer, "" for none.
-func IssueOf(issue integrationv1.CheckIssue) CheckIssue { return checkIssue(issue) }
+func IssueOf(issue *integrationv1.Issue) CheckIssue { return checkIssue(issue) }
 
 // CheckStateOf is the state an adapter reports, as the app names it.
 func CheckStateOf(state integrationv1.CheckState) CheckState { return checkState(state) }
@@ -241,6 +242,8 @@ func issueKey(issue CheckIssue) i18n.ID {
 		return i18n.ErrorsConnectionAuthorizationRejected
 	case IssueSetupRequired:
 		return i18n.ErrorsConnectionCapabilitySetup
+	case IssueRequestRefused:
+		return i18n.ErrorsConnectionRequestRefused
 	case "", IssuePermissionDenied, IssueTemporarilyUnavailable, IssueUnsupported:
 	}
 	return i18n.ErrorsConnectionCapabilityPermission
@@ -263,19 +266,21 @@ func checkState(state integrationv1.CheckState) CheckState {
 	return CheckUnknown
 }
 
-func checkIssue(issue integrationv1.CheckIssue) CheckIssue {
-	switch issue {
-	case integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+func checkIssue(issue *integrationv1.Issue) CheckIssue {
+	switch issue.GetKind() {
+	case integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED:
 		return ""
-	case integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+	case integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED:
 		return IssueUnsupported
-	case integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS:
+	case integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS:
 		return IssueInvalidCredentials
-	case integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
+	case integrationv1.IssueKind_ISSUE_KIND_PERMISSION_DENIED:
 		return IssuePermissionDenied
-	case integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
+	case integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED:
 		return IssueSetupRequired
-	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED:
+	case integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED:
+		return IssueRequestRefused
+	case integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE, integrationv1.IssueKind_ISSUE_KIND_THROTTLED:
 	}
 	return IssueTemporarilyUnavailable
 }
@@ -284,6 +289,9 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 	row, auth, err := m.currentOAuth(ctx, s, id, false)
 	if errors.Is(err, errOAuthRequired) {
 		return CheckReport{Access: CheckUnavailable, Issue: IssueInvalidCredentials}, nil
+	}
+	if refused, ok := errors.AsType[*issueError](err); ok {
+		return CheckReport{Access: CheckUnknown, Issue: refused.issue}, nil
 	}
 	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok && refusal.Kind() == validation.KindUnavailable {
 		return CheckReport{Access: CheckUnknown, Issue: IssueTemporarilyUnavailable}, ctx.Err()

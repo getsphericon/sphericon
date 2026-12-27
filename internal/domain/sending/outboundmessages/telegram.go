@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -258,7 +259,7 @@ func (telegramAdapter) classify(err error) error {
 	case te.Code == http.StatusUnauthorized:
 		return holdError{reason: holdreason.ProviderRefused}
 	case te.Code == http.StatusTooManyRequests:
-		return deferError{wait: max(te.RetryAfter, DeferralBackoff), err: err}
+		return deferError{wait: providerexecutor.Wait(te.RetryAfter), err: err}
 	case te.Unreachable():
 		return unreachableError{err}
 	case te.Blocked():

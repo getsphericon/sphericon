@@ -48156,6 +48156,7 @@
           "invalidCredentials",
           "permissionDenied",
           "setupRequired",
+          "requestRefused",
           "temporarilyUnavailable"
         ],
         "description": "What an account check found standing in the account's way."
@@ -70662,7 +70663,8 @@
           "settings_rejected",
           "records_rejected",
           "stream_unsupported",
-          "service_unavailable"
+          "service_unavailable",
+          "request_refused"
         ],
         "description": "Why a read of a Sync run failed, from the app's own closed set."
       },

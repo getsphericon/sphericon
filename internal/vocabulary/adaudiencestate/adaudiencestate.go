@@ -74,6 +74,8 @@ const (
 	// IssueSetupRequired is something to be done at the platform first: a deletion refused because
 	// something there is built on the list, or terms not accepted.
 	IssueSetupRequired Issue = "setupRequired"
+	// IssueRequestRefused is a platform that refuses the call for no reason closer than that.
+	IssueRequestRefused Issue = "requestRefused"
 	// IssueUnavailable is a platform or an executor that did not answer.
 	IssueUnavailable Issue = "temporarilyUnavailable"
 	// IssueUnsupported is an adapter that cannot do what was asked.
@@ -82,7 +84,7 @@ const (
 
 var issueOrder = closedset.Order[Issue]{
 	IssueConnectionUnavailable: 0, IssueInvalidCredentials: 1, IssuePermissionDenied: 2,
-	IssueSetupRequired: 3, IssueUnavailable: 4, IssueUnsupported: 5,
+	IssueSetupRequired: 3, IssueUnavailable: 4, IssueUnsupported: 5, IssueRequestRefused: 6,
 }
 
 // Values is every Issue, as an ent enum column takes them.

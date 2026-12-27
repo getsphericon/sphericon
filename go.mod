@@ -21,7 +21,7 @@ require (
 	github.com/foxcpp/go-mockdns v1.3.0
 	github.com/gaissmai/bart v0.31.4
 	github.com/getkin/kin-openapi v0.154.0
-	github.com/getsphericon/integrations v0.3.1-0.20261227062655-d0fce9cdb401
+	github.com/getsphericon/integrations v0.3.1-0.20261227141150-44152e187556
 	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261227062047-b289e7ff8615
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1
@@ -297,6 +297,7 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
+	resty.dev/v3 v3.0.0-rc.4 // indirect
 )
 
 tool (

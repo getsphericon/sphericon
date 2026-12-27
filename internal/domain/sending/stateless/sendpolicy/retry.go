@@ -72,9 +72,9 @@ type Deferral struct {
 // A per-recipient Deferral (Until) waits until its release moment plus up to releaseJitter: the
 // moment is the recipient's, so neither the backlog nor a per-source ceiling moves it. A per-source
 // Deferral waits the wait until capacity returns scaled by the backlog (none for want of a place,
-// NoPlace), floored at DeferralFloor
-// and capped at deferralCeiling, plus up to deferralJitter of random spread; one caused by the Send
-// cap or the Provider limit is capped so that, jitter included, it never waits past limitBound.
+// NoPlace), floored at DeferralFloor and capped at deferralCeiling, or at a longer wait the provider
+// asked for, plus up to deferralJitter of random spread; one caused by the Send cap or the Provider
+// limit is capped so that, jitter included, it never waits past limitBound.
 func (d Deferral) Retry(backlog int, now time.Time, jitter float64) Retry {
 	if !d.Until.IsZero() {
 		return Retry{Wanted: true, After: max(d.Until.Sub(now), 0) + time.Duration(float64(releaseJitter)*jitter)}
@@ -98,7 +98,10 @@ func (d Deferral) ceiling() time.Duration {
 	switch d.Cause {
 	case deferralcause.SendCap, deferralcause.ProviderLimit:
 		return limitCeiling
-	case deferralcause.SlowDown, deferralcause.SendingWindow, deferralcause.FrequencyCap:
+	case deferralcause.SlowDown:
+		// A provider that asked for longer refuses a send that comes sooner.
+		return max(deferralCeiling, d.Wait)
+	case deferralcause.SendingWindow, deferralcause.FrequencyCap:
 	}
 	return deferralCeiling
 }

@@ -324,6 +324,7 @@ var (
 	ErrorsConnectionOauthCallback                         = ID{key: "errors.connection_oauth_callback"}
 	ErrorsConnectionOauthRequired                         = ID{key: "errors.connection_oauth_required"}
 	ErrorsConnectionReplacementRejected                   = ID{key: "errors.connection_replacement_rejected"}
+	ErrorsConnectionRequestRefused                        = ID{key: "errors.connection_request_refused"}
 	ErrorsConnectionRevisionChanged                       = ID{key: "errors.connection_revision_changed"}
 	ErrorsConnectionSenderRequired                        = ID{key: "errors.connection_sender_required"}
 	ErrorsConnectionSettingsChanged                       = ID{key: "errors.connection_settings_changed"}

@@ -173,7 +173,7 @@ func (catalogDataProvider) SetTopicSubscription(context.Context, *integrationv1.
 
 func (catalogDataProvider) OAuth(ctx context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
 	if req.GetSettings()["zone"] != "north" || req.GetSettings()["secret"] != "example-credential" {
-		return &integrationv1.OAuthResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}, nil
+		return &integrationv1.OAuthResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
 	return (catalogExecutor{}).OAuth(ctx, req)
 }

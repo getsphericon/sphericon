@@ -1,17 +1,22 @@
 package messaging_test
 
 import (
+	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/ses"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
@@ -50,6 +55,82 @@ func TestExecutorSendsReportQuotaInBothModes(t *testing.T) {
 			assert.NotContains(t, emailErr.Error(), "private")
 			assert.NotContains(t, smsErr.Error(), "private")
 		})
+	}
+}
+
+// scriptedExecutor answers every operation as the test says.
+type scriptedExecutor struct {
+	providerexec.Executor
+	providerexec.WhatsAppExecutor
+
+	sms       *integrationv1.SendSMSResponse
+	templates *integrationv1.ListWhatsAppTemplatesResponse
+}
+
+func (e scriptedExecutor) SendSMS(context.Context, *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
+	return e.sms, nil
+}
+
+func (e scriptedExecutor) ListWhatsAppTemplates(context.Context, *integrationv1.ListWhatsAppTemplatesRequest) (*integrationv1.ListWhatsAppTemplatesResponse, error) {
+	return e.templates, nil
+}
+
+// waitOf is the wait err carries, zero when the provider named none.
+func waitOf(err error) time.Duration {
+	if asked, ok := errors.AsType[*messaging.WaitError](err); ok {
+		return asked.Wait
+	}
+	return 0
+}
+
+func TestARefusalForCapacityCarriesTheWaitTheProviderAskedFor(t *testing.T) {
+	for name, c := range map[string]struct {
+		diagnostic integrationv1.Diagnostic
+		asked      *durationpb.Duration
+		cause      error
+		want       time.Duration
+	}{
+		"a throttle":            {integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, durationpb.New(5 * time.Minute), messaging.ErrBusy, 5 * time.Minute},
+		"a spent quota":         {integrationv1.Diagnostic_DIAGNOSTIC_QUOTA_EXCEEDED, durationpb.New(3 * time.Hour), messaging.ErrQuotaExceeded, 3 * time.Hour},
+		"a wait of a day":       {integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, durationpb.New(24 * time.Hour), messaging.ErrBusy, 6 * time.Hour},
+		"a throttle on its own": {integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, nil, messaging.ErrBusy, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			sender := messaging.ExecutorSMSSender{Executor: scriptedExecutor{sms: &integrationv1.SendSMSResponse{
+				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: c.diagnostic, RetryAfter: c.asked,
+			}}}
+			_, err := sender.Send(t.Context(), messaging.SMSMessage{To: "+15551234567", Body: "message"})
+			require.ErrorIs(t, err, c.cause)
+			wait := waitOf(err)
+			assert.Equal(t, c.want, wait)
+		})
+	}
+}
+
+func TestTemplatesThatWereNotReadSayWhy(t *testing.T) {
+	read := func(kind integrationv1.IssueKind) error {
+		sender := messaging.ExecutorWhatsAppSender{Executor: scriptedExecutor{templates: &integrationv1.ListWhatsAppTemplatesResponse{
+			Issue: &integrationv1.Issue{Kind: kind, ErrorCode: 100},
+		}}}
+		_, err := sender.Templates(t.Context())
+		return err
+	}
+	for kind, want := range map[integrationv1.IssueKind]error{
+		integrationv1.IssueKind_ISSUE_KIND_THROTTLED:               messaging.ErrBusy,
+		integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE: messaging.ErrBusy,
+		integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED:             messaging.ErrNoProvider,
+	} {
+		require.ErrorIs(t, read(kind), want, kind)
+	}
+	for kind, want := range map[integrationv1.IssueKind]messaging.WhatsAppRefusal{
+		integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS: messaging.WhatsAppRefusedAccount,
+		integrationv1.IssueKind_ISSUE_KIND_PERMISSION_DENIED:   messaging.WhatsAppRefusedAccount,
+		integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED:      messaging.WhatsAppRefusedNumber,
+		integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED:     messaging.WhatsAppRefusedNumber,
+	} {
+		refused, ok := errors.AsType[*messaging.WhatsAppError](read(kind))
+		require.True(t, ok, kind)
+		assert.Equal(t, messaging.WhatsAppError{Code: 100, Refusal: want}, *refused, kind)
 	}
 }
 

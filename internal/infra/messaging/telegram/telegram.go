@@ -5,10 +5,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -34,7 +34,7 @@ type bot struct {
 	account  messaging.AccountAuthorization
 }
 
-func telegramOutcome(outcome v1.SendOutcome, diagnostic v1.Diagnostic, code, retryAfter int32) error {
+func telegramOutcome(outcome v1.SendOutcome, diagnostic v1.Diagnostic, code int32, asked *durationpb.Duration) error {
 	switch outcome {
 	case v1.SendOutcome_SEND_OUTCOME_ACCEPTED:
 		return nil
@@ -44,7 +44,7 @@ func telegramOutcome(outcome v1.SendOutcome, diagnostic v1.Diagnostic, code, ret
 		}
 		return &messaging.TelegramError{
 			Code: int(code), Diagnostic: diagnostic,
-			RetryAfter: time.Duration(retryAfter) * time.Second,
+			RetryAfter: asked.AsDuration(),
 		}
 	default:
 		return errUnconfirmed
@@ -62,7 +62,7 @@ func (b *bot) SendMessage(ctx context.Context, msg messaging.TelegramMessage) (m
 	}
 	out, err := b.executor.SendTelegram(ctx, request)
 	if err == nil {
-		err = telegramOutcome(out.GetOutcome(), out.GetDiagnostic(), out.GetErrorCode(), out.GetRetryAfterSeconds())
+		err = telegramOutcome(out.GetOutcome(), out.GetDiagnostic(), out.GetErrorCode(), out.GetRetryAfter())
 	}
 	if err != nil {
 		if refused, ok := errors.AsType[*messaging.TelegramError](err); ok {
@@ -87,5 +87,5 @@ func (b *bot) AnswerCallbackQuery(ctx context.Context, callbackID string) error 
 	if err != nil {
 		return err
 	}
-	return telegramOutcome(out.GetOutcome(), out.GetDiagnostic(), out.GetErrorCode(), out.GetRetryAfterSeconds())
+	return telegramOutcome(out.GetOutcome(), out.GetDiagnostic(), out.GetErrorCode(), out.GetRetryAfter())
 }

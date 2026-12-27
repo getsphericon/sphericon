@@ -15199,6 +15199,7 @@ const (
 	ConnectionCheckIssueInvalidCredentials     ConnectionCheckIssue = "invalidCredentials"
 	ConnectionCheckIssuePermissionDenied       ConnectionCheckIssue = "permissionDenied"
 	ConnectionCheckIssueSetupRequired          ConnectionCheckIssue = "setupRequired"
+	ConnectionCheckIssueRequestRefused         ConnectionCheckIssue = "requestRefused"
 	ConnectionCheckIssueTemporarilyUnavailable ConnectionCheckIssue = "temporarilyUnavailable"
 )
 
@@ -15209,6 +15210,7 @@ func (ConnectionCheckIssue) AllValues() []ConnectionCheckIssue {
 		ConnectionCheckIssueInvalidCredentials,
 		ConnectionCheckIssuePermissionDenied,
 		ConnectionCheckIssueSetupRequired,
+		ConnectionCheckIssueRequestRefused,
 		ConnectionCheckIssueTemporarilyUnavailable,
 	}
 }
@@ -15223,6 +15225,8 @@ func (s ConnectionCheckIssue) MarshalText() ([]byte, error) {
 	case ConnectionCheckIssuePermissionDenied:
 		return []byte(s), nil
 	case ConnectionCheckIssueSetupRequired:
+		return []byte(s), nil
+	case ConnectionCheckIssueRequestRefused:
 		return []byte(s), nil
 	case ConnectionCheckIssueTemporarilyUnavailable:
 		return []byte(s), nil
@@ -15245,6 +15249,9 @@ func (s *ConnectionCheckIssue) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionCheckIssueSetupRequired:
 		*s = ConnectionCheckIssueSetupRequired
+		return nil
+	case ConnectionCheckIssueRequestRefused:
+		*s = ConnectionCheckIssueRequestRefused
 		return nil
 	case ConnectionCheckIssueTemporarilyUnavailable:
 		*s = ConnectionCheckIssueTemporarilyUnavailable
@@ -72000,6 +72007,7 @@ const (
 	SiteAdAudienceIssueInvalidCredentials     SiteAdAudienceIssue = "invalidCredentials"
 	SiteAdAudienceIssuePermissionDenied       SiteAdAudienceIssue = "permissionDenied"
 	SiteAdAudienceIssueSetupRequired          SiteAdAudienceIssue = "setupRequired"
+	SiteAdAudienceIssueRequestRefused         SiteAdAudienceIssue = "requestRefused"
 	SiteAdAudienceIssueTemporarilyUnavailable SiteAdAudienceIssue = "temporarilyUnavailable"
 )
 
@@ -72011,6 +72019,7 @@ func (SiteAdAudienceIssue) AllValues() []SiteAdAudienceIssue {
 		SiteAdAudienceIssueInvalidCredentials,
 		SiteAdAudienceIssuePermissionDenied,
 		SiteAdAudienceIssueSetupRequired,
+		SiteAdAudienceIssueRequestRefused,
 		SiteAdAudienceIssueTemporarilyUnavailable,
 	}
 }
@@ -72027,6 +72036,8 @@ func (s SiteAdAudienceIssue) MarshalText() ([]byte, error) {
 	case SiteAdAudienceIssuePermissionDenied:
 		return []byte(s), nil
 	case SiteAdAudienceIssueSetupRequired:
+		return []byte(s), nil
+	case SiteAdAudienceIssueRequestRefused:
 		return []byte(s), nil
 	case SiteAdAudienceIssueTemporarilyUnavailable:
 		return []byte(s), nil
@@ -72052,6 +72063,9 @@ func (s *SiteAdAudienceIssue) UnmarshalText(data []byte) error {
 		return nil
 	case SiteAdAudienceIssueSetupRequired:
 		*s = SiteAdAudienceIssueSetupRequired
+		return nil
+	case SiteAdAudienceIssueRequestRefused:
+		*s = SiteAdAudienceIssueRequestRefused
 		return nil
 	case SiteAdAudienceIssueTemporarilyUnavailable:
 		*s = SiteAdAudienceIssueTemporarilyUnavailable
@@ -110517,6 +110531,7 @@ const (
 	SyncRunErrorCodeRecordsRejected       SyncRunErrorCode = "records_rejected"
 	SyncRunErrorCodeStreamUnsupported     SyncRunErrorCode = "stream_unsupported"
 	SyncRunErrorCodeServiceUnavailable    SyncRunErrorCode = "service_unavailable"
+	SyncRunErrorCodeRequestRefused        SyncRunErrorCode = "request_refused"
 )
 
 // AllValues returns all SyncRunErrorCode values.
@@ -110529,6 +110544,7 @@ func (SyncRunErrorCode) AllValues() []SyncRunErrorCode {
 		SyncRunErrorCodeRecordsRejected,
 		SyncRunErrorCodeStreamUnsupported,
 		SyncRunErrorCodeServiceUnavailable,
+		SyncRunErrorCodeRequestRefused,
 	}
 }
 
@@ -110548,6 +110564,8 @@ func (s SyncRunErrorCode) MarshalText() ([]byte, error) {
 	case SyncRunErrorCodeStreamUnsupported:
 		return []byte(s), nil
 	case SyncRunErrorCodeServiceUnavailable:
+		return []byte(s), nil
+	case SyncRunErrorCodeRequestRefused:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -110577,6 +110595,9 @@ func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunErrorCodeServiceUnavailable:
 		*s = SyncRunErrorCodeServiceUnavailable
+		return nil
+	case SyncRunErrorCodeRequestRefused:
+		*s = SyncRunErrorCodeRequestRefused
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

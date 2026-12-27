@@ -56,7 +56,7 @@ func TestConnectionFailureNeverExposesTheToken(t *testing.T) {
 
 	report, err := executor.CheckConnection(t.Context(), botAccount(token))
 	require.NoError(t, err)
-	require.Equal(t, v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, report.GetIssue())
+	require.Equal(t, v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE, report.GetIssue().GetKind())
 	require.NotContains(t, report.String(), token)
 
 	_, err = bot.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: "42", Text: "hi"})
@@ -68,7 +68,7 @@ func TestConnectionFailureNeverExposesTheToken(t *testing.T) {
 		Action: v1.HookAction_HOOK_ACTION_RELEASE, Url: "https://example.com/hooks/bot",
 	})
 	require.NoError(t, err)
-	require.Equal(t, v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, release.GetIssue())
+	require.Equal(t, v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE, release.GetIssue().GetKind())
 	require.NotContains(t, release.String(), token)
 }
 

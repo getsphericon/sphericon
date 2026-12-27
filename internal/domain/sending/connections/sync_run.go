@@ -57,6 +57,8 @@ func syncErrorCode(cause error) syncrun.ErrorCode {
 			return syncrun.AuthorizationRejected
 		case IssueSetupRequired:
 			return syncrun.SetupRequired
+		case IssueRequestRefused:
+			return syncrun.RequestRefused
 		case IssueUnsupported:
 			return syncrun.StreamUnsupported
 		case IssueTemporarilyUnavailable:

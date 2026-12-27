@@ -89,7 +89,7 @@ func releaseRecordedWebhook(t *testing.T, r recording, url string) {
 			Action: v1.HookAction_HOOK_ACTION_RELEASE, Url: url,
 		})
 		require.NoError(t, err)
-		require.Equal(t, v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED, reply.GetIssue())
+		require.Equal(t, v1.IssueKind_ISSUE_KIND_UNSPECIFIED, reply.GetIssue().GetKind())
 	}
 }
 

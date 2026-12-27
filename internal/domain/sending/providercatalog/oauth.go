@@ -107,5 +107,5 @@ func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnect
 			held = err
 		}
 	}
-	return Inspection{Report: &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, Held: held}
+	return Inspection{Report: &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, Held: held}
 }

@@ -180,7 +180,7 @@ type challengingDesk struct {
 
 func (d challengingDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
 	if !d.answers(req.GetUrl(), req.GetVerificationSettings()["secret"]) {
-		return &v1.TopicSubscriptionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED}, nil
+		return &v1.TopicSubscriptionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}}, nil
 	}
 	return d.ManagedSupportDesk.SetTopicSubscription(ctx, req)
 }

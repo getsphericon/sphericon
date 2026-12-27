@@ -52,8 +52,8 @@ func (callbackRefusedError) Is(target error) bool { return target == errCallback
 // configureSMSCallback points the sender's callbacks at the hook of key, for the adapter that
 // declares Callback setup (ADR 0308), through the one ConfigureHook operation every Provider that
 // registers a hook URL is asked (ADR 0319), and answers the sender's state. An adapter that does not
-// declare it is never asked: its sender is manual. A write the Provider forbids is manual too, and
-// `UNSUPPORTED` is a sender with no callback.
+// declare it is never asked: its sender is manual. A registration the Provider forbids or refuses is
+// manual too, and `UNSUPPORTED` is a sender with no callback.
 func (m *Module) configureSMSCallback(ctx context.Context, account connections.SMSAccount, values map[string]string, key, previousKey string) (messaging.CallbackSetup, error) {
 	if !account.Setup.HookSetup {
 		return messaging.CallbacksManual, nil
@@ -77,20 +77,23 @@ func (m *Module) configureSMSCallback(ctx context.Context, account connections.S
 		}
 		return "", errCallbackUnavailable
 	}
-	switch reply.GetIssue() {
-	case v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+	switch issue := reply.GetIssue(); issue.GetKind() {
+	case v1.IssueKind_ISSUE_KIND_UNSPECIFIED:
 		if reply.GetRegistered() {
 			return messaging.CallbacksRegistered, nil
 		}
 		return messaging.CallbacksManual, nil
-	case v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+	case v1.IssueKind_ISSUE_KIND_UNSUPPORTED:
 		return messaging.CallbacksNone, nil
-	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
+	case v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED:
 		return "", errSMSUnauthorized
-	case v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
+	case v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED:
 		return "", errSMSSenderNotFound
 	default:
-		if code := reply.GetErrorCode(); code != 0 {
+		if issue.GetKind() == v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED && previousKey == "" {
+			return messaging.CallbacksManual, nil
+		}
+		if code := issue.GetErrorCode(); code != 0 {
 			return "", callbackRefusedError(code)
 		}
 		return "", errCallbackRefused

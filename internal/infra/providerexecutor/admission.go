@@ -21,8 +21,11 @@ const (
 	maxCallsPerAccount     = 2
 	// DefaultSharePercent is the share of a queue's workers one Provider takes (ADR 0351).
 	DefaultSharePercent = 50
-	// busyWait is how long work that found no room waits.
+	// busyWait is how long work that found no room waits, and the least that a busy service is given.
 	busyWait = 30 * time.Second
+	// maxWait is the longest that work waits because a service asked for it, as long as an outbound
+	// webhook does (webhook.HookSnoozeMax).
+	maxWait = 6 * time.Hour
 	// placeWait is the longest a send of a worker waits in it for a place at its account.
 	placeWait = time.Second
 	// answeringWindow is how long after the last answer to a send of it an account counts as
@@ -36,20 +39,28 @@ const (
 // throttle carries its own, longer backoff.
 var errSaturated = errors.New("provider executor is busy")
 
-// ErrThrottled is the Provider's service limiting how often it is asked: it says nothing else, so
-// what waits for the answer is put off and spends no attempt (ADR 0351).
-var ErrThrottled = errors.New("the provider limits how often it is asked")
+// ThrottledError is the Provider's service limiting how often it is asked: it says nothing else, so
+// what waits for the answer is put off for Wait and spends no attempt (ADR 0351).
+type ThrottledError struct{ Wait time.Duration }
 
-// Busy is whether an issue says the service cannot answer now, unavailable or throttling.
-func Busy(issue integrationv1.CheckIssue) bool {
-	return issue == integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE || issue == integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED
+func (*ThrottledError) Error() string { return "the provider limits how often it is asked" }
+
+// Wait is how long to leave alone a busy service that asked for the wait asked, 0 when it named none.
+func Wait(asked time.Duration) time.Duration {
+	return min(max(asked, busyWait), maxWait)
 }
 
-// Throttle is failure, the caller's word for an answer it did not get, marked as ErrThrottled when
-// the issue of the answer says so.
-func Throttle(issue integrationv1.CheckIssue, failure error) error {
-	if issue == integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED {
-		return errors.Join(failure, ErrThrottled)
+// Busy is whether an issue says the service cannot answer now, unavailable or throttling.
+func Busy(issue *integrationv1.Issue) bool {
+	kind := issue.GetKind()
+	return kind == integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE || kind == integrationv1.IssueKind_ISSUE_KIND_THROTTLED
+}
+
+// Throttle is failure, the caller's word for an answer it did not get, marked as a ThrottledError
+// when the issue of the answer says so.
+func Throttle(issue *integrationv1.Issue, failure error) error {
+	if issue.GetKind() == integrationv1.IssueKind_ISSUE_KIND_THROTTLED {
+		return errors.Join(failure, &ThrottledError{Wait: Wait(issue.GetRetryAfter().AsDuration())})
 	}
 	return failure
 }
@@ -67,7 +78,10 @@ func Postponed(err error) (time.Duration, bool) {
 	if paused, ok := errors.AsType[*PausedError](err); ok {
 		return paused.Wait, true
 	}
-	if errors.Is(err, errSaturated) || errors.Is(err, ErrThrottled) {
+	if throttled, ok := errors.AsType[*ThrottledError](err); ok {
+		return throttled.Wait, true
+	}
+	if errors.Is(err, errSaturated) {
 		return busyWait, true
 	}
 	return 0, false

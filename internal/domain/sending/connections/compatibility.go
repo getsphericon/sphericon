@@ -212,7 +212,7 @@ func (m *Module) TranslateSettings(ctx context.Context, in TranslateSettingsInpu
 	switch {
 	case unreached(ctx, err) || providerexecutor.Busy(result.GetIssue()):
 		return TranslatedSettings{}, ErrVerificationUnavailable
-	case err != nil || result == nil || result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+	case err != nil || result == nil || result.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED:
 		return TranslatedSettings{Fault: providers.SettingsInvalid}, nil //nolint:nilerr // the fault is the answer
 	default:
 		return TranslatedSettings{Values: result.GetSettings()}, nil

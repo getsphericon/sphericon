@@ -189,7 +189,7 @@ func PlatformStateValidator(ps adaudiencestate.State) error {
 // IssueValidator is a validator for the "issue" field enum values. It is called by the builders before save.
 func IssueValidator(i adaudiencestate.Issue) error {
 	switch i {
-	case "connectionUnavailable", "invalidCredentials", "permissionDenied", "setupRequired", "temporarilyUnavailable", "unsupported":
+	case "connectionUnavailable", "invalidCredentials", "permissionDenied", "setupRequired", "temporarilyUnavailable", "unsupported", "requestRefused":
 		return nil
 	default:
 		return fmt.Errorf("adaudience: invalid enum value for issue field: %q", i)

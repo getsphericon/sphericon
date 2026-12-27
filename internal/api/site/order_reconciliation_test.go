@@ -48,7 +48,7 @@ func (s reconciliationStore) Manifest() *v1.ProviderManifest {
 
 func (s reconciliationStore) ReadImportPage(_ context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	if req.GetSyncMode() != "window" || req.GetParameters()["region"] != "west" {
-		return &v1.ReadImportPageResponse{Issue: v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED}, nil
+		return &v1.ReadImportPageResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}}, nil
 	}
 	if req.GetWindow().GetUpdatedFrom() == "" {
 		return &v1.ReadImportPageResponse{Complete: true}, nil
@@ -62,7 +62,7 @@ func (s reconciliationStore) ReadImportPage(_ context.Context, req *v1.ReadImpor
 	suffix := "-first"
 	if len(req.GetCheckpoint()) != 0 {
 		if !bytes.Equal(req.GetCheckpoint(), checkpoint) {
-			return &v1.ReadImportPageResponse{Issue: v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED}, nil
+			return &v1.ReadImportPageResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}}, nil
 		}
 		page.Checkpoint, page.Complete, suffix = nil, true, "-second"
 	}

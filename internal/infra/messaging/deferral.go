@@ -1,6 +1,9 @@
 package messaging
 
-import "errors"
+import (
+	"errors"
+	"time"
+)
 
 // Provider replies that say the provider is busy, not that the message is bad
 // (ADR 0023). An adapter wraps one of these around the provider's own error; the
@@ -16,3 +19,12 @@ var (
 	// returns gradually, so the backoff is long.
 	ErrQuotaExceeded = errors.New("provider daily sending quota exceeded")
 )
+
+// WaitError is ErrBusy or ErrQuotaExceeded of a provider that said how long to wait.
+type WaitError struct {
+	Wait time.Duration
+	err  error
+}
+
+func (e *WaitError) Error() string { return e.err.Error() }
+func (e *WaitError) Unwrap() error { return e.err }

@@ -22,10 +22,12 @@ const (
 type CheckIssue string
 
 const (
-	IssueUnsupported            CheckIssue = "unsupported"
-	IssueInvalidCredentials     CheckIssue = "invalidCredentials"
-	IssuePermissionDenied       CheckIssue = "permissionDenied"
-	IssueSetupRequired          CheckIssue = "setupRequired"
+	IssueUnsupported        CheckIssue = "unsupported"
+	IssueInvalidCredentials CheckIssue = "invalidCredentials"
+	IssuePermissionDenied   CheckIssue = "permissionDenied"
+	IssueSetupRequired      CheckIssue = "setupRequired"
+	// IssueRequestRefused is a refusal of the request itself, for no reason closer than that.
+	IssueRequestRefused         CheckIssue = "requestRefused"
 	IssueTemporarilyUnavailable CheckIssue = "temporarilyUnavailable"
 )
 

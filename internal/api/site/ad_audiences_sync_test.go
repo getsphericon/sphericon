@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
@@ -74,7 +75,7 @@ func (d *adDriver) dueIn(wait time.Duration) {
 // put off: that would read and send the whole list again every half minute.
 func TestSiteAdAudienceThrottledByThePlatform(t *testing.T) {
 	d, turned := listed(t)
-	d.platform.Refuse(v1.CheckIssue_CHECK_ISSUE_THROTTLED)
+	d.platform.Refuse(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED})
 	d.clock.Advance(23 * time.Hour)
 
 	require.NoError(t, d.job(t.Context()))
@@ -87,6 +88,38 @@ func TestSiteAdAudienceThrottledByThePlatform(t *testing.T) {
 	row = d.only(int64(fixtures.SegmentActiveID))
 	assert.Equal(t, siteapi.SiteAdAudienceIssueTemporarilyUnavailable, row.Issue.Value)
 	d.dueIn(24 * time.Hour)
+}
+
+func TestSiteAdAudienceWaitsAsLongAsThePlatformAsks(t *testing.T) {
+	d, _ := listed(t)
+	d.platform.Refuse(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED, RetryAfter: durationpb.New(3 * time.Hour)})
+	d.clock.Advance(23 * time.Hour)
+
+	require.NoError(t, d.job(t.Context()))
+
+	d.dueIn(3 * time.Hour)
+}
+
+func TestSiteAdAudienceWaitsForAThrottleBesideItsState(t *testing.T) {
+	d, _ := listed(t)
+	d.platform.processing = true
+	d.platform.beside = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED, RetryAfter: durationpb.New(3 * time.Hour)}
+	d.clock.Advance(23 * time.Hour)
+
+	require.NoError(t, d.job(t.Context()))
+
+	assert.Equal(t, siteapi.SiteAdAudienceStateProcessing, d.only(int64(fixtures.SegmentActiveID)).State)
+	d.dueIn(3 * time.Hour)
+}
+
+func TestSiteAdAudienceNamesARefusedRequest(t *testing.T) {
+	d, _ := listed(t)
+	d.platform.Refuse(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED})
+	d.clock.Advance(23 * time.Hour)
+
+	require.NoError(t, d.job(t.Context()))
+
+	assert.Equal(t, siteapi.SiteAdAudienceIssueRequestRefused, d.only(int64(fixtures.SegmentActiveID)).Issue.Value)
 }
 
 // A call that reached no executor is put off, and shows once it is an hour overdue.
@@ -175,10 +208,10 @@ func TestSiteAdAudienceReplacedInSteps(t *testing.T) {
 	d.dueIn(time.Hour)
 
 	// A reading the platform refuses says nothing of what is under way.
-	d.platform.Refuse(v1.CheckIssue_CHECK_ISSUE_THROTTLED)
+	d.platform.Refuse(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED})
 	d.clock.Advance(61 * time.Minute)
 	require.NoError(t, d.job(t.Context()))
-	d.platform.Refuse(v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED)
+	d.platform.Refuse(nil)
 	d.clock.Advance(23 * time.Hour)
 	require.NoError(t, d.job(t.Context()))
 	assert.Equal(t, []string{"taking in", "removing", "removing", "removing"}, d.platform.passed)
@@ -420,7 +453,7 @@ func TestSiteAdAudienceWhoseListBeforeStays(t *testing.T) {
 	d.clock.Advance(23 * time.Hour)
 	require.NoError(t, d.job(t.Context()))
 
-	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED
+	d.platform.beside = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}
 	d.clock.Advance(61 * time.Minute)
 	require.NoError(t, d.job(t.Context()))
 	row := d.only(segment)
@@ -448,7 +481,7 @@ func TestSiteAdAudienceGoneWithoutItsList(t *testing.T) {
 	for id := range d.platform.Audiences() {
 		d.platform.Drop(id)
 	}
-	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED
+	d.platform.beside = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}
 	d.clock.Advance(23 * time.Hour)
 	require.NoError(t, d.job(t.Context()))
 	row := d.only(segment)
@@ -471,7 +504,7 @@ func TestSiteAdAudienceGoneWithoutItsList(t *testing.T) {
 	assert.Equal(t, siteapi.SiteAdAudienceIssueSetupRequired, row.Issue.Value)
 	d.dueIn(24 * time.Hour)
 
-	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED
+	d.platform.beside = nil
 	d.clock.Advance(25 * time.Hour)
 	require.NoError(t, d.job(t.Context()))
 	assert.Empty(t, d.list(segment).Items)
@@ -483,12 +516,12 @@ func TestSiteAdAudienceGoneWhoseListIsDeletedLater(t *testing.T) {
 	for id := range d.platform.Audiences() {
 		d.platform.Drop(id)
 	}
-	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE
+	d.platform.beside = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}
 	d.clock.Advance(23 * time.Hour)
 	require.NoError(t, d.job(t.Context()))
 	d.dueIn(time.Hour)
 
-	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED
+	d.platform.beside = nil
 	d.clock.Advance(61 * time.Minute)
 	require.NoError(t, d.job(t.Context()))
 	row := d.only(segment)
@@ -500,7 +533,7 @@ func TestSiteAdAudienceGoneWhoseListIsDeletedLater(t *testing.T) {
 
 func TestSiteAdAudienceTooSmallWhoseListStays(t *testing.T) {
 	d := newAdDriver(t)
-	d.platform.beside = v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE
+	d.platform.beside = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}
 	_, err := d.turnOn(103, d.connect())
 	require.NoError(t, err)
 	d.work()

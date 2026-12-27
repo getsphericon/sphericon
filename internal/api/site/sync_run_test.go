@@ -225,21 +225,22 @@ func TestSiteSyncRunsKeepNoTextOfAFailedRefresh(t *testing.T) {
 type refusingDesk struct {
 	*hookedDesk
 
-	issue v1.CheckIssue
+	issue v1.IssueKind
 }
 
 func (d *refusingDesk) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
-	if d.issue != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
-		return &v1.ReadImportPageResponse{Issue: d.issue}, nil
+	if d.issue != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
+		return &v1.ReadImportPageResponse{Issue: &v1.Issue{Kind: d.issue}}, nil
 	}
 	return d.hookedDesk.ReadImportPage(ctx, req)
 }
 
 func TestSiteSyncRunsNameWhatToDoAboutAFailure(t *testing.T) {
-	for issue, want := range map[v1.CheckIssue]siteapi.SyncRunError{
-		v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS: {Code: siteapi.SyncRunErrorCodeAuthorizationRejected, Action: siteapi.SyncRunActionAuthorize},
-		v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:   {Code: siteapi.SyncRunErrorCodePermissionDenied, Action: siteapi.SyncRunActionAuthorize},
-		v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:      {Code: siteapi.SyncRunErrorCodeSetupRequired, Action: siteapi.SyncRunActionRetry},
+	for issue, want := range map[v1.IssueKind]siteapi.SyncRunError{
+		v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS: {Code: siteapi.SyncRunErrorCodeAuthorizationRejected, Action: siteapi.SyncRunActionAuthorize},
+		v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED:   {Code: siteapi.SyncRunErrorCodePermissionDenied, Action: siteapi.SyncRunActionAuthorize},
+		v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED:      {Code: siteapi.SyncRunErrorCodeSetupRequired, Action: siteapi.SyncRunActionRetry},
+		v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED:     {Code: siteapi.SyncRunErrorCodeRequestRefused, Action: siteapi.SyncRunActionWait},
 	} {
 		t.Run(issue.String(), func(t *testing.T) {
 			d := setupImportOf(t, "embedded", func(desk *hookedDesk) *refusingDesk {

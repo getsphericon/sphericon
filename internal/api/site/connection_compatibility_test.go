@@ -42,7 +42,7 @@ type migrationVonage struct {
 func (p migrationVonage) MigrateSettings(_ context.Context, req *v1.MigrateSettingsRequest) (*v1.MigrateSettingsResponse, error) {
 	if req.GetCapability() == v1.Capability_CAPABILITY_SMS_SEND {
 		if req.GetSettings()["from"] == p.refusedSender {
-			return &v1.MigrateSettingsResponse{Issue: v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED}, nil
+			return &v1.MigrateSettingsResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}}, nil
 		}
 		return &v1.MigrateSettingsResponse{Settings: map[string]string{"senderAlias": req.GetSettings()["from"]}}, nil
 	}

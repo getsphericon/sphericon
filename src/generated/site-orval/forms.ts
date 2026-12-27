@@ -3980,7 +3980,7 @@ export const ConnectionCheckState = zod.enum(['available', 'unavailable', 'unkno
 export type ConnectionCheckState = zod.input<typeof ConnectionCheckState>;
 export type ConnectionCheckStateOutput = zod.output<typeof ConnectionCheckState>;
 
-export const ConnectionCheckIssue = zod.enum(['unsupported', 'invalidCredentials', 'permissionDenied', 'setupRequired', 'temporarilyUnavailable']).describe('What an account check found standing in the account\'s way.');
+export const ConnectionCheckIssue = zod.enum(['unsupported', 'invalidCredentials', 'permissionDenied', 'setupRequired', 'requestRefused', 'temporarilyUnavailable']).describe('What an account check found standing in the account\'s way.');
 
 export type ConnectionCheckIssue = zod.input<typeof ConnectionCheckIssue>;
 export type ConnectionCheckIssueOutput = zod.output<typeof ConnectionCheckIssue>;
@@ -7764,7 +7764,7 @@ export const SiteAdAudienceHold = zod.enum(['connectionPaused', 'connectionRefus
 export type SiteAdAudienceHold = zod.input<typeof SiteAdAudienceHold>;
 export type SiteAdAudienceHoldOutput = zod.output<typeof SiteAdAudienceHold>;
 
-export const SiteAdAudienceIssue = zod.enum(['connectionUnavailable', 'unsupported', 'invalidCredentials', 'permissionDenied', 'setupRequired', 'temporarilyUnavailable']).describe('Why the last call did not do what it was made for. It is tried again. `setupRequired` says that\nsomething is to be done at the platform first: a deletion refused because something there is built\non the list, or terms not accepted. An issue may stand beside a state the platform answered: a list it\nshould no longer have, with people who left, is still there.');
+export const SiteAdAudienceIssue = zod.enum(['connectionUnavailable', 'unsupported', 'invalidCredentials', 'permissionDenied', 'setupRequired', 'requestRefused', 'temporarilyUnavailable']).describe('Why the last call did not do what it was made for. It is tried again. `setupRequired` says that\nsomething is to be done at the platform first: a deletion refused because something there is built\non the list, or terms not accepted. An issue may stand beside a state the platform answered: a list it\nshould no longer have, with people who left, is still there.');
 
 export type SiteAdAudienceIssue = zod.input<typeof SiteAdAudienceIssue>;
 export type SiteAdAudienceIssueOutput = zod.output<typeof SiteAdAudienceIssue>;
@@ -13760,7 +13760,7 @@ export const SyncRunState = zod.enum(['running', 'paused', 'succeeded', 'failed'
 export type SyncRunState = zod.input<typeof SyncRunState>;
 export type SyncRunStateOutput = zod.output<typeof SyncRunState>;
 
-export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'records_rejected', 'stream_unsupported', 'service_unavailable']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
+export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'records_rejected', 'stream_unsupported', 'service_unavailable', 'request_refused']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
 
 export type SyncRunErrorCode = zod.input<typeof SyncRunErrorCode>;
 export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;

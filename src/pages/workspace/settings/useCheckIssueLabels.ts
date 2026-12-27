@@ -7,6 +7,7 @@ export function useCheckIssueLabels(): Record<ConnectionCheckIssue, string> {
   return {
     invalidCredentials: t(($) => $.settings.connectionCheck.invalidCredentials),
     permissionDenied: t(($) => $.settings.connectionCheck.permissionDenied),
+    requestRefused: t(($) => $.settings.connectionCheck.requestRefused),
     setupRequired: t(($) => $.settings.connectionCheck.setupRequired),
     temporarilyUnavailable: t(($) => $.settings.connections.checkError),
     unsupported: t(($) => $.settings.connectionCheck.unsupported),

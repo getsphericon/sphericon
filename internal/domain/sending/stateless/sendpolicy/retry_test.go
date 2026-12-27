@@ -25,7 +25,7 @@ func deferral(wait time.Duration, backlog int, jitter float64) sendpolicy.Retry 
 }
 
 // A Deferral waits its wait (floored at a second) scaled by the recipients still ahead of it, capped at
-// an hour when the provider asked for it, plus bounded jitter.
+// an hour, or at a longer wait the provider asked for, plus bounded jitter.
 func TestADeferralRetriesAfterTheScaledWait(t *testing.T) {
 	for _, c := range []struct {
 		name    string
@@ -36,9 +36,10 @@ func TestADeferralRetriesAfterTheScaledWait(t *testing.T) {
 		{"floored at a second", 100 * time.Millisecond, 0, time.Second},
 		{"each one ahead adds a token's wait", 500 * time.Millisecond, 4, 2500 * time.Millisecond},
 		{"14 per second, 99 ahead", 70 * time.Millisecond, 99, 7 * time.Second},
-		{"capped at an hour", 12 * time.Hour, 3, time.Hour},
+		{"the ones ahead add up to an hour at most", 20 * time.Minute, 5, time.Hour},
+		{"a longer wait the provider asked for is kept", 3 * time.Hour, 3, 3 * time.Hour},
 		// The product once overflowed int64, wrapped negative and woke the job after the floor.
-		{"a long wait behind a huge backlog waits the ceiling", 48 * time.Hour, 52_916, time.Hour},
+		{"a long wait behind a huge backlog waits the ceiling", 48 * time.Hour, 52_916, 48 * time.Hour},
 	} {
 		low := deferral(c.wait, c.backlog, 0)
 		high := deferral(c.wait, c.backlog, 0.999999)
@@ -51,7 +52,7 @@ func TestADeferralRetriesAfterTheScaledWait(t *testing.T) {
 }
 
 // For every wait and backlog the retry agrees with the model: the wait scaled by the
-// recipients ahead, clamped to [1s, 1h], plus at most a fifth of that. So it never wakes
+// recipients ahead, clamped to [1s, 1h] or to the wait when that is longer, plus at most a fifth of that. So it never wakes
 // sooner than the floor, never later than the ceiling plus jitter, and a longer backlog
 // never makes it wake sooner.
 func TestADeferralDelayAgreesWithTheModel(t *testing.T) {
@@ -61,7 +62,7 @@ func TestADeferralDelayAgreesWithTheModel(t *testing.T) {
 
 		retry := deferral(wait, backlog, jitterGen().Draw(t, "jitter"))
 
-		base := min(max(float64(wait)*float64(1+backlog), float64(time.Second)), float64(time.Hour))
+		base := min(max(float64(wait)*float64(1+backlog), float64(time.Second)), float64(max(wait, time.Hour)))
 		assert.GreaterOrEqual(t, float64(retry.After), base-1)
 		assert.LessOrEqual(t, float64(retry.After), base*1.2+1)
 	})

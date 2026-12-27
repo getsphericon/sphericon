@@ -214,6 +214,8 @@ func (c *ConverterImpl) AdAudienceIssueToResource(source adaudiencestate.Issue) 
 		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssueInvalidCredentials
 	case adaudiencestate.IssuePermissionDenied:
 		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssuePermissionDenied
+	case adaudiencestate.IssueRequestRefused:
+		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssueRequestRefused
 	case adaudiencestate.IssueSetupRequired:
 		siteapiSiteAdAudienceIssue = site.SiteAdAudienceIssueSetupRequired
 	case adaudiencestate.IssueUnavailable:
@@ -2284,6 +2286,8 @@ func (c *ConverterImpl) ConnectionCheckIssueToResource(source accountcheck.Check
 		siteapiConnectionCheckIssue = site.ConnectionCheckIssueInvalidCredentials
 	case accountcheck.IssuePermissionDenied:
 		siteapiConnectionCheckIssue = site.ConnectionCheckIssuePermissionDenied
+	case accountcheck.IssueRequestRefused:
+		siteapiConnectionCheckIssue = site.ConnectionCheckIssueRequestRefused
 	case accountcheck.IssueSetupRequired:
 		siteapiConnectionCheckIssue = site.ConnectionCheckIssueSetupRequired
 	case accountcheck.IssueTemporarilyUnavailable:
@@ -8501,6 +8505,8 @@ func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) sit
 		siteapiSyncRunErrorCode = site.SyncRunErrorCodePermissionDenied
 	case syncrun.RecordsRejected:
 		siteapiSyncRunErrorCode = site.SyncRunErrorCodeRecordsRejected
+	case syncrun.RequestRefused:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeRequestRefused
 	case syncrun.ServiceUnavailable:
 		siteapiSyncRunErrorCode = site.SyncRunErrorCodeServiceUnavailable
 	case syncrun.SettingsRejected:

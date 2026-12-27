@@ -48,10 +48,10 @@ func (d *hookedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectio
 		return nil, errors.New(providerText)
 	}
 	if d.down.Load() {
-		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+		return &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, nil
 	}
 	if d.throttled.Load() {
-		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_THROTTLED}, nil
+		return &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED}}, nil
 	}
 	return d.LifecycleSupportDesk.CheckConnection(ctx, req)
 }
@@ -60,7 +60,7 @@ func (d *hookedDesk) ReadImportPage(ctx context.Context, req *v1.ReadImportPageR
 	if len(req.GetCheckpoint()) != 0 && d.betweenPages != nil {
 		err := d.betweenPages()
 		if errors.Is(err, errThrottledPage) {
-			return &v1.ReadImportPageResponse{Issue: v1.CheckIssue_CHECK_ISSUE_THROTTLED}, nil
+			return &v1.ReadImportPageResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED}}, nil
 		}
 		if err != nil {
 			return nil, err

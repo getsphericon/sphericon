@@ -3,6 +3,7 @@ package site_test
 import (
 	"context"
 	"net/http"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -24,14 +25,28 @@ type keyedFeed struct{ *integrationstest.KeyedFeed }
 
 func (f keyedFeed) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	if len(req.GetCredentials()) != 0 || req.GetOauth().GetSettings()["clientSecret"] != "" {
-		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}, nil
+		return &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}}, nil
 	}
 	return f.KeyedFeed.CheckConnection(ctx, req)
 }
 
+// refusingFeed refuses every request for a token without saying why.
+type refusingFeed struct {
+	keyedFeed
+
+	refuses *atomic.Bool
+}
+
+func (f refusingFeed) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
+	if f.refuses.Load() {
+		return &v1.OAuthResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}}, nil
+	}
+	return f.keyedFeed.OAuth(ctx, req)
+}
+
 func (f keyedFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	if len(req.GetCredentials()) != 0 || req.GetOauth().GetSettings()["clientSecret"] != "" {
-		return &v1.ReadImportPageResponse{Issue: v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}, nil
+		return &v1.ReadImportPageResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}}, nil
 	}
 	return f.KeyedFeed.ReadImportPage(ctx, req)
 }
@@ -150,6 +165,26 @@ func TestAnAccountAtTheLimitOfItsTokensSaysSo(t *testing.T) {
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 }
 
+func TestARefusedTokenRequestIsNotToldAsAnOutage(t *testing.T) {
+	keyed := &integrationstest.KeyedFeed{NoRefresh: true, Interval: time.Hour}
+	refuses := &atomic.Bool{}
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(refusingFeed{keyedFeed{keyed}, refuses}), testhelper.WithClock(clock.Now))
+	f := &keyedImport{keyed: keyed, feedImport: &feedImport{
+		env: env, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+	}}
+	err := f.connect(t, integrationstest.KeyedFeedClientSecret)
+	require.NoError(t, err)
+
+	refuses.Store(true)
+	refused := testhelper.SiteRefusal(t, f.connect(t, integrationstest.KeyedFeedClientSecret), http.StatusServiceUnavailable)
+	assert.Contains(t, testhelper.SiteMessage(refused), "refused the request")
+	f.clock.Advance(25 * time.Hour)
+	report := f.check(t)
+	assert.Equal(t, siteapi.ConnectionCheckStateUnknown, report.Access)
+	assert.Equal(t, siteapi.ConnectionCheckIssueRequestRefused, report.Issue.Value)
+}
+
 func TestWrongKeysConnectNothingAndReplaceNothing(t *testing.T) {
 	f := setupKeyed(t, "embedded", &integrationstest.KeyedFeed{})
 	refused := testhelper.SiteRefusal(t, f.connect(t, "wrong"), http.StatusBadRequest)
@@ -215,16 +250,16 @@ func (p keyedAds) Manifest() *v1.ProviderManifest {
 }
 
 // admitted is oauth as the platform knows it, or why an operation is refused.
-func (p keyedAds) admitted(ctx context.Context, oauth *v1.OAuthConnection) (*v1.OAuthConnection, v1.CheckIssue) {
+func (p keyedAds) admitted(ctx context.Context, oauth *v1.OAuthConnection) (*v1.OAuthConnection, *v1.Issue) {
 	report, err := p.CheckConnection(ctx, &v1.CheckConnectionRequest{Oauth: oauth})
-	if err != nil || report.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+	if err != nil || report.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		return nil, report.GetIssue()
 	}
 	known, err := p.ads.OAuth(ctx, &v1.OAuthRequest{Operation: &v1.OAuthRequest_Refresh{}})
 	if err != nil {
-		return nil, v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE
+		return nil, &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}
 	}
-	return &v1.OAuthConnection{AccessToken: known.GetTokens().GetAccessToken()}, v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED
+	return &v1.OAuthConnection{AccessToken: known.GetTokens().GetAccessToken()}, nil
 }
 
 func (p keyedAds) ReplaceAdAudience(ctx context.Context, target *v1.AdAudienceTarget, members integrations.AdAudienceList) (*v1.ReplaceAdAudienceResponse, error) {

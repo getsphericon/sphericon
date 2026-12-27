@@ -6833,6 +6833,7 @@ export const ConnectionCheckIssue = {
   invalidCredentials: 'invalidCredentials',
   permissionDenied: 'permissionDenied',
   setupRequired: 'setupRequired',
+  requestRefused: 'requestRefused',
   temporarilyUnavailable: 'temporarilyUnavailable',
 } as const;
 
@@ -12938,6 +12939,7 @@ export const SiteAdAudienceIssue = {
   invalidCredentials: 'invalidCredentials',
   permissionDenied: 'permissionDenied',
   setupRequired: 'setupRequired',
+  requestRefused: 'requestRefused',
   temporarilyUnavailable: 'temporarilyUnavailable',
 } as const;
 
@@ -22506,6 +22508,7 @@ export const SyncRunErrorCode = {
   records_rejected: 'records_rejected',
   stream_unsupported: 'stream_unsupported',
   service_unavailable: 'service_unavailable',
+  request_refused: 'request_refused',
 } as const;
 
 /**

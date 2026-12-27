@@ -10,6 +10,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -77,7 +78,7 @@ func (s ExecutorEmailSender) Send(ctx context.Context, msg EmailMessage) (Receip
 	case integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED:
 		return Receipt{MessageID: cmp.Or(out.GetMessageId(), wire.MessageID)}, nil
 	case integrationv1.SendOutcome_SEND_OUTCOME_REFUSED:
-		return Receipt{}, emailRefusal(out.GetDiagnostic(), out.GetFailureKind())
+		return Receipt{}, emailRefusal(out.GetDiagnostic(), out.GetFailureKind(), out.GetRetryAfter())
 	case integrationv1.SendOutcome_SEND_OUTCOME_UNSPECIFIED, integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED:
 		// Neither verdict says the Provider took the message.
 	}
@@ -85,7 +86,7 @@ func (s ExecutorEmailSender) Send(ctx context.Context, msg EmailMessage) (Receip
 }
 
 // emailRefusal preserves distinctions the email recovery paths use.
-func emailRefusal(diagnostic integrationv1.Diagnostic, kind integrationv1.FailureKind) error {
+func emailRefusal(diagnostic integrationv1.Diagnostic, kind integrationv1.FailureKind, asked *durationpb.Duration) error {
 	switch diagnostic {
 	case integrationv1.Diagnostic_DIAGNOSTIC_NON_PUBLIC_ADDRESS, integrationv1.Diagnostic_DIAGNOSTIC_TLS_REQUIRED,
 		integrationv1.Diagnostic_DIAGNOSTIC_INVALID_CERTIFICATE, integrationv1.Diagnostic_DIAGNOSTIC_AUTHENTICATION_UNAVAILABLE,
@@ -99,7 +100,7 @@ func emailRefusal(diagnostic integrationv1.Diagnostic, kind integrationv1.Failur
 	default:
 		// Other diagnostics follow the common executor policy.
 	}
-	if err := executorRefusal(diagnostic, kind); err != nil {
+	if err := executorRefusal(diagnostic, kind, asked); err != nil {
 		return err
 	}
 	return diagnosticError(ErrMessageRefused, diagnostic)
@@ -138,20 +139,22 @@ func (s ExecutorEmailSender) Probe(ctx context.Context) error {
 	return nil
 }
 
-func probeIssue(issue integrationv1.CheckIssue) error {
-	switch issue {
-	case integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+func probeIssue(issue *integrationv1.Issue) error {
+	switch issue.GetKind() {
+	case integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED:
 		return nil
-	case integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+	case integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED:
 		return ErrAccountProbeUnsupported
-	case integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS:
+	case integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS:
 		return errors.New("the Provider rejected the System sender credentials")
-	case integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
+	case integrationv1.IssueKind_ISSUE_KIND_PERMISSION_DENIED:
 		return errors.New("the Provider denied permission to check the System sender account")
-	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED:
+	case integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE, integrationv1.IssueKind_ISSUE_KIND_THROTTLED:
 		return errors.New("the Provider is temporarily unavailable")
-	case integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
+	case integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED:
 		return errors.New("the Provider requires additional System sender setup")
+	case integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED:
+		return errors.New("the Provider refused the account check")
 	}
 	return errors.New("the Provider returned an unknown account issue")
 }
@@ -171,8 +174,8 @@ func (s ExecutorEmailSender) check(ctx context.Context, req *integrationv1.Check
 	if err != nil {
 		return nil, fmt.Errorf("provider check: %w", err)
 	}
-	if out.GetAccess() != integrationv1.CheckState_CHECK_STATE_AVAILABLE || out.GetIssue() != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
-		failure := fmt.Errorf("provider check: %w: access %s, issue %s", ErrAccountUnavailable, out.GetAccess(), out.GetIssue())
+	if out.GetAccess() != integrationv1.CheckState_CHECK_STATE_AVAILABLE || out.GetIssue().GetKind() != integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED {
+		failure := fmt.Errorf("provider check: %w: access %s, issue %s", ErrAccountUnavailable, out.GetAccess(), out.GetIssue().GetKind())
 		return nil, providerexecutor.Throttle(out.GetIssue(), failure)
 	}
 	return out, nil

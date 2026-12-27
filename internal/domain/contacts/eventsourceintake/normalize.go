@@ -25,7 +25,7 @@ func (u *Module) normalized(ctx context.Context, platform eventsources.Platform,
 		return nil, errNormalization
 	}
 	results := res.GetResults()
-	if res.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED || len(results) == 0 {
+	if res.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED || len(results) == 0 {
 		return nil, errNormalization
 	}
 	return results, nil

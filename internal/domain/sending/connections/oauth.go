@@ -201,13 +201,13 @@ func (m *Module) verifyCallback(ctx context.Context, request *v1.OAuthRequest) e
 	if err != nil {
 		return err
 	}
-	switch issue := response.GetIssue(); issue {
-	case v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+	switch issue := response.GetIssue(); issue.GetKind() {
+	case v1.IssueKind_ISSUE_KIND_UNSPECIFIED:
 		if !response.GetCallbackVerified() {
 			return errOAuthCallback
 		}
 		return nil
-	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+	case v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, v1.IssueKind_ISSUE_KIND_UNSUPPORTED:
 		return errOAuthCallback
 	default:
 		return oauthIssue(issue)
@@ -378,12 +378,14 @@ func (m *Module) authorizationOf(tokens *v1.OAuthTokens) (oauthAuthorization, er
 	return authorization, nil
 }
 
-func oauthIssue(issue v1.CheckIssue) error {
-	switch issue {
-	case v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+func oauthIssue(issue *v1.Issue) error {
+	switch issue.GetKind() {
+	case v1.IssueKind_ISSUE_KIND_UNSPECIFIED:
 		return nil
-	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
+	case v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED:
 		return errReplacementRejected
+	case v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED:
+		return &issueError{issue: IssueRequestRefused, refusal: errRequestRefused}
 	default:
 		return providerexecutor.Throttle(issue, ErrVerificationUnavailable)
 	}
@@ -524,7 +526,7 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 	// A Provider that takes back no grant leaves that to the account's owner, and the app forgets it.
 	ask := func(ctx context.Context) (*v1.OAuthResponse, error) {
 		response, err := m.askGrant(ctx, request)
-		if response.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED {
+		if response.GetIssue().GetKind() == v1.IssueKind_ISSUE_KIND_UNSUPPORTED {
 			return response, nil
 		}
 		return response, err

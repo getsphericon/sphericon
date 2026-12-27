@@ -53,11 +53,13 @@ const (
 	RecordsRejected       ErrorCode = "records_rejected"
 	StreamUnsupported     ErrorCode = "stream_unsupported"
 	ServiceUnavailable    ErrorCode = "service_unavailable"
+	// RequestRefused is the service refusing the app's own request, which repeating does not change.
+	RequestRefused ErrorCode = "request_refused"
 )
 
 var errorCodes = closedset.Order[ErrorCode]{
 	AuthorizationRejected: 0, PermissionDenied: 1, SetupRequired: 2, SettingsRejected: 3,
-	RecordsRejected: 4, StreamUnsupported: 5, ServiceUnavailable: 6,
+	RecordsRejected: 4, StreamUnsupported: 5, ServiceUnavailable: 6, RequestRefused: 7,
 }
 
 // Values is every ErrorCode as a string, for the ent enum column typed with it.
@@ -81,7 +83,7 @@ func (c ErrorCode) Action() Action {
 		return Authorize
 	case SetupRequired, SettingsRejected, RecordsRejected:
 		return Retry
-	case StreamUnsupported, ServiceUnavailable:
+	case StreamUnsupported, ServiceUnavailable, RequestRefused:
 	}
 	return Wait
 }

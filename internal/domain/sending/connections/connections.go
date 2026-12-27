@@ -52,8 +52,11 @@ var (
 	errAuthorizationRejected = validation.RefuseField(fieldname.Authorization, "connections: authorization rejected by the provider", i18n.ErrorsConnectionAuthorizationRejected)
 	// ErrVerificationUnavailable is an executor or a Provider that did not answer.
 	ErrVerificationUnavailable = validation.Unavailable("connections: authorization verification unavailable", i18n.ErrorsConnectionVerificationUnavailable)
-	errManagedAction           = validation.Denied("connections: managed action restricted", i18n.ErrorsConnectionManagedAction)
-	errInUse                   = validation.Conflict("connections: connection in use", i18n.ErrorsConnectionInUse)
+	// errRequestRefused is a Provider that refused the question and said nothing of the account. It is of
+	// the kind of no answer, so that whoever waits for one asks again and no event of a service is lost.
+	errRequestRefused = validation.Unavailable("connections: the provider refused the request", i18n.ErrorsConnectionRequestRefused)
+	errManagedAction  = validation.Denied("connections: managed action restricted", i18n.ErrorsConnectionManagedAction)
+	errInUse          = validation.Conflict("connections: connection in use", i18n.ErrorsConnectionInUse)
 )
 
 type Module struct {

@@ -33,7 +33,7 @@ func (m *Module) SenderOptions(ctx context.Context, request *integrationv1.ListO
 	if err != nil || page == nil || providerexecutor.Busy(page.GetIssue()) {
 		return OptionsPage{}, errCatalogUnavailable
 	}
-	if page.GetIssue() != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+	if page.GetIssue().GetKind() != integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		return OptionsPage{}, ErrOptionsAccess
 	}
 	if len(page.GetOptions()) > 100 || len(page.GetNextPageToken()) > 2048 {

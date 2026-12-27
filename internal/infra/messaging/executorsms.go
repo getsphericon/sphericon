@@ -40,7 +40,7 @@ func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, e
 			return SMSSent{ID: id}, nil
 		}
 	case integrationv1.SendOutcome_SEND_OUTCOME_REFUSED:
-		if err := executorRefusal(reply.GetDiagnostic(), reply.GetFailureKind()); err != nil {
+		if err := executorRefusal(reply.GetDiagnostic(), reply.GetFailureKind(), reply.GetRetryAfter()); err != nil {
 			return SMSSent{}, err
 		}
 		reason, detail := smsrefusal.Ambiguous, "provider refused the message"

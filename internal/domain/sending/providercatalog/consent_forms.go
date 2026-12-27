@@ -43,7 +43,7 @@ func (m *Module) ConsentForms(ctx context.Context, request *integrationv1.ListCo
 	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
 		return ConsentFormList{}, errCatalogUnavailable
 	}
-	if reply.GetIssue() != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+	if reply.GetIssue().GetKind() != integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		return ConsentFormList{}, ErrOptionsAccess
 	}
 	return ConsentFormList{Forms: reply.GetForms(), Incomplete: reply.GetIncomplete()}, nil
