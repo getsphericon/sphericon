@@ -543,9 +543,10 @@ func (m *Module) markTrackedSuffixes(ctx context.Context, s *ent.Scoped, templat
 	if err != nil {
 		return err
 	}
-	for _, t := range templates {
-		for i, b := range t.Buttons {
-			_, t.Buttons[i].TracksSuffix = trackedPrefix(tr, b.URL)
+	for i := range templates {
+		buttons := templates[i].Buttons
+		for j := range buttons {
+			_, buttons[j].TracksSuffix = trackedPrefix(tr, buttons[j].URL)
 		}
 	}
 	return nil
