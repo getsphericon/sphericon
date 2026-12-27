@@ -958,9 +958,10 @@ A message sphericon sends through the System sender, on its own behalf (or, for 
 fixed frame around its Workspace's short text), to a person who must know that something happened:
 a User their account's links and notices (a verification link, a password reset, a removed Passkey),
 a Member their Invitation or Second factor deadline, the Owners of a Workspace what happened to its
-standing or its configuration (a suspension, a lost domain, a disabled Webhook endpoint), and Members
-what a Notify of their Workspace tells them. Every Notice is a reaction to a domain event, never a
-step of the change itself. Not a Workspace's mail to its Contacts, which goes through Outbound send.
+standing or its configuration (a suspension, a lost domain, a **Connection** that stopped sending, a
+disabled Webhook endpoint), and Members what a Notify of their Workspace tells them. Every Notice is
+a reaction to a domain event, never a step of the change itself. Not a Workspace's mail to its
+Contacts, which goes through Outbound send.
 _Avoid_: Notification, platform mail, system email
 
 **Notice delivery**:

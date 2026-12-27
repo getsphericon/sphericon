@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3371, 3372, 3373]
+build: [3371, 3372, 3373, 4062]
 ---
 
 # A Connection owns its account's standing and its Provider limit
@@ -48,3 +48,18 @@ Region, never per sender.
   holds it and links there, with no item of its own.
 - **A Built-in provider is a fact about the Provider**, from its manifest, never read from an
   Integration having no Connection: an Integration of any other Provider without one is a fault.
+- **The Owners are told when sending through a Connection stops**: at once, in one Notice for each stop,
+  when the provider stops the account, when it refuses the credentials, or when the app cannot use the
+  stored settings ([[0349-an-adapter-reads-older-settings-and-a-fault-stops-one-connection]]). A refusal
+  of one Integration alone ([[0403-a-whatsapp-number-has-a-limit-and-a-standing-of-its-own-under-its-connections]])
+  is told the same way. No threshold is needed: each is an answer, not a failure that may pass. No reminder
+  follows. The Owners are told of what Needs attention shows, so a paused Connection, or one with no
+  enabled Integration, is not told of.
+- **Probation is told once too**: mail still goes, and there is time to prevent the stop. The sandbox is not
+  told: it is a setup not finished yet.
+- **The end of a stop is told only when sending resumes without the Owners**: the provider lifts it, or a later
+  manifest reads the settings. What was held then goes out by itself, perhaps days later. An Owner who saved
+  new credentials knows.
+- **A failed read of the quota is not told of by a Notice.** The last known values stay and mail goes on, so the
+  console's warning is enough. Its usual cause is a missing permission, and a Notice about it would teach
+  people to skip the one that matters.
