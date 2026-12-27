@@ -32,8 +32,6 @@ func (OrderFact) Fields() []ent.Field {
 		// The original purchase or refund in the main unit of the currency (ADR 0405), including an
 		// oversized refund. Cancellation can omit its total.
 		field.Other("total", decimal.Decimal{}).SchemaType(exactDecimal).Optional().Nillable().Immutable(),
-		field.Int64("amount").Optional().Nillable().Immutable().
-			Deprecated("the minor unit; total holds the main unit (ADR 0405)"),
 		field.String("currency").NotEmpty().Immutable(),
 		field.Time("occurred_at").Annotations(Attribute(reasonHistory)).Immutable(),
 		orderSubmicroNanos(),

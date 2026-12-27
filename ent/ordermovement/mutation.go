@@ -25,8 +25,6 @@ type Mutation struct {
 	kind             *orderfactkind.Kind
 	currency         *string
 	change           *decimal.Decimal
-	amount           *int64
-	addamount        *int64
 	occurred_at      *time.Time
 	clearedFields    map[string]struct{}
 	workspace        *int64
@@ -222,59 +220,6 @@ func (m *Mutation) ResetChange() {
 	m.change = nil
 }
 
-// SetAmount sets the "amount" field.
-func (m *Mutation) SetAmount(i int64) {
-	m.amount = &i
-	m.addamount = nil
-}
-
-// Amount returns the value of the "amount" field in the mutation.
-func (m *Mutation) Amount() (r int64, exists bool) {
-	v := m.amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddAmount adds i to the "amount" field.
-func (m *Mutation) AddAmount(i int64) {
-	if m.addamount != nil {
-		*m.addamount += i
-	} else {
-		m.addamount = &i
-	}
-}
-
-// AddedAmount returns the value that was added to the "amount" field in this mutation.
-func (m *Mutation) AddedAmount() (r int64, exists bool) {
-	v := m.addamount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearAmount clears the value of the "amount" field.
-func (m *Mutation) ClearAmount() {
-	m.amount = nil
-	m.addamount = nil
-	m.clearedFields[FieldAmount] = struct{}{}
-}
-
-// AmountCleared returns if the "amount" field was cleared in this mutation.
-func (m *Mutation) AmountCleared() bool {
-	_, ok := m.clearedFields[FieldAmount]
-	return ok
-}
-
-// ResetAmount resets all changes to the "amount" field.
-func (m *Mutation) ResetAmount() {
-	m.amount = nil
-	m.addamount = nil
-	delete(m.clearedFields, FieldAmount)
-}
-
 // SetOccurredAt sets the "occurred_at" field.
 func (m *Mutation) SetOccurredAt(t time.Time) {
 	m.occurred_at = &t
@@ -382,7 +327,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -406,9 +351,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.change != nil {
 		fields = append(fields, FieldChange)
-	}
-	if m.amount != nil {
-		fields = append(fields, FieldAmount)
 	}
 	if m.occurred_at != nil {
 		fields = append(fields, FieldOccurredAt)
@@ -437,8 +379,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Currency()
 	case FieldChange:
 		return m.Change()
-	case FieldAmount:
-		return m.Amount()
 	case FieldOccurredAt:
 		return m.OccurredAt()
 	}
@@ -513,13 +453,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetChange(v)
 		return nil
-	case FieldAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAmount(v)
-		return nil
 	case FieldOccurredAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -538,9 +471,6 @@ func (m *Mutation) AddedFields() []string {
 	if m.addwritten_xid != nil {
 		fields = append(fields, FieldWrittenXid)
 	}
-	if m.addamount != nil {
-		fields = append(fields, FieldAmount)
-	}
 	return fields
 }
 
@@ -551,8 +481,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldWrittenXid:
 		return m.AddedWrittenXid()
-	case FieldAmount:
-		return m.AddedAmount()
 	}
 	return nil, false
 }
@@ -569,13 +497,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddWrittenXid(v)
 		return nil
-	case FieldAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAmount(v)
-		return nil
 	}
 	return fmt.Errorf("unknown OrderMovement numeric field %s", name)
 }
@@ -583,11 +504,7 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(FieldAmount) {
-		fields = append(fields, FieldAmount)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -600,11 +517,6 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
-	switch name {
-	case FieldAmount:
-		m.ClearAmount()
-		return nil
-	}
 	return fmt.Errorf("unknown OrderMovement nullable field %s", name)
 }
 
@@ -635,9 +547,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldChange:
 		m.ResetChange()
-		return nil
-	case FieldAmount:
-		m.ResetAmount()
 		return nil
 	case FieldOccurredAt:
 		m.ResetOccurredAt()

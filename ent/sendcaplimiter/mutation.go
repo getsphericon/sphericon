@@ -19,9 +19,6 @@ type Mutation struct {
 	created_at       *time.Time
 	updated_at       *time.Time
 	sent_by_hour     *map[int64]int
-	day_tokens       *float64
-	addday_tokens    *float64
-	refilled_at      *time.Time
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -131,91 +128,6 @@ func (m *Mutation) ResetSentByHour() {
 	delete(m.clearedFields, FieldSentByHour)
 }
 
-// SetDayTokens sets the "day_tokens" field.
-func (m *Mutation) SetDayTokens(f float64) {
-	m.day_tokens = &f
-	m.addday_tokens = nil
-}
-
-// DayTokens returns the value of the "day_tokens" field in the mutation.
-func (m *Mutation) DayTokens() (r float64, exists bool) {
-	v := m.day_tokens
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddDayTokens adds f to the "day_tokens" field.
-func (m *Mutation) AddDayTokens(f float64) {
-	if m.addday_tokens != nil {
-		*m.addday_tokens += f
-	} else {
-		m.addday_tokens = &f
-	}
-}
-
-// AddedDayTokens returns the value that was added to the "day_tokens" field in this mutation.
-func (m *Mutation) AddedDayTokens() (r float64, exists bool) {
-	v := m.addday_tokens
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (m *Mutation) ClearDayTokens() {
-	m.day_tokens = nil
-	m.addday_tokens = nil
-	m.clearedFields[FieldDayTokens] = struct{}{}
-}
-
-// DayTokensCleared returns if the "day_tokens" field was cleared in this mutation.
-func (m *Mutation) DayTokensCleared() bool {
-	_, ok := m.clearedFields[FieldDayTokens]
-	return ok
-}
-
-// ResetDayTokens resets all changes to the "day_tokens" field.
-func (m *Mutation) ResetDayTokens() {
-	m.day_tokens = nil
-	m.addday_tokens = nil
-	delete(m.clearedFields, FieldDayTokens)
-}
-
-// SetRefilledAt sets the "refilled_at" field.
-func (m *Mutation) SetRefilledAt(t time.Time) {
-	m.refilled_at = &t
-}
-
-// RefilledAt returns the value of the "refilled_at" field in the mutation.
-func (m *Mutation) RefilledAt() (r time.Time, exists bool) {
-	v := m.refilled_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearRefilledAt clears the value of the "refilled_at" field.
-func (m *Mutation) ClearRefilledAt() {
-	m.refilled_at = nil
-	m.clearedFields[FieldRefilledAt] = struct{}{}
-}
-
-// RefilledAtCleared returns if the "refilled_at" field was cleared in this mutation.
-func (m *Mutation) RefilledAtCleared() bool {
-	_, ok := m.clearedFields[FieldRefilledAt]
-	return ok
-}
-
-// ResetRefilledAt resets all changes to the "refilled_at" field.
-func (m *Mutation) ResetRefilledAt() {
-	m.refilled_at = nil
-	delete(m.clearedFields, FieldRefilledAt)
-}
-
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -277,7 +189,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 4)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -289,12 +201,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.sent_by_hour != nil {
 		fields = append(fields, FieldSentByHour)
-	}
-	if m.day_tokens != nil {
-		fields = append(fields, FieldDayTokens)
-	}
-	if m.refilled_at != nil {
-		fields = append(fields, FieldRefilledAt)
 	}
 	return fields
 }
@@ -312,10 +218,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case FieldSentByHour:
 		return m.SentByHour()
-	case FieldDayTokens:
-		return m.DayTokens()
-	case FieldRefilledAt:
-		return m.RefilledAt()
 	}
 	return nil, false
 }
@@ -360,20 +262,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSentByHour(v)
 		return nil
-	case FieldDayTokens:
-		v, ok := value.(float64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDayTokens(v)
-		return nil
-	case FieldRefilledAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRefilledAt(v)
-		return nil
 	}
 	return fmt.Errorf("unknown SendCapLimiter field %s", name)
 }
@@ -382,9 +270,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
-	if m.addday_tokens != nil {
-		fields = append(fields, FieldDayTokens)
-	}
 	return fields
 }
 
@@ -393,8 +278,6 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case FieldDayTokens:
-		return m.AddedDayTokens()
 	}
 	return nil, false
 }
@@ -404,13 +287,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case FieldDayTokens:
-		v, ok := value.(float64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddDayTokens(v)
-		return nil
 	}
 	return fmt.Errorf("unknown SendCapLimiter numeric field %s", name)
 }
@@ -421,12 +297,6 @@ func (m *Mutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(FieldSentByHour) {
 		fields = append(fields, FieldSentByHour)
-	}
-	if m.FieldCleared(FieldDayTokens) {
-		fields = append(fields, FieldDayTokens)
-	}
-	if m.FieldCleared(FieldRefilledAt) {
-		fields = append(fields, FieldRefilledAt)
 	}
 	return fields
 }
@@ -444,12 +314,6 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldSentByHour:
 		m.ClearSentByHour()
-		return nil
-	case FieldDayTokens:
-		m.ClearDayTokens()
-		return nil
-	case FieldRefilledAt:
-		m.ClearRefilledAt()
 		return nil
 	}
 	return fmt.Errorf("unknown SendCapLimiter nullable field %s", name)
@@ -470,12 +334,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSentByHour:
 		m.ResetSentByHour()
-		return nil
-	case FieldDayTokens:
-		m.ResetDayTokens()
-		return nil
-	case FieldRefilledAt:
-		m.ResetRefilledAt()
 		return nil
 	}
 	return fmt.Errorf("unknown SendCapLimiter field %s", name)

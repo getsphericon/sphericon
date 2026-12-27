@@ -47,53 +47,6 @@ func (_u *SendCapLimiterUpdate) ClearSentByHour() *SendCapLimiterUpdate {
 	return _u
 }
 
-// SetDayTokens sets the "day_tokens" field.
-func (_u *SendCapLimiterUpdate) SetDayTokens(v float64) *SendCapLimiterUpdate {
-	_u.mutation.ResetDayTokens()
-	_u.mutation.SetDayTokens(v)
-	return _u
-}
-
-// SetNillableDayTokens sets the "day_tokens" field if the given value is not nil.
-func (_u *SendCapLimiterUpdate) SetNillableDayTokens(v *float64) *SendCapLimiterUpdate {
-	if v != nil {
-		_u.SetDayTokens(*v)
-	}
-	return _u
-}
-
-// AddDayTokens adds value to the "day_tokens" field.
-func (_u *SendCapLimiterUpdate) AddDayTokens(v float64) *SendCapLimiterUpdate {
-	_u.mutation.AddDayTokens(v)
-	return _u
-}
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (_u *SendCapLimiterUpdate) ClearDayTokens() *SendCapLimiterUpdate {
-	_u.mutation.ClearDayTokens()
-	return _u
-}
-
-// SetRefilledAt sets the "refilled_at" field.
-func (_u *SendCapLimiterUpdate) SetRefilledAt(v time.Time) *SendCapLimiterUpdate {
-	_u.mutation.SetRefilledAt(v)
-	return _u
-}
-
-// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
-func (_u *SendCapLimiterUpdate) SetNillableRefilledAt(v *time.Time) *SendCapLimiterUpdate {
-	if v != nil {
-		_u.SetRefilledAt(*v)
-	}
-	return _u
-}
-
-// ClearRefilledAt clears the value of the "refilled_at" field.
-func (_u *SendCapLimiterUpdate) ClearRefilledAt() *SendCapLimiterUpdate {
-	_u.mutation.ClearRefilledAt()
-	return _u
-}
-
 // Mutation returns the SendCapLimiterMutation object of the builder.
 func (_u *SendCapLimiterUpdate) Mutation() *SendCapLimiterMutation {
 	return _u.mutation
@@ -170,21 +123,6 @@ func (_u *SendCapLimiterUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if _u.mutation.SentByHourCleared() {
 		_spec.ClearField(sendcaplimiter.FieldSentByHour, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.DayTokens(); ok {
-		_spec.SetField(sendcaplimiter.FieldDayTokens, field.TypeFloat64, value)
-	}
-	if value, ok := _u.mutation.AddedDayTokens(); ok {
-		_spec.AddField(sendcaplimiter.FieldDayTokens, field.TypeFloat64, value)
-	}
-	if _u.mutation.DayTokensCleared() {
-		_spec.ClearField(sendcaplimiter.FieldDayTokens, field.TypeFloat64)
-	}
-	if value, ok := _u.mutation.RefilledAt(); ok {
-		_spec.SetField(sendcaplimiter.FieldRefilledAt, field.TypeTime, value)
-	}
-	if _u.mutation.RefilledAtCleared() {
-		_spec.ClearField(sendcaplimiter.FieldRefilledAt, field.TypeTime)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -222,53 +160,6 @@ func (_u *SendCapLimiterUpdateOne) SetSentByHour(v map[int64]int) *SendCapLimite
 // ClearSentByHour clears the value of the "sent_by_hour" field.
 func (_u *SendCapLimiterUpdateOne) ClearSentByHour() *SendCapLimiterUpdateOne {
 	_u.mutation.ClearSentByHour()
-	return _u
-}
-
-// SetDayTokens sets the "day_tokens" field.
-func (_u *SendCapLimiterUpdateOne) SetDayTokens(v float64) *SendCapLimiterUpdateOne {
-	_u.mutation.ResetDayTokens()
-	_u.mutation.SetDayTokens(v)
-	return _u
-}
-
-// SetNillableDayTokens sets the "day_tokens" field if the given value is not nil.
-func (_u *SendCapLimiterUpdateOne) SetNillableDayTokens(v *float64) *SendCapLimiterUpdateOne {
-	if v != nil {
-		_u.SetDayTokens(*v)
-	}
-	return _u
-}
-
-// AddDayTokens adds value to the "day_tokens" field.
-func (_u *SendCapLimiterUpdateOne) AddDayTokens(v float64) *SendCapLimiterUpdateOne {
-	_u.mutation.AddDayTokens(v)
-	return _u
-}
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (_u *SendCapLimiterUpdateOne) ClearDayTokens() *SendCapLimiterUpdateOne {
-	_u.mutation.ClearDayTokens()
-	return _u
-}
-
-// SetRefilledAt sets the "refilled_at" field.
-func (_u *SendCapLimiterUpdateOne) SetRefilledAt(v time.Time) *SendCapLimiterUpdateOne {
-	_u.mutation.SetRefilledAt(v)
-	return _u
-}
-
-// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
-func (_u *SendCapLimiterUpdateOne) SetNillableRefilledAt(v *time.Time) *SendCapLimiterUpdateOne {
-	if v != nil {
-		_u.SetRefilledAt(*v)
-	}
-	return _u
-}
-
-// ClearRefilledAt clears the value of the "refilled_at" field.
-func (_u *SendCapLimiterUpdateOne) ClearRefilledAt() *SendCapLimiterUpdateOne {
-	_u.mutation.ClearRefilledAt()
 	return _u
 }
 
@@ -377,21 +268,6 @@ func (_u *SendCapLimiterUpdateOne) sqlSave(ctx context.Context) (_node *SendCapL
 	}
 	if _u.mutation.SentByHourCleared() {
 		_spec.ClearField(sendcaplimiter.FieldSentByHour, field.TypeJSON)
-	}
-	if value, ok := _u.mutation.DayTokens(); ok {
-		_spec.SetField(sendcaplimiter.FieldDayTokens, field.TypeFloat64, value)
-	}
-	if value, ok := _u.mutation.AddedDayTokens(); ok {
-		_spec.AddField(sendcaplimiter.FieldDayTokens, field.TypeFloat64, value)
-	}
-	if _u.mutation.DayTokensCleared() {
-		_spec.ClearField(sendcaplimiter.FieldDayTokens, field.TypeFloat64)
-	}
-	if value, ok := _u.mutation.RefilledAt(); ok {
-		_spec.SetField(sendcaplimiter.FieldRefilledAt, field.TypeTime, value)
-	}
-	if _u.mutation.RefilledAtCleared() {
-		_spec.ClearField(sendcaplimiter.FieldRefilledAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SendCapLimiter{config: _u.config}

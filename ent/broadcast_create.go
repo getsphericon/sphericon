@@ -4,7 +4,6 @@ package ent
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -24,8 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
-	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // BroadcastCreate is the builder for creating a Broadcast entity.
@@ -120,150 +117,6 @@ func (_c *BroadcastCreate) SetNillableFromEmail(v *emailaddress.Address) *Broadc
 	if v != nil {
 		_c.SetFromEmail(*v)
 	}
-	return _c
-}
-
-// SetSubject sets the "subject" field.
-func (_c *BroadcastCreate) SetSubject(v string) *BroadcastCreate {
-	_c.mutation.SetSubject(v)
-	return _c
-}
-
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableSubject(v *string) *BroadcastCreate {
-	if v != nil {
-		_c.SetSubject(*v)
-	}
-	return _c
-}
-
-// SetPreviewText sets the "preview_text" field.
-func (_c *BroadcastCreate) SetPreviewText(v string) *BroadcastCreate {
-	_c.mutation.SetPreviewText(v)
-	return _c
-}
-
-// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillablePreviewText(v *string) *BroadcastCreate {
-	if v != nil {
-		_c.SetPreviewText(*v)
-	}
-	return _c
-}
-
-// SetStyle sets the "style" field.
-func (_c *BroadcastCreate) SetStyle(v *emailblocks.Style) *BroadcastCreate {
-	_c.mutation.SetStyle(v)
-	return _c
-}
-
-// SetFromName sets the "from_name" field.
-func (_c *BroadcastCreate) SetFromName(v string) *BroadcastCreate {
-	_c.mutation.SetFromName(v)
-	return _c
-}
-
-// SetNillableFromName sets the "from_name" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableFromName(v *string) *BroadcastCreate {
-	if v != nil {
-		_c.SetFromName(*v)
-	}
-	return _c
-}
-
-// SetText sets the "text" field.
-func (_c *BroadcastCreate) SetText(v string) *BroadcastCreate {
-	_c.mutation.SetText(v)
-	return _c
-}
-
-// SetNillableText sets the "text" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableText(v *string) *BroadcastCreate {
-	if v != nil {
-		_c.SetText(*v)
-	}
-	return _c
-}
-
-// SetImageURL sets the "image_url" field.
-func (_c *BroadcastCreate) SetImageURL(v string) *BroadcastCreate {
-	_c.mutation.SetImageURL(v)
-	return _c
-}
-
-// SetNillableImageURL sets the "image_url" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableImageURL(v *string) *BroadcastCreate {
-	if v != nil {
-		_c.SetImageURL(*v)
-	}
-	return _c
-}
-
-// SetButtons sets the "buttons" field.
-func (_c *BroadcastCreate) SetButtons(v []telegram.Button) *BroadcastCreate {
-	_c.mutation.SetButtons(v)
-	return _c
-}
-
-// SetLinkPreview sets the "link_preview" field.
-func (_c *BroadcastCreate) SetLinkPreview(v bool) *BroadcastCreate {
-	_c.mutation.SetLinkPreview(v)
-	return _c
-}
-
-// SetNillableLinkPreview sets the "link_preview" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableLinkPreview(v *bool) *BroadcastCreate {
-	if v != nil {
-		_c.SetLinkPreview(*v)
-	}
-	return _c
-}
-
-// SetUnsubscribeButton sets the "unsubscribe_button" field.
-func (_c *BroadcastCreate) SetUnsubscribeButton(v string) *BroadcastCreate {
-	_c.mutation.SetUnsubscribeButton(v)
-	return _c
-}
-
-// SetNillableUnsubscribeButton sets the "unsubscribe_button" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableUnsubscribeButton(v *string) *BroadcastCreate {
-	if v != nil {
-		_c.SetUnsubscribeButton(*v)
-	}
-	return _c
-}
-
-// SetLinkTracking sets the "link_tracking" field.
-func (_c *BroadcastCreate) SetLinkTracking(v bool) *BroadcastCreate {
-	_c.mutation.SetLinkTracking(v)
-	return _c
-}
-
-// SetNillableLinkTracking sets the "link_tracking" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableLinkTracking(v *bool) *BroadcastCreate {
-	if v != nil {
-		_c.SetLinkTracking(*v)
-	}
-	return _c
-}
-
-// SetBody sets the "body" field.
-func (_c *BroadcastCreate) SetBody(v string) *BroadcastCreate {
-	_c.mutation.SetBody(v)
-	return _c
-}
-
-// SetNillableBody sets the "body" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableBody(v *string) *BroadcastCreate {
-	if v != nil {
-		_c.SetBody(*v)
-	}
-	return _c
-}
-
-// SetDoc sets the "doc" field.
-func (_c *BroadcastCreate) SetDoc(v json.RawMessage) *BroadcastCreate {
-	_c.mutation.SetDoc(v)
 	return _c
 }
 
@@ -835,54 +688,6 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.FromEmail(); ok {
 		_spec.SetField(broadcast.FieldFromEmail, field.TypeString, value)
 		_node.FromEmail = &value
-	}
-	if value, ok := _c.mutation.Subject(); ok {
-		_spec.SetField(broadcast.FieldSubject, field.TypeString, value)
-		_node.Subject = &value
-	}
-	if value, ok := _c.mutation.PreviewText(); ok {
-		_spec.SetField(broadcast.FieldPreviewText, field.TypeString, value)
-		_node.PreviewText = &value
-	}
-	if value, ok := _c.mutation.Style(); ok {
-		_spec.SetField(broadcast.FieldStyle, field.TypeJSON, value)
-		_node.Style = value
-	}
-	if value, ok := _c.mutation.FromName(); ok {
-		_spec.SetField(broadcast.FieldFromName, field.TypeString, value)
-		_node.FromName = &value
-	}
-	if value, ok := _c.mutation.Text(); ok {
-		_spec.SetField(broadcast.FieldText, field.TypeString, value)
-		_node.Text = &value
-	}
-	if value, ok := _c.mutation.ImageURL(); ok {
-		_spec.SetField(broadcast.FieldImageURL, field.TypeString, value)
-		_node.ImageURL = &value
-	}
-	if value, ok := _c.mutation.Buttons(); ok {
-		_spec.SetField(broadcast.FieldButtons, field.TypeJSON, value)
-		_node.Buttons = value
-	}
-	if value, ok := _c.mutation.LinkPreview(); ok {
-		_spec.SetField(broadcast.FieldLinkPreview, field.TypeBool, value)
-		_node.LinkPreview = value
-	}
-	if value, ok := _c.mutation.UnsubscribeButton(); ok {
-		_spec.SetField(broadcast.FieldUnsubscribeButton, field.TypeString, value)
-		_node.UnsubscribeButton = &value
-	}
-	if value, ok := _c.mutation.LinkTracking(); ok {
-		_spec.SetField(broadcast.FieldLinkTracking, field.TypeBool, value)
-		_node.LinkTracking = value
-	}
-	if value, ok := _c.mutation.Body(); ok {
-		_spec.SetField(broadcast.FieldBody, field.TypeString, value)
-		_node.Body = &value
-	}
-	if value, ok := _c.mutation.Doc(); ok {
-		_spec.SetField(broadcast.FieldDoc, field.TypeJSON, value)
-		_node.Doc = value
 	}
 	if value, ok := _c.mutation.SegmentVersion(); ok {
 		_spec.SetField(broadcast.FieldSegmentVersion, field.TypeInt64, value)

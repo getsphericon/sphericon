@@ -196,10 +196,6 @@ func (OrderMovement) Fields() []ent.Field {
 			SchemaType(exactDecimal).
 			Annotations(entsql.Default("0")).
 			Immutable(),
-		field.Int64("amount").
-			Optional().
-			Immutable().
-			Deprecated("the minor unit; change holds the main unit (ADR 0405)"),
 		// The time of the Event that caused it (its `occurredAt`).
 		field.Time("occurred_at").
 			Annotations(Attribute(reasonHistory)).

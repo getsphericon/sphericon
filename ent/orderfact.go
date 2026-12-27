@@ -35,10 +35,6 @@ type OrderFact struct {
 	Kind orderfactkind.Kind `json:"kind,omitempty"`
 	// Total holds the value of the "total" field.
 	Total *decimal.Decimal `json:"total,omitempty"`
-	// Amount holds the value of the "amount" field.
-	//
-	// Deprecated: the minor unit; total holds the main unit (ADR 0405)
-	Amount *int64 `json:"amount,omitempty"`
 	// Currency holds the value of the "currency" field.
 	Currency string `json:"currency,omitempty"`
 	// OccurredAt holds the value of the "occurred_at" field.
@@ -86,7 +82,7 @@ func (*OrderFact) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(decimal.Decimal)}
 		case orderfact.FieldLines:
 			values[i] = new([]byte)
-		case orderfact.FieldID, orderfact.FieldWorkspaceID, orderfact.FieldVersion, orderfact.FieldAmount, orderfact.FieldSubmicroNanos:
+		case orderfact.FieldID, orderfact.FieldWorkspaceID, orderfact.FieldVersion, orderfact.FieldSubmicroNanos:
 			values[i] = new(sql.NullInt64)
 		case orderfact.FieldOrderKey, orderfact.FieldKind, orderfact.FieldCurrency, orderfact.FieldEventKey, orderfact.FieldRefundKey:
 			values[i] = new(sql.NullString)
@@ -155,13 +151,6 @@ func (_m *OrderFact) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Total = new(decimal.Decimal)
 				*_m.Total = *value.S.(*decimal.Decimal)
-			}
-		case orderfact.FieldAmount:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field amount", values[i])
-			} else if value.Valid {
-				_m.Amount = new(int64)
-				*_m.Amount = value.Int64
 			}
 		case orderfact.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -263,11 +252,6 @@ func (_m *OrderFact) String() string {
 	builder.WriteString(", ")
 	if v := _m.Total; v != nil {
 		builder.WriteString("total=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.Amount; v != nil {
-		builder.WriteString("amount=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

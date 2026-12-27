@@ -135,9 +135,6 @@ func (_u *OrderMovementUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.AddedWrittenXid(); ok {
 		_spec.AddField(ordermovement.FieldWrittenXid, field.TypeUint64, value)
 	}
-	if _u.mutation.AmountCleared() {
-		_spec.ClearField(ordermovement.FieldAmount, field.TypeInt64)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -295,9 +292,6 @@ func (_u *OrderMovementUpdateOne) sqlSave(ctx context.Context) (_node *OrderMove
 	}
 	if value, ok := _u.mutation.AddedWrittenXid(); ok {
 		_spec.AddField(ordermovement.FieldWrittenXid, field.TypeUint64, value)
-	}
-	if _u.mutation.AmountCleared() {
-		_spec.ClearField(ordermovement.FieldAmount, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &OrderMovement{config: _u.config}

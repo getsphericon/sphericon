@@ -37,10 +37,6 @@ type OrderMovement struct {
 	Currency string `json:"currency,omitempty"`
 	// Change holds the value of the "change" field.
 	Change decimal.Decimal `json:"change,omitempty"`
-	// Amount holds the value of the "amount" field.
-	//
-	// Deprecated: the minor unit; change holds the main unit (ADR 0405)
-	Amount int64 `json:"amount,omitempty"`
 	// OccurredAt holds the value of the "occurred_at" field.
 	OccurredAt time.Time `json:"occurred_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -89,7 +85,7 @@ func (*OrderMovement) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case ordermovement.FieldChange:
 			values[i] = new(decimal.Decimal)
-		case ordermovement.FieldID, ordermovement.FieldWrittenXid, ordermovement.FieldWorkspaceID, ordermovement.FieldOrderID, ordermovement.FieldAmount:
+		case ordermovement.FieldID, ordermovement.FieldWrittenXid, ordermovement.FieldWorkspaceID, ordermovement.FieldOrderID:
 			values[i] = new(sql.NullInt64)
 		case ordermovement.FieldKind, ordermovement.FieldCurrency:
 			values[i] = new(sql.NullString)
@@ -163,12 +159,6 @@ func (_m *OrderMovement) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field change", values[i])
 			} else if value != nil {
 				_m.Change = *value
-			}
-		case ordermovement.FieldAmount:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field amount", values[i])
-			} else if value.Valid {
-				_m.Amount = value.Int64
 			}
 		case ordermovement.FieldOccurredAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -245,9 +235,6 @@ func (_m *OrderMovement) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("change=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Change))
-	builder.WriteString(", ")
-	builder.WriteString("amount=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Amount))
 	builder.WriteString(", ")
 	builder.WriteString("occurred_at=")
 	builder.WriteString(_m.OccurredAt.Format(time.ANSIC))

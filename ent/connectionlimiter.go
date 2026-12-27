@@ -32,10 +32,6 @@ type ConnectionLimiter struct {
 	SecondTokens *float64 `json:"second_tokens,omitempty"`
 	// SentByHour holds the value of the "sent_by_hour" field.
 	SentByHour map[int64]int `json:"sent_by_hour,omitempty"`
-	// DayTokens holds the value of the "day_tokens" field.
-	//
-	// Deprecated: replaced by sent_by_hour
-	DayTokens *float64 `json:"day_tokens,omitempty"`
 	// RefilledAt holds the value of the "refilled_at" field.
 	RefilledAt time.Time `json:"refilled_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -84,7 +80,7 @@ func (*ConnectionLimiter) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case connectionlimiter.FieldSentByHour:
 			values[i] = new([]byte)
-		case connectionlimiter.FieldSecondTokens, connectionlimiter.FieldDayTokens:
+		case connectionlimiter.FieldSecondTokens:
 			values[i] = new(sql.NullFloat64)
 		case connectionlimiter.FieldID, connectionlimiter.FieldWorkspaceID, connectionlimiter.FieldConnectionID:
 			values[i] = new(sql.NullInt64)
@@ -149,13 +145,6 @@ func (_m *ConnectionLimiter) assignValues(columns []string, values []any) error 
 				if err := json.Unmarshal(*value, &_m.SentByHour); err != nil {
 					return fmt.Errorf("unmarshal field sent_by_hour: %w", err)
 				}
-			}
-		case connectionlimiter.FieldDayTokens:
-			if value, ok := values[i].(*sql.NullFloat64); !ok {
-				return fmt.Errorf("unexpected type %T for field day_tokens", values[i])
-			} else if value.Valid {
-				_m.DayTokens = new(float64)
-				*_m.DayTokens = value.Float64
 			}
 		case connectionlimiter.FieldRefilledAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -228,11 +217,6 @@ func (_m *ConnectionLimiter) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("sent_by_hour=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SentByHour))
-	builder.WriteString(", ")
-	if v := _m.DayTokens; v != nil {
-		builder.WriteString("day_tokens=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
 	builder.WriteString(", ")
 	builder.WriteString("refilled_at=")
 	builder.WriteString(_m.RefilledAt.Format(time.ANSIC))

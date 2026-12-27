@@ -4,7 +4,6 @@ package broadcast
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"time"
 
@@ -15,8 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
-	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // Mutation represents an operation that mutates the Broadcast nodes in the graph.
@@ -31,20 +28,6 @@ type Mutation struct {
 	name                    *string
 	channel                 *channels.Channel
 	from_email              *emailaddress.Address
-	subject                 *string
-	preview_text            *string
-	style                   **emailblocks.Style
-	from_name               *string
-	text                    *string
-	image_url               *string
-	buttons                 *[]telegram.Button
-	appendbuttons           []telegram.Button
-	link_preview            *bool
-	unsubscribe_button      *string
-	link_tracking           *bool
-	body                    *string
-	doc                     *json.RawMessage
-	appenddoc               json.RawMessage
 	segment_version         *int64
 	addsegment_version      *int64
 	send_state              *sendstate.State
@@ -299,422 +282,6 @@ func (m *Mutation) FromEmailCleared() bool {
 func (m *Mutation) ResetFromEmail() {
 	m.from_email = nil
 	delete(m.clearedFields, FieldFromEmail)
-}
-
-// SetSubject sets the "subject" field.
-func (m *Mutation) SetSubject(s string) {
-	m.subject = &s
-}
-
-// Subject returns the value of the "subject" field in the mutation.
-func (m *Mutation) Subject() (r string, exists bool) {
-	v := m.subject
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearSubject clears the value of the "subject" field.
-func (m *Mutation) ClearSubject() {
-	m.subject = nil
-	m.clearedFields[FieldSubject] = struct{}{}
-}
-
-// SubjectCleared returns if the "subject" field was cleared in this mutation.
-func (m *Mutation) SubjectCleared() bool {
-	_, ok := m.clearedFields[FieldSubject]
-	return ok
-}
-
-// ResetSubject resets all changes to the "subject" field.
-func (m *Mutation) ResetSubject() {
-	m.subject = nil
-	delete(m.clearedFields, FieldSubject)
-}
-
-// SetPreviewText sets the "preview_text" field.
-func (m *Mutation) SetPreviewText(s string) {
-	m.preview_text = &s
-}
-
-// PreviewText returns the value of the "preview_text" field in the mutation.
-func (m *Mutation) PreviewText() (r string, exists bool) {
-	v := m.preview_text
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearPreviewText clears the value of the "preview_text" field.
-func (m *Mutation) ClearPreviewText() {
-	m.preview_text = nil
-	m.clearedFields[FieldPreviewText] = struct{}{}
-}
-
-// PreviewTextCleared returns if the "preview_text" field was cleared in this mutation.
-func (m *Mutation) PreviewTextCleared() bool {
-	_, ok := m.clearedFields[FieldPreviewText]
-	return ok
-}
-
-// ResetPreviewText resets all changes to the "preview_text" field.
-func (m *Mutation) ResetPreviewText() {
-	m.preview_text = nil
-	delete(m.clearedFields, FieldPreviewText)
-}
-
-// SetStyle sets the "style" field.
-func (m *Mutation) SetStyle(e *emailblocks.Style) {
-	m.style = &e
-}
-
-// Style returns the value of the "style" field in the mutation.
-func (m *Mutation) Style() (r *emailblocks.Style, exists bool) {
-	v := m.style
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearStyle clears the value of the "style" field.
-func (m *Mutation) ClearStyle() {
-	m.style = nil
-	m.clearedFields[FieldStyle] = struct{}{}
-}
-
-// StyleCleared returns if the "style" field was cleared in this mutation.
-func (m *Mutation) StyleCleared() bool {
-	_, ok := m.clearedFields[FieldStyle]
-	return ok
-}
-
-// ResetStyle resets all changes to the "style" field.
-func (m *Mutation) ResetStyle() {
-	m.style = nil
-	delete(m.clearedFields, FieldStyle)
-}
-
-// SetFromName sets the "from_name" field.
-func (m *Mutation) SetFromName(s string) {
-	m.from_name = &s
-}
-
-// FromName returns the value of the "from_name" field in the mutation.
-func (m *Mutation) FromName() (r string, exists bool) {
-	v := m.from_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearFromName clears the value of the "from_name" field.
-func (m *Mutation) ClearFromName() {
-	m.from_name = nil
-	m.clearedFields[FieldFromName] = struct{}{}
-}
-
-// FromNameCleared returns if the "from_name" field was cleared in this mutation.
-func (m *Mutation) FromNameCleared() bool {
-	_, ok := m.clearedFields[FieldFromName]
-	return ok
-}
-
-// ResetFromName resets all changes to the "from_name" field.
-func (m *Mutation) ResetFromName() {
-	m.from_name = nil
-	delete(m.clearedFields, FieldFromName)
-}
-
-// SetText sets the "text" field.
-func (m *Mutation) SetText(s string) {
-	m.text = &s
-}
-
-// Text returns the value of the "text" field in the mutation.
-func (m *Mutation) Text() (r string, exists bool) {
-	v := m.text
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearText clears the value of the "text" field.
-func (m *Mutation) ClearText() {
-	m.text = nil
-	m.clearedFields[FieldText] = struct{}{}
-}
-
-// TextCleared returns if the "text" field was cleared in this mutation.
-func (m *Mutation) TextCleared() bool {
-	_, ok := m.clearedFields[FieldText]
-	return ok
-}
-
-// ResetText resets all changes to the "text" field.
-func (m *Mutation) ResetText() {
-	m.text = nil
-	delete(m.clearedFields, FieldText)
-}
-
-// SetImageURL sets the "image_url" field.
-func (m *Mutation) SetImageURL(s string) {
-	m.image_url = &s
-}
-
-// ImageURL returns the value of the "image_url" field in the mutation.
-func (m *Mutation) ImageURL() (r string, exists bool) {
-	v := m.image_url
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearImageURL clears the value of the "image_url" field.
-func (m *Mutation) ClearImageURL() {
-	m.image_url = nil
-	m.clearedFields[FieldImageURL] = struct{}{}
-}
-
-// ImageURLCleared returns if the "image_url" field was cleared in this mutation.
-func (m *Mutation) ImageURLCleared() bool {
-	_, ok := m.clearedFields[FieldImageURL]
-	return ok
-}
-
-// ResetImageURL resets all changes to the "image_url" field.
-func (m *Mutation) ResetImageURL() {
-	m.image_url = nil
-	delete(m.clearedFields, FieldImageURL)
-}
-
-// SetButtons sets the "buttons" field.
-func (m *Mutation) SetButtons(t []telegram.Button) {
-	m.buttons = &t
-	m.appendbuttons = nil
-}
-
-// Buttons returns the value of the "buttons" field in the mutation.
-func (m *Mutation) Buttons() (r []telegram.Button, exists bool) {
-	v := m.buttons
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AppendButtons adds t to the "buttons" field.
-func (m *Mutation) AppendButtons(t []telegram.Button) {
-	m.appendbuttons = append(m.appendbuttons, t...)
-}
-
-// AppendedButtons returns the list of values that were appended to the "buttons" field in this mutation.
-func (m *Mutation) AppendedButtons() ([]telegram.Button, bool) {
-	if len(m.appendbuttons) == 0 {
-		return nil, false
-	}
-	return m.appendbuttons, true
-}
-
-// ClearButtons clears the value of the "buttons" field.
-func (m *Mutation) ClearButtons() {
-	m.buttons = nil
-	m.appendbuttons = nil
-	m.clearedFields[FieldButtons] = struct{}{}
-}
-
-// ButtonsCleared returns if the "buttons" field was cleared in this mutation.
-func (m *Mutation) ButtonsCleared() bool {
-	_, ok := m.clearedFields[FieldButtons]
-	return ok
-}
-
-// ResetButtons resets all changes to the "buttons" field.
-func (m *Mutation) ResetButtons() {
-	m.buttons = nil
-	m.appendbuttons = nil
-	delete(m.clearedFields, FieldButtons)
-}
-
-// SetLinkPreview sets the "link_preview" field.
-func (m *Mutation) SetLinkPreview(b bool) {
-	m.link_preview = &b
-}
-
-// LinkPreview returns the value of the "link_preview" field in the mutation.
-func (m *Mutation) LinkPreview() (r bool, exists bool) {
-	v := m.link_preview
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearLinkPreview clears the value of the "link_preview" field.
-func (m *Mutation) ClearLinkPreview() {
-	m.link_preview = nil
-	m.clearedFields[FieldLinkPreview] = struct{}{}
-}
-
-// LinkPreviewCleared returns if the "link_preview" field was cleared in this mutation.
-func (m *Mutation) LinkPreviewCleared() bool {
-	_, ok := m.clearedFields[FieldLinkPreview]
-	return ok
-}
-
-// ResetLinkPreview resets all changes to the "link_preview" field.
-func (m *Mutation) ResetLinkPreview() {
-	m.link_preview = nil
-	delete(m.clearedFields, FieldLinkPreview)
-}
-
-// SetUnsubscribeButton sets the "unsubscribe_button" field.
-func (m *Mutation) SetUnsubscribeButton(s string) {
-	m.unsubscribe_button = &s
-}
-
-// UnsubscribeButton returns the value of the "unsubscribe_button" field in the mutation.
-func (m *Mutation) UnsubscribeButton() (r string, exists bool) {
-	v := m.unsubscribe_button
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearUnsubscribeButton clears the value of the "unsubscribe_button" field.
-func (m *Mutation) ClearUnsubscribeButton() {
-	m.unsubscribe_button = nil
-	m.clearedFields[FieldUnsubscribeButton] = struct{}{}
-}
-
-// UnsubscribeButtonCleared returns if the "unsubscribe_button" field was cleared in this mutation.
-func (m *Mutation) UnsubscribeButtonCleared() bool {
-	_, ok := m.clearedFields[FieldUnsubscribeButton]
-	return ok
-}
-
-// ResetUnsubscribeButton resets all changes to the "unsubscribe_button" field.
-func (m *Mutation) ResetUnsubscribeButton() {
-	m.unsubscribe_button = nil
-	delete(m.clearedFields, FieldUnsubscribeButton)
-}
-
-// SetLinkTracking sets the "link_tracking" field.
-func (m *Mutation) SetLinkTracking(b bool) {
-	m.link_tracking = &b
-}
-
-// LinkTracking returns the value of the "link_tracking" field in the mutation.
-func (m *Mutation) LinkTracking() (r bool, exists bool) {
-	v := m.link_tracking
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearLinkTracking clears the value of the "link_tracking" field.
-func (m *Mutation) ClearLinkTracking() {
-	m.link_tracking = nil
-	m.clearedFields[FieldLinkTracking] = struct{}{}
-}
-
-// LinkTrackingCleared returns if the "link_tracking" field was cleared in this mutation.
-func (m *Mutation) LinkTrackingCleared() bool {
-	_, ok := m.clearedFields[FieldLinkTracking]
-	return ok
-}
-
-// ResetLinkTracking resets all changes to the "link_tracking" field.
-func (m *Mutation) ResetLinkTracking() {
-	m.link_tracking = nil
-	delete(m.clearedFields, FieldLinkTracking)
-}
-
-// SetBody sets the "body" field.
-func (m *Mutation) SetBody(s string) {
-	m.body = &s
-}
-
-// Body returns the value of the "body" field in the mutation.
-func (m *Mutation) Body() (r string, exists bool) {
-	v := m.body
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearBody clears the value of the "body" field.
-func (m *Mutation) ClearBody() {
-	m.body = nil
-	m.clearedFields[FieldBody] = struct{}{}
-}
-
-// BodyCleared returns if the "body" field was cleared in this mutation.
-func (m *Mutation) BodyCleared() bool {
-	_, ok := m.clearedFields[FieldBody]
-	return ok
-}
-
-// ResetBody resets all changes to the "body" field.
-func (m *Mutation) ResetBody() {
-	m.body = nil
-	delete(m.clearedFields, FieldBody)
-}
-
-// SetDoc sets the "doc" field.
-func (m *Mutation) SetDoc(jm json.RawMessage) {
-	m.doc = &jm
-	m.appenddoc = nil
-}
-
-// Doc returns the value of the "doc" field in the mutation.
-func (m *Mutation) Doc() (r json.RawMessage, exists bool) {
-	v := m.doc
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AppendDoc adds jm to the "doc" field.
-func (m *Mutation) AppendDoc(jm json.RawMessage) {
-	m.appenddoc = append(m.appenddoc, jm...)
-}
-
-// AppendedDoc returns the list of values that were appended to the "doc" field in this mutation.
-func (m *Mutation) AppendedDoc() (json.RawMessage, bool) {
-	if len(m.appenddoc) == 0 {
-		return nil, false
-	}
-	return m.appenddoc, true
-}
-
-// ClearDoc clears the value of the "doc" field.
-func (m *Mutation) ClearDoc() {
-	m.doc = nil
-	m.appenddoc = nil
-	m.clearedFields[FieldDoc] = struct{}{}
-}
-
-// DocCleared returns if the "doc" field was cleared in this mutation.
-func (m *Mutation) DocCleared() bool {
-	_, ok := m.clearedFields[FieldDoc]
-	return ok
-}
-
-// ResetDoc resets all changes to the "doc" field.
-func (m *Mutation) ResetDoc() {
-	m.doc = nil
-	m.appenddoc = nil
-	delete(m.clearedFields, FieldDoc)
 }
 
 // SetSegmentID sets the "segment_id" field.
@@ -1826,7 +1393,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 43)
+	fields := make([]string, 0, 31)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1850,42 +1417,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.from_email != nil {
 		fields = append(fields, FieldFromEmail)
-	}
-	if m.subject != nil {
-		fields = append(fields, FieldSubject)
-	}
-	if m.preview_text != nil {
-		fields = append(fields, FieldPreviewText)
-	}
-	if m.style != nil {
-		fields = append(fields, FieldStyle)
-	}
-	if m.from_name != nil {
-		fields = append(fields, FieldFromName)
-	}
-	if m.text != nil {
-		fields = append(fields, FieldText)
-	}
-	if m.image_url != nil {
-		fields = append(fields, FieldImageURL)
-	}
-	if m.buttons != nil {
-		fields = append(fields, FieldButtons)
-	}
-	if m.link_preview != nil {
-		fields = append(fields, FieldLinkPreview)
-	}
-	if m.unsubscribe_button != nil {
-		fields = append(fields, FieldUnsubscribeButton)
-	}
-	if m.link_tracking != nil {
-		fields = append(fields, FieldLinkTracking)
-	}
-	if m.body != nil {
-		fields = append(fields, FieldBody)
-	}
-	if m.doc != nil {
-		fields = append(fields, FieldDoc)
 	}
 	if m.segment != nil {
 		fields = append(fields, FieldSegmentID)
@@ -1980,30 +1511,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Channel()
 	case FieldFromEmail:
 		return m.FromEmail()
-	case FieldSubject:
-		return m.Subject()
-	case FieldPreviewText:
-		return m.PreviewText()
-	case FieldStyle:
-		return m.Style()
-	case FieldFromName:
-		return m.FromName()
-	case FieldText:
-		return m.Text()
-	case FieldImageURL:
-		return m.ImageURL()
-	case FieldButtons:
-		return m.Buttons()
-	case FieldLinkPreview:
-		return m.LinkPreview()
-	case FieldUnsubscribeButton:
-		return m.UnsubscribeButton()
-	case FieldLinkTracking:
-		return m.LinkTracking()
-	case FieldBody:
-		return m.Body()
-	case FieldDoc:
-		return m.Doc()
 	case FieldSegmentID:
 		return m.SegmentID()
 	case FieldTopicID:
@@ -2121,90 +1628,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetFromEmail(v)
-		return nil
-	case FieldSubject:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSubject(v)
-		return nil
-	case FieldPreviewText:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPreviewText(v)
-		return nil
-	case FieldStyle:
-		v, ok := value.(*emailblocks.Style)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStyle(v)
-		return nil
-	case FieldFromName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFromName(v)
-		return nil
-	case FieldText:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetText(v)
-		return nil
-	case FieldImageURL:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetImageURL(v)
-		return nil
-	case FieldButtons:
-		v, ok := value.([]telegram.Button)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetButtons(v)
-		return nil
-	case FieldLinkPreview:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLinkPreview(v)
-		return nil
-	case FieldUnsubscribeButton:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUnsubscribeButton(v)
-		return nil
-	case FieldLinkTracking:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLinkTracking(v)
-		return nil
-	case FieldBody:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBody(v)
-		return nil
-	case FieldDoc:
-		v, ok := value.(json.RawMessage)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDoc(v)
 		return nil
 	case FieldSegmentID:
 		v, ok := value.(int64)
@@ -2442,42 +1865,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldFromEmail) {
 		fields = append(fields, FieldFromEmail)
 	}
-	if m.FieldCleared(FieldSubject) {
-		fields = append(fields, FieldSubject)
-	}
-	if m.FieldCleared(FieldPreviewText) {
-		fields = append(fields, FieldPreviewText)
-	}
-	if m.FieldCleared(FieldStyle) {
-		fields = append(fields, FieldStyle)
-	}
-	if m.FieldCleared(FieldFromName) {
-		fields = append(fields, FieldFromName)
-	}
-	if m.FieldCleared(FieldText) {
-		fields = append(fields, FieldText)
-	}
-	if m.FieldCleared(FieldImageURL) {
-		fields = append(fields, FieldImageURL)
-	}
-	if m.FieldCleared(FieldButtons) {
-		fields = append(fields, FieldButtons)
-	}
-	if m.FieldCleared(FieldLinkPreview) {
-		fields = append(fields, FieldLinkPreview)
-	}
-	if m.FieldCleared(FieldUnsubscribeButton) {
-		fields = append(fields, FieldUnsubscribeButton)
-	}
-	if m.FieldCleared(FieldLinkTracking) {
-		fields = append(fields, FieldLinkTracking)
-	}
-	if m.FieldCleared(FieldBody) {
-		fields = append(fields, FieldBody)
-	}
-	if m.FieldCleared(FieldDoc) {
-		fields = append(fields, FieldDoc)
-	}
 	if m.FieldCleared(FieldSegmentID) {
 		fields = append(fields, FieldSegmentID)
 	}
@@ -2563,42 +1950,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldFromEmail:
 		m.ClearFromEmail()
-		return nil
-	case FieldSubject:
-		m.ClearSubject()
-		return nil
-	case FieldPreviewText:
-		m.ClearPreviewText()
-		return nil
-	case FieldStyle:
-		m.ClearStyle()
-		return nil
-	case FieldFromName:
-		m.ClearFromName()
-		return nil
-	case FieldText:
-		m.ClearText()
-		return nil
-	case FieldImageURL:
-		m.ClearImageURL()
-		return nil
-	case FieldButtons:
-		m.ClearButtons()
-		return nil
-	case FieldLinkPreview:
-		m.ClearLinkPreview()
-		return nil
-	case FieldUnsubscribeButton:
-		m.ClearUnsubscribeButton()
-		return nil
-	case FieldLinkTracking:
-		m.ClearLinkTracking()
-		return nil
-	case FieldBody:
-		m.ClearBody()
-		return nil
-	case FieldDoc:
-		m.ClearDoc()
 		return nil
 	case FieldSegmentID:
 		m.ClearSegmentID()
@@ -2697,42 +2048,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldFromEmail:
 		m.ResetFromEmail()
-		return nil
-	case FieldSubject:
-		m.ResetSubject()
-		return nil
-	case FieldPreviewText:
-		m.ResetPreviewText()
-		return nil
-	case FieldStyle:
-		m.ResetStyle()
-		return nil
-	case FieldFromName:
-		m.ResetFromName()
-		return nil
-	case FieldText:
-		m.ResetText()
-		return nil
-	case FieldImageURL:
-		m.ResetImageURL()
-		return nil
-	case FieldButtons:
-		m.ResetButtons()
-		return nil
-	case FieldLinkPreview:
-		m.ResetLinkPreview()
-		return nil
-	case FieldUnsubscribeButton:
-		m.ResetUnsubscribeButton()
-		return nil
-	case FieldLinkTracking:
-		m.ResetLinkTracking()
-		return nil
-	case FieldBody:
-		m.ResetBody()
-		return nil
-	case FieldDoc:
-		m.ResetDoc()
 		return nil
 	case FieldSegmentID:
 		m.ResetSegmentID()

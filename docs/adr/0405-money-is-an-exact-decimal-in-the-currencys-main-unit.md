@@ -68,7 +68,7 @@ Shopify and Medusa answer in decimals too; Medusa moved to them from the minor u
 - The change breaks clients of `/api`. It is made in the current version, before the API has clients to keep, so no second
   version is served.
 - The amounts are in new columns, which start empty (ADR 0200, ADR 0368): the revenue of Orders recorded before is zero. The
-  old `amount` columns are dropped a release later. A Condition with an integer bound has to be written again.
+  old `amount` columns went a release later. A Condition with an integer bound has to be written again.
 - Five codes the server refused are accepted: MRU, SLE, VES, XCG and ZWG. A revenue bound in a code ISO 4217 does not
   have is refused, where any three capitals passed.
 - Codes withdrawn from ISO 4217, such as BGN and HRK, are refused, so a Backfill cannot load Orders made in them.

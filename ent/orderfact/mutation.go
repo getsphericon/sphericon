@@ -25,8 +25,6 @@ type Mutation struct {
 	order_key         *string
 	kind              *orderfactkind.Kind
 	total             *decimal.Decimal
-	amount            *int64
-	addamount         *int64
 	currency          *string
 	occurred_at       *time.Time
 	submicro_nanos    *int16
@@ -219,59 +217,6 @@ func (m *Mutation) TotalCleared() bool {
 func (m *Mutation) ResetTotal() {
 	m.total = nil
 	delete(m.clearedFields, FieldTotal)
-}
-
-// SetAmount sets the "amount" field.
-func (m *Mutation) SetAmount(i int64) {
-	m.amount = &i
-	m.addamount = nil
-}
-
-// Amount returns the value of the "amount" field in the mutation.
-func (m *Mutation) Amount() (r int64, exists bool) {
-	v := m.amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddAmount adds i to the "amount" field.
-func (m *Mutation) AddAmount(i int64) {
-	if m.addamount != nil {
-		*m.addamount += i
-	} else {
-		m.addamount = &i
-	}
-}
-
-// AddedAmount returns the value that was added to the "amount" field in this mutation.
-func (m *Mutation) AddedAmount() (r int64, exists bool) {
-	v := m.addamount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearAmount clears the value of the "amount" field.
-func (m *Mutation) ClearAmount() {
-	m.amount = nil
-	m.addamount = nil
-	m.clearedFields[FieldAmount] = struct{}{}
-}
-
-// AmountCleared returns if the "amount" field was cleared in this mutation.
-func (m *Mutation) AmountCleared() bool {
-	_, ok := m.clearedFields[FieldAmount]
-	return ok
-}
-
-// ResetAmount resets all changes to the "amount" field.
-func (m *Mutation) ResetAmount() {
-	m.amount = nil
-	m.addamount = nil
-	delete(m.clearedFields, FieldAmount)
 }
 
 // SetCurrency sets the "currency" field.
@@ -511,7 +456,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -532,9 +477,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.total != nil {
 		fields = append(fields, FieldTotal)
-	}
-	if m.amount != nil {
-		fields = append(fields, FieldAmount)
 	}
 	if m.currency != nil {
 		fields = append(fields, FieldCurrency)
@@ -576,8 +518,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Kind()
 	case FieldTotal:
 		return m.Total()
-	case FieldAmount:
-		return m.Amount()
 	case FieldCurrency:
 		return m.Currency()
 	case FieldOccurredAt:
@@ -655,13 +595,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTotal(v)
 		return nil
-	case FieldAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAmount(v)
-		return nil
 	case FieldCurrency:
 		v, ok := value.(string)
 		if !ok {
@@ -715,9 +648,6 @@ func (m *Mutation) AddedFields() []string {
 	if m.addversion != nil {
 		fields = append(fields, FieldVersion)
 	}
-	if m.addamount != nil {
-		fields = append(fields, FieldAmount)
-	}
 	if m.addsubmicro_nanos != nil {
 		fields = append(fields, FieldSubmicroNanos)
 	}
@@ -731,8 +661,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldVersion:
 		return m.AddedVersion()
-	case FieldAmount:
-		return m.AddedAmount()
 	case FieldSubmicroNanos:
 		return m.AddedSubmicroNanos()
 	}
@@ -751,13 +679,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddVersion(v)
 		return nil
-	case FieldAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAmount(v)
-		return nil
 	case FieldSubmicroNanos:
 		v, ok := value.(int16)
 		if !ok {
@@ -775,9 +696,6 @@ func (m *Mutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(FieldTotal) {
 		fields = append(fields, FieldTotal)
-	}
-	if m.FieldCleared(FieldAmount) {
-		fields = append(fields, FieldAmount)
 	}
 	if m.FieldCleared(FieldLines) {
 		fields = append(fields, FieldLines)
@@ -801,9 +719,6 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldTotal:
 		m.ClearTotal()
-		return nil
-	case FieldAmount:
-		m.ClearAmount()
 		return nil
 	case FieldLines:
 		m.ClearLines()
@@ -839,9 +754,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldTotal:
 		m.ResetTotal()
-		return nil
-	case FieldAmount:
-		m.ResetAmount()
 		return nil
 	case FieldCurrency:
 		m.ResetCurrency()

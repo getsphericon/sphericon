@@ -108,9 +108,6 @@ func (_u *OrderFactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.TotalCleared() {
 		_spec.ClearField(orderfact.FieldTotal, field.TypeOther)
 	}
-	if _u.mutation.AmountCleared() {
-		_spec.ClearField(orderfact.FieldAmount, field.TypeInt64)
-	}
 	if _u.mutation.LinesCleared() {
 		_spec.ClearField(orderfact.FieldLines, field.TypeJSON)
 	}
@@ -247,9 +244,6 @@ func (_u *OrderFactUpdateOne) sqlSave(ctx context.Context) (_node *OrderFact, er
 	}
 	if _u.mutation.TotalCleared() {
 		_spec.ClearField(orderfact.FieldTotal, field.TypeOther)
-	}
-	if _u.mutation.AmountCleared() {
-		_spec.ClearField(orderfact.FieldAmount, field.TypeInt64)
 	}
 	if _u.mutation.LinesCleared() {
 		_spec.ClearField(orderfact.FieldLines, field.TypeJSON)

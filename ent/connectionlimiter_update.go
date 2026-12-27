@@ -74,33 +74,6 @@ func (_u *ConnectionLimiterUpdate) ClearSentByHour() *ConnectionLimiterUpdate {
 	return _u
 }
 
-// SetDayTokens sets the "day_tokens" field.
-func (_u *ConnectionLimiterUpdate) SetDayTokens(v float64) *ConnectionLimiterUpdate {
-	_u.mutation.ResetDayTokens()
-	_u.mutation.SetDayTokens(v)
-	return _u
-}
-
-// SetNillableDayTokens sets the "day_tokens" field if the given value is not nil.
-func (_u *ConnectionLimiterUpdate) SetNillableDayTokens(v *float64) *ConnectionLimiterUpdate {
-	if v != nil {
-		_u.SetDayTokens(*v)
-	}
-	return _u
-}
-
-// AddDayTokens adds value to the "day_tokens" field.
-func (_u *ConnectionLimiterUpdate) AddDayTokens(v float64) *ConnectionLimiterUpdate {
-	_u.mutation.AddDayTokens(v)
-	return _u
-}
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (_u *ConnectionLimiterUpdate) ClearDayTokens() *ConnectionLimiterUpdate {
-	_u.mutation.ClearDayTokens()
-	return _u
-}
-
 // SetRefilledAt sets the "refilled_at" field.
 func (_u *ConnectionLimiterUpdate) SetRefilledAt(v time.Time) *ConnectionLimiterUpdate {
 	_u.mutation.SetRefilledAt(v)
@@ -203,15 +176,6 @@ func (_u *ConnectionLimiterUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.SentByHourCleared() {
 		_spec.ClearField(connectionlimiter.FieldSentByHour, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.DayTokens(); ok {
-		_spec.SetField(connectionlimiter.FieldDayTokens, field.TypeFloat64, value)
-	}
-	if value, ok := _u.mutation.AddedDayTokens(); ok {
-		_spec.AddField(connectionlimiter.FieldDayTokens, field.TypeFloat64, value)
-	}
-	if _u.mutation.DayTokensCleared() {
-		_spec.ClearField(connectionlimiter.FieldDayTokens, field.TypeFloat64)
-	}
 	if value, ok := _u.mutation.RefilledAt(); ok {
 		_spec.SetField(connectionlimiter.FieldRefilledAt, field.TypeTime, value)
 	}
@@ -279,33 +243,6 @@ func (_u *ConnectionLimiterUpdateOne) SetSentByHour(v map[int64]int) *Connection
 // ClearSentByHour clears the value of the "sent_by_hour" field.
 func (_u *ConnectionLimiterUpdateOne) ClearSentByHour() *ConnectionLimiterUpdateOne {
 	_u.mutation.ClearSentByHour()
-	return _u
-}
-
-// SetDayTokens sets the "day_tokens" field.
-func (_u *ConnectionLimiterUpdateOne) SetDayTokens(v float64) *ConnectionLimiterUpdateOne {
-	_u.mutation.ResetDayTokens()
-	_u.mutation.SetDayTokens(v)
-	return _u
-}
-
-// SetNillableDayTokens sets the "day_tokens" field if the given value is not nil.
-func (_u *ConnectionLimiterUpdateOne) SetNillableDayTokens(v *float64) *ConnectionLimiterUpdateOne {
-	if v != nil {
-		_u.SetDayTokens(*v)
-	}
-	return _u
-}
-
-// AddDayTokens adds value to the "day_tokens" field.
-func (_u *ConnectionLimiterUpdateOne) AddDayTokens(v float64) *ConnectionLimiterUpdateOne {
-	_u.mutation.AddDayTokens(v)
-	return _u
-}
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (_u *ConnectionLimiterUpdateOne) ClearDayTokens() *ConnectionLimiterUpdateOne {
-	_u.mutation.ClearDayTokens()
 	return _u
 }
 
@@ -440,15 +377,6 @@ func (_u *ConnectionLimiterUpdateOne) sqlSave(ctx context.Context) (_node *Conne
 	}
 	if _u.mutation.SentByHourCleared() {
 		_spec.ClearField(connectionlimiter.FieldSentByHour, field.TypeJSON)
-	}
-	if value, ok := _u.mutation.DayTokens(); ok {
-		_spec.SetField(connectionlimiter.FieldDayTokens, field.TypeFloat64, value)
-	}
-	if value, ok := _u.mutation.AddedDayTokens(); ok {
-		_spec.AddField(connectionlimiter.FieldDayTokens, field.TypeFloat64, value)
-	}
-	if _u.mutation.DayTokensCleared() {
-		_spec.ClearField(connectionlimiter.FieldDayTokens, field.TypeFloat64)
 	}
 	if value, ok := _u.mutation.RefilledAt(); ok {
 		_spec.SetField(connectionlimiter.FieldRefilledAt, field.TypeTime, value)

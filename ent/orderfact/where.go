@@ -87,11 +87,6 @@ func Total(v decimal.Decimal) predicate.OrderFact {
 	return predicate.OrderFact(sql.FieldEQ(FieldTotal, v))
 }
 
-// Amount applies equality check predicate on the "amount" field. It's identical to AmountEQ.
-func Amount(v int64) predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldEQ(FieldAmount, v))
-}
-
 // Currency applies equality check predicate on the "currency" field. It's identical to CurrencyEQ.
 func Currency(v string) predicate.OrderFact {
 	return predicate.OrderFact(sql.FieldEQ(FieldCurrency, v))
@@ -400,56 +395,6 @@ func TotalIsNil() predicate.OrderFact {
 // TotalNotNil applies the NotNil predicate on the "total" field.
 func TotalNotNil() predicate.OrderFact {
 	return predicate.OrderFact(sql.FieldNotNull(FieldTotal))
-}
-
-// AmountEQ applies the EQ predicate on the "amount" field.
-func AmountEQ(v int64) predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldEQ(FieldAmount, v))
-}
-
-// AmountNEQ applies the NEQ predicate on the "amount" field.
-func AmountNEQ(v int64) predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldNEQ(FieldAmount, v))
-}
-
-// AmountIn applies the In predicate on the "amount" field.
-func AmountIn(vs ...int64) predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldIn(FieldAmount, vs...))
-}
-
-// AmountNotIn applies the NotIn predicate on the "amount" field.
-func AmountNotIn(vs ...int64) predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldNotIn(FieldAmount, vs...))
-}
-
-// AmountGT applies the GT predicate on the "amount" field.
-func AmountGT(v int64) predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldGT(FieldAmount, v))
-}
-
-// AmountGTE applies the GTE predicate on the "amount" field.
-func AmountGTE(v int64) predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldGTE(FieldAmount, v))
-}
-
-// AmountLT applies the LT predicate on the "amount" field.
-func AmountLT(v int64) predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldLT(FieldAmount, v))
-}
-
-// AmountLTE applies the LTE predicate on the "amount" field.
-func AmountLTE(v int64) predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldLTE(FieldAmount, v))
-}
-
-// AmountIsNil applies the IsNil predicate on the "amount" field.
-func AmountIsNil() predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldIsNull(FieldAmount))
-}
-
-// AmountNotNil applies the NotNil predicate on the "amount" field.
-func AmountNotNil() predicate.OrderFact {
-	return predicate.OrderFact(sql.FieldNotNull(FieldAmount))
 }
 
 // CurrencyEQ applies the EQ predicate on the "currency" field.

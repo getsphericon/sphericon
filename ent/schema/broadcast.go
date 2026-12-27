@@ -1,8 +1,6 @@
 package schema
 
 import (
-	"encoding/json"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
@@ -15,8 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
-	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // Broadcast is a workspace-scoped one-off send on one Channel, fixed when it is created (ADR
@@ -62,53 +58,6 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
-		// The content the Broadcast held before its Variants did: nothing reads or writes these
-		// columns, which stay for one release (ADR 0368).
-		field.String("subject").
-			Optional().
-			Nillable().
-			Deprecated("moved to BroadcastVariant"),
-		field.String("preview_text").
-			Optional().
-			Nillable().
-			Deprecated("moved to BroadcastVariant"),
-		field.JSON("style", &emailblocks.Style{}).
-			Optional().
-			Deprecated("moved to BroadcastVariant"),
-		field.String("from_name").
-			Optional().
-			Nillable().
-			Deprecated("moved to BroadcastVariant"),
-		field.String("text").
-			Optional().
-			Nillable().
-			Deprecated("moved to BroadcastVariant"),
-		field.String("image_url").
-			Optional().
-			Nillable().
-			Deprecated("moved to BroadcastVariant"),
-		field.JSON("buttons", []telegram.Button{}).
-			Optional().
-			Deprecated("moved to BroadcastVariant"),
-		field.Bool("link_preview").
-			Optional().
-			Annotations(Attribute(reasonSetting)).
-			Deprecated("moved to BroadcastVariant"),
-		field.String("unsubscribe_button").
-			Optional().
-			Nillable().
-			Deprecated("moved to BroadcastVariant"),
-		field.Bool("link_tracking").
-			Optional().
-			Annotations(Attribute(reasonSetting)).
-			Deprecated("moved to BroadcastVariant"),
-		field.String("body").
-			Optional().
-			Nillable().
-			Deprecated("moved to BroadcastVariant"),
-		field.JSON("doc", json.RawMessage{}).
-			Optional().
-			Deprecated("moved to BroadcastVariant"),
 		// The Segment the Broadcast goes to; nil while its audience is not chosen (ADR 0202), which
 		// only a draft may be. All contacts is a Segment like any other, whose Condition is empty.
 		field.Int64("segment_id").

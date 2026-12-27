@@ -1444,42 +1444,6 @@ func ScopedEntities() []*ScopedEntity {
 				if src.FromEmail != nil {
 					b.SetFromEmail(*src.FromEmail)
 				}
-				if src.Subject != nil {
-					b.SetSubject(*src.Subject)
-				}
-				if src.PreviewText != nil {
-					b.SetPreviewText(*src.PreviewText)
-				}
-				if !reflect.ValueOf(src.Style).IsZero() {
-					b.SetStyle(src.Style)
-				}
-				if src.FromName != nil {
-					b.SetFromName(*src.FromName)
-				}
-				if src.Text != nil {
-					b.SetText(*src.Text)
-				}
-				if src.ImageURL != nil {
-					b.SetImageURL(*src.ImageURL)
-				}
-				if !reflect.ValueOf(src.Buttons).IsZero() {
-					b.SetButtons(src.Buttons)
-				}
-				if !reflect.ValueOf(src.LinkPreview).IsZero() {
-					b.SetLinkPreview(src.LinkPreview)
-				}
-				if src.UnsubscribeButton != nil {
-					b.SetUnsubscribeButton(*src.UnsubscribeButton)
-				}
-				if !reflect.ValueOf(src.LinkTracking).IsZero() {
-					b.SetLinkTracking(src.LinkTracking)
-				}
-				if src.Body != nil {
-					b.SetBody(*src.Body)
-				}
-				if !reflect.ValueOf(src.Doc).IsZero() {
-					b.SetDoc(src.Doc)
-				}
 				{
 					var stored int64
 					if src.SegmentID != nil {
@@ -2220,16 +2184,7 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.ReceptionVerificationEncrypted).IsZero() {
 					b.SetReceptionVerificationEncrypted(src.ReceptionVerificationEncrypted)
 				}
-				if src.LastStoreSyncAt != nil {
-					b.SetLastStoreSyncAt(*src.LastStoreSyncAt)
-				}
 				b.SetAuthorizationEncrypted(src.AuthorizationEncrypted)
-				if !reflect.ValueOf(src.GrantOperation).IsZero() {
-					b.SetGrantOperation(src.GrantOperation)
-				}
-				if src.GrantLeaseEndsAt != nil {
-					b.SetGrantLeaseEndsAt(*src.GrantLeaseEndsAt)
-				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.Connection().CreateBulk(b).Save(ctx)
@@ -2408,9 +2363,6 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if !reflect.ValueOf(src.SentByHour).IsZero() {
 					b.SetSentByHour(src.SentByHour)
-				}
-				if src.DayTokens != nil {
-					b.SetDayTokens(*src.DayTokens)
 				}
 				b.SetRefilledAt(src.RefilledAt)
 				switch via {
@@ -5889,9 +5841,6 @@ func ScopedEntities() []*ScopedEntity {
 				if src.Total != nil {
 					b.SetTotal(*src.Total)
 				}
-				if src.Amount != nil {
-					b.SetAmount(*src.Amount)
-				}
 				b.SetCurrency(src.Currency)
 				b.SetOccurredAt(src.OccurredAt)
 				b.SetSubmicroNanos(src.SubmicroNanos)
@@ -6018,9 +5967,6 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetKind(src.Kind)
 				b.SetCurrency(src.Currency)
 				b.SetChange(src.Change)
-				if !reflect.ValueOf(src.Amount).IsZero() {
-					b.SetAmount(src.Amount)
-				}
 				b.SetOccurredAt(src.OccurredAt)
 				switch via {
 				case ReplantBulk:
@@ -7372,12 +7318,6 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.SendCapLimiter().Create()
 				if !reflect.ValueOf(src.SentByHour).IsZero() {
 					b.SetSentByHour(src.SentByHour)
-				}
-				if src.DayTokens != nil {
-					b.SetDayTokens(*src.DayTokens)
-				}
-				if src.RefilledAt != nil {
-					b.SetRefilledAt(*src.RefilledAt)
 				}
 				switch via {
 				case ReplantBulk:

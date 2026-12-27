@@ -167,12 +167,6 @@ func (m *BroadcastMutation) ifChanged() (func(context.Context) (Value, error), b
 			return nil, false
 		}
 	}
-	if v, ok := m.AppendedButtons(); ok && len(v) > 0 {
-		return nil, false
-	}
-	if v, ok := m.AppendedDoc(); ok && len(v) > 0 {
-		return nil, false
-	}
 	if v, ok := m.AddedSegmentVersion(); ok && v != 0 {
 		return nil, false
 	}
@@ -180,7 +174,7 @@ func (m *BroadcastMutation) ifChanged() (func(context.Context) (Value, error), b
 		return nil, false
 	}
 	noise := []string{broadcast.FieldUpdatedAt, broadcast.FieldRevision}
-	differ, ok := differs(m, noise, broadcast.FieldStyle, broadcast.FieldButtons, broadcast.FieldDoc)
+	differ, ok := differs(m, noise)
 	if !ok {
 		return nil, false
 	}
