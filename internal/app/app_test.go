@@ -42,7 +42,7 @@ func TestShutdownIsIdempotentAndReportsOnce(t *testing.T) {
 
 func TestCommandAppHasNothingToServe(t *testing.T) {
 	noDatabase(t)
-	t.Setenv("SPHERICON_METRICS_ADDR", freeAddr(t))
+	t.Setenv("SPHERICON_METRICS_ADDR", unboundAddr)
 	a, err := app.NewCommandApp("test")
 	require.NoError(t, err)
 	t.Cleanup(func() { app.ReportShutdown(a.Shutdown(context.WithoutCancel(t.Context()))) })

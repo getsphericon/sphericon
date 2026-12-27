@@ -2,7 +2,6 @@ package app_test
 
 import (
 	"context"
-	"net"
 	"os"
 	"path/filepath"
 	"testing"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -20,17 +20,19 @@ import (
 // returned.
 func serveOnce(t *testing.T) error {
 	t.Helper()
-	addr := freeAddr(t)
-	_, port, err := net.SplitHostPort(addr)
-	require.NoError(t, err)
-	t.Setenv("PORT", port)
+	ln := listen(t)
 
 	ctx, stop := context.WithCancel(t.Context())
 	defer stop()
 	ended := make(chan error, 1)
-	go func() { ended <- app.Serve(ctx, config.EnvTest) }()
+	go func() {
+		err := app.Serve(ctx, config.EnvTest, app.WithListener(ln))
+		// A Serve that refuses before it builds the App leaves the port open, and a request to it waiting.
+		cleanup.Close(ln, "the port of the server")
+		ended <- err
+	}()
 	require.Eventually(t, func() bool {
-		return len(ended) > 0 || answers(t, "http://"+addr+"/healthz")
+		return len(ended) > 0 || answers(t, "http://"+ln.Addr().String()+"/healthz")
 	}, time.Minute, 50*time.Millisecond, "the server neither answers nor refuses to start")
 	stop()
 	return testhelper.Receive(t, ended, "Serve never returned")

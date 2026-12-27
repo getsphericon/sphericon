@@ -57,6 +57,7 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 func TestStartAppliesTheMarketingEmailArmingUpgrade(t *testing.T) {
 	saas(t)
 	a, _ := lifecycleApp(t, app.WithEdition(staffEdition))
+	serveOn(t, a.Internal)
 	// test writes: startup applies the arming policy to the Workspace of the archived, sent Broadcast
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
 	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })
@@ -89,10 +90,11 @@ func TestStartServesEveryAPISurfaceOnACallerProvidedListener(t *testing.T) {
 
 func TestStartServesMetricsAndCloseStopsThem(t *testing.T) {
 	baseline(t)
-	t.Setenv("SPHERICON_METRICS_ADDR", freeAddr(t))
+	t.Setenv("SPHERICON_METRICS_ADDR", unboundAddr)
 	a, err := app.New("test", app.WithListener(listen(t)))
 	require.NoError(t, err)
 	require.NotNil(t, a.Metrics)
+	serveOn(t, a.Metrics)
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
 	url := "http://" + a.Metrics.Addr() + "/metrics"
 
