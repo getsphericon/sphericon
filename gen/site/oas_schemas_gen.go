@@ -76668,8 +76668,8 @@ type SiteContactImport struct {
 	// format its sample reads in when only one fits.
 	Mapping ContactImportMapping `json:"mapping"`
 	Counts  ContactImportCounts  `json:"counts"`
-	// Rows of the refused rows' report, refused rows and rows with dropped values or a warning: 0 when
-	// there is nothing to download.
+	// Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys
+	// name two Contacts or whose email address looks like a typo: 0 when there is nothing to download.
 	ReportRows int32 `json:"reportRows"`
 	// Upload timestamp.
 	CreatedAt Timestamp `json:"createdAt"`

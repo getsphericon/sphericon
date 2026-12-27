@@ -204,7 +204,7 @@ type WorkInput struct {
 // runs it, under the job's history mark (events.Import, ADR 0138). Before each batch it reads the
 // import again: a Member asked it to stop, or its Member left the Workspace or lost
 // contacts:import, and it ends `cancelled`. After each batch it keeps the rows it did not write
-// whole, or wrote with a warning, as its report, and its checkpoint and counts; past in.Until it pauses. At the end it is
+// whole, or wrote with a warning of its keys or of a typo, as its report, and its checkpoint and counts; past in.Until it pauses. At the end it is
 // `done`. An ending deletes the file and, while its Member is in the Workspace, records the one
 // contact.import Audit entry, in one transaction. An import not running (a job queued twice) is
 // left as it is. A row the intake refuses is reported; any other error of a row ends the try with
@@ -505,7 +505,7 @@ type readRecord struct {
 // add counts the outcome of a row the intake was given: a refusal reports the row, a written row
 // counts as created (by the intake, or by a try of this batch cut short) or updated (left as it was
 // when only new Contacts are added) and is reported when it dropped values, its keys named two
-// Contacts or its address looks like a typo (ADR 0238). A Contact of the source import above the checkpoint's floor was made by this batch, on
+// Contacts or, when it was not left as it was, its address looks like a typo (ADR 0238). A Contact of the source import above the checkpoint's floor was made by this batch, on
 // this try or on one cut short before its checkpoint, and counts as created the first time the
 // batch names it. An error that is no refusal is returned.
 func (t *tally) add(b batchRun, r readRecord, item batch.Item[contacts.Result]) error {
@@ -532,7 +532,7 @@ func (t *tally) add(b batchRun, r readRecord, item batch.Item[contacts.Result]) 
 	if lo.Contains(res.Warnings, contacts.WarningKeysNameTwoContacts) {
 		issues = append(issues, issue(nil, csvimport.ReasonKeysNameTwoContacts, b.rd.header))
 	}
-	if res.SuggestedEmail != "" {
+	if res.SuggestedEmail != "" && !res.Kept {
 		issues = append(issues, detailedIssue(nil, csvimport.ReasonEmailTypo, nil, res.SuggestedEmail))
 	}
 	if len(issues) > 0 {

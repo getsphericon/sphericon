@@ -308,6 +308,24 @@ func TestAContactImportReportNamesTheLikelyAddressOfAWrittenRow(t *testing.T) {
 	assert.NotNil(t, written, "the address is not corrected")
 }
 
+// A row that leaves a Contact as it was, only new ones being added, is not written, so its likely
+// typo is not reported (ADR 0238).
+func TestAContactImportReportLeavesOutTheTypoOfARowNotWritten(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	const file = "email\nann@gmial.com\n"
+	first := uploaded(t, owner, file)
+	runImport(t, env, owner, first, mappingInput(t, first))
+	again := uploaded(t, owner, file)
+	in := mappingInput(t, again)
+	in.OnlyAddNew = true
+
+	done := runImport(t, env, owner, again, in)
+
+	assert.Equal(t, int32(1), done.Counts.Updated)
+	assert.Zero(t, done.ReportRows)
+}
+
 // A date column whose sample reads in two formats gets none: its mapping cannot be saved, so the
 // import cannot run, until the Member chooses one.
 func TestAnAmbiguousDateColumnBlocksTheRunUntilAFormatIsChosen(t *testing.T) {

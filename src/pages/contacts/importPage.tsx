@@ -44,6 +44,7 @@ import type {
   ContactImportKey,
   ContactImportMappingInput,
   ContactImportProgressState,
+  ContactImportWarning,
   SiteContactImport,
   SiteContactImportPreview,
 } from '../../generated/site-orval/models.ts'
@@ -597,6 +598,14 @@ function issuesText(issues: ContactImportIssue[]): string {
   return issues.map((issue) => issue.message).join('; ')
 }
 
+// The warnings the disposable and role line words; a typo has a line of its own, with its
+// suggestion.
+const ADDRESS_TRAITS: Record<ContactImportWarning, boolean> = {
+  disposable_email: true,
+  role_email: true,
+  email_typo: false,
+}
+
 function PreviewView({
   header,
   preview,
@@ -670,7 +679,7 @@ function PreviewView({
                     {row.dropped.length > 0 ? (
                       <Text size="sm">{issuesText(row.dropped)}</Text>
                     ) : null}
-                    {row.warnings.some((warning) => warning !== 'email_typo') ? (
+                    {row.warnings.some((warning) => ADDRESS_TRAITS[warning]) ? (
                       <Text size="sm" c="dimmed">
                         {t(($) => $.contactImports.addressWarning)}
                       </Text>

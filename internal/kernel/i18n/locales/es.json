@@ -290,7 +290,7 @@
   "contact_import.reason.not_image_url": "{{.Column}}: no es la dirección https de una imagen",
   "contact_import.reason.not_tag": "{{.Column}}: no es una lista de nombres de etiquetas",
   "contact_import.reason.keys_name_two_contacts": "el ID del sujeto, el correo y el teléfono de la fila señalan a dos contactos: se escribió en el que señala su ID del sujeto o, si no, su correo",
-  "contact_import.reason.email_typo": "el correo parece tener una errata: ¿quisiste decir {{.Detail}}?",
+  "contact_import.reason.email_typo": "el correo electrónico parece tener una errata: ¿quisiste decir {{.Detail}}?",
   "contact_import.reason.no_time": "{{.Column}}: sin fecha y hora; se registró como ocurrido ahora",
   "contact_import.reason.time_in_future": "{{.Column}}: una fecha y hora futura; se registró como ocurrido ahora",
   "contact_import.reason.no_destination": "{{.Column}}: la fila no tiene dirección ni teléfono en este canal; no se registró nada",

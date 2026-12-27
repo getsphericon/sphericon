@@ -425,7 +425,7 @@ model SiteContactImport {
 
   counts: ContactImportCounts;
 
-  /** Rows of the refused rows' report, refused rows and rows with dropped values or a warning: 0 when there is nothing to download */
+  /** Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys name two Contacts or whose email address looks like a typo: 0 when there is nothing to download */
   reportRows: int32;
 
   /** Upload timestamp */

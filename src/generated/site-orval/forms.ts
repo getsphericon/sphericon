@@ -8746,7 +8746,7 @@ export const SiteContactImport = zod.object({
   "malformedRows": zod.int().describe('Rows whose number of cells differs from the header\'s, which the import refuses'),
   "mapping": ContactImportMapping.describe('The saved mapping, or before one is saved the proposal read from the header and the first rows: a header that names a key, a core attribute or a Custom field is mapped to it, a date column gets the format its sample reads in when only one fits'),
   "counts": ContactImportCounts,
-  "reportRows": zod.int().describe('Rows of the refused rows\' report, refused rows and rows with dropped values or a warning: 0 when there is nothing to download'),
+  "reportRows": zod.int().describe('Rows of the refused rows\' report, refused rows, rows with dropped values and written rows whose keys name two Contacts or whose email address looks like a typo: 0 when there is nothing to download'),
   "createdAt": Timestamp.describe('Upload timestamp'),
   "startedAt": zod.union([Timestamp,zod.null()]).describe('When the run began; null before it'),
   "endedAt": zod.union([Timestamp,zod.null()]).describe('When the run ended; null before it'),
