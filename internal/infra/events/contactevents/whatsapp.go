@@ -30,7 +30,12 @@ func (*WhatsAppConfirmed) EventVersion() int  { return 1 }
 func (e *WhatsAppConfirmed) Workspace() int64 { return e.WorkspaceID }
 func (e *WhatsAppConfirmed) Project() events.Projection {
 	props := map[string]any{"provenance": e.Provenance}
-	events.SetNonZero(props, "liftedRefusal", e.LiftedRefusal)
+	events.SetNonZero(props, "wording", e.Wording)
+	events.SetNonZero(props, "source", e.Source)
+	events.SetNonZero(props, "brand", e.Brand)
+	if e.LiftedRefusal != nil {
+		props["liftedRefusal"] = *e.LiftedRefusal
+	}
 	return events.Projection{
 		Action: systemevent.WhatsappConfirmed, Phone: e.Phone, ContactID: e.ContactID, Properties: props, OccurredAt: e.ObservedAt,
 	}

@@ -3,9 +3,11 @@ package contactimports_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -15,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // A CSV import's WhatsApp consent column records an imported Confirmation with its evidence, and its
@@ -38,6 +41,14 @@ func TestAnImportRecordsWhatsAppConsentAndRefusals(t *testing.T) {
 		return d
 	}
 
-	assert.True(t, decision("+14155550850").Eligible)
-	assert.Equal(t, skipreason.UnsubscribedEverything, decision("+14155550851").Reason)
+	eligible, stopped := decision("+14155550850"), decision("+14155550851")
+	confirmed := lo.Map(env.StoredEvents(t, systemevent.WhatsappConfirmed), func(e *ent.Event, _ int) map[string]any {
+		return lo.Assign(map[string]any{"phone": lo.FromPtr(e.Phone)}, lo.PickByKeys(e.Properties, []string{"provenance", "wording", "source", "brand"}))
+	})
+
+	assert.Equal(t, []map[string]any{{
+		"phone": "+14155550850", "provenance": "imported", "wording": "Send me offers on WhatsApp", "source": "old platform", "brand": "Acme",
+	}}, confirmed)
+	assert.True(t, eligible.Eligible)
+	assert.Equal(t, skipreason.UnsubscribedEverything, stopped.Reason)
 }
