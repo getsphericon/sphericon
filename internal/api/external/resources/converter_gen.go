@@ -2565,7 +2565,7 @@ func (c *ConverterImpl) EmailBroadcastVariantToResource(source *ent.BroadcastVar
 	}
 	return externalapiEmailBroadcastVariant
 }
-func (c *ConverterImpl) EmailSchemaToResource(source emailblocksrender.AgentDescription) external.EmailSchemaResult {
+func (c *ConverterImpl) EmailSchemaToResource(source emailblocksrender.Description) external.EmailSchemaResult {
 	var externalapiEmailSchemaResult external.EmailSchemaResult
 	externalapiEmailSchemaResult.Document = schemaObject(source.Document)
 	externalapiEmailSchemaResult.Style = schemaObject(source.Style)

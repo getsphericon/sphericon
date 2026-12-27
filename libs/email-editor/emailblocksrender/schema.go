@@ -13,8 +13,8 @@ import (
 // The schema of the Email blocks (ADR 0218), as the one JSON Schema (draft 2020-12) of a document
 // and the one of a message's style: the blocks, inline content and styles the editor's BlockNote
 // schema is made of, with the props BlockNote 0.58.0 stores for each and the values a prop may take.
-// Check validates a write by these schemas, and email_schema gives an agent the same ones, so the
-// two cannot drift; Render reads the same names. A change of the pinned BlockNote version that
+// Check validates a write by these schemas, and Describe gives the same ones to whoever writes, so
+// the two cannot drift; Render reads the same names. A change of the pinned BlockNote version that
 // changes a prop shows here first, in the golden document's test.
 
 // The names of the blocks, inline content and styles the render singles out.
@@ -59,7 +59,7 @@ const (
 )
 
 // The formats of the string props a JSON Schema has no word for: Check registers each
-// (formats.go), and the agent reads them in the props' descriptions and the rules.
+// (formats.go), and Describe explains them in the props' descriptions and the rules.
 const (
 	// formatLinkURL is the address of a link or a button: an absolute URL of one of linkSchemes,
 	// or one that begins with a Liquid output tag ({{ cta_url }}). It is written into the HTML as
@@ -70,7 +70,7 @@ const (
 	formatImageURL = "image-url"
 	// formatVariableName is the name of a variable: a Liquid variable, variableNamePattern.
 	formatVariableName = "variable-name"
-	// formatVariableFallback is the text a variable shows a Contact who has no value, written into
+	// formatVariableFallback is the text a variable shows a recipient who has no value, written into
 	// a Liquid string.
 	formatVariableFallback = "variable-fallback"
 	// formatEmailText is a text of the document: it holds no Liquid (ADR 0391).
@@ -214,7 +214,7 @@ func documentSchema() *jsonschema.Schema {
 			}},
 			property{propFallback, withDefault(&jsonschema.Schema{
 				Type: jsonString, Format: formatVariableFallback, MaxLength: new(emailblocksrenderbounds.VariableFallbackMaxLength),
-				Description: "What a Contact who has no value reads, such as there; empty shows nothing. No double quote, backslash, brace or line break.",
+				Description: "What a recipient who has no value reads, such as there; empty shows nothing. No double quote, backslash, brace or line break.",
 			}, "")})})
 	defs[defInline] = discriminated(defInline, []string{inlineText, inlineLink, inlineVariable})
 	// A link holds text only: no link inside a link, no variable in its text.

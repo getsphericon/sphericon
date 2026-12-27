@@ -42,9 +42,9 @@ translation into application types and errors in the application.
 - Calendar owns local dates, recurrences, spans and weekly windows. The application chooses
   the relevant time zones, reads Workspace settings and decides whether a message waits.
 - Email Editor owns the BlockNote editor, document and style schemas, validation and HTML
-  generation. It uses Liquid to recognize tags. The caller supplies labels, variables, image
-  storage and the policy for unsubscribe links. The application owns message lint, personalization,
-  tracking and delivery.
+  generation. It uses Liquid to recognize tags. The caller supplies labels, variables, the
+  items of its block menu, image storage and the policy for unsubscribe links. The application owns
+  message lint, personalization, tracking and delivery.
 
 TypeSpec remains the source of contract bounds and enums. Generate a library's values into its
 own tree: a bound of the contract is the one choice of the product a library may hold. A stored type
@@ -56,6 +56,5 @@ The application and its libraries have one dependency resolution and release cyc
 architecture check enforces import direction. A change to a shared third-party dependency must
 work for all callers. Consider a separate module when consumers need independent versions.
 
-Two libraries hold rules of the product that are still to move out. In Email Editor they are the
-texts of `AgentSchema` that name Contacts and Segments, and the editor's `footer` mode. In Calendar
-it is the reading of a Custom field's value (`ValueDate`).
+Calendar holds one rule of the product that is still to move out: the reading of a Custom field's
+value (`ValueDate`).

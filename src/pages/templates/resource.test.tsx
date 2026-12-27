@@ -140,6 +140,20 @@ test('a template is created with the purpose chosen', async () => {
     .toEqual([expect.objectContaining({ name: 'Receipt', purpose: 'transactional', doc: null })])
 })
 
+test('a message is offered every Email block, the button among them', async () => {
+  worker.use(
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    getSiteTemplatesListMockHandler(page([])),
+  )
+
+  const { screen } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
+  await screen.getByRole('textbox', { name: 'Message' }).click()
+  await userEvent.keyboard('{Enter}/')
+
+  await expect.element(screen.getByRole('option', { name: /^Bullet List/ })).toBeVisible()
+  await expect.element(screen.getByRole('option', { name: /^Button/ })).toBeVisible()
+})
+
 // The purpose can be switched while the message is written, and only the footer comes or goes: what
 // was typed stays (ADR 0255).
 test('switching the purpose adds or removes the footer and keeps what was typed', async () => {

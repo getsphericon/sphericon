@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   SiteBrandKitSaveBody as zSiteBrandKitSaveBody,
@@ -213,6 +214,19 @@ test('the footer shows the default while none is set, and says a change applies 
   await expect
     .element(screen.getByText(/A change applies to new messages and templates only/))
     .toBeVisible()
+})
+
+test('the footer is offered text, headings and a picture, not the blocks of a message', async () => {
+  worker.use(getSiteBrandKitGetMockHandler(KIT))
+  const { screen } = await renderPage(['brand_kit:manage'])
+
+  await screen.getByRole('textbox', { name: 'Message' }).click()
+  await userEvent.keyboard('{Enter}/')
+
+  await expect.element(screen.getByRole('option', { name: /^Heading 1/ })).toBeVisible()
+  await expect.element(screen.getByRole('option', { name: /^Image/ })).toBeVisible()
+  await expect.element(screen.getByRole('option', { name: /^Button/ })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('option', { name: /^Bullet List/ })).not.toBeInTheDocument()
 })
 
 test('a footer lacking a tag shows the warning a message gets', async () => {
