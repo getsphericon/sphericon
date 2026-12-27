@@ -9,16 +9,27 @@
 // answer one part with the other's cached result if only the environment told them apart. The two
 // commands run side by side once what both compile is built, or each would compile it.
 //
-//   node mise/scripts/go-test-shard.ts <shard> <shards>
+// --race-cover is the nightly's run (`mise run test:race:shard`): the race detector, a shuffled order
+// and coverage over the whole program, each command's profile in cover-<shard>-<n>.out. The times are
+// those of the plain run: under the race detector they split the suite within a tenth of even.
+//
+//   node mise/scripts/go-test-shard.ts <shard> <shards> [--race-cover]
 
 // Node's own modules only: the test job installs no node_modules.
 import { execFileSync, spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { devNull } from 'node:os'
+import { parseArgs } from 'node:util'
 
 import { split } from './go-test-parts.ts'
 
-const shard = Number(process.argv[2])
-const shards = Number(process.argv[3])
+const { positionals, values: flags } = parseArgs({
+  allowPositionals: true,
+  options: { 'race-cover': { type: 'boolean', default: false } },
+})
+const raceCover = flags['race-cover']
+const shard = Number(positionals[0])
+const shards = Number(positionals[1])
 if (
   !Number.isInteger(shards) ||
   shards < 1 ||
@@ -26,7 +37,7 @@ if (
   shard < 1 ||
   shard > shards
 ) {
-  process.stderr.write('usage: go-test-shard.ts <shard> <shards>\n')
+  process.stderr.write('usage: go-test-shard.ts <shard> <shards> [--race-cover]\n')
   process.exit(2)
 }
 
@@ -95,14 +106,35 @@ async function go(args: string[]): Promise<number> {
 
 // go test's vet is off: lint-go runs govet with every analyzer over the same files, tests included.
 const test = ['test', '-vet=off']
+// What the instrumented packages are built with. Under -race Go counts coverage atomically, so
+// -covermode=atomic is the mode in effect either way.
+const instrumented = [
+  '-race',
+  '-covermode=atomic',
+  '-coverpkg=./cmd/...,./tools/...,./internal/...,./libs/...',
+]
+if (raceCover) {
+  // -timeout: go test's default 10m per package is less than internal/api/site alone takes here (20
+  // minutes whole); 30m leaves it room and still ends a hang with a goroutine dump inside the job's time.
+  test.push(...instrumented, '-shuffle=on', '-p=2', '-timeout=30m')
+}
 // Slowest first, so go test starts the long ones early.
 const commands = [[...test, ...own.filter((u) => u.flag === undefined).map((u) => u.pkg)]]
 const part = own.find((u) => u.flag !== undefined)
 if (part?.flag !== undefined) {
   commands.unshift([...test, `-${part.flag}=${split.pattern}`, part.pkg])
   // The harness holds the whole program: what is left after it is each package's own tests. A build
-  // that fails is reported by the tests that need it.
-  await go(['build', './internal/testhelper', part.pkg])
+  // that fails is reported by the tests that need it. With coverage the part's test binary holds
+  // nearly every package counted: building it, and throwing it away, builds them.
+  await go(
+    raceCover
+      ? ['test', '-vet=off', ...instrumented, '-c', '-o', devNull, part.pkg]
+      : ['build', './internal/testhelper', part.pkg],
+  )
 }
-const statuses = await Promise.all(commands.map(async (args) => go(args)))
+const statuses = await Promise.all(
+  commands.map(async ([command = '', ...args], i) =>
+    go([command, ...(raceCover ? [`-coverprofile=cover-${shard}-${i + 1}.out`] : []), ...args]),
+  ),
+)
 process.exitCode = statuses.every((status) => status === 0) ? 0 : 1

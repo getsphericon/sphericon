@@ -80,14 +80,20 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
 
-  # The Go suite once, over cmd/, tools/ and internal/, under the race detector and with
-  # coverage, failing under the total in .testcoverage.yml. It takes 45 to 62 minutes (December
-  # 2026); the limit keeps room above the one run.
+  # The Go suite once, over cmd/, tools/, internal/ and libs/, under the race detector and with
+  # coverage, over three runners by the split of ci.yml's test job. On one runner it took 48 to 73
+  # minutes (December 2026). A fourth shard would gain little: half of internal/api/site, whose tests
+  # run one after another, is ten minutes by itself.
   go-race-coverage:
+    name: go-race-coverage (${{ matrix.shard }})
     needs: gate
     if: needs.gate.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
 
     steps:
       - name: Checkout repository
@@ -103,7 +109,45 @@ jobs:
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests with the race detector and coverage
-        run: mise run test:race:cover
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: mise run test:race:shard "$SHARD" 3
+
+      - name: Upload the coverage profiles
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-coverage-${{ matrix.shard }}
+          path: cover-*.out
+          retention-days: 7
+          if-no-files-found: error
+
+  # The floor of .testcoverage.yml holds for the whole suite, so it is checked once every shard has
+  # passed, over all their profiles; a red shard skips it.
+  go-coverage-total:
+    needs: go-race-coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.19
+
+      - name: Download the coverage profiles
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: go-coverage-*
+          merge-multiple: true
+
+      - name: Check the total coverage
+        run: mise run test:cover:total
 
   # The whole frontend suite with v8 coverage, failing under the thresholds in vite.config.ts. A pull
   # request runs the suite without coverage (ci.yml, test-frontend); on one runner it takes about
@@ -411,6 +455,7 @@ jobs:
     needs:
       - gate
       - go-race-coverage
+      - go-coverage-total
       - frontend-coverage
       - contract
       - fuzz-targets
