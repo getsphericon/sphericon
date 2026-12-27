@@ -22,10 +22,6 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldSentByHour holds the string denoting the sent_by_hour field in the database.
 	FieldSentByHour = "sent_by_hour"
-	// FieldDayTokens holds the string denoting the day_tokens field in the database.
-	FieldDayTokens = "day_tokens"
-	// FieldRefilledAt holds the string denoting the refilled_at field in the database.
-	FieldRefilledAt = "refilled_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// Table holds the table name of the sendcaplimiter in the database.
@@ -52,11 +48,6 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for _, f := range [...]string{FieldDayTokens, FieldRefilledAt} {
-		if column == f {
 			return true
 		}
 	}
@@ -93,16 +84,6 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByWorkspaceID orders the results by the workspace_id field.
 func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkspaceID, opts...).ToFunc()
-}
-
-// ByDayTokens orders the results by the day_tokens field.
-func ByDayTokens(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDayTokens, opts...).ToFunc()
-}
-
-// ByRefilledAt orders the results by the refilled_at field.
-func ByRefilledAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRefilledAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

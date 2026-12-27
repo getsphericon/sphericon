@@ -52,14 +52,8 @@ const (
 	FieldReceptionKey = "reception_key"
 	// FieldReceptionVerificationEncrypted holds the string denoting the reception_verification_encrypted field in the database.
 	FieldReceptionVerificationEncrypted = "reception_verification_encrypted"
-	// FieldLastStoreSyncAt holds the string denoting the last_store_sync_at field in the database.
-	FieldLastStoreSyncAt = "last_store_sync_at"
 	// FieldAuthorizationEncrypted holds the string denoting the authorization_encrypted field in the database.
 	FieldAuthorizationEncrypted = "authorization_encrypted"
-	// FieldGrantOperation holds the string denoting the grant_operation field in the database.
-	FieldGrantOperation = "grant_operation"
-	// FieldGrantLeaseEndsAt holds the string denoting the grant_lease_ends_at field in the database.
-	FieldGrantLeaseEndsAt = "grant_lease_ends_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeBusinessEventDeliveries holds the string denoting the business_event_deliveries edge name in mutations.
@@ -183,11 +177,6 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for _, f := range [...]string{FieldLastStoreSyncAt, FieldGrantOperation, FieldGrantLeaseEndsAt} {
-		if column == f {
 			return true
 		}
 	}
@@ -322,24 +311,9 @@ func ByReceptionVerificationEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldReceptionVerificationEncrypted, opts...).ToFunc()
 }
 
-// ByLastStoreSyncAt orders the results by the last_store_sync_at field.
-func ByLastStoreSyncAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastStoreSyncAt, opts...).ToFunc()
-}
-
 // ByAuthorizationEncrypted orders the results by the authorization_encrypted field.
 func ByAuthorizationEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAuthorizationEncrypted, opts...).ToFunc()
-}
-
-// ByGrantOperation orders the results by the grant_operation field.
-func ByGrantOperation(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldGrantOperation, opts...).ToFunc()
-}
-
-// ByGrantLeaseEndsAt orders the results by the grant_lease_ends_at field.
-func ByGrantLeaseEndsAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldGrantLeaseEndsAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

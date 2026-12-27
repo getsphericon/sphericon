@@ -32,16 +32,6 @@ func (SendCapLimiter) Fields() []ent.Field {
 		// Unix epoch (dailylimit.Sent): only the hours that still count. NULL is none.
 		field.JSON("sent_by_hour", map[int64]int{}).
 			Optional(),
-		// The last release's columns (ADR 0368): sent_by_hour holds the count now.
-		field.Float("day_tokens").
-			Optional().
-			Nillable().
-			Deprecated("replaced by sent_by_hour"),
-		field.Time("refilled_at").
-			Optional().
-			Nillable().
-			Deprecated("replaced by sent_by_hour").
-			Annotations(Attribute("read by the last release alone")),
 	}
 }
 

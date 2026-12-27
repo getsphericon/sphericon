@@ -3,7 +3,6 @@
 package ent
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -20,8 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
-	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // Broadcast is the model entity for the Broadcast schema.
@@ -45,54 +42,6 @@ type Broadcast struct {
 	Channel channels.Channel `json:"channel,omitempty"`
 	// FromEmail holds the value of the "from_email" field.
 	FromEmail *emailaddress.Address `json:"from_email,omitempty"`
-	// Subject holds the value of the "subject" field.
-	//
-	// Deprecated: moved to BroadcastVariant
-	Subject *string `json:"subject,omitempty"`
-	// PreviewText holds the value of the "preview_text" field.
-	//
-	// Deprecated: moved to BroadcastVariant
-	PreviewText *string `json:"preview_text,omitempty"`
-	// Style holds the value of the "style" field.
-	//
-	// Deprecated: Field "style" was marked as deprecated in the schema.
-	Style *emailblocks.Style `json:"style,omitempty"`
-	// FromName holds the value of the "from_name" field.
-	//
-	// Deprecated: moved to BroadcastVariant
-	FromName *string `json:"from_name,omitempty"`
-	// Text holds the value of the "text" field.
-	//
-	// Deprecated: moved to BroadcastVariant
-	Text *string `json:"text,omitempty"`
-	// ImageURL holds the value of the "image_url" field.
-	//
-	// Deprecated: moved to BroadcastVariant
-	ImageURL *string `json:"image_url,omitempty"`
-	// Buttons holds the value of the "buttons" field.
-	//
-	// Deprecated: Field "buttons" was marked as deprecated in the schema.
-	Buttons []telegram.Button `json:"buttons,omitempty"`
-	// LinkPreview holds the value of the "link_preview" field.
-	//
-	// Deprecated: moved to BroadcastVariant
-	LinkPreview bool `json:"link_preview,omitempty"`
-	// UnsubscribeButton holds the value of the "unsubscribe_button" field.
-	//
-	// Deprecated: moved to BroadcastVariant
-	UnsubscribeButton *string `json:"unsubscribe_button,omitempty"`
-	// LinkTracking holds the value of the "link_tracking" field.
-	//
-	// Deprecated: moved to BroadcastVariant
-	LinkTracking bool `json:"link_tracking,omitempty"`
-	// Body holds the value of the "body" field.
-	//
-	// Deprecated: moved to BroadcastVariant
-	Body *string `json:"body,omitempty"`
-	// Doc holds the value of the "doc" field.
-	//
-	// Deprecated: Field "doc" was marked as deprecated in the schema.
-	Doc json.RawMessage `json:"doc,omitempty"`
 	// SegmentID holds the value of the "segment_id" field.
 	SegmentID *int64 `json:"segment_id,omitempty"`
 	// TopicID holds the value of the "topic_id" field.
@@ -255,13 +204,9 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case broadcast.FieldStyle, broadcast.FieldButtons, broadcast.FieldDoc:
-			values[i] = new([]byte)
-		case broadcast.FieldLinkPreview, broadcast.FieldLinkTracking:
-			values[i] = new(sql.NullBool)
 		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldSegmentVersion, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy, broadcast.FieldPacedCalls:
 			values[i] = new(sql.NullInt64)
-		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFromEmail, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
+		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFromEmail, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
 		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldBounceHeldAt, broadcast.FieldBouncesAcceptedAt, broadcast.FieldContentHeldAt, broadcast.FieldContentAcceptedAt, broadcast.FieldLastScheduledAt, broadcast.FieldPacedAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
 			values[i] = new(sql.NullTime)
@@ -335,91 +280,6 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.FromEmail = new(emailaddress.Address)
 				*_m.FromEmail = emailaddress.Address(value.String)
-			}
-		case broadcast.FieldSubject:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field subject", values[i])
-			} else if value.Valid {
-				_m.Subject = new(string)
-				*_m.Subject = value.String
-			}
-		case broadcast.FieldPreviewText:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field preview_text", values[i])
-			} else if value.Valid {
-				_m.PreviewText = new(string)
-				*_m.PreviewText = value.String
-			}
-		case broadcast.FieldStyle:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field style", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.Style); err != nil {
-					return fmt.Errorf("unmarshal field style: %w", err)
-				}
-			}
-		case broadcast.FieldFromName:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field from_name", values[i])
-			} else if value.Valid {
-				_m.FromName = new(string)
-				*_m.FromName = value.String
-			}
-		case broadcast.FieldText:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field text", values[i])
-			} else if value.Valid {
-				_m.Text = new(string)
-				*_m.Text = value.String
-			}
-		case broadcast.FieldImageURL:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field image_url", values[i])
-			} else if value.Valid {
-				_m.ImageURL = new(string)
-				*_m.ImageURL = value.String
-			}
-		case broadcast.FieldButtons:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field buttons", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.Buttons); err != nil {
-					return fmt.Errorf("unmarshal field buttons: %w", err)
-				}
-			}
-		case broadcast.FieldLinkPreview:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field link_preview", values[i])
-			} else if value.Valid {
-				_m.LinkPreview = value.Bool
-			}
-		case broadcast.FieldUnsubscribeButton:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field unsubscribe_button", values[i])
-			} else if value.Valid {
-				_m.UnsubscribeButton = new(string)
-				*_m.UnsubscribeButton = value.String
-			}
-		case broadcast.FieldLinkTracking:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field link_tracking", values[i])
-			} else if value.Valid {
-				_m.LinkTracking = value.Bool
-			}
-		case broadcast.FieldBody:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field body", values[i])
-			} else if value.Valid {
-				_m.Body = new(string)
-				*_m.Body = value.String
-			}
-		case broadcast.FieldDoc:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field doc", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.Doc); err != nil {
-					return fmt.Errorf("unmarshal field doc: %w", err)
-				}
 			}
 		case broadcast.FieldSegmentID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -684,56 +544,6 @@ func (_m *Broadcast) String() string {
 		builder.WriteString("from_email=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
-	builder.WriteString(", ")
-	if v := _m.Subject; v != nil {
-		builder.WriteString("subject=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.PreviewText; v != nil {
-		builder.WriteString("preview_text=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	builder.WriteString("style=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Style))
-	builder.WriteString(", ")
-	if v := _m.FromName; v != nil {
-		builder.WriteString("from_name=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.Text; v != nil {
-		builder.WriteString("text=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.ImageURL; v != nil {
-		builder.WriteString("image_url=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	builder.WriteString("buttons=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Buttons))
-	builder.WriteString(", ")
-	builder.WriteString("link_preview=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LinkPreview))
-	builder.WriteString(", ")
-	if v := _m.UnsubscribeButton; v != nil {
-		builder.WriteString("unsubscribe_button=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	builder.WriteString("link_tracking=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LinkTracking))
-	builder.WriteString(", ")
-	if v := _m.Body; v != nil {
-		builder.WriteString("body=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	builder.WriteString("doc=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Doc))
 	builder.WriteString(", ")
 	if v := _m.SegmentID; v != nil {
 		builder.WriteString("segment_id=")

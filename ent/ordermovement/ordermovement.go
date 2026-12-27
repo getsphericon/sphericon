@@ -32,8 +32,6 @@ const (
 	FieldCurrency = "currency"
 	// FieldChange holds the string denoting the change field in the database.
 	FieldChange = "change"
-	// FieldAmount holds the string denoting the amount field in the database.
-	FieldAmount = "amount"
 	// FieldOccurredAt holds the string denoting the occurred_at field in the database.
 	FieldOccurredAt = "occurred_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -76,11 +74,6 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for _, f := range [...]string{FieldAmount} {
-		if column == f {
 			return true
 		}
 	}
@@ -154,11 +147,6 @@ func ByCurrency(opts ...sql.OrderTermOption) OrderOption {
 // ByChange orders the results by the change field.
 func ByChange(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChange, opts...).ToFunc()
-}
-
-// ByAmount orders the results by the amount field.
-func ByAmount(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAmount, opts...).ToFunc()
 }
 
 // ByOccurredAt orders the results by the occurred_at field.

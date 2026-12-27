@@ -37,6 +37,9 @@ var Majors = []Major{
 	// Contact imports lost their checkpoint chunk and Sending domain envelopes their SPF include, and the
 	// store order deliveries became Business event deliveries.
 	{Major: 8, Floor: "v0.18.0"},
+	// The columns v0.25.0 had already stopped using are gone: a Broadcast's content of before its Variants, a
+	// Connection's system state, the daily buckets of the limiters and the amounts in the minor unit.
+	{Major: 9, Floor: "v0.25.0"},
 }
 
 // SchemaState is the state row: the database's Major and the oldest release that still runs

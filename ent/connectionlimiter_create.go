@@ -84,20 +84,6 @@ func (_c *ConnectionLimiterCreate) SetSentByHour(v map[int64]int) *ConnectionLim
 	return _c
 }
 
-// SetDayTokens sets the "day_tokens" field.
-func (_c *ConnectionLimiterCreate) SetDayTokens(v float64) *ConnectionLimiterCreate {
-	_c.mutation.SetDayTokens(v)
-	return _c
-}
-
-// SetNillableDayTokens sets the "day_tokens" field if the given value is not nil.
-func (_c *ConnectionLimiterCreate) SetNillableDayTokens(v *float64) *ConnectionLimiterCreate {
-	if v != nil {
-		_c.SetDayTokens(*v)
-	}
-	return _c
-}
-
 // SetRefilledAt sets the "refilled_at" field.
 func (_c *ConnectionLimiterCreate) SetRefilledAt(v time.Time) *ConnectionLimiterCreate {
 	_c.mutation.SetRefilledAt(v)
@@ -236,10 +222,6 @@ func (_c *ConnectionLimiterCreate) createSpec() (*ConnectionLimiter, *sqlgraph.C
 	if value, ok := _c.mutation.SentByHour(); ok {
 		_spec.SetField(connectionlimiter.FieldSentByHour, field.TypeJSON, value)
 		_node.SentByHour = value
-	}
-	if value, ok := _c.mutation.DayTokens(); ok {
-		_spec.SetField(connectionlimiter.FieldDayTokens, field.TypeFloat64, value)
-		_node.DayTokens = &value
 	}
 	if value, ok := _c.mutation.RefilledAt(); ok {
 		_spec.SetField(connectionlimiter.FieldRefilledAt, field.TypeTime, value)
@@ -385,30 +367,6 @@ func (u *ConnectionLimiterUpsert) ClearSentByHour() *ConnectionLimiterUpsert {
 	return u
 }
 
-// SetDayTokens sets the "day_tokens" field.
-func (u *ConnectionLimiterUpsert) SetDayTokens(v float64) *ConnectionLimiterUpsert {
-	u.Set(connectionlimiter.FieldDayTokens, v)
-	return u
-}
-
-// UpdateDayTokens sets the "day_tokens" field to the value that was provided on create.
-func (u *ConnectionLimiterUpsert) UpdateDayTokens() *ConnectionLimiterUpsert {
-	u.SetExcluded(connectionlimiter.FieldDayTokens)
-	return u
-}
-
-// AddDayTokens adds v to the "day_tokens" field.
-func (u *ConnectionLimiterUpsert) AddDayTokens(v float64) *ConnectionLimiterUpsert {
-	u.Add(connectionlimiter.FieldDayTokens, v)
-	return u
-}
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (u *ConnectionLimiterUpsert) ClearDayTokens() *ConnectionLimiterUpsert {
-	u.SetNull(connectionlimiter.FieldDayTokens)
-	return u
-}
-
 // SetRefilledAt sets the "refilled_at" field.
 func (u *ConnectionLimiterUpsert) SetRefilledAt(v time.Time) *ConnectionLimiterUpsert {
 	u.Set(connectionlimiter.FieldRefilledAt, v)
@@ -538,34 +496,6 @@ func (u *ConnectionLimiterUpsertOne) UpdateSentByHour() *ConnectionLimiterUpsert
 func (u *ConnectionLimiterUpsertOne) ClearSentByHour() *ConnectionLimiterUpsertOne {
 	return u.Update(func(s *ConnectionLimiterUpsert) {
 		s.ClearSentByHour()
-	})
-}
-
-// SetDayTokens sets the "day_tokens" field.
-func (u *ConnectionLimiterUpsertOne) SetDayTokens(v float64) *ConnectionLimiterUpsertOne {
-	return u.Update(func(s *ConnectionLimiterUpsert) {
-		s.SetDayTokens(v)
-	})
-}
-
-// AddDayTokens adds v to the "day_tokens" field.
-func (u *ConnectionLimiterUpsertOne) AddDayTokens(v float64) *ConnectionLimiterUpsertOne {
-	return u.Update(func(s *ConnectionLimiterUpsert) {
-		s.AddDayTokens(v)
-	})
-}
-
-// UpdateDayTokens sets the "day_tokens" field to the value that was provided on create.
-func (u *ConnectionLimiterUpsertOne) UpdateDayTokens() *ConnectionLimiterUpsertOne {
-	return u.Update(func(s *ConnectionLimiterUpsert) {
-		s.UpdateDayTokens()
-	})
-}
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (u *ConnectionLimiterUpsertOne) ClearDayTokens() *ConnectionLimiterUpsertOne {
-	return u.Update(func(s *ConnectionLimiterUpsert) {
-		s.ClearDayTokens()
 	})
 }
 
@@ -866,34 +796,6 @@ func (u *ConnectionLimiterUpsertBulk) UpdateSentByHour() *ConnectionLimiterUpser
 func (u *ConnectionLimiterUpsertBulk) ClearSentByHour() *ConnectionLimiterUpsertBulk {
 	return u.Update(func(s *ConnectionLimiterUpsert) {
 		s.ClearSentByHour()
-	})
-}
-
-// SetDayTokens sets the "day_tokens" field.
-func (u *ConnectionLimiterUpsertBulk) SetDayTokens(v float64) *ConnectionLimiterUpsertBulk {
-	return u.Update(func(s *ConnectionLimiterUpsert) {
-		s.SetDayTokens(v)
-	})
-}
-
-// AddDayTokens adds v to the "day_tokens" field.
-func (u *ConnectionLimiterUpsertBulk) AddDayTokens(v float64) *ConnectionLimiterUpsertBulk {
-	return u.Update(func(s *ConnectionLimiterUpsert) {
-		s.AddDayTokens(v)
-	})
-}
-
-// UpdateDayTokens sets the "day_tokens" field to the value that was provided on create.
-func (u *ConnectionLimiterUpsertBulk) UpdateDayTokens() *ConnectionLimiterUpsertBulk {
-	return u.Update(func(s *ConnectionLimiterUpsert) {
-		s.UpdateDayTokens()
-	})
-}
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (u *ConnectionLimiterUpsertBulk) ClearDayTokens() *ConnectionLimiterUpsertBulk {
-	return u.Update(func(s *ConnectionLimiterUpsert) {
-		s.ClearDayTokens()
 	})
 }
 

@@ -60,20 +60,8 @@ type Connection struct {
 	ReceptionKey string `json:"-"`
 	// ReceptionVerificationEncrypted holds the value of the "reception_verification_encrypted" field.
 	ReceptionVerificationEncrypted string `json:"-"`
-	// LastStoreSyncAt holds the value of the "last_store_sync_at" field.
-	//
-	// Deprecated: moved to ConnectionSystemState
-	LastStoreSyncAt *time.Time `json:"last_store_sync_at,omitempty"`
 	// AuthorizationEncrypted holds the value of the "authorization_encrypted" field.
 	AuthorizationEncrypted string `json:"-"`
-	// GrantOperation holds the value of the "grant_operation" field.
-	//
-	// Deprecated: moved to ConnectionSystemState
-	GrantOperation string `json:"-"`
-	// GrantLeaseEndsAt holds the value of the "grant_lease_ends_at" field.
-	//
-	// Deprecated: moved to ConnectionSystemState
-	GrantLeaseEndsAt *time.Time `json:"grant_lease_ends_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConnectionQuery when eager-loading is set.
 	Edges        ConnectionEdges `json:"edges"`
@@ -214,9 +202,9 @@ func (*Connection) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case connection.FieldID, connection.FieldWorkspaceID, connection.FieldRevision, connection.FieldSettingsVersion, connection.FieldMaxPerSecond, connection.FieldMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldAuthorizationEncrypted, connection.FieldGrantOperation:
+		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldAuthorizationEncrypted:
 			values[i] = new(sql.NullString)
-		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldLastStoreSyncAt, connection.FieldGrantLeaseEndsAt:
+		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -357,31 +345,11 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ReceptionVerificationEncrypted = value.String
 			}
-		case connection.FieldLastStoreSyncAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field last_store_sync_at", values[i])
-			} else if value.Valid {
-				_m.LastStoreSyncAt = new(time.Time)
-				*_m.LastStoreSyncAt = value.Time
-			}
 		case connection.FieldAuthorizationEncrypted:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field authorization_encrypted", values[i])
 			} else if value.Valid {
 				_m.AuthorizationEncrypted = value.String
-			}
-		case connection.FieldGrantOperation:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field grant_operation", values[i])
-			} else if value.Valid {
-				_m.GrantOperation = value.String
-			}
-		case connection.FieldGrantLeaseEndsAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field grant_lease_ends_at", values[i])
-			} else if value.Valid {
-				_m.GrantLeaseEndsAt = new(time.Time)
-				*_m.GrantLeaseEndsAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -532,19 +500,7 @@ func (_m *Connection) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("reception_verification_encrypted=<sensitive>")
 	builder.WriteString(", ")
-	if v := _m.LastStoreSyncAt; v != nil {
-		builder.WriteString("last_store_sync_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
 	builder.WriteString("authorization_encrypted=<sensitive>")
-	builder.WriteString(", ")
-	builder.WriteString("grant_operation=<sensitive>")
-	builder.WriteString(", ")
-	if v := _m.GrantLeaseEndsAt; v != nil {
-		builder.WriteString("grant_lease_ends_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
 	builder.WriteByte(')')
 	return builder.String()
 }

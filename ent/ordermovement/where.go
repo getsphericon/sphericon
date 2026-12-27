@@ -92,11 +92,6 @@ func Change(v decimal.Decimal) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldEQ(FieldChange, v))
 }
 
-// Amount applies equality check predicate on the "amount" field. It's identical to AmountEQ.
-func Amount(v int64) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldEQ(FieldAmount, v))
-}
-
 // OccurredAt applies equality check predicate on the "occurred_at" field. It's identical to OccurredAtEQ.
 func OccurredAt(v time.Time) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldEQ(FieldOccurredAt, v))
@@ -395,56 +390,6 @@ func ChangeLT(v decimal.Decimal) predicate.OrderMovement {
 // ChangeLTE applies the LTE predicate on the "change" field.
 func ChangeLTE(v decimal.Decimal) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldLTE(FieldChange, v))
-}
-
-// AmountEQ applies the EQ predicate on the "amount" field.
-func AmountEQ(v int64) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldEQ(FieldAmount, v))
-}
-
-// AmountNEQ applies the NEQ predicate on the "amount" field.
-func AmountNEQ(v int64) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNEQ(FieldAmount, v))
-}
-
-// AmountIn applies the In predicate on the "amount" field.
-func AmountIn(vs ...int64) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldIn(FieldAmount, vs...))
-}
-
-// AmountNotIn applies the NotIn predicate on the "amount" field.
-func AmountNotIn(vs ...int64) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNotIn(FieldAmount, vs...))
-}
-
-// AmountGT applies the GT predicate on the "amount" field.
-func AmountGT(v int64) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldGT(FieldAmount, v))
-}
-
-// AmountGTE applies the GTE predicate on the "amount" field.
-func AmountGTE(v int64) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldGTE(FieldAmount, v))
-}
-
-// AmountLT applies the LT predicate on the "amount" field.
-func AmountLT(v int64) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldLT(FieldAmount, v))
-}
-
-// AmountLTE applies the LTE predicate on the "amount" field.
-func AmountLTE(v int64) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldLTE(FieldAmount, v))
-}
-
-// AmountIsNil applies the IsNil predicate on the "amount" field.
-func AmountIsNil() predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldIsNull(FieldAmount))
-}
-
-// AmountNotNil applies the NotNil predicate on the "amount" field.
-func AmountNotNil() predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNotNull(FieldAmount))
 }
 
 // OccurredAtEQ applies the EQ predicate on the "occurred_at" field.

@@ -88,20 +88,6 @@ func (_c *OrderMovementCreate) SetChange(v decimal.Decimal) *OrderMovementCreate
 	return _c
 }
 
-// SetAmount sets the "amount" field.
-func (_c *OrderMovementCreate) SetAmount(v int64) *OrderMovementCreate {
-	_c.mutation.SetAmount(v)
-	return _c
-}
-
-// SetNillableAmount sets the "amount" field if the given value is not nil.
-func (_c *OrderMovementCreate) SetNillableAmount(v *int64) *OrderMovementCreate {
-	if v != nil {
-		_c.SetAmount(*v)
-	}
-	return _c
-}
-
 // SetOccurredAt sets the "occurred_at" field.
 func (_c *OrderMovementCreate) SetOccurredAt(v time.Time) *OrderMovementCreate {
 	_c.mutation.SetOccurredAt(v)
@@ -266,10 +252,6 @@ func (_c *OrderMovementCreate) createSpec() (*OrderMovement, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.Change(); ok {
 		_spec.SetField(ordermovement.FieldChange, field.TypeOther, value)
 		_node.Change = value
-	}
-	if value, ok := _c.mutation.Amount(); ok {
-		_spec.SetField(ordermovement.FieldAmount, field.TypeInt64, value)
-		_node.Amount = value
 	}
 	if value, ok := _c.mutation.OccurredAt(); ok {
 		_spec.SetField(ordermovement.FieldOccurredAt, field.TypeTime, value)

@@ -70,16 +70,6 @@ func WorkspaceID(v int64) predicate.SendCapLimiter {
 	return predicate.SendCapLimiter(sql.FieldEQ(FieldWorkspaceID, v))
 }
 
-// DayTokens applies equality check predicate on the "day_tokens" field. It's identical to DayTokensEQ.
-func DayTokens(v float64) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldEQ(FieldDayTokens, v))
-}
-
-// RefilledAt applies equality check predicate on the "refilled_at" field. It's identical to RefilledAtEQ.
-func RefilledAt(v time.Time) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldEQ(FieldRefilledAt, v))
-}
-
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.SendCapLimiter {
 	return predicate.SendCapLimiter(sql.FieldEQ(FieldCreatedAt, v))
@@ -188,106 +178,6 @@ func SentByHourIsNil() predicate.SendCapLimiter {
 // SentByHourNotNil applies the NotNil predicate on the "sent_by_hour" field.
 func SentByHourNotNil() predicate.SendCapLimiter {
 	return predicate.SendCapLimiter(sql.FieldNotNull(FieldSentByHour))
-}
-
-// DayTokensEQ applies the EQ predicate on the "day_tokens" field.
-func DayTokensEQ(v float64) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldEQ(FieldDayTokens, v))
-}
-
-// DayTokensNEQ applies the NEQ predicate on the "day_tokens" field.
-func DayTokensNEQ(v float64) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldNEQ(FieldDayTokens, v))
-}
-
-// DayTokensIn applies the In predicate on the "day_tokens" field.
-func DayTokensIn(vs ...float64) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldIn(FieldDayTokens, vs...))
-}
-
-// DayTokensNotIn applies the NotIn predicate on the "day_tokens" field.
-func DayTokensNotIn(vs ...float64) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldNotIn(FieldDayTokens, vs...))
-}
-
-// DayTokensGT applies the GT predicate on the "day_tokens" field.
-func DayTokensGT(v float64) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldGT(FieldDayTokens, v))
-}
-
-// DayTokensGTE applies the GTE predicate on the "day_tokens" field.
-func DayTokensGTE(v float64) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldGTE(FieldDayTokens, v))
-}
-
-// DayTokensLT applies the LT predicate on the "day_tokens" field.
-func DayTokensLT(v float64) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldLT(FieldDayTokens, v))
-}
-
-// DayTokensLTE applies the LTE predicate on the "day_tokens" field.
-func DayTokensLTE(v float64) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldLTE(FieldDayTokens, v))
-}
-
-// DayTokensIsNil applies the IsNil predicate on the "day_tokens" field.
-func DayTokensIsNil() predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldIsNull(FieldDayTokens))
-}
-
-// DayTokensNotNil applies the NotNil predicate on the "day_tokens" field.
-func DayTokensNotNil() predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldNotNull(FieldDayTokens))
-}
-
-// RefilledAtEQ applies the EQ predicate on the "refilled_at" field.
-func RefilledAtEQ(v time.Time) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldEQ(FieldRefilledAt, v))
-}
-
-// RefilledAtNEQ applies the NEQ predicate on the "refilled_at" field.
-func RefilledAtNEQ(v time.Time) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldNEQ(FieldRefilledAt, v))
-}
-
-// RefilledAtIn applies the In predicate on the "refilled_at" field.
-func RefilledAtIn(vs ...time.Time) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldIn(FieldRefilledAt, vs...))
-}
-
-// RefilledAtNotIn applies the NotIn predicate on the "refilled_at" field.
-func RefilledAtNotIn(vs ...time.Time) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldNotIn(FieldRefilledAt, vs...))
-}
-
-// RefilledAtGT applies the GT predicate on the "refilled_at" field.
-func RefilledAtGT(v time.Time) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldGT(FieldRefilledAt, v))
-}
-
-// RefilledAtGTE applies the GTE predicate on the "refilled_at" field.
-func RefilledAtGTE(v time.Time) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldGTE(FieldRefilledAt, v))
-}
-
-// RefilledAtLT applies the LT predicate on the "refilled_at" field.
-func RefilledAtLT(v time.Time) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldLT(FieldRefilledAt, v))
-}
-
-// RefilledAtLTE applies the LTE predicate on the "refilled_at" field.
-func RefilledAtLTE(v time.Time) predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldLTE(FieldRefilledAt, v))
-}
-
-// RefilledAtIsNil applies the IsNil predicate on the "refilled_at" field.
-func RefilledAtIsNil() predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldIsNull(FieldRefilledAt))
-}
-
-// RefilledAtNotNil applies the NotNil predicate on the "refilled_at" field.
-func RefilledAtNotNil() predicate.SendCapLimiter {
-	return predicate.SendCapLimiter(sql.FieldNotNull(FieldRefilledAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

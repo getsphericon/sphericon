@@ -6761,210 +6761,6 @@ func (m *BroadcastMutation) OldFromEmail(ctx context.Context) (v *emailaddress.A
 	return oldValue.FromEmail, nil
 }
 
-// OldSubject returns the old "subject" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldSubject(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldSubject is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldSubject requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSubject: %w", err)
-	}
-	return oldValue.Subject, nil
-}
-
-// OldPreviewText returns the old "preview_text" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldPreviewText(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldPreviewText is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldPreviewText requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPreviewText: %w", err)
-	}
-	return oldValue.PreviewText, nil
-}
-
-// OldStyle returns the old "style" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldStyle(ctx context.Context) (v *emailblocks.Style, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldStyle is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldStyle requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStyle: %w", err)
-	}
-	return oldValue.Style, nil
-}
-
-// OldFromName returns the old "from_name" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldFromName(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldFromName is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldFromName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFromName: %w", err)
-	}
-	return oldValue.FromName, nil
-}
-
-// OldText returns the old "text" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldText(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldText is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldText requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldText: %w", err)
-	}
-	return oldValue.Text, nil
-}
-
-// OldImageURL returns the old "image_url" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldImageURL(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldImageURL is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldImageURL requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldImageURL: %w", err)
-	}
-	return oldValue.ImageURL, nil
-}
-
-// OldButtons returns the old "buttons" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldButtons(ctx context.Context) (v []telegram.Button, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldButtons is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldButtons requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldButtons: %w", err)
-	}
-	return oldValue.Buttons, nil
-}
-
-// OldLinkPreview returns the old "link_preview" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldLinkPreview(ctx context.Context) (v bool, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldLinkPreview is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldLinkPreview requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLinkPreview: %w", err)
-	}
-	return oldValue.LinkPreview, nil
-}
-
-// OldUnsubscribeButton returns the old "unsubscribe_button" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldUnsubscribeButton(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldUnsubscribeButton is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldUnsubscribeButton requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUnsubscribeButton: %w", err)
-	}
-	return oldValue.UnsubscribeButton, nil
-}
-
-// OldLinkTracking returns the old "link_tracking" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldLinkTracking(ctx context.Context) (v bool, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldLinkTracking is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldLinkTracking requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLinkTracking: %w", err)
-	}
-	return oldValue.LinkTracking, nil
-}
-
-// OldBody returns the old "body" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldBody(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldBody is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldBody requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBody: %w", err)
-	}
-	return oldValue.Body, nil
-}
-
-// OldDoc returns the old "doc" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldDoc(ctx context.Context) (v json.RawMessage, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDoc is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDoc requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDoc: %w", err)
-	}
-	return oldValue.Doc, nil
-}
-
 // OldSegmentID returns the old "segment_id" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -7377,30 +7173,6 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldChannel(ctx)
 	case broadcast.FieldFromEmail:
 		return m.OldFromEmail(ctx)
-	case broadcast.FieldSubject:
-		return m.OldSubject(ctx)
-	case broadcast.FieldPreviewText:
-		return m.OldPreviewText(ctx)
-	case broadcast.FieldStyle:
-		return m.OldStyle(ctx)
-	case broadcast.FieldFromName:
-		return m.OldFromName(ctx)
-	case broadcast.FieldText:
-		return m.OldText(ctx)
-	case broadcast.FieldImageURL:
-		return m.OldImageURL(ctx)
-	case broadcast.FieldButtons:
-		return m.OldButtons(ctx)
-	case broadcast.FieldLinkPreview:
-		return m.OldLinkPreview(ctx)
-	case broadcast.FieldUnsubscribeButton:
-		return m.OldUnsubscribeButton(ctx)
-	case broadcast.FieldLinkTracking:
-		return m.OldLinkTracking(ctx)
-	case broadcast.FieldBody:
-		return m.OldBody(ctx)
-	case broadcast.FieldDoc:
-		return m.OldDoc(ctx)
 	case broadcast.FieldSegmentID:
 		return m.OldSegmentID(ctx)
 	case broadcast.FieldTopicID:
@@ -10201,23 +9973,6 @@ func (m *ConnectionMutation) OldReceptionVerificationEncrypted(ctx context.Conte
 	return oldValue.ReceptionVerificationEncrypted, nil
 }
 
-// OldLastStoreSyncAt returns the old "last_store_sync_at" field's value of the Connection entity.
-// If the Connection object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionMutation) OldLastStoreSyncAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldLastStoreSyncAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldLastStoreSyncAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastStoreSyncAt: %w", err)
-	}
-	return oldValue.LastStoreSyncAt, nil
-}
-
 // OldAuthorizationEncrypted returns the old "authorization_encrypted" field's value of the Connection entity.
 // If the Connection object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -10233,40 +9988,6 @@ func (m *ConnectionMutation) OldAuthorizationEncrypted(ctx context.Context) (v s
 		return v, fmt.Errorf("querying old value for OldAuthorizationEncrypted: %w", err)
 	}
 	return oldValue.AuthorizationEncrypted, nil
-}
-
-// OldGrantOperation returns the old "grant_operation" field's value of the Connection entity.
-// If the Connection object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionMutation) OldGrantOperation(ctx context.Context) (v string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldGrantOperation is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldGrantOperation requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGrantOperation: %w", err)
-	}
-	return oldValue.GrantOperation, nil
-}
-
-// OldGrantLeaseEndsAt returns the old "grant_lease_ends_at" field's value of the Connection entity.
-// If the Connection object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionMutation) OldGrantLeaseEndsAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldGrantLeaseEndsAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldGrantLeaseEndsAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGrantLeaseEndsAt: %w", err)
-	}
-	return oldValue.GrantLeaseEndsAt, nil
 }
 
 // OldField returns the old value of the field from the database. An error is
@@ -10312,14 +10033,8 @@ func (m *ConnectionMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldReceptionKey(ctx)
 	case connection.FieldReceptionVerificationEncrypted:
 		return m.OldReceptionVerificationEncrypted(ctx)
-	case connection.FieldLastStoreSyncAt:
-		return m.OldLastStoreSyncAt(ctx)
 	case connection.FieldAuthorizationEncrypted:
 		return m.OldAuthorizationEncrypted(ctx)
-	case connection.FieldGrantOperation:
-		return m.OldGrantOperation(ctx)
-	case connection.FieldGrantLeaseEndsAt:
-		return m.OldGrantLeaseEndsAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Connection field %s", name)
 }
@@ -10923,23 +10638,6 @@ func (m *ConnectionLimiterMutation) OldSentByHour(ctx context.Context) (v map[in
 	return oldValue.SentByHour, nil
 }
 
-// OldDayTokens returns the old "day_tokens" field's value of the ConnectionLimiter entity.
-// If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionLimiterMutation) OldDayTokens(ctx context.Context) (v *float64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDayTokens is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDayTokens requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDayTokens: %w", err)
-	}
-	return oldValue.DayTokens, nil
-}
-
 // OldRefilledAt returns the old "refilled_at" field's value of the ConnectionLimiter entity.
 // If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -10974,8 +10672,6 @@ func (m *ConnectionLimiterMutation) OldField(ctx context.Context, name string) (
 		return m.OldSecondTokens(ctx)
 	case connectionlimiter.FieldSentByHour:
 		return m.OldSentByHour(ctx)
-	case connectionlimiter.FieldDayTokens:
-		return m.OldDayTokens(ctx)
 	case connectionlimiter.FieldRefilledAt:
 		return m.OldRefilledAt(ctx)
 	}
@@ -28730,23 +28426,6 @@ func (m *OrderFactMutation) OldTotal(ctx context.Context) (v *decimal.Decimal, e
 	return oldValue.Total, nil
 }
 
-// OldAmount returns the old "amount" field's value of the OrderFact entity.
-// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OrderFactMutation) OldAmount(ctx context.Context) (v *int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
-	}
-	return oldValue.Amount, nil
-}
-
 // OldCurrency returns the old "currency" field's value of the OrderFact entity.
 // If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -28868,8 +28547,6 @@ func (m *OrderFactMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldKind(ctx)
 	case orderfact.FieldTotal:
 		return m.OldTotal(ctx)
-	case orderfact.FieldAmount:
-		return m.OldAmount(ctx)
 	case orderfact.FieldCurrency:
 		return m.OldCurrency(ctx)
 	case orderfact.FieldOccurredAt:
@@ -29405,23 +29082,6 @@ func (m *OrderMovementMutation) OldChange(ctx context.Context) (v decimal.Decima
 	return oldValue.Change, nil
 }
 
-// OldAmount returns the old "amount" field's value of the OrderMovement entity.
-// If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OrderMovementMutation) OldAmount(ctx context.Context) (v int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
-	}
-	return oldValue.Amount, nil
-}
-
 // OldOccurredAt returns the old "occurred_at" field's value of the OrderMovement entity.
 // If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -29460,8 +29120,6 @@ func (m *OrderMovementMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldCurrency(ctx)
 	case ordermovement.FieldChange:
 		return m.OldChange(ctx)
-	case ordermovement.FieldAmount:
-		return m.OldAmount(ctx)
 	case ordermovement.FieldOccurredAt:
 		return m.OldOccurredAt(ctx)
 	}
@@ -37081,40 +36739,6 @@ func (m *SendCapLimiterMutation) OldSentByHour(ctx context.Context) (v map[int64
 	return oldValue.SentByHour, nil
 }
 
-// OldDayTokens returns the old "day_tokens" field's value of the SendCapLimiter entity.
-// If the SendCapLimiter object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SendCapLimiterMutation) OldDayTokens(ctx context.Context) (v *float64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDayTokens is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDayTokens requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDayTokens: %w", err)
-	}
-	return oldValue.DayTokens, nil
-}
-
-// OldRefilledAt returns the old "refilled_at" field's value of the SendCapLimiter entity.
-// If the SendCapLimiter object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SendCapLimiterMutation) OldRefilledAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldRefilledAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldRefilledAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRefilledAt: %w", err)
-	}
-	return oldValue.RefilledAt, nil
-}
-
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -37128,10 +36752,6 @@ func (m *SendCapLimiterMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldWorkspaceID(ctx)
 	case sendcaplimiter.FieldSentByHour:
 		return m.OldSentByHour(ctx)
-	case sendcaplimiter.FieldDayTokens:
-		return m.OldDayTokens(ctx)
-	case sendcaplimiter.FieldRefilledAt:
-		return m.OldRefilledAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown SendCapLimiter field %s", name)
 }

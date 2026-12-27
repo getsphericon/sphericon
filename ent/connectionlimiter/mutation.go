@@ -21,8 +21,6 @@ type Mutation struct {
 	second_tokens     *float64
 	addsecond_tokens  *float64
 	sent_by_hour      *map[int64]int
-	day_tokens        *float64
-	addday_tokens     *float64
 	refilled_at       *time.Time
 	clearedFields     map[string]struct{}
 	workspace         *int64
@@ -207,59 +205,6 @@ func (m *Mutation) ResetSentByHour() {
 	delete(m.clearedFields, FieldSentByHour)
 }
 
-// SetDayTokens sets the "day_tokens" field.
-func (m *Mutation) SetDayTokens(f float64) {
-	m.day_tokens = &f
-	m.addday_tokens = nil
-}
-
-// DayTokens returns the value of the "day_tokens" field in the mutation.
-func (m *Mutation) DayTokens() (r float64, exists bool) {
-	v := m.day_tokens
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddDayTokens adds f to the "day_tokens" field.
-func (m *Mutation) AddDayTokens(f float64) {
-	if m.addday_tokens != nil {
-		*m.addday_tokens += f
-	} else {
-		m.addday_tokens = &f
-	}
-}
-
-// AddedDayTokens returns the value that was added to the "day_tokens" field in this mutation.
-func (m *Mutation) AddedDayTokens() (r float64, exists bool) {
-	v := m.addday_tokens
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (m *Mutation) ClearDayTokens() {
-	m.day_tokens = nil
-	m.addday_tokens = nil
-	m.clearedFields[FieldDayTokens] = struct{}{}
-}
-
-// DayTokensCleared returns if the "day_tokens" field was cleared in this mutation.
-func (m *Mutation) DayTokensCleared() bool {
-	_, ok := m.clearedFields[FieldDayTokens]
-	return ok
-}
-
-// ResetDayTokens resets all changes to the "day_tokens" field.
-func (m *Mutation) ResetDayTokens() {
-	m.day_tokens = nil
-	m.addday_tokens = nil
-	delete(m.clearedFields, FieldDayTokens)
-}
-
 // SetRefilledAt sets the "refilled_at" field.
 func (m *Mutation) SetRefilledAt(t time.Time) {
 	m.refilled_at = &t
@@ -367,7 +312,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -385,9 +330,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.sent_by_hour != nil {
 		fields = append(fields, FieldSentByHour)
-	}
-	if m.day_tokens != nil {
-		fields = append(fields, FieldDayTokens)
 	}
 	if m.refilled_at != nil {
 		fields = append(fields, FieldRefilledAt)
@@ -412,8 +354,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SecondTokens()
 	case FieldSentByHour:
 		return m.SentByHour()
-	case FieldDayTokens:
-		return m.DayTokens()
 	case FieldRefilledAt:
 		return m.RefilledAt()
 	}
@@ -474,13 +414,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSentByHour(v)
 		return nil
-	case FieldDayTokens:
-		v, ok := value.(float64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDayTokens(v)
-		return nil
 	case FieldRefilledAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -499,9 +432,6 @@ func (m *Mutation) AddedFields() []string {
 	if m.addsecond_tokens != nil {
 		fields = append(fields, FieldSecondTokens)
 	}
-	if m.addday_tokens != nil {
-		fields = append(fields, FieldDayTokens)
-	}
 	return fields
 }
 
@@ -512,8 +442,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldSecondTokens:
 		return m.AddedSecondTokens()
-	case FieldDayTokens:
-		return m.AddedDayTokens()
 	}
 	return nil, false
 }
@@ -530,13 +458,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddSecondTokens(v)
 		return nil
-	case FieldDayTokens:
-		v, ok := value.(float64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddDayTokens(v)
-		return nil
 	}
 	return fmt.Errorf("unknown ConnectionLimiter numeric field %s", name)
 }
@@ -550,9 +471,6 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldSentByHour) {
 		fields = append(fields, FieldSentByHour)
-	}
-	if m.FieldCleared(FieldDayTokens) {
-		fields = append(fields, FieldDayTokens)
 	}
 	return fields
 }
@@ -573,9 +491,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldSentByHour:
 		m.ClearSentByHour()
-		return nil
-	case FieldDayTokens:
-		m.ClearDayTokens()
 		return nil
 	}
 	return fmt.Errorf("unknown ConnectionLimiter nullable field %s", name)
@@ -602,9 +517,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSentByHour:
 		m.ResetSentByHour()
-		return nil
-	case FieldDayTokens:
-		m.ResetDayTokens()
 		return nil
 	case FieldRefilledAt:
 		m.ResetRefilledAt()

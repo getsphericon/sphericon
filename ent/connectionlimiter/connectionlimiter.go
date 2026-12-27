@@ -26,8 +26,6 @@ const (
 	FieldSecondTokens = "second_tokens"
 	// FieldSentByHour holds the string denoting the sent_by_hour field in the database.
 	FieldSentByHour = "sent_by_hour"
-	// FieldDayTokens holds the string denoting the day_tokens field in the database.
-	FieldDayTokens = "day_tokens"
 	// FieldRefilledAt holds the string denoting the refilled_at field in the database.
 	FieldRefilledAt = "refilled_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -68,11 +66,6 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for _, f := range [...]string{FieldDayTokens} {
-		if column == f {
 			return true
 		}
 	}
@@ -119,11 +112,6 @@ func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
 // BySecondTokens orders the results by the second_tokens field.
 func BySecondTokens(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSecondTokens, opts...).ToFunc()
-}
-
-// ByDayTokens orders the results by the day_tokens field.
-func ByDayTokens(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDayTokens, opts...).ToFunc()
 }
 
 // ByRefilledAt orders the results by the refilled_at field.

@@ -80,11 +80,6 @@ func SecondTokens(v float64) predicate.ConnectionLimiter {
 	return predicate.ConnectionLimiter(sql.FieldEQ(FieldSecondTokens, v))
 }
 
-// DayTokens applies equality check predicate on the "day_tokens" field. It's identical to DayTokensEQ.
-func DayTokens(v float64) predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldEQ(FieldDayTokens, v))
-}
-
 // RefilledAt applies equality check predicate on the "refilled_at" field. It's identical to RefilledAtEQ.
 func RefilledAt(v time.Time) predicate.ConnectionLimiter {
 	return predicate.ConnectionLimiter(sql.FieldEQ(FieldRefilledAt, v))
@@ -268,56 +263,6 @@ func SentByHourIsNil() predicate.ConnectionLimiter {
 // SentByHourNotNil applies the NotNil predicate on the "sent_by_hour" field.
 func SentByHourNotNil() predicate.ConnectionLimiter {
 	return predicate.ConnectionLimiter(sql.FieldNotNull(FieldSentByHour))
-}
-
-// DayTokensEQ applies the EQ predicate on the "day_tokens" field.
-func DayTokensEQ(v float64) predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldEQ(FieldDayTokens, v))
-}
-
-// DayTokensNEQ applies the NEQ predicate on the "day_tokens" field.
-func DayTokensNEQ(v float64) predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldNEQ(FieldDayTokens, v))
-}
-
-// DayTokensIn applies the In predicate on the "day_tokens" field.
-func DayTokensIn(vs ...float64) predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldIn(FieldDayTokens, vs...))
-}
-
-// DayTokensNotIn applies the NotIn predicate on the "day_tokens" field.
-func DayTokensNotIn(vs ...float64) predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldNotIn(FieldDayTokens, vs...))
-}
-
-// DayTokensGT applies the GT predicate on the "day_tokens" field.
-func DayTokensGT(v float64) predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldGT(FieldDayTokens, v))
-}
-
-// DayTokensGTE applies the GTE predicate on the "day_tokens" field.
-func DayTokensGTE(v float64) predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldGTE(FieldDayTokens, v))
-}
-
-// DayTokensLT applies the LT predicate on the "day_tokens" field.
-func DayTokensLT(v float64) predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldLT(FieldDayTokens, v))
-}
-
-// DayTokensLTE applies the LTE predicate on the "day_tokens" field.
-func DayTokensLTE(v float64) predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldLTE(FieldDayTokens, v))
-}
-
-// DayTokensIsNil applies the IsNil predicate on the "day_tokens" field.
-func DayTokensIsNil() predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldIsNull(FieldDayTokens))
-}
-
-// DayTokensNotNil applies the NotNil predicate on the "day_tokens" field.
-func DayTokensNotNil() predicate.ConnectionLimiter {
-	return predicate.ConnectionLimiter(sql.FieldNotNull(FieldDayTokens))
 }
 
 // RefilledAtEQ applies the EQ predicate on the "refilled_at" field.

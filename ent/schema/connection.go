@@ -67,17 +67,7 @@ func (Connection) Fields() []ent.Field {
 				Reason: "a hook's address names one Connection for ever: a key a discarded Connection held is never served again",
 			}),
 		field.String("reception_verification_encrypted").Optional().Sensitive(),
-		// The last release's column (ADR 0368): ConnectionSystemState holds it now.
-		field.Time("last_store_sync_at").Optional().Nillable().
-			Deprecated("moved to ConnectionSystemState").
-			Annotations(Attribute("read by the last release alone")),
 		field.String("authorization_encrypted").Sensitive(),
-		// The last release's columns (ADR 0368): ConnectionSystemState holds them now.
-		field.String("grant_operation").Optional().Sensitive().
-			Deprecated("moved to ConnectionSystemState"),
-		field.Time("grant_lease_ends_at").Optional().Nillable().
-			Deprecated("moved to ConnectionSystemState").
-			Annotations(Attribute("read by the last release alone")),
 	}
 }
 

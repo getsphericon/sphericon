@@ -34,30 +34,6 @@ const (
 	FieldChannel = "channel"
 	// FieldFromEmail holds the string denoting the from_email field in the database.
 	FieldFromEmail = "from_email"
-	// FieldSubject holds the string denoting the subject field in the database.
-	FieldSubject = "subject"
-	// FieldPreviewText holds the string denoting the preview_text field in the database.
-	FieldPreviewText = "preview_text"
-	// FieldStyle holds the string denoting the style field in the database.
-	FieldStyle = "style"
-	// FieldFromName holds the string denoting the from_name field in the database.
-	FieldFromName = "from_name"
-	// FieldText holds the string denoting the text field in the database.
-	FieldText = "text"
-	// FieldImageURL holds the string denoting the image_url field in the database.
-	FieldImageURL = "image_url"
-	// FieldButtons holds the string denoting the buttons field in the database.
-	FieldButtons = "buttons"
-	// FieldLinkPreview holds the string denoting the link_preview field in the database.
-	FieldLinkPreview = "link_preview"
-	// FieldUnsubscribeButton holds the string denoting the unsubscribe_button field in the database.
-	FieldUnsubscribeButton = "unsubscribe_button"
-	// FieldLinkTracking holds the string denoting the link_tracking field in the database.
-	FieldLinkTracking = "link_tracking"
-	// FieldBody holds the string denoting the body field in the database.
-	FieldBody = "body"
-	// FieldDoc holds the string denoting the doc field in the database.
-	FieldDoc = "doc"
 	// FieldSegmentID holds the string denoting the segment_id field in the database.
 	FieldSegmentID = "segment_id"
 	// FieldTopicID holds the string denoting the topic_id field in the database.
@@ -223,11 +199,6 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
-	for _, f := range [...]string{FieldSubject, FieldPreviewText, FieldStyle, FieldFromName, FieldText, FieldImageURL, FieldButtons, FieldLinkPreview, FieldUnsubscribeButton, FieldLinkTracking, FieldBody, FieldDoc} {
-		if column == f {
-			return true
-		}
-	}
 	return false
 }
 
@@ -324,51 +295,6 @@ func ByChannel(opts ...sql.OrderTermOption) OrderOption {
 // ByFromEmail orders the results by the from_email field.
 func ByFromEmail(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFromEmail, opts...).ToFunc()
-}
-
-// BySubject orders the results by the subject field.
-func BySubject(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSubject, opts...).ToFunc()
-}
-
-// ByPreviewText orders the results by the preview_text field.
-func ByPreviewText(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPreviewText, opts...).ToFunc()
-}
-
-// ByFromName orders the results by the from_name field.
-func ByFromName(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldFromName, opts...).ToFunc()
-}
-
-// ByText orders the results by the text field.
-func ByText(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldText, opts...).ToFunc()
-}
-
-// ByImageURL orders the results by the image_url field.
-func ByImageURL(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldImageURL, opts...).ToFunc()
-}
-
-// ByLinkPreview orders the results by the link_preview field.
-func ByLinkPreview(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLinkPreview, opts...).ToFunc()
-}
-
-// ByUnsubscribeButton orders the results by the unsubscribe_button field.
-func ByUnsubscribeButton(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldUnsubscribeButton, opts...).ToFunc()
-}
-
-// ByLinkTracking orders the results by the link_tracking field.
-func ByLinkTracking(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLinkTracking, opts...).ToFunc()
-}
-
-// ByBody orders the results by the body field.
-func ByBody(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldBody, opts...).ToFunc()
 }
 
 // BySegmentID orders the results by the segment_id field.

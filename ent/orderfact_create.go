@@ -99,20 +99,6 @@ func (_c *OrderFactCreate) SetNillableTotal(v *decimal.Decimal) *OrderFactCreate
 	return _c
 }
 
-// SetAmount sets the "amount" field.
-func (_c *OrderFactCreate) SetAmount(v int64) *OrderFactCreate {
-	_c.mutation.SetAmount(v)
-	return _c
-}
-
-// SetNillableAmount sets the "amount" field if the given value is not nil.
-func (_c *OrderFactCreate) SetNillableAmount(v *int64) *OrderFactCreate {
-	if v != nil {
-		_c.SetAmount(*v)
-	}
-	return _c
-}
-
 // SetCurrency sets the "currency" field.
 func (_c *OrderFactCreate) SetCurrency(v string) *OrderFactCreate {
 	_c.mutation.SetCurrency(v)
@@ -346,10 +332,6 @@ func (_c *OrderFactCreate) createSpec() (*OrderFact, *sqlgraph.CreateSpec) {
 		_spec.SetField(orderfact.FieldTotal, field.TypeOther, value)
 		_node.Total = &value
 	}
-	if value, ok := _c.mutation.Amount(); ok {
-		_spec.SetField(orderfact.FieldAmount, field.TypeInt64, value)
-		_node.Amount = &value
-	}
 	if value, ok := _c.mutation.Currency(); ok {
 		_spec.SetField(orderfact.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
@@ -489,9 +471,6 @@ func (u *OrderFactUpsertOne) UpdateNewValues() *OrderFactUpsertOne {
 		}
 		if _, exists := u.create.mutation.Total(); exists {
 			s.SetIgnore(orderfact.FieldTotal)
-		}
-		if _, exists := u.create.mutation.Amount(); exists {
-			s.SetIgnore(orderfact.FieldAmount)
 		}
 		if _, exists := u.create.mutation.Currency(); exists {
 			s.SetIgnore(orderfact.FieldCurrency)
@@ -755,9 +734,6 @@ func (u *OrderFactUpsertBulk) UpdateNewValues() *OrderFactUpsertBulk {
 			}
 			if _, exists := b.mutation.Total(); exists {
 				s.SetIgnore(orderfact.FieldTotal)
-			}
-			if _, exists := b.mutation.Amount(); exists {
-				s.SetIgnore(orderfact.FieldAmount)
 			}
 			if _, exists := b.mutation.Currency(); exists {
 				s.SetIgnore(orderfact.FieldCurrency)
