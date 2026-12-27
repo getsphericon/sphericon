@@ -90,9 +90,9 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 }
 
 // RefreshReadings reads what the Provider of the Connection id reports: about each sender that is
-// read on its own (senders.ReadSenders), and the quota of an email account (RefreshQuota).
-func (m *EmailProvider) RefreshReadings(ctx context.Context, s *ent.Scoped, id int64, senders *Module) error {
-	if _, err := senders.ReadSenders(ctx, s, id); err != nil {
+// read on its own (Module.ReadSenders), and the quota of an email account (RefreshQuota).
+func (m *EmailProvider) RefreshReadings(ctx context.Context, s *ent.Scoped, id int64) error {
+	if _, err := m.senders.ReadSenders(ctx, s, id); err != nil {
 		return err
 	}
 	return m.RefreshQuota(ctx, s, id)

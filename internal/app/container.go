@@ -1231,7 +1231,8 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.EmailProvider, error) {
 		return integrations.NewEmailProvider(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i),
+			do.MustInvoke[*integrations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Attention, error) {
 		return integrations.NewAttention(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*providercatalog.Module](i),

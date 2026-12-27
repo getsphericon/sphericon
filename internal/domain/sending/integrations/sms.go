@@ -95,8 +95,10 @@ func (m *Module) claimSender(ctx context.Context, s *ent.Scoped, id int64, plain
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return err
 	}
-	if stored.Channel == channels.WhatsApp {
+	switch stored.Channel {
+	case channels.WhatsApp:
 		return m.claimNumber(ctx, s, id, stored)
+	case channels.Email, channels.SMS, channels.Telegram:
 	}
 	if !stored.Claimed {
 		return nil

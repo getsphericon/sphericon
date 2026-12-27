@@ -5747,25 +5747,6 @@
     "title": "Establece tu contraseña",
     "verifying": "Confirmando tu correo…"
   },
-  "workspaceHold": {
-    "actionContact": "Para resolverlo, contacta con un propietario o administrador de este espacio de trabajo",
-    "actionLink": "Resolver",
-    "title": "El envío está retenido"
-  },
-  "workspaceMenu": {
-    "account": "Cuenta",
-    "accountErrorTitle": "No se pudo abrir la página de la cuenta",
-    "id": "ID: {{id}}",
-    "label": "Espacio de trabajo",
-    "workspaces": "Espacios de trabajo"
-  },
-  "workspaceSuspension": {
-    "appealAdmin": "Para apelar, contacta con tu administrador de Sphericon.",
-    "appealSupport": "Para apelar, escribe a {{email}}.",
-    "description": "El envío de correo saliente está suspendido para este espacio de trabajo. Las campañas programadas y las automatizaciones están en pausa y se reanudan cuando se levante la suspensión. Puedes seguir iniciando sesión y viendo tus datos.",
-    "reason": "Motivo: {{reason}}",
-    "title": "El envío está suspendido"
-  },
   "whatsappEditor": {
     "bodyValue": "Valor de {{placeholder}}",
     "buttonSuffix": "Final del enlace del botón «{{button}}»",
@@ -5784,5 +5765,24 @@
     "template": "Plantilla",
     "templatePlaceholder": "Elija una plantilla",
     "unavailable": "La plantilla {{name}} ({{language}}) ya no está disponible"
+  },
+  "workspaceHold": {
+    "actionContact": "Para resolverlo, contacta con un propietario o administrador de este espacio de trabajo",
+    "actionLink": "Resolver",
+    "title": "El envío está retenido"
+  },
+  "workspaceMenu": {
+    "account": "Cuenta",
+    "accountErrorTitle": "No se pudo abrir la página de la cuenta",
+    "id": "ID: {{id}}",
+    "label": "Espacio de trabajo",
+    "workspaces": "Espacios de trabajo"
+  },
+  "workspaceSuspension": {
+    "appealAdmin": "Para apelar, contacta con tu administrador de Sphericon.",
+    "appealSupport": "Para apelar, escribe a {{email}}.",
+    "description": "El envío de correo saliente está suspendido para este espacio de trabajo. Las campañas programadas y las automatizaciones están en pausa y se reanudan cuando se levante la suspensión. Puedes seguir iniciando sesión y viendo tus datos.",
+    "reason": "Motivo: {{reason}}",
+    "title": "El envío está suspendido"
   }
 }
