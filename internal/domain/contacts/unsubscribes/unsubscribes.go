@@ -158,11 +158,11 @@ type Change struct {
 }
 
 // The unique constraint of the Unsubscribe's table (ADR 0106): one opt-out per (Channel,
-// Destination, Sending source), which Add and AddSMS insert ON CONFLICT DO NOTHING and
+// Destination, Sending source), which Add and AddPhone insert ON CONFLICT DO NOTHING and
 // the Erasure's step (unsubscribesunchecked) rekeys to a hash only where no opt-out holds it.
 var _ = db.Declare(
 	db.Fault("unsubscribes_ws_channel_dest_source",
-		"Add and AddSMS insert ON CONFLICT (workspace_id, channel, destination, sending_source, automation_id, topic_id) DO NOTHING, and unsubscribesunchecked.EraseSMS rekeys a number to its hash under the Contact's Erasure only where no opt-out holds the hash"),
+		"Add and AddPhone insert ON CONFLICT (workspace_id, channel, destination, sending_source, automation_id, topic_id) DO NOTHING, and unsubscribesunchecked.ErasePhone rekeys a number to its hash under the Contact's Erasure only where no opt-out holds the hash"),
 )
 
 // Add writes o unless it stands already, and returns the id of the row it wrote, 0 when it wrote
@@ -398,8 +398,11 @@ func SourceOf(u *ent.Unsubscribe) (sendingsource.Source, error) {
 	return validation.SendingSourceOf(u.SendingSource, u.AutomationID, u.TopicID)
 }
 
-// AddSMSInput is a stop of a phone number from every text of the Workspace.
-type AddSMSInput struct {
+// AddPhoneInput is a stop of a phone number from every message of the Workspace on one of the
+// Channels keyed by a number.
+type AddPhoneInput struct {
+	// Channel is sms or whatsapp.
+	Channel channels.Channel
 	// Number is the phone number in E.164.
 	Number string
 	// Via is how the person stopped, which the Contact card shows.
@@ -408,21 +411,21 @@ type AddSMSInput struct {
 	At consentorder.Occurrence
 }
 
-// AddSMS records the Channel-wide opt-out of a phone number (scope `everything`, Channel `sms`, the
+// AddPhone records the Channel-wide opt-out of a phone number on in.Channel (scope `everything`, the
 // number in E.164), naming the Contact whose phone it is, unless it stands already (by the number
 // or by its hash), and returns the id of the row it wrote, 0 when it wrote none: a number already
 // opted out changes nothing, and keeps the way it first stopped. A stop older than the number's
 // opt-out state is superseded, as Add's.
-func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Change, error) {
+func (m *Module) AddPhone(ctx context.Context, s *ent.Scoped, in AddPhoneInput) (Change, error) {
 	number := in.Number
-	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{Key: consentstamps.Everything(channels.SMS, number), Fact: consentstamps.OptOut, Occurred: in.At, Refusal: true})
+	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{Key: consentstamps.Everything(in.Channel, number), Fact: consentstamps.OptOut, Occurred: in.At, Refusal: true})
 	if err != nil || !admitted {
 		return Change{Superseded: err == nil}, err
 	}
 	// The opt-out of an erased person is kept by the hash of the number (unsubscribesunchecked): a
 	// second row by the number itself would not conflict with it.
 	hashed, err := s.Unsubscribe().Query().Where(
-		unsubscribe.ChannelEQ(channels.SMS),
+		unsubscribe.ChannelEQ(in.Channel),
 		unsubscribe.DestinationEQ(phone.Hash(number)),
 		FromSource(sendingsource.Everything()),
 	).Exist(ctx)
@@ -434,7 +437,7 @@ func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Cha
 	}
 
 	create := s.Unsubscribe().Create().
-		SetChannel(channels.SMS).
+		SetChannel(in.Channel).
 		SetDestination(number).
 		SetSendingSource(sendingsource.KindEverything).
 		SetVia(in.Via)
@@ -447,16 +450,14 @@ func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Cha
 	case !ent.IsNotFound(err):
 		return Change{}, fmt.Errorf("find the number's contact: %w", err)
 	}
-	id, err := m.insertOrTakeOver(ctx, s, create, in.Via, everything(channels.SMS, number))
+	id, err := m.insertOrTakeOver(ctx, s, create, in.Via, everything(in.Channel, number))
 	return Change{ID: id, ContactID: holder}, err
 }
 
-// LiftSMS lifts the Channel-wide opt-out of a phone number: the person texted START, at at. Nothing
-// to lift is a no-op. It records no consent: the START's Confirmation is the caller's to record.
-// It reports an unadmitted return for a START older than the number's opt-out state: the
-// person stopped after it (ADR 0154).
-func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at consentorder.Occurrence) (Lift, error) {
-	return m.liftEverything(ctx, s, channels.SMS, number, at)
+// LiftPhone lifts the Channel-wide opt-out of a number on a phone Channel (SMS, WhatsApp): the
+// person texted a START at at. It is LiftTelegram on those Channels.
+func (m *Module) LiftPhone(ctx context.Context, s *ent.Scoped, channel channels.Channel, number string, at consentorder.Occurrence) (Lift, error) {
+	return m.liftEverything(ctx, s, channel, number, at)
 }
 
 // LiftEmailInput identifies an email return from the opt-out of everything.
@@ -498,9 +499,9 @@ func (m *Module) LiftEmail(ctx context.Context, s *ent.Scoped, in LiftEmailInput
 	return lift.Lifted, err
 }
 
-// SMSOptOut is the Channel-wide opt-out of a phone number, nil when it has none.
-func (m *Module) SMSOptOut(ctx context.Context, s *ent.Scoped, number string) (*ent.Unsubscribe, error) {
-	u, err := s.Unsubscribe().Query().Where(everything(channels.SMS, number)...).Order(ent.Asc(unsubscribe.FieldID)).First(ctx)
+// PhoneOptOut is the Channel-wide opt-out of a phone number on channel, nil when it has none.
+func (m *Module) PhoneOptOut(ctx context.Context, s *ent.Scoped, channel channels.Channel, number string) (*ent.Unsubscribe, error) {
+	u, err := s.Unsubscribe().Query().Where(everything(channel, number)...).Order(ent.Asc(unsubscribe.FieldID)).First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -510,16 +511,16 @@ func (m *Module) SMSOptOut(ctx context.Context, s *ent.Scoped, number string) (*
 	return u, nil
 }
 
-// SMSNumbersOf are the numbers of the SMS opt-outs that name the Contact: its phone's, and those of
+// PhoneNumbersOf are the numbers of the opt-outs on channel that name the Contact: its phone's, and those of
 // numbers it had before, which an Erasure keeps by their hash (unsubscribesunchecked).
-func (m *Module) SMSNumbersOf(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
+func (m *Module) PhoneNumbersOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, contactID int64) ([]string, error) {
 	numbers, err := s.Unsubscribe().Query().
-		Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.ContactID(contactID)).
+		Where(unsubscribe.ChannelEQ(channel), unsubscribe.ContactID(contactID)).
 		Unique(true).
 		Select(unsubscribe.FieldDestination).
 		Strings(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("list the contact's sms opt-outs: %w", err)
+		return nil, fmt.Errorf("list the contact's %s opt-outs: %w", channel, err)
 	}
 	return numbers, nil
 }

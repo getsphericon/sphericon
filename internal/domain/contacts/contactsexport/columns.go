@@ -41,6 +41,7 @@ const (
 	ColumnEmailChannel    Column = "emailChannel"
 	ColumnSMSChannel      Column = "smsChannel"
 	ColumnTelegramChannel Column = "telegramChannel"
+	ColumnWhatsAppChannel Column = "whatsappChannel"
 )
 
 // The headers of the export that are not a column's own name: a Custom field's is its key after
@@ -108,6 +109,7 @@ var channelOf = map[Column]channels.Channel{
 	ColumnEmailChannel:    channels.Email,
 	ColumnSMSChannel:      channels.SMS,
 	ColumnTelegramChannel: channels.Telegram,
+	ColumnWhatsAppChannel: channels.WhatsApp,
 }
 
 // known reports whether the contract has the column.
@@ -141,7 +143,7 @@ func newLayout(ctx context.Context, s *ent.Scoped, cols []Column) (layout, error
 			attr := attributes[col]
 			l.tags = l.tags || col == ColumnTags
 			l.cells = append(l.cells, cell{header: string(col), value: func(c *ent.Contact, _ eligibility.ContactStates) string { return attr(c) }})
-		case ColumnEmailChannel, ColumnSMSChannel, ColumnTelegramChannel:
+		case ColumnEmailChannel, ColumnSMSChannel, ColumnTelegramChannel, ColumnWhatsAppChannel:
 			l.states = true
 			l.cells = append(l.cells, channelCells(channelOf[col])...)
 		case ColumnCustomFields:

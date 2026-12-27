@@ -277,6 +277,9 @@ model ContactExportOutboundMessage {
   /** When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after */
   undeliveredAt: Timestamp | null;
 
+  /** When the person read the message (WhatsApp) */
+  readAt: Timestamp | null;
+
   /** The provider's error code of the undelivered report (Twilio's ErrorCode) */
   undeliveredCode: string | null;
 

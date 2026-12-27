@@ -32,8 +32,8 @@ import (
 // the person's double opt-in click records.
 
 var (
-	// ErrConfirmationChannel: a Confirmation is recorded by hand or by the API only on email and sms.
-	ErrConfirmationChannel = validation.RefuseField(fieldname.Channel, "consent: only email and sms take a recorded confirmation", i18n.ErrorsConfirmationChannel)
+	// ErrConfirmationChannel: a Confirmation is recorded by hand or by the API only on email, sms and whatsapp.
+	ErrConfirmationChannel = validation.RefuseField(fieldname.Channel, "consent: a telegram chat takes no recorded confirmation", i18n.ErrorsConfirmationChannel)
 	// ErrWordingEmpty, ErrSourceEmpty, ErrBrandEmpty: the evidence lacks a part.
 	ErrWordingEmpty = validation.RefuseField(fieldname.Wording, "consent: wording must not be empty", i18n.ErrorsConsentWordingEmpty)
 	ErrSourceEmpty  = validation.RefuseField(fieldname.Source, "consent: source must not be empty", i18n.ErrorsConsentSourceEmpty)
@@ -54,7 +54,8 @@ type ConfirmInput struct {
 	Evidence    Evidence
 }
 
-// Confirm records consent a destination gave outside sphericon on email or sms, with its
+// Confirm records consent a destination gave outside sphericon on email, sms or
+// whatsapp, with its
 // evidence, as an imported Confirmation (ADR 0077, ADR 0138), and returns the Confirmation that
 // stands: a stronger one already on the destination stays. A Telegram chat is its own opt-in and
 // takes none. It never lifts an opt-out (ADR 0121). The consent occurred when its evidence says,
@@ -86,12 +87,10 @@ func confirmable(channel channels.Channel, raw string) (string, error) {
 		return "", err
 	}
 	switch channel {
-	case channels.Email, channels.SMS:
+	case channels.Email, channels.SMS, channels.WhatsApp:
 		return unsubscribes.Destination(channel, raw)
 	case channels.Telegram:
 		// A Binding is Telegram's opt-in.
-	case channels.WhatsApp:
-		// No WhatsApp Confirmation is recorded yet.
 	}
 	return "", ErrConfirmationChannel
 }
@@ -160,35 +159,47 @@ func missingDestination(channel channels.Channel) error {
 	return ErrConfirmationChannel
 }
 
-// StartSMSIn reads a START the number texted, which occurred at the given time (ADR 0077): it lifts
-// the number's opt-out and records a Confirmation with provenance keyword, since the person asked
-// to receive again, inside the bus transaction s is bound to. A stronger Confirmation already on
-// the number stays (recordIn), so a repeated START records nothing twice. The Confirmation names
-// the Contact whose phone the number is, when there is one; a START creates no Contact. A START
-// that occurred before the number's opt-out state (the person stopped later) lifts nothing,
+// StartPhoneIn reads a START the number texted on a phone Channel, which occurred at the given
+// time (ADR 0077): it lifts the number's opt-out and records a Confirmation with provenance keyword,
+// since the person asked to receive again, inside the bus transaction s is bound to. A stronger
+// Confirmation already on the number stays (recordIn), so a repeated START records nothing twice.
+// The Confirmation names the Contact whose phone the number is, when there is one; a START creates
+// no Contact. On WhatsApp a lifted opt-out of a Contact's number is its whatsapp.resubscribed. A
+// START that occurred before the number's opt-out state (the person stopped later) lifts nothing,
 // records nothing and reports false (ADR 0154).
-func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, at consentorder.Occurrence) (bool, error) {
+func (m *Module) StartPhoneIn(ctx context.Context, s *ent.Scoped, channel channels.Channel, number, dedupID string, at consentorder.Occurrence) (bool, error) {
 	number, err := unsubscribes.SMSNumber(number)
 	if err != nil {
 		return false, err
 	}
-	lift, err := m.unsubs.LiftSMS(ctx, s, number, at)
+	lift, err := m.unsubs.LiftPhone(ctx, s, channel, number, at)
 	if err != nil || !lift.Admitted {
 		return false, err
 	}
-	holder, err := m.holderOf(ctx, s, channels.SMS, number)
+	holder, err := m.holderOf(ctx, s, channel, number)
 	if err != nil {
 		return false, err
 	}
 	_, err = m.recordIn(ctx, s, grant{
-		channel: channels.SMS, destination: number, provenance: provenance.Keyword,
+		channel: channel, destination: number, provenance: provenance.Keyword,
 		contactID: holder, held: true, at: at, liftedRefusal: &lift.Lifted,
 	})
-	if errors.Is(err, ErrSuperseded) {
-		// The opt-out lifted, but a withdrawal later than the START keeps the number unconfirmed.
+	// ErrSuperseded: the opt-out lifted, but a withdrawal later than the START keeps the number
+	// unconfirmed.
+	if err != nil && !errors.Is(err, ErrSuperseded) {
+		return true, err
+	}
+	if channel != channels.WhatsApp || !lift.Lifted || holder == 0 {
 		return true, nil
 	}
-	return true, err
+	c, err := s.Contact().Get(ctx, holder)
+	if err != nil {
+		return true, fmt.Errorf("read the resubscribed contact: %w", err)
+	}
+	return true, m.bus.PublishIn(ctx, s, &contactevents.WhatsAppResubscribed{
+		WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
+		Via: events.UnsubscribedByKeyword, ObservedAt: at.At, DedupID: dedupID,
+	})
 }
 
 // holderOf is the id of the Contact whose address (on email) or phone (on sms) destination is, 0
@@ -233,14 +244,14 @@ func (m *Module) ReadContactSMS(ctx context.Context, s *ent.Scoped, contactID in
 	if err != nil && !ent.IsNotFound(err) {
 		return ContactSMS{}, err
 	}
-	stop, err := m.unsubs.SMSOptOut(ctx, s, number)
+	stop, err := m.unsubs.PhoneOptOut(ctx, s, channels.SMS, number)
 	if err != nil {
 		return ContactSMS{}, err
 	}
 	if stop == nil {
 		return out, nil
 	}
-	// Every SMS opt-out is recorded with its way (unsubscribes' AddSMS), and when it occurred by
+	// Every SMS opt-out is recorded with its way (unsubscribes' AddPhone), and when it occurred by
 	// its stamp (ADR 0154): an imported one at the time the import states, not when it was written.
 	stamp, err := m.stamps.Stamp(ctx, s, consentstamps.Everything(channels.SMS, number))
 	if err != nil {

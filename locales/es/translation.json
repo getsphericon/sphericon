@@ -1009,7 +1009,7 @@
       "reviewSettings": "Revisar eventos de salida y objetivo"
     },
     "recordOptOut": {
-      "everythingOnly": "SMS y Telegram solo admiten la baja de todo",
+      "everythingOnly": "SMS, Telegram y WhatsApp solo admiten la baja de todo",
       "sourceHint": "De qué se da de baja el contacto. Los pasos de correo afectados se omiten. Un evento de salida coincidente termina la inscripción."
     },
     "removeConfirm": "Quitar",
@@ -2204,7 +2204,8 @@
       "tags": "Etiquetas",
       "telegramChannel": "Telegram",
       "timeZone": "Zona horaria",
-      "updatedAt": "Actualizado"
+      "updatedAt": "Actualizado",
+      "whatsappChannel": "WhatsApp"
     },
     "errorTitle": "No se pudieron exportar los contactos",
     "filteredDescription": "Los contactos que muestra ahora la lista, una fila por contacto, con las columnas que elijas. El enlace al archivo funciona una sola vez, durante un minuto.",
@@ -2564,7 +2565,10 @@
     "trackingState": "Seguimiento",
     "trackingTitle": "Seguimiento de actividad",
     "updatedAt": "Actualizado el",
-    "updatedSinceFilter": "Actualizados desde"
+    "updatedSinceFilter": "Actualizados desde",
+    "whatsappNoConsent": "No hay consentimiento de WhatsApp registrado. No se envían mensajes de WhatsApp a este número.",
+    "whatsappOptedOut": "Se dio de baja de WhatsApp el {{at}}. No se envían mensajes de WhatsApp a este número.",
+    "whatsappTitle": "WhatsApp"
   },
   "createWorkspace": {
     "errorTitle": "No se pudo crear el espacio de trabajo",
@@ -2740,7 +2744,14 @@
     "telegramReceived": "Envió un mensaje de Telegram",
     "telegramResubscribed": "Volvió a Telegram",
     "telegramUnbound": "Chat de Telegram desvinculado",
-    "telegramUnsubscribed": "Se dio de baja de Telegram"
+    "telegramUnsubscribed": "Se dio de baja de Telegram",
+    "whatsappConfirmed": "Confirmó la suscripción por WhatsApp",
+    "whatsappEngagementTrackingDenied": "Rechazó el seguimiento de clics de WhatsApp",
+    "whatsappEngagementTrackingGranted": "Aceptó el seguimiento de clics de WhatsApp",
+    "whatsappRead": "Leyó un mensaje de WhatsApp",
+    "whatsappReceived": "Envió un mensaje de WhatsApp",
+    "whatsappResubscribed": "Volvió a WhatsApp",
+    "whatsappUnsubscribed": "Se dio de baja de WhatsApp"
   },
   "eventRows": {
     "allBroadcasts": "todas las campañas",
@@ -3711,7 +3722,7 @@
     "recordOptOut": {
       "automationLabel": "Automatización",
       "channelLabel": "Canal",
-      "sourceHint": "De qué se da de baja el contacto. SMS y Telegram solo admiten la baja de todo. Nada de lo que hace una regla levanta una baja: solo la persona puede hacerlo.",
+      "sourceHint": "De qué se da de baja el contacto. SMS, Telegram y WhatsApp solo admiten la baja de todo. Nada de lo que hace una regla levanta una baja: solo la persona puede hacerlo.",
       "sourceLabel": "Se da de baja de",
       "sources": {
         "automation": "Una automatización",
@@ -4581,7 +4592,9 @@
         "body": "Sphericon no pudo definir a dónde envía {{provider}} las respuestas y los informes de entrega de este remitente. En la consola de {{provider}}, pega esta dirección como webhook de mensajes entrantes y como callback de estado, con el método POST.",
         "none": "Este remitente no tiene callbacks en {{provider}}: no recibe respuestas ni informes de entrega.",
         "registered": "Callbacks de entrega registrados en {{provider}}",
-        "title": "Callbacks sin configurar"
+        "title": "Callbacks sin configurar",
+        "verifyBody": "Sphericon no pudo definir a dónde envía {{provider}} las respuestas y los informes de entrega de este número. En la consola de {{provider}}, pega esta dirección como URL de devolución de llamada del webhook y el token de abajo como token de verificación.",
+        "verifyToken": "Token de verificación"
       },
       "throughput": {
         "perSecond_one": "{{count, number}} mensaje por segundo",

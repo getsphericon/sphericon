@@ -3075,6 +3075,7 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 	siteapiSiteContactListItem.EmailState = c.ChannelStateToResource(source.EmailState)
 	siteapiSiteContactListItem.SMSState = c.ChannelStateToResource(source.SMSState)
 	siteapiSiteContactListItem.TelegramState = c.ChannelStateToResource(source.TelegramState)
+	siteapiSiteContactListItem.WhatsappState = c.ChannelStateToResource(source.WhatsappState)
 	return siteapiSiteContactListItem
 }
 func (c *ConverterImpl) ContactTagCountsListPage(source pagination.Page[contacts.TagCount]) *site.SiteContactTagCountsListOK {
@@ -4285,6 +4286,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	siteapiSiteGenericConfig.Values = c.mapStringStringToSiteapiSiteSenderValues(source.Values)
 	siteapiSiteGenericConfig.Address = source.Address
 	siteapiSiteGenericConfig.CallbackSetup = optCallbackSetup(c, source.CallbackSetup)
+	siteapiSiteGenericConfig.VerifyToken = optNonEmpty(source.VerifyToken)
 	return siteapiSiteGenericConfig
 }
 func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {
@@ -5531,6 +5533,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) sit
 		siteapiContactExportOutboundMessage.DeliveredAt = nilTimestamp((*source).DeliveredAt)
 		siteapiContactExportOutboundMessage.BouncedAt = nilTimestamp((*source).BouncedAt)
 		siteapiContactExportOutboundMessage.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
+		siteapiContactExportOutboundMessage.ReadAt = nilTimestamp((*source).ReadAt)
 		siteapiContactExportOutboundMessage.UndeliveredCode = site.NewNilStringFromPtr((*source).UndeliveredCode)
 		siteapiContactExportOutboundMessage.ContentRefusedAt = nilTimestamp((*source).ContentRefusedAt)
 		siteapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)

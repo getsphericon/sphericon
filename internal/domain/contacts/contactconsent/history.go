@@ -166,11 +166,12 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 		Where(isConsentFact(), event.Or(
 			event.ContactID(c.ID),
 			event.EmailIn(emailsOf(r.destinations[channels.Email])...),
-			event.PhoneIn(destinationsOf(r.destinations[channels.SMS])...),
+			event.PhoneIn(append(destinationsOf(r.destinations[channels.SMS]), destinationsOf(r.destinations[channels.WhatsApp])...)...),
 			func(sel *sql.Selector) { sel.Where(sql.In(sel.C(event.FieldEmail), ownEvents(event.FieldEmail))) },
 			func(sel *sql.Selector) { sel.Where(sql.In(sel.C(event.FieldPhone), ownEvents(event.FieldPhone))) },
 			func(sel *sql.Selector) { sel.Where(namedByRows(sel, c.ID, event.FieldEmail, channels.Email)) },
 			func(sel *sql.Selector) { sel.Where(namedByRows(sel, c.ID, event.FieldPhone, channels.SMS)) },
+			func(sel *sql.Selector) { sel.Where(namedByRows(sel, c.ID, event.FieldPhone, channels.WhatsApp)) },
 		)).
 		Order(ent.Asc(event.FieldOccurredAt), ent.Asc(event.FieldID)).
 		All(ctx)

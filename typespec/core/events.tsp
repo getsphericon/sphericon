@@ -15,6 +15,7 @@ enum ReservedActionPrefix {
   automation: "automation.",
   telegram: "telegram.",
   sms: "sms.",
+  whatsapp: "whatsapp.",
   message: "message.",
   onsiteForm: "onsite_form.",
   audit: "audit.",
@@ -125,6 +126,27 @@ enum SystemEventAction {
   /** The Contact's number opted out of the Workspace's SMS marketing */
   smsUnsubscribed: "sms.unsubscribed",
 
+  /** The Contact sent a message to a WhatsApp Integration's number */
+  whatsappReceived: "whatsapp.received",
+
+  /** The person read a WhatsApp message; it is no open (ADR 0079) */
+  whatsappRead: "whatsapp.read",
+
+  /** The Contact's phone number holds a WhatsApp Confirmation (ADR 0077) */
+  whatsappConfirmed: "whatsapp.confirmed",
+
+  /** The Contact's number opted out of the Workspace's WhatsApp marketing */
+  whatsappUnsubscribed: "whatsapp.unsubscribed",
+
+  /** The Contact's number returned to the Workspace's WhatsApp marketing after an opt-out */
+  whatsappResubscribed: "whatsapp.resubscribed",
+
+  /** The Contact's WhatsApp number agreed to have its link clicks tracked */
+  whatsappEngagementTrackingGranted: "whatsapp.engagement_tracking_granted",
+
+  /** The Contact's WhatsApp number refused to have its link clicks tracked */
+  whatsappEngagementTrackingDenied: "whatsapp.engagement_tracking_denied",
+
   /** The Contact's email address agreed to have its opens and clicks tracked */
   emailEngagementTrackingGranted: "email.engagement_tracking_granted",
 
@@ -163,16 +185,10 @@ enum ChannelStateChannel {
   telegram,
   whatsapp,
 }
-/** The Channels a message is sent on */
-enum MessageSendChannel {
-  email,
-  sms,
-  telegram,
-  whatsapp,
-}
 enum MessageDeliveryChannel {
   email,
   sms,
+  whatsapp,
 }
 
 model SystemEventOf<Action extends SystemEventAction, Channel, Properties> {
@@ -191,42 +207,42 @@ model MessageDeliveredHistoryEvent is SystemEventOf<
 @systemEvent(messageUndeliveredPolicy)
 model MessageUndeliveredHistoryEvent is SystemEventOf<
   SystemEventAction.messageUndelivered,
-  "sms",
+  "sms" | "whatsapp",
   MessageDeliveryEventProperties
 >;
 
 @systemEvent(messageClickedPolicy)
 model MessageClickedHistoryEvent is SystemEventOf<
   SystemEventAction.messageClicked,
-  MessageSendChannel,
+  ChannelStateChannel,
   MessageClickEventProperties
 >;
 
 @systemEvent(messageSentPolicy)
 model MessageSentHistoryEvent is SystemEventOf<
   SystemEventAction.messageSent,
-  MessageSendChannel,
+  ChannelStateChannel,
   MessageOutcomeEventProperties
 >;
 
 @systemEvent(messageSkippedPolicy)
 model MessageSkippedHistoryEvent is SystemEventOf<
   SystemEventAction.messageSkipped,
-  MessageSendChannel,
+  ChannelStateChannel,
   MessageOutcomeEventProperties
 >;
 
 @systemEvent(messageFailedPolicy)
 model MessageFailedHistoryEvent is SystemEventOf<
   SystemEventAction.messageFailed,
-  MessageSendChannel,
+  ChannelStateChannel,
   MessageOutcomeEventProperties
 >;
 
 @systemEvent(messageUnconfirmedPolicy)
 model MessageUnconfirmedHistoryEvent is SystemEventOf<
   SystemEventAction.messageUnconfirmed,
-  MessageSendChannel,
+  ChannelStateChannel,
   MessageOutcomeEventProperties
 >;
 
@@ -433,6 +449,55 @@ model SmsUnsubscribedHistoryEvent is SystemEventOf<
   SmsOptOutEventProperties
 >;
 
+@systemEvent(whatsappReceivedPolicy)
+model WhatsappReceivedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappReceived,
+  "whatsapp",
+  InboundEventProperties
+>;
+
+@systemEvent(whatsappReadPolicy)
+model WhatsappReadHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappRead,
+  "whatsapp",
+  MessageDeliveryEventProperties
+>;
+
+@systemEvent(whatsappConfirmedPolicy)
+model WhatsappConfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappConfirmed,
+  "whatsapp",
+  WhatsappConfirmationEventProperties
+>;
+
+@systemEvent(whatsappUnsubscribedPolicy)
+model WhatsappUnsubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappUnsubscribed,
+  "whatsapp",
+  WhatsappOptOutEventProperties
+>;
+
+@systemEvent(whatsappResubscribedPolicy)
+model WhatsappResubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappResubscribed,
+  "whatsapp",
+  WhatsappReturnEventProperties
+>;
+
+@systemEvent(whatsappEngagementTrackingGrantedPolicy)
+model WhatsappEngagementTrackingGrantedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappEngagementTrackingGranted,
+  "whatsapp",
+  TrackingDecisionEventProperties
+>;
+
+@systemEvent(whatsappEngagementTrackingDeniedPolicy)
+model WhatsappEngagementTrackingDeniedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappEngagementTrackingDenied,
+  "whatsapp",
+  TrackingDecisionEventProperties
+>;
+
 @systemEvent(emailEngagementTrackingGrantedPolicy)
 model EmailEngagementTrackingGrantedHistoryEvent is SystemEventOf<
   SystemEventAction.emailEngagementTrackingGranted,
@@ -492,7 +557,7 @@ model ContactConsentSupersededHistoryEvent is SystemEventOf<
 @systemEvent(contactOptOutsCarriedPolicy)
 model ContactOptOutsCarriedHistoryEvent is SystemEventOf<
   SystemEventAction.contactOptOutsCarried,
-  "email" | "sms",
+  "email" | "sms" | "whatsapp",
   null
 >;
 
@@ -621,6 +686,21 @@ model SmsConfirmationEventProperties {
   liftedRefusal: boolean;
 }
 
+model WhatsappOptOutEventProperties {
+  via: string;
+  scope: string;
+}
+
+model WhatsappReturnEventProperties {
+  source: string;
+  via: string;
+}
+
+model WhatsappConfirmationEventProperties {
+  provenance: string;
+  liftedRefusal: boolean;
+}
+
 model SmsOptOutEventProperties {
   via: string;
 }
@@ -683,6 +763,13 @@ union SystemHistoryEvent {
   `sms.engagement_tracking_denied`: SmsEngagementTrackingDeniedHistoryEvent,
   `telegram.engagement_tracking_granted`: TelegramEngagementTrackingGrantedHistoryEvent,
   `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedHistoryEvent,
+  `whatsapp.received`: WhatsappReceivedHistoryEvent,
+  `whatsapp.read`: WhatsappReadHistoryEvent,
+  `whatsapp.confirmed`: WhatsappConfirmedHistoryEvent,
+  `whatsapp.unsubscribed`: WhatsappUnsubscribedHistoryEvent,
+  `whatsapp.resubscribed`: WhatsappResubscribedHistoryEvent,
+  `whatsapp.engagement_tracking_granted`: WhatsappEngagementTrackingGrantedHistoryEvent,
+  `whatsapp.engagement_tracking_denied`: WhatsappEngagementTrackingDeniedHistoryEvent,
   `email.resubscribed`: EmailResubscribedHistoryEvent,
   `contact.consent_superseded`: ContactConsentSupersededHistoryEvent,
   `contact.opt_outs_carried`: ContactOptOutsCarriedHistoryEvent,

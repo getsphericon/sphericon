@@ -53,14 +53,14 @@ func TestThePageReadsEachChannelStateFromTheConsentRead(t *testing.T) {
 		"unconfirmed":          siteStatesOf(t, c, fixtures.VantageUnconfirmedID),
 	}
 
-	email, sms, telegram := siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram
+	email, sms, telegram, whatsapp := siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram, siteapi.ChannelStateChannelWhatsapp
 	assert.Equal(t, map[string]map[siteapi.ChannelStateChannel]siteapi.ChannelState{
-		"reachable":            {email: siteapi.ChannelStateMayReceive, sms: siteapi.ChannelStateMayReceive, telegram: siteapi.ChannelStateMayReceive},
-		"suppressed":           {email: siteapi.ChannelStateSuppressed, sms: siteapi.ChannelStateSuppressed, telegram: siteapi.ChannelStateSuppressed},
-		"opted out everything": {email: siteapi.ChannelStateOptedOut, sms: siteapi.ChannelStateOptedOut, telegram: siteapi.ChannelStateOptedOut},
+		"reachable":            {email: siteapi.ChannelStateMayReceive, sms: siteapi.ChannelStateMayReceive, telegram: siteapi.ChannelStateMayReceive, whatsapp: siteapi.ChannelStateNeedsConfirmation},
+		"suppressed":           {email: siteapi.ChannelStateSuppressed, sms: siteapi.ChannelStateSuppressed, telegram: siteapi.ChannelStateSuppressed, whatsapp: siteapi.ChannelStateNeedsConfirmation},
+		"opted out everything": {email: siteapi.ChannelStateOptedOut, sms: siteapi.ChannelStateOptedOut, telegram: siteapi.ChannelStateOptedOut, whatsapp: siteapi.ChannelStateNeedsConfirmation},
 		"opted out broadcasts": {email: siteapi.ChannelStateOptedOut, telegram: siteapi.ChannelStateOptedOut},
 		"opted out automation": {email: siteapi.ChannelStateMayReceive, telegram: siteapi.ChannelStateMayReceive},
-		"unconfirmed":          {email: siteapi.ChannelStateNeedsConfirmation, sms: siteapi.ChannelStateNeedsConfirmation},
+		"unconfirmed":          {email: siteapi.ChannelStateNeedsConfirmation, sms: siteapi.ChannelStateNeedsConfirmation, whatsapp: siteapi.ChannelStateNeedsConfirmation},
 	}, states)
 }
 

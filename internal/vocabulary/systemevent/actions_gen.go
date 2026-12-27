@@ -42,6 +42,13 @@ const (
 	SmsReceived                       = "sms.received"
 	SmsConfirmed                      = "sms.confirmed"
 	SmsUnsubscribed                   = "sms.unsubscribed"
+	WhatsappReceived                  = "whatsapp.received"
+	WhatsappRead                      = "whatsapp.read"
+	WhatsappConfirmed                 = "whatsapp.confirmed"
+	WhatsappUnsubscribed              = "whatsapp.unsubscribed"
+	WhatsappResubscribed              = "whatsapp.resubscribed"
+	WhatsappEngagementTrackingGranted = "whatsapp.engagement_tracking_granted"
+	WhatsappEngagementTrackingDenied  = "whatsapp.engagement_tracking_denied"
 	EmailEngagementTrackingGranted    = "email.engagement_tracking_granted"
 	EmailEngagementTrackingDenied     = "email.engagement_tracking_denied"
 	SmsEngagementTrackingGranted      = "sms.engagement_tracking_granted"
@@ -91,6 +98,13 @@ var Actions = []string{
 	SmsReceived,
 	SmsConfirmed,
 	SmsUnsubscribed,
+	WhatsappReceived,
+	WhatsappRead,
+	WhatsappConfirmed,
+	WhatsappUnsubscribed,
+	WhatsappResubscribed,
+	WhatsappEngagementTrackingGranted,
+	WhatsappEngagementTrackingDenied,
 	EmailEngagementTrackingGranted,
 	EmailEngagementTrackingDenied,
 	SmsEngagementTrackingGranted,

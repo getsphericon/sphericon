@@ -373,6 +373,7 @@ type Inputs interface {
 	// An import row: the Contact it asserts, the Tags it adds and the email, SMS and Engagement
 	// tracking consent it carries.
 	// goverter:map . UpsertInput
+	// goverter:map WhatsappConsent WhatsAppConsent
 	ContactIntake(source externalapi.UpsertContactInput) contacts.IntakeInput
 	ContactIntakes(source []externalapi.UpsertContactInput) []contacts.IntakeInput
 
@@ -519,6 +520,7 @@ type Inputs interface {
 	// goverter:enum:transform value
 	EngagementTrackingState(source externalapi.EngagementTrackingState) trackingconsent.State
 	// The Engagement tracking consent a batch item carries.
+	// goverter:map Whatsapp WhatsApp
 	ContactEngagementTracking(source externalapi.ContactEngagementTrackingInput) engagementtracking.ContactObservations
 	EngagementTrackingObservation(source externalapi.EngagementTrackingObservationInput) engagementtracking.Observation
 	// Where an email Broadcast's Test send goes. OnlyTo is the handler's to set (ADR 0132).
@@ -530,15 +532,17 @@ type Inputs interface {
 	WhatsAppHeaderMedia(source externalapi.WhatsAppHeaderMedia) outboundmessages.WhatsAppMedia
 	// goverter:enum:transform value
 	WhatsAppMediaKind(source externalapi.WhatsAppMediaKind) messaging.WhatsAppMediaKind
-	// Where a WhatsApp Test send goes. EmailOnly is the handler's to set (ADR 0132).
+	// The Test send of a WhatsApp message. The Integration is the path's and EmailOnly the handler's
+	// to set (ADR 0132).
+	// goverter:ignore IntegrationID
 	// goverter:ignore EmailOnly
-	WhatsAppTestAddress(source *externalapi.TestSendWhatsAppInput) outboundmessages.WhatsAppTestAddress
+	SendWhatsAppTest(source *externalapi.TestSendWhatsAppInput) outboundmessages.SendWhatsAppTestInput
 	// Where an SMS Broadcast's Test send goes. EmailOnly is the handler's to set (ADR 0132).
 	// goverter:ignore EmailOnly
 	SMSTestAddress(source *externalapi.TestSendSMSBroadcastInput) outboundmessages.SMSTestAddress
 }
 
-// consentIn is the email or SMS consent a batch item carries, nil when it carries none.
+// consentIn is the email, SMS or WhatsApp consent a batch item carries, nil when it carries none.
 func consentIn(c Inputs, o externalapi.OptImportedConsentEvidence) *confirmations.Evidence {
 	return convert.PtrVia(o, c.ConsentEvidence)
 }

@@ -61,10 +61,9 @@ type hooked struct {
 // down, or a manifest that does not parse, is an error the caller sees.
 func (m *Module) genericKind(ctx context.Context, provider providers.ID, channel channels.Channel) (providerKind, error) {
 	var kind providerKind
-	if channel.SetsUpSMSAccount() {
-		// An SMS sender claims its number and points the Provider's callbacks at the hook itself
-		// (ADR 0308), through the same ConfigureHook operation, with the outcome stored as its
-		// Callback setup.
+	if channel.KeepsCallbackSetup() {
+		// A phone number's callbacks are pointed at its hook by the number (ADR 0308), through the
+		// same ConfigureHook operation, with the outcome stored as its Callback setup.
 		return kind, nil
 	}
 	use, err := m.providerCatalog.SenderUse(ctx, provider, channel)

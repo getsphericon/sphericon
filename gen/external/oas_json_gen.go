@@ -10272,6 +10272,16 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionSMSConfirmed
 	case AutomationExitActionSMSUnsubscribed:
 		*s = AutomationExitActionSMSUnsubscribed
+	case AutomationExitActionWhatsappReceived:
+		*s = AutomationExitActionWhatsappReceived
+	case AutomationExitActionWhatsappConfirmed:
+		*s = AutomationExitActionWhatsappConfirmed
+	case AutomationExitActionWhatsappUnsubscribed:
+		*s = AutomationExitActionWhatsappUnsubscribed
+	case AutomationExitActionWhatsappEngagementTrackingGranted:
+		*s = AutomationExitActionWhatsappEngagementTrackingGranted
+	case AutomationExitActionWhatsappEngagementTrackingDenied:
+		*s = AutomationExitActionWhatsappEngagementTrackingDenied
 	case AutomationExitActionEmailEngagementTrackingGranted:
 		*s = AutomationExitActionEmailEngagementTrackingGranted
 	case AutomationExitActionEmailEngagementTrackingDenied:
@@ -11328,6 +11338,16 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionSMSConfirmed
 	case AutomationGoalActionSMSUnsubscribed:
 		*s = AutomationGoalActionSMSUnsubscribed
+	case AutomationGoalActionWhatsappReceived:
+		*s = AutomationGoalActionWhatsappReceived
+	case AutomationGoalActionWhatsappConfirmed:
+		*s = AutomationGoalActionWhatsappConfirmed
+	case AutomationGoalActionWhatsappUnsubscribed:
+		*s = AutomationGoalActionWhatsappUnsubscribed
+	case AutomationGoalActionWhatsappEngagementTrackingGranted:
+		*s = AutomationGoalActionWhatsappEngagementTrackingGranted
+	case AutomationGoalActionWhatsappEngagementTrackingDenied:
+		*s = AutomationGoalActionWhatsappEngagementTrackingDenied
 	case AutomationGoalActionEmailEngagementTrackingGranted:
 		*s = AutomationGoalActionEmailEngagementTrackingGranted
 	case AutomationGoalActionEmailEngagementTrackingDenied:
@@ -15786,6 +15806,16 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionSMSConfirmed
 	case AutomationStartActionSMSUnsubscribed:
 		*s = AutomationStartActionSMSUnsubscribed
+	case AutomationStartActionWhatsappReceived:
+		*s = AutomationStartActionWhatsappReceived
+	case AutomationStartActionWhatsappConfirmed:
+		*s = AutomationStartActionWhatsappConfirmed
+	case AutomationStartActionWhatsappUnsubscribed:
+		*s = AutomationStartActionWhatsappUnsubscribed
+	case AutomationStartActionWhatsappEngagementTrackingGranted:
+		*s = AutomationStartActionWhatsappEngagementTrackingGranted
+	case AutomationStartActionWhatsappEngagementTrackingDenied:
+		*s = AutomationStartActionWhatsappEngagementTrackingDenied
 	case AutomationStartActionEmailEngagementTrackingGranted:
 		*s = AutomationStartActionEmailEngagementTrackingGranted
 	case AutomationStartActionEmailEngagementTrackingDenied:
@@ -19558,6 +19588,16 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionSMSConfirmed
 	case AutomationWaitActionSMSUnsubscribed:
 		*s = AutomationWaitActionSMSUnsubscribed
+	case AutomationWaitActionWhatsappReceived:
+		*s = AutomationWaitActionWhatsappReceived
+	case AutomationWaitActionWhatsappConfirmed:
+		*s = AutomationWaitActionWhatsappConfirmed
+	case AutomationWaitActionWhatsappUnsubscribed:
+		*s = AutomationWaitActionWhatsappUnsubscribed
+	case AutomationWaitActionWhatsappEngagementTrackingGranted:
+		*s = AutomationWaitActionWhatsappEngagementTrackingGranted
+	case AutomationWaitActionWhatsappEngagementTrackingDenied:
+		*s = AutomationWaitActionWhatsappEngagementTrackingDenied
 	case AutomationWaitActionEmailEngagementTrackingGranted:
 		*s = AutomationWaitActionEmailEngagementTrackingGranted
 	case AutomationWaitActionEmailEngagementTrackingDenied:
@@ -34887,11 +34927,18 @@ func (s *ContactEngagementTrackingInput) encodeFields(e *jx.Encoder) {
 			s.SMS.Encode(e)
 		}
 	}
+	{
+		if s.Whatsapp.Set {
+			e.FieldStart("whatsapp")
+			s.Whatsapp.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfContactEngagementTrackingInput = [2]string{
+var jsonFieldsNameOfContactEngagementTrackingInput = [3]string{
 	0: "email",
 	1: "sms",
+	2: "whatsapp",
 }
 
 // Decode decodes ContactEngagementTrackingInput from json.
@@ -34921,6 +34968,16 @@ func (s *ContactEngagementTrackingInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"sms\"")
+			}
+		case "whatsapp":
+			if err := func() error {
+				s.Whatsapp.Reset()
+				if err := s.Whatsapp.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"whatsapp\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -36287,6 +36344,10 @@ func (s *ContactExportOutboundMessage) encodeFields(e *jx.Encoder) {
 		s.UndeliveredAt.Encode(e)
 	}
 	{
+		e.FieldStart("readAt")
+		s.ReadAt.Encode(e)
+	}
+	{
 		e.FieldStart("undeliveredCode")
 		s.UndeliveredCode.Encode(e)
 	}
@@ -36348,7 +36409,7 @@ func (s *ContactExportOutboundMessage) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfContactExportOutboundMessage = [31]string{
+var jsonFieldsNameOfContactExportOutboundMessage = [32]string{
 	0:  "id",
 	1:  "kind",
 	2:  "channel",
@@ -36365,21 +36426,22 @@ var jsonFieldsNameOfContactExportOutboundMessage = [31]string{
 	13: "deliveredAt",
 	14: "bouncedAt",
 	15: "undeliveredAt",
-	16: "undeliveredCode",
-	17: "contentRefusedAt",
-	18: "complainedAt",
-	19: "openedAt",
-	20: "clickedAt",
-	21: "unsubscribedAt",
-	22: "captured",
-	23: "tracked",
-	24: "trackingDecidedAt",
-	25: "trackingWithdrawnAt",
-	26: "broadcastId",
-	27: "automationId",
-	28: "automationStepId",
-	29: "templateId",
-	30: "createdAt",
+	16: "readAt",
+	17: "undeliveredCode",
+	18: "contentRefusedAt",
+	19: "complainedAt",
+	20: "openedAt",
+	21: "clickedAt",
+	22: "unsubscribedAt",
+	23: "captured",
+	24: "tracked",
+	25: "trackingDecidedAt",
+	26: "trackingWithdrawnAt",
+	27: "broadcastId",
+	28: "automationId",
+	29: "automationStepId",
+	30: "templateId",
+	31: "createdAt",
 }
 
 // Decode decodes ContactExportOutboundMessage from json.
@@ -36577,8 +36639,18 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"undeliveredAt\"")
 			}
-		case "undeliveredCode":
+		case "readAt":
 			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				if err := s.ReadAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"readAt\"")
+			}
+		case "undeliveredCode":
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.UndeliveredCode.Decode(d); err != nil {
 					return err
@@ -36588,7 +36660,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"undeliveredCode\"")
 			}
 		case "contentRefusedAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.ContentRefusedAt.Decode(d); err != nil {
 					return err
@@ -36598,7 +36670,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"contentRefusedAt\"")
 			}
 		case "complainedAt":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.ComplainedAt.Decode(d); err != nil {
 					return err
@@ -36608,7 +36680,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"complainedAt\"")
 			}
 		case "openedAt":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.OpenedAt.Decode(d); err != nil {
 					return err
@@ -36618,7 +36690,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"openedAt\"")
 			}
 		case "clickedAt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.ClickedAt.Decode(d); err != nil {
 					return err
@@ -36628,7 +36700,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clickedAt\"")
 			}
 		case "unsubscribedAt":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.UnsubscribedAt.Decode(d); err != nil {
 					return err
@@ -36638,7 +36710,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unsubscribedAt\"")
 			}
 		case "captured":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				v, err := d.Bool()
 				s.Captured = bool(v)
@@ -36650,7 +36722,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"captured\"")
 			}
 		case "tracked":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				v, err := d.Bool()
 				s.Tracked = bool(v)
@@ -36662,7 +36734,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"tracked\"")
 			}
 		case "trackingDecidedAt":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				if err := s.TrackingDecidedAt.Decode(d); err != nil {
 					return err
@@ -36672,7 +36744,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackingDecidedAt\"")
 			}
 		case "trackingWithdrawnAt":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				if err := s.TrackingWithdrawnAt.Decode(d); err != nil {
 					return err
@@ -36682,7 +36754,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackingWithdrawnAt\"")
 			}
 		case "broadcastId":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.BroadcastID.Decode(d); err != nil {
 					return err
@@ -36692,7 +36764,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"broadcastId\"")
 			}
 		case "automationId":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.AutomationID.Decode(d); err != nil {
 					return err
@@ -36702,7 +36774,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"automationId\"")
 			}
 		case "automationStepId":
-			requiredBitSet[3] |= 1 << 4
+			requiredBitSet[3] |= 1 << 5
 			if err := func() error {
 				if err := s.AutomationStepID.Decode(d); err != nil {
 					return err
@@ -36712,7 +36784,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"automationStepId\"")
 			}
 		case "templateId":
-			requiredBitSet[3] |= 1 << 5
+			requiredBitSet[3] |= 1 << 6
 			if err := func() error {
 				if err := s.TemplateID.Decode(d); err != nil {
 					return err
@@ -36722,7 +36794,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"templateId\"")
 			}
 		case "createdAt":
-			requiredBitSet[3] |= 1 << 6
+			requiredBitSet[3] |= 1 << 7
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -36744,7 +36816,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -38891,6 +38963,20 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionSMSConfirmed
 	case CountSystemEventActionSMSUnsubscribed:
 		*s = CountSystemEventActionSMSUnsubscribed
+	case CountSystemEventActionWhatsappReceived:
+		*s = CountSystemEventActionWhatsappReceived
+	case CountSystemEventActionWhatsappRead:
+		*s = CountSystemEventActionWhatsappRead
+	case CountSystemEventActionWhatsappConfirmed:
+		*s = CountSystemEventActionWhatsappConfirmed
+	case CountSystemEventActionWhatsappUnsubscribed:
+		*s = CountSystemEventActionWhatsappUnsubscribed
+	case CountSystemEventActionWhatsappResubscribed:
+		*s = CountSystemEventActionWhatsappResubscribed
+	case CountSystemEventActionWhatsappEngagementTrackingGranted:
+		*s = CountSystemEventActionWhatsappEngagementTrackingGranted
+	case CountSystemEventActionWhatsappEngagementTrackingDenied:
+		*s = CountSystemEventActionWhatsappEngagementTrackingDenied
 	case CountSystemEventActionEmailEngagementTrackingGranted:
 		*s = CountSystemEventActionEmailEngagementTrackingGranted
 	case CountSystemEventActionEmailEngagementTrackingDenied:
@@ -60004,9 +60090,15 @@ func (s *GenericConfig) encodeFields(e *jx.Encoder) {
 			s.CallbackSetup.Encode(e)
 		}
 	}
+	{
+		if s.VerifyToken.Set {
+			e.FieldStart("verifyToken")
+			s.VerifyToken.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfGenericConfig = [7]string{
+var jsonFieldsNameOfGenericConfig = [8]string{
 	0: "kind",
 	1: "providerId",
 	2: "connectionId",
@@ -60014,6 +60106,7 @@ var jsonFieldsNameOfGenericConfig = [7]string{
 	4: "values",
 	5: "address",
 	6: "callbackSetup",
+	7: "verifyToken",
 }
 
 // Decode decodes GenericConfig from json.
@@ -60098,6 +60191,16 @@ func (s *GenericConfig) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"callbackSetup\"")
+			}
+		case "verifyToken":
+			if err := func() error {
+				s.VerifyToken.Reset()
+				if err := s.VerifyToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verifyToken\"")
 			}
 		default:
 			return d.Skip()
@@ -63719,6 +63822,12 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				if s.CallbackSetup.Set {
 					e.FieldStart("callbackSetup")
 					s.CallbackSetup.Encode(e)
+				}
+			}
+			{
+				if s.VerifyToken.Set {
+					e.FieldStart("verifyToken")
+					s.VerifyToken.Encode(e)
 				}
 			}
 		}
@@ -68683,6 +68792,10 @@ func (s *MessageResource) encodeFields(e *jx.Encoder) {
 		s.UndeliveredAt.Encode(e)
 	}
 	{
+		e.FieldStart("readAt")
+		s.ReadAt.Encode(e)
+	}
+	{
 		e.FieldStart("undeliveredCode")
 		s.UndeliveredCode.Encode(e)
 	}
@@ -68704,7 +68817,7 @@ func (s *MessageResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfMessageResource = [24]string{
+var jsonFieldsNameOfMessageResource = [25]string{
 	0:  "id",
 	1:  "kind",
 	2:  "channel",
@@ -68724,11 +68837,12 @@ var jsonFieldsNameOfMessageResource = [24]string{
 	16: "deliveredAt",
 	17: "bouncedAt",
 	18: "undeliveredAt",
-	19: "undeliveredCode",
-	20: "complainedAt",
-	21: "openedAt",
-	22: "clickedAt",
-	23: "unsubscribedAt",
+	19: "readAt",
+	20: "undeliveredCode",
+	21: "complainedAt",
+	22: "openedAt",
+	23: "clickedAt",
+	24: "unsubscribedAt",
 }
 
 // Decode decodes MessageResource from json.
@@ -68736,7 +68850,7 @@ func (s *MessageResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode MessageResource to nil")
 	}
-	var requiredBitSet [3]uint8
+	var requiredBitSet [4]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -68936,8 +69050,18 @@ func (s *MessageResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"undeliveredAt\"")
 			}
-		case "undeliveredCode":
+		case "readAt":
 			requiredBitSet[2] |= 1 << 3
+			if err := func() error {
+				if err := s.ReadAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"readAt\"")
+			}
+		case "undeliveredCode":
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.UndeliveredCode.Decode(d); err != nil {
 					return err
@@ -68947,7 +69071,7 @@ func (s *MessageResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"undeliveredCode\"")
 			}
 		case "complainedAt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.ComplainedAt.Decode(d); err != nil {
 					return err
@@ -68957,7 +69081,7 @@ func (s *MessageResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"complainedAt\"")
 			}
 		case "openedAt":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.OpenedAt.Decode(d); err != nil {
 					return err
@@ -68967,7 +69091,7 @@ func (s *MessageResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"openedAt\"")
 			}
 		case "clickedAt":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.ClickedAt.Decode(d); err != nil {
 					return err
@@ -68977,7 +69101,7 @@ func (s *MessageResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clickedAt\"")
 			}
 		case "unsubscribedAt":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				if err := s.UnsubscribedAt.Decode(d); err != nil {
 					return err
@@ -68995,10 +69119,11 @@ func (s *MessageResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [3]uint8{
+	for i, mask := range [4]uint8{
 		0b11111111,
 		0b11111111,
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -95346,6 +95471,20 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionSMSConfirmed
 	case RuleTriggerActionSMSUnsubscribed:
 		*s = RuleTriggerActionSMSUnsubscribed
+	case RuleTriggerActionWhatsappReceived:
+		*s = RuleTriggerActionWhatsappReceived
+	case RuleTriggerActionWhatsappRead:
+		*s = RuleTriggerActionWhatsappRead
+	case RuleTriggerActionWhatsappConfirmed:
+		*s = RuleTriggerActionWhatsappConfirmed
+	case RuleTriggerActionWhatsappUnsubscribed:
+		*s = RuleTriggerActionWhatsappUnsubscribed
+	case RuleTriggerActionWhatsappResubscribed:
+		*s = RuleTriggerActionWhatsappResubscribed
+	case RuleTriggerActionWhatsappEngagementTrackingGranted:
+		*s = RuleTriggerActionWhatsappEngagementTrackingGranted
+	case RuleTriggerActionWhatsappEngagementTrackingDenied:
+		*s = RuleTriggerActionWhatsappEngagementTrackingDenied
 	case RuleTriggerActionEmailEngagementTrackingGranted:
 		*s = RuleTriggerActionEmailEngagementTrackingGranted
 	case RuleTriggerActionEmailEngagementTrackingDenied:
@@ -110323,6 +110462,20 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionSMSConfirmed
 	case SystemEventActionSMSUnsubscribed:
 		*s = SystemEventActionSMSUnsubscribed
+	case SystemEventActionWhatsappReceived:
+		*s = SystemEventActionWhatsappReceived
+	case SystemEventActionWhatsappRead:
+		*s = SystemEventActionWhatsappRead
+	case SystemEventActionWhatsappConfirmed:
+		*s = SystemEventActionWhatsappConfirmed
+	case SystemEventActionWhatsappUnsubscribed:
+		*s = SystemEventActionWhatsappUnsubscribed
+	case SystemEventActionWhatsappResubscribed:
+		*s = SystemEventActionWhatsappResubscribed
+	case SystemEventActionWhatsappEngagementTrackingGranted:
+		*s = SystemEventActionWhatsappEngagementTrackingGranted
+	case SystemEventActionWhatsappEngagementTrackingDenied:
+		*s = SystemEventActionWhatsappEngagementTrackingDenied
 	case SystemEventActionEmailEngagementTrackingGranted:
 		*s = SystemEventActionEmailEngagementTrackingGranted
 	case SystemEventActionEmailEngagementTrackingDenied:
@@ -119248,6 +119401,12 @@ func (s *UpsertContactInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.WhatsappConsent.Set {
+			e.FieldStart("whatsappConsent")
+			s.WhatsappConsent.Encode(e)
+		}
+	}
+	{
 		if s.EngagementTracking.Set {
 			e.FieldStart("engagementTracking")
 			s.EngagementTracking.Encode(e)
@@ -119255,7 +119414,7 @@ func (s *UpsertContactInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfUpsertContactInput = [16]string{
+var jsonFieldsNameOfUpsertContactInput = [17]string{
 	0:  "subjectId",
 	1:  "email",
 	2:  "phone",
@@ -119271,7 +119430,8 @@ var jsonFieldsNameOfUpsertContactInput = [16]string{
 	12: "tags",
 	13: "emailConsent",
 	14: "smsConsent",
-	15: "engagementTracking",
+	15: "whatsappConsent",
+	16: "engagementTracking",
 }
 
 // Decode decodes UpsertContactInput from json.
@@ -119440,6 +119600,16 @@ func (s *UpsertContactInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"smsConsent\"")
+			}
+		case "whatsappConsent":
+			if err := func() error {
+				s.WhatsappConsent.Reset()
+				if err := s.WhatsappConsent.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"whatsappConsent\"")
 			}
 		case "engagementTracking":
 			if err := func() error {

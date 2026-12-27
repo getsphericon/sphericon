@@ -12,6 +12,7 @@ import (
 var sendingWebhookData = webhookDataTable("sendingevents", []string{
 	"EmailDeliveryWebhookData", "EmailEngagementWebhookData", "MessageClickWebhookData", "MessageDeliveryWebhookData",
 	"MessageOutcomeWebhookData", "SmsReceivedWebhookData", "WebhookAutomationStep",
+	"WhatsappReadWebhookData", "WhatsappReceivedWebhookData",
 }, []string{
 	`"time"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`,
@@ -26,8 +27,9 @@ var contactWebhookData = webhookDataTable("contactevents", []string{
 	"EmailConfirmedWebhookData", "EmailResubscribedWebhookData", "EmailUnsubscribedWebhookData",
 	"EngagementTrackingWebhookData", "OptOutsCarriedWebhookData", "SmsConfirmedWebhookData",
 	"SmsUnsubscribedWebhookData", "SuppressionWebhookData", "TelegramBindingWebhookData",
-	"TelegramOptOutWebhookScope", "TelegramReceivedWebhookData", "TelegramResubscribedWebhookData",
+	"OptOutWebhookScope", "TelegramReceivedWebhookData", "TelegramResubscribedWebhookData",
 	"TelegramUnboundWebhookData", "TelegramUnsubscribedWebhookData", "WebhookAutomationStep",
+	"WhatsappConfirmedWebhookData", "WhatsappResubscribedWebhookData", "WhatsappUnsubscribedWebhookData",
 }, []string{
 	`"time"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`,

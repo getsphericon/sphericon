@@ -591,6 +591,8 @@ func (c *InputsImpl) ContactCsvColumn(source site.ContactCsvColumn) contactsexpo
 		contactsexportColumn = contactsexport.ColumnTimeZone
 	case site.ContactCsvColumnUpdatedAt:
 		contactsexportColumn = contactsexport.ColumnUpdatedAt
+	case site.ContactCsvColumnWhatsappChannel:
+		contactsexportColumn = contactsexport.ColumnWhatsAppChannel
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2141,6 +2143,16 @@ func (c *InputsImpl) SegmentsSort(source site.SiteSegmentsSort) segments.Sort {
 	}
 	return segmentsSort
 }
+func (c *InputsImpl) SendWhatsAppTest(source *site.TestSendWhatsAppInput) outboundmessages.SendWhatsAppTestInput {
+	var outboundmessagesSendWhatsAppTestInput outboundmessages.SendWhatsAppTestInput
+	if source != nil {
+		outboundmessagesSendWhatsAppTestInput.Content = c.WhatsAppContent((*source).Content)
+		outboundmessagesSendWhatsAppTestInput.Phone = (*source).Phone
+		// outboundmessagesSendWhatsAppTestInput.IntegrationID: ignore
+		// outboundmessagesSendWhatsAppTestInput.EmailOnly: ignore
+	}
+	return outboundmessagesSendWhatsAppTestInput
+}
 func (c *InputsImpl) SendingDomainCreate(source *site.CreateSendingDomainInput) sendingdomains.CreateInput {
 	var sendingdomainsCreateInput sendingdomains.CreateInput
 	if source != nil {
@@ -2830,14 +2842,6 @@ func (c *InputsImpl) WhatsAppMediaKind(source site.WhatsAppMediaKind) messaging.
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return messagingWhatsAppMediaKind
-}
-func (c *InputsImpl) WhatsAppTestAddress(source *site.TestSendWhatsAppInput) outboundmessages.WhatsAppTestAddress {
-	var outboundmessagesWhatsAppTestAddress outboundmessages.WhatsAppTestAddress
-	if source != nil {
-		outboundmessagesWhatsAppTestAddress.Phone = (*source).Phone
-		// outboundmessagesWhatsAppTestAddress.EmailOnly: ignore
-	}
-	return outboundmessagesWhatsAppTestAddress
 }
 func (c *InputsImpl) WhatsAppVariable(source site.WhatsAppVariable) outboundmessages.WhatsAppVariable {
 	var outboundmessagesWhatsAppVariable outboundmessages.WhatsAppVariable

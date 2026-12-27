@@ -142,6 +142,14 @@ func (u *UseCase) standing(ctx context.Context, s *ent.Scoped, h Holdings, chann
 	// Only the Destination's Channel names keys; the others are listed, empty, for every Channel to be named.
 	keys := lo.SliceToMap(channels.All(), func(ch channels.Channel) (channels.Channel, []string) { return ch, nil })
 	keys[channel] = destkey.Keys(channel, destination)
+	// A number is a Destination of both Channels keyed by a phone.
+	switch channel {
+	case channels.SMS, channels.WhatsApp:
+		for _, ch := range phoneChannels {
+			keys[ch] = destkey.Keys(ch, destination)
+		}
+	case channels.Email, channels.Telegram:
+	}
 	rows, err := eligibility.New().ConsentRows(ctx, s, eligibility.RowsInput{Keys: keys, Lifted: true, Tracking: true})
 	if err != nil {
 		return h, err

@@ -33,8 +33,17 @@ model SiteGenericConfig {
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
 
-  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  /**
+   * How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+   * another Channel.
+   */
   callbackSetup?: CallbackSetup;
+
+  /**
+   * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
+   * only while `callbackSetup` is `manual`.
+   */
+  verifyToken?: string;
 }
 
 /** An Integration's config as the console reads it, discriminated by `kind` */

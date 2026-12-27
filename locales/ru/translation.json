@@ -1047,7 +1047,7 @@
       "reviewSettings": "Проверить события выхода и цели"
     },
     "recordOptOut": {
-      "everythingOnly": "Для SMS и Telegram — только отписка от всего",
+      "everythingOnly": "Для SMS, Telegram и WhatsApp — только отписка от всего",
       "sourceHint": "От чего отписывается контакт. Шаги с письмами, которых это касается, пропускаются. Подходящее событие выхода завершает участие."
     },
     "removeConfirm": "Убрать",
@@ -2265,7 +2265,8 @@
       "tags": "Теги",
       "telegramChannel": "Telegram",
       "timeZone": "Часовой пояс",
-      "updatedAt": "Изменён"
+      "updatedAt": "Изменён",
+      "whatsappChannel": "WhatsApp"
     },
     "errorTitle": "Не удалось экспортировать контакты",
     "filteredDescription": "Контакты, которые сейчас показаны в списке, по строке на каждый, с выбранными столбцами. Ссылка на файл работает один раз в течение минуты.",
@@ -2632,7 +2633,10 @@
     "trackingState": "Отслеживание",
     "trackingTitle": "Отслеживание открытий и переходов",
     "updatedAt": "Изменён",
-    "updatedSinceFilter": "Изменены с"
+    "updatedSinceFilter": "Изменены с",
+    "whatsappNoConsent": "Согласие на WhatsApp не записано. На этот номер сообщения WhatsApp не отправляются.",
+    "whatsappOptedOut": "Отписка от WhatsApp {{at}}. На этот номер сообщения WhatsApp не отправляются.",
+    "whatsappTitle": "WhatsApp"
   },
   "createWorkspace": {
     "errorTitle": "Не удалось создать рабочее пространство",
@@ -2809,7 +2813,14 @@
     "telegramReceived": "Получено сообщение в Telegram от контакта",
     "telegramResubscribed": "Возвращение в Telegram",
     "telegramUnbound": "Чат Telegram отвязан",
-    "telegramUnsubscribed": "Отписка в Telegram"
+    "telegramUnsubscribed": "Отписка в Telegram",
+    "whatsappConfirmed": "Подтверждение подписки в WhatsApp",
+    "whatsappEngagementTrackingDenied": "Отказ от отслеживания кликов в WhatsApp",
+    "whatsappEngagementTrackingGranted": "Согласие на отслеживание кликов в WhatsApp",
+    "whatsappRead": "Сообщение WhatsApp прочитано",
+    "whatsappReceived": "Получено сообщение WhatsApp от контакта",
+    "whatsappResubscribed": "Возвращение в WhatsApp",
+    "whatsappUnsubscribed": "Отписка в WhatsApp"
   },
   "eventRows": {
     "allBroadcasts": "все рассылки",
@@ -3790,7 +3801,7 @@
     "recordOptOut": {
       "automationLabel": "Автоматизация",
       "channelLabel": "Канал",
-      "sourceHint": "От чего отписывается контакт. Для SMS и Telegram — только от всего сразу. Правило не может снять отписку: это делает только сам человек.",
+      "sourceHint": "От чего отписывается контакт. Для SMS, Telegram и WhatsApp — только от всего сразу. Правило не может снять отписку: это делает только сам человек.",
       "sourceLabel": "От чего отписать",
       "sources": {
         "automation": "От одной автоматизации",
@@ -4682,7 +4693,9 @@
         "body": "Sphericon не смог указать, куда {{provider}} должен присылать ответы и отчёты о доставке для этого отправителя. В консоли {{provider}} вставьте этот адрес как вебхук входящих сообщений и обратный вызов статуса, метод POST.",
         "none": "У этого отправителя нет обратных вызовов в {{provider}}: он не получает ни ответов, ни отчётов о доставке.",
         "registered": "Обратные вызовы о доставке зарегистрированы в {{provider}}",
-        "title": "Обратные вызовы не настроены"
+        "title": "Обратные вызовы не настроены",
+        "verifyBody": "Sphericon не смог указать, куда {{provider}} должен присылать ответы и отчёты о доставке для этого номера. В консоли {{provider}} вставьте этот адрес как URL обратного вызова вебхука, а токен ниже — как токен проверки.",
+        "verifyToken": "Токен проверки"
       },
       "throughput": {
         "perSecond_one": "{{count, number}} сообщение в секунду",

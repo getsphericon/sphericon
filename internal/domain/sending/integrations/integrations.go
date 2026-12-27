@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -889,20 +890,25 @@ func senderConnection(in *ConfigInput) *int64 {
 // one the save inserts, nil for a sender of a saved Connection. It answers the settings to store and
 // what takes the registration back.
 func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked, config ConfigInput, c connection, account *connections.PreparedAccount) (plaintext []byte, hook *hookRegistration, err error) {
-	sms := config.Generic != nil && config.Generic.Channel.SetsUpSMSAccount()
-	if (h == nil && !sms) || (h != nil && !c.enabled) || (account == nil && c.connectionID == nil) {
+	byNumber := config.Generic != nil && config.Generic.Channel.KeepsCallbackSetup()
+	if (h == nil && !byNumber) || (h != nil && !c.enabled) || (account == nil && c.connectionID == nil) {
 		return c.plaintext, nil, nil
 	}
 	var opened connections.SMSAccount
+	sms := config.Generic != nil && config.Generic.Channel.SetsUpSMSAccount()
 	switch {
 	case h != nil && account != nil:
 		opened, err = m.connections.AuthorizePrepared(ctx, s, account)
 	case h != nil:
 		opened, err = m.connections.Authorize(ctx, s, *c.connectionID, false)
-	case account != nil:
+	case account != nil && sms:
 		opened, err = m.connections.AuthorizePreparedSMS(ctx, s, account)
-	default:
+	case account != nil:
+		opened, err = m.connections.AuthorizePrepared(ctx, s, account)
+	case sms:
 		opened, err = m.connections.AuthorizeSMS(ctx, s, *c.connectionID, false)
+	default:
+		opened, err = m.connections.Authorize(ctx, s, *c.connectionID, false)
 	}
 	if err != nil {
 		return nil, nil, err
@@ -911,16 +917,26 @@ func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked,
 		hook, err = h.connect(ctx, m, s, opened, c)
 		return c.plaintext, hook, err
 	}
-	return m.prepareSMSSender(ctx, s, 0, opened, c.plaintext, *c.key)
+	if sms {
+		return m.prepareSMSSender(ctx, s, 0, opened, c.plaintext, *c.key)
+	}
+	return m.prepareWhatsAppSender(ctx, s, 0, opened, c.plaintext, *c.key, "")
 }
 
-// askToSetCallbacks sets the callbacks of the SMS sender an edit writes the config of.
+// askToSetCallbacks sets the callbacks of the phone number an edit writes the config of.
 func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (askedEdit, error) {
 	connectionID := senderConnection(cfg)
-	if connectionID == nil || cfg.Generic == nil || !cfg.Generic.Channel.SetsUpSMSAccount() || asked.sealed == nil {
+	if connectionID == nil || cfg.Generic == nil || !cfg.Generic.Channel.KeepsCallbackSetup() || asked.sealed == nil {
 		return asked, nil
 	}
-	account, err := m.connections.AuthorizeSMS(ctx, s, *connectionID, false)
+	sms := cfg.Generic.Channel.SetsUpSMSAccount()
+	var account connections.SMSAccount
+	var err error
+	if sms {
+		account, err = m.connections.AuthorizeSMS(ctx, s, *connectionID, false)
+	} else {
+		account, err = m.connections.Authorize(ctx, s, *connectionID, false)
+	}
 	if err != nil {
 		return askedEdit{}, err
 	}
@@ -928,7 +944,15 @@ func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.
 	if err != nil {
 		return askedEdit{}, err
 	}
-	plaintext, hook, err := m.prepareSMSSender(ctx, s, row.ID, account, plaintext, row.IngestKey)
+	var hook *hookRegistration
+	if sms {
+		plaintext, hook, err = m.prepareSMSSender(ctx, s, row.ID, account, plaintext, row.IngestKey)
+	} else {
+		var saved messaging.GenericSenderConfig
+		if saved, err = storedGeneric(m.cipher, row); err == nil {
+			plaintext, hook, err = m.prepareWhatsAppSender(ctx, s, row.ID, account, plaintext, row.IngestKey, saved.VerifyToken)
+		}
+	}
 	if err != nil {
 		return askedEdit{}, err
 	}

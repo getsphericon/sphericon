@@ -96,7 +96,7 @@ func sourceOf(e *ent.Event, text string) (sendingsource.Source, error) {
 // ResubscribedSource is the Sending source an email.resubscribed or telegram.resubscribed Event
 // came back to: its `source` property. False for any other Event and for one that names none.
 func ResubscribedSource(e *ent.Event) (sendingsource.Source, bool) {
-	if e.Action != systemevent.EmailResubscribed && e.Action != systemevent.TelegramResubscribed {
+	if e.Action != systemevent.EmailResubscribed && e.Action != systemevent.TelegramResubscribed && e.Action != systemevent.WhatsappResubscribed {
 		return sendingsource.Source{}, false
 	}
 	kind, ok := textOf(e, "source")

@@ -935,7 +935,7 @@ export default interface Resources {
         "reviewSettings": "Review exit and goal events"
       },
       "recordOptOut": {
-        "everythingOnly": "SMS and Telegram take everything only",
+        "everythingOnly": "SMS, Telegram and WhatsApp take everything only",
         "sourceHint": "What the contact leaves. Covered email steps are skipped. A matching exit event ends the enrollment."
       },
       "removeConfirm": "Remove",
@@ -2084,7 +2084,8 @@ export default interface Resources {
         "tags": "Tags",
         "telegramChannel": "Telegram",
         "timeZone": "Time zone",
-        "updatedAt": "Updated"
+        "updatedAt": "Updated",
+        "whatsappChannel": "WhatsApp"
       },
       "errorTitle": "Could not export the contacts",
       "filteredDescription": "The contacts the list shows now, one row each, with the columns you choose. The link to the file works once, for a minute.",
@@ -2430,7 +2431,10 @@ export default interface Resources {
       "trackingState": "Tracking",
       "trackingTitle": "Engagement tracking",
       "updatedAt": "Updated at",
-      "updatedSinceFilter": "Updated since"
+      "updatedSinceFilter": "Updated since",
+      "whatsappNoConsent": "No WhatsApp consent recorded. WhatsApp messages do not go to this number.",
+      "whatsappOptedOut": "Opted out of WhatsApp on {{at}}. WhatsApp messages do not go to this number.",
+      "whatsappTitle": "WhatsApp"
     },
     "createWorkspace": {
       "errorTitle": "Could not create the workspace",
@@ -2604,7 +2608,14 @@ export default interface Resources {
       "telegramReceived": "Sent a Telegram message",
       "telegramResubscribed": "Came back to Telegram",
       "telegramUnbound": "Telegram chat unbound",
-      "telegramUnsubscribed": "Unsubscribed from Telegram"
+      "telegramUnsubscribed": "Unsubscribed from Telegram",
+      "whatsappConfirmed": "Confirmed WhatsApp opt-in",
+      "whatsappEngagementTrackingDenied": "Refused WhatsApp click tracking",
+      "whatsappEngagementTrackingGranted": "Agreed to WhatsApp click tracking",
+      "whatsappRead": "Read a WhatsApp message",
+      "whatsappReceived": "Sent a WhatsApp message",
+      "whatsappResubscribed": "Came back to WhatsApp",
+      "whatsappUnsubscribed": "Unsubscribed from WhatsApp"
     },
     "eventRows": {
       "allBroadcasts": "all broadcasts",
@@ -3555,7 +3566,7 @@ export default interface Resources {
       "recordOptOut": {
         "automationLabel": "Automation",
         "channelLabel": "Channel",
-        "sourceHint": "What the contact leaves. SMS and Telegram take everything only. Nothing a rule does lifts an opt-out: only the person does.",
+        "sourceHint": "What the contact leaves. SMS, Telegram and WhatsApp take everything only. Nothing a rule does lifts an opt-out: only the person does.",
         "sourceLabel": "Leaves",
         "sources": {
           "automation": "One automation",
@@ -4381,7 +4392,9 @@ export default interface Resources {
           "body": "sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
           "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
           "registered": "Delivery callbacks registered with {{provider}}",
-          "title": "Callbacks not configured"
+          "title": "Callbacks not configured",
+          "verifyBody": "sphericon could not set where {{provider}} posts replies and delivery reports for this number. In the {{provider}} console, paste this address as the webhook callback URL and the token below as the verify token.",
+          "verifyToken": "Verify token"
         },
         "throughput": {
           "perSecond": "{{count, number}} message a second" | "{{count, number}} messages a second",

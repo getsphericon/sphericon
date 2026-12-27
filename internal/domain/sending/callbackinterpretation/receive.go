@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/whatsappcallback"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -36,10 +37,11 @@ type Receiver struct {
 	interpretation *Module
 	now            func() time.Time
 	sms            *smscallback.Handler
+	whatsapp       *whatsappcallback.Handler
 }
 
 func NewReceiver(client *ent.Unscoped, integ *integrations.Ingest, interpretation *Module, now func() time.Time, executor providerexec.CallbackExecutor) *Receiver {
-	return &Receiver{client: client, integ: integ, interpretation: interpretation, now: now, sms: smscallback.New(executor)}
+	return &Receiver{client: client, integ: integ, interpretation: interpretation, now: now, sms: smscallback.New(executor), whatsapp: whatsappcallback.New(executor)}
 }
 
 // Receive reads one callback. The Integration's Inbound adapter verifies the request and turns
@@ -65,7 +67,7 @@ func (m *Receiver) Receive(ctx context.Context, in inboundfacts.Callback) (Answe
 	if in.URL == "" {
 		in.URL = m.integ.HookURL(row)
 	}
-	if row.Channel.SetsUpSMSAccount() {
+	if row.Channel.KeepsCallbackSetup() {
 		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
 	}
 	if row.InboundAdapter == nil {

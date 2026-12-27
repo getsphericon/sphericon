@@ -2807,6 +2807,16 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "sms.unsubscribed":
 		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.confirmed":
+		return nil
+	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.engagement_tracking_granted":
+		return nil
+	case "whatsapp.engagement_tracking_denied":
+		return nil
 	case "email.engagement_tracking_granted":
 		return nil
 	case "email.engagement_tracking_denied":
@@ -3177,6 +3187,16 @@ func (s AutomationGoalAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.confirmed":
+		return nil
+	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.engagement_tracking_granted":
+		return nil
+	case "whatsapp.engagement_tracking_denied":
 		return nil
 	case "email.engagement_tracking_granted":
 		return nil
@@ -4159,6 +4179,16 @@ func (s AutomationStartAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.confirmed":
+		return nil
+	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.engagement_tracking_granted":
+		return nil
+	case "whatsapp.engagement_tracking_denied":
 		return nil
 	case "email.engagement_tracking_granted":
 		return nil
@@ -5239,6 +5269,16 @@ func (s AutomationWaitAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.confirmed":
+		return nil
+	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.engagement_tracking_granted":
+		return nil
+	case "whatsapp.engagement_tracking_denied":
 		return nil
 	case "email.engagement_tracking_granted":
 		return nil
@@ -10459,6 +10499,24 @@ func (s *ContactEngagementTrackingInput) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.Whatsapp.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "whatsapp",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -11705,6 +11763,20 @@ func (s CountSystemEventAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.read":
+		return nil
+	case "whatsapp.confirmed":
+		return nil
+	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.resubscribed":
+		return nil
+	case "whatsapp.engagement_tracking_granted":
+		return nil
+	case "whatsapp.engagement_tracking_denied":
 		return nil
 	case "email.engagement_tracking_granted":
 		return nil
@@ -27436,6 +27508,20 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "sms.unsubscribed":
 		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.read":
+		return nil
+	case "whatsapp.confirmed":
+		return nil
+	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.resubscribed":
+		return nil
+	case "whatsapp.engagement_tracking_granted":
+		return nil
+	case "whatsapp.engagement_tracking_denied":
+		return nil
 	case "email.engagement_tracking_granted":
 		return nil
 	case "email.engagement_tracking_denied":
@@ -32135,6 +32221,20 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "sms.unsubscribed":
 		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.read":
+		return nil
+	case "whatsapp.confirmed":
+		return nil
+	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.resubscribed":
+		return nil
+	case "whatsapp.engagement_tracking_granted":
+		return nil
+	case "whatsapp.engagement_tracking_denied":
+		return nil
 	case "email.engagement_tracking_granted":
 		return nil
 	case "email.engagement_tracking_denied":
@@ -35517,6 +35617,24 @@ func (s *UpsertContactInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "smsConsent",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WhatsappConsent.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "whatsappConsent",
 			Error: err,
 		})
 	}

@@ -1,4 +1,4 @@
-// Package unsubscribesunchecked holds the SMS opt-out part of a Contact's Erasure. It is a step of
+// Package unsubscribesunchecked holds the phone opt-out part of a Contact's Erasure. It is a step of
 // a Contact's Erasure (ADR 0021), which harms a live Contact when it runs alone: the use case
 // internal/usecase/contacterasure runs each owner's step in its order, in the one transaction of
 // the Erasure, and builds its Module; only a use case may import this one (ADR 0110). The
@@ -18,30 +18,30 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// Module is the SMS opt-out step of a Contact's Erasure.
+// Module is the phone opt-out step of a Contact's Erasure.
 type Module struct{}
 
-// New builds the SMS opt-out step of a Contact's Erasure.
+// New builds the phone opt-out step of a Contact's Erasure.
 func New() *Module { return &Module{} }
 
-// EraseSMS is the SMS opt-out part of a Contact's Erasure (ADR 0021), run inside the Erasure's
-// transaction (s comes from it): the opt-outs of the Contact on sms and
+// ErasePhone is the phone opt-out part of a Contact's Erasure (ADR 0021), run inside the Erasure's
+// transaction (s comes from it): the opt-outs of the Contact on sms and whatsapp and
 // those of its number keep refusing the number, but keyed by its hash (phone.Hash) instead of the
 // number. A hashed opt-out of the same scope that already stands (a person erased before with the
 // number) makes the number's own redundant, so that one goes. number is "" for a Contact with no
 // phone. Run it before the Contact row goes, whose foreign key clears the opt-outs' Contact
 // reference.
-func (m *Module) EraseSMS(ctx context.Context, s *ent.Scoped, contactID int64, number string) error {
+func (m *Module) ErasePhone(ctx context.Context, s *ent.Scoped, contactID int64, number string) error {
 	match := []predicate.Unsubscribe{unsubscribe.ContactID(contactID)}
 	if number != "" {
 		match = append(match, unsubscribe.DestinationEQ(number))
 	}
-	mine := []predicate.Unsubscribe{unsubscribe.ChannelEQ(channels.SMS), unsubscribe.Or(match...)}
+	mine := []predicate.Unsubscribe{unsubscribe.ChannelIn(channels.SMS, channels.WhatsApp), unsubscribe.Or(match...)}
 	twin := func(sel *sql.Selector) {
 		t := sql.Table(unsubscribe.Table).As("twin")
 		sel.Where(sql.Exists(sql.Select(t.C(unsubscribe.FieldID)).From(t).Where(sql.And(
 			sql.ColumnsEQ(t.C(unsubscribe.FieldWorkspaceID), sel.C(unsubscribe.FieldWorkspaceID)),
-			sql.EQ(t.C(unsubscribe.FieldChannel), string(channels.SMS)),
+			sql.ColumnsEQ(t.C(unsubscribe.FieldChannel), sel.C(unsubscribe.FieldChannel)),
 			sql.ColumnsEQ(t.C(unsubscribe.FieldSendingSource), sel.C(unsubscribe.FieldSendingSource)),
 			sameOrNone(t, sel, unsubscribe.FieldAutomationID),
 			sameOrNone(t, sel, unsubscribe.FieldTopicID),
@@ -49,13 +49,13 @@ func (m *Module) EraseSMS(ctx context.Context, s *ent.Scoped, contactID int64, n
 		))))
 	}
 	if _, err := s.Unsubscribe().Delete().Where(append(mine, twin)...).Exec(ctx); err != nil {
-		return fmt.Errorf("drop sms opt-outs a hashed one makes redundant: %w", err)
+		return fmt.Errorf("drop phone opt-outs a hashed one makes redundant: %w", err)
 	}
 	err := s.Unsubscribe().Update().Where(mine...).Modify(func(a *ent.ScopedAssign) {
 		a.Set(unsubscribe.FieldDestination, phone.HashSQL(func(b *sql.Builder) { b.Ident(unsubscribe.FieldDestination) }))
 	}).Exec(ctx)
 	if err != nil {
-		return fmt.Errorf("hash sms opt-outs: %w", err)
+		return fmt.Errorf("hash phone opt-outs: %w", err)
 	}
 	return nil
 }

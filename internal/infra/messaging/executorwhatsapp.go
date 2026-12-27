@@ -2,6 +2,7 @@ package messaging
 
 import (
 	"context"
+	"errors"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -101,7 +102,7 @@ func whatsAppRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int) er
 		v1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE, v1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT:
 		return executorRefusal(diagnostic, kind)
 	}
-	switch kind { //nolint:exhaustive // every other kind is the recipient's
+	switch kind {
 	case v1.FailureKind_FAILURE_KIND_AUTHENTICATION, v1.FailureKind_FAILURE_KIND_PERMISSION:
 		return refused(WhatsAppRefusedAccount)
 	case v1.FailureKind_FAILURE_KIND_QUOTA, v1.FailureKind_FAILURE_KIND_THROTTLED, v1.FailureKind_FAILURE_KIND_UNSUPPORTED:
@@ -111,6 +112,15 @@ func whatsAppRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int) er
 	default:
 		return refused(WhatsAppRefusedRecipient)
 	}
+}
+
+// WhatsAppStatusRefusal is whom a failed status of a message concerns, read from what the adapter
+// says of it exactly as a refused send is; "" when it says nothing of that.
+func WhatsAppStatusRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int) WhatsAppRefusal {
+	if refused, ok := errors.AsType[*WhatsAppError](whatsAppRefusal(diagnostic, kind, code)); ok {
+		return refused.Refusal
+	}
+	return ""
 }
 
 // Templates reads the templates of the sender's Messaging account.
@@ -157,7 +167,7 @@ func templateOf(t *v1.WhatsAppTemplateDefinition) WhatsAppTemplate {
 		Fillable: t.GetFillable(),
 	}
 	if header := t.GetHeader(); header != nil {
-		out.Header = &WhatsAppTemplateHeader{WhatsAppTemplateText: WhatsAppTemplateText{Text: header.GetText(), Variables: variablesOf(header.GetVariables())}}
+		out.Header = &WhatsAppTemplateHeader{Text: header.GetText(), Variables: variablesOf(header.GetVariables())}
 		for kind, proto := range whatsAppMediaKinds {
 			if proto == header.GetMediaKind() {
 				out.Header.MediaKind = &kind

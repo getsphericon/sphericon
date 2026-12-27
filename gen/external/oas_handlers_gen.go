@@ -19470,20 +19470,20 @@ func (s *Server) handleIntegrationKeyRotationsCreateRequest(args [1]string, args
 	}
 }
 
-// handleIntegrationWhatsAppListTemplatesRequest handles IntegrationWhatsApp_listTemplates operation.
+// handleIntegrationWhatsappListTemplatesRequest handles IntegrationWhatsapp_listTemplates operation.
 //
 // The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now:
 // sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
 //
 // GET /integrations/{integrationId}/whatsapp-templates
-func (s *Server) handleIntegrationWhatsAppListTemplatesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleIntegrationWhatsappListTemplatesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
 	r.Pattern = "/integrations/{integrationId}/whatsapp-templates"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("IntegrationWhatsApp_listTemplates"),
+		otelogen.OperationID("IntegrationWhatsapp_listTemplates"),
 		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.HTTPRouteKey.String("/integrations/{integrationId}/whatsapp-templates"),
 	}
@@ -19491,7 +19491,7 @@ func (s *Server) handleIntegrationWhatsAppListTemplatesRequest(args [1]string, a
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), IntegrationWhatsAppListTemplatesOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), IntegrationWhatsappListTemplatesOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -19546,15 +19546,15 @@ func (s *Server) handleIntegrationWhatsAppListTemplatesRequest(args [1]string, a
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: IntegrationWhatsAppListTemplatesOperation,
-			ID:   "IntegrationWhatsApp_listTemplates",
+			Name: IntegrationWhatsappListTemplatesOperation,
+			ID:   "IntegrationWhatsapp_listTemplates",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, IntegrationWhatsAppListTemplatesOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, IntegrationWhatsappListTemplatesOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -19596,7 +19596,7 @@ func (s *Server) handleIntegrationWhatsAppListTemplatesRequest(args [1]string, a
 			return
 		}
 	}
-	params, err := decodeIntegrationWhatsAppListTemplatesParams(args, argsEscaped, r)
+	params, err := decodeIntegrationWhatsappListTemplatesParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -19614,9 +19614,9 @@ func (s *Server) handleIntegrationWhatsAppListTemplatesRequest(args [1]string, a
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    IntegrationWhatsAppListTemplatesOperation,
+			OperationName:    IntegrationWhatsappListTemplatesOperation,
 			OperationSummary: "List the WhatsApp templates of an Integration",
-			OperationID:      "IntegrationWhatsApp_listTemplates",
+			OperationID:      "IntegrationWhatsapp_listTemplates",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -19631,7 +19631,7 @@ func (s *Server) handleIntegrationWhatsAppListTemplatesRequest(args [1]string, a
 
 		type (
 			Request  = struct{}
-			Params   = IntegrationWhatsAppListTemplatesParams
+			Params   = IntegrationWhatsappListTemplatesParams
 			Response = *WhatsAppTemplateList
 		)
 		response, err = middleware.HookMiddleware[
@@ -19641,14 +19641,14 @@ func (s *Server) handleIntegrationWhatsAppListTemplatesRequest(args [1]string, a
 		](
 			m,
 			mreq,
-			unpackIntegrationWhatsAppListTemplatesParams,
+			unpackIntegrationWhatsappListTemplatesParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.IntegrationWhatsAppListTemplates(ctx, params)
+				response, err = s.h.IntegrationWhatsappListTemplates(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.IntegrationWhatsAppListTemplates(ctx, params)
+		response, err = s.h.IntegrationWhatsappListTemplates(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -19667,7 +19667,7 @@ func (s *Server) handleIntegrationWhatsAppListTemplatesRequest(args [1]string, a
 		return
 	}
 
-	if err := encodeIntegrationWhatsAppListTemplatesResponse(response, w, span); err != nil {
+	if err := encodeIntegrationWhatsappListTemplatesResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -19676,21 +19676,21 @@ func (s *Server) handleIntegrationWhatsAppListTemplatesRequest(args [1]string, a
 	}
 }
 
-// handleIntegrationWhatsAppTestSendRequest handles IntegrationWhatsApp_testSend operation.
+// handleIntegrationWhatsappTestSendRequest handles IntegrationWhatsapp_testSend operation.
 //
 // Send a WhatsApp template message to the phone number given through this Integration, with sample
 // merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an
 // Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
 //
 // POST /integrations/{integrationId}/whatsapp-test-send
-func (s *Server) handleIntegrationWhatsAppTestSendRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleIntegrationWhatsappTestSendRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
 	r.Pattern = "/integrations/{integrationId}/whatsapp-test-send"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("IntegrationWhatsApp_testSend"),
+		otelogen.OperationID("IntegrationWhatsapp_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.HTTPRouteKey.String("/integrations/{integrationId}/whatsapp-test-send"),
 	}
@@ -19698,7 +19698,7 @@ func (s *Server) handleIntegrationWhatsAppTestSendRequest(args [1]string, argsEs
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), IntegrationWhatsAppTestSendOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), IntegrationWhatsappTestSendOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -19753,15 +19753,15 @@ func (s *Server) handleIntegrationWhatsAppTestSendRequest(args [1]string, argsEs
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: IntegrationWhatsAppTestSendOperation,
-			ID:   "IntegrationWhatsApp_testSend",
+			Name: IntegrationWhatsappTestSendOperation,
+			ID:   "IntegrationWhatsapp_testSend",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, IntegrationWhatsAppTestSendOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, IntegrationWhatsappTestSendOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -19803,7 +19803,7 @@ func (s *Server) handleIntegrationWhatsAppTestSendRequest(args [1]string, argsEs
 			return
 		}
 	}
-	params, err := decodeIntegrationWhatsAppTestSendParams(args, argsEscaped, r)
+	params, err := decodeIntegrationWhatsappTestSendParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -19816,7 +19816,7 @@ func (s *Server) handleIntegrationWhatsAppTestSendRequest(args [1]string, argsEs
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeIntegrationWhatsAppTestSendRequest(r)
+	request, rawBody, close, err := s.decodeIntegrationWhatsappTestSendRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -19833,13 +19833,13 @@ func (s *Server) handleIntegrationWhatsAppTestSendRequest(args [1]string, argsEs
 		}
 	}()
 
-	var response *IntegrationWhatsAppTestSendNoContent
+	var response *IntegrationWhatsappTestSendNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    IntegrationWhatsAppTestSendOperation,
+			OperationName:    IntegrationWhatsappTestSendOperation,
 			OperationSummary: "Send a test of a WhatsApp message",
-			OperationID:      "IntegrationWhatsApp_testSend",
+			OperationID:      "IntegrationWhatsapp_testSend",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -19858,8 +19858,8 @@ func (s *Server) handleIntegrationWhatsAppTestSendRequest(args [1]string, argsEs
 
 		type (
 			Request  = *TestSendWhatsAppInput
-			Params   = IntegrationWhatsAppTestSendParams
-			Response = *IntegrationWhatsAppTestSendNoContent
+			Params   = IntegrationWhatsappTestSendParams
+			Response = *IntegrationWhatsappTestSendNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -19868,14 +19868,14 @@ func (s *Server) handleIntegrationWhatsAppTestSendRequest(args [1]string, argsEs
 		](
 			m,
 			mreq,
-			unpackIntegrationWhatsAppTestSendParams,
+			unpackIntegrationWhatsappTestSendParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.IntegrationWhatsAppTestSend(ctx, request, params)
+				err = s.h.IntegrationWhatsappTestSend(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.IntegrationWhatsAppTestSend(ctx, request, params)
+		err = s.h.IntegrationWhatsappTestSend(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -19894,7 +19894,7 @@ func (s *Server) handleIntegrationWhatsAppTestSendRequest(args [1]string, argsEs
 		return
 	}
 
-	if err := encodeIntegrationWhatsAppTestSendResponse(response, w, span); err != nil {
+	if err := encodeIntegrationWhatsappTestSendResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

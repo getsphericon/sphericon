@@ -10,6 +10,7 @@ const (
 	NameSmsStartObserved          = "sms.start_observed"
 	NameSmsDestinationUnreachable = "sms.destination_unreachable"
 	NameWhatsAppStopObserved      = "whatsapp.stop_observed"
+	NameWhatsAppStartObserved     = "whatsapp.start_observed"
 	NameTelegramStopObserved      = "telegram.stop_observed"
 	NameTelegramResumeObserved    = "telegram.resume_observed"
 )
@@ -140,7 +141,7 @@ func (*SmsBroadcastContentChanged) EventVersion() int  { return 1 }
 func (e *SmsBroadcastContentChanged) Workspace() int64 { return e.WorkspaceID }
 
 // WhatsAppStopObserved is a person's stop of the business's marketing on WhatsApp, not a public
-// Event: a send Meta refused because of it observes one.
+// Event: a STOP, the opt-out button, and a send or a report Meta refused because of it observe one.
 type WhatsAppStopObserved struct {
 	WorkspaceID int64     `json:"workspaceId"`
 	Phone       string    `json:"phone"`
@@ -154,3 +155,18 @@ func (*WhatsAppStopObserved) EventVersion() int            { return 1 }
 func (e *WhatsAppStopObserved) Workspace() int64           { return e.WorkspaceID }
 func (e *WhatsAppStopObserved) EventID() string            { return e.DedupID }
 func (e *WhatsAppStopObserved) ObservationTime() time.Time { return e.ObservedAt }
+
+// WhatsAppStartObserved gives a START texted to a WhatsApp number its own source identity before it
+// can lift a later stop.
+type WhatsAppStartObserved struct {
+	WorkspaceID int64     `json:"workspaceId"`
+	Phone       string    `json:"phone"`
+	DedupID     string    `json:"dedupId,omitempty"`
+	ObservedAt  time.Time `json:"observedAt,omitzero"`
+}
+
+func (*WhatsAppStartObserved) EventName() string            { return NameWhatsAppStartObserved }
+func (*WhatsAppStartObserved) EventVersion() int            { return 1 }
+func (e *WhatsAppStartObserved) Workspace() int64           { return e.WorkspaceID }
+func (e *WhatsAppStartObserved) EventID() string            { return e.DedupID }
+func (e *WhatsAppStartObserved) ObservationTime() time.Time { return e.ObservedAt }

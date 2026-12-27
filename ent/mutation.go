@@ -30272,6 +30272,23 @@ func (m *OutboundMessageMutation) OldUndeliveredCode(ctx context.Context) (v *st
 	return oldValue.UndeliveredCode, nil
 }
 
+// OldReadAt returns the old "read_at" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldReadAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReadAt: %w", err)
+	}
+	return oldValue.ReadAt, nil
+}
+
 // OldOpenedAt returns the old "opened_at" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -30694,6 +30711,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldUndeliveredAt(ctx)
 	case outboundmessage.FieldUndeliveredCode:
 		return m.OldUndeliveredCode(ctx)
+	case outboundmessage.FieldReadAt:
+		return m.OldReadAt(ctx)
 	case outboundmessage.FieldOpenedAt:
 		return m.OldOpenedAt(ctx)
 	case outboundmessage.FieldClickedAt:

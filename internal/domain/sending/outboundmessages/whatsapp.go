@@ -221,6 +221,20 @@ func (whatsAppChannel) unreachable(context.Context, *ent.Scoped, events.Publishe
 	return "", errors.New("outbound: whatsapp suppresses no number")
 }
 
+// HoldRefusedWhatsApp holds what a failed status of a message sent through integ concerns, as the
+// same refusal of a send holds it: the Connection for a refusal of the account, the Integration
+// alone for one of the number (ADR 0079, ADR 0403). Every other refusal holds nothing.
+func (m *Module) HoldRefusedWhatsApp(ctx context.Context, s *ent.Scoped, integ *ent.Integration, refusal messaging.WhatsAppRefusal) error {
+	err := whatsAppAdapter{}.classify(&messaging.WhatsAppError{Refusal: refusal})
+	switch {
+	case heldBy(err) != holdreason.ProviderRefused:
+		return nil
+	case refusedSenderOnly(err):
+		return m.refuseSender(ctx, s, integ)
+	}
+	return m.refuse(ctx, s, integ)
+}
+
 // optedOut records the Channel-wide opt-out of a person Meta says stopped marketing messages.
 func (whatsAppChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ int64, stop stopObservation) error {
 	return pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{WorkspaceID: s.WorkspaceID(), Phone: stop.to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("whatsapp-send:%d/opted-out", stop.msg.ID), ObservedAt: stop.at})
@@ -387,25 +401,28 @@ func whatsAppSender(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integrat
 	return integ, nil
 }
 
-// WhatsAppTestAddress is where the author asks the Test send of WhatsApp content to go: a phone
-// number with its country code.
-type WhatsAppTestAddress struct {
+// SendWhatsAppTestInput is the Test send of a WhatsApp message.
+type SendWhatsAppTestInput struct {
+	Content WhatsAppContent
+	// Phone is the number the author typed.
 	Phone string
+	// IntegrationID is the Integration it goes through, nil for the WhatsApp default.
+	IntegrationID *int64
 	// EmailOnly is set when the Test send is asked through an Agent connection without mcp:send
 	// (ADR 0132): no phone receives it, so it is ErrTestOtherPhone.
 	EmailOnly bool
 }
 
-// SendWhatsAppTest sends content to the number to.Phone, which the author typed, through the
-// Integration integrationID names (nil: the WhatsApp default), with sample merge data. It skips
+// SendWhatsAppTest sends the content to the number the author typed, with sample merge data. It skips
 // Send-eligibility, records no Outbound message and nothing on a Contact, and holds nothing: a
 // refusal of Meta, an unavailable template among them, is the author's ErrTestRefused with the
 // reason.
-func (m *Module) SendWhatsAppTest(ctx context.Context, s *ent.Scoped, content WhatsAppContent, to WhatsAppTestAddress, integrationID *int64) error {
-	if to.EmailOnly {
+func (m *Module) SendWhatsAppTest(ctx context.Context, s *ent.Scoped, in SendWhatsAppTestInput) error {
+	content, integrationID := in.Content, in.IntegrationID
+	if in.EmailOnly {
 		return ErrTestOtherPhone
 	}
-	number, err := phone.Normalize(to.Phone, "")
+	number, err := phone.Normalize(in.Phone, "")
 	if err != nil {
 		return ErrTestPhoneInvalid
 	}

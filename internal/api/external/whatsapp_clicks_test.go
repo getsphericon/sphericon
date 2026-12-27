@@ -21,10 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
-	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
 
@@ -130,10 +127,11 @@ func TestWhatsAppLinksAreTrackedAndAClickCreditsALaterOrder(t *testing.T) {
 
 func TestWhatsAppLinksOfANumberThatRefusedTrackingRecordNothing(t *testing.T) {
 	env := confirmedWhatsApp(t)
-	// test writes: no surface writes a WhatsApp Engagement tracking consent yet.
-	_, err := env.DB.Scoped(fixtures.AcmeID).EngagementTrackingConsent().Create().
-		SetChannel(channels.WhatsApp).SetDestination(whatsAppRecipient).
-		SetState(trackingconsent.Denied).SetProvenance(provenance.ImportedTracking).Save(t.Context())
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	// test writes: the number's refusal of tracking is what the send reads.
+	_, err := c.EngagementTrackingRefusalsCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelWhatsapp, Destination: whatsAppRecipient,
+	}, externalapi.EngagementTrackingRefusalsCreateParams{})
 	require.NoError(t, err)
 
 	env.sendToTexter(t, env.linkedTemplate())
@@ -171,7 +169,9 @@ func TestWhatsAppTestSendShowsTheShortLinksAndTheirClicksRecordNothing(t *testin
 	id := testhelper.Key(string(env.first))
 
 	// test writes: the Test send is the operation under test.
-	err := out.SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), env.linkedTemplate(), outboundmessages.WhatsAppTestAddress{Phone: whatsAppRecipient}, &id)
+	err := out.SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.SendWhatsAppTestInput{
+		Content: env.linkedTemplate(), Phone: whatsAppRecipient, IntegrationID: &id,
+	})
 
 	require.NoError(t, err)
 	followed := lo.Map(shortPaths(env.sentBody(t)), func(path string, _ int) string { return env.follow(t, path).Header().Get("Location") })
@@ -214,7 +214,7 @@ func TestExternalWhatsAppTemplatesSayWhichButtonSuffixesAreTracked(t *testing.T)
 	})
 	env.Meta.SetTemplates("2000000001", template)
 
-	list, err := env.c.IntegrationWhatsAppListTemplates(t.Context(), externalapi.IntegrationWhatsAppListTemplatesParams{IntegrationID: env.first})
+	list, err := env.c.IntegrationWhatsappListTemplates(t.Context(), externalapi.IntegrationWhatsappListTemplatesParams{IntegrationID: env.first})
 
 	require.NoError(t, err)
 	tracked := lo.FlatMap(list.Items, func(item externalapi.WhatsAppTemplate, _ int) []bool {

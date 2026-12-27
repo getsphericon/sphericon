@@ -16,6 +16,7 @@ enum ReservedActionPrefix {
   automation: "automation.",
   telegram: "telegram.",
   sms: "sms.",
+  whatsapp: "whatsapp.",
   message: "message.",
   onsiteForm: "onsite_form.",
   audit: "audit.",
@@ -125,6 +126,27 @@ enum SystemEventAction {
 
   /** The Contact's number opted out of the Workspace's SMS marketing */
   smsUnsubscribed: "sms.unsubscribed",
+
+  /** The Contact sent a message to a WhatsApp Integration's number */
+  whatsappReceived: "whatsapp.received",
+
+  /** The person read a WhatsApp message; it is no open (ADR 0079) */
+  whatsappRead: "whatsapp.read",
+
+  /** The Contact's phone number holds a WhatsApp Confirmation (ADR 0077) */
+  whatsappConfirmed: "whatsapp.confirmed",
+
+  /** The Contact's number opted out of the Workspace's WhatsApp marketing */
+  whatsappUnsubscribed: "whatsapp.unsubscribed",
+
+  /** The Contact's number returned to the Workspace's WhatsApp marketing after an opt-out */
+  whatsappResubscribed: "whatsapp.resubscribed",
+
+  /** The Contact's WhatsApp number agreed to have its link clicks tracked */
+  whatsappEngagementTrackingGranted: "whatsapp.engagement_tracking_granted",
+
+  /** The Contact's WhatsApp number refused to have its link clicks tracked */
+  whatsappEngagementTrackingDenied: "whatsapp.engagement_tracking_denied",
 
   /** The Contact's email address agreed to have its opens and clicks tracked */
   emailEngagementTrackingGranted: "email.engagement_tracking_granted",
