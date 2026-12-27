@@ -1239,11 +1239,11 @@ func (m *Module) gate(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, con
 
 // through runs the checks of a send of content through a resolved Send route, after the Workspace
 // freeze: the route's own hold, then its adapter's (email: a verified Sending domain for the
-// effective From address). An adapter's hold keeps the route and the From it stopped at, for a
-// caller that names them (RequireVerifiedFrom).
+// effective From address). A hold keeps the route, and an adapter's the From it stopped at, for a
+// caller that names them (RequireVerifiedFrom, the Path preview).
 func (m *Module) through(ctx context.Context, s *ent.Scoped, route Route, content Content) (gateResult, error) {
 	if route.Held() {
-		return gateResult{hold: route.Hold}, nil
+		return gateResult{hold: route.Hold, route: route}, nil
 	}
 	as, hold, err := route.Sender.prepare(ctx, s, content)
 	return gateResult{hold: hold, route: route, as: as}, err

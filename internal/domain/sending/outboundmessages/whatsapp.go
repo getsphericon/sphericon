@@ -301,7 +301,8 @@ type whatsAppLinks struct {
 // destination only where the template's URL lets a short link go out through it (trackedPrefix);
 // elsewhere it goes out as written. Where it does, an untracked message needs the short link too:
 // Meta appends the suffix to the template's URL, so nothing else would open the destination. Its
-// click records nothing, as the message is not tracked.
+// click records nothing, as the message is not tracked. An untracked message with no id is a Path
+// preview's, which stores no link: its links stay as written.
 func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, of whatsAppLinks, msg *messaging.WhatsAppMessage) error {
 	if c.m.tracker == nil || !of.tracked && len(msg.Buttons) == 0 {
 		return nil
@@ -333,6 +334,9 @@ func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, of wha
 				before, _, _ := strings.Cut(of.buttons[i].URL, "{{")
 				msg.Buttons[i].Suffix = strings.TrimPrefix(of.unsubscribe, before)
 			}
+			continue
+		}
+		if of.messageID == 0 && !of.tracked {
 			continue
 		}
 		prefix, ok := trackedPrefix(tr, of.buttons[i].URL)
@@ -471,8 +475,8 @@ func (m *Module) SendWhatsAppTest(ctx context.Context, s *ent.Scoped, in SendWha
 	return m.sendPhoneTest(ctx, s, content, number, integrationID)
 }
 
-// WhatsAppPreview is the values of WhatsApp content rendered for a sample Contact, as a message
-// would carry them; the editor writes them into the template's text.
+// WhatsAppPreview is the values of WhatsApp content rendered for a Contact, as a message would carry
+// them; the console writes them into the template's text.
 type WhatsAppPreview struct {
 	Body []string
 	// HeaderText is the header's value, empty for none.
@@ -490,6 +494,11 @@ func (m *Module) PreviewWhatsApp(content WhatsAppContent) (WhatsAppPreview, erro
 	if err != nil {
 		return WhatsAppPreview{}, emailrender.InvalidContent("", validation.TextOf(err))
 	}
+	return whatsAppPreviewOf(msg), nil
+}
+
+// whatsAppPreviewOf is the values msg carries.
+func whatsAppPreviewOf(msg messaging.WhatsAppMessage) WhatsAppPreview {
 	out := WhatsAppPreview{Body: []string{}, Buttons: []string{}}
 	for _, p := range msg.Body {
 		out.Body = append(out.Body, p.Text)
@@ -503,7 +512,7 @@ func (m *Module) PreviewWhatsApp(content WhatsAppContent) (WhatsAppPreview, erro
 	if msg.HeaderMedia != nil {
 		out.HeaderMediaURL = msg.HeaderMedia.Link
 	}
-	return out, nil
+	return out
 }
 
 // WhatsAppTemplates is every template of the WhatsApp Integration integrationID, read from Meta

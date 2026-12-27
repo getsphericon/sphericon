@@ -11453,6 +11453,26 @@ export interface PreviewMessageButton {
 }
 
 /**
+ * The WhatsApp template message a send Step would send: the values rendered for the Contact. Meta keeps the template's text, which the Integration's template list reads.
+ */
+export interface PathPreviewWhatsApp {
+  /** The Integration the message would go through, omitted when the Workspace is held or has none for WhatsApp */
+  integrationId?: EntityId;
+  /** The template's name */
+  templateName: string;
+  /** The template's language code, such as `en_US` */
+  templateLanguage: string;
+  /** The values of the body's variables, in the content's order */
+  body: string[];
+  /** The value of the text header's variable, empty when there is none */
+  headerText: string;
+  /** The suffixes of the URL buttons that take one, in the content's order. A full link of a button whose `tracksSuffix` is set is the page the button opens: a send puts a short link in its place */
+  buttons: string[];
+  /** The media header's URL, empty when there is none */
+  headerMediaUrl: string;
+}
+
+/**
  * The message and sending verdict a send Step would have.
  */
 export interface PathPreviewSend {
@@ -11471,6 +11491,7 @@ export interface PathPreviewSend {
   html?: string;
   imageUrl?: string;
   buttons?: PreviewMessageButton[];
+  whatsapp?: PathPreviewWhatsApp;
 }
 
 export type PathPreviewStepBranchOutcomes = {[key: string]: ConditionTruth};

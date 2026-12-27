@@ -51232,6 +51232,71 @@ func (o OptPathPreviewStepBranchOutcomes) Ptr() *PathPreviewStepBranchOutcomes {
 	return &v
 }
 
+// NewOptPathPreviewWhatsApp returns new OptPathPreviewWhatsApp with value set to v.
+func NewOptPathPreviewWhatsApp(v PathPreviewWhatsApp) OptPathPreviewWhatsApp {
+	return OptPathPreviewWhatsApp{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPathPreviewWhatsApp is optional PathPreviewWhatsApp.
+type OptPathPreviewWhatsApp struct {
+	Value PathPreviewWhatsApp
+	Set   bool
+}
+
+// IsSet returns true if OptPathPreviewWhatsApp was set.
+func (o OptPathPreviewWhatsApp) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPathPreviewWhatsApp) Reset() {
+	var v PathPreviewWhatsApp
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPathPreviewWhatsApp) SetTo(v PathPreviewWhatsApp) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPathPreviewWhatsApp) Get() (v PathPreviewWhatsApp, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPathPreviewWhatsApp) Or(d PathPreviewWhatsApp) PathPreviewWhatsApp {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPathPreviewWhatsAppFromPtr returns new OptPathPreviewWhatsApp with value set to *v.
+//
+// A nil v is not set.
+func NewOptPathPreviewWhatsAppFromPtr(v *PathPreviewWhatsApp) OptPathPreviewWhatsApp {
+	if v == nil {
+		return OptPathPreviewWhatsApp{}
+	}
+	return NewOptPathPreviewWhatsApp(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptPathPreviewWhatsApp) Ptr() *PathPreviewWhatsApp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptPreviewHTTPSamples returns new OptPreviewHTTPSamples with value set to v.
 func NewOptPreviewHTTPSamples(v PreviewHTTPSamples) OptPreviewHTTPSamples {
 	return OptPreviewHTTPSamples{
@@ -54897,6 +54962,7 @@ type PathPreviewSend struct {
 	HTML          OptString              `json:"html"`
 	ImageURL      OptString              `json:"imageUrl"`
 	Buttons       []PreviewMessageButton `json:"buttons"`
+	Whatsapp      OptPathPreviewWhatsApp `json:"whatsapp"`
 }
 
 // GetVerdict returns the value of Verdict.
@@ -54954,6 +55020,11 @@ func (s *PathPreviewSend) GetButtons() []PreviewMessageButton {
 	return s.Buttons
 }
 
+// GetWhatsapp returns the value of Whatsapp.
+func (s *PathPreviewSend) GetWhatsapp() OptPathPreviewWhatsApp {
+	return s.Whatsapp
+}
+
 // SetVerdict sets the value of Verdict.
 func (s *PathPreviewSend) SetVerdict(val PreviewSendVerdict) {
 	s.Verdict = val
@@ -55007,6 +55078,11 @@ func (s *PathPreviewSend) SetImageURL(val OptString) {
 // SetButtons sets the value of Buttons.
 func (s *PathPreviewSend) SetButtons(val []PreviewMessageButton) {
 	s.Buttons = val
+}
+
+// SetWhatsapp sets the value of Whatsapp.
+func (s *PathPreviewSend) SetWhatsapp(val OptPathPreviewWhatsApp) {
+	s.Whatsapp = val
 }
 
 // One Step on the previewed path.
@@ -55242,6 +55318,98 @@ func (s *PathPreviewVersion) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The WhatsApp template message a send Step would send: the values rendered for the Contact. Meta
+// keeps the template's text, which the Integration's template list reads.
+// Ref: #/components/schemas/PathPreviewWhatsApp
+type PathPreviewWhatsApp struct {
+	// The Integration the message would go through, omitted when the Workspace is held or has none for
+	// WhatsApp.
+	IntegrationID OptEntityID `json:"integrationId"`
+	// The template's name.
+	TemplateName string `json:"templateName"`
+	// The template's language code, such as `en_US`.
+	TemplateLanguage string `json:"templateLanguage"`
+	// The values of the body's variables, in the content's order.
+	Body []string `json:"body"`
+	// The value of the text header's variable, empty when there is none.
+	HeaderText string `json:"headerText"`
+	// The suffixes of the URL buttons that take one, in the content's order. A full link of a button whose
+	// `tracksSuffix` is set is the page the button opens: a send puts a short link in its place.
+	Buttons []string `json:"buttons"`
+	// The media header's URL, empty when there is none.
+	HeaderMediaURL string `json:"headerMediaUrl"`
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *PathPreviewWhatsApp) GetIntegrationID() OptEntityID {
+	return s.IntegrationID
+}
+
+// GetTemplateName returns the value of TemplateName.
+func (s *PathPreviewWhatsApp) GetTemplateName() string {
+	return s.TemplateName
+}
+
+// GetTemplateLanguage returns the value of TemplateLanguage.
+func (s *PathPreviewWhatsApp) GetTemplateLanguage() string {
+	return s.TemplateLanguage
+}
+
+// GetBody returns the value of Body.
+func (s *PathPreviewWhatsApp) GetBody() []string {
+	return s.Body
+}
+
+// GetHeaderText returns the value of HeaderText.
+func (s *PathPreviewWhatsApp) GetHeaderText() string {
+	return s.HeaderText
+}
+
+// GetButtons returns the value of Buttons.
+func (s *PathPreviewWhatsApp) GetButtons() []string {
+	return s.Buttons
+}
+
+// GetHeaderMediaURL returns the value of HeaderMediaURL.
+func (s *PathPreviewWhatsApp) GetHeaderMediaURL() string {
+	return s.HeaderMediaURL
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *PathPreviewWhatsApp) SetIntegrationID(val OptEntityID) {
+	s.IntegrationID = val
+}
+
+// SetTemplateName sets the value of TemplateName.
+func (s *PathPreviewWhatsApp) SetTemplateName(val string) {
+	s.TemplateName = val
+}
+
+// SetTemplateLanguage sets the value of TemplateLanguage.
+func (s *PathPreviewWhatsApp) SetTemplateLanguage(val string) {
+	s.TemplateLanguage = val
+}
+
+// SetBody sets the value of Body.
+func (s *PathPreviewWhatsApp) SetBody(val []string) {
+	s.Body = val
+}
+
+// SetHeaderText sets the value of HeaderText.
+func (s *PathPreviewWhatsApp) SetHeaderText(val string) {
+	s.HeaderText = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *PathPreviewWhatsApp) SetButtons(val []string) {
+	s.Buttons = val
+}
+
+// SetHeaderMediaURL sets the value of HeaderMediaURL.
+func (s *PathPreviewWhatsApp) SetHeaderMediaURL(val string) {
+	s.HeaderMediaURL = val
 }
 
 // One Step of a Branch's listed path, by `type`: the arms of AutomationStep.

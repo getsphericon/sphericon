@@ -33,6 +33,7 @@ import { jsonText } from '../../utils/jsonText.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
 import { storedSteps } from './definition.ts'
 import { stepSkipReason } from './effectFigures.ts'
+import { PathPreviewWhatsApp } from './PathPreviewWhatsApp.tsx'
 import { PathSteps } from './PathSteps.tsx'
 import { StepEffects } from './StepEffects.tsx'
 
@@ -280,12 +281,18 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
           {t(($) => $.automations.pathPreview)}
         </Button>
       </Group>
-      {result ? <PreviewResult result={result} /> : null}
+      {result ? <PreviewResult workspaceId={workspaceId} result={result} /> : null}
     </Stack>
   )
 }
 
-function PreviewResult({ result }: { result: PathPreviewResult }) {
+function PreviewResult({
+  workspaceId,
+  result,
+}: {
+  workspaceId: string
+  result: PathPreviewResult
+}) {
   const { t } = useTranslation()
   const { formatDateTime, formatZonedDateTime } = useFormat()
   return (
@@ -335,6 +342,9 @@ function PreviewResult({ result }: { result: PathPreviewResult }) {
                     key={JSON.stringify(button)}
                   >{`${button.label} · ${button.url}`}</Text>
                 ))}
+                {step.send.whatsapp ? (
+                  <PathPreviewWhatsApp workspaceId={workspaceId} message={step.send.whatsapp} />
+                ) : null}
                 {step.send.html ? (
                   <Accordion>
                     <Accordion.Item value="html">
