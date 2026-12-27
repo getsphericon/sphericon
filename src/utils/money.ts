@@ -1,8 +1,5 @@
 import { numberFormat } from './intlFormats.ts'
 
-// Every ISO 4217 currency Intl knows.
-export const CURRENCIES = Intl.supportedValuesOf('currency')
-
 // isNumeric tells a string Intl reads as a number, which every amount of the API is.
 function isNumeric(text: string): text is Intl.StringNumericLiteral {
   return !Number.isNaN(Number(text))

@@ -794,6 +794,10 @@ run = [
 description = "On-site form definition -> console editor constraints"
 run = "go run ./tools/onsiteformgen"
 
+["generate:currencies"]
+description = "The currencies the server accepts -> the console's list"
+run = "go run ./tools/currencygen"
+
 ["generate:go-side"]
 hide = true
 run = [
@@ -801,6 +805,7 @@ run = [
   { task = "generate:mocks" },
   { task = "generate:fixtures" },
   { task = "generate:onsite-form-rules" },
+  { task = "generate:currencies" },
   { task = "generate:addresslists" },
   { task = "generate:configdoc" },
   { task = "fix:be" },

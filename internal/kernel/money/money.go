@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -27,6 +28,11 @@ const maxDigits = 15
 func Known(code string) bool {
 	_, ok := currency.GetDigits(code)
 	return ok
+}
+
+// Codes are the codes Known knows, in alphabetical order.
+func Codes() []string {
+	return slices.Sorted(slices.Values(currency.GetCurrencyCodes()))
 }
 
 // Amount is an exact, signed sum of money and the currency it is in. The zero Amount is no money in
